@@ -6,4 +6,5 @@
 /// кухня модуля.
 library;
 
+export 'data/service/auth_local_reset.dart';
 export 'domain/entities/auth_config.dart';
