@@ -1,5 +1,7 @@
+import 'package:alimentgo/config/auth_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/core/app_restarter_impl.dart';
+import 'package:auth/auth.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/services.dart';
@@ -112,6 +114,10 @@ class CoreDiModule extends BaseDiModule {
       /// Services
       ..registerLazySingleton<ShareService>(() => const SharePlusServiceImpl())
       ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
-      ..registerLazySingleton<AppUrlLauncher>(() => const AppUrlLauncherImpl());
+      ..registerLazySingleton<AppUrlLauncher>(() => const AppUrlLauncherImpl())
+      ///
+      /// Config
+      // Адреса входа — конфиг приложения, модуль auth берёт их отсюда.
+      ..registerLazySingleton<AuthConfig>(() => appAuthConfig);
   }
 }

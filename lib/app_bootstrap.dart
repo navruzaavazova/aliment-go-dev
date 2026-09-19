@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:alimentgo/alimentgo_app.dart';
+import 'package:alimentgo/core/debug_session_reset.dart';
 import 'package:alimentgo/debug/app_debug_entries.dart';
 import 'package:alimentgo/di/core_di_module.dart';
+import 'package:auth/auth.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
+import 'package:common_base/storage.dart';
 import 'package:common_base/utils.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:debug_service/debug_service.dart';
@@ -118,6 +121,18 @@ abstract final class AppBootstrap {
     );
   }
 
+  /// «Сбросить сессию» из дебаг-меню — собирается здесь, из хранилищ
+  /// корневого скоупа: у модуля auth в этот момент своего скоупа может
+  /// не быть.
+  static Future<void> _resetSession() => DebugSessionReset(
+    authReset: AuthLocalReset(
+      localStorage: _coreModule.get<LocalStorage>(),
+      secureStorage: _coreModule.get<SecureStorage>(),
+    ),
+    restarter: _coreModule.get<AppRestarter>(),
+    logger: _coreModule.get<Logger>(),
+  )();
+
   static Widget _buildApp() {
     final navigatorKey = _coreModule.get<GlobalKey<NavigatorState>>();
 
@@ -126,7 +141,7 @@ abstract final class AppBootstrap {
       builder: _isDebugAvailable
           ? (context, child) => DebugOverlay(
               navigatorKey: navigatorKey,
-              entries: appDebugEntries(),
+              entries: appDebugEntries(onResetSession: _resetSession),
               child: child,
             )
           : null,

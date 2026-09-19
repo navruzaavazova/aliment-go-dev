@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:common_base/bloc.dart';
 import 'package:common_base/utils.dart';
 import 'package:debug_service/domain/services/http_inspector.dart';
@@ -78,13 +80,21 @@ class DebugView extends StatelessWidget {
                     title: 'ИНСТРУМЕНТЫ',
                     children: [
                       for (final entry in entries)
-                        _NavigationTile(
-                          title: entry.title,
-                          icon: entry.icon,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: entry.builder),
+                        switch (entry) {
+                          DebugScreenEntry(:final builder) => _NavigationTile(
+                            title: entry.title,
+                            icon: entry.icon,
+                            onTap: () => Navigator.of(
+                              context,
+                            ).push(MaterialPageRoute<void>(builder: builder)),
                           ),
-                        ),
+                          DebugActionEntry(:final onTap) => _NavigationTile(
+                            title: entry.title,
+                            icon: entry.icon,
+                            hasChevron: false,
+                            onTap: () => unawaited(onTap()),
+                          ),
+                        },
                     ],
                   ),
                 ServerSection(state: state),
@@ -133,11 +143,15 @@ class _NavigationTile extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.onTap,
+    this.hasChevron = true,
   });
 
   final String title;
   final IconData icon;
   final VoidCallback onTap;
+
+  /// Шеврон — у пунктов, которые открывают экран; у действий его нет.
+  final bool hasChevron;
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -154,11 +168,12 @@ class _NavigationTile extends StatelessWidget {
               style: const TextStyle(color: DebugColors.text, fontSize: 14),
             ),
           ),
-          const Icon(
-            Icons.chevron_right,
-            color: DebugColors.textMuted,
-            size: 20,
-          ),
+          if (hasChevron)
+            const Icon(
+              Icons.chevron_right,
+              color: DebugColors.textMuted,
+              size: 20,
+            ),
         ],
       ),
     ),

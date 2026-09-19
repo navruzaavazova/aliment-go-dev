@@ -36,6 +36,8 @@ dependencies:
     path: modules/debug_service
   ui_kit:
     path: modules/ui_kit
+  auth:
+    path: modules/auth
 
   # Нужны CoreDiModule: SharedPreferences и FlutterSecureStorage регистрируются в корне.
   shared_preferences: 2.5.5

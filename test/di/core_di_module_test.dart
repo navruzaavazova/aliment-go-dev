@@ -1,5 +1,7 @@
+import 'package:alimentgo/config/auth_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/di/core_di_module.dart';
+import 'package:auth/auth.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
@@ -56,6 +58,7 @@ void main() {
         isA<GlobalKey<NavigatorState>>(),
       );
       expect(getIt<AppRestarter>(), isA<AppRestarter>());
+      expect(getIt<AuthConfig>(), appAuthConfig);
       // Модуль tokens приезжает через dependencies core-модуля.
       expect(getIt<TokensService>(), isA<TokensService>());
       // В dev-сборке без сохранённого выбора — встроенные моки.

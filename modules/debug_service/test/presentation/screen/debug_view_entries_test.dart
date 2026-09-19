@@ -64,7 +64,7 @@ void main() {
       tester,
     ) async {
       await pumpView(tester, <DebugMenuEntry>[
-        DebugMenuEntry(
+        DebugMenuEntry.screen(
           title: 'Галерея UI Kit',
           icon: Icons.grid_view,
           builder: (_) => const Scaffold(body: Text('экран галереи')),
@@ -77,6 +77,38 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('экран галереи'), findsOneWidget);
+    });
+
+    testWidgets('пункт-действие выполняется на месте, без экрана', (
+      tester,
+    ) async {
+      var taps = 0;
+
+      await pumpView(tester, <DebugMenuEntry>[
+        DebugMenuEntry.action(
+          title: 'Сбросить сессию',
+          icon: Icons.refresh,
+          onTap: () async => taps++,
+        ),
+      ]);
+
+      await tester.tap(find.text('Сбросить сессию'));
+      await tester.pumpAndSettle();
+
+      expect(taps, 1);
+      expect(find.text('ИНСТРУМЕНТЫ'), findsOneWidget);
+      // У действия нет шеврона — он у пунктов, которые открывают экран.
+      final actionRow = find.ancestor(
+        of: find.text('Сбросить сессию'),
+        matching: find.byType(InkWell),
+      );
+      expect(
+        find.descendant(
+          of: actionRow,
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsNothing,
+      );
     });
   });
 }
