@@ -30,11 +30,12 @@ void main() {
         interceptors: [marker],
       );
 
-      final loggerIndex = dio.interceptors.indexWhere(
-        (i) => i is LogInterceptor,
+      // containsAllInOrder, а не сравнение индексов: indexOf(marker) == -1
+      // тоже меньше индекса логгера, и потерянный перехватчик прошёл бы.
+      expect(
+        dio.interceptors,
+        containsAllInOrder(<Object>[marker, isA<LogInterceptor>()]),
       );
-      expect(loggerIndex, isNot(-1));
-      expect(dio.interceptors.indexOf(marker), lessThan(loggerIndex));
     });
   });
 }

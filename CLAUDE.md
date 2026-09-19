@@ -122,7 +122,7 @@ alimentgo/
 
 ## Режимы запуска
 
-> **До решения ⏳ Q18 работает `FLAVOR=dev|prod`** (как в olamiz): `fvm flutter run --dart-define=FLAVOR=dev`; адрес сервера — пресет флейвора (`lib/config/server_presets.dart`) или выбор в дебаг-меню, `API_BASE_URL` до бэкенда не нужен. `APP_MODE` и тест «release с `preproject` падает на старте» ещё не реализованы — `docs/followups.md` §3. Ниже — целевое состояние.
+> **До решения ⏳ Q18 работает `FLAVOR=dev|prod`** (как в olamiz): `fvm flutter run --dart-define=FLAVOR=dev`; адрес сервера — пресет флейвора (`lib/config/server_presets.dart`) или выбор в дебаг-меню, `API_BASE_URL` до бэкенда не нужен. `APP_MODE` и тест «release с `preproject` падает на старте» ещё не реализованы — ⏳ Q18. Ниже — целевое состояние.
 
 ```bash
 # UI против фикстур — режим по умолчанию для разработки экранов
