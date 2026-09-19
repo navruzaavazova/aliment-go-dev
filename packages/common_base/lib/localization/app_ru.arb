@@ -11,5 +11,21 @@
   "commonSomethingWentWrong": "Что-то пошло не так. Попробуйте ещё раз",
   "@commonSomethingWentWrong": {
     "description": "Тост общей ошибки: 5xx, нечитаемый ответ, неизвестный сбой."
+  },
+  "kitA11yBack": "Назад",
+  "@kitA11yBack": {
+    "description": "Подпись для скринридера: кнопка возврата в шапке экрана (ScreenHeader)."
+  },
+  "kitA11yClose": "Закрыть",
+  "@kitA11yClose": {
+    "description": "Подпись для скринридера: закрыть модальный экран (ScreenHeader modal)."
+  },
+  "kitA11yOtpCode": "Код подтверждения",
+  "@kitA11yOtpCode": {
+    "description": "Подпись для скринридера: скрытое поле ввода кода за ячейками OtpField. Код приходит на почту."
+  },
+  "kitA11yRemoveFilter": "Убрать фильтр",
+  "@kitA11yRemoveFilter": {
+    "description": "Подпись для скринридера: крестик снятия чипа FilterPill."
   }
 }

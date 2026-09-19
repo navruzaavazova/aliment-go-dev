@@ -111,6 +111,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Что-то пошло не так. Попробуйте ещё раз'**
   String get commonSomethingWentWrong;
+
+  /// Подпись для скринридера: кнопка возврата в шапке экрана (ScreenHeader).
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get kitA11yBack;
+
+  /// Подпись для скринридера: закрыть модальный экран (ScreenHeader modal).
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get kitA11yClose;
+
+  /// Подпись для скринридера: скрытое поле ввода кода за ячейками OtpField. Код приходит на почту.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код подтверждения'**
+  String get kitA11yOtpCode;
+
+  /// Подпись для скринридера: крестик снятия чипа FilterPill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать фильтр'**
+  String get kitA11yRemoveFilter;
 }
 
 class _AppLocalizationsDelegate

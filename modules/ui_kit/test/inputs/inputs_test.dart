@@ -1,0 +1,689 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+import '../support/pump_kit.dart';
+
+void main() {
+  group('AppTextField', () {
+    testWidgets('ввод доходит до обработчика', (tester) async {
+      final entered = <String>[];
+
+      await pumpKit(tester, AppTextField(hint: '+998', onChanged: entered.add));
+      await tester.enterText(find.byType(TextField), '+998 90');
+
+      expect(entered, <String>['+998 90']);
+    });
+
+    testWidgets('выключенное поле не принимает ввод', (tester) async {
+      await pumpKit(
+        tester,
+        const AppTextField(hint: '+998', state: FieldState.disabled),
+      );
+
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+    });
+
+    testWidgets('внешний фокус и действие клавиатуры работают', (tester) async {
+      final phoneFocus = FocusNode();
+      final codeFocus = FocusNode();
+      addTearDown(phoneFocus.dispose);
+      addTearDown(codeFocus.dispose);
+
+      await pumpKit(
+        tester,
+        Column(
+          children: <Widget>[
+            AppTextField(
+              hint: '+998',
+              focusNode: phoneFocus,
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) => codeFocus.requestFocus(),
+            ),
+            AppTextField(hint: 'Код', focusNode: codeFocus),
+          ],
+        ),
+      );
+
+      phoneFocus.requestFocus();
+      await tester.pump();
+      expect(phoneFocus.hasFocus, isTrue);
+
+      // «Далее» на клавиатуре уводит фокус на следующее поле.
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pump();
+
+      expect(codeFocus.hasFocus, isTrue);
+    });
+
+    testWidgets('маска, автофокус и подсказки автозаполнения доходят до поля', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      await pumpKit(
+        tester,
+        AppTextField(
+          controller: controller,
+          hint: '+998',
+          autofocus: true,
+          autofillHints: const <String>[AutofillHints.telephoneNumber],
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.digitsOnly,
+          ],
+        ),
+      );
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.autofocus, isTrue);
+      expect(field.autofillHints, <String>[AutofillHints.telephoneNumber]);
+
+      await tester.enterText(find.byType(TextField), '90 12');
+
+      expect(controller.text, '9012');
+    });
+
+    testWidgets('height задаёт высоту поля, дефолт — 56', (tester) async {
+      await pumpKit(tester, const AppTextField(hint: '5 000'));
+
+      final box = find.descendant(
+        of: find.byType(AppTextField),
+        matching: find.byType(SizedBox),
+      );
+
+      expect(tester.getSize(box.first).height, 56);
+
+      await pumpKit(tester, const AppTextField(hint: '5 000', height: 52));
+
+      expect(tester.getSize(box.first).height, 52);
+    });
+
+    testWidgets('у выключенного поля цвет подсказки ставит поле', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        AppTextField(
+          hint: '5 000',
+          state: FieldState.disabled,
+          hintStyle: AlgTypography.field.copyWith(
+            color: AlgColors.light.onSurfaceVariant,
+          ),
+        ),
+      );
+
+      expect(
+        tester
+            .widget<TextField>(find.byType(TextField))
+            .decoration
+            ?.hintStyle
+            ?.color,
+        AlgColors.light.onSurfaceDisabled,
+      );
+    });
+
+    testWidgets('без параметров стиля поле прежнее', (tester) async {
+      await pumpKit(tester, const AppTextField(hint: '+998'));
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+
+      expect(field.style?.fontSize, 16);
+      expect(
+        field.decoration?.hintStyle?.color,
+        AlgColors.light.onSurfaceMuted,
+      );
+    });
+
+    testWidgets('подпись и текст ошибки показываются', (tester) async {
+      await pumpKit(
+        tester,
+        const AppTextField(
+          label: 'Телефон',
+          hint: '+998',
+          state: FieldState.error,
+          errorText: 'Введите номер полностью',
+        ),
+      );
+
+      expect(find.text('Телефон'), findsOneWidget);
+      expect(find.text('Введите номер полностью'), findsOneWidget);
+    });
+
+    testWidgets('фокус переводит поле в focused без внешнего состояния', (
+      tester,
+    ) async {
+      await pumpKit(tester, const AppTextField(hint: '+998'));
+
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+
+      final decoration =
+          tester
+                  .widget<DecoratedBox>(
+                    find.descendant(
+                      of: find.byType(AppTextField),
+                      matching: find.byType(DecoratedBox),
+                    ),
+                  )
+                  .decoration
+              as BoxDecoration;
+
+      expect(decoration.border?.top.width, 2);
+      expect(decoration.boxShadow, isNotNull);
+    });
+  });
+
+  group('FilterPill', () {
+    testWidgets('чип фильтра нажимается на 48, а рисуется на 36', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: FilterPill(label: 'Доставка', onTap: () {}),
+        ),
+      );
+
+      final zone = tester.getSize(find.byType(FilterPill));
+      final chip = tester.getSize(
+        find
+            .descendant(
+              of: find.byType(FilterPill),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+
+      expect(zone.height, AlgShapes.minTouch);
+      expect(chip.height, FilterPill.filterHeight);
+    });
+
+    testWidgets('крестик снимает фильтр, тело чипа — открывает его', (
+      tester,
+    ) async {
+      var opened = 0;
+      var removed = 0;
+
+      await pumpKit(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: FilterPill(
+            label: 'Перфораторы',
+            onTap: () => opened++,
+            selected: true,
+            removable: true,
+            onRemove: () => removed++,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Перфораторы'));
+      expect(<int>[opened, removed], <int>[1, 0]);
+
+      // Промах мимо крестика — не «не сработало», а другое действие,
+      // поэтому его зона шире иконки.
+      await tester.tap(find.byIcon(AlgIcons.close));
+      expect(<int>[opened, removed], <int>[1, 1]);
+
+      final removeZone = tester.getSize(
+        find
+            .ancestor(
+              of: find.byIcon(AlgIcons.close),
+              matching: find.byType(SizedBox),
+            )
+            .first,
+      );
+
+      expect(removeZone.width, greaterThanOrEqualTo(44));
+    });
+
+    testWidgets('длинное название режется, а не растягивает ряд', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: FilterPill(
+            label: 'Очень длинное название категории, которое не помещается',
+            onTap: () {},
+            selected: true,
+            removable: true,
+            onRemove: () {},
+          ),
+        ),
+      );
+
+      expect(
+        tester.getSize(find.byType(FilterPill)).width,
+        lessThanOrEqualTo(240),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('крупный шрифт не ломает чип', (tester) async {
+      await pumpKit(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: FilterPill(
+            label: 'Свободно сегодня',
+            onTap: () {},
+            selected: true,
+            removable: true,
+            onRemove: () {},
+          ),
+        ),
+        textScale: 1.3,
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('OtpField', () {
+    testWidgets('цифры расходятся по ячейкам, полный код завершает ввод', (
+      tester,
+    ) async {
+      final completed = <String>[];
+
+      await pumpKit(tester, OtpField(length: 4, onCompleted: completed.add));
+
+      await tester.enterText(find.byType(TextField), '12');
+      await tester.pump();
+
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(completed, isEmpty);
+
+      await tester.enterText(find.byType(TextField), '1234');
+      await tester.pump();
+
+      expect(completed, <String>['1234']);
+    });
+
+    testWidgets('по умолчанию 6 ячеек — код подтверждения почты', (
+      tester,
+    ) async {
+      await pumpKit(tester, const OtpField());
+
+      expect(find.byType(OtpCell), findsNWidgets(OtpField.defaultLength));
+      expect(OtpField.defaultLength, 6);
+    });
+
+    testWidgets('ячеек столько, сколько заказано', (tester) async {
+      await pumpKit(tester, const OtpField(length: 4));
+
+      expect(find.byType(OtpCell), findsNWidgets(4));
+    });
+
+    testWidgets('6 ячеек на 360 × 640 не вылезают за экран', (tester) async {
+      await pumpKit(
+        tester,
+        const OtpField(),
+        surfaceSize: const Size(360, 640),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.byType(OtpField)).right,
+        lessThanOrEqualTo(360),
+      );
+    });
+
+    testWidgets('код, подставленный через контроллер, завершает ввод', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final changed = <String>[];
+      final completed = <String>[];
+
+      await pumpKit(
+        tester,
+        OtpField(
+          length: 4,
+          controller: controller,
+          onChanged: changed.add,
+          onCompleted: completed.add,
+        ),
+      );
+
+      controller.text = '4719';
+      await tester.pump();
+
+      expect(changed, <String>['4719']);
+      expect(completed, <String>['4719']);
+      expect(find.text('9'), findsOneWidget);
+
+      // Очистка снаружи тоже доходит до обработчика и до ячеек.
+      controller.clear();
+      await tester.pump();
+
+      expect(changed.last, '');
+      expect(find.text('9'), findsNothing);
+    });
+
+    testWidgets('полный код новой цифрой начинается заново', (tester) async {
+      final completed = <String>[];
+
+      await pumpKit(tester, OtpField(length: 4, onCompleted: completed.add));
+
+      await tester.enterText(find.byType(TextField), '4719');
+      await tester.pump();
+      // Пользователь нажимает «5» поверх полного кода.
+      await tester.enterText(find.byType(TextField), '47195');
+      await tester.pump();
+
+      expect(completed, <String>['4719']);
+      expect(
+        find.descendant(of: find.byType(OtpCell), matching: find.text('5')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byType(OtpCell), matching: find.text('4')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('вставка длинной строки режется по длине кода', (tester) async {
+      final completed = <String>[];
+
+      await pumpKit(tester, OtpField(length: 4, onCompleted: completed.add));
+
+      await tester.enterText(find.byType(TextField), '123456');
+      await tester.pump();
+
+      expect(completed, <String>['1234']);
+    });
+
+    testWidgets('readOnly и autofocus доходят до поля', (tester) async {
+      await pumpKit(tester, const OtpField(readOnly: true, autofocus: true));
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.readOnly, isTrue);
+      expect(field.autofocus, isTrue);
+    });
+
+    testWidgets('скринридер видит одно поле с подписью, а не ячейки', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+
+      await pumpKit(tester, const OtpField());
+      await tester.enterText(find.byType(TextField), '47');
+      await tester.pump();
+
+      // Поле прозрачное, но семантику сохраняет: подпись плюс набранное.
+      expect(
+        tester.getSemantics(find.byType(TextField)),
+        isSemantics(label: 'Код подтверждения', value: '47', isTextField: true),
+      );
+      // Цифры в ячейках — картинка: отдельных узлов семантики у них нет.
+      expect(find.bySemanticsLabel('4'), findsNothing);
+      handle.dispose();
+    });
+  });
+
+  group('FilterPill', () {
+    testWidgets('нажатие и признак выбранности', (tester) async {
+      var taps = 0;
+
+      await pumpKit(
+        tester,
+        FilterPill(
+          label: 'Свободен сейчас',
+          onTap: () => taps++,
+          selected: true,
+        ),
+      );
+      await tester.tap(find.byType(FilterPill));
+
+      expect(taps, 1);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Свободен сейчас')),
+        isSemantics(isSelected: true, isButton: true),
+      );
+    });
+
+    testWidgets('без обработчика чип не нажимается и не зовётся кнопкой', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+
+      await pumpKit(
+        tester,
+        const FilterPill(
+          label: 'Перфораторы',
+          onTap: null,
+          variant: ChipVariant.category,
+        ),
+      );
+      await tester.tap(find.byType(FilterPill));
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSemantics(find.byType(FilterPill)),
+        isSemantics(label: 'Перфораторы', isButton: false),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('category рисует иконку справа', (tester) async {
+      await pumpKit(
+        tester,
+        FilterPill(
+          label: 'Категория',
+          onTap: () {},
+          variant: ChipVariant.category,
+          trailingIcon: AlgIcons.chevronRight,
+        ),
+      );
+
+      expect(find.byIcon(AlgIcons.chevronRight), findsOneWidget);
+    });
+  });
+
+  group('OtpField — состояния', () {
+    List<FieldState> cellStates(WidgetTester tester) => tester
+        .widgetList<OtpCell>(find.byType(OtpCell))
+        .map((cell) => cell.state)
+        .toList();
+
+    testWidgets('focused: подсвечена ячейка следующей цифры', (tester) async {
+      await pumpKit(
+        tester,
+        OtpField(
+          state: FieldState.focused,
+          controller: TextEditingController(text: '48'),
+        ),
+      );
+
+      expect(cellStates(tester), <FieldState>[
+        FieldState.normal,
+        FieldState.normal,
+        FieldState.focused,
+        FieldState.normal,
+        FieldState.normal,
+        FieldState.normal,
+      ]);
+    });
+
+    testWidgets('error: красные все ячейки', (tester) async {
+      await pumpKit(
+        tester,
+        OtpField(
+          state: FieldState.error,
+          controller: TextEditingController(text: '482910'),
+        ),
+      );
+
+      expect(cellStates(tester), everyElement(FieldState.error));
+    });
+  });
+
+  group('SegmentedTabs — выбор и тач-зона', () {
+    testWidgets('выбранный сегмент помечен для скринридера', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await pumpKit(
+        tester,
+        SegmentedTabs(
+          items: const <String>['Точная', 'Примерная'],
+          selectedIndex: 1,
+          onChanged: (_) {},
+        ),
+      );
+
+      expect(
+        tester.getSemantics(find.text('Примерная')),
+        isSemantics(
+          label: 'Примерная',
+          isButton: true,
+          isSelected: true,
+          isInMutuallyExclusiveGroup: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('сегмент нажимается в зоне 48, выглядит пилюлей', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        SegmentedTabs(
+          items: const <String>['Точная', 'Примерная'],
+          selectedIndex: 0,
+          onChanged: (_) {},
+        ),
+      );
+
+      final zone = tester.getSize(
+        find.ancestor(
+          of: find.text('Точная'),
+          matching: find.byType(GestureDetector),
+        ),
+      );
+      final pill = tester.getSize(
+        find
+            .ancestor(
+              of: find.text('Точная'),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+
+      expect(zone.height, greaterThanOrEqualTo(AlgShapes.minTouch));
+      expect(pill.height, lessThan(AlgShapes.minTouch));
+    });
+
+    test('больше трёх сегментов — ошибка сборки', () {
+      expect(
+        () => SegmentedTabs(
+          items: const <String>['1', '2', '3', '4'],
+          selectedIndex: 0,
+          onChanged: (_) {},
+        ),
+        throwsAssertionError,
+      );
+    });
+  });
+
+  group('SegmentedTabs', () {
+    testWidgets('переключение отдаёт индекс', (tester) async {
+      final selected = <int>[];
+
+      await pumpKit(
+        tester,
+        SegmentedTabs(
+          items: const <String>['Активные', 'История'],
+          selectedIndex: 0,
+          onChanged: selected.add,
+        ),
+      );
+      await tester.tap(find.text('История'));
+
+      expect(selected, <int>[1]);
+    });
+  });
+
+  group('Контролы', () {
+    testWidgets('чекбокс переключается и отдаёт обратное значение', (
+      tester,
+    ) async {
+      final changes = <bool>[];
+
+      await pumpKit(tester, AppCheckbox(value: false, onChanged: changes.add));
+      await tester.tap(find.byType(AppCheckbox));
+
+      expect(changes, <bool>[true]);
+      expect(
+        tester.getSize(find.byType(AppCheckbox)),
+        const Size(AppCheckbox.size, AppCheckbox.size),
+      );
+    });
+
+    testWidgets('чекбокс без обработчика не нажимается', (tester) async {
+      await pumpKit(tester, const AppCheckbox(value: true, onChanged: null));
+
+      expect(find.byIcon(AlgIcons.check), findsOneWidget);
+    });
+
+    testWidgets('радиокнопка сообщает о нажатии', (tester) async {
+      var taps = 0;
+
+      await pumpKit(tester, AppRadio(selected: false, onTap: () => taps++));
+      await tester.tap(find.byType(AppRadio));
+
+      expect(taps, 1);
+    });
+
+    testWidgets('прогресс шага не выходит за границы', (tester) async {
+      await pumpKit(tester, const StepProgress(value: 1.4));
+
+      expect(tester.getSemantics(find.byType(StepProgress)).value, '100%');
+    });
+  });
+
+  group('ChipVariant.form', () {
+    testWidgets('чип формы сам держит тач-зону 48', (tester) async {
+      // В ряду ленты пилл 36, а зону добирает ряд. В сетке формы добирать
+      // нечем — поэтому сам чип не ниже минимальной зоны.
+      await pumpKit(
+        tester,
+        FilterPill(
+          label: 'Перфораторы',
+          onTap: () {},
+          variant: ChipVariant.form,
+        ),
+      );
+
+      expect(
+        tester.getSize(find.byType(FilterPill)).height,
+        AlgShapes.minTouch,
+      );
+    });
+
+    testWidgets('длинное название обрезается по maxWidth', (tester) async {
+      await pumpKit(
+        tester,
+        FilterPill(
+          label: 'Название категории, которое не помещается в один чип',
+          onTap: () {},
+          variant: ChipVariant.form,
+          maxWidth: 200,
+        ),
+      );
+
+      expect(
+        tester.getSize(find.byType(FilterPill)).width,
+        lessThanOrEqualTo(200),
+      );
+    });
+  });
+}

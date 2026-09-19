@@ -19,4 +19,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get commonSomethingWentWrong =>
       'Что-то пошло не так. Попробуйте ещё раз';
+
+  @override
+  String get kitA11yBack => 'Назад';
+
+  @override
+  String get kitA11yClose => 'Закрыть';
+
+  @override
+  String get kitA11yOtpCode => 'Код подтверждения';
+
+  @override
+  String get kitA11yRemoveFilter => 'Убрать фильтр';
 }
