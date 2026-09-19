@@ -14,8 +14,8 @@
 `analysis_options.yaml` (три инструмента), точные пины dev-зависимостей. AG-0003: пакеты
 `core_contracts`, `network`, `common_base` и `modules/tokens`, секция `workspace:`, урезки melos
 сняты, `analyze:l10n` — свежесть генерации (D34), минимальный `app_bootstrap` и `CoreDiModule`
-на `FLAVOR`, `AppDateFormat` в локальной зоне (D37), HTTP-логгер убран (D38).
-- Остаётся открытым: ⏳ Q18 (`APP_MODE` против `FLAVOR`) и урезанный bootstrap — техдолг в §3;
+на `FLAVOR`, `AppDateFormat` в локальной зоне (D37), HTTP-логгер убран (D38; возвращён в AG-0004, D39).
+- Остаётся открытым: ⏳ Q18 (`APP_MODE` против `FLAVOR`); урезанный bootstrap закрыт AG-0004 (§3);
   `analyze:ui` — вместе с китом (§5, D30).
 
 **Что.** Превратить голый `flutter create` в workspace по [install.md](install.md): `.fvmrc`,
@@ -54,6 +54,11 @@ melos + pub workspaces в корневом `pubspec.yaml`, пакеты `package
 
 ## 3. Дебаг-инструменты
 
+**Статус.** Закрыто AG-0004 (D39): `modules/debug_service` перенесён без маскирования, за гейтом
+`DebugAvailability`; bootstrap восстановлен целиком (Talker, `Bloc.observer`, обработчики ошибок, `restart()`,
+прокси, дебаг-оверлей), `LogInterceptor` возвращён. Открытым остаётся ⏳ Q18: `APP_MODE`, тест
+«`preproject` в release падает» и сведение секции «Данные» (`MockDataPolicy`) с `APP_MODE=mock`.
+
 **Что.** Решить ⏳ Q21 и перенести `modules/debug_service` olamiz (лента логов Talker,
 HTTP-инспектор Alice, смена сервера, встроенные моки) в допустимом виде: персональные данные
 не попадают ни в инспектор, ни в логи — ни в каком режиме (CLAUDE.md, запреты 2 и 8).
@@ -86,7 +91,8 @@ HTTP-инспектор Alice, смена сервера, встроенные �
 **Что.** После макетов — `docs/design.md` (принципы, токены, типографика, компоненты), свой кит
 в `modules/ui_kit` (тема и компоненты StepCard, DocumentCard, QuestionCard, AssumptionBlock,
 WarningBlock, WaitingScreen, DeadlineChip, ConditionBadge; галерея) и проверка правила кита
-в `melos run analyze` (D30). Сколько тем — светлая, тёмная — решит дизайн; от этого зависят
+в `melos run analyze` (D30). Вместе с китом — пункт «Галерея кита» в дебаг-меню через `DebugMenuEntry`
+(`AppBootstrap._buildApp`, как в olamiz; AG-0004). Сколько тем — светлая, тёмная — решит дизайн; от этого зависят
 golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 
 **Откуда.** Макеты Claude Design (после §4), [design-documentation.md](design-documentation.md);
