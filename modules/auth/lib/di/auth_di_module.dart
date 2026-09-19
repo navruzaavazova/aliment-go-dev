@@ -1,0 +1,94 @@
+import 'package:auth/data/data_source/auth_remote_data_source.dart';
+import 'package:auth/data/repository/auth_repository_impl.dart';
+import 'package:auth/data/repository/consent_repository_impl.dart';
+import 'package:auth/data/repository/registration_draft_repository_impl.dart';
+import 'package:auth/data/service/auth_links_impl.dart';
+import 'package:auth/data/service/system_clock.dart';
+import 'package:auth/domain/entities/auth_config.dart';
+import 'package:auth/domain/repository_interfaces/auth_repository.dart';
+import 'package:auth/domain/repository_interfaces/consent_repository.dart';
+import 'package:auth/domain/repository_interfaces/registration_draft_repository.dart';
+import 'package:auth/domain/services/auth_links.dart';
+import 'package:auth/domain/services/clock.dart';
+import 'package:auth/domain/services/session_opener.dart';
+import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
+import 'package:auth/domain/usecases/resolve_start_target_use_case.dart';
+import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
+import 'package:auth/presentation/start/bloc/start_bloc.dart';
+import 'package:common_base/di.dart';
+import 'package:common_base/services.dart';
+import 'package:common_base/storage.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:network/network.dart';
+import 'package:tokens/tokens.dart';
+
+/// DI модуля auth — один на все экраны входа. Скоуп считает ссылки:
+/// старт, S0 и экраны S1 поднимают его по очереди и делят, дропается он
+/// с закрытием последнего.
+///
+/// Из корневого скоупа берутся `RestClientService`, `LocalStorage`,
+/// `SecureStorage`, `TokensService`, `AppUrlLauncher`, `Logger` и `AuthConfig`
+/// (адреса — конфиг приложения).
+class AuthDiModule extends BaseDiModule {
+  const AuthDiModule();
+
+  @override
+  void initModule(GetIt getIt) {
+    getIt
+      ///
+      /// Data
+      ..registerFactory<AuthRemoteDataSource>(
+        () => AuthRemoteDataSourceImpl(restClient: getIt<RestClientService>()),
+      )
+      ..registerFactory<AuthRepository>(
+        () =>
+            AuthRepositoryImpl(remoteDataSource: getIt<AuthRemoteDataSource>()),
+      )
+      ..registerFactory<ConsentRepository>(
+        () => ConsentRepositoryImpl(storage: getIt<LocalStorage>()),
+      )
+      ..registerFactory<RegistrationDraftRepository>(
+        () => RegistrationDraftRepositoryImpl(storage: getIt<SecureStorage>()),
+      )
+      ..registerFactory<Clock>(SystemClock.new)
+      ..registerFactory<AuthLinks>(
+        () => AuthLinksImpl(
+          launcher: getIt<AppUrlLauncher>(),
+          config: getIt<AuthConfig>(),
+        ),
+      )
+      ///
+      /// Domain
+      ..registerFactory<SessionOpener>(
+        () => SessionOpener(
+          tokensService: getIt<TokensService>(),
+          draftRepository: getIt<RegistrationDraftRepository>(),
+          logger: getIt<Logger>(),
+        ),
+      )
+      ..registerFactory<ResolveStartTargetUseCase>(
+        () => ResolveStartTargetUseCase(
+          consentRepository: getIt<ConsentRepository>(),
+          draftRepository: getIt<RegistrationDraftRepository>(),
+          tokensService: getIt<TokensService>(),
+          logger: getIt<Logger>(),
+        ),
+      )
+      ..registerFactory<AcceptDisclaimerUseCase>(
+        () => AcceptDisclaimerUseCase(
+          consentRepository: getIt<ConsentRepository>(),
+          clock: getIt<Clock>(),
+          logger: getIt<Logger>(),
+        ),
+      )
+      ///
+      /// Presentation
+      ..registerFactory<StartBloc>(
+        () => StartBloc(resolveStartTarget: getIt<ResolveStartTargetUseCase>()),
+      )
+      ..registerFactory<DisclaimerBloc>(
+        () =>
+            DisclaimerBloc(acceptDisclaimer: getIt<AcceptDisclaimerUseCase>()),
+      );
+  }
+}

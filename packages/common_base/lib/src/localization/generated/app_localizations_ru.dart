@@ -13,8 +13,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonRetry => 'Повторить';
 
   @override
-  String get commonNoConnection =>
-      'Нет соединения. Проверьте интернет и попробуйте снова';
+  String get commonNoConnection => 'Нет сети. Проверьте подключение';
 
   @override
   String get commonSomethingWentWrong =>
@@ -37,4 +36,245 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kitA11yRuleNotMet => 'не выполнено';
+
+  @override
+  String get authWordmark => 'AlimentGo';
+
+  @override
+  String get authWordmarkCaption => 'Взыскание алиментов';
+
+  @override
+  String get authDisclaimerStepForm => 'Анкета — 5 шагов';
+
+  @override
+  String get authDisclaimerStepSituation => 'Ситуация своими словами';
+
+  @override
+  String get authDisclaimerStepPlan => 'План и документы';
+
+  @override
+  String get authDisclaimerTitle => 'Прежде чем начать';
+
+  @override
+  String get authDisclaimerText =>
+      'Приложение собирает документы по правилам вашей ситуации, но не является юридической консультацией и не обещает результата. Подача документов и решения — за вами.';
+
+  @override
+  String get authDisclaimerCheckLawyer =>
+      'Понимаю, что приложение не заменяет юриста';
+
+  @override
+  String get authDisclaimerCheckAdult =>
+      'Мне есть 18 лет, я взыскатель алиментов';
+
+  @override
+  String get authDisclaimerAccept => 'Принять и продолжить';
+
+  @override
+  String get authDisclaimerPolicy =>
+      'Продолжая, вы соглашаетесь с политикой конфиденциальности';
+
+  @override
+  String get authDisclaimerPolicyLink => 'политикой конфиденциальности';
+
+  @override
+  String get authDisclaimerNotSaved =>
+      'Не удалось сохранить согласие. Попробуйте ещё раз';
+
+  @override
+  String get authEmailLabel => 'E-mail';
+
+  @override
+  String get authPasswordLabel => 'Пароль';
+
+  @override
+  String get authEmailInvalid =>
+      'Проверьте адрес: в нём нет символа @ или домена';
+
+  @override
+  String get authLoginTitle => 'Вход';
+
+  @override
+  String get authLoginHeaderSubtitle => 'или создайте аккаунт';
+
+  @override
+  String get authLoginSubtitle =>
+      'Дела и документы хранятся в вашем аккаунте — на новом телефоне ничего не потеряется.';
+
+  @override
+  String get authLoginForgotPassword => 'Забыли пароль?';
+
+  @override
+  String get authLoginRestorePassword => 'Восстановить пароль';
+
+  @override
+  String get authLoginSubmit => 'Войти';
+
+  @override
+  String get authLoginCreateAccount => 'Создать аккаунт';
+
+  @override
+  String get authLoginInvalidCredentials =>
+      'Неверный пароль. Проверьте раскладку или восстановите пароль';
+
+  @override
+  String get authLoginServerError => 'Не удалось войти. Попробуйте ещё раз';
+
+  @override
+  String get authRegisterHeaderTitle => 'Регистрация';
+
+  @override
+  String get authRegisterHeaderSubtitle => 'Шаг 1 · почта и пароль';
+
+  @override
+  String get authRegisterTitle => 'Создать аккаунт';
+
+  @override
+  String get authRegisterSubtitle =>
+      'Понадобится только почта. Имя, адрес и данные дела спросим позже — в анкете.';
+
+  @override
+  String get authPasswordRuleLength => 'От 8 символов';
+
+  @override
+  String get authPasswordRuleDigit => 'Есть цифра';
+
+  @override
+  String get authPasswordRuleCapital => 'Желательно — заглавная';
+
+  @override
+  String get authRegisterPolicyConsent =>
+      'Согласен с политикой и обработкой данных';
+
+  @override
+  String get authRegisterWhyEmail =>
+      'Почта нужна для входа и уведомлений о сроках. Рассылок не будет.';
+
+  @override
+  String get authRegisterSubmit => 'Создать аккаунт';
+
+  @override
+  String get authRegisterHaveAccount => 'Уже есть аккаунт? Войти';
+
+  @override
+  String get authRegisterHaveAccountLink => 'Войти';
+
+  @override
+  String get authRegisterEmailTaken =>
+      'На эту почту уже есть аккаунт. Войдите или восстановите пароль';
+
+  @override
+  String get authRegisterServerError =>
+      'Не удалось создать аккаунт. Попробуйте ещё раз';
+
+  @override
+  String get authVerifyTitle => 'Введите код из письма';
+
+  @override
+  String authVerifySubtitle(String email) {
+    return 'Отправили шестизначный код на $email.';
+  }
+
+  @override
+  String authVerifyResendIn(String time) {
+    return 'Отправить снова можно через $time';
+  }
+
+  @override
+  String get authVerifyResend => 'Отправить код повторно';
+
+  @override
+  String get authVerifyCodeInvalid =>
+      'Код не подошёл. Проверьте последнее письмо — предыдущие коды уже не действуют';
+
+  @override
+  String get authVerifyCodeExpired => 'Код устарел. Запросите новый';
+
+  @override
+  String authVerifyCodeLocked(int minutes) {
+    return 'Слишком много попыток. Новый код можно запросить через $minutes мин';
+  }
+
+  @override
+  String get authVerifySubmit => 'Подтвердить';
+
+  @override
+  String get authVerifyServerError =>
+      'Не удалось проверить код. Попробуйте ещё раз';
+
+  @override
+  String get authResendServerError =>
+      'Не удалось отправить код. Попробуйте ещё раз';
+
+  @override
+  String get authCreatedTitle => 'Аккаунт готов';
+
+  @override
+  String get authCreatedText =>
+      'Дальше — короткая анкета: стороны, дети, исполнительный документ, производство. Займёт около семи минут, прерваться можно в любой момент.';
+
+  @override
+  String get authCreatedRequirementsTitle => 'Понадобится под рукой';
+
+  @override
+  String get authCreatedRequirementWrit =>
+      'Исполнительный лист или судебный приказ';
+
+  @override
+  String get authCreatedRequirementDebtor => 'ФИО и дата рождения должника';
+
+  @override
+  String get authCreatedRequirementCase =>
+      'Номер производства, если оно возбуждено';
+
+  @override
+  String get authCreatedStart => 'Заполнить анкету';
+
+  @override
+  String get authCreatedHint =>
+      'Документов под рукой нет? Начните — поля можно заполнить позже';
+
+  @override
+  String get authResetHeaderTitle => 'Восстановление';
+
+  @override
+  String get authResetHeaderSubtitle => 'Вход по ссылке из письма';
+
+  @override
+  String get authResetTitle => 'Восстановить пароль';
+
+  @override
+  String get authResetSubtitle =>
+      'Пришлём ссылку для нового пароля. Ссылка действует час и открывается один раз.';
+
+  @override
+  String get authResetSubmit => 'Отправить ссылку';
+
+  @override
+  String get authResetServerError =>
+      'Не удалось отправить ссылку. Попробуйте ещё раз';
+
+  @override
+  String get authLinkSentTitle => 'Ссылка отправлена';
+
+  @override
+  String authLinkSentText(String email) {
+    return 'Письмо ушло на $email. Ссылка действует час. Не пришло за пять минут — проверьте «Спам».';
+  }
+
+  @override
+  String get authLinkSentAction => 'Перейти ко входу';
+
+  @override
+  String get authMailFailedTitle => 'Письмо не отправилось';
+
+  @override
+  String get authMailFailedText =>
+      'Сервис почты не ответил. Аккаунт в порядке — попробуйте ещё раз через минуту.';
+
+  @override
+  String get authMailFailedRetry => 'Попробовать ещё раз';
+
+  @override
+  String get authMailFailedBack => 'Вернуться ко входу';
 }

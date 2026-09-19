@@ -4,9 +4,9 @@
   "@commonRetry": {
     "description": "Кнопка повторной попытки после ошибки."
   },
-  "commonNoConnection": "Нет соединения. Проверьте интернет и попробуйте снова",
+  "commonNoConnection": "Нет сети. Проверьте подключение",
   "@commonNoConnection": {
-    "description": "Тост при отсутствии сети или таймауте запроса. Введённое на экране не теряется."
+    "description": "Тост при отсутствии сети или таймауте запроса (Toast neutral). Введённое на экране не теряется. Текст — пакет дизайна AG-0006, SPEC §5."
   },
   "commonSomethingWentWrong": "Что-то пошло не так. Попробуйте ещё раз",
   "@commonSomethingWentWrong": {
@@ -35,5 +35,309 @@
   "kitA11yRuleNotMet": "не выполнено",
   "@kitA11yRuleNotMet": {
     "description": "Подпись для скринридера после названия требования в RuleChips (правила пароля): требование ещё не выполнено."
+  },
+  "authWordmark": "AlimentGo",
+  "@authWordmark": {
+    "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."
+  },
+  "authWordmarkCaption": "Взыскание алиментов",
+  "@authWordmarkCaption": {
+    "description": "S0: подпись под вордмарком. В sentence case — капсом её делает экран."
+  },
+  "authDisclaimerStepForm": "Анкета — 5 шагов",
+  "@authDisclaimerStepForm": {
+    "description": "S0: первая карточка пути на фоне (анкета → ситуация → план). Число шагов — ⏳ дизайнер №30."
+  },
+  "authDisclaimerStepSituation": "Ситуация своими словами",
+  "@authDisclaimerStepSituation": {
+    "description": "S0: вторая карточка пути на фоне."
+  },
+  "authDisclaimerStepPlan": "План и документы",
+  "@authDisclaimerStepPlan": {
+    "description": "S0: третья карточка пути на фоне, с галкой."
+  },
+  "authDisclaimerTitle": "Прежде чем начать",
+  "@authDisclaimerTitle": {
+    "description": "S0: заголовок шита дисклеймера."
+  },
+  "authDisclaimerText": "Приложение собирает документы по правилам вашей ситуации, но не является юридической консультацией и не обещает результата. Подача документов и решения — за вами.",
+  "@authDisclaimerText": {
+    "description": "S0: текст дисклеймера. Текст дисклеймера — ⏳ Q25: в релиз только после утверждения клиентом."
+  },
+  "authDisclaimerCheckLawyer": "Понимаю, что приложение не заменяет юриста",
+  "@authDisclaimerCheckLawyer": {
+    "description": "S0: первая обязательная отметка. Текст дисклеймера — ⏳ Q25: в релиз только после утверждения клиентом."
+  },
+  "authDisclaimerCheckAdult": "Мне есть 18 лет, я взыскатель алиментов",
+  "@authDisclaimerCheckAdult": {
+    "description": "S0: вторая обязательная отметка. Текст дисклеймера — ⏳ Q25: в релиз только после утверждения клиентом. Условие «18 лет, взыскатель» — тоже вопрос клиенту."
+  },
+  "authDisclaimerAccept": "Принять и продолжить",
+  "@authDisclaimerAccept": {
+    "description": "S0: главная кнопка шита; активна, только когда отмечены обе отметки."
+  },
+  "authDisclaimerPolicy": "Продолжая, вы соглашаетесь с политикой конфиденциальности",
+  "@authDisclaimerPolicy": {
+    "description": "S0: подпись под кнопкой. Часть authDisclaimerPolicyLink обязана дословно входить в эту строку. Политика и согласие на ПДн — ⏳ Q26."
+  },
+  "authDisclaimerPolicyLink": "политикой конфиденциальности",
+  "@authDisclaimerPolicyLink": {
+    "description": "S0: часть подписи authDisclaimerPolicy, которая выглядит ссылкой и ведёт на политику."
+  },
+  "authDisclaimerNotSaved": "Не удалось сохранить согласие. Попробуйте ещё раз",
+  "@authDisclaimerNotSaved": {
+    "description": "S0: тост, если согласие не записалось на устройстве. ⏳ дизайнер — черновик: в пакете дизайна такого состояния нет."
+  },
+  "authEmailLabel": "E-mail",
+  "@authEmailLabel": {
+    "description": "Вход, регистрация, восстановление: подпись поля почты."
+  },
+  "authPasswordLabel": "Пароль",
+  "@authPasswordLabel": {
+    "description": "Вход и регистрация: подпись поля пароля."
+  },
+  "authEmailInvalid": "Проверьте адрес: в нём нет символа @ или домена",
+  "@authEmailInvalid": {
+    "description": "Ошибка под полем почты, когда адрес не распознан (SPEC §5)."
+  },
+  "authLoginTitle": "Вход",
+  "@authLoginTitle": {
+    "description": "S1.1: заголовок шапки и первого блока экрана."
+  },
+  "authLoginHeaderSubtitle": "или создайте аккаунт",
+  "@authLoginHeaderSubtitle": {
+    "description": "S1.1: подзаголовок шапки."
+  },
+  "authLoginSubtitle": "Дела и документы хранятся в вашем аккаунте — на новом телефоне ничего не потеряется.",
+  "@authLoginSubtitle": {
+    "description": "S1.1: пояснение под заголовком."
+  },
+  "authLoginForgotPassword": "Забыли пароль?",
+  "@authLoginForgotPassword": {
+    "description": "S1.1: ссылка справа под полями, ведёт на восстановление пароля."
+  },
+  "authLoginRestorePassword": "Восстановить пароль",
+  "@authLoginRestorePassword": {
+    "description": "S1.1-e: та же ссылка после ошибки пароля."
+  },
+  "authLoginSubmit": "Войти",
+  "@authLoginSubmit": {
+    "description": "S1.1: главная кнопка."
+  },
+  "authLoginCreateAccount": "Создать аккаунт",
+  "@authLoginCreateAccount": {
+    "description": "S1.1: вторичная кнопка, ведёт на регистрацию. После ошибки пароля скрывается."
+  },
+  "authLoginInvalidCredentials": "Неверный пароль. Проверьте раскладку или восстановите пароль",
+  "@authLoginInvalidCredentials": {
+    "description": "S1.1-e: ошибка под полем пароля при неверной паре почта/пароль (SPEC §5)."
+  },
+  "authLoginServerError": "Не удалось войти. Попробуйте ещё раз",
+  "@authLoginServerError": {
+    "description": "S1.1: тост, если сервер не ответил (SPEC §5)."
+  },
+  "authRegisterHeaderTitle": "Регистрация",
+  "@authRegisterHeaderTitle": {
+    "description": "S1.2 и S1.3: заголовок шапки."
+  },
+  "authRegisterHeaderSubtitle": "Шаг 1 · почта и пароль",
+  "@authRegisterHeaderSubtitle": {
+    "description": "S1.2 и S1.3: подзаголовок шапки. Для S1.3 — ⏳ дизайнер №6."
+  },
+  "authRegisterTitle": "Создать аккаунт",
+  "@authRegisterTitle": {
+    "description": "S1.2: заголовок экрана."
+  },
+  "authRegisterSubtitle": "Понадобится только почта. Имя, адрес и данные дела спросим позже — в анкете.",
+  "@authRegisterSubtitle": {
+    "description": "S1.2: пояснение под заголовком."
+  },
+  "authPasswordRuleLength": "От 8 символов",
+  "@authPasswordRuleLength": {
+    "description": "S1.2: требование к паролю в пилюле. В sentence case — капсом его делает пилюля."
+  },
+  "authPasswordRuleDigit": "Есть цифра",
+  "@authPasswordRuleDigit": {
+    "description": "S1.2: требование к паролю в пилюле."
+  },
+  "authPasswordRuleCapital": "Желательно — заглавная",
+  "@authPasswordRuleCapital": {
+    "description": "S1.2: необязательное требование к паролю в пилюле."
+  },
+  "authRegisterPolicyConsent": "Согласен с политикой и обработкой данных",
+  "@authRegisterPolicyConsent": {
+    "description": "S1.2: обязательная отметка согласия. Текст и число отметок — ⏳ Q26."
+  },
+  "authRegisterWhyEmail": "Почта нужна для входа и уведомлений о сроках. Рассылок не будет.",
+  "@authRegisterWhyEmail": {
+    "description": "S1.2: баннер (замок) — зачем почта."
+  },
+  "authRegisterSubmit": "Создать аккаунт",
+  "@authRegisterSubmit": {
+    "description": "S1.2: главная кнопка в липкой панели."
+  },
+  "authRegisterHaveAccount": "Уже есть аккаунт? Войти",
+  "@authRegisterHaveAccount": {
+    "description": "S1.2: подпись под кнопкой. Часть authRegisterHaveAccountLink обязана дословно входить в эту строку."
+  },
+  "authRegisterHaveAccountLink": "Войти",
+  "@authRegisterHaveAccountLink": {
+    "description": "S1.2: часть подписи authRegisterHaveAccount, которая выглядит ссылкой и возвращает на вход."
+  },
+  "authRegisterEmailTaken": "На эту почту уже есть аккаунт. Войдите или восстановите пароль",
+  "@authRegisterEmailTaken": {
+    "description": "S1.2: ошибка под полем почты, если аккаунт уже есть (SPEC §5)."
+  },
+  "authRegisterServerError": "Не удалось создать аккаунт. Попробуйте ещё раз",
+  "@authRegisterServerError": {
+    "description": "S1.2: тост, если сервер не ответил. ⏳ дизайнер №20 — черновик в формате SPEC §5."
+  },
+  "authVerifyTitle": "Введите код из письма",
+  "@authVerifyTitle": {
+    "description": "S1.3: заголовок экрана."
+  },
+  "authVerifySubtitle": "Отправили шестизначный код на {email}.",
+  "@authVerifySubtitle": {
+    "description": "S1.3: пояснение; адрес экран выделяет начертанием.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "m.ivanova@mail.ru"
+      }
+    }
+  },
+  "authVerifyResendIn": "Отправить снова можно через {time}",
+  "@authVerifyResendIn": {
+    "description": "S1.3: отсчёт до повтора кода, раз в секунду; S1.5 — до повторной ссылки. time — мм:сс.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "00:42"
+      }
+    }
+  },
+  "authVerifyResend": "Отправить код повторно",
+  "@authVerifyResend": {
+    "description": "S1.3: ссылка (или кнопка после ошибки) повторной отправки кода."
+  },
+  "authVerifyCodeInvalid": "Код не подошёл. Проверьте последнее письмо — предыдущие коды уже не действуют",
+  "@authVerifyCodeInvalid": {
+    "description": "S1.3-e: ошибка под полем кода (SPEC §5)."
+  },
+  "authVerifyCodeExpired": "Код устарел. Запросите новый",
+  "@authVerifyCodeExpired": {
+    "description": "S1.3: ошибка под полем кода, если срок кода истёк. ⏳ дизайнер №24 — черновик из нашего предложения."
+  },
+  "authVerifyCodeLocked": "Слишком много попыток. Новый код можно запросить через {minutes} мин",
+  "@authVerifyCodeLocked": {
+    "description": "S1.3: блокировка после неверных попыток; minutes — сколько осталось, с сервера. ⏳ дизайнер №2 — черновик: текст SPEC с подстановкой вместо «15 минут».",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "authVerifySubmit": "Подтвердить",
+  "@authVerifySubmit": {
+    "description": "S1.3: главная кнопка в липкой панели."
+  },
+  "authVerifyServerError": "Не удалось проверить код. Попробуйте ещё раз",
+  "@authVerifyServerError": {
+    "description": "S1.3: тост, если сервер не ответил при проверке кода. ⏳ дизайнер №27 — черновик в формате SPEC §5."
+  },
+  "authResendServerError": "Не удалось отправить код. Попробуйте ещё раз",
+  "@authResendServerError": {
+    "description": "S1.3: тост, если сервер не ответил при повторной отправке кода. ⏳ дизайнер №27 — черновик в формате SPEC §5."
+  },
+  "authCreatedTitle": "Аккаунт готов",
+  "@authCreatedTitle": {
+    "description": "S1.4: заголовок."
+  },
+  "authCreatedText": "Дальше — короткая анкета: стороны, дети, исполнительный документ, производство. Займёт около семи минут, прерваться можно в любой момент.",
+  "@authCreatedText": {
+    "description": "S1.4: что будет дальше. Состав анкеты — ⏳ дизайнер №30."
+  },
+  "authCreatedRequirementsTitle": "Понадобится под рукой",
+  "@authCreatedRequirementsTitle": {
+    "description": "S1.4: заголовок карточки. В sentence case — капсом его делает карточка."
+  },
+  "authCreatedRequirementWrit": "Исполнительный лист или судебный приказ",
+  "@authCreatedRequirementWrit": {
+    "description": "S1.4: строка карточки «понадобится»."
+  },
+  "authCreatedRequirementDebtor": "ФИО и дата рождения должника",
+  "@authCreatedRequirementDebtor": {
+    "description": "S1.4: строка карточки «понадобится»."
+  },
+  "authCreatedRequirementCase": "Номер производства, если оно возбуждено",
+  "@authCreatedRequirementCase": {
+    "description": "S1.4: строка карточки «понадобится»."
+  },
+  "authCreatedStart": "Заполнить анкету",
+  "@authCreatedStart": {
+    "description": "S1.4: главная кнопка, ведёт в анкету."
+  },
+  "authCreatedHint": "Документов под рукой нет? Начните — поля можно заполнить позже",
+  "@authCreatedHint": {
+    "description": "S1.4: подпись под кнопкой."
+  },
+  "authResetHeaderTitle": "Восстановление",
+  "@authResetHeaderTitle": {
+    "description": "S1.5: заголовок шапки."
+  },
+  "authResetHeaderSubtitle": "Вход по ссылке из письма",
+  "@authResetHeaderSubtitle": {
+    "description": "S1.5: подзаголовок шапки. ⏳ дизайнер №4: по ссылке меняют пароль, а не входят."
+  },
+  "authResetTitle": "Восстановить пароль",
+  "@authResetTitle": {
+    "description": "S1.5: заголовок экрана."
+  },
+  "authResetSubtitle": "Пришлём ссылку для нового пароля. Ссылка действует час и открывается один раз.",
+  "@authResetSubtitle": {
+    "description": "S1.5: пояснение под заголовком."
+  },
+  "authResetSubmit": "Отправить ссылку",
+  "@authResetSubmit": {
+    "description": "S1.5: главная кнопка в липкой панели."
+  },
+  "authResetServerError": "Не удалось отправить ссылку. Попробуйте ещё раз",
+  "@authResetServerError": {
+    "description": "S1.5: тост, если сервер не ответил. ⏳ дизайнер №34 — черновик в формате SPEC §5."
+  },
+  "authLinkSentTitle": "Ссылка отправлена",
+  "@authLinkSentTitle": {
+    "description": "S1.5-ok: заголовок диалога."
+  },
+  "authLinkSentText": "Письмо ушло на {email}. Ссылка действует час. Не пришло за пять минут — проверьте «Спам».",
+  "@authLinkSentText": {
+    "description": "S1.5-ok: текст диалога.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "m.ivanova@mail.ru"
+      }
+    }
+  },
+  "authLinkSentAction": "Перейти ко входу",
+  "@authLinkSentAction": {
+    "description": "S1.5-ok: кнопка диалога, возвращает на вход."
+  },
+  "authMailFailedTitle": "Письмо не отправилось",
+  "@authMailFailedTitle": {
+    "description": "S1.5-err: заголовок диалога. Тот же диалог — когда не ушло письмо с кодом при регистрации, повторе кода и входе в неподтверждённый аккаунт (⏳ дизайнер №38)."
+  },
+  "authMailFailedText": "Сервис почты не ответил. Аккаунт в порядке — попробуйте ещё раз через минуту.",
+  "@authMailFailedText": {
+    "description": "S1.5-err: текст диалога."
+  },
+  "authMailFailedRetry": "Попробовать ещё раз",
+  "@authMailFailedRetry": {
+    "description": "S1.5-err: кнопка диалога — закрыть диалог и остаться на экране."
+  },
+  "authMailFailedBack": "Вернуться ко входу",
+  "@authMailFailedBack": {
+    "description": "S1.5-err: ссылка под кнопкой диалога — вернуться на вход."
   }
 }

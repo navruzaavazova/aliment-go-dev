@@ -100,10 +100,10 @@ abstract class AppLocalizations {
   /// **'Повторить'**
   String get commonRetry;
 
-  /// Тост при отсутствии сети или таймауте запроса. Введённое на экране не теряется.
+  /// Тост при отсутствии сети или таймауте запроса (Toast neutral). Введённое на экране не теряется. Текст — пакет дизайна AG-0006, SPEC §5.
   ///
   /// In ru, this message translates to:
-  /// **'Нет соединения. Проверьте интернет и попробуйте снова'**
+  /// **'Нет сети. Проверьте подключение'**
   String get commonNoConnection;
 
   /// Тост общей ошибки: 5xx, нечитаемый ответ, неизвестный сбой.
@@ -147,6 +147,426 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'не выполнено'**
   String get kitA11yRuleNotMet;
+
+  /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
+  ///
+  /// In ru, this message translates to:
+  /// **'AlimentGo'**
+  String get authWordmark;
+
+  /// S0: подпись под вордмарком. В sentence case — капсом её делает экран.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взыскание алиментов'**
+  String get authWordmarkCaption;
+
+  /// S0: первая карточка пути на фоне (анкета → ситуация → план). Число шагов — ⏳ дизайнер №30.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета — 5 шагов'**
+  String get authDisclaimerStepForm;
+
+  /// S0: вторая карточка пути на фоне.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ситуация своими словами'**
+  String get authDisclaimerStepSituation;
+
+  /// S0: третья карточка пути на фоне, с галкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'План и документы'**
+  String get authDisclaimerStepPlan;
+
+  /// S0: заголовок шита дисклеймера.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прежде чем начать'**
+  String get authDisclaimerTitle;
+
+  /// S0: текст дисклеймера. Текст дисклеймера — ⏳ Q25: в релиз только после утверждения клиентом.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение собирает документы по правилам вашей ситуации, но не является юридической консультацией и не обещает результата. Подача документов и решения — за вами.'**
+  String get authDisclaimerText;
+
+  /// S0: первая обязательная отметка. Текст дисклеймера — ⏳ Q25: в релиз только после утверждения клиентом.
+  ///
+  /// In ru, this message translates to:
+  /// **'Понимаю, что приложение не заменяет юриста'**
+  String get authDisclaimerCheckLawyer;
+
+  /// S0: вторая обязательная отметка. Текст дисклеймера — ⏳ Q25: в релиз только после утверждения клиентом. Условие «18 лет, взыскатель» — тоже вопрос клиенту.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мне есть 18 лет, я взыскатель алиментов'**
+  String get authDisclaimerCheckAdult;
+
+  /// S0: главная кнопка шита; активна, только когда отмечены обе отметки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять и продолжить'**
+  String get authDisclaimerAccept;
+
+  /// S0: подпись под кнопкой. Часть authDisclaimerPolicyLink обязана дословно входить в эту строку. Политика и согласие на ПДн — ⏳ Q26.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжая, вы соглашаетесь с политикой конфиденциальности'**
+  String get authDisclaimerPolicy;
+
+  /// S0: часть подписи authDisclaimerPolicy, которая выглядит ссылкой и ведёт на политику.
+  ///
+  /// In ru, this message translates to:
+  /// **'политикой конфиденциальности'**
+  String get authDisclaimerPolicyLink;
+
+  /// S0: тост, если согласие не записалось на устройстве. ⏳ дизайнер — черновик: в пакете дизайна такого состояния нет.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить согласие. Попробуйте ещё раз'**
+  String get authDisclaimerNotSaved;
+
+  /// Вход, регистрация, восстановление: подпись поля почты.
+  ///
+  /// In ru, this message translates to:
+  /// **'E-mail'**
+  String get authEmailLabel;
+
+  /// Вход и регистрация: подпись поля пароля.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль'**
+  String get authPasswordLabel;
+
+  /// Ошибка под полем почты, когда адрес не распознан (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте адрес: в нём нет символа @ или домена'**
+  String get authEmailInvalid;
+
+  /// S1.1: заголовок шапки и первого блока экрана.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход'**
+  String get authLoginTitle;
+
+  /// S1.1: подзаголовок шапки.
+  ///
+  /// In ru, this message translates to:
+  /// **'или создайте аккаунт'**
+  String get authLoginHeaderSubtitle;
+
+  /// S1.1: пояснение под заголовком.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дела и документы хранятся в вашем аккаунте — на новом телефоне ничего не потеряется.'**
+  String get authLoginSubtitle;
+
+  /// S1.1: ссылка справа под полями, ведёт на восстановление пароля.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забыли пароль?'**
+  String get authLoginForgotPassword;
+
+  /// S1.1-e: та же ссылка после ошибки пароля.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить пароль'**
+  String get authLoginRestorePassword;
+
+  /// S1.1: главная кнопка.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get authLoginSubmit;
+
+  /// S1.1: вторичная кнопка, ведёт на регистрацию. После ошибки пароля скрывается.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать аккаунт'**
+  String get authLoginCreateAccount;
+
+  /// S1.1-e: ошибка под полем пароля при неверной паре почта/пароль (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный пароль. Проверьте раскладку или восстановите пароль'**
+  String get authLoginInvalidCredentials;
+
+  /// S1.1: тост, если сервер не ответил (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось войти. Попробуйте ещё раз'**
+  String get authLoginServerError;
+
+  /// S1.2 и S1.3: заголовок шапки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регистрация'**
+  String get authRegisterHeaderTitle;
+
+  /// S1.2 и S1.3: подзаголовок шапки. Для S1.3 — ⏳ дизайнер №6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг 1 · почта и пароль'**
+  String get authRegisterHeaderSubtitle;
+
+  /// S1.2: заголовок экрана.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать аккаунт'**
+  String get authRegisterTitle;
+
+  /// S1.2: пояснение под заголовком.
+  ///
+  /// In ru, this message translates to:
+  /// **'Понадобится только почта. Имя, адрес и данные дела спросим позже — в анкете.'**
+  String get authRegisterSubtitle;
+
+  /// S1.2: требование к паролю в пилюле. В sentence case — капсом его делает пилюля.
+  ///
+  /// In ru, this message translates to:
+  /// **'От 8 символов'**
+  String get authPasswordRuleLength;
+
+  /// S1.2: требование к паролю в пилюле.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть цифра'**
+  String get authPasswordRuleDigit;
+
+  /// S1.2: необязательное требование к паролю в пилюле.
+  ///
+  /// In ru, this message translates to:
+  /// **'Желательно — заглавная'**
+  String get authPasswordRuleCapital;
+
+  /// S1.2: обязательная отметка согласия. Текст и число отметок — ⏳ Q26.
+  ///
+  /// In ru, this message translates to:
+  /// **'Согласен с политикой и обработкой данных'**
+  String get authRegisterPolicyConsent;
+
+  /// S1.2: баннер (замок) — зачем почта.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почта нужна для входа и уведомлений о сроках. Рассылок не будет.'**
+  String get authRegisterWhyEmail;
+
+  /// S1.2: главная кнопка в липкой панели.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать аккаунт'**
+  String get authRegisterSubmit;
+
+  /// S1.2: подпись под кнопкой. Часть authRegisterHaveAccountLink обязана дословно входить в эту строку.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже есть аккаунт? Войти'**
+  String get authRegisterHaveAccount;
+
+  /// S1.2: часть подписи authRegisterHaveAccount, которая выглядит ссылкой и возвращает на вход.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get authRegisterHaveAccountLink;
+
+  /// S1.2: ошибка под полем почты, если аккаунт уже есть (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'На эту почту уже есть аккаунт. Войдите или восстановите пароль'**
+  String get authRegisterEmailTaken;
+
+  /// S1.2: тост, если сервер не ответил. ⏳ дизайнер №20 — черновик в формате SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось создать аккаунт. Попробуйте ещё раз'**
+  String get authRegisterServerError;
+
+  /// S1.3: заголовок экрана.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите код из письма'**
+  String get authVerifyTitle;
+
+  /// S1.3: пояснение; адрес экран выделяет начертанием.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправили шестизначный код на {email}.'**
+  String authVerifySubtitle(String email);
+
+  /// S1.3: отсчёт до повтора кода, раз в секунду; S1.5 — до повторной ссылки. time — мм:сс.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить снова можно через {time}'**
+  String authVerifyResendIn(String time);
+
+  /// S1.3: ссылка (или кнопка после ошибки) повторной отправки кода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить код повторно'**
+  String get authVerifyResend;
+
+  /// S1.3-e: ошибка под полем кода (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Код не подошёл. Проверьте последнее письмо — предыдущие коды уже не действуют'**
+  String get authVerifyCodeInvalid;
+
+  /// S1.3: ошибка под полем кода, если срок кода истёк. ⏳ дизайнер №24 — черновик из нашего предложения.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код устарел. Запросите новый'**
+  String get authVerifyCodeExpired;
+
+  /// S1.3: блокировка после неверных попыток; minutes — сколько осталось, с сервера. ⏳ дизайнер №2 — черновик: текст SPEC с подстановкой вместо «15 минут».
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много попыток. Новый код можно запросить через {minutes} мин'**
+  String authVerifyCodeLocked(int minutes);
+
+  /// S1.3: главная кнопка в липкой панели.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить'**
+  String get authVerifySubmit;
+
+  /// S1.3: тост, если сервер не ответил при проверке кода. ⏳ дизайнер №27 — черновик в формате SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось проверить код. Попробуйте ещё раз'**
+  String get authVerifyServerError;
+
+  /// S1.3: тост, если сервер не ответил при повторной отправке кода. ⏳ дизайнер №27 — черновик в формате SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось отправить код. Попробуйте ещё раз'**
+  String get authResendServerError;
+
+  /// S1.4: заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт готов'**
+  String get authCreatedTitle;
+
+  /// S1.4: что будет дальше. Состав анкеты — ⏳ дизайнер №30.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дальше — короткая анкета: стороны, дети, исполнительный документ, производство. Займёт около семи минут, прерваться можно в любой момент.'**
+  String get authCreatedText;
+
+  /// S1.4: заголовок карточки. В sentence case — капсом его делает карточка.
+  ///
+  /// In ru, this message translates to:
+  /// **'Понадобится под рукой'**
+  String get authCreatedRequirementsTitle;
+
+  /// S1.4: строка карточки «понадобится».
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнительный лист или судебный приказ'**
+  String get authCreatedRequirementWrit;
+
+  /// S1.4: строка карточки «понадобится».
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО и дата рождения должника'**
+  String get authCreatedRequirementDebtor;
+
+  /// S1.4: строка карточки «понадобится».
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер производства, если оно возбуждено'**
+  String get authCreatedRequirementCase;
+
+  /// S1.4: главная кнопка, ведёт в анкету.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполнить анкету'**
+  String get authCreatedStart;
+
+  /// S1.4: подпись под кнопкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документов под рукой нет? Начните — поля можно заполнить позже'**
+  String get authCreatedHint;
+
+  /// S1.5: заголовок шапки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановление'**
+  String get authResetHeaderTitle;
+
+  /// S1.5: подзаголовок шапки. ⏳ дизайнер №4: по ссылке меняют пароль, а не входят.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход по ссылке из письма'**
+  String get authResetHeaderSubtitle;
+
+  /// S1.5: заголовок экрана.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить пароль'**
+  String get authResetTitle;
+
+  /// S1.5: пояснение под заголовком.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришлём ссылку для нового пароля. Ссылка действует час и открывается один раз.'**
+  String get authResetSubtitle;
+
+  /// S1.5: главная кнопка в липкой панели.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить ссылку'**
+  String get authResetSubmit;
+
+  /// S1.5: тост, если сервер не ответил. ⏳ дизайнер №34 — черновик в формате SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось отправить ссылку. Попробуйте ещё раз'**
+  String get authResetServerError;
+
+  /// S1.5-ok: заголовок диалога.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка отправлена'**
+  String get authLinkSentTitle;
+
+  /// S1.5-ok: текст диалога.
+  ///
+  /// In ru, this message translates to:
+  /// **'Письмо ушло на {email}. Ссылка действует час. Не пришло за пять минут — проверьте «Спам».'**
+  String authLinkSentText(String email);
+
+  /// S1.5-ok: кнопка диалога, возвращает на вход.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти ко входу'**
+  String get authLinkSentAction;
+
+  /// S1.5-err: заголовок диалога. Тот же диалог — когда не ушло письмо с кодом при регистрации, повторе кода и входе в неподтверждённый аккаунт (⏳ дизайнер №38).
+  ///
+  /// In ru, this message translates to:
+  /// **'Письмо не отправилось'**
+  String get authMailFailedTitle;
+
+  /// S1.5-err: текст диалога.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервис почты не ответил. Аккаунт в порядке — попробуйте ещё раз через минуту.'**
+  String get authMailFailedText;
+
+  /// S1.5-err: кнопка диалога — закрыть диалог и остаться на экране.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попробовать ещё раз'**
+  String get authMailFailedRetry;
+
+  /// S1.5-err: ссылка под кнопкой диалога — вернуться на вход.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться ко входу'**
+  String get authMailFailedBack;
 }
 
 class _AppLocalizationsDelegate

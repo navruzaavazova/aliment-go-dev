@@ -32,7 +32,7 @@ void main() {
       expect(dictionary.commonRetry, 'Повторить');
       expect(
         dictionary.commonNoConnection,
-        'Нет соединения. Проверьте интернет и попробуйте снова',
+        'Нет сети. Проверьте подключение',
       );
       expect(
         dictionary.commonSomethingWentWrong,
