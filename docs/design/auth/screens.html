@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 34px;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:4px var(--olz-screen-padding) 12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding);display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-success{background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)}
+.badge-wait{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.doc{display:flex;align-items:center;gap:10px;min-height:40px}
+.doc-t{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.h2{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.sub{margin:4px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)}
+.dlg-scrim{position:absolute;inset:0;background:var(--olz-scrim);display:flex;align-items:center;justify-content:center;padding:0 24px}
+.dlg{width:100%;box-sizing:border-box;background:var(--olz-container-low);border-radius:var(--olz-radius-card);padding:22px 20px 18px;box-shadow:0 16px 44px var(--olz-sheet-shadow-color);text-align:center}
+.dlg-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0006 · 01 Онбординг и вход</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Экраны S0–S1. Способ входа — e-mail и пароль. Регистрация в три экрана: данные → код на почту → готово. Стиль Olamiz, корпус iPhone 402 × 874.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px">Пакет: <a href="AG-0006 Пакет для разработки.dc.html">оглавление</a> · <a href="SPEC.md">SPEC.md</a> · <a href="README.md">README.md</a> · <a href="../AG-0005/SPEC.md">правила кита AG-0005</a> · <a href="../../uploads/Alimony/Alimony UI Kit.dc.html">UI-кит</a></p>
+
+<section class="sec" id="s0">
+<h2 class="sec-h"><a class="oid" href="#s0">S0</a>Старт · дисклеймер</h2>
+<p class="sec-d">Дисклеймер — шит на первом экране: продолжить можно, только отметив оба пункта. Фон объясняет путь: анкета → ситуация → план.</p>
+<div class="row">
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div style="height:100%;display:flex;flex-direction:column;background:var(--olz-background);position:relative;overflow:hidden">
+<div style="position:absolute;inset:0;background-image:linear-gradient(var(--olz-outline-variant) 1px,transparent 1px),linear-gradient(90deg,var(--olz-outline-variant) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.4) 55%,transparent 80%);-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.4) 55%,transparent 80%)"></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative;padding:40px var(--olz-screen-padding) 0">
+<div style="display:flex;flex-direction:column;gap:10px;max-width:340px;white-space:nowrap">
+<div class="glass" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--olz-radius-field);transform:rotate(-2deg);align-self:flex-start"><span class="num" style="width:24px;height:24px">1</span><span style="font:var(--olz-text-row-title);color:var(--olz-on-surface)">Анкета — 5 шагов</span></div>
+<div class="glass" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--olz-radius-field);transform:rotate(1.5deg);align-self:flex-start;margin-left:38px"><span class="num" style="width:24px;height:24px">2</span><span style="font:var(--olz-text-row-title);color:var(--olz-on-surface)">Ситуация своими словами</span></div>
+<div class="glass" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--olz-radius-field);transform:rotate(-1deg);align-self:flex-start;margin-left:12px"><span class="num" style="width:24px;height:24px;background:var(--olz-primary);color:var(--olz-on-primary)">3</span><span style="font:var(--olz-text-row-title);color:var(--olz-on-surface)">План и документы</span><span class="msr" style="font-size:18px;color:var(--olz-success);font-variation-settings:'FILL' 1">check_circle</span></div>
+</div>
+<div style="margin-top:18px">
+<p style="margin:0;font:var(--olz-text-splash-wordmark);letter-spacing:var(--olz-tracking-splash);color:var(--olz-on-surface)">AlimentGo</p>
+<p style="margin:6px 0 0;font:var(--olz-text-splash-caption);letter-spacing:var(--olz-tracking-splash);color:var(--olz-on-surface-muted)">ВЗЫСКАНИЕ АЛИМЕНТОВ</p>
+</div>
+</div>
+<div style="flex:none;background:var(--olz-container-low);border-top:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-sheet) var(--olz-radius-sheet) 0 0;padding:10px var(--olz-screen-padding) 44px;position:relative">
+<div style="width:36px;height:4px;border-radius:var(--olz-radius-pill);background:var(--olz-sheet-handle);margin:0 auto 18px"></div>
+<p class="h2">Прежде чем начать</p>
+<p class="sub" style="margin-top:8px">Приложение собирает документы по правилам вашей ситуации, но не является юридической консультацией и не обещает результата. Подача документов и решения — за вами.</p>
+<div style="display:flex;flex-direction:column;gap:8px;margin:16px 0 18px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ ck1 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ ck2 }}" hint-size="100%,54px"></x-import>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnAccept }}" hint-size="100%,54px"></x-import>
+<p style="margin:12px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Продолжая, вы соглашаетесь с <a href="#s0">политикой конфиденциальности</a></p>
+</div>
+</div>
+</x-import>
+<div class="mono">S0 Старт · дисклеймер</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="s1">
+<h2 class="sec-h"><a class="oid" href="#s1">S1</a>Вход</h2>
+<p class="sec-d">Два поля, одно главное действие. Ошибка говорит, что не так и что делать. Регистрация — вторичной кнопкой, не отдельной вкладкой: переключатель «Вход / Регистрация» удваивает промахи на дешёвых экранах.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrLogin }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="gap:14px">
+<div style="padding:8px 0 2px"><p class="h2">Вход</p><p class="sub">Дела и документы хранятся в вашем аккаунте — на новом телефоне ничего не потеряется.</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="E-mail" value="m.ivanova@mail.ru" on-change="{{ noop }}" input-type="email" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Пароль" value="••••••••••" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<div style="display:flex;justify-content:flex-end"><span style="display:inline-flex;align-items:center;min-height:var(--olz-min-touch);font:var(--olz-text-chip);color:var(--olz-accent-text)">Забыли пароль?</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnLogin }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRegister }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">S1.1 Вход</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrLogin }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="gap:14px">
+<div style="padding:8px 0 2px"><p class="h2">Вход</p><p class="sub">Дела и документы хранятся в вашем аккаунте — на новом телефоне ничего не потеряется.</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="E-mail" value="m.ivanova@mail.ru" on-change="{{ noop }}" input-type="email" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Пароль" value="••••••••" on-change="{{ noop }}" state="error" error-text="Неверный пароль. Проверьте раскладку или восстановите пароль" hint-size="100%,100px"></x-import>
+<div style="display:flex;justify-content:flex-end"><span style="display:inline-flex;align-items:center;min-height:var(--olz-min-touch);font:var(--olz-text-chip);color:var(--olz-accent-text)">Восстановить пароль</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnLogin }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">S1.1 · ошибка пароля</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s1r">
+<h2 class="sec-h"><a class="oid" href="#s1r">S1.2</a>Регистрация</h2>
+<p class="sec-d">Минимум полей: почта, пароль и согласие. Требования к паролю показаны заранее и гаснут по мере выполнения — не после отказа. Код подтверждения — <code>OtpField</code> кита, 6 ячеек. Последний экран не поздравляет, а ведёт к делу.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrReg }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="gap:14px">
+<div style="padding:8px 0 2px"><p class="h2">Создать аккаунт</p><p class="sub">Понадобится только почта. Имя, адрес и данные дела спросим позже — в анкете.</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="E-mail" value="m.ivanova@mail.ru" on-change="{{ noop }}" input-type="email" hint-size="100%,80px"></x-import>
+<div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Пароль" value="••••••••••" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<span class="pill pill-success"><span class="msr" style="font-size:13px">check</span>ОТ 8 СИМВОЛОВ</span>
+<span class="pill pill-success"><span class="msr" style="font-size:13px">check</span>ЕСТЬ ЦИФРА</span>
+<span class="pill pill-neutral">ЖЕЛАТЕЛЬНО — ЗАГЛАВНАЯ</span>
+</div>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ ckPolicy }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibWhyEmail }}" hint-size="100%,64px"></x-import>
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnCreate }}" hint-size="100%,54px"></x-import>
+<p style="margin:10px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Уже есть аккаунт? <a href="#s1">Войти</a></p>
+</div>
+</div>
+</x-import>
+<div class="mono">S1.2 Регистрация</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrReg }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="gap:14px">
+<div style="padding:8px 0 2px"><p class="h2">Введите код из письма</p><p class="sub">Отправили шестизначный код на <b style="color:var(--olz-on-surface);font-weight:600">m.ivanova@mail.ru</b>.</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.OtpField" length="{{ six }}" code="4915" on-change="{{ noop }}" state="focused" style="align-self:center;transform:scale(.92);transform-origin:center" hint-size="100%,62px"></x-import>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px">
+<p style="margin:0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Отправить снова можно через 00:42</p>
+<span style="display:inline-flex;align-items:center;min-height:var(--olz-min-touch);font:var(--olz-text-chip);color:var(--olz-on-surface-disabled)">Отправить код повторно</span>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnConfirmOff }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S1.3 Подтверждение почты</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrReg }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="gap:14px">
+<div style="padding:8px 0 2px"><p class="h2">Введите код из письма</p><p class="sub">Отправили шестизначный код на <b style="color:var(--olz-on-surface);font-weight:600">m.ivanova@mail.ru</b>.</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.OtpField" length="{{ six }}" code="491533" on-change="{{ noop }}" state="error" style="align-self:center;transform:scale(.92);transform-origin:center" hint-size="100%,62px"></x-import>
+<p style="margin:2px 0 0;text-align:center;font:var(--olz-text-hint);color:var(--olz-error)">Код не подошёл. Проверьте последнее письмо — предыдущие коды уже не действуют.</p>
+<div style="display:flex;justify-content:center"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnResend }}" hint-size="100%,46px"></x-import></div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnConfirmOff }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S1.3 · код не подошёл</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 var(--olz-screen-padding)">
+<span style="width:76px;height:76px;border-radius:50%;background:var(--olz-tint-success);border:1px solid var(--olz-border-success);display:grid;place-items:center"><span class="msr" style="font-size:36px;color:var(--olz-success);font-variation-settings:'FILL' 1">check_circle</span></span>
+<div>
+<p class="h2" style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display)">Аккаунт готов</p>
+<p class="sub" style="margin-top:8px">Дальше — короткая анкета: стороны, дети, исполнительный документ, производство. Займёт около семи минут, прерваться можно в любой момент.</p>
+</div>
+<div class="glass" style="padding:14px 15px">
+<p class="caps" style="margin:0 0 8px">ПОНАДОБИТСЯ ПОД РУКОЙ</p>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">gavel</span><span class="doc-t">Исполнительный лист или судебный приказ</span></div>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">person</span><span class="doc-t">ФИО и дата рождения должника</span></div>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">receipt_long</span><span class="doc-t">Номер производства, если оно возбуждено</span></div>
+</div>
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnStartForm }}" hint-size="100%,54px"></x-import>
+<p style="margin:10px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Документов под рукой нет? Начните — поля можно заполнить позже</p>
+</div>
+</div>
+</x-import>
+<div class="mono">S1.4 Аккаунт создан</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrRecover }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="gap:14px">
+<div style="padding:8px 0 2px"><p class="h2">Восстановить пароль</p><p class="sub">Пришлём ссылку для нового пароля. Ссылка действует час и открывается один раз.</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="E-mail" value="m.ivanova@mail.ru" on-change="{{ noop }}" input-type="email" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibRecoverSent }}" hint-size="100%,72px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSendLink }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S1.5 Восстановление пароля</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrRecover }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="gap:14px">
+<div style="padding:8px 0 2px"><p class="h2">Восстановить пароль</p><p class="sub">Пришлём ссылку для нового пароля. Ссылка действует час и открывается один раз.</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="E-mail" value="m.ivanova@mail.ru" on-change="{{ noop }}" input-type="email" hint-size="100%,80px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSendLink }}" hint-size="100%,54px"></x-import></div>
+<div class="dlg-scrim">
+<div class="dlg">
+<span class="dlg-ic" style="background:var(--olz-tint-success);border:1px solid var(--olz-border-success)"><span class="msr" style="font-size:26px;color:var(--olz-success);font-variation-settings:'FILL' 1">check_circle</span></span>
+<p class="h2" style="margin-top:14px">Ссылка отправлена</p>
+<p class="sub">Письмо ушло на m.ivanova@mail.ru. Ссылка действует час. Не пришло за пять минут — проверьте «Спам».</p>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnToLogin }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono">S1.5 · ссылка отправлена</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrRecover }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="gap:14px">
+<div style="padding:8px 0 2px"><p class="h2">Восстановить пароль</p><p class="sub">Пришлём ссылку для нового пароля. Ссылка действует час и открывается один раз.</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="E-mail" value="m.ivanova@mail.ru" on-change="{{ noop }}" input-type="email" hint-size="100%,80px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSendLink }}" hint-size="100%,54px"></x-import></div>
+<div class="dlg-scrim">
+<div class="dlg">
+<span class="dlg-ic" style="background:var(--olz-tint-error);border:1px solid var(--olz-border-error)"><span class="msr" style="font-size:26px;color:var(--olz-error)">error</span></span>
+<p class="h2" style="margin-top:14px">Письмо не отправилось</p>
+<p class="sub">Сервис почты не ответил. Аккаунт в порядке — попробуйте ещё раз через минуту.</p>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRetryLink }}" hint-size="100%,54px"></x-import>
+<a href="#s1" style="text-align:center;font:var(--olz-text-caption);min-height:var(--olz-min-touch);display:flex;align-items:center;justify-content:center">Вернуться ко входу</a>
+</div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono">S1.5 · ошибка отправки</div>
+</div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    return {
+      noop, six: 6,
+      hdrLogin: back('Вход', 'или создайте аккаунт'),
+      hdrReg: back('Регистрация', 'Шаг 1 · почта и пароль'),
+      hdrRecover: back('Восстановление', 'Вход по ссылке из письма'),
+      ck1: { title: 'Понимаю, что приложение не заменяет юриста', checked: true, onChanged: noop },
+      ck2: { title: 'Мне есть 18 лет, я взыскатель алиментов', checked: true, onChanged: noop },
+      ckPolicy: { title: 'Согласен с политикой и обработкой данных', checked: true, onChanged: noop },
+      btnAccept: btn('Принять и продолжить', { variant: 'primaryGlow' }),
+      btnLogin: btn('Войти', { variant: 'primaryGlow' }),
+      btnRegister: btn('Создать аккаунт', { variant: 'secondary' }),
+      btnCreate: btn('Создать аккаунт', { variant: 'primaryGlow' }),
+      btnConfirmOff: { label: 'Подтвердить', variant: 'primary', size: 'lg54', isEnabled: false },
+      btnResend: btn('Отправить код повторно', { variant: 'secondary', size: 'sm46', expanded: false }),
+      btnStartForm: btn('Заполнить анкету', { variant: 'primaryGlow', leading: 'arrow_forward' }),
+      btnSendLink: btn('Отправить ссылку', { variant: 'primaryGlow' }),
+      btnToLogin: btn('Перейти ко входу', { variant: 'primaryGlow' }),
+      btnRetryLink: btn('Попробовать ещё раз', { variant: 'primaryGlow' }),
+      ibWhyEmail: { icon: 'lock', tone: 'surface', text: 'Почта нужна для входа и уведомлений о сроках. Рассылок не будет.' },
+      ibWrongMail: { icon: 'check_circle', tone: 'info', text: 'Письмо отправлено на m.ivanova@mail.ru. Не пришло за пять минут — проверьте «Спам».', actionLabel: 'Изменить почту', onAction: noop },
+      ibRecoverSent: { icon: 'check_circle', tone: 'info', text: 'Письмо отправлено на m.ivanova@mail.ru. Не пришло за пять минут — проверьте «Спам».', actionLabel: 'Ещё раз', onAction: noop },
+    };
+  }
+}
+</script>
+</body>
+</html>

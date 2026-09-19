@@ -53,7 +53,7 @@ servers:
 
 tags:
   - name: auth
-    description: Сессия — обновление пары токенов (способ входа — ⏳ Q10)
+    description: Вход по почте и паролю, регистрация, восстановление пароля, обновление пары токенов (D41)
   - name: meta
     description: Версии — проверка обновления при старте
   - name: cases
@@ -112,6 +112,254 @@ paths:
                     detail:
                       code: refresh_invalid
                       message: Refresh token is invalid or expired
+
+  # --- Вход (AG-0006, D41) -------------------------------------------------
+  # Способ входа — e-mail и пароль. Все пять — без Authorization и proposed: ждут подтверждения бэкенда.
+  # Числа (срок кода, попытки, паузы) — предложение бэкенду; клиент их не зашивает, а берёт
+  # из ответов: `resend_after_sec`, `retry_after_sec`, `attempts_left`.
+  # Неверная пара почта/пароль — 400, а не 401: на 401 клиент запускает refresh (AG-0003).
+  /api/v1/auth/register:
+    post:
+      x-status: proposed # AG-0006; ждёт подтверждения бэкенда
+      operationId: register
+      tags: [auth]
+      summary: Регистрация — создать неподтверждённый аккаунт и выслать код на почту (S1.2)
+      description: >
+        Создаёт аккаунт в статусе «почта не подтверждена» и отправляет на почту код из 6 цифр
+        (живёт 10 мин; новый код гасит предыдущие). Повторная регистрация неподтверждённой почты —
+        не ошибка: пароль перезаписывается, уходит новый код (владелец аккаунта определится вводом кода).
+        Если окно повтора ещё не истекло, новый код не шлётся, действует прежний, а `resend_after_sec` —
+        остаток окна. Почта сравнивается после trim и приведения к нижнему регистру.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '202':
+          description: Код отправлен (или действует прежний — см. описание)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailSent'
+        '409':
+          description: >
+            `email_taken` — на эту почту уже есть подтверждённый аккаунт. Регистрация существование
+            аккаунта раскрывает — осознанно (D41); восстановление пароля — нет.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                email_taken:
+                  value:
+                    detail:
+                      code: email_taken
+                      message: Account with this email already exists
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/MailUnavailable'
+
+  /api/v1/auth/email/verify:
+    post:
+      x-status: proposed # AG-0006; ждёт подтверждения бэкенда
+      operationId: verifyEmail
+      tags: [auth]
+      summary: Подтверждение почты кодом из письма — выдаёт первую пару токенов (S1.3)
+      description: >
+        Верный код подтверждает почту и открывает сессию. 5 неверных попыток подряд блокируют
+        ввод на 15 мин: пока идёт блокировка, код не проверяется и новый не выдаётся.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailRequest'
+      responses:
+        '200':
+          description: Почта подтверждена, сессия открыта
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '400':
+          description: >
+            `code_invalid` — код неверен, `attempts_left` ≥ 1 — сколько попыток осталось;
+            `code_expired` — срок кода истёк или активного кода для почты нет (в том числе почта
+            уже подтверждена или аккаунта нет — не раскрываем).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                code_invalid:
+                  value:
+                    detail:
+                      code: code_invalid
+                      message: Verification code is invalid
+                      attempts_left: 3
+                code_expired:
+                  value:
+                    detail:
+                      code: code_expired
+                      message: Verification code has expired
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/CodeLocked'
+
+  /api/v1/auth/email/resend:
+    post:
+      x-status: proposed # AG-0006; ждёт подтверждения бэкенда
+      operationId: resendEmailCode
+      tags: [auth]
+      summary: Выслать код подтверждения повторно (S1.3)
+      description: >
+        Новый код гасит предыдущие. Ответ одинаковый для любой валидной почты — существование
+        и статус аккаунта не раскрываются. Окно повтора — 60 с.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        '202':
+          description: Код отправлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailSent'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: >
+            `rate_limited` — окно повтора не истекло; `code_locked` — ввод кода заблокирован
+            после исчерпания попыток. В обоих случаях `retry_after_sec` — через сколько секунд можно снова.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                rate_limited:
+                  value:
+                    detail:
+                      code: rate_limited
+                      message: Too many requests
+                      retry_after_sec: 42
+                code_locked:
+                  value:
+                    detail:
+                      code: code_locked
+                      message: Too many attempts
+                      retry_after_sec: 900
+        '503':
+          $ref: '#/components/responses/MailUnavailable'
+
+  /api/v1/auth/login:
+    post:
+      x-status: proposed # AG-0006; ждёт подтверждения бэкенда
+      operationId: login
+      tags: [auth]
+      summary: Вход по почте и паролю (S1.1)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Сессия открыта
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '400':
+          description: >
+            `invalid_credentials` — неверная пара почта/пароль; какое поле неверно, не раскрываем.
+            Не 401: 401 запускает refresh.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalid_credentials:
+                  value:
+                    detail:
+                      code: invalid_credentials
+                      message: Invalid email or password
+        '403':
+          description: >
+            `email_not_verified` — пароль верен, но почта не подтверждена. Сервер сам отправляет
+            новый код (с учётом окна повтора, как при регистрации) и отдаёт `resend_after_sec`;
+            клиент ведёт на S1.3. При неверном пароле — `invalid_credentials`: статус аккаунта
+            без пароля не раскрывается.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                email_not_verified:
+                  value:
+                    detail:
+                      code: email_not_verified
+                      message: Email is not verified
+                      resend_after_sec: 60
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/MailUnavailable'
+
+  /api/v1/auth/password/reset:
+    post:
+      x-status: proposed # AG-0006; ждёт подтверждения бэкенда
+      operationId: requestPasswordReset
+      tags: [auth]
+      summary: Выслать ссылку для нового пароля (S1.5)
+      description: >
+        Ссылка действует час и открывается один раз. Ответ одинаковый для любой валидной почты —
+        существование аккаунта не раскрывается. Не чаще раза в минуту на почту.
+        Что открывает ссылка (веб-страница бэкенда или экран приложения) — вопрос к дизайну AG-0006;
+        эндпоинта установки нового пароля пока нет.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        '202':
+          description: Ссылка отправлена (или почта неизвестна — ответ тот же)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailSent'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: >
+            `rate_limited` — повтор раньше минуты; `retry_after_sec` — через сколько секунд можно снова.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                rate_limited:
+                  value:
+                    detail:
+                      code: rate_limited
+                      message: Too many requests
+                      retry_after_sec: 37
+        '503':
+          $ref: '#/components/responses/MailUnavailable'
 
   /api/v1/meta:
     get:
@@ -603,6 +851,67 @@ components:
           type: string
         refresh_token:
           type: string
+    # --- Вход (AG-0006) --------------------------------------------------------
+    # Пароль и почта — ПДн аккаунта: в модель не уходят (их нет в facts), в логи не пишутся (D7).
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+      description: Сервер сравнивает после trim и приведения к нижнему регистру.
+      example: m.ivanova@mail.ru
+      x-pii: true
+    Password:
+      type: string
+      minLength: 8
+      maxLength: 128
+      pattern: '\d'
+      description: >
+        От 8 до 128 символов, хотя бы одна цифра; любые символы, в том числе кириллица.
+        Заглавная — желательна, не обязательна.
+      x-pii: true
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          $ref: '#/components/schemas/Password'
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        password:
+          type: string
+          description: Правила пароля при входе не проверяются — только пара почта/пароль.
+          x-pii: true
+    VerifyEmailRequest:
+      type: object
+      required: [email, code]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        code:
+          type: string
+          pattern: '^\d{6}$'
+          example: '491533'
+    EmailRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+    EmailSent:
+      type: object
+      required: [resend_after_sec]
+      properties:
+        resend_after_sec:
+          type: integer
+          minimum: 0
+          description: Через сколько секунд можно запросить письмо снова; клиент показывает отсчёт.
+          example: 60
     # --- Общее ----------------------------------------------------------------
     Meta:
       type: object
@@ -1467,7 +1776,7 @@ components:
   responses:
     Unauthorized:
       description: >
-        Нет токена или он протух — `unauthorized`. Способ входа и выдача токена — ⏳ Q10.
+        Нет токена или он протух — `unauthorized`. Первая пара — `/auth/email/verify` или `/auth/login` (AG-0006).
       content:
         application/json:
           schema:
@@ -1493,6 +1802,30 @@ components:
                   code: validation_error
                   message: Request validation failed
                   fields: [answers.0.question_id]
+
+    MailUnavailable:
+      description: >
+        `mail_unavailable` — сервис почты не принял письмо; аккаунт и коды не тронуты,
+        повтор — позже (S1.5-err).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    CodeLocked:
+      description: >
+        `code_locked` — 5 неверных кодов подряд, ввод заблокирован; `retry_after_sec` — сколько
+        секунд до конца блокировки.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            code_locked:
+              value:
+                detail:
+                  code: code_locked
+                  message: Too many attempts
+                  retry_after_sec: 900
 
   parameters:
     CaseId:
@@ -1542,7 +1875,7 @@ components:
       bearerFormat: JWT
       description: >
         Access-JWT из пары `TokenPair`; при 401 клиент обновляет пару через
-        `/api/v1/auth/refresh` (AG-0003). Способ входа и выдача первой пары — ⏳ Q10.
+        `/api/v1/auth/refresh` (AG-0003). Первая пара — `/auth/email/verify` или `/auth/login` (AG-0006).
 
 security:
   - bearerAuth: []
