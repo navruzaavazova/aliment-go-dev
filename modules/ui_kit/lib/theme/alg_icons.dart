@@ -1,0 +1,128 @@
+import 'package:flutter/widgets.dart';
+import 'package:material_symbols_icons/symbols.dart';
+
+/// Иконки кита — Material Symbols Rounded, набор SPEC (`tokens.json` →
+/// `semantic.icons`) плюс то, что нужно компонентам кита.
+///
+/// Фасад поверх `material_symbols_icons` по трём причинам: в самом пакете
+/// `Symbols.name` — это outlined, а кит рисует rounded (`Symbols.name_rounded`),
+/// имена там в snake_case, и смена источника иконок (свой subset-шрифт вместо
+/// 32 МБ пакета) должна править один файл, а не полсотни виджетов.
+///
+/// Ось FILL задаётся не здесь, а в месте применения — `Icon(..., fill: 1)`:
+/// у одной и той же иконки залитый и контурный вид означают разные состояния
+/// (`check_circle` готового документа залит).
+///
+/// Размеры — `AlgShapes.icon*`: в строке 18, по умолчанию 20, в кнопке 22,
+/// в пустом состоянии 26.
+abstract final class AlgIcons {
+  // --- Навигация ---
+
+  /// Назад в заголовке экрана.
+  static const IconData arrowBack = Symbols.arrow_back_rounded;
+
+  /// Следующий шаг; строка-выход у отписки.
+  static const IconData arrowForward = Symbols.arrow_forward_rounded;
+
+  /// Закрыть модальный экран или шит.
+  static const IconData close = Symbols.close_rounded;
+
+  /// Переход вглубь: `LinkRow`, строки списка.
+  static const IconData chevronRight = Symbols.chevron_right_rounded;
+
+  /// Раскрыть: факт, поле выбора.
+  static const IconData expandMore = Symbols.expand_more_rounded;
+
+  /// Свернуть раскрытый факт.
+  static const IconData expandLess = Symbols.expand_less_rounded;
+
+  // --- Состояния ---
+
+  /// Отметка в чекбоксе, выполненное требование.
+  static const IconData check = Symbols.check_rounded;
+
+  /// Готово: документ, заполненный факт, пройденная стадия (FILL 1).
+  static const IconData checkCircle = Symbols.check_circle_rounded;
+
+  /// Стадия впереди.
+  static const IconData radioUnchecked = Symbols.radio_button_unchecked_rounded;
+
+  /// Нужны данные: незаполненный факт, документ без полей.
+  static const IconData editNote = Symbols.edit_note_rounded;
+
+  /// Ждём: срок ответа второй стороны, шаблон готовится.
+  static const IconData schedule = Symbols.schedule_rounded;
+
+  /// Ответ получен, срок закрыт.
+  static const IconData eventAvailable = Symbols.event_available_rounded;
+
+  /// Недоступно.
+  static const IconData block = Symbols.block_rounded;
+
+  /// Данные не сохраняются и не уходят в модель.
+  static const IconData lock = Symbols.lock_rounded;
+
+  /// Правило платформы, справка.
+  static const IconData info = Symbols.info_rounded;
+
+  /// Подсказка, «что это значит».
+  static const IconData help = Symbols.help_rounded;
+
+  /// Нет соединения в строке-плашке.
+  static const IconData cloudOff = Symbols.cloud_off_rounded;
+
+  // --- Действия ---
+
+  /// Изменить.
+  static const IconData edit = Symbols.edit_rounded;
+
+  /// Скачать .docx.
+  static const IconData download = Symbols.download_rounded;
+
+  /// Обновить: повтор загрузки.
+  static const IconData refresh = Symbols.refresh_rounded;
+
+  /// Добавить.
+  static const IconData add = Symbols.add_rounded;
+
+  /// Поиск.
+  static const IconData search = Symbols.search_rounded;
+
+  /// Разобрать ситуацию — быстрое действие.
+  static const IconData bolt = Symbols.bolt_rounded;
+
+  // --- Предметы ---
+
+  /// Суд, пристав, исполнительное производство.
+  static const IconData gavel = Symbols.gavel_rounded;
+
+  /// Профиль, должник, взыскатель.
+  static const IconData person = Symbols.person_rounded;
+
+  /// Реквизиты, выплаты.
+  static const IconData receipt = Symbols.receipt_long_rounded;
+
+  /// Документ.
+  static const IconData description = Symbols.description_rounded;
+
+  /// Адрес, ОСП, регион.
+  static const IconData location = Symbols.location_on_rounded;
+
+  /// Ситуация своими словами, призыв к плану.
+  static const IconData chatBubble = Symbols.chat_bubble_rounded;
+
+  /// История дела.
+  static const IconData history = Symbols.history_rounded;
+
+  // --- Пустые состояния ---
+
+  /// Ничего нет.
+  static const IconData emptySearch = Symbols.search_off_rounded;
+
+  /// Нет связи.
+  static const IconData emptyOffline = Symbols.wifi_off_rounded;
+
+  /// Под фильтры ничего не подошло. В alimentgo не используется (SPEC §4):
+  /// нужен варианту `EmptyState` вне SPEC.
+  static const IconData emptyFilters = Symbols.filter_alt_off_rounded;
+}

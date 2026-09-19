@@ -16,6 +16,7 @@ workspace:
   - packages/common_base
   - modules/tokens
   - modules/debug_service
+  - modules/ui_kit
 
 dependencies:
   flutter:
@@ -32,6 +33,8 @@ dependencies:
     path: modules/tokens
   debug_service:
     path: modules/debug_service
+  ui_kit:
+    path: modules/ui_kit
 
   # Нужны CoreDiModule: SharedPreferences и FlutterSecureStorage регистрируются в корне.
   shared_preferences: 2.5.5

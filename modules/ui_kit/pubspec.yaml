@@ -1,0 +1,62 @@
+name: ui_kit
+description: UI-кит alimentgo на базе Olamiz DS — тема (AlgColors, AlgTypography, AlgShapes, AlgLayout) и компоненты. Единственный дом стилей приложения (D40).
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Строки кита (подписи Semantics) и context.locale.
+  common_base:
+    path: ../../packages/common_base
+
+  # Иконки кита — Material Symbols Rounded, ось FILL.
+  material_symbols_icons: 4.2960.0
+
+  # == у токенов темы: тест «lerp(t: 1) == other» ловит забытое поле в lerp,
+  # а DCL-правило list-all-equatable-fields — забытое поле в props.
+  equatable: 2.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: 1.0.5
+
+flutter:
+  uses-material-design: true
+
+  # Шрифты лежат в пакете, а не тянутся Google Fonts в рантайме: приложение
+  # рисует кит офлайн и одинаково во всех сборках. Статические начертания,
+  # а не переменный файл: pubspec выбирает вес по `weight`, без FontVariation.
+  # Ссылка из кода — с `package: 'ui_kit'` (см. AlgTypography).
+  # Лицензии — OFL, `assets/fonts/OFL-*.txt`.
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-ExtraBold.ttf
+          weight: 800
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700

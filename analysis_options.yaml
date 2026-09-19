@@ -181,6 +181,9 @@ dart_code_linter:
   metrics-exclude:
     - "**/test/**"
     - "**/src/localization/generated/**"
+    # copyWith палитры кита — таблица из 40 `??`, а не логика: цикломатическая
+    # сложность здесь ничего не измеряет. Правила на файл действуют, снята только метрика.
+    - "**/ui_kit/lib/theme/alg_colors.dart"
   rules:
     - avoid-cascade-after-if-null
     - avoid-double-slash-imports
