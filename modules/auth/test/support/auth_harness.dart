@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'auth_mocks.dart';
 import 'auth_test_module.dart';
 import 'fake_routers.dart';
+import 'fixtures.dart';
 import 'pump_auth.dart';
 
 /// Всё, что нужно виджет-тесту экрана входа: моки, роутеры, DI-модуль
@@ -39,6 +40,7 @@ class AuthHarness {
   final FakeDisclaimerRouter disclaimerRouter = FakeDisclaimerRouter();
   final FakeLoginRouter loginRouter = FakeLoginRouter();
   final FakeRegisterRouter registerRouter = FakeRegisterRouter();
+  final FakeVerifyEmailRouter verifyRouter = FakeVerifyEmailRouter();
 
   late final AuthTestDiModule module = AuthTestDiModule(mocks);
 
@@ -81,6 +83,24 @@ class AuthHarness {
   }) => pumpAuth(
     tester,
     RegisterScreen(router: registerRouter, module: module),
+    brightness: brightness,
+    textScale: textScale,
+    surfaceSize: surfaceSize,
+  );
+
+  Future<void> pumpVerifyEmail(
+    WidgetTester tester, {
+    VerifyEmailArgs? args,
+    Brightness brightness = Brightness.light,
+    double textScale = 1,
+    Size surfaceSize = authSurfaceSize,
+  }) => pumpAuth(
+    tester,
+    VerifyEmailScreen(
+      args: args ?? testVerifyArgs,
+      router: verifyRouter,
+      module: module,
+    ),
     brightness: brightness,
     textScale: textScale,
     surfaceSize: surfaceSize,

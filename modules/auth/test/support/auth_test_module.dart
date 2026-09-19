@@ -4,6 +4,8 @@ import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
 import 'package:auth/presentation/login/bloc/login_bloc.dart';
 import 'package:auth/presentation/register/bloc/register_bloc.dart';
 import 'package:auth/presentation/start/bloc/start_bloc.dart';
+import 'package:auth/presentation/verify_email/bloc/verify_email_bloc.dart';
+import 'package:auth/presentation/verify_email/verify_email_args.dart';
 import 'package:common_base/di.dart';
 
 import 'auth_mocks.dart';
@@ -29,6 +31,14 @@ class AuthTestDiModule extends AuthDiModule {
       ..registerFactory<RegisterBloc>(
         () =>
             RegisterBloc(readDraft: mocks.readDraft, register: mocks.register),
+      )
+      ..registerFactoryParam<VerifyEmailBloc, VerifyEmailArgs, void>(
+        (args, _) => VerifyEmailBloc(
+          args: args,
+          verifyEmail: mocks.verifyEmail,
+          resendCode: mocks.resendCode,
+          clock: mocks.clock,
+        ),
       );
   }
 }

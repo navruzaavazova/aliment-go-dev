@@ -8,7 +8,9 @@ import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
 import 'package:auth/domain/usecases/login_use_case.dart';
 import 'package:auth/domain/usecases/read_registration_draft_use_case.dart';
 import 'package:auth/domain/usecases/register_use_case.dart';
+import 'package:auth/domain/usecases/resend_code_use_case.dart';
 import 'package:auth/domain/usecases/resolve_start_target_use_case.dart';
+import 'package:auth/domain/usecases/verify_email_use_case.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tokens/tokens.dart';
@@ -42,3 +44,7 @@ class MockReadRegistrationDraftUseCase extends Mock
     implements ReadRegistrationDraftUseCase {}
 
 class MockRegisterUseCase extends Mock implements RegisterUseCase {}
+
+class MockVerifyEmailUseCase extends Mock implements VerifyEmailUseCase {}
+
+class MockResendCodeUseCase extends Mock implements ResendCodeUseCase {}

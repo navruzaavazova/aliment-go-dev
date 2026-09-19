@@ -15,11 +15,15 @@ import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
 import 'package:auth/domain/usecases/login_use_case.dart';
 import 'package:auth/domain/usecases/read_registration_draft_use_case.dart';
 import 'package:auth/domain/usecases/register_use_case.dart';
+import 'package:auth/domain/usecases/resend_code_use_case.dart';
 import 'package:auth/domain/usecases/resolve_start_target_use_case.dart';
+import 'package:auth/domain/usecases/verify_email_use_case.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
 import 'package:auth/presentation/login/bloc/login_bloc.dart';
 import 'package:auth/presentation/register/bloc/register_bloc.dart';
 import 'package:auth/presentation/start/bloc/start_bloc.dart';
+import 'package:auth/presentation/verify_email/bloc/verify_email_bloc.dart';
+import 'package:auth/presentation/verify_email/verify_email_args.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
@@ -105,6 +109,15 @@ class AuthDiModule extends BaseDiModule {
           logger: getIt<Logger>(),
         ),
       )
+      ..registerFactory<VerifyEmailUseCase>(
+        () => VerifyEmailUseCase(
+          repository: getIt<AuthRepository>(),
+          sessionOpener: getIt<SessionOpener>(),
+        ),
+      )
+      ..registerFactory<ResendCodeUseCase>(
+        () => ResendCodeUseCase(repository: getIt<AuthRepository>()),
+      )
       ///
       /// Presentation
       ..registerFactory<StartBloc>(
@@ -121,6 +134,14 @@ class AuthDiModule extends BaseDiModule {
         () => RegisterBloc(
           readDraft: getIt<ReadRegistrationDraftUseCase>(),
           register: getIt<RegisterUseCase>(),
+        ),
+      )
+      ..registerFactoryParam<VerifyEmailBloc, VerifyEmailArgs, void>(
+        (args, _) => VerifyEmailBloc(
+          args: args,
+          verifyEmail: getIt<VerifyEmailUseCase>(),
+          resendCode: getIt<ResendCodeUseCase>(),
+          clock: getIt<Clock>(),
         ),
       );
   }

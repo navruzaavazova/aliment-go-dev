@@ -82,3 +82,23 @@ class FakeRegisterRouter implements RegisterRouter {
     return choice;
   }
 }
+
+class FakeVerifyEmailRouter implements VerifyEmailRouter {
+  int closeCalls = 0;
+  int createdCalls = 0;
+  final List<MailFailedChoice> mailChoices = <MailFailedChoice>[];
+
+  @override
+  void close(BuildContext context) => closeCalls++;
+
+  @override
+  void goToAccountCreated(BuildContext context) => createdCalls++;
+
+  @override
+  Future<MailFailedChoice> showMailFailed(BuildContext context) async {
+    final choice = await AuthDialogs.showMailFailed(context);
+    mailChoices.add(choice);
+
+    return choice;
+  }
+}
