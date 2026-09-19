@@ -6,9 +6,15 @@ import 'package:network/src/server_error.dart';
 
 /// Маппинг ошибок сети в `AppFailure`:
 /// - connectionError / таймауты → [NoConnectionFailure]
-/// - 401 / 403 → [UnauthorizedFailure]
-/// - 5xx, тело не разобрать → [NetworkInfraFailure]
-/// - тело в формате FastAPI → [ServerFailure]<[ServerError]>
+/// - 401 → [UnauthorizedFailure] всегда: на нём держится refresh
+/// - объект `detail` с непустым `code` → [ServerFailure]<[ServerError]>
+///   с исходным статусом при любом другом статусе, в том числе 403 и 5xx
+///   (D42): это типизированная ошибка фичи — `403 email_not_verified`,
+///   `503 mail_unavailable`, — а не «нет доступа» и не «сервер лёг»
+/// - 403 без кода → [UnauthorizedFailure]
+/// - 5xx без кода, тело не разобрать → [NetworkInfraFailure]
+/// - прочее тело в формате FastAPI (строка, список 422, объект без кода)
+///   → [ServerFailure]<[ServerError]>
 /// - [ParseError], не декодируемое тело (`unknown` + `FormatException`) → [ParseFailure]
 /// - отмена запроса → [RequestCancelledFailure]
 /// - прочее → [UnhandledFailure]
@@ -87,13 +93,19 @@ class NetworkErrorHandlerImpl implements NetworkErrorHandler {
   AppFailure _mapBadResponse(Response<dynamic>? response) {
     final statusCode = response?.statusCode ?? _noStatusCode;
 
-    if (statusCode == 401 || statusCode == 403) {
-      return UnauthorizedFailure(statusCode: statusCode);
-    }
-    if (statusCode >= 500) return NetworkInfraFailure(statusCode: statusCode);
+    // Первым: код в теле 401 не спасает — по нему `AuthInterceptor`
+    // и `TokensService` запускают refresh и завершают сессию.
+    if (statusCode == 401) return UnauthorizedFailure(statusCode: statusCode);
 
     final model = ServerError.tryParse(response?.data);
-    if (model == null) return NetworkInfraFailure(statusCode: statusCode);
+    if (model != null && (model.code?.isNotEmpty ?? false)) {
+      return ServerFailure<ServerError>(model: model, statusCode: statusCode);
+    }
+
+    if (statusCode == 403) return UnauthorizedFailure(statusCode: statusCode);
+    if (statusCode >= 500 || model == null) {
+      return NetworkInfraFailure(statusCode: statusCode);
+    }
 
     return ServerFailure<ServerError>(model: model, statusCode: statusCode);
   }

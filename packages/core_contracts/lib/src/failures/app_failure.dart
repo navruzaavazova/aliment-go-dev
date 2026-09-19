@@ -31,7 +31,8 @@ abstract class NetworkFailure extends AppFailure {
   List<Object?> get props => [statusCode, message];
 }
 
-/// Инфраструктурная ошибка сети: 5xx или тело ответа не разобрать.
+/// Инфраструктурная ошибка сети: 5xx без кода ошибки или тело ответа
+/// не разобрать. 5xx с кодом (`503 mail_unavailable`) — [ServerFailure] (D42).
 class NetworkInfraFailure extends NetworkFailure {
   const NetworkInfraFailure({
     required super.statusCode,
@@ -53,7 +54,9 @@ class ServerFailure<ErrorModelT> extends NetworkFailure {
   List<Object?> get props => [statusCode, message, model];
 }
 
-/// 401 / 403 — нет доступа. Логику refresh-токена сюда не тащим.
+/// 401 — всегда, 403 — без кода ошибки в теле: нет доступа. 403 с кодом
+/// (`email_not_verified`) — сценарий фичи, [ServerFailure] (D42).
+/// Логику refresh-токена сюда не тащим.
 class UnauthorizedFailure extends NetworkFailure {
   const UnauthorizedFailure({
     required super.statusCode,

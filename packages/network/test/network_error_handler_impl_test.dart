@@ -212,17 +212,96 @@ void main() {
       expect(failure, const NetworkInfraFailure(statusCode: 503));
     });
 
-    test('5xx с detail-объектом → тоже NetworkInfraFailure', () async {
+    test('5xx с кодом в detail → ServerFailure с исходным статусом', () async {
+      final failure = await failureOf(
+        dioException(
+          DioExceptionType.badResponse,
+          response: response(503, {
+            'detail': {
+              'code': 'mail_unavailable',
+              'message': 'Mail service unavailable',
+            },
+          }),
+        ),
+      );
+
+      expect(
+        failure,
+        const ServerFailure<ServerError>(
+          model: ServerError(
+            message: 'Mail service unavailable',
+            code: 'mail_unavailable',
+            details: {
+              'code': 'mail_unavailable',
+              'message': 'Mail service unavailable',
+            },
+          ),
+          statusCode: 503,
+        ),
+      );
+    });
+
+    test('5xx с detail-объектом без кода → NetworkInfraFailure', () async {
       final failure = await failureOf(
         dioException(
           DioExceptionType.badResponse,
           response: response(500, {
-            'detail': {'code': 'otp_invalid', 'message': 'x'},
+            'detail': {'message': 'Internal error'},
           }),
         ),
       );
 
       expect(failure, const NetworkInfraFailure(statusCode: 500));
+    });
+
+    test('403 с кодом в detail → ServerFailure, а не Unauthorized', () async {
+      final failure = await failureOf(
+        dioException(
+          DioExceptionType.badResponse,
+          response: response(403, {
+            'detail': {
+              'code': 'email_not_verified',
+              'message': 'Email is not verified',
+              'resend_after_sec': 60,
+            },
+          }),
+        ),
+      );
+
+      expect(failure, isA<ServerFailure<ServerError>>());
+      final serverFailure = failure as ServerFailure<ServerError>;
+      expect(serverFailure.statusCode, 403);
+      expect(serverFailure.model.code, 'email_not_verified');
+      expect(serverFailure.model.details['resend_after_sec'], 60);
+    });
+
+    test('403 с пустым кодом → UnauthorizedFailure', () async {
+      final failure = await failureOf(
+        dioException(
+          DioExceptionType.badResponse,
+          response: response(403, {
+            'detail': {'code': '', 'message': 'Forbidden'},
+          }),
+        ),
+      );
+
+      expect(failure, const UnauthorizedFailure(statusCode: 403));
+    });
+
+    test('401 с кодом в detail → всё равно UnauthorizedFailure', () async {
+      final failure = await failureOf(
+        dioException(
+          DioExceptionType.badResponse,
+          response: response(401, {
+            'detail': {
+              'code': 'refresh_invalid',
+              'message': 'Refresh token is invalid or expired',
+            },
+          }),
+        ),
+      );
+
+      expect(failure, const UnauthorizedFailure(statusCode: 401));
     });
 
     test('badResponse без response → NetworkInfraFailure(-1)', () async {
