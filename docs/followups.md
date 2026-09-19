@@ -48,6 +48,13 @@ melos + pub workspaces в корневом `pubspec.yaml`, пакеты `package
 через `avoid-banned-imports`. Сплеш, вход по номеру, вкладки и шиты olamiz не переносятся:
 граф строится по карте экранов ([design-documentation.md](design-documentation.md)).
 
+**Что ждёт AG-0006.** Вход (`modules/auth`) готов и недостижим, пока нет графа: шаг 9 плана AG-0006
+подключает его после этой задачи. От неё нужны: `modules/navigation` с `AppRouter`, DI-модуль,
+`RouterConfig<UrlState>` в DI, транзишны, папка `stubs/`; приложение на `MaterialApp.router`;
+`navigatorKey` — в конфиге роутера (сейчас `GlobalKey<NavigatorState>` в `CoreDiModule`).
+Роуты входа, заглушки S2/S4.1, `AuthGuard` и реакцию на истёкшую сессию (`SessionLifecycleService`)
+добавит AG-0006 сам (D35: фичемодуль правит граф).
+
 **Откуда.** olamiz `modules/navigation`, D35; в olamiz — задача OZ-0009.
 
 ---

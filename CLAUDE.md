@@ -32,7 +32,7 @@ Flutter-приложение (iOS/Android) для взыскателей али�
 - **Локализация — ARB, русский,** единый словарь в `packages/common_base`; строки не хардкодим
 - **Тесты:** unit + golden-снимки, моки — mocktail; golden-кейсы модели — харнесс. Подробности — `docs/testing.md`
 
-Каркас и пакеты ядра (`core_contracts`, `network`, `common_base`, `modules/tokens`, `modules/debug_service`) перенесены из olamiz (AG-0002…AG-0004), кит `modules/ui_kit` — AG-0005; `contract/`, `alimony_core`, фичи и харнесс — впереди. Здесь и в `docs/` описано **целевое состояние**.
+Каркас и пакеты ядра (`core_contracts`, `network`, `common_base`, `modules/tokens`, `modules/debug_service`) перенесены из olamiz (AG-0002…AG-0004), кит `modules/ui_kit` — AG-0005, первая фича `modules/auth` (вход, D41) — AG-0006, в граф подключается после `modules/navigation` (`docs/followups.md` §2); `contract/`, `alimony_core`, остальные фичи и харнесс — впереди. Здесь и в `docs/` описано **целевое состояние**.
 
 ## Структура репозитория
 
@@ -69,6 +69,7 @@ alimentgo/
 ├── contract/                # JSON Schema + VERSION
 ├── rules/  catalog/  question_bank/    # материалы клиента по версиям
 ├── harness/                 # Dart CLI: golden-кейсы → модель → валидатор → диф с ожиданием
+├── mockoon/                 # окружение Mockoon: моки эндпоинтов proposed/confirmed (D41), docs/install.md
 ├── tool/                    # скрипты разработчика (проверка кита — вместе с китом)
 ├── test/                    # тесты приложения; тесты пакетов — в packages/*/test и modules/*/test
 ├── android/ ios/
