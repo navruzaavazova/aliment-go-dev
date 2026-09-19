@@ -213,11 +213,12 @@ dart_code_linter:
     # стабы и моки в тестах: пустые тела, `async {}`, `!` в проверках, приватные классы
     - avoid-redundant-async:
         exclude: ["**/test/**"]
-    # Легитимное пустое тело: хук BaseDiModule.onPopScope.
+    # Легитимные пустые тела: хук BaseDiModule.onPopScope и заглушка NoopHttpInspector.
     - no-empty-block:
         exclude:
           - "**/test/**"
           - "**/common_base/lib/src/di/base_di_module.dart"
+          - "**/debug_service/lib/data/network/noop_http_inspector.dart"
     - prefer-match-file-name:
         ignore-enums: true
         ignore-typedefs: true

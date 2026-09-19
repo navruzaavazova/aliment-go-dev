@@ -1,0 +1,38 @@
+name: debug_service
+description: Дебаг-инструменты dev-сборок — лента логов Talker, HTTP-инспектор Alice, смена сервера и прокси.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  common_base:
+    path: ../../packages/common_base
+  core_contracts:
+    path: ../../packages/core_contracts
+  network:
+    path: ../../packages/network
+
+  # Data classes
+  equatable: 2.1.0
+
+  # Логи: один Talker на процесс, экран ленты и BLoC-observer
+  talker: 5.1.20
+  talker_bloc_logger: 5.1.20
+  talker_flutter: 5.1.20
+
+  # HTTP-инспектор
+  flutter_alice: 2.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  bloc_test: 10.0.0
+  mocktail: 1.0.5
