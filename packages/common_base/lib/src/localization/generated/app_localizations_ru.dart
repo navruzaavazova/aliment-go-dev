@@ -31,4 +31,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kitA11yRemoveFilter => 'Убрать фильтр';
+
+  @override
+  String get kitA11yRuleMet => 'выполнено';
+
+  @override
+  String get kitA11yRuleNotMet => 'не выполнено';
 }

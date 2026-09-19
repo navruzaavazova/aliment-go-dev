@@ -71,6 +71,10 @@ abstract final class AlgIcons {
   /// Нет соединения в строке-плашке.
   static const IconData cloudOff = Symbols.cloud_off_rounded;
 
+  /// Не получилось: письмо не ушло, запрос не выполнен (`ConfirmDialog`,
+  /// тон `error`).
+  static const IconData error = Symbols.error_rounded;
+
   // --- Действия ---
 
   /// Изменить.

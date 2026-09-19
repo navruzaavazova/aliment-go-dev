@@ -227,6 +227,8 @@ class _TypographyList extends StatelessWidget {
         ('field', AlgTypography.field, '12345/26/77001-ИП'),
         ('fieldFilled', AlgTypography.fieldFilled, '12345/26/77001-ИП'),
         ('link', AlgTypography.link, 'условия использования'),
+        ('splashWordmark', AlgTypography.splashWordmark, 'AlimentGo'),
+        ('splashCaption', AlgTypography.splashCaption, 'ВЗЫСКАНИЕ АЛИМЕНТОВ'),
       ];
 }
 

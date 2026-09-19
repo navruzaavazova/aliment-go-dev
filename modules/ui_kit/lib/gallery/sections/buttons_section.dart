@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/buttons/app_button.dart';
 import 'package:ui_kit/buttons/icon_circle_button.dart';
+import 'package:ui_kit/buttons/linked_text.dart';
+import 'package:ui_kit/buttons/text_link.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 
@@ -67,6 +69,34 @@ class ButtonsSection extends StatelessWidget {
               semanticLabel: 'Профиль',
             ),
           ],
+        ),
+      ),
+      GallerySpecimen(
+        label: 'TextLink · chip — ссылка в потоке; выключена: onTap: null',
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            TextLink(label: 'Забыли пароль?', onTap: _noop),
+            TextLink(label: 'Отправить код повторно', onTap: null),
+          ],
+        ),
+      ),
+      GallerySpecimen(
+        label: 'TextLink · caption — второй выход под кнопкой диалога',
+        child: Center(
+          child: TextLink(
+            label: 'Вернуться ко входу',
+            onTap: _noop,
+            size: TextLinkSize.caption,
+          ),
+        ),
+      ),
+      GallerySpecimen(
+        label: 'LinkedText — подпись со ссылкой, нажимается вся строка',
+        child: LinkedText(
+          text: 'Продолжая, вы соглашаетесь с политикой конфиденциальности',
+          link: 'политикой конфиденциальности',
+          onTap: _noop,
         ),
       ),
     ],

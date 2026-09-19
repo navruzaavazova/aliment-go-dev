@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:ui_kit/buttons/app_button.dart';
 import 'package:ui_kit/buttons/button_pair.dart';
+import 'package:ui_kit/buttons/linked_text.dart';
 import 'package:ui_kit/theme/alg_layout.dart';
 import 'package:ui_kit/theme/alg_shapes.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
@@ -15,7 +16,8 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// правило 4). Рядом с ним [companion] — только сопровождение, а не
 /// альтернатива: «Поделиться» + «Скачать .docx»; не помещаются рядом —
 /// встают столбиком, главное сверху. Под кнопкой — [caption]
-/// по центру: «Имена и адреса в модель не уходят».
+/// по центру: «Имена и адреса в модель не уходят». Подпись со ссылкой
+/// («Уже есть аккаунт? Войти») — [captionLink] и [onCaptionTap].
 ///
 /// **Где лежит:** последним элементом `Column` в `body` у `Scaffold`
 /// (`resizeToAvoidBottomInset: true`), под `Expanded` со скроллом. Так панель
@@ -32,6 +34,8 @@ class StickyActionBar extends StatelessWidget {
     required this.action,
     this.companion,
     this.caption,
+    this.captionLink,
+    this.onCaptionTap,
     super.key,
   });
 
@@ -50,6 +54,14 @@ class StickyActionBar extends StatelessWidget {
   /// Подсказка под кнопкой.
   final String? caption;
 
+  /// Ссылка внутри [caption]: «Войти» в «Уже есть аккаунт? Войти».
+  final String? captionLink;
+
+  /// Нажатие подписи. С ним [caption] становится [LinkedText]: нажимается
+  /// вся строка, зона — не меньше 48. Отступ над ней снимается — поля зоны
+  /// нажатия сами отделяют подпись от кнопки.
+  final VoidCallback? onCaptionTap;
+
   @override
   Widget build(BuildContext context) {
     // Проверка в `build`, а не в конструкторе: панель собирают `const`,
@@ -63,6 +75,7 @@ class StickyActionBar extends StatelessWidget {
     final colors = context.alg;
     final second = companion;
     final hint = caption;
+    final onHintTap = onCaptionTap;
     const padding = AlgLayout.stickyBarPadding;
 
     final surface = DecoratedBox(
@@ -88,7 +101,9 @@ class StickyActionBar extends StatelessWidget {
                 isEndOnTop: true,
                 gap: _gap,
               ),
-            if (hint != null) ...<Widget>[
+            if (hint != null && onHintTap != null)
+              LinkedText(text: hint, link: captionLink ?? '', onTap: onHintTap)
+            else if (hint != null) ...<Widget>[
               const SizedBox(height: _captionGap),
               Text(
                 hint,

@@ -686,4 +686,61 @@ void main() {
       );
     });
   });
+
+  group('AppTextField — пароль, почта, блокировка на время запроса', () {
+    TextField fieldOf(WidgetTester tester) =>
+        tester.widget<TextField>(find.byType(TextField));
+
+    testWidgets('пароль: точки, без автозамены и подсказок клавиатуры', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const AppTextField(label: 'Пароль', obscureText: true),
+      );
+
+      expect(fieldOf(tester).obscureText, isTrue);
+      expect(fieldOf(tester).autocorrect, isFalse);
+      expect(fieldOf(tester).enableSuggestions, isFalse);
+    });
+
+    testWidgets('почта: без автозамены, подсказки клавиатуры остаются', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const AppTextField(
+          label: 'E-mail',
+          keyboardType: TextInputType.emailAddress,
+        ),
+      );
+
+      expect(fieldOf(tester).obscureText, isFalse);
+      expect(fieldOf(tester).autocorrect, isFalse);
+      expect(fieldOf(tester).enableSuggestions, isTrue);
+    });
+
+    testWidgets('обычное поле: автозамена и подсказки как у системы', (
+      tester,
+    ) async {
+      await pumpKit(tester, const AppTextField(label: 'ФИО'));
+
+      expect(fieldOf(tester).autocorrect, isTrue);
+      expect(fieldOf(tester).enableSuggestions, isTrue);
+    });
+
+    testWidgets('readOnly: правка не проходит, поле не гаснет', (tester) async {
+      final controller = TextEditingController(text: 'm.ivanova@mail.ru');
+      addTearDown(controller.dispose);
+
+      await pumpKit(
+        tester,
+        AppTextField(label: 'E-mail', controller: controller, readOnly: true),
+      );
+
+      expect(fieldOf(tester).readOnly, isTrue);
+      expect(fieldOf(tester).enabled, isTrue);
+      expect(controller.text, 'm.ivanova@mail.ru');
+    });
+  });
 }

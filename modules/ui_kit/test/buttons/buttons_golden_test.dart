@@ -17,7 +17,7 @@ void main() {
           tester,
           const ButtonsSection(),
           brightness: brightness,
-          surfaceSize: const Size(390, 900),
+          surfaceSize: const Size(390, 1100),
           settle: false,
         );
 

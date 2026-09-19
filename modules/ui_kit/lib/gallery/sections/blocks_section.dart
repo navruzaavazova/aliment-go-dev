@@ -108,6 +108,19 @@ class BlocksSection extends StatelessWidget {
           ),
         ),
       ),
+      GallerySpecimen(
+        label: 'StickyActionBar: подпись со ссылкой — нажимается вся строка',
+        child: StickyActionBar(
+          action: AppButton(
+            label: 'Создать аккаунт',
+            onTap: _noop,
+            variant: ButtonVariant.primaryGlow,
+          ),
+          caption: 'Уже есть аккаунт? Войти',
+          captionLink: 'Войти',
+          onCaptionTap: _noop,
+        ),
+      ),
     ],
   );
 

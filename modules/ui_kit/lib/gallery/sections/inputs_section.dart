@@ -50,6 +50,14 @@ class InputsSection extends StatelessWidget {
           controller: TextEditingController(text: 'Александрович'),
         ),
       ),
+      GallerySpecimen(
+        label: 'obscureText — пароль точками, без автозамены',
+        child: AppTextField(
+          label: 'Пароль',
+          obscureText: true,
+          controller: TextEditingController(text: 'Пароль2026'),
+        ),
+      ),
       const GallerySpecimen(
         label: 'OtpField: 6 ячеек, пусто',
         child: OtpField(),

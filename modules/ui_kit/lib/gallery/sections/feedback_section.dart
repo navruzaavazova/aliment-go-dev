@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/feedback/alert_card.dart';
+import 'package:ui_kit/feedback/confirm_dialog.dart';
 import 'package:ui_kit/feedback/empty_state.dart';
 import 'package:ui_kit/feedback/info_banner.dart';
 import 'package:ui_kit/feedback/spinner.dart';
@@ -73,6 +74,32 @@ class FeedbackSection extends StatelessWidget {
           primaryLabel: 'Найти юриста',
           onPrimary: _noop,
           secondaryLabel: 'Изменить факты',
+          onSecondary: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'ConfirmDialog · success — итог действия, один выход',
+        child: ConfirmDialog(
+          tone: ConfirmDialogTone.success,
+          title: 'Ссылка отправлена',
+          message:
+              'Письмо ушло на m.ivanova@mail.ru. Ссылка действует час. '
+              'Не пришло за пять минут — проверьте «Спам».',
+          actionLabel: 'Перейти ко входу',
+          onAction: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'ConfirmDialog · error — второй выход ссылкой',
+        child: ConfirmDialog(
+          tone: ConfirmDialogTone.error,
+          title: 'Письмо не отправилось',
+          message:
+              'Сервис почты не ответил. Аккаунт в порядке — попробуйте '
+              'ещё раз через минуту.',
+          actionLabel: 'Попробовать ещё раз',
+          onAction: _noop,
+          secondaryLabel: 'Вернуться ко входу',
           onSecondary: _noop,
         ),
       ),

@@ -54,6 +54,10 @@ class ScreenHeader extends StatelessWidget {
   final double? progress;
 
   /// Назад или закрыть.
+  ///
+  /// У `back` без обработчика кнопки нет вовсе: корню потока (вход после
+  /// старта) возвращаться некуда, а кружок без действия выглядит сломанным.
+  /// Высота шапки при этом та же — заголовок не прыгает между экранами.
   final VoidCallback? onLeadingTap;
 
   /// Подпись действия в модальной шапке: «Готово».
@@ -113,39 +117,45 @@ class _BackHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.alg;
     final caption = subtitle;
+    final back = onTap;
 
-    return Row(
-      children: <Widget>[
-        IconCircleButton(
-          icon: AlgIcons.arrowBack,
-          onTap: onTap,
-          semanticLabel: context.locale.kitA11yBack,
-        ),
-        const SizedBox(width: ScreenHeader._gap),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AlgTypography.h2.copyWith(color: colors.onSurface),
-              ),
-              if (caption != null)
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AlgShapes.minTouch),
+      child: Row(
+        children: <Widget>[
+          if (back != null) ...<Widget>[
+            IconCircleButton(
+              icon: AlgIcons.arrowBack,
+              onTap: back,
+              semanticLabel: context.locale.kitA11yBack,
+            ),
+            const SizedBox(width: ScreenHeader._gap),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
                 Text(
-                  caption,
+                  title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AlgTypography.caption.copyWith(
-                    color: colors.onSurfaceMuted,
-                  ),
+                  style: AlgTypography.h2.copyWith(color: colors.onSurface),
                 ),
-            ],
+                if (caption != null)
+                  Text(
+                    caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AlgTypography.caption.copyWith(
+                      color: colors.onSurfaceMuted,
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

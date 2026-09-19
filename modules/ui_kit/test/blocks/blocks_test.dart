@@ -395,4 +395,37 @@ void main() {
       expect(tester.takeException(), isAssertionError);
     });
   });
+
+  group('StickyActionBar — подпись со ссылкой', () {
+    Widget bar({VoidCallback? onCaptionTap}) => StickyActionBar(
+      action: AppButton(
+        label: 'Создать аккаунт',
+        onTap: () {},
+        variant: ButtonVariant.primaryGlow,
+      ),
+      caption: 'Уже есть аккаунт? Войти',
+      captionLink: 'Войти',
+      onCaptionTap: onCaptionTap,
+    );
+
+    testWidgets('нажимается вся строка, зона не меньше 48', (tester) async {
+      var taps = 0;
+
+      await pumpKit(tester, bar(onCaptionTap: () => taps++));
+      await tester.tap(find.byType(LinkedText));
+
+      expect(taps, 1);
+      expect(
+        tester.getSize(find.byType(LinkedText)).height,
+        greaterThanOrEqualTo(AlgShapes.minTouch),
+      );
+    });
+
+    testWidgets('без обработчика подпись — обычный текст', (tester) async {
+      await pumpKit(tester, bar());
+
+      expect(find.byType(LinkedText), findsNothing);
+      expect(find.text('Уже есть аккаунт? Войти'), findsOneWidget);
+    });
+  });
 }

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
 import 'package:ui_kit/navigation/screen_header.dart';
 
-/// Секция «Навигация»: шапка экрана `back` (SPEC §3–4).
+/// Секция «Навигация»: шапка экрана `back` (SPEC §3–4) — и без кнопки
+/// «назад», когда возвращаться некуда.
 class NavigationSection extends StatelessWidget {
   const NavigationSection({super.key});
 
@@ -26,6 +27,11 @@ class NavigationSection extends StatelessWidget {
           progress: 0.4,
           onLeadingTap: _noop,
         ),
+      ),
+      GallerySpecimen(
+        label:
+            'HeaderVariant.back без onLeadingTap — корень потока, назад некуда',
+        child: ScreenHeader(title: 'Вход', subtitle: 'или создайте аккаунт'),
       ),
     ],
   );

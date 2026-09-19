@@ -33,6 +33,10 @@ enum FieldState {
 /// Кегль 16 не уменьшать: на iOS поле мельче 16 зумит экран при фокусе.
 /// Ошибка говорит, что не так и зачем поле нужно; необязательное поле —
 /// «· необязательно» в [label] (SPEC §4).
+///
+/// Автозамены нет у пароля ([obscureText]) и почты
+/// (`TextInputType.emailAddress`): замена портит адрес и пароль. Подсказок
+/// клавиатуры нет у пароля: её словарь запомнил бы его.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     this.controller,
@@ -50,6 +54,8 @@ class AppTextField extends StatefulWidget {
     this.inputFormatters,
     this.autofocus = false,
     this.autofillHints,
+    this.obscureText = false,
+    this.readOnly = false,
     this.height = _height,
     this.valueStyle,
     this.hintStyle,
@@ -113,6 +119,15 @@ class AppTextField extends StatefulWidget {
   /// Подсказки автозаполнения системы: `AutofillHints.email`.
   final Iterable<String>? autofillHints;
 
+  /// Скрыть ввод точками — пароль. Автозамена и подсказки клавиатуры
+  /// при этом выключены.
+  final bool obscureText;
+
+  /// Ввод заблокирован на время запроса: поле выглядит как обычно, фокус
+  /// и клавиатура остаются, правка не проходит — как `OtpField.readOnly`.
+  /// Не путать с [FieldState.disabled]: тот гасит поле целиком.
+  final bool readOnly;
+
   /// Высота поля. По умолчанию 56 — размер поля экрана (SPEC §4).
   final double height;
 
@@ -171,6 +186,8 @@ class _AppTextFieldState extends State<AppTextField> {
   /// Рамка поля зависит от фокуса — перерисовываем на каждое изменение.
   void _onFocusChanged() => setState(() => _hasFocus = _focusNode.hasFocus);
 
+  bool get _isEmail => widget.keyboardType == TextInputType.emailAddress;
+
   /// Что рисуем: заданное снаружи состояние или настоящий фокус.
   FieldState get _effectiveState =>
       widget.state == FieldState.normal && _hasFocus
@@ -221,6 +238,10 @@ class _AppTextFieldState extends State<AppTextField> {
                       inputFormatters: widget.inputFormatters,
                       autofocus: widget.autofocus,
                       autofillHints: widget.autofillHints,
+                      obscureText: widget.obscureText,
+                      readOnly: widget.readOnly,
+                      autocorrect: !widget.obscureText && !_isEmail,
+                      enableSuggestions: !widget.obscureText,
                       cursorColor: colors.primary,
                       style: (widget.valueStyle ?? AlgTypography.fieldFilled)
                           .copyWith(

@@ -15,7 +15,7 @@ void main() {
           tester,
           const FeedbackSection(),
           brightness: brightness,
-          surfaceSize: const Size(390, 2000),
+          surfaceSize: const Size(390, 2250),
           settle: false,
         );
 
@@ -31,7 +31,7 @@ void main() {
         tester,
         const FeedbackSection(),
         textScale: 1.3,
-        surfaceSize: const Size(390, 2400),
+        surfaceSize: const Size(390, 2750),
         settle: false,
       );
 

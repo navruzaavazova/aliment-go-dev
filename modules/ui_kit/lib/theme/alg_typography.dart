@@ -287,4 +287,37 @@ abstract final class AlgTypography {
     fontWeight: FontWeight.w500,
     decoration: TextDecoration.underline,
   );
+
+  // --- Стартовый экран ---
+  //
+  // Два стиля вордмарка на S0 (AG-0006): общими не становятся и вне
+  // стартового экрана не применяются. Из кита Olamiz 1:1 (его сплеш).
+  //
+  // Разряд в ките задан в `em`, а во Flutter [TextStyle.letterSpacing] — это
+  // логические пиксели, и `textScaler` их **не** масштабирует. Здесь лежит
+  // разряд для масштаба 1.0 ([splashTrackingEm] × размер); при системном
+  // шрифте больше единицы экран пересчитывает его сам, иначе на глаз строка
+  // сожмётся.
+
+  /// Разряд обоих стилей вордмарка — `.16em` из кита.
+  static const double splashTrackingEm = 0.16;
+
+  /// Вордмарк «AlimentGo». Логотип, а не текст: не переносится.
+  static const TextStyle splashWordmark = TextStyle(
+    fontFamily: _manrope,
+    fontFamilyFallback: _manropeFallback,
+    package: _package,
+    fontSize: 34,
+    fontWeight: FontWeight.w800,
+    letterSpacing: splashTrackingEm * 34,
+  );
+
+  /// Подпись под вордмарком, одна строка капслоком.
+  static const TextStyle splashCaption = TextStyle(
+    fontFamily: _inter,
+    package: _package,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    letterSpacing: splashTrackingEm * 12,
+  );
 }

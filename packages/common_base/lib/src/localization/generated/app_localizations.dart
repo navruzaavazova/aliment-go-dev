@@ -135,6 +135,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Убрать фильтр'**
   String get kitA11yRemoveFilter;
+
+  /// Подпись для скринридера после названия требования в RuleChips (правила пароля): требование выполнено. Галку на пилюле скринридер не видит.
+  ///
+  /// In ru, this message translates to:
+  /// **'выполнено'**
+  String get kitA11yRuleMet;
+
+  /// Подпись для скринридера после названия требования в RuleChips (правила пароля): требование ещё не выполнено.
+  ///
+  /// In ru, this message translates to:
+  /// **'не выполнено'**
+  String get kitA11yRuleNotMet;
 }
 
 class _AppLocalizationsDelegate

@@ -130,4 +130,26 @@ void main() {
       ]);
     });
   });
+
+  group('ScreenHeader без «назад»', () {
+    testWidgets('без onLeadingTap кнопки нет, высота шапки та же', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const ScreenHeader(title: 'Вход', subtitle: 'или создайте аккаунт'),
+        padding: EdgeInsets.zero,
+      );
+
+      final header = tester.getRect(find.byType(ScreenHeader));
+      final title = tester.getRect(find.text('Вход'));
+
+      expect(find.byType(IconCircleButton), findsNothing);
+      expect(
+        header.height,
+        AlgLayout.headerPadding.vertical + AlgShapes.minTouch,
+      );
+      expect(title.left - header.left, AlgLayout.headerPadding.left);
+    });
+  });
 }
