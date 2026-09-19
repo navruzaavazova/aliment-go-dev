@@ -332,6 +332,5 @@ DateTime-плейсхолдеры ARB **не используем**: они пе
 Нарушения ловит `tool/check_ui_kit.dart` в `melos run analyze` (`analyze:ui`): вне `ui_kit`
 и `debug_service` — `Color(…)`, `Colors.*`, `TextStyle` с размером или начертанием и те же аргументы
 в `copyWith` / `apply` стиля кита (менять разрешено только цвет). Осознанное
-исключение — `// alg-ignore: причина`. Запрет голых Material-виджетов (`ElevatedButton`, `TextField`,
-`AppBar`…) написан, но выключен: экраны предпроекта — стандартный Material под `AlgTheme` (D23),
-в основной проект они не переезжают. Включается с первым экраном по дизайну.
+исключение — `// alg-ignore: причина`. Голые Material-виджеты (`ElevatedButton`, `TextField`,
+`AppBar`…) тоже запрещены — включено в AG-0006 с первыми экранами по дизайну (D40).

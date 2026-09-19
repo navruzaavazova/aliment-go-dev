@@ -28,7 +28,7 @@ Flutter-приложение (iOS/Android) для взыскателей али�
 - **DTO и модели контракта — `json_serializable`:** `toJson`/`fromJson` пишет генератор, не человек. Freezed — ⏳ Q19
 - **Статический анализ — analyzer + `flutter_lints`, `dart_code_linter`, `bloc_lint`, один конфиг;** `fvm dart run melos run analyze` перед пушем зелёный
 - **Версия Flutter фиксируется через FVM** (`.fvmrc`)
-- **Дизайн — кит `modules/ui_kit` на базе Olamiz DS, префикс `Alg*` (D40).** Тема `AlgColors` / `AlgTypography` / `AlgShapes` / `AlgLayout` / `AlgIcons`, `context.alg`; компоненты — под именами спеки дизайнера (`AppButton`, `InfoBanner`, `StatusPill`…). Правила — `docs/design.md`. **Есть в ките — берём готовый виджет**, экран не задаёт цвет и шрифт напрямую: `tool/check_ui_kit.dart` в `analyze`, исключение — `// alg-ignore: причина`. Экраны предпроекта — стандартный Material под `AlgTheme` (D23); запрет голого Material выключен до первого экрана по дизайну
+- **Дизайн — кит `modules/ui_kit` на базе Olamiz DS, префикс `Alg*` (D40).** Тема `AlgColors` / `AlgTypography` / `AlgShapes` / `AlgLayout` / `AlgIcons`, `context.alg`; компоненты — под именами спеки дизайнера (`AppButton`, `InfoBanner`, `StatusPill`…). Правила — `docs/design.md`. **Есть в ките — берём готовый виджет**, экран не задаёт цвет и шрифт напрямую: `tool/check_ui_kit.dart` в `analyze`, исключение — `// alg-ignore: причина`. Голый Material (`TextField`, `ElevatedButton`…) тоже запрещён — включено в AG-0006 с первыми экранами по дизайну
 - **Локализация — ARB, русский,** единый словарь в `packages/common_base`; строки не хардкодим
 - **Тесты:** unit + golden-снимки, моки — mocktail; golden-кейсы модели — харнесс. Подробности — `docs/testing.md`
 

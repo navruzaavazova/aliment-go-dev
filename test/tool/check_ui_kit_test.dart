@@ -91,9 +91,19 @@ const style = TextStyle(
       expect(findUiKitIssues('final p = padding.copyWith(top: 8);'), isEmpty);
     });
 
-    test('запрет голого Material выключен до экранов по дизайну (D40)', () {
-      expect(banMaterialWidgets, isFalse);
-      expect(findUiKitIssues('const t = TextField();'), isEmpty);
+    test('запрет голого Material включён с экранами по дизайну (D40)', () {
+      expect(banMaterialWidgets, isTrue);
+      expect(
+        findUiKitIssues('const t = TextField();').single.message,
+        contains('голый TextField'),
+      );
+    });
+
+    test('выключенный запрет Material не ищет', () {
+      expect(
+        findUiKitIssues('const t = TextField();', banMaterial: false),
+        isEmpty,
+      );
     });
 
     test('голые Material-компоненты — когда запрет включён', () {
@@ -104,7 +114,7 @@ Column(children: [
   Switch(value: true, onChanged: (_) {}),
 ]);
 ''';
-      final issues = findUiKitIssues(source, banMaterial: true);
+      final issues = findUiKitIssues(source);
 
       expect(issues, hasLength(3));
       expect(issues.first.message, contains('голый ElevatedButton'));
@@ -112,20 +122,14 @@ Column(children: [
 
     test('именованный конструктор Material-виджета тоже нарушение', () {
       expect(
-        findUiKitIssues(
-          "TextButton.icon(label: const Text('x'))",
-          banMaterial: true,
-        ),
+        findUiKitIssues("TextButton.icon(label: const Text('x'))"),
         hasLength(1),
       );
     });
 
     test('виджеты кита с похожими именами не задеты', () {
       expect(
-        findUiKitIssues(
-          'AppButton(label: l, onTap: t); FilterPill(label: l);',
-          banMaterial: true,
-        ),
+        findUiKitIssues('AppButton(label: l, onTap: t); FilterPill(label: l);'),
         isEmpty,
       );
     });
@@ -184,7 +188,7 @@ final a = 1;
 const t = TextField();
 final c = Color(0xFF000000);
 ''';
-      final issues = findUiKitIssues(source, banMaterial: true);
+      final issues = findUiKitIssues(source);
 
       expect(issues.map((UiKitIssue issue) => issue.line), <int>[2, 3]);
     });
