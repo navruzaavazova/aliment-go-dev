@@ -7,9 +7,14 @@
 /// вход в неё — только из дебаг-меню.
 library;
 
+export 'badges/alg_status_tone.dart';
+export 'badges/status_pill.dart';
+export 'badges/wait_badge.dart';
 export 'buttons/app_button.dart';
+export 'buttons/button_pair.dart';
 export 'buttons/icon_circle_button.dart';
 export 'cards/glass_panel.dart';
+export 'cards/metric_strip.dart';
 export 'chips/filter_pill.dart';
 export 'chips/segmented_tabs.dart';
 export 'controls/app_checkbox.dart';
@@ -23,8 +28,12 @@ export 'feedback/toast.dart';
 export 'inputs/app_text_field.dart';
 export 'inputs/otp_field.dart';
 export 'lists/checklist_row.dart';
+export 'lists/key_value_list.dart';
+export 'lists/link_row.dart';
+export 'lists/section_caps.dart';
 export 'lists/sheet_option_row.dart';
 export 'navigation/screen_header.dart';
+export 'sheets/sticky_action_bar.dart';
 export 'theme/alg_colors.dart';
 export 'theme/alg_icons.dart';
 export 'theme/alg_layout.dart';

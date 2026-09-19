@@ -19,6 +19,9 @@ abstract final class AlgShapes {
   /// Пилюли: чипы, бейджи, круглые кнопки.
   static const double radiusPill = 100;
 
+  /// Прямоугольный бейдж срока — `WaitBadge` (в olamiz — `StatusBadge`).
+  static const double radiusBadge = 6;
+
   /// Горизонтальный отступ содержимого экрана.
   static const double screenPadding = 20;
 
