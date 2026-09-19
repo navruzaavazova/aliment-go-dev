@@ -1,29 +1,35 @@
+import 'dart:async';
+
 import 'package:alimentgo/alimentgo_app.dart';
 import 'package:alimentgo/di/core_di_module.dart';
+import 'package:common_base/bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/utils.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:debug_service/debug_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:network/network.dart';
 
-/// Composition root приложения: флейвор → даты → DI → корень.
+/// Composition root приложения: флейвор → логи → DI → прокси → корень.
 /// Вместе с `_screen.dart` — единственные места, где обращаются к DI-контейнеру
 /// (см. `docs/code_rules/di.md`).
 ///
-/// Минимальный (AG-0003): без Talker, `restart()`, прокси и дебаг-меню —
-/// вернутся с `debug_service` (`docs/followups.md` §3). Режим — `FLAVOR`,
-/// а не `APP_MODE`, до решения ⏳ Q18.
+/// Режим — `FLAVOR`, а не `APP_MODE`, до решения ⏳ Q18.
 abstract final class AppBootstrap {
-  /// Флейвор сборки: `--dart-define=FLAVOR=dev|prod`.
+  /// Флейвор сборки: `--dart-define=FLAVOR=dev|prod`. Отдельных entry point'ов
+  /// пока нет, QA получают release-сборку с `FLAVOR=dev`.
   static const String _flavorDefine = String.fromEnvironment('FLAVOR');
 
-  /// Адрес бэкенда: `--dart-define=API_BASE_URL=https://...`. Бэкенда пока
-  /// нет — по умолчанию пусто.
-  static const String _apiBaseUrlDefine = String.fromEnvironment(
-    'API_BASE_URL',
-  );
+  static late final bool _isDebugAvailable;
+
+  /// Единственный Talker процесса: создаётся до DI и переживает рестарт —
+  /// на него ссылаются глобальные `Bloc.observer` и обработчики ошибок,
+  /// а история логов не должна теряться при смене сервера.
+  static late final Talker _talker;
+
+  static late CoreDiModule _coreModule;
 
   static Future<void> start() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -32,22 +38,96 @@ abstract final class AppBootstrap {
       define: _flavorDefine,
       isReleaseMode: kReleaseMode,
     );
+    _isDebugAvailable = DebugAvailability.resolve(
+      isDebugMode: kDebugMode,
+      flavor: FlavorConfig.current,
+    );
+
+    _talker = createAppTalker(isDebugAvailable: _isDebugAvailable);
+    attachTalkerErrorHandlers(_talker, isDebugAvailable: _isDebugAvailable);
+    if (_isDebugAvailable) {
+      Bloc.observer = createTalkerBlocObserver(_talker);
+    }
 
     // DateFormat с явной локалью падает без символов, а первый экран может
     // показать дату раньше, чем кто-либо это заметит.
     await AppDateFormat.ensureInitialized();
 
-    final coreModule = CoreDiModule(
-      apiBaseUrl: _apiBaseUrlDefine,
-      isLoggingEnabled: kDebugMode,
-    );
-    await BaseDiModule.initDi(coreModule);
+    await _initDi();
 
-    coreModule.get<Logger>().info(
+    runApp(_buildApp());
+  }
+
+  /// Рестарт из дебаг-меню: чистое дерево, новый DI, новые baseUrl и прокси.
+  /// Токены чистит [AppRestarter] до вызова — здесь только пересборка.
+  static Future<void> restart() async {
+    final app = Completer<Widget>();
+
+    // Другой ключ у корня — старое дерево гарантированно размонтируется,
+    // и `DiScopeWidget`и успевают запустить `popScope` до сброса DI.
+    // Кадр ждёт только размонтирование; завершения самих дропов (диспозеры
+    // блоков и сервисов асинхронные) ждёт `resetDi`.
+    runApp(AppRoot(key: UniqueKey(), app: app.future));
+    await WidgetsBinding.instance.endOfFrame;
+
+    try {
+      await BaseDiModule.resetDi();
+      await _initDi();
+      app.complete(_buildApp());
+    } on Object catch (error, stackTrace) {
+      // Иначе пустой экран навсегда: дерево уже выброшено, а нового не будет.
+      _talker.handle(error, stackTrace, 'Рестарт не удался');
+      app.completeError(error, stackTrace);
+    }
+  }
+
+  static Future<void> _initDi() async {
+    _coreModule = CoreDiModule(
+      talker: _talker,
+      isDebugAvailable: _isDebugAvailable,
+      restartApp: restart,
+    );
+    await BaseDiModule.initDi(_coreModule);
+
+    // Сохранённый конфиг существует только для дебаг-сборок: в prod его
+    // не читаем вовсе, а `HttpOverrides.global` в свежем процессе и так null.
+    final debugConfig = _isDebugAvailable
+        ? _coreModule.get<DebugConfigStorage>().read()
+        : null;
+    if (debugConfig != null) {
+      // Прокси — до первого запроса.
+      ProxyHttpOverrides.apply(debugConfig, isDebugAvailable: true);
+    }
+
+    _logStartup(debugConfig);
+  }
+
+  /// Первая запись в ленте: с каким сервером и прокси работает эта сборка.
+  /// Повторяется на каждом рестарте — «на каком я сервере» видно сразу.
+  static void _logStartup(DebugConfig? debugConfig) {
+    final proxy = debugConfig != null && debugConfig.isProxyEnabled
+        ? debugConfig.proxyAddress
+        : 'выкл';
+
+    _coreModule.get<Logger>().info(
       'Старт: flavor=${FlavorConfig.current.name}, '
-      'baseUrl=${coreModule.get<NetworkConfig>().baseUrl}',
+      'дебаг=${_isDebugAvailable ? 'доступен' : 'выключен'}, '
+      'baseUrl=${_coreModule.get<NetworkConfig>().baseUrl}, '
+      'прокси=$proxy',
     );
+  }
 
-    runApp(const AlimentgoApp());
+  static Widget _buildApp() {
+    final navigatorKey = _coreModule.get<GlobalKey<NavigatorState>>();
+
+    // Пунктов приложения в дебаг-меню пока нет: первый — галерея кита
+    // (`docs/followups.md` §5).
+    return AlimentgoApp(
+      navigatorKey: navigatorKey,
+      builder: _isDebugAvailable
+          ? (context, child) =>
+                DebugOverlay(navigatorKey: navigatorKey, child: child)
+          : null,
+    );
   }
 }

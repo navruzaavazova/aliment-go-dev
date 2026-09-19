@@ -1,9 +1,12 @@
-import 'package:alimentgo/core/debug_console_logger.dart';
+import 'package:alimentgo/config/server_presets.dart';
+import 'package:alimentgo/core/app_restarter_impl.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:debug_service/debug_service.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,34 +17,60 @@ import 'package:tokens/tokens.dart';
 /// Фичи сюда не добавляются — у каждой свой модуль в `modules/`;
 /// общие для всего приложения модули приезжают через `dependencies`.
 ///
-/// [apiBaseUrl] и [isLoggingEnabled] приходят из bootstrap параметрами,
-/// а не читаются здесь из окружения — так модуль собирается в тесте.
+/// `talker` и `isDebugAvailable` приходят из bootstrap: логгер живёт дольше
+/// DI (переживает рестарт), а гейт дебага считается один раз на запуск.
+/// `restartApp` — пересоздание корня приложения, владелец — bootstrap.
 class CoreDiModule extends BaseDiModule {
-  CoreDiModule({required this.apiBaseUrl, required this.isLoggingEnabled})
-    : super(dependencies: const [TokensDiModule()]);
+  CoreDiModule({
+    required Talker talker,
+    required bool isDebugAvailable,
+    required this._restartApp,
+  }) : _isDebugAvailable = isDebugAvailable,
+       super(
+         dependencies: [
+           DebugDiModule(
+             talker: talker,
+             presets: appServerPresets,
+             isDebugAvailable: isDebugAvailable,
+           ),
+           const TokensDiModule(),
+         ],
+       );
 
-  /// Адрес бэкенда (`--dart-define=API_BASE_URL`). Пока бэкенда нет — пусто.
-  final String apiBaseUrl;
-
-  /// Консольный лог: в bootstrap — `kDebugMode`.
-  final bool isLoggingEnabled;
+  final bool _isDebugAvailable;
+  final Future<void> Function() _restartApp;
 
   @override
   void initModule(GetIt getIt) {
     getIt
       ///
       /// Infrastructure
-      ..registerLazySingleton<Logger>(
-        () => DebugConsoleLogger(isEnabled: isLoggingEnabled),
-      )
       ..registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance)
       ..registerLazySingleton<FlutterSecureStorage>(
         () => const FlutterSecureStorage(),
       )
+      // Навигация вне контекста: дебаг-экран и HTTP-инспектор. Пересоздаётся
+      // на рестарте вместе с деревом — GlobalKey нельзя делить между деревьями.
+      // С модулем навигации переедет в конфиг роутера (`docs/followups.md` §2).
+      ..registerLazySingleton<GlobalKey<NavigatorState>>(
+        GlobalKey<NavigatorState>.new,
+      )
+      ..registerLazySingleton<AppRestarter>(
+        () => AppRestarterImpl(
+          tokensService: getIt<TokensService>(),
+          restartApp: _restartApp,
+          logger: getIt<Logger>(),
+        ),
+      )
       ///
       /// Network
       ..registerLazySingleton<NetworkConfig>(
-        () => NetworkConfig(baseUrl: apiBaseUrl),
+        // Адрес сервера — из дебаг-модуля: в prod это всегда пресет флейвора,
+        // в dev — сохранённый выбор QA.
+        () => NetworkConfig(
+          baseUrl: getIt<ServerEnvironmentResolver>().resolveBaseUrl(),
+          isDebug: _isDebugAvailable,
+        ),
       )
       // Язык у приложения один (D34) — заголовок всегда `ru`, резолв
       // системной локали не нужен.
@@ -56,6 +85,7 @@ class CoreDiModule extends BaseDiModule {
           interceptors: [
             getIt<AuthInterceptor>(),
             getIt<AcceptLanguageInterceptor>(),
+            ?getIt<HttpInspector>().dioInterceptor,
           ],
         ),
       )

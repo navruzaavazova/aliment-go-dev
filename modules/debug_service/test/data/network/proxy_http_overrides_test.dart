@@ -52,7 +52,9 @@ void main() {
       final overrides = ProxyHttpOverrides('127.0.0.1:8888');
 
       expect(
-        overrides.findProxyFor(Uri.parse('https://api.alimentgo.example/catalog')),
+        overrides.findProxyFor(
+          Uri.parse('https://api.alimentgo.example/catalog'),
+        ),
         'PROXY 127.0.0.1:8888',
       );
     });

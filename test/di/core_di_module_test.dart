@@ -1,6 +1,12 @@
+import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/di/core_di_module.dart';
 import 'package:common_base/di.dart';
+import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
+import 'package:common_base/utils.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:debug_service/debug_service.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,44 +15,114 @@ import 'package:tokens/tokens.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late CoreDiModule module;
+  final getIt = GetIt.instance;
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    module = CoreDiModule(
-      apiBaseUrl: 'https://api.test',
-      isLoggingEnabled: false,
+  Future<CoreDiModule> initCore({bool isDebugAvailable = false}) async {
+    final module = CoreDiModule(
+      talker: createAppTalker(isDebugAvailable: isDebugAvailable),
+      isDebugAvailable: isDebugAvailable,
+      restartApp: () async {},
     );
     await BaseDiModule.initDi(module);
+
+    return module;
+  }
+
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+  tearDown(() async {
+    await BaseDiModule.resetDi();
+    FlavorConfig.current = Flavor.dev;
   });
 
-  tearDown(BaseDiModule.resetDi);
-
   group('CoreDiModule', () {
-    test('поднимает сеть, storage и токены', () {
-      expect(module.get<RestClientService>(), isA<RestClientService>());
-      expect(module.get<TokensService>(), isA<TokensService>());
-      expect(module.get<LocalStorage>(), isA<LocalStorage>());
-      expect(module.get<NetworkConfig>().baseUrl, 'https://api.test');
+    // Обычный test(), не testWidgets: initDi ждёт async-синглтоны,
+    // а FakeAsync без pump микротаски не крутит.
+    test('все регистрации резолвятся после initDi', () async {
+      await initCore();
+
+      expect(getIt<Logger>(), isA<Logger>());
+      expect(getIt<NetworkConfig>().baseUrl, appServerPresets.dev);
+      expect(getIt<Dio>().options.baseUrl, appServerPresets.dev);
+      expect(getIt<RestClientService>(), isA<RestClientService>());
+      expect(getIt<LocalStorage>(), isA<LocalStorage>());
+      expect(getIt<SecureStorage>(), isA<SecureStorage>());
+      expect(getIt<FileStorage>(), isA<FileStorage>());
+      expect(getIt<ShareService>(), isA<ShareService>());
+      expect(getIt<UuidGenerator>().v4(), hasLength(36));
+      expect(getIt<AppUrlLauncher>(), isA<AppUrlLauncher>());
+      expect(
+        getIt<GlobalKey<NavigatorState>>(),
+        isA<GlobalKey<NavigatorState>>(),
+      );
+      expect(getIt<AppRestarter>(), isA<AppRestarter>());
+      // Модуль tokens приезжает через dependencies core-модуля.
+      expect(getIt<TokensService>(), isA<TokensService>());
+      // В dev-сборке без сохранённого выбора — встроенные моки.
+      expect(getIt<MockDataPolicy>().isEnabled, isTrue);
     });
 
-    test('Dio несёт AuthInterceptor и AcceptLanguageInterceptor', () {
-      final interceptors = module.get<Dio>().interceptors;
+    test('Dio несёт AuthInterceptor и AcceptLanguageInterceptor', () async {
+      await initCore();
 
-      expect(interceptors.whereType<AuthInterceptor>(), hasLength(1));
-      expect(interceptors.whereType<AcceptLanguageInterceptor>(), hasLength(1));
-      expect(interceptors.whereType<LogInterceptor>(), isEmpty);
+      final interceptors = getIt<Dio>().interceptors;
+
+      expect(interceptors, contains(getIt<AuthInterceptor>()));
+      expect(interceptors, contains(getIt<AcceptLanguageInterceptor>()));
     });
 
-    test('Accept-Language всегда ru', () {
+    test('Accept-Language всегда ru', () async {
+      await initCore();
+
       final options = RequestOptions(path: '/api/v1/cases');
 
-      module.get<AcceptLanguageInterceptor>().onRequest(
+      getIt<AcceptLanguageInterceptor>().onRequest(
         options,
         RequestInterceptorHandler(),
       );
 
       expect(options.headers[AcceptLanguageInterceptor.headerName], 'ru');
+    });
+
+    test('дебаг недоступен — ни инспектора, ни HTTP-лога в Dio', () async {
+      await initCore();
+
+      expect(getIt<HttpInspector>().dioInterceptor, isNull);
+      expect(getIt<NetworkConfig>().isDebug, isFalse);
+      expect(getIt<Dio>().interceptors.whereType<LogInterceptor>(), isEmpty);
+    });
+
+    test('дебаг доступен — интерцептор инспектора добавлен в Dio', () async {
+      await initCore(isDebugAvailable: true);
+
+      final interceptor = getIt<HttpInspector>().dioInterceptor;
+      expect(interceptor, isNotNull);
+      expect(getIt<Dio>().interceptors, contains(interceptor));
+      expect(getIt<NetworkConfig>().isDebug, isTrue);
+    });
+
+    test('в dev-сборке baseUrl берётся из сохранённого конфига', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'debug_server_kind': 'custom',
+        'debug_custom_base_url': 'http://10.0.2.2:8000',
+      });
+
+      await initCore(isDebugAvailable: true);
+
+      expect(getIt<Dio>().options.baseUrl, 'http://10.0.2.2:8000');
+    });
+
+    test('prod-сборка игнорирует сохранённый конфиг дебага', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'debug_server_kind': 'custom',
+        'debug_custom_base_url': 'http://10.0.2.2:8000',
+      });
+      FlavorConfig.current = Flavor.prod;
+
+      await initCore();
+
+      expect(getIt<Dio>().options.baseUrl, appServerPresets.prod);
+      expect(getIt<MockDataPolicy>().isEnabled, isFalse);
     });
   });
 }
