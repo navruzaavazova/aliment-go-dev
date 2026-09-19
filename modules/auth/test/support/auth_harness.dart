@@ -1,5 +1,6 @@
 import 'package:auth/auth.dart';
 import 'package:common_base/di.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,6 +17,10 @@ import 'pump_auth.dart';
 class AuthHarness {
   AuthHarness._() {
     when(mocks.links.openPrivacyPolicy).thenAnswer((_) async {});
+    // Черновика нет, пока тест не скажет обратное.
+    when(
+      () => mocks.readDraft(any()),
+    ).thenAnswer((_) async => const Result<AppFailure, Email?>.success(null));
   }
 
   /// Сброс DI — асинхронный: не дождаться его значит получить сброс
@@ -23,6 +28,7 @@ class AuthHarness {
   static Future<AuthHarness> setUp() async {
     await GetIt.instance.reset();
     BaseDiModule.resetLaunchedScopes();
+    registerFallbackValue(const EmptyUseCaseParams());
 
     return AuthHarness._();
   }
@@ -32,6 +38,7 @@ class AuthHarness {
   final FakeStartRouter startRouter = FakeStartRouter();
   final FakeDisclaimerRouter disclaimerRouter = FakeDisclaimerRouter();
   final FakeLoginRouter loginRouter = FakeLoginRouter();
+  final FakeRegisterRouter registerRouter = FakeRegisterRouter();
 
   late final AuthTestDiModule module = AuthTestDiModule(mocks);
 
@@ -61,6 +68,19 @@ class AuthHarness {
   }) => pumpAuth(
     tester,
     LoginScreen(router: loginRouter, module: module),
+    brightness: brightness,
+    textScale: textScale,
+    surfaceSize: surfaceSize,
+  );
+
+  Future<void> pumpRegister(
+    WidgetTester tester, {
+    Brightness brightness = Brightness.light,
+    double textScale = 1,
+    Size surfaceSize = authSurfaceSize,
+  }) => pumpAuth(
+    tester,
+    RegisterScreen(router: registerRouter, module: module),
     brightness: brightness,
     textScale: textScale,
     surfaceSize: surfaceSize,

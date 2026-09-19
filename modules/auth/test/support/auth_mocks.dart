@@ -9,6 +9,9 @@ class AuthMocks {
   final MockAcceptDisclaimerUseCase acceptDisclaimer =
       MockAcceptDisclaimerUseCase();
   final MockLoginUseCase login = MockLoginUseCase();
+  final MockReadRegistrationDraftUseCase readDraft =
+      MockReadRegistrationDraftUseCase();
+  final MockRegisterUseCase register = MockRegisterUseCase();
   final MockAuthLinks links = MockAuthLinks();
   final FakeClock clock = FakeClock();
 

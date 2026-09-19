@@ -13,9 +13,12 @@ import 'package:auth/domain/services/clock.dart';
 import 'package:auth/domain/services/session_opener.dart';
 import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
 import 'package:auth/domain/usecases/login_use_case.dart';
+import 'package:auth/domain/usecases/read_registration_draft_use_case.dart';
+import 'package:auth/domain/usecases/register_use_case.dart';
 import 'package:auth/domain/usecases/resolve_start_target_use_case.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
 import 'package:auth/presentation/login/bloc/login_bloc.dart';
+import 'package:auth/presentation/register/bloc/register_bloc.dart';
 import 'package:auth/presentation/start/bloc/start_bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
@@ -89,6 +92,19 @@ class AuthDiModule extends BaseDiModule {
           sessionOpener: getIt<SessionOpener>(),
         ),
       )
+      ..registerFactory<ReadRegistrationDraftUseCase>(
+        () => ReadRegistrationDraftUseCase(
+          draftRepository: getIt<RegistrationDraftRepository>(),
+          logger: getIt<Logger>(),
+        ),
+      )
+      ..registerFactory<RegisterUseCase>(
+        () => RegisterUseCase(
+          repository: getIt<AuthRepository>(),
+          draftRepository: getIt<RegistrationDraftRepository>(),
+          logger: getIt<Logger>(),
+        ),
+      )
       ///
       /// Presentation
       ..registerFactory<StartBloc>(
@@ -100,6 +116,12 @@ class AuthDiModule extends BaseDiModule {
       )
       ..registerFactory<LoginBloc>(
         () => LoginBloc(login: getIt<LoginUseCase>()),
+      )
+      ..registerFactory<RegisterBloc>(
+        () => RegisterBloc(
+          readDraft: getIt<ReadRegistrationDraftUseCase>(),
+          register: getIt<RegisterUseCase>(),
+        ),
       );
   }
 }

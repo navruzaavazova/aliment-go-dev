@@ -2,6 +2,7 @@ import 'package:auth/di/auth_di_module.dart';
 import 'package:auth/domain/services/auth_links.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
 import 'package:auth/presentation/login/bloc/login_bloc.dart';
+import 'package:auth/presentation/register/bloc/register_bloc.dart';
 import 'package:auth/presentation/start/bloc/start_bloc.dart';
 import 'package:common_base/di.dart';
 
@@ -24,6 +25,10 @@ class AuthTestDiModule extends AuthDiModule {
       ..registerFactory<DisclaimerBloc>(
         () => DisclaimerBloc(acceptDisclaimer: mocks.acceptDisclaimer),
       )
-      ..registerFactory<LoginBloc>(() => LoginBloc(login: mocks.login));
+      ..registerFactory<LoginBloc>(() => LoginBloc(login: mocks.login))
+      ..registerFactory<RegisterBloc>(
+        () =>
+            RegisterBloc(readDraft: mocks.readDraft, register: mocks.register),
+      );
   }
 }

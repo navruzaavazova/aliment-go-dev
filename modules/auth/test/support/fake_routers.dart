@@ -61,3 +61,24 @@ class FakeLoginRouter implements LoginRouter {
     return choice;
   }
 }
+
+class FakeRegisterRouter implements RegisterRouter {
+  int closeCalls = 0;
+  final List<VerifyEmailArgs> verifyArgs = <VerifyEmailArgs>[];
+  final List<MailFailedChoice> mailChoices = <MailFailedChoice>[];
+
+  @override
+  void close(BuildContext context) => closeCalls++;
+
+  @override
+  void goToVerifyEmail(BuildContext context, VerifyEmailArgs args) =>
+      verifyArgs.add(args);
+
+  @override
+  Future<MailFailedChoice> showMailFailed(BuildContext context) async {
+    final choice = await AuthDialogs.showMailFailed(context);
+    mailChoices.add(choice);
+
+    return choice;
+  }
+}
