@@ -17,6 +17,7 @@ workspace:
   - modules/tokens
   - modules/debug_service
   - modules/ui_kit
+  - modules/auth
 
 dependencies:
   flutter:

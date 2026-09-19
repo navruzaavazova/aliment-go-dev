@@ -1,0 +1,23 @@
+import 'package:equatable/equatable.dart';
+
+/// Версия текста дисклеймера S0 и его отметок.
+///
+/// **Поднять при правке текста S0** (⏳ Q25): согласие с прежней версией
+/// перестаёт считаться, и S0 показывается снова (SPEC §2).
+const int currentDisclaimerVersion = 1;
+
+/// Согласие с дисклеймером S0 на этом устройстве: версия текста и когда
+/// принято (SPEC §6). Хранится локально и на сервер не уходит (⏳ Q26).
+class Consent extends Equatable {
+  const Consent({required this.version, required this.acceptedAt});
+
+  final int version;
+  final DateTime acceptedAt;
+
+  /// Принято с текущим текстом. Версия выше текущей (приложение откатили)
+  /// тоже считается: такой текст пользователь уже видел.
+  bool get isCurrent => version >= currentDisclaimerVersion;
+
+  @override
+  List<Object?> get props => <Object?>[version, acceptedAt];
+}

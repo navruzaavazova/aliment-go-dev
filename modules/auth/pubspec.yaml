@@ -1,0 +1,55 @@
+name: auth
+description: Вход по e-mail и паролю — дисклеймер S0, вход, регистрация с кодом из письма, восстановление пароля (S1).
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # BaseBloc, DI-модуль, UiCommands, словарь, хранилища, AppUrlLauncher.
+  common_base:
+    path: ../../packages/common_base
+
+  # Result, AppFailure, UseCase, Logger.
+  core_contracts:
+    path: ../../packages/core_contracts
+
+  # RestClientService и ServerError → AuthFailure.
+  network:
+    path: ../../packages/network
+
+  # Сохранение пары токенов после входа и подтверждения почты.
+  tokens:
+    path: ../tokens
+
+  # Компоненты и токены кита.
+  ui_kit:
+    path: ../ui_kit
+
+  # Состояния, события и доменные модели — сравнимые объекты.
+  equatable: 2.1.0
+
+  # Аннотации DTO; сами toJson/fromJson генерирует json_serializable.
+  json_annotation: 4.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  bloc_test: 10.0.0
+  mocktail: 1.0.5
+
+  # Кодогенерация DTO — `fvm dart run melos run gen`.
+  build_runner: 2.16.1
+  json_serializable: 6.14.1
+
+flutter:
+  # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки
+  # Material; без флага тесты модуля ругаются на рассинхрон с ними.
+  uses-material-design: true
