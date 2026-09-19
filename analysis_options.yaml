@@ -222,6 +222,9 @@ dart_code_linter:
           - "**/test/**"
           - "**/common_base/lib/src/di/base_di_module.dart"
           - "**/debug_service/lib/data/network/noop_http_inspector.dart"
+          # Галерея показывает вид, а не сценарий: обработчики нажатий в ней
+          # пусты по определению, а `onTap` у виджетов кита обязателен.
+          - "**/ui_kit/lib/gallery/**"
     - prefer-match-file-name:
         ignore-enums: true
         ignore-typedefs: true

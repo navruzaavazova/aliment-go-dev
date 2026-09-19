@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:ui_kit/feedback/alert_card.dart';
+import 'package:ui_kit/feedback/empty_state.dart';
+import 'package:ui_kit/feedback/info_banner.dart';
+import 'package:ui_kit/feedback/spinner.dart';
+import 'package:ui_kit/feedback/step_progress.dart';
+import 'package:ui_kit/feedback/toast.dart';
+import 'package:ui_kit/gallery/gallery_section.dart';
+import 'package:ui_kit/theme/alg_icons.dart';
+import 'package:ui_kit/theme/alg_theme_context.dart';
+
+/// Секция «Обратная связь»: баннеры, тост, карточка `stop`, пустые
+/// состояния, прогресс и спиннер — варианты из SPEC §4.
+class FeedbackSection extends StatelessWidget {
+  const FeedbackSection({super.key});
+
+  @override
+  Widget build(BuildContext context) => GallerySection(
+    title: 'Обратная связь',
+    children: <Widget>[
+      const GallerySpecimen(
+        label: 'BannerTone.info · BannerTone.error',
+        child: Column(
+          children: <Widget>[
+            InfoBanner(
+              icon: AlgIcons.info,
+              text:
+                  'Срок ответа считается в рабочих днях от даты подачи '
+                  'заявления.',
+            ),
+            SizedBox(height: 8),
+            InfoBanner(
+              icon: AlgIcons.block,
+              text: 'Номер производства не найден — проверьте цифры.',
+              tone: BannerTone.error,
+            ),
+          ],
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'BannerTone.surface: данные не сохраняются',
+        child: InfoBanner(
+          icon: AlgIcons.lock,
+          text: 'Паспорт и реквизиты нужны только для этого документа.',
+          tone: BannerTone.surface,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'BannerTone.surface: допущение модели с действием',
+        child: InfoBanner(
+          icon: AlgIcons.help,
+          text: 'Считаем, что должник работает официально.',
+          tone: BannerTone.surface,
+          actionLabel: 'Это не так',
+          onAction: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'ToastTone.neutral: офлайн',
+        child: Toast(
+          icon: AlgIcons.cloudOff,
+          text: 'Нет соединения. Показываем сохранённые дела.',
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'AlertTone.error — состояние stop, два выхода',
+        child: AlertCard(
+          icon: AlgIcons.gavel,
+          title: 'Здесь нужен юрист',
+          text:
+              'Ситуация выходит за рамки того, что приложение разбирает '
+              'по правилам.',
+          primaryLabel: 'Найти юриста',
+          onPrimary: _noop,
+          secondaryLabel: 'Изменить факты',
+          onSecondary: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'EmptyKind.search',
+        child: EmptyState(
+          title: 'Дел пока нет',
+          text: 'Опишите ситуацию — составим план и документы.',
+          actionLabel: 'Начать дело',
+          onAction: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'EmptyKind.offline: второе действие',
+        child: EmptyState(
+          illustration: EmptyKind.offline,
+          title: 'Нет соединения',
+          text: 'Проверьте интернет и повторите.',
+          actionLabel: 'Повторить',
+          onAction: _noop,
+          secondaryLabel: 'Открыть сохранённые',
+          onSecondary: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'StepProgress: value 0.4',
+        child: StepProgress(value: 0.4),
+      ),
+      GallerySpecimen(
+        label: 'Spinner · stageSize 20',
+        child: Row(
+          children: <Widget>[
+            Spinner(color: context.alg.primary, size: Spinner.stageSize),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  static void _noop() {}
+}
