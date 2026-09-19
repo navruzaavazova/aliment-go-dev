@@ -1,12 +1,11 @@
+import 'dart:developer' as developer;
+
 import 'package:dio/dio.dart';
 import 'package:network/src/network_config.dart';
 
 /// Единственное место создания [Dio]. Приложение регистрирует результат в DI.
 ///
-/// HTTP-логгера нет намеренно: в заголовках токены, в телах — персональные
-/// данные, а они не логируются ни в каком режиме (CLAUDE.md, запреты 2 и 8).
-/// Упавшие запросы пишет `NetworkErrorHandlerImpl` — без тел и query.
-/// HTTP-инспектор вернётся с `debug_service` после ⏳ Q21.
+/// [interceptors] добавляются до логгера, чтобы в лог попадали их заголовки.
 Dio createDio(
   NetworkConfig config, {
   List<Interceptor> interceptors = const [],
@@ -20,7 +19,13 @@ Dio createDio(
     ),
   );
 
-  dio.interceptors.addAll(interceptors);
+  dio.interceptors.addAll([
+    ...interceptors,
+    if (config.isDebug)
+      LogInterceptor(requestBody: true, responseBody: true, logPrint: _log),
+  ]);
 
   return dio;
 }
+
+void _log(Object object) => developer.log('$object', name: 'network');

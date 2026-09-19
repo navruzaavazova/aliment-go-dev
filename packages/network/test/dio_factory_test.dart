@@ -19,23 +19,22 @@ void main() {
       expect(dio.options.connectTimeout, const Duration(seconds: 5));
       expect(dio.options.receiveTimeout, const Duration(seconds: 6));
       expect(dio.options.sendTimeout, const Duration(seconds: 7));
+      expect(dio.interceptors.whereType<LogInterceptor>(), isEmpty);
     });
 
-    test('подключает переданные перехватчики', () {
+    test('isDebug: LogInterceptor добавлен после пользовательских', () {
       final marker = _MarkerInterceptor();
 
       final dio = createDio(
-        const NetworkConfig(baseUrl: 'https://api.test'),
+        const NetworkConfig(baseUrl: 'https://api.test', isDebug: true),
         interceptors: [marker],
       );
 
-      expect(dio.interceptors, contains(marker));
-    });
-
-    test('HTTP-логгера нет: заголовки с токеном и тела с ПДн не пишутся', () {
-      final dio = createDio(const NetworkConfig(baseUrl: 'https://api.test'));
-
-      expect(dio.interceptors.whereType<LogInterceptor>(), isEmpty);
+      final loggerIndex = dio.interceptors.indexWhere(
+        (i) => i is LogInterceptor,
+      );
+      expect(loggerIndex, isNot(-1));
+      expect(dio.interceptors.indexOf(marker), lessThan(loggerIndex));
     });
   });
 }

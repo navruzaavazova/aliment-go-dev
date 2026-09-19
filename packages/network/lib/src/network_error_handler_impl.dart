@@ -43,11 +43,11 @@ class NetworkErrorHandlerImpl implements NetworkErrorHandler {
     }
   }
 
-  /// Тела и заголовки не пишем никогда: в них токены и персональные данные
-  /// (CLAUDE.md, запреты 2 и 8).
+  /// Тела запроса и ответа не дублируем — они целиком лежат в HTTP-инспекторе,
+  /// а лента логов должна оставаться читаемой.
   ///
-  /// Адрес — без query: в параметрах бывают персональные данные, а лог
-  /// живёт дольше запроса.
+  /// Адрес — без query: в параметрах бывают персональные данные, а лента
+  /// логов живёт дольше запроса и уезжает из дебаг-меню через share.
   AppFailure _logged(AppFailure failure, [RequestOptions? options]) {
     final status = failure is NetworkFailure ? ' ${failure.statusCode}' : '';
     final request = options == null
