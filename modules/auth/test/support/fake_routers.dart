@@ -109,3 +109,29 @@ class FakeAccountCreatedRouter implements AccountCreatedRouter {
   @override
   void goToIntake(BuildContext context) => intakeCalls++;
 }
+
+class FakePasswordResetRouter implements PasswordResetRouter {
+  int closeCalls = 0;
+  final List<String> sentEmails = <String>[];
+  final List<MailFailedChoice> mailChoices = <MailFailedChoice>[];
+
+  @override
+  void close(BuildContext context) => closeCalls++;
+
+  @override
+  Future<void> showLinkSent(
+    BuildContext context, {
+    required String email,
+  }) async {
+    sentEmails.add(email);
+    await AuthDialogs.showLinkSent(context, email: email);
+  }
+
+  @override
+  Future<MailFailedChoice> showMailFailed(BuildContext context) async {
+    final choice = await AuthDialogs.showMailFailed(context);
+    mailChoices.add(choice);
+
+    return choice;
+  }
+}

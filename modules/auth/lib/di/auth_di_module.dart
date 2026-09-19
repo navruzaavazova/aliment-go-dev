@@ -15,11 +15,13 @@ import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
 import 'package:auth/domain/usecases/login_use_case.dart';
 import 'package:auth/domain/usecases/read_registration_draft_use_case.dart';
 import 'package:auth/domain/usecases/register_use_case.dart';
+import 'package:auth/domain/usecases/request_password_reset_use_case.dart';
 import 'package:auth/domain/usecases/resend_code_use_case.dart';
 import 'package:auth/domain/usecases/resolve_start_target_use_case.dart';
 import 'package:auth/domain/usecases/verify_email_use_case.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
 import 'package:auth/presentation/login/bloc/login_bloc.dart';
+import 'package:auth/presentation/password_reset/bloc/password_reset_bloc.dart';
 import 'package:auth/presentation/register/bloc/register_bloc.dart';
 import 'package:auth/presentation/start/bloc/start_bloc.dart';
 import 'package:auth/presentation/verify_email/bloc/verify_email_bloc.dart';
@@ -118,6 +120,9 @@ class AuthDiModule extends BaseDiModule {
       ..registerFactory<ResendCodeUseCase>(
         () => ResendCodeUseCase(repository: getIt<AuthRepository>()),
       )
+      ..registerFactory<RequestPasswordResetUseCase>(
+        () => RequestPasswordResetUseCase(repository: getIt<AuthRepository>()),
+      )
       ///
       /// Presentation
       ..registerFactory<StartBloc>(
@@ -141,6 +146,13 @@ class AuthDiModule extends BaseDiModule {
           args: args,
           verifyEmail: getIt<VerifyEmailUseCase>(),
           resendCode: getIt<ResendCodeUseCase>(),
+          clock: getIt<Clock>(),
+        ),
+      )
+      ..registerFactoryParam<PasswordResetBloc, String, void>(
+        (email, _) => PasswordResetBloc(
+          email: email,
+          requestReset: getIt<RequestPasswordResetUseCase>(),
           clock: getIt<Clock>(),
         ),
       );

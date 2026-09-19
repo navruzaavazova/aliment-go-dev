@@ -42,6 +42,7 @@ class AuthHarness {
   final FakeRegisterRouter registerRouter = FakeRegisterRouter();
   final FakeVerifyEmailRouter verifyRouter = FakeVerifyEmailRouter();
   final FakeAccountCreatedRouter createdRouter = FakeAccountCreatedRouter();
+  final FakePasswordResetRouter resetRouter = FakePasswordResetRouter();
 
   late final AuthTestDiModule module = AuthTestDiModule(mocks);
 
@@ -115,6 +116,20 @@ class AuthHarness {
   }) => pumpAuth(
     tester,
     AccountCreatedScreen(router: createdRouter),
+    brightness: brightness,
+    textScale: textScale,
+    surfaceSize: surfaceSize,
+  );
+
+  Future<void> pumpPasswordReset(
+    WidgetTester tester, {
+    String email = 'm.ivanova@mail.ru',
+    Brightness brightness = Brightness.light,
+    double textScale = 1,
+    Size surfaceSize = authSurfaceSize,
+  }) => pumpAuth(
+    tester,
+    PasswordResetScreen(email: email, router: resetRouter, module: module),
     brightness: brightness,
     textScale: textScale,
     surfaceSize: surfaceSize,

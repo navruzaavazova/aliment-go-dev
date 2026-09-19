@@ -14,6 +14,8 @@ class AuthMocks {
   final MockRegisterUseCase register = MockRegisterUseCase();
   final MockVerifyEmailUseCase verifyEmail = MockVerifyEmailUseCase();
   final MockResendCodeUseCase resendCode = MockResendCodeUseCase();
+  final MockRequestPasswordResetUseCase requestReset =
+      MockRequestPasswordResetUseCase();
   final MockAuthLinks links = MockAuthLinks();
   final FakeClock clock = FakeClock();
 

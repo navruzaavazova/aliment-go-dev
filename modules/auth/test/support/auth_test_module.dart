@@ -2,6 +2,7 @@ import 'package:auth/di/auth_di_module.dart';
 import 'package:auth/domain/services/auth_links.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
 import 'package:auth/presentation/login/bloc/login_bloc.dart';
+import 'package:auth/presentation/password_reset/bloc/password_reset_bloc.dart';
 import 'package:auth/presentation/register/bloc/register_bloc.dart';
 import 'package:auth/presentation/start/bloc/start_bloc.dart';
 import 'package:auth/presentation/verify_email/bloc/verify_email_bloc.dart';
@@ -37,6 +38,13 @@ class AuthTestDiModule extends AuthDiModule {
           args: args,
           verifyEmail: mocks.verifyEmail,
           resendCode: mocks.resendCode,
+          clock: mocks.clock,
+        ),
+      )
+      ..registerFactoryParam<PasswordResetBloc, String, void>(
+        (email, _) => PasswordResetBloc(
+          email: email,
+          requestReset: mocks.requestReset,
           clock: mocks.clock,
         ),
       );
