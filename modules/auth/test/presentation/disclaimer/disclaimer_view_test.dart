@@ -57,7 +57,7 @@ void main() {
   });
 
   testWidgets('принять — согласие и старт заново', (tester) async {
-    when(() => harness.acceptDisclaimer(any()))
+    when(() => harness.mocks.acceptDisclaimer(any()))
         .thenAnswer((_) async => const Result.success(null));
     await harness.pumpDisclaimer(tester);
 
@@ -73,7 +73,7 @@ void main() {
   });
 
   testWidgets('согласие не записалось — тост, экран остаётся', (tester) async {
-    when(() => harness.acceptDisclaimer(any())).thenAnswer(
+    when(() => harness.mocks.acceptDisclaimer(any())).thenAnswer(
       (_) async =>
           Result.failure(UnhandledFailure(Exception('x'), StackTrace.empty)),
     );
@@ -100,7 +100,7 @@ void main() {
 
     await tester.tap(find.byType(LinkedText));
 
-    verify(harness.links.openPrivacyPolicy).called(1);
+    verify(harness.mocks.links.openPrivacyPolicy).called(1);
   });
 
   testWidgets('отметки не переживают пересоздание экрана', (tester) async {

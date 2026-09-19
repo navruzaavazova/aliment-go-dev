@@ -1,36 +1,29 @@
 import 'package:auth/di/auth_di_module.dart';
 import 'package:auth/domain/services/auth_links.dart';
-import 'package:auth/domain/services/clock.dart';
-import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
-import 'package:auth/domain/usecases/resolve_start_target_use_case.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
+import 'package:auth/presentation/login/bloc/login_bloc.dart';
 import 'package:auth/presentation/start/bloc/start_bloc.dart';
 import 'package:common_base/di.dart';
 
-/// DI-модуль экранов входа для тестов: юзкейсы и сервисы — моки,
-/// блоки настоящие. Экраны получают его через параметр `module`.
-class AuthTestDiModule extends AuthDiModule {
-  const AuthTestDiModule({
-    required this.resolveStartTarget,
-    required this.acceptDisclaimer,
-    required this.links,
-    required this.clock,
-  });
+import 'auth_mocks.dart';
 
-  final ResolveStartTargetUseCase resolveStartTarget;
-  final AcceptDisclaimerUseCase acceptDisclaimer;
-  final AuthLinks links;
-  final Clock clock;
+/// DI-модуль экранов входа для тестов: юзкейсы и сервисы — моки из
+/// [AuthMocks], блоки настоящие. Экраны получают его через параметр `module`.
+class AuthTestDiModule extends AuthDiModule {
+  const AuthTestDiModule(this.mocks);
+
+  final AuthMocks mocks;
 
   @override
   void initModule(GetIt getIt) {
     getIt
-      ..registerFactory<AuthLinks>(() => links)
+      ..registerFactory<AuthLinks>(() => mocks.links)
       ..registerFactory<StartBloc>(
-        () => StartBloc(resolveStartTarget: resolveStartTarget),
+        () => StartBloc(resolveStartTarget: mocks.resolveStartTarget),
       )
       ..registerFactory<DisclaimerBloc>(
-        () => DisclaimerBloc(acceptDisclaimer: acceptDisclaimer),
-      );
+        () => DisclaimerBloc(acceptDisclaimer: mocks.acceptDisclaimer),
+      )
+      ..registerFactory<LoginBloc>(() => LoginBloc(login: mocks.login));
   }
 }

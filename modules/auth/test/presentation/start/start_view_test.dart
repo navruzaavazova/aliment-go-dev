@@ -19,7 +19,7 @@ void main() {
     (StartTarget.home, 'home'),
   ]) {
     testWidgets('старт ведёт по решению: ${target.name}', (tester) async {
-      when(() => harness.resolveStartTarget(any()))
+      when(() => harness.mocks.resolveStartTarget(any()))
           .thenAnswer((_) async => Result.success(target));
 
       await harness.pumpStart(tester);

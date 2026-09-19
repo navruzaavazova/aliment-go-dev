@@ -23,3 +23,41 @@ class FakeDisclaimerRouter implements DisclaimerRouter {
   @override
   void goToStart(BuildContext context) => startCalls++;
 }
+
+class FakeLoginRouter implements LoginRouter {
+  /// Есть ли куда вернуться — по умолчанию нет: S1.1 — корень потока.
+  bool isBackAvailable = false;
+
+  final List<String> calls = <String>[];
+  final List<String> resetEmails = <String>[];
+  final List<VerifyEmailArgs> verifyArgs = <VerifyEmailArgs>[];
+  final List<MailFailedChoice> mailChoices = <MailFailedChoice>[];
+
+  @override
+  bool canGoBack(BuildContext context) => isBackAvailable;
+
+  @override
+  void goBack(BuildContext context) => calls.add('back');
+
+  @override
+  void goToHome(BuildContext context) => calls.add('home');
+
+  @override
+  void goToRegister(BuildContext context) => calls.add('register');
+
+  @override
+  void goToPasswordReset(BuildContext context, {required String email}) =>
+      resetEmails.add(email);
+
+  @override
+  void goToVerifyEmail(BuildContext context, VerifyEmailArgs args) =>
+      verifyArgs.add(args);
+
+  @override
+  Future<MailFailedChoice> showMailFailed(BuildContext context) async {
+    final choice = await AuthDialogs.showMailFailed(context);
+    mailChoices.add(choice);
+
+    return choice;
+  }
+}

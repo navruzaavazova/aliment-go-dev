@@ -12,8 +12,10 @@ import 'package:auth/domain/services/auth_links.dart';
 import 'package:auth/domain/services/clock.dart';
 import 'package:auth/domain/services/session_opener.dart';
 import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
+import 'package:auth/domain/usecases/login_use_case.dart';
 import 'package:auth/domain/usecases/resolve_start_target_use_case.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
+import 'package:auth/presentation/login/bloc/login_bloc.dart';
 import 'package:auth/presentation/start/bloc/start_bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
@@ -81,6 +83,12 @@ class AuthDiModule extends BaseDiModule {
           logger: getIt<Logger>(),
         ),
       )
+      ..registerFactory<LoginUseCase>(
+        () => LoginUseCase(
+          repository: getIt<AuthRepository>(),
+          sessionOpener: getIt<SessionOpener>(),
+        ),
+      )
       ///
       /// Presentation
       ..registerFactory<StartBloc>(
@@ -89,6 +97,9 @@ class AuthDiModule extends BaseDiModule {
       ..registerFactory<DisclaimerBloc>(
         () =>
             DisclaimerBloc(acceptDisclaimer: getIt<AcceptDisclaimerUseCase>()),
+      )
+      ..registerFactory<LoginBloc>(
+        () => LoginBloc(login: getIt<LoginUseCase>()),
       );
   }
 }

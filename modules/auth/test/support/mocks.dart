@@ -5,6 +5,7 @@ import 'package:auth/domain/services/auth_links.dart';
 import 'package:auth/domain/services/clock.dart';
 import 'package:auth/domain/services/session_opener.dart';
 import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
+import 'package:auth/domain/usecases/login_use_case.dart';
 import 'package:auth/domain/usecases/resolve_start_target_use_case.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:mocktail/mocktail.dart';
@@ -32,3 +33,5 @@ class MockResolveStartTargetUseCase extends Mock
 
 class MockAcceptDisclaimerUseCase extends Mock
     implements AcceptDisclaimerUseCase {}
+
+class MockLoginUseCase extends Mock implements LoginUseCase {}
