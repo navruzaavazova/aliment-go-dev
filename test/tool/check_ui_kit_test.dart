@@ -64,13 +64,31 @@ const style = TextStyle(
       expect(findUiKitIssues('const style = TextStyle(height: 1.5);'), isEmpty);
     });
 
-    test('copyWith со шрифтом разрешён — это стиль кита', () {
+    test('copyWith с цветом разрешён — это стиль кита', () {
       expect(
         findUiKitIssues(
-          'final s = AlgTypography.body.copyWith(fontWeight: FontWeight.w700);',
+          'final s = AlgTypography.body.copyWith(color: context.alg.error);',
         ),
         isEmpty,
       );
+    });
+
+    test('copyWith и apply со шрифтом — обход правила, ловятся', () {
+      for (final source in <String>[
+        'final s = AlgTypography.row.copyWith(fontSize: 20);',
+        'final s = AlgTypography.body.copyWith(fontWeight: FontWeight.w700);',
+        "final s = AlgTypography.body.copyWith(fontFamily: 'Roboto');",
+        'final s = AlgTypography.body.apply(fontSizeFactor: 1.2);',
+      ]) {
+        final messages = messagesOf(source);
+
+        expect(messages, hasLength(1), reason: source);
+        expect(messages.single, contains('шрифт переопределён'));
+      }
+    });
+
+    test('copyWith не у стиля, но без шрифта — не нарушение', () {
+      expect(findUiKitIssues('final p = padding.copyWith(top: 8);'), isEmpty);
     });
 
     test('запрет голого Material выключен до экранов по дизайну (D40)', () {

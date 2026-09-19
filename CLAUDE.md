@@ -44,7 +44,8 @@ alimentgo/
 │   ├── api/openapi.yaml     # HTTP API: набросок; эндпоинты — по задачам (draft → proposed → confirmed)
 │   ├── design.md            # дизайн-система: токены, статусы, каркас, правила компонентов; design/ — токены дизайнера
 │   └── client/              # материалы клиента как есть (ТЗ, бриф, ответы). Только чтение
-├── lib/                     # приложение: main.dart, app_bootstrap.dart (composition root), config/, di/
+├── lib/                     # приложение: main.dart, app_bootstrap.dart (composition root), config/, di/,
+│                            #   debug/ (пункты приложения в дебаг-меню: «Галерея кита»)
 ├── packages/                # инфраструктура, не знает про домен
 │   ├── core_contracts/      # чистый Dart: Result, AppFailure, UseCase, extensions, Logger
 │   ├── network/             # чистый Dart: dio, RestClientService, маппинг ошибок

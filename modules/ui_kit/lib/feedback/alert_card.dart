@@ -17,6 +17,10 @@ enum AlertTone {
 /// Не модальный диалог: решение принимают на месте. В alimentgo — только
 /// состояние `stop`, и у него всегда два выхода (SPEC §7, правило 5), поэтому
 /// оба действия обязательны.
+///
+/// Кнопки — `primary sm46` и `secondary sm46`, как в ките Olamiz. В SPEC §4
+/// таких сочетаний нет (`primary lg54`, `secondary md50`): отклонение отдано
+/// на сверку дизайнеру (⏳ Q24, `tokens-diff.md` AG-0005).
 class AlertCard extends StatelessWidget {
   const AlertCard({
     required this.icon,

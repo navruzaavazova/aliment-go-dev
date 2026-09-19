@@ -78,6 +78,27 @@ void main() {
       );
     });
 
+    testWidgets('скринридер объявляет тост — liveRegion', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await pumpKit(
+        tester,
+        const Toast(
+          icon: AlgIcons.cloudOff,
+          text: 'Нет соединения. Показываем сохранённые дела.',
+        ),
+      );
+
+      expect(
+        tester.getSemantics(find.byType(Toast)),
+        isSemantics(
+          isLiveRegion: true,
+          label: 'Нет соединения. Показываем сохранённые дела.',
+        ),
+      );
+      handle.dispose();
+    });
+
     testWidgets('тень чёрная в обеих темах, а не свечение', (tester) async {
       await pumpKit(
         tester,

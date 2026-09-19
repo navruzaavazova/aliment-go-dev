@@ -161,6 +161,29 @@ class AppButton extends StatelessWidget {
 
   bool get _isFilling => fill != ButtonFill.none;
 
+  /// Ширина содержимого кнопки без полей: иконка или спиннер, промежуток
+  /// и подпись одной строкой при [textScaler].
+  ///
+  /// Нужна тем, кто решает, помещается ли кнопка в отведённое место, не
+  /// обрезая подпись (`ButtonPair`): состав содержимого знает только кнопка.
+  double contentWidth(TextScaler textScaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: labelStyle ?? size.textStyle),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+      maxLines: 1,
+    )..layout();
+    final labelWidth = painter.width;
+    painter.dispose();
+
+    final hasLeading = isLoading || isBusy || leading != null;
+
+    // Иконка 20 шире спиннера 18 — берём большее, чтобы не гадать, что покажется.
+    return hasLeading
+        ? labelWidth + AlgShapes.iconSm + _leadingGap
+        : labelWidth;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.alg;

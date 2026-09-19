@@ -7,11 +7,23 @@ import '../support/pump_kit.dart';
 
 void main() {
   group('StickyActionBar', () {
-    Future<double> bottomInset(WidgetTester tester, double safeBottom) async {
-      tester.view.viewPadding = FakeViewPadding(
-        bottom: safeBottom * tester.view.devicePixelRatio,
+    /// [safeBottom] — системная зона снизу; [keyboard] — высота клавиатуры.
+    /// Под клавиатурой системной зоны нет: `padding` обнуляется, а
+    /// `viewPadding` остаётся — ровно так, как их отдаёт платформа.
+    Future<double> bottomInset(
+      WidgetTester tester,
+      double safeBottom, {
+      double keyboard = 0,
+    }) async {
+      final ratio = tester.view.devicePixelRatio;
+      tester.view.viewPadding = FakeViewPadding(bottom: safeBottom * ratio);
+      tester.view.padding = FakeViewPadding(
+        bottom: keyboard > 0 ? 0 : safeBottom * ratio,
       );
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard * ratio);
       addTearDown(tester.view.resetViewPadding);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewInsets);
 
       await pumpKit(
         tester,
@@ -40,6 +52,15 @@ void main() {
 
     testWidgets('без системного отступа — только собственный', (tester) async {
       expect(await bottomInset(tester, 0), AlgLayout.stickyBarPadding.bottom);
+    });
+
+    testWidgets('над клавиатурой — только собственный, без полосы 34', (
+      tester,
+    ) async {
+      expect(
+        await bottomInset(tester, 34, keyboard: 300),
+        AlgLayout.stickyBarPadding.bottom,
+      );
     });
 
     testWidgets('подсказка под кнопкой, сопровождение слева', (tester) async {
@@ -110,6 +131,21 @@ void main() {
           reason: label,
         );
       }
+    });
+  });
+
+  group('StickyActionBar — инвариант SPEC', () {
+    testWidgets('главное действие не primaryGlow lg54 — ошибка сборки', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        StickyActionBar(
+          action: AppButton(label: 'Далее', onTap: () {}),
+        ),
+      );
+
+      expect(tester.takeException(), isAssertionError);
     });
   });
 

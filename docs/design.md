@@ -90,12 +90,16 @@
 ├────────────────────────────────────────┤
 │ StickyActionBar                        │  поверх скролла, blur 20, containerLow 94 %,
 │   stickyBarPadding 12 · 20 · 12        │  грань сверху outlineVariant
-│   + viewPadding.bottom                 │
+│   + MediaQuery.padding.bottom          │
 └────────────────────────────────────────┘
 ```
 
 - Безопасные зоны макета (58 сверху, 34 снизу) и нижний отступ панели 42 — рамка iPhone в макете,
-  а не токены. В коде — системный `viewPadding` плюс собственный отступ панели.
+  а не токены. В коде — системная зона (`MediaQuery.padding`) плюс собственный отступ панели.
+- **`StickyActionBar` — последний элемент `Column` в `body` у `Scaffold`** (`resizeToAvoidBottomInset:
+  true`), под `Expanded` со скроллом. Так панель едет над клавиатурой: на S5 «Разобрать ситуацию»
+  видна при открытом поле. Над клавиатурой системной зоны нет — под кнопкой только 12.
+  В `Scaffold.bottomNavigationBar` панель не кладут: там она остаётся под клавиатурой.
 - Корневой экран (список дел): вместо `ScreenHeader` — заголовок `display` слева и `IconCircleButton`
   справа, поля шапки `AlgLayout.rootHeaderPadding` (8 · 20 · 12).
 - Остальные экраны — `ScreenHeader` (вариант `back`) с подзаголовком-контекстом: «Анкета · шаг 2 из 5»,
@@ -214,8 +218,9 @@
 
 - Есть в ките — берём готовый виджет. Нет нужного состояния — вопрос дизайнеру, а не дорисовка.
 - `tool/check_ui_kit.dart` в `melos run analyze`: вне `modules/ui_kit` и `modules/debug_service`
-  запрещены `Color(…)`, `Colors.*` и `TextStyle(…)` с размером, начертанием или семейством.
-  `AlgTypography.x.copyWith(color: …)` разрешён.
+  запрещены `Color(…)`, `Colors.*`, `TextStyle(…)` с размером, начертанием или семейством и те же
+  аргументы в `.copyWith(…)` / `.apply(…)` (`AlgTypography.row.copyWith(fontSize: 20)` — обход правила).
+  `AlgTypography.x.copyWith(color: …)` разрешён: у стиля кита меняется только цвет.
 - Осознанное исключение — `// alg-ignore: причина` на строке или комментарием над ней. Без причины
   подавление не работает.
 - Запрет голых Material-виджетов (`ElevatedButton`, `TextField`, `AppBar`…) написан, но выключен

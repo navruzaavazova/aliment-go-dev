@@ -74,8 +74,14 @@ final RegExp _colorConstructor = RegExp(
 );
 final RegExp _materialPalette = RegExp(r'\bColors\s*\.');
 final RegExp _textStyleConstructor = RegExp(r'\bTextStyle\s*\(');
+
+/// `AlgTypography.row.copyWith(fontSize: 20)` и `.apply(fontSizeFactor: …)` —
+/// самый вероятный обход правила: стиль кита формально взят, а шрифт задан
+/// руками. Цвет через `copyWith(color: …)` разрешён.
+final RegExp _styleOverride = RegExp(r'\.\s*(?:copyWith|apply)\s*\(');
 final RegExp _fontArguments = RegExp(
-  r'\b(?:fontSize|fontWeight|fontFamily)\s*:',
+  r'\b(?:fontSize|fontWeight|fontFamily|fontSizeFactor|fontSizeDelta|'
+  r'fontWeightDelta)\s*:',
 );
 final RegExp _bannedWidget = RegExp(
   '\\b(${_bannedWidgets.join('|')})\\b\\s*[.(]',
@@ -157,17 +163,26 @@ List<UiKitIssue> findUiKitIssues(
     );
   }
 
-  for (final match in _textStyleConstructor.allMatches(masked)) {
-    final span = _argumentSpan(masked, match.end - 1);
-
-    if (_fontArguments.hasMatch(span)) {
-      report(
-        match.start,
-        'размер или начертание шрифта заданы вручную — '
-        'берите стиль из `AlgTypography` (`copyWith` для цвета разрешён)',
-      );
+  // Конструктор стиля и переопределение стиля кита — один и тот же признак:
+  // среди аргументов есть размер, начертание или семейство шрифта.
+  void reportFontArguments(RegExp opener, String message) {
+    for (final match in opener.allMatches(masked)) {
+      if (_fontArguments.hasMatch(_argumentSpan(masked, match.end - 1))) {
+        report(match.start, message);
+      }
     }
   }
+
+  reportFontArguments(
+    _textStyleConstructor,
+    'размер или начертание шрифта заданы вручную — '
+    'берите стиль из `AlgTypography` (`copyWith` для цвета разрешён)',
+  );
+  reportFontArguments(
+    _styleOverride,
+    'шрифт переопределён в `copyWith`/`apply` — берите другой стиль '
+    '`AlgTypography`; менять разрешено только цвет',
+  );
 
   final bannedMatches = banMaterial
       ? _bannedWidget.allMatches(masked)

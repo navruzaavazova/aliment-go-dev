@@ -17,9 +17,16 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// встают столбиком, главное сверху. Под кнопкой — [caption]
 /// по центру: «Имена и адреса в модель не уходят».
 ///
-/// Низ — системный `viewPadding.bottom` плюс собственный отступ панели
-/// ([AlgLayout.stickyBarPadding]): 42 из макета — это рамка iPhone,
-/// а не токен.
+/// **Где лежит:** последним элементом `Column` в `body` у `Scaffold`
+/// (`resizeToAvoidBottomInset: true`), под `Expanded` со скроллом. Так панель
+/// едет над клавиатурой — на S5 «Разобрать ситуацию» остаётся видна.
+/// В `Scaffold.bottomNavigationBar` её не кладут: там она уходит под клавиатуру.
+///
+/// Низ — `MediaQuery.padding.bottom` (системная зона снизу) плюс собственный
+/// отступ панели ([AlgLayout.stickyBarPadding]). Именно `padding`, а не
+/// `viewPadding`: при открытой клавиатуре системной зоны под панелью нет,
+/// `padding.bottom` = 0, и между кнопкой и клавиатурой остаются только 12.
+/// 42 из макета — рамка iPhone, а не токен.
 class StickyActionBar extends StatelessWidget {
   const StickyActionBar({
     required this.action,
@@ -45,6 +52,14 @@ class StickyActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Проверка в `build`, а не в конструкторе: панель собирают `const`,
+    // а поля кнопки в константном `assert` недоступны.
+    assert(
+      action.variant == ButtonVariant.primaryGlow &&
+          action.size == ButtonSize.lg54,
+      'Главное действие StickyActionBar — всегда primaryGlow lg54 '
+      '(SPEC §7, правило 4)',
+    );
     final colors = context.alg;
     final second = companion;
     final hint = caption;
@@ -56,10 +71,10 @@ class StickyActionBar extends StatelessWidget {
         border: Border(top: BorderSide(color: colors.outlineVariant)),
       ),
       child: Padding(
-        // Именно `viewPadding`: при открытой клавиатуре `padding` обнуляется,
-        // и панель подпрыгнула бы на высоту жестовой полосы.
+        // `padding`, а не `viewPadding`: панель едет над клавиатурой, а там
+        // системной зоны нет — иначе под кнопкой повисла бы пустая полоса 34.
         padding: padding.copyWith(
-          bottom: padding.bottom + MediaQuery.viewPaddingOf(context).bottom,
+          bottom: padding.bottom + MediaQuery.paddingOf(context).bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

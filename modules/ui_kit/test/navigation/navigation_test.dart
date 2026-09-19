@@ -92,6 +92,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('back без подзаголовка — ошибка сборки', (tester) async {
+      await pumpKit(
+        tester,
+        ScreenHeader(title: 'Должник', onLeadingTap: () {}),
+      );
+
+      expect(tester.takeException(), isAssertionError);
+    });
+
     testWidgets('modal: крестик и подтверждение', (tester) async {
       var closeTaps = 0;
       var actionTaps = 0;

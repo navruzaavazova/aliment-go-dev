@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -491,6 +492,75 @@ void main() {
       expect(
         tester.getSize(find.byType(AppButton)).height,
         ButtonSize.md50.height,
+      );
+    });
+  });
+
+  group('AppButton.contentWidth и ButtonPair', () {
+    test('иконка и спиннер прибавляют ширину иконки и промежутка', () {
+      const scaler = TextScaler.noScaling;
+      final plain = AppButton(label: 'Скачать .docx', onTap: () {});
+      final withIcon = AppButton(
+        label: 'Скачать .docx',
+        onTap: () {},
+        leading: AlgIcons.download,
+      );
+      final loading = AppButton(
+        label: 'Скачать .docx',
+        onTap: () {},
+        isLoading: true,
+      );
+
+      final extra = withIcon.contentWidth(scaler) - plain.contentWidth(scaler);
+
+      expect(extra, AlgShapes.iconSm + 10);
+      expect(loading.contentWidth(scaler), withIcon.contentWidth(scaler));
+    });
+
+    testWidgets('иконка переводит пару в столбик там, где текст влезает', (
+      tester,
+    ) async {
+      AppButton share({IconData? icon}) => AppButton(
+        label: 'Поделиться',
+        onTap: () {},
+        variant: ButtonVariant.secondary,
+        leading: icon,
+      );
+      AppButton download({IconData? icon}) => AppButton(
+        label: 'Скачать .docx',
+        onTap: () {},
+        variant: ButtonVariant.primaryGlow,
+        leading: icon,
+      );
+
+      // Ширина холста — такая, что без иконок пара влезает в строку с запасом
+      // 3, а иконка (20 + 10) этот запас съедает: половина строки =
+      // подпись + поля 2 × 12 + 3.
+      final label = download().contentWidth(TextScaler.noScaling);
+      final half = label + 24 + 3;
+      final width = half * 2 + 8 + 40;
+
+      Future<bool> isStacked({required bool withIcons}) async {
+        await pumpKit(
+          tester,
+          ButtonPair(
+            start: share(icon: withIcons ? AlgIcons.chatBubble : null),
+            end: download(icon: withIcons ? AlgIcons.download : null),
+          ),
+          surfaceSize: Size(width, 400),
+        );
+
+        return tester.getRect(find.text('Скачать .docx')).top >
+            tester.getRect(find.text('Поделиться')).bottom;
+      }
+
+      expect(await isStacked(withIcons: false), isFalse);
+      expect(await isStacked(withIcons: true), isTrue);
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text('Скачать .docx'))
+            .didExceedMaxLines,
+        isFalse,
       );
     });
   });

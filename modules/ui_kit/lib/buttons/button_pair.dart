@@ -6,8 +6,9 @@ import 'package:ui_kit/buttons/app_button.dart';
 ///
 /// Кнопка кита однострочная и длинную подпись обрезает многоточием; при
 /// крупном системном шрифте в половине строки терялась половина слова.
-/// Столбик честнее обрезки: действие читается целиком. Ширина подписи
-/// меряется по самим кнопкам — их тексту и стилю, с учётом `textScaler`.
+/// Столбик честнее обрезки: действие читается целиком. Ширину содержимого
+/// меряет сама кнопка (`AppButton.contentWidth`): подпись, иконка или спиннер
+/// и промежуток, с учётом `textScaler`.
 class ButtonPair extends StatelessWidget {
   const ButtonPair({
     required this.start,
@@ -19,8 +20,8 @@ class ButtonPair extends StatelessWidget {
 
   static const double _defaultGap = 8;
 
-  /// Поле от подписи до края кнопки, ниже которого подпись считается
-  /// не поместившейся.
+  /// Поле от содержимого до края кнопки, ниже которого оно считается
+  /// не поместившимся.
   static const double _labelInset = 12;
 
   /// Левая кнопка в строке.
@@ -43,7 +44,7 @@ class ButtonPair extends StatelessWidget {
       builder: (context, constraints) {
         final half = (constraints.maxWidth - gap) / 2;
         final fits = <AppButton>[start, end].every(
-          (button) => _labelWidth(button, textScaler) + _labelInset * 2 <= half,
+          (button) => button.contentWidth(textScaler) + _labelInset * 2 <= half,
         );
 
         if (fits) {
@@ -66,21 +67,5 @@ class ButtonPair extends StatelessWidget {
         );
       },
     );
-  }
-
-  static double _labelWidth(AppButton button, TextScaler textScaler) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: button.label,
-        style: button.labelStyle ?? button.size.textStyle,
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: textScaler,
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-
-    return width;
   }
 }

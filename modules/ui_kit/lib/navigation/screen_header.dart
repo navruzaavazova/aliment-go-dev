@@ -46,8 +46,8 @@ class ScreenHeader extends StatelessWidget {
   final HeaderVariant variant;
   final String title;
 
-  /// Контекст экрана под заголовком. У `back` в alimentgo он есть всегда
-  /// (SPEC §4); `null` оставлен для модальной шапки.
+  /// Контекст экрана под заголовком. У `back` обязателен (SPEC §4,
+  /// проверяется `assert`); `null` допустим только у модальной шапки.
   final String? subtitle;
 
   /// Доля пройденного для `StepProgress` под шапкой: 0–1. `null` — без полосы.
@@ -62,6 +62,11 @@ class ScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Проверка в `build`: шапку собирают `const`, а `isNotEmpty` не константа.
+    assert(
+      variant != HeaderVariant.back || (subtitle?.isNotEmpty ?? false),
+      'ScreenHeader back — всегда с подзаголовком-контекстом (SPEC §4)',
+    );
     final value = progress;
 
     return Padding(

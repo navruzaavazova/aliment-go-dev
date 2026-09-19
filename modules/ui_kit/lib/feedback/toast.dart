@@ -158,59 +158,66 @@ class Toast extends StatelessWidget {
     };
     final label = actionLabel;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.containerLow,
-        borderRadius: BorderRadius.circular(_radius),
-        border: Border.all(color: borderColor),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: colors.shadow,
-            blurRadius: _shadowBlur,
-            offset: _shadowOffset,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: _padding,
-        child: Row(
-          children: <Widget>[
-            Icon(icon, size: _iconSize, color: toneColor),
-            const SizedBox(width: _gap),
-            Expanded(
-              child: Text(
-                text,
-                style: AlgTypography.chip.copyWith(color: colors.onSurface),
-              ),
+    // `liveRegion` — тост вставляется в `Overlay` без фокуса, и без флага
+    // TalkBack и VoiceOver его не объявляют. А это единственный канал
+    // офлайн-уведомления (SPEC §6).
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.containerLow,
+          borderRadius: BorderRadius.circular(_radius),
+          border: Border.all(color: borderColor),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: colors.shadow,
+              blurRadius: _shadowBlur,
+              offset: _shadowOffset,
             ),
-            if (label != null) ...<Widget>[
+          ],
+        ),
+        child: Padding(
+          padding: _padding,
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: _iconSize, color: toneColor),
               const SizedBox(width: _gap),
-              Semantics(
-                button: true,
-                child: GestureDetector(
-                  onTap: onAction,
-                  behavior: HitTestBehavior.opaque,
-                  // Подпись действия короткая, а нажимают её на ходу: зона
-                  // растягивается до минимальной по высоте и ширине.
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: AlgShapes.minTouch,
-                      minHeight: AlgShapes.minTouch,
-                    ),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        label,
-                        style: AlgTypography.caps.copyWith(
-                          color: colors.accentText,
+              Expanded(
+                child: Text(
+                  text,
+                  style: AlgTypography.chip.copyWith(color: colors.onSurface),
+                ),
+              ),
+              if (label != null) ...<Widget>[
+                const SizedBox(width: _gap),
+                Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    onTap: onAction,
+                    behavior: HitTestBehavior.opaque,
+                    // Подпись действия короткая, а нажимают её на ходу: зона
+                    // растягивается до минимальной по высоте и ширине.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: AlgShapes.minTouch,
+                        minHeight: AlgShapes.minTouch,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          label,
+                          style: AlgTypography.caps.copyWith(
+                            color: colors.accentText,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alimentgo/alimentgo_app.dart';
 import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -50,6 +51,23 @@ void main() {
       });
     }
 
+    for (final brightness in Brightness.values) {
+      testWidgets('статус-бар под яркость темы — ${brightness.name}', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+        await tester.pumpWidget(const AlimentgoApp());
+
+        final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
+        );
+
+        expect(region.value, AlgTheme.overlayStyle(brightness));
+      });
+    }
+
     testWidgets('navigatorKey встаёт на корневой Navigator', (tester) async {
       // Дебаг-оверлей и HTTP-инспектор ходят мимо навигации приложения,
       // этим ключом — отвалиться это может молча, здесь ловится.
@@ -78,6 +96,26 @@ void main() {
   });
 
   group('AppRoot', () {
+    for (final (Brightness brightness, AlgColors colors)
+        in <(Brightness, AlgColors)>[
+          (Brightness.light, AlgColors.light),
+          (Brightness.dark, AlgColors.dark),
+        ]) {
+      testWidgets('пока DI поднимается — фон темы (${brightness.name})', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+        await tester.pumpWidget(AppRoot(app: Completer<Widget>().future));
+
+        expect(
+          tester.widget<ColoredBox>(find.byType(ColoredBox)).color,
+          colors.background,
+        );
+      });
+    }
+
     testWidgets('до готовности DI — пустой экран, потом приложение', (
       tester,
     ) async {
