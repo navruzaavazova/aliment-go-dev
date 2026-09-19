@@ -58,8 +58,8 @@ melos:
   sdkPath: .fvm/flutter_sdk
   scripts:
     analyze:
-      run: fvm dart run melos run analyze:dart && fvm dart run melos run analyze:dcl && fvm dart run melos run analyze:bloc && fvm dart run melos run analyze:l10n
-      description: Статический анализ — analyzer + dart_code_linter + bloc_lint + свежесть генерации l10n. Падает на любом warning.
+      run: fvm dart run melos run analyze:dart && fvm dart run melos run analyze:dcl && fvm dart run melos run analyze:bloc && fvm dart run melos run analyze:l10n && fvm dart run melos run analyze:ui
+      description: Статический анализ — analyzer + dart_code_linter + bloc_lint + свежесть генерации l10n + правило кита. Падает на любом warning.
     analyze:dart:
       run: fvm dart analyze --fatal-infos .
       description: analyzer + flutter_lints + плагин dart_code_linter (правила).
@@ -74,6 +74,11 @@ melos:
       # в stderr, и melos красит зелёный прогон в ERROR.
       run: fvm dart tool/check_l10n.dart
       description: Сгенерированная локализация совпадает с ARB — не забыт `melos run l10n` (D34).
+    analyze:ui:
+      # Тот же `dart <файл>`, что и у analyze:l10n: `dart run` пишет
+      # «Running build hooks» в stderr, и melos красит зелёный прогон в ERROR.
+      run: fvm dart tool/check_ui_kit.dart
+      description: "Правило кита (D40) — ни цвета, ни шрифта числом вне ui_kit и debug_service; подавление `// alg-ignore: причина`."
     format:
       run: fvm dart format .
       description: Форматирование всего workspace.

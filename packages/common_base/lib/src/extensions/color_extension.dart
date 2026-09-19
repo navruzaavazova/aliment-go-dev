@@ -18,7 +18,7 @@ extension ColorFactory on Color {
 
     final argb = int.tryParse(hex.length == 6 ? 'FF$hex' : hex, radix: 16);
 
-    // olz-ignore: разбор цвета из строки, а не оформление — значение приходит
+    // alg-ignore: разбор цвета из строки, а не оформление — значение приходит
     // снаружи (конфиг, ответ сервера), а не выбирается разработчиком.
     return argb == null ? null : Color(argb);
   }
