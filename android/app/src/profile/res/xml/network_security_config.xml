@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Только debug и profile: HTTP без TLS к Mockoon на маке разработчика
+     (http://<IP мака>:5054, docs/install.md). Адрес IP заранее неизвестен,
+     поэтому исключение — на весь конфиг, а не на домен. Release, в том числе
+     QA-сборка dev, этого файла не видит и ходит только по HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

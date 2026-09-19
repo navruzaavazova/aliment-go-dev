@@ -1,0 +1,645 @@
+{
+  "uuid": "6181d25a-17bb-4478-867a-b5972a135d18",
+  "lastMigration": 33,
+  "name": "Alimentgo",
+  "endpointPrefix": "",
+  "latency": 0,
+  "port": 5054,
+  "hostname": "",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "cc40db08-ef0e-4dd4-b095-8dcf23de3e88",
+      "type": "http",
+      "documentation": "Обновление пары токенов (AG-0003). 401 refresh_invalid — флажком «по умолчанию»: сессия истекла.",
+      "method": "post",
+      "endpoint": "api/v1/auth/refresh",
+      "responses": [
+        {
+          "uuid": "e81287d3-b995-4d35-be01-f805bbba7826",
+          "body": "{\n  \"access_token\": \"mock-access-token\",\n  \"refresh_token\": \"mock-refresh-token\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Новая пара токенов",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "993a4cd8-e592-42d6-a42e-9cccb4e4fdfe",
+          "body": "{\n  \"detail\": {\n    \"code\": \"refresh_invalid\",\n    \"message\": \"Refresh token is invalid or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "refresh_invalid — сессия истекла, клиент уходит на вход",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "ef543f09-912f-48a6-b58e-082b3f6a3d3b",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "4fbfc8ab-439d-49d3-85e2-d41b8efb8360",
+      "type": "http",
+      "documentation": "Регистрация (S1.2). Почта с «taken» — 409 email_taken; иначе — код ушёл.",
+      "method": "post",
+      "endpoint": "api/v1/auth/register",
+      "responses": [
+        {
+          "uuid": "54659b70-bb0a-40b9-aba0-712ec2f21fc2",
+          "body": "{\n  \"detail\": {\n    \"code\": \"email_taken\",\n    \"message\": \"Account with this email already exists\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 409,
+          "label": "email_taken — почта содержит «taken»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "email",
+              "value": "taken",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "54070cae-0fc6-4984-af4b-b321a5c04cf1",
+          "body": "{\n  \"resend_after_sec\": 60\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Код отправлен",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "e1e74d3e-d587-49e5-8c93-d062dd9268d8",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "fc97d946-dadd-4fff-8942-b0b09c0b342c",
+      "type": "http",
+      "documentation": "Подтверждение почты (S1.3). Код 000000 — неверен, 111111 — устарел, 999999 — блокировка; иначе — вход.",
+      "method": "post",
+      "endpoint": "api/v1/auth/email/verify",
+      "responses": [
+        {
+          "uuid": "b4c66997-150e-4345-a0c6-17033fe31f92",
+          "body": "{\n  \"detail\": {\n    \"code\": \"code_invalid\",\n    \"message\": \"Verification code is invalid\",\n    \"attempts_left\": 3\n  }\n}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "code_invalid — код 000000",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "000000",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "2407f49f-bb37-4f5a-bc32-d5cb4ab11906",
+          "body": "{\n  \"detail\": {\n    \"code\": \"code_expired\",\n    \"message\": \"Verification code has expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "code_expired — код 111111",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "111111",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "5eeb20f1-0bd5-47f0-aa76-97c428b81e64",
+          "body": "{\n  \"detail\": {\n    \"code\": \"code_locked\",\n    \"message\": \"Too many attempts\",\n    \"retry_after_sec\": 900\n  }\n}",
+          "latency": 0,
+          "statusCode": 429,
+          "label": "code_locked — код 999999",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "999999",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "472c216d-2594-4c1e-b0e0-4be510d8642f",
+          "body": "{\n  \"access_token\": \"mock-access-token\",\n  \"refresh_token\": \"mock-refresh-token\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Почта подтверждена — пара токенов",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "24945d63-d12b-4113-85d5-98a071116086",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "691a6de5-0826-4326-b11a-9a05aefdcc76",
+      "type": "http",
+      "documentation": "Повтор кода (S1.3). Почта с «limit» — 429 rate_limited; иначе — код ушёл.",
+      "method": "post",
+      "endpoint": "api/v1/auth/email/resend",
+      "responses": [
+        {
+          "uuid": "6e7f4b5b-4dd7-43fa-a2fe-f38ccd0c3ea4",
+          "body": "{\n  \"detail\": {\n    \"code\": \"rate_limited\",\n    \"message\": \"Too many requests\",\n    \"retry_after_sec\": 42\n  }\n}",
+          "latency": 0,
+          "statusCode": 429,
+          "label": "rate_limited — почта содержит «limit»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "email",
+              "value": "limit",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "48d0f367-07e2-486c-8af3-b1d3f60d634f",
+          "body": "{\n  \"resend_after_sec\": 60\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Код отправлен",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "e3689ff4-466a-4980-b78a-d11e8dfea1a6",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "6de7f7d5-e726-4b73-801f-a00c698f2b4a",
+      "type": "http",
+      "documentation": "Вход (S1.1). Пароль «wrong» — 400 invalid_credentials; почта с «unverified» — 403 email_not_verified; иначе — вход.",
+      "method": "post",
+      "endpoint": "api/v1/auth/login",
+      "responses": [
+        {
+          "uuid": "4e69f989-2e02-4d6a-b3b7-8bcee671350f",
+          "body": "{\n  \"detail\": {\n    \"code\": \"invalid_credentials\",\n    \"message\": \"Invalid email or password\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "invalid_credentials — пароль «wrong»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "password",
+              "value": "wrong",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "6a2917ce-2c36-4841-a52c-00681fcb87bb",
+          "body": "{\n  \"detail\": {\n    \"code\": \"email_not_verified\",\n    \"message\": \"Email is not verified\",\n    \"resend_after_sec\": 60\n  }\n}",
+          "latency": 0,
+          "statusCode": 403,
+          "label": "email_not_verified — почта содержит «unverified»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "email",
+              "value": "unverified",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "43849a6e-4155-4e75-9668-58493954e464",
+          "body": "{\n  \"access_token\": \"mock-access-token\",\n  \"refresh_token\": \"mock-refresh-token\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Вход — пара токенов",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "1e6c44e3-be7d-4edd-9e20-30a6faf58a97",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "642ff006-34ae-4a1e-92db-ab1b5414c16b",
+      "type": "http",
+      "documentation": "Восстановление пароля (S1.5). Почта с «mailfail» — 503 mail_unavailable; с «limit» — 429 rate_limited; иначе — ссылка ушла.",
+      "method": "post",
+      "endpoint": "api/v1/auth/password/reset",
+      "responses": [
+        {
+          "uuid": "3b6eee68-e4a6-4557-9754-128b6f1b9f31",
+          "body": "{\n  \"detail\": {\n    \"code\": \"mail_unavailable\",\n    \"message\": \"Mail service unavailable\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 503,
+          "label": "mail_unavailable — почта содержит «mailfail»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "email",
+              "value": "mailfail",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "7d452e07-673d-4495-9739-e0956b51dee5",
+          "body": "{\n  \"detail\": {\n    \"code\": \"rate_limited\",\n    \"message\": \"Too many requests\",\n    \"retry_after_sec\": 37\n  }\n}",
+          "latency": 0,
+          "statusCode": 429,
+          "label": "rate_limited — почта содержит «limit»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "email",
+              "value": "limit",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "0ffa8d1c-0783-47b7-bf81-09cbbec16c1f",
+          "body": "{\n  \"resend_after_sec\": 60\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ссылка отправлена (ответ один для любой валидной почты)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "3b86f02d-52c7-45ee-a557-3a65c3129bc3",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    }
+  ],
+  "rootChildren": [
+    {
+      "type": "route",
+      "uuid": "cc40db08-ef0e-4dd4-b095-8dcf23de3e88"
+    },
+    {
+      "type": "route",
+      "uuid": "4fbfc8ab-439d-49d3-85e2-d41b8efb8360"
+    },
+    {
+      "type": "route",
+      "uuid": "fc97d946-dadd-4fff-8942-b0b09c0b342c"
+    },
+    {
+      "type": "route",
+      "uuid": "691a6de5-0826-4326-b11a-9a05aefdcc76"
+    },
+    {
+      "type": "route",
+      "uuid": "6de7f7d5-e726-4b73-801f-a00c698f2b4a"
+    },
+    {
+      "type": "route",
+      "uuid": "642ff006-34ae-4a1e-92db-ab1b5414c16b"
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [
+    {
+      "key": "Content-Type",
+      "value": "application/json"
+    },
+    {
+      "key": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "key": "Access-Control-Allow-Methods",
+      "value": "GET,POST,PUT,PATCH,DELETE,HEAD,OPTIONS"
+    },
+    {
+      "key": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Origin, Accept, Authorization, Content-Length, X-Requested-With"
+    }
+  ],
+  "proxyReqHeaders": [
+    {
+      "key": "",
+      "value": ""
+    }
+  ],
+  "proxyResHeaders": [
+    {
+      "key": "",
+      "value": ""
+    }
+  ],
+  "data": [],
+  "callbacks": []
+}

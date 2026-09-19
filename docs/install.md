@@ -255,6 +255,41 @@ fvm flutter build apk --release                              # сборка дл
 «Применить и перезапустить». Приложение перезапустится с чистой сессией — токены
 чистятся, потому что смена сервера меняет и базу пользователей.
 
+### Mockoon: вход без бэкенда
+
+Бэкенда нет, поэтому вход (S0–S1, `modules/auth`) проверяется против Mockoon. Встроенных
+моков у входа нет (D41): переключатель «Встроенные моки» на него не влияет, запросы всегда
+идут на выбранный сервер. Окружение — `mockoon/alimentgo_mock.json`, порт **5054**
+(5053 — у olamiz); в нём только эндпоинты `proposed` и `confirmed` из `docs/api/openapi.yaml` (D36).
+
+1. Mockoon → Open environment → `mockoon/alimentgo_mock.json` → Start.
+2. Телефон или эмулятор и мак — в одной сети. Приложение — debug-сборка `FLAVOR=dev`.
+3. Дебаг-меню → сервер `custom` → `http://<IP мака>:5054` (эмулятор Android — `http://10.0.2.2:5054`)
+   → «Применить и перезапустить».
+4. «Сбросить сессию» в дебаг-меню (раздел «Инструменты») стирает согласие S0, черновик
+   регистрации и токены и перезапускает приложение — снова S0.
+
+HTTP без TLS Android пускает только в debug- и profile-сборках
+(`android/app/src/{debug,profile}/res/xml/network_security_config.xml`). Release, в том числе
+QA-сборка `dev`, к Mockoon по HTTP не ходит — это осознанно: Mockoon для разработчиков.
+iOS: запрос на IP в локальной сети без исключений ATS на устройстве не проверен; не пройдёт —
+`NSAllowsLocalNetworking` в `ios/Runner/Info.plist`.
+
+**Сценарии — магическими значениями** (всё остальное — успех):
+
+| Эндпоинт | Что ввести | Ответ |
+|---|---|---|
+| `register` (S1.2) | почта содержит `taken` | 409 `email_taken` |
+| `login` (S1.1) | пароль `wrong` | 400 `invalid_credentials` (S1.1-e) |
+| `login` (S1.1) | почта содержит `unverified` | 403 `email_not_verified` → S1.3 |
+| `email/verify` (S1.3) | код `000000` / `111111` / `999999` | 400 `code_invalid` / 400 `code_expired` / 429 `code_locked` |
+| `email/resend` (S1.3) | почта содержит `limit` | 429 `rate_limited` |
+| `password/reset` (S1.5) | почта содержит `mailfail` / `limit` | 503 `mail_unavailable` (S1.5-err) / 429 `rate_limited` |
+| `refresh` | — | 200; 401 `refresh_invalid` — флажок «по умолчанию» на этом ответе |
+| любой | — | 500 — флажок «по умолчанию» на запасном ответе роута; нет сети — остановить Mockoon |
+
+Почту приложение приводит к нижнему регистру, поэтому `TAKEN@mail.ru` тоже сработает.
+
 ### Целевое состояние: `APP_MODE`
 
 `APP_MODE` и проверка «release с `preproject` падает на старте» ещё не реализованы
