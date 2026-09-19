@@ -158,11 +158,12 @@ include: ../../analysis_options.yaml
 
 | Команда | Что делает |
 |---|---|
-| `melos run analyze` | статический анализ целиком: `analyze:dart` + `analyze:dcl` + `analyze:bloc` + `analyze:l10n`; падает на любом info/warning |
+| `melos run analyze` | статический анализ целиком: `analyze:dart` + `analyze:dcl` + `analyze:bloc` + `analyze:l10n` + `analyze:ui`; падает на любом info/warning |
 | `melos run analyze:dart` | `fvm dart analyze --fatal-infos .` — analyzer + flutter_lints + правила dart_code_linter через плагин |
 | `melos run analyze:dcl` | `dart_code_linter` CLI — метрики и правила |
 | `melos run analyze:bloc` | `bloc lint .` — правила BLoC, запрет Cubit |
 | `melos run analyze:l10n` | `tool/check_l10n.dart` — сгенерированная локализация совпадает с ARB (не забыт `melos run l10n`) |
+| `melos run analyze:ui` | `tool/check_ui_kit.dart` — правило кита (D40): вне `ui_kit` и `debug_service` ни цвета, ни шрифта числом; `// alg-ignore: причина` |
 | `melos run format` | `fvm dart format .` — весь workspace |
 | `melos run test` | все тесты: чистые Dart-пакеты, Flutter-пакеты, приложение |
 | `melos run test:dart` | `fvm dart test` только в пакетах без Flutter |
@@ -171,7 +172,7 @@ include: ../../analysis_options.yaml
 | `melos run l10n` | `flutter gen-l10n` в пакетах с `l10n.yaml` — генерация ARB → Dart |
 
 Проверка полноты словарей из olamiz (сверка ru/uz) здесь заменена проверкой свежести генерации:
-язык один (D34). Правило кита появится вместе со своим китом (D30).
+язык один (D34). Правило кита — `analyze:ui` (`tool/check_ui_kit.dart`, D40): цвет и шрифт числом вне кита.
 
 Корневое приложение не является пакетом workspace с точки зрения melos, поэтому в `test`
 оно вызывается явно (`fvm flutter test` в корне).

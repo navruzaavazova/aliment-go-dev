@@ -40,7 +40,7 @@ modules/*  →  packages/common_base  →  packages/network  →  packages/core_
 | `network` (чистый Dart) | `createDio`/`NetworkConfig`, `RestClientService`, парсеры, `NetworkErrorHandler` → `AppFailure`, `ServerError` | Flutter, авторизация, домен |
 | `common_base` (Flutter) | DI (`BaseDiModule`, `DiScopeWidget`), `BaseBloc`/`FetchBloc`/`UiCommands`, storage, сервисы, локализация (ARB ru, `context.locale`, `AppDateFormat`) | домен |
 | `modules/alimony_core` (чистый Dart) | доменное ядро: модели контракта, `Pseudonymizer`, `TurnValidator`, `PromptBuilder`, `DocxRenderer`, `WorkingDayCalendar`. Слоёв `data/domain/presentation` внутри нет — это доменная логика без UI; чистый Dart, чтобы ядро могло переехать на бэкенд (D16) | Flutter, сеть, DI, фичи |
-| `modules/ui_kit` | свой дизайн-кит alimentgo, появится с дизайном (D30): тема, компоненты (`StepCard`, `DocumentCard`, `QuestionCard`…), галерея. Слоёв внутри нет — чистая презентация; домен знает (статусы шага и документа), поэтому живёт в `modules/`, а не в `packages/` | сеть, DI фич |
+| `modules/ui_kit` | кит alimentgo на базе Olamiz DS (D40): тема `Alg*`, компоненты, галерея (`gallery.dart`); доменные паттерны (`StepCard`, `DocRow`, `QuestionCard`…) добавляются в задачах фич. Слоёв внутри нет — чистая презентация; домен знает (статусы шага и документа), поэтому живёт в `modules/`, а не в `packages/` | сеть, DI фич |
 | `modules/<feature>` | фичи: data / domain / presentation / di | — |
 | `modules/navigation` | навигация: граф роутов (`auto_route`), врапперы экранов, реализации роутеров, гварды, заглушки. Верхний модуль-композиция: **зависит от фичевых модулей, обратные импорты запрещены** (D35) | — |
 

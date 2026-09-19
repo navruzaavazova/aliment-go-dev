@@ -28,11 +28,11 @@ Flutter-приложение (iOS/Android) для взыскателей али�
 - **DTO и модели контракта — `json_serializable`:** `toJson`/`fromJson` пишет генератор, не человек. Freezed — ⏳ Q19
 - **Статический анализ — analyzer + `flutter_lints`, `dart_code_linter`, `bloc_lint`, один конфиг;** `fvm dart run melos run analyze` перед пушем зелёный
 - **Версия Flutter фиксируется через FVM** (`.fvmrc`)
-- **Дизайн — свой, кит olamiz не переносится (D30).** Свой кит — `modules/ui_kit`, появится вместе с макетами; с ним правило: **есть в ките — берём готовый виджет**, экран не задаёт цвет и шрифт напрямую. Экраны предпроекта — стандартный Material без дизайна (D23)
+- **Дизайн — кит `modules/ui_kit` на базе Olamiz DS, префикс `Alg*` (D40).** Тема `AlgColors` / `AlgTypography` / `AlgShapes` / `AlgLayout` / `AlgIcons`, `context.alg`; компоненты — под именами спеки дизайнера (`AppButton`, `InfoBanner`, `StatusPill`…). Правила — `docs/design.md`. **Есть в ките — берём готовый виджет**, экран не задаёт цвет и шрифт напрямую: `tool/check_ui_kit.dart` в `analyze`, исключение — `// alg-ignore: причина`. Экраны предпроекта — стандартный Material под `AlgTheme` (D23); запрет голого Material выключен до первого экрана по дизайну
 - **Локализация — ARB, русский,** единый словарь в `packages/common_base`; строки не хардкодим
 - **Тесты:** unit + golden-снимки, моки — mocktail; golden-кейсы модели — харнесс. Подробности — `docs/testing.md`
 
-Каркас и пакеты ядра (`core_contracts`, `network`, `common_base`, `modules/tokens`, `modules/debug_service`) перенесены из olamiz (AG-0002…AG-0004); `contract/`, `alimony_core`, фичи и харнесс — впереди. Здесь и в `docs/` описано **целевое состояние**.
+Каркас и пакеты ядра (`core_contracts`, `network`, `common_base`, `modules/tokens`, `modules/debug_service`) перенесены из olamiz (AG-0002…AG-0004), кит `modules/ui_kit` — AG-0005; `contract/`, `alimony_core`, фичи и харнесс — впереди. Здесь и в `docs/` описано **целевое состояние**.
 
 ## Структура репозитория
 
@@ -42,6 +42,7 @@ alimentgo/
 ├── README.md                # индекс документации
 ├── docs/                    # продукт, система, инженерные правила — ЧИТАТЬ ПЕРЕД ЗАДАЧЕЙ
 │   ├── api/openapi.yaml     # HTTP API: набросок; эндпоинты — по задачам (draft → proposed → confirmed)
+│   ├── design.md            # дизайн-система: токены, статусы, каркас, правила компонентов; design/ — токены дизайнера
 │   └── client/              # материалы клиента как есть (ТЗ, бриф, ответы). Только чтение
 ├── lib/                     # приложение: main.dart, app_bootstrap.dart (composition root), config/, di/
 ├── packages/                # инфраструктура, не знает про домен
@@ -51,8 +52,8 @@ alimentgo/
 ├── modules/                 # всё, что знает домен
 │   ├── alimony_core/        # чистый Dart, без Flutter: модели контракта, Pseudonymizer, TurnValidator,
 │   │                        #   PromptBuilder, DocxRenderer, WorkingDayCalendar
-│   ├── ui_kit/              # свой дизайн-кит — появится с макетами: тема, компоненты (StepCard, DocumentCard,
-│   │                        #   QuestionCard, AssumptionBlock, WarningBlock, WaitingScreen, DeadlineChip, ConditionBadge)
+│   ├── ui_kit/              # кит alimentgo (D40): тема Alg*, базовые компоненты SPEC §4, общие блоки,
+│   │                        #   тоны статусов, галерея (gallery.dart); доменные паттерны — в задачах фич
 │   ├── navigation/          # граф роутов, врапперы экранов, роутеры, гварды
 │   ├── debug_service/       # дебаг dev-сборок: Talker, Alice, смена сервера, прокси, моки (D39)
 │   ├── cases/               # S2 список, S3 хаб
@@ -74,7 +75,7 @@ alimentgo/
 
 Зависимости строго вниз: `modules/*` → `common_base` и `network` → `core_contracts` (`common_base` от `network` не зависит); исключение — `modules/navigation`, он зависит от фичевых модулей. Критерий `packages/` vs `modules/` — знание о домене, а не размер. `alimony_core` — чистый Dart намеренно: в предпроекте он работает внутри приложения, в основном проекте переезжает на бэкенд (Dart) или служит эталоном для порта (Python). Язык бэкенда не решён (⏳ Q16); контракт в JSON Schema от этого не зависит (D16).
 
-Ассеты — в модуле, который их использует: фикстуры ответов модели для `Mock*`, шаблоны .docx (только предпроект; в основном проекте — на бэкенде), копия банка вопросов, производственный календарь РФ по годам. Инфраструктурные модули olamiz переносятся по мере надобности; токены и дебаг-инструменты (`modules/debug_service`, D39) уже перенесены.
+Ассеты — в модуле, который их использует: шрифты — в `ui_kit`; фикстуры ответов модели для `Mock*`, шаблоны .docx (только предпроект; в основном проекте — на бэкенде), копия банка вопросов, производственный календарь РФ по годам. Инфраструктурные модули olamiz переносятся по мере надобности; токены и дебаг-инструменты (`modules/debug_service`, D39) уже перенесены.
 
 ## Архитектура — минимум, который нужно держать в голове
 
@@ -164,7 +165,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 5. `DocxRenderer` на 10 шаблонах клиента (⏳ Q6) + сверка с образцом.
 6. Прогон 4 кейсов, отчёт клиенту, фикстуры для основного проекта.
 
-Экраны предпроекта — стандартные Material-виджеты без дизайна; дизайн относится к основному проекту (D23, D30).
+Экраны предпроекта — стандартные Material-виджеты под темой кита `AlgTheme`, без макетов; экраны по дизайну — основной проект (D23, D40).
 
 ## Открытые решения, влияющие на код
 
@@ -180,6 +181,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 | Q18 | `APP_MODE` и флейворы olamiz | решается при переносе каркаса; до этого — `APP_MODE` |
 | Q19 | Freezed для моделей контракта | до решения — `json_serializable`, как в olamiz |
 | Q22 | ПДн в свободном тексте (ситуация, ответы `text`) | решить до кода `Pseudonymizer` (шаг 2 предпроекта) |
+| Q23 | Словарь статусов документа и дела | кит держит только тоны `AlgStatusTone`; enum и маппинг — в фиче после ответа |
 
 ## Документация (читать перед задачей — относящееся к ней)
 
@@ -188,9 +190,10 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 - [docs/architecture.md](docs/architecture.md) — система: принципы, цикл хода, модель, рабочие дни, данные и контракт (§7), правила клиента для модели
 - [docs/documents-spec.md](docs/documents-spec.md) — каталог документов, конвенция шаблонов .docx, шаблоны предпроекта, плейсхолдеры → `facts`
 - [docs/design-documentation.md](docs/design-documentation.md) — карта экранов и состояний
+- [docs/design.md](docs/design.md) — дизайн-система: токены `Alg*`, статусы, каркас экрана, правила компонентов, чек-лист экрана
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — набросок HTTP API основного проекта (AG-0001): каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`); `Remote` и моки — только по `proposed` и `confirmed`
-- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D39) с обоснованиями; не пересматривать молча
-- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q22) и риски
+- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D40) с обоснованиями; не пересматривать молча
+- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q24) и риски
 - [docs/followups.md](docs/followups.md) — отложенные задачи
 - [docs/client/](docs/client/) — материалы клиента как есть, только чтение
 
@@ -200,7 +203,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 - [docs/git.md](docs/git.md) — ветки, коммиты, код-ревью
 - [docs/install.md](docs/install.md) — установка и запуск
 
-Задача по экранам — `design-documentation.md` + `code_rulebook.md`; свой дизайн-кит и `docs/design.md` появятся с макетами (`docs/followups.md` §5). Задача по данным, API, модели — `architecture.md` + `api/openapi.yaml` + `testing.md`. Задача по документам — `documents-spec.md`. Задача по продукту и объёму — `product-spec.md` + `decisions.md`.
+Задача по экранам — `design-documentation.md` + `design.md` + `code_rulebook.md`; живой кит — дебаг-меню → «Галерея кита». Задача по данным, API, модели — `architecture.md` + `api/openapi.yaml` + `testing.md`. Задача по документам — `documents-spec.md`. Задача по продукту и объёму — `product-spec.md` + `decisions.md`.
 
 ## Когда сомневаешься
 

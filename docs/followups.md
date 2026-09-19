@@ -16,7 +16,7 @@
 сняты, `analyze:l10n` — свежесть генерации (D34), минимальный `app_bootstrap` и `CoreDiModule`
 на `FLAVOR`, `AppDateFormat` в локальной зоне (D37), HTTP-логгер убран (D38; возвращён в AG-0004, D39).
 - Остаётся открытым: ⏳ Q18 (`APP_MODE` против `FLAVOR`); урезанный bootstrap закрыт AG-0004 (§3);
-  `analyze:ui` — вместе с китом (§5, D30).
+  `analyze:ui` — закрыто AG-0005 (§5, D40).
 
 **Что.** Превратить голый `flutter create` в workspace по [install.md](install.md): `.fvmrc`,
 melos + pub workspaces в корневом `pubspec.yaml`, пакеты `packages/core_contracts` → `network` →
@@ -90,6 +90,18 @@ HTTP-инспектор Alice, смена сервера, встроенные �
 ---
 
 ## 5. Дизайн-система alimentgo
+
+**Статус.** Закрыто AG-0005 (D40): кит `modules/ui_kit` на базе Olamiz DS с префиксом `Alg*` — тема
+(светлая и тёмная), базовые компоненты SPEC §4, общие блоки, тоны статусов, галерея в дебаг-меню;
+`AlgTheme` в приложении; `analyze:ui` (цвет и шрифт); [design.md](design.md) и токены дизайнера
+в [design/](design/). Остаётся открытым:
+- доменные паттерны (`CaseCard`, `StepCard`, `DocRow`, `QuestionCard`, `PlanSkeleton`…) — в задачах фич,
+  кладутся в `ui_kit` ([design.md](design.md) §5.2);
+- запрет голых Material-виджетов (`banMaterialWidgets` в `tool/check_ui_kit.dart`) — включить с первым
+  экраном по дизайну;
+- ⏳ Q23 (словарь статусов) и ⏳ Q24 (вопросы дизайнеру, сверка токенов).
+
+*Ниже — исходная постановка AG-0001, сохранена как история.*
 
 **Что.** После макетов — `docs/design.md` (принципы, токены, типографика, компоненты), свой кит
 в `modules/ui_kit` (тема и компоненты StepCard, DocumentCard, QuestionCard, AssumptionBlock,
