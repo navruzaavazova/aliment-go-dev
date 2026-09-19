@@ -1,11 +1,13 @@
 import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
+import 'package:ui_kit/ui_kit.dart';
 
-/// Корневой виджет: локализация и пустой экран.
+/// Корневой виджет: локализация, тема кита и пустой экран.
 ///
 /// Язык один — ru; любая локаль устройства уходит на него ([AppLocale.resolve]).
-/// Навигация и тема появятся с `modules/navigation` и китом
-/// (`docs/followups.md` §2, §5).
+/// Тема — [AlgTheme], светлая и тёмная по системе (D40): экраны предпроекта
+/// на стандартном Material (D23) получают цвета и шрифты кита. Навигация
+/// появится с `modules/navigation` (`docs/followups.md` §2).
 ///
 /// [navigatorKey] общий с дебаг-оверлеем и HTTP-инспектором — они ходят
 /// мимо навигации приложения. [builder] — оверлею дебаг-кнопки.
@@ -19,6 +21,8 @@ class AlimentgoApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     navigatorKey: navigatorKey,
     debugShowCheckedModeBanner: false,
+    theme: AlgTheme.light(),
+    darkTheme: AlgTheme.dark(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     localeListResolutionCallback: AppLocale.resolve,
@@ -40,6 +44,7 @@ class AppRoot extends StatelessWidget {
     builder: (context, snapshot) => switch (snapshot) {
       AsyncSnapshot(:final Widget data?) => data,
       AsyncSnapshot(hasError: true) => const _StartupFailedScreen(),
+      // alg-ignore: выше MaterialApp темы нет, а своего цвета у пустого экрана нет
       _ => const ColoredBox(color: Colors.white),
     },
   );
@@ -50,13 +55,14 @@ class AppRoot extends StatelessWidget {
 /// в дереве ещё нет и `context.locale` работать не может. Главное — чтобы
 /// экран не остался пустым, а причина ушла в лог.
 ///
-/// Цвета — стандартные: `Theme` выше `MaterialApp` нет, а своего кита
-/// пока тоже (D23, D30).
+/// Цвета — стандартные, а не `AlgColors`: `Theme` выше `MaterialApp` нет,
+/// а экран должен нарисоваться, даже если сломался сам кит (D40).
 class _StartupFailedScreen extends StatelessWidget {
   const _StartupFailedScreen();
 
   @override
   Widget build(BuildContext context) => const ColoredBox(
+    // alg-ignore: выше MaterialApp темы нет
     color: Colors.white,
     child: Directionality(
       textDirection: TextDirection.ltr,
@@ -64,6 +70,7 @@ class _StartupFailedScreen extends StatelessWidget {
         child: Text(
           'Не удалось перезапустить приложение.\nЗакройте и откройте его заново.',
           textAlign: TextAlign.center,
+          // alg-ignore: выше MaterialApp темы нет
           style: TextStyle(color: Colors.black87, fontSize: 16),
         ),
       ),

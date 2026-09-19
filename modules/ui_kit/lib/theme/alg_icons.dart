@@ -114,6 +114,11 @@ abstract final class AlgIcons {
   /// История дела.
   static const IconData history = Symbols.history_rounded;
 
+  // --- Служебные ---
+
+  /// Галерея кита в дебаг-меню. В экранах продукта не применяется.
+  static const IconData palette = Symbols.palette_rounded;
+
   // --- Пустые состояния ---
 
   /// Ничего нет.

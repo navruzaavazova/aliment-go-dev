@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alimentgo/alimentgo_app.dart';
+import 'package:alimentgo/debug/app_debug_entries.dart';
 import 'package:alimentgo/di/core_di_module.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/di.dart';
@@ -120,13 +121,14 @@ abstract final class AppBootstrap {
   static Widget _buildApp() {
     final navigatorKey = _coreModule.get<GlobalKey<NavigatorState>>();
 
-    // Пунктов приложения в дебаг-меню пока нет: первый — галерея кита
-    // (`docs/followups.md` §5).
     return AlimentgoApp(
       navigatorKey: navigatorKey,
       builder: _isDebugAvailable
-          ? (context, child) =>
-                DebugOverlay(navigatorKey: navigatorKey, child: child)
+          ? (context, child) => DebugOverlay(
+              navigatorKey: navigatorKey,
+              entries: appDebugEntries(),
+              child: child,
+            )
           : null,
     );
   }

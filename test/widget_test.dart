@@ -4,6 +4,7 @@ import 'package:alimentgo/alimentgo_app.dart';
 import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 void main() {
   group('AlimentgoApp', () {
@@ -28,6 +29,26 @@ void main() {
 
       expect(Localizations.localeOf(context), const Locale('ru'));
     });
+
+    for (final (Brightness brightness, AlgColors colors)
+        in <(Brightness, AlgColors)>[
+          (Brightness.light, AlgColors.light),
+          (Brightness.dark, AlgColors.dark),
+        ]) {
+      testWidgets('тема кита следует системе — ${brightness.name}', (
+        tester,
+      ) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+        await tester.pumpWidget(const AlimentgoApp());
+
+        final context = tester.element(find.byType(Scaffold));
+
+        expect(context.alg, colors);
+        expect(Theme.of(context).scaffoldBackgroundColor, colors.background);
+      });
+    }
 
     testWidgets('navigatorKey встаёт на корневой Navigator', (tester) async {
       // Дебаг-оверлей и HTTP-инспектор ходят мимо навигации приложения,
