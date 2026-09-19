@@ -1,0 +1,131 @@
+// ignore_for_file: number-of-parameters, сигнатуры повторяют параметры Dio: тонкая обёртка
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:network/src/data_parser.dart';
+import 'package:network/src/extended_error.dart';
+import 'package:network/src/network_error_handler.dart';
+
+/// Обёртка над [Dio] для data-source'ов: единый вызов, парсер ответа,
+/// все ошибки — через [NetworkErrorHandler] в `AppFailure`.
+///
+/// Регистрируется в DI один раз. Интерцепторы добавляются при создании
+/// клиента — в `createDio`, единственном месте (конструктор сервиса общий
+/// `Dio` не мутирует).
+class RestClientService {
+  const RestClientService(this._client, {required this._errorHandler});
+
+  final Dio _client;
+  final NetworkErrorHandler _errorHandler;
+
+  Future<T> get<T>(
+    String url, {
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    DataParser<T>? parser,
+  }) => _request(
+    () => _client.get<Object?>(
+      url,
+      queryParameters: params,
+      options: options,
+      cancelToken: cancelToken,
+    ),
+    parser: parser,
+  );
+
+  Future<T> post<T>(
+    String url, {
+    Object? body,
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    DataParser<T>? parser,
+  }) => _request(
+    () => _client.post<Object?>(
+      url,
+      data: body,
+      queryParameters: params,
+      options: options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+    ),
+    parser: parser,
+  );
+
+  Future<T> put<T>(
+    String url, {
+    Object? body,
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    DataParser<T>? parser,
+  }) => _request(
+    () => _client.put<Object?>(
+      url,
+      data: body,
+      queryParameters: params,
+      options: options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+    ),
+    parser: parser,
+  );
+
+  Future<T> patch<T>(
+    String url, {
+    Object? body,
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    DataParser<T>? parser,
+  }) => _request(
+    () => _client.patch<Object?>(
+      url,
+      data: body,
+      queryParameters: params,
+      options: options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+    ),
+    parser: parser,
+  );
+
+  Future<T> delete<T>(
+    String url, {
+    Object? body,
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    DataParser<T>? parser,
+  }) => _request(
+    () => _client.delete<Object?>(
+      url,
+      data: body,
+      queryParameters: params,
+      options: options,
+      cancelToken: cancelToken,
+    ),
+    parser: parser,
+  );
+
+  Future<T> _request<T>(
+    Future<Response<Object?>> Function() request, {
+    required DataParser<T>? parser,
+  }) => _errorHandler.tryCall<T>(() async {
+    final response = await request();
+    final data = response.data;
+
+    if (parser != null) return parser.parse(data);
+
+    try {
+      return data as T;
+    } catch (e, stackTrace) {
+      // Несовпадение типа ответа — та же ошибка разбора, что и в парсерах.
+      throw ParseError(e, stackTrace);
+    }
+  });
+}

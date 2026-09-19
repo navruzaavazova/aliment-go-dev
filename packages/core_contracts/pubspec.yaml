@@ -1,0 +1,17 @@
+name: core_contracts
+description: Чистые Dart-контракты — Result, иерархия AppFailure, UseCase, json-конвертеры, extensions. Без Flutter.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+
+resolution: workspace
+
+dependencies:
+  equatable: 2.1.0
+  json_annotation: 4.12.0
+  meta: 1.19.0
+
+dev_dependencies:
+  test: 1.31.1

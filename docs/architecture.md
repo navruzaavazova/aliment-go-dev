@@ -1,0 +1,443 @@
+# Alimentgo — архитектура системы
+
+Версия: 0.1 · 18 сентября 2026 · Статус: рабочий черновик для команды
+
+Система целиком: принципы, компоненты, цикл хода, модель, рабочие дни, данные и контракт,
+правила клиента для модели. Выделено из проектной документации v0.1 без правки содержания
+(AG-0001). Это документ про **систему**, включая бэкенд и модель; устройство Flutter-кода
+(слои, DI, навигация) — [code_rules/architecture.md](code_rules/architecture.md), не путать.
+
+Статусы: ✅ решено и согласовано · ⏳ открыто, ждём решения (`Qn` — [open-questions.md](open-questions.md)) · 🔒 зона ответственности клиента: мы не меняем содержимое, только формат. «Критерий N» — критерии приёмки предпроекта, [product-spec.md](product-spec.md) §6.
+
+## 1. Принципы ✅
+
+1. **Приложение не обращается к модели.** Только к нашему бэкенду. Ключ, лимиты и расход — на бэкенде.
+2. **Состояние вместо транскрипта.** В модель уходит компактный `facts` + ситуация, а не история диалога. Ответы на уточняющие вопросы мержатся в `facts`.
+3. **Модель выбирает id, не пишет документы.** Свободный текст модели — только в пояснениях к шагам. Документы рендерятся детерминированно из шаблонов и `facts`.
+4. **Псевдонимизация.** ФИО, адреса, номера, реквизиты в модель не уходят никогда. Модель работает со статусами, датами, суммами, регионом.
+5. **Вопросы из банка.** Модель выбирает id вопросов из банка клиента, формулировки — клиента.
+6. **Валидация — файрвол.** Всё, что вернула модель, проверяется на схему, ссылочную целостность и лимиты до того, как попадёт в приложение.
+7. **Провенанс.** Каждый ход хранит версию правил, версию каталога, модель, токены, латентность.
+
+## 2. Компоненты
+
+```
+┌──────────────────────┐        ┌──────────────────────────────────────────┐        ┌────────────────────┐
+│  Приложение (Flutter)│  HTTPS │  Бэкенд                                  │  API   │  YandexGPT 5.1 Pro │
+│                      │───────▶│  auth · cases · turns · plans            │───────▶│  (Yandex AI Studio)│
+│  анкета · ситуация   │◀───────│  render .docx · files                    │◀───────│  structured output │
+│  вопросы · план      │        │  orchestration: prompt · pseudonymize ·  │        └────────────────────┘
+│  документы · история │        │  validate · limits · provenance          │
+└──────────────────────┘        │  rules/vN · catalog/vN · templates/vN    │
+                                │  production calendar                     │
+                                └──────────────────────────────────────────┘
+```
+
+Предпроект: блок orchestration временно живёт внутри приложения (debug flavor), обращается к модели напрямую, контракт тот же. Рендер .docx — в приложении. Бэкенда нет.
+
+## 3. Три слоя данных ✅
+
+| Слой | Где живёт | В модель |
+|---|---|---|
+| Правила клиента + каталог (id, название, применимость, поля) | бэкенд, версионируется (`rules/vN.md`, `catalog/vN.json`) | да, system-промпт |
+| Шаблоны .docx | бэкенд (предпроект — assets приложения) | **никогда** |
+| Состояние дела `facts` | БД, сущность `Case` | да, псевдонимизированное, ~2k токенов |
+| Транскрипт ходов | БД, для отладки и разбора претензий | **никогда** — схлопывается в `facts` |
+
+## 4. Цикл хода ✅
+
+```
+S5  пользователь описал ситуацию → POST /cases/{id}/turns {message}
+    бэкенд: Turn(status=processing), 202 → приложение поллит каждые 2 с (S6)
+
+    job:
+      1. facts → псевдонимизация → compact_facts
+      2. промпт: system(rules vN + catalog vN + json schema) + user(compact_facts, situation, clarifications, elapsed_days, round)
+      3. вызов модели, structured output
+      4. валидация (§7.7); при провале — один повтор с фидбеком, затем failed
+      5. Turn.result, status → need_info | ready | stop
+
+S7  need_info → вопросы из банка по id → пользователь отвечает → POST /turns {answers}
+    бэкенд: ответы мержатся в facts по field → job снова (лимит 3 раунда)
+S8  ready → план рендерится из Turn.result
+S9  документ → POST /documents/{template_id} → рендер из facts + шаблон, без модели
+```
+
+Асинхронный ход — намеренно: 5–20 секунд синхронного запроса с мобильной сети = таймауты.
+
+## 5. Модель: YandexGPT 5.1 Pro ✅
+
+- Доступ: Yandex Cloud AI Studio, авторизация парой `folder_id` + API-ключ.
+- Structured output по JSON-схеме (`response_format: {json_schema}`) — контракт ложится напрямую.
+- API совместим с OpenAI — харнесс и адаптер пишем на стандартном клиенте с `base_url`; смена провайдера — одна строка.
+- Стоимость на момент запуска — 0,40 ₽ / 1000 токенов. Оценка хода: system ~12–15k + `facts` ~2k + ответ ~2k ≈ 17k ≈ 7 ₽. Дело с тремя раундами ≈ 20 ₽.
+- Кэширование префикса не заявлено → компактность `facts` критична. Окно контекста — проверить при первом прогоне ⏳ Q8.
+- Температура низкая (0.1–0.2), фиксируется в конфиге харнесса.
+
+## 6. Сроки и рабочие дни ✅
+
+Правило клиента: 10 + 3 + 3 = 16 рабочих дней на ответ по любому ходатайству и жалобе; 10 рабочих дней на административный иск с момента отказа; 10 суток на жалобу в райсуд по гл. 30 КоАП.
+
+Модель дней не считает. Приложение/бэкенд считает `elapsed_working_days` по каждой подаче из `submissions[]` по производственному календарю РФ (список праздничных и перенесённых дат на год в конфиге, обновляется ежегодно ⏳ Q12 — источник) и передаёт модели готовое число. Отсчёт — с даты регистрации в ОСП (штамп) или вручения (почта): поле `submissions[].delivered_at`.
+
+## 7. Данные и контракт v0
+
+Контракт — единственная точка стыковки фронта, бэкенда и модели. Любое изменение
+контракта — новая версия `contract_version` и запись в [decisions.md](decisions.md) (D15).
+Машиночитаемая форма: набросок HTTP API — [api/openapi.yaml](api/openapi.yaml) (эндпоинты §7.9
+в статусе `draft`: каждый уточняется в задаче своей фичи, D36); схемы данных дела и хода — JSON Schema
+в `contract/` ([CLAUDE.md](../CLAUDE.md), «Источник истины»), а пока её нет — набросок в том же
+`openapi.yaml`.
+Этот раздел, схемы и API меняются вместе.
+
+### 7.1. Сущности
+
+```
+User        id, created_at
+Case        id, user_id, title (авто), status (draft|active|archived),
+            facts (JSON), facts_schema_version, created_at, updated_at
+Turn        id, case_id, index, input {message?, answers?}, status (processing|need_info|ready|stop|failed),
+            result (Questions | Plan), rules_version, catalog_version, model, tokens_in, tokens_out,
+            latency_ms, created_at
+Plan        id, case_id, turn_id, version, algorithm, summary, assumptions[], warnings[], steps[], documents[]
+Document    id, case_id, plan_id, template_id, status (missing_fields|ready), missing_fields[], file_url, generated_at
+Template    id, title, category, addressee, applicable_when, not_applicable_when, required_fields[],
+            file, version                                          ← каталог, версионируется
+Rules       version, system_prompt_md                              ← редактирует клиент
+QuestionBank version, questions[]                                  ← из Уровня 2 клиента
+```
+
+`Plan` не перезаписывается — каждый ход создаёт новую версию. `PATCH facts` после генерации помечает текущий план устаревшим.
+
+### 7.2. Схема `facts` v1
+
+Основана на Уровне 1 анкеты клиента. Поля, помеченные `# PII`, никогда не уходят в модель — только в рендер. `null` — «неизвестно», и это сигнал модели, что здесь можно спросить.
+
+```jsonc
+{
+  "schema_version": 1,
+
+  "creditor": {
+    "full_name": "…",              // PII
+    "address": "…",                // PII
+    "phone": "…",                  // PII
+    "email": "…",                  // PII
+    "passport": "…",               // PII, только req_open_enforcement
+    "snils": "…",                  // PII, только req_open_enforcement
+    "inn": "…",                    // PII, только req_open_enforcement
+    "bank": { "name": "…", "account": "…", "bik": "…" }  // PII, только req_open_enforcement
+  },
+
+  "debtor": {
+    "full_name": "…",              // PII
+    "birth_date": "1988-04-02",    // PII
+    "address_registration": "…",   // PII
+    "address_actual": null,        // PII
+    "employer": { "name": null, "address": null },  // PII → в модель уходит employer_known: bool
+    "inn": null, "snils": null,    // PII
+    "contacts": null,              // PII
+    "known_addresses": [           // PII → в модель уходит count
+      { "kind": "mother|partner|rental|other", "address": "…" }
+    ]
+  },
+
+  "children": [
+    { "full_name": "…", "birth_date": "2018-03-02" }   // PII → в модель: count, ages, all_minors
+  ],
+
+  "writ": {
+    "type": "court_decision|court_order",
+    "issued_by": "…",              // PII (шапка)
+    "issued_at": "2024-03-12",
+    "number": "…"                  // PII
+  },
+
+  "alimony": {
+    "kind": "share|fixed|mixed",
+    "share": "1/4|1/3|1/2|null",
+    "fixed_amount": null,
+    "mixed_variant": "a|b|null"     // a: доли, но не ниже ПМ; b: доли + ТДС
+  },
+
+  "enforcement": {
+    "status": "not_opened|active|closed|unknown",
+    "number": null,                // PII
+    "opened_at": null,
+    "closed_at": null,
+    "region": "77",                // код региона — уходит в модель
+    "osp": { "name": null, "address": null },          // PII
+    "bailiff_name": null,          // PII
+    "osp_head_name": null,         // PII
+    "ufssp_head_name": null,       // PII
+    "in_fssp_database": "yes|no|unknown"
+  },
+
+  "debt": {
+    "amount": 320000,
+    "approximate": false,
+    "period": null,
+    "has_calc_order": "yes|no|unknown",
+    "calc_date": null
+  },
+
+  "liability": {
+    "administrative": { "status": "yes|no|unknown", "date": null, "works_served": "yes|no|partial|unknown" },
+    "criminal": { "status": "yes|no|unknown", "date": null, "punishment": null },
+    "penalty_claimed": { "status": "yes|no|planned", "period": null }
+  },
+
+  "property": [
+    {
+      "kind": "car|apartment|house|land|llc_share|other",
+      "description": "легковой автомобиль, 2019",   // модель получает без марки и госномера
+      "details": "Toyota Camry А123БВ77",           // PII
+      "address": null,                              // PII
+      "owner": "debtor|spouse|unknown",
+      "arrested": "yes|no|unknown", "arrest_date": null,
+      "valuation": null
+    }
+  ],
+
+  "debtor_profile": {
+    "employment": "official|unofficial|pension|disabled|unemployed|hidden_income|unknown",
+    "is_entrepreneur": "ip|llc_director|no|unknown",
+    "declared_income": "mrot|below_mrot|minimal|unknown",
+    "has_llc_share": "yes|no|unknown",
+    "drives_car": "yes|no|unknown",
+    "new_marriage": "yes|no|unknown",
+    "new_children": "yes|no|unknown",
+    "abroad": "no|lives|works|residence_permit|unknown",
+    "wanted": "yes|no|unknown",
+    "hiding_signs": "bailiff_says_missing|self_hiding|no|unknown"
+  },
+
+  "payments": {
+    "pays": "direct|via_bailiff|no|irregular|unknown",
+    "details": null
+  },
+
+  "bailiff_work": {
+    "last_actions": null,
+    "problems": ["inaction|formal_replies|unlawful_orders|no_response|other"],
+    "documents_on_hand": ["opening_order|debt_calc|refusals|complaints_and_replies|other"],
+    "refusals": [ { "about": "template_id", "kind": "unmotivated|motivated", "date": "…" } ],
+    "unfulfilled": ["template_id", "…"]
+  },
+
+  "submissions": [
+    {
+      "template_id": "pet_debt_calc",
+      "submitted_at": "2024-06-01",
+      "delivered_at": "2024-06-01",
+      "channel": "in_person|post",
+      "response": "none|reply|refusal|formal_reply|fulfilled",
+      "response_at": null
+    }
+  ],
+
+  "situation": {
+    "text": "…",
+    "clarifications": [ { "question_id": "q5_1", "answer": "unemployed" } ]
+  }
+}
+```
+
+### 7.3. Псевдонимизация ✅
+
+Что уходит в модель и что нет — правило, а не список исключений:
+
+| Уходит | Не уходит |
+|---|---|
+| все enum и статусы | ФИО любых лиц |
+| даты (кроме дат рождения → возраст), суммы, периоды | адреса, контакты |
+| код региона | паспорт, СНИЛС, ИНН, банковские реквизиты |
+| количество детей, возраст, все ли несовершеннолетние | номер ИП, номер дела, название суда |
+| `employer_known: bool`, `known_addresses_count: int` | название ОСП, ФИО пристава и начальников |
+| вид имущества и год | марка, госномер, адрес имущества |
+| `submissions[]` с `template_id`, `elapsed_working_days`, `response` | — |
+
+Реализация: `Pseudonymizer.compact(facts) → CompactFacts`, обратного преобразования нет — модель никогда не возвращает персональных данных, она возвращает id.
+
+### 7.4. Банк вопросов (Уровень 2) 🔒
+
+Источник — раздел 5 заполненного брифа клиента. Структура записи:
+
+```jsonc
+{
+  "id": "q5_1",
+  "block": "debtor",
+  "text": "Что из себя представляет должник?",
+  "type": "single|multi|text|number|date|period|region",
+  "options": [ { "value": "official", "label": "Работает официально" }, … ],
+  "field": "debtor_profile.employment",   // куда ложится ответ
+  "ask_when": "always|if:enforcement.status==active|…"   // подсказка, решает модель
+}
+```
+
+Блоки и вопросы (id соответствуют нумерации клиента):
+
+| Блок | id | Поле `facts` |
+|---|---|---|
+| 1. Ситуация | q1_1 дело действующее / окончено / не возбуждено; q1_2 проверяли сайт ФССП / Госуслуги | `enforcement.status`, `enforcement.in_fssp_database` |
+| 2. Дети | q2_1 все несовершеннолетние; q2_2 количество | производные от `children[]` — задаются, только если `children` пуст |
+| 3. Задолженность | q3_1 сумма; q3_2 дата возбуждения; q3_3 регион; q3_4 расчёт запрашивали; q3_5 период; q3_6 форма алиментов | `debt.*`, `enforcement.opened_at`, `enforcement.region`, `alimony.kind` |
+| 4. Розыск | q4_1 в официальном розыске; q4_2 признаки, что скрывается | `debtor_profile.wanted`, `debtor_profile.hiding_signs` |
+| 5. Должник | q5_1 занятость; q5_2 что известно (multi); q5_3 имущество; q5_4 новый брак; q5_5 дети в новом браке; q5_6 управляет авто | `debtor_profile.*`, `property[]` |
+| 6. История взыскания | q6_1 неустойка; q6_2 административная; q6_3 отработал; q6_4 уголовная; q6_5 платит ли; q6_6 суммы и периоды | `liability.*`, `payments.*` |
+| 7. Работа пристава | q7_1 последние действия; q7_2 трудности (multi); q7_3 документы на руках (multi) | `bailiff_work.*` |
+| 8. Обжалование | q8_1 какие отказы получены (multi); q8_2 что не выполнено (multi) | `bailiff_work.refusals[]`, `bailiff_work.unfulfilled[]` |
+| 9. ИП / директор | q9_1 ИП или директор; q9_2 какой доход показывает; q9_3 доля в УК | `debtor_profile.is_entrepreneur`, `declared_income`, `has_llc_share` |
+| 10. За границей | q10_1 выехал ли | `debtor_profile.abroad` → при «да» модель возвращает `stop` |
+
+Правило для модели: не задавать вопрос, чьё поле уже не `null`. Правило для валидатора: отбрасывать такие вопросы, если модель всё же их вернула.
+
+### 7.5. `TurnRequest` / `TurnResult`
+
+```jsonc
+// POST /cases/{id}/turns
+{ "message": "Должник в марте сменил работу…" }
+// или
+{ "answers": [ { "question_id": "q5_1", "value": "unemployed" }, { "question_id": "q7_2", "value": ["inaction","formal_replies"] } ] }
+```
+
+```jsonc
+// TurnResult — ровно один из трёх вариантов
+{ "status": "need_info",
+  "round": 1,
+  "questions": ["q5_1", "q7_2", "q8_1"],          // id из банка, ≤ 4
+  "reason": "нужно понять занятость должника и что уже отказано" }
+
+{ "status": "ready",
+  "plan": { … см. §7.6 … } }
+
+{ "status": "stop",
+  "reason_code": "abroad|out_of_scope|appeal_cassation",
+  "message": "Эта ситуация выходит за рамки моих алгоритмов. Рекомендую обратиться к юристу, специализирующемуся на международном взыскании." }
+```
+
+### 7.6. Схема `Plan`
+
+```jsonc
+{
+  "algorithm": "base|not_opened|closed_with_debt|hidden_income|search|reopen",
+  "summary": "Производство идёт, пристав бездействует. Запускаем базовый комплекс ходатайств параллельно, через 16 рабочих дней — жалобы по тем, где нет ответа.",
+  "assumptions": [
+    "Полагаем, что должник не работает официально — обращение взыскания на доход не выдаём."
+  ],
+  "warnings": [
+    { "code": "no_gosuslugi", "text": "Подавайте лично под штамп или почтой с уведомлением и описью. Через Госуслуги — только отписки." },
+    { "code": "lawyer_recommended", "text": "Перед подачей любого иска в суд проконсультируйтесь с юристом." }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "kind": "action|document|wait|check",
+      "title": "Проверьте должника на сайте ФССП в сервисе «Розыск»",
+      "body": "…",
+      "documents": [],
+      "condition": null,
+      "deadline": null,
+      "howto_id": null                      // зарезервировано: методичка «Как подать» (основной проект)
+    },
+    {
+      "n": 2,
+      "kind": "document",
+      "title": "Подайте базовые ходатайства — все сразу, параллельно",
+      "body": "…",
+      "documents": ["req_ip_status_info", "pet_debt_calc", "pet_property_financial_check", "pet_arrest_accounts_property", "pet_travel_ban"],
+      "condition": null,
+      "deadline": { "kind": "working_days", "value": 16, "from": "delivery" },
+      "howto_id": null
+    },
+    {
+      "n": 3,
+      "kind": "document",
+      "title": "Если по какому-то ходатайству нет ответа или отписка — жалоба начальнику ОСП",
+      "body": "…",
+      "documents": ["complaint_osp_head"],
+      "condition": { "text": "прошло 16 рабочих дней без ответа или получена отписка", "depends_on_step": 2 },
+      "deadline": { "kind": "working_days", "value": 16, "from": "delivery" },
+      "howto_id": null
+    }
+  ],
+  "documents": [
+    { "template_id": "req_ip_status_info", "required": true,  "condition": null },
+    { "template_id": "pet_income_withholding", "required": false, "condition": "если должник работает официально" },
+    { "template_id": "complaint_osp_head", "required": false, "condition": "если отписка или нет ответа" }
+  ]
+}
+```
+
+`documents[]` — дедуплицированный список для экрана документов; `steps[].documents` — привязка к шагам. `missing_fields` по каждому документу вычисляет бэкенд после валидации, не модель.
+
+### 7.7. Валидация ответа модели ✅
+
+Выполняется на каждый вызов, до записи в `Turn`:
+
+1. **Схема.** Валидный JSON по схеме `TurnResult`, ровно один вариант статуса. Structured output не отменяет проверку.
+2. **Ссылочная целостность.** Каждый `template_id` ∈ каталог текущей версии. Каждый `question_id` ∈ банк **и** его поле сейчас `null`. `algorithm`, `kind`, `code`, `reason_code` — из перечней.
+3. **Достаточность для рендера.** По каждому документу — обязательные поля шаблона против `facts` → `missing_fields[]`. Это разметка, не отказ.
+4. **Лимиты.** Вопросов ≤ 4 за раунд, раундов ≤ 3. Третий раунд вернул `need_info` → повторный вызов с требованием `ready` и явными `assumptions`.
+5. **Гигиена.** Свободный текст — только в `summary`, `steps[].body`, `assumptions[]`, `warnings[].text`; длина `body` ≤ 600 символов. Паттерны ФИО/адресов в свободном тексте → флаг «модель выдумала персону».
+6. **Правила клиента, проверяемые кодом** (дублируют промпт, ловят его сбои): `pet_income_withholding` при `employment ∈ {unemployed, unofficial}` → отбросить; `claim_change_to_fixed` при накапливающемся долге → отбросить ⏳ Q2 (ждём ответ клиента по кейсу 3); документ из `submissions[]` с `response ∈ {reply, fulfilled}` → отбросить (критерий 6).
+
+Провал 1–2 → один повтор с фидбеком («`template_id` X отсутствует в каталоге, выбери из перечня»), затем `failed`.
+
+### 7.8. Состав промпта
+
+```
+system (одинаков для всех дел, версионируется):
+  [ПРАВИЛА] — раздел 4 брифа клиента как есть, rules/vN.md
+  [КАТАЛОГ] — catalog/vN.json: id, название, адресат, когда применим, когда НЕ применим, обязательные поля
+  [БАНК ВОПРОСОВ] — id, поле, короткое описание (без вариантов ответов — они в приложении)
+  [ФОРМАТ] — JSON-схема TurnResult; правила: не задавать вопрос по заполненному полю;
+             не выдавать документ, который уже подан и получил ответ; не писать текст документов;
+             при abroad=да → stop; при сомнении — assumptions, а не вопрос
+
+user (уникально для дела):
+  ДЕЛО: <compact_facts>
+  СИТУАЦИЯ: <situation.text>
+  УТОЧНЕНИЯ: [{q, a}]
+  ПОДАЧИ: [{template_id, elapsed_working_days, response}]
+  РАУНД: 2 из 3
+  ЗАДАЧА: данных достаточно — верни plan; нет — до 4 question_id
+```
+
+### 7.9. Эндпоинты v0 (основной проект)
+
+```
+POST   /auth/…                                 ⏳ способ входа (Q10)
+GET    /cases
+POST   /cases
+GET    /cases/{id}
+PATCH  /cases/{id}/facts                       → план помечается устаревшим
+DELETE /cases/{id}
+
+POST   /cases/{id}/turns   {message?, answers?} → 202 {turn_id, status: processing}
+GET    /cases/{id}/turns/{turn_id}             поллинг до need_info | ready | stop | failed
+GET    /cases/{id}/turns                       история
+
+GET    /cases/{id}/plan                        текущий
+POST   /cases/{id}/documents/{template_id}     рендер одного → Document
+POST   /cases/{id}/documents                   рендер всех по плану → zip
+GET    /documents/{id}/file                    подписанная ссылка
+
+GET    /catalog                                каталог для отображения названий
+GET    /question-bank                          банк вопросов с вариантами
+GET    /meta                                   min_app_version, contract_version, rules_version
+```
+
+В предпроекте эндпоинтов нет; `CaseRepository` реализован локально (`InProcessTurnService` + `LocalDocxRenderer`), интерфейс тот же.
+
+## 8. Правила клиента для модели 🔒
+
+`rules/vN.md` — раздел 4 брифа клиента без редактуры содержания. Мы добавляем только блок [ФОРМАТ]. Каждая правка клиента — новая версия; `Turn.rules_version` хранит, по какой версии сгенерирован план.
+
+Известные дефекты v1, ждём правку клиента ⏳: дублированный абзац «По 157 УК» в 4.3 правил клиента (Q5); противоречие кейс 3 ↔ критерий 15 по иску о ТДС (Q2).
+
+## 9. Flutter-приложение и тесты
+
+Устройство Flutter-кода (слои, структура модуля, DI, навигация, кодстайл) —
+[code_rulebook.md](code_rulebook.md) и [code_rules/architecture.md](code_rules/architecture.md).
+Экраны и состояния — [design-documentation.md](design-documentation.md). Golden-кейсы модели,
+харнесс и метрики живой модели — [testing.md](testing.md).

@@ -1,0 +1,61 @@
+import 'package:common_base/di.dart';
+import 'package:common_base/storage.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:network/network.dart';
+import 'package:tokens/data/data_source/tokens_remote_data_source.dart';
+import 'package:tokens/data/interceptors/auth_interceptor.dart';
+import 'package:tokens/data/service/logging_session_lifecycle_service.dart';
+import 'package:tokens/data/service/tokens_service_impl.dart';
+import 'package:tokens/data/storage/token_pair_storage.dart';
+import 'package:tokens/domain/services/session_lifecycle_service.dart';
+import 'package:tokens/domain/services/tokens_service.dart';
+
+/// DI модуля tokens. Своего скоупа нет: приезжает в базовый скоуп через
+/// `dependencies` core-модуля приложения — токены нужны всем фичам.
+///
+/// Всё lazySingleton: [TokenPairStorage] держит кэш пары,
+/// [TokensServiceImpl] — single-flight, остальное — stateless-инфраструктура.
+class TokensDiModule extends BaseDiModule {
+  const TokensDiModule();
+
+  @override
+  void initModule(GetIt getIt) {
+    getIt
+      ///
+      /// Data
+      ..registerLazySingleton<TokenPairStorage>(
+        () => TokenPairStorage(getIt<SecureStorage>()),
+      )
+      ..registerLazySingleton<TokensRemoteDataSource>(
+        // Свой RestClientService поверх «голого» Dio (без AuthInterceptor):
+        // 401 на самом refresh не должен снова запускать refresh.
+        () => TokensRemoteDataSourceImpl(
+          restClient: RestClientService(
+            createDio(getIt<NetworkConfig>()),
+            errorHandler: getIt<NetworkErrorHandler>(),
+          ),
+        ),
+      )
+      ..registerLazySingleton<SessionLifecycleService>(
+        // Заглушка; заменится реализацией с навигацией в задаче авторизации.
+        () => LoggingSessionLifecycleService(getIt<Logger>()),
+      )
+      ..registerLazySingleton<TokensService>(
+        () => TokensServiceImpl(
+          storage: getIt<TokenPairStorage>(),
+          remoteDataSource: getIt<TokensRemoteDataSource>(),
+          sessionLifecycle: getIt<SessionLifecycleService>(),
+          logger: getIt<Logger>(),
+        ),
+      )
+      ..registerLazySingleton<AuthInterceptor>(
+        // Dio — лениво: сам Dio создаётся с этим интерцептором,
+        // резолвить его при регистрации нельзя (цикл).
+        () => AuthInterceptor(
+          tokensService: getIt<TokensService>(),
+          dio: () => getIt<Dio>(),
+          logger: getIt<Logger>(),
+        ),
+      );
+  }
+}

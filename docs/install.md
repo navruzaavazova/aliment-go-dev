@@ -1,0 +1,298 @@
+# Инструкция по установке проекта
+
+> **Целевое состояние.** FVM, melos и пакеты ядра на месте (AG-0002, AG-0003); `contract/`,
+> `alimony_core`, фичи и харнесс появятся следующими задачами. Режим запуска до ⏳ Q18 —
+> `FLAVOR`, а не `APP_MODE` (см. «Запуск приложения»).
+
+## Что понадобится
+
+- macOS или Linux, [Homebrew](https://brew.sh) (для macOS)
+- [FVM](https://fvm.app) — менеджер версий Flutter
+- IDE: Android Studio / IntelliJ IDEA или VS Code с плагинами Flutter и Dart
+- Xcode (для сборок под iOS) и Android SDK (для сборок под Android)
+- Для режима `preproject` и харнесса — ключ модели (`YC_FOLDER_ID`, `YC_API_KEY`) от владельца
+  проекта (⏳ Q1). В файлах репозитория ключа нет и не будет — см. «Ключ модели» ниже.
+
+## Установка Flutter через FVM
+
+Версия Flutter зафиксирована в `.fvmrc` в корне репозитория — **системный Flutter на проекте
+не используем**, все команды идут через `fvm`.
+
+1. Установить FVM:
+
+```
+brew tap leoafarias/fvm
+brew install fvm
+```
+
+Альтернативный способ, без Homebrew:
+
+```
+dart pub global activate fvm
+```
+
+2. Клонировать репозиторий и в его корне выполнить:
+
+```
+fvm install
+```
+
+Команда прочитает `.fvmrc` и поставит нужную версию Flutter SDK в `.fvm/`.
+
+3. Указать в IDE путь до Flutter SDK, установленного FVM, — `<репозиторий>/.fvm/flutter_sdk`.
+   Иначе IDE будет анализировать проект другой версией SDK, и подсказки разойдутся со сборкой.
+
+4. Проверить, что всё встало:
+
+```
+fvm flutter --version
+fvm flutter doctor
+```
+
+Дальше все флаттеровские команды выполняются с префиксом `fvm`: `fvm flutter pub get`,
+`fvm flutter test`, `fvm flutter run`, `fvm dart test`.
+
+## Раскладка репозитория: пакеты и модули
+
+Приложение лежит в корне, код разложен по пакетам с зависимостями строго в одну сторону (D27):
+
+```
+alimentgo/
+├── lib/                    # приложение: main.dart, app_bootstrap.dart, config/, di/
+├── packages/               # инфраструктура — НЕ знает про домен
+│   ├── core_contracts/     # чистый Dart: Result, иерархия AppFailure, UseCase, extensions, Logger
+│   ├── network/            # чистый Dart: dio, RestClientService, парсеры, маппинг ошибок в AppFailure
+│   └── common_base/        # Flutter: DI, base bloc, storage, сервисы, локализация (ARB)
+├── modules/                # знают про домен: ядро, кит, навигация, фичи
+│   ├── alimony_core/       # чистый Dart: модели контракта, Pseudonymizer, TurnValidator, ...
+│   ├── navigation/         # граф маршрутов auto_route, врапперы, роутеры
+│   └── <feature>/          # cases, intake, situation, turn, plan, documents, history
+├── contract/               # JSON Schema + VERSION
+├── rules/ catalog/ question_bank/   # материалы клиента по версиям
+└── harness/                # Dart CLI: golden-кейсы против модели
+```
+
+`modules/*` → `common_base` и `network` → `core_contracts`; `common_base` от `network` не зависит.
+Обратных зависимостей нет.
+Критерий, куда класть пакет, — **знание о домене**, а не размер; правило **«`common_base`
+не содержит фич»** — см. [architecture.md](code_rules/architecture.md).
+
+## pub workspaces + melos
+
+Зависимости резолвятся через **pub workspaces** (единый `pubspec.lock` и общий резолв версий
+на весь репозиторий), а **melos** даёт скрипты и выполнение команд по всем пакетам сразу.
+Это два слоя: workspaces — резолв зависимостей, melos — оркестрация.
+
+Конфигурация melos живёт в секции `melos:` корневого `pubspec.yaml`; отдельного `melos.yaml`
+нет. Там же `sdkPath: .fvm/flutter_sdk` — melos использует Flutter из FVM, а не из `PATH`.
+
+melos объявлен в `dev_dependencies` корня, отдельно ставить его не обязательно:
+
+```
+fvm dart run melos <команда>
+```
+
+Для короткой формы `melos <команда>` поставить глобально (`dart pub global activate melos`,
+`~/.pub-cache/bin` в `PATH`). Версия глобального melos должна совпадать с версией в `pubspec.yaml`.
+
+### Bootstrap
+
+После клонирования и после каждой смены ветки, затрагивающей зависимости:
+
+```
+fvm dart run melos bootstrap
+```
+
+Короткий алиас — `melos bs`. Запасной вариант без melos — `fvm flutter pub get` в корне:
+workspaces резолвятся и без melos, он нужен только для скриптов.
+
+### Структура workspace
+
+Корневой `pubspec.yaml` объявляет участников workspace и подключает их как `path`-зависимости:
+
+```yaml
+name: alimentgo
+
+workspace:
+  - packages/core_contracts
+  - packages/network
+  - packages/common_base
+  - modules/<module_name>
+  - harness
+
+dependencies:
+  common_base:
+    path: packages/common_base
+```
+
+Каждый пакет указывает, что резолвится в составе workspace, и подключает общий
+`analysis_options.yaml` — своих правил анализа пакеты не заводят:
+
+```yaml
+# packages/<name>/pubspec.yaml
+name: <name>
+
+resolution: workspace
+```
+
+```yaml
+# packages/<name>/analysis_options.yaml
+include: ../../analysis_options.yaml
+```
+
+Версии зависимостей — **точные пины без `^`**: lock один на репозиторий, и у всех пакетов
+одинаковые версии. `pub upgrade` не запускаем; бамп версии — осознанная правка pubspec.
+
+### Новый модуль
+
+Руками по образцу соседних пакетов (mason не используем — D32):
+
+1. Папка в `modules/<name>` с `pubspec.yaml` (`resolution: workspace`) и `analysis_options.yaml`
+   (`include: ../../analysis_options.yaml`).
+2. Добавить путь в `workspace:` корневого `pubspec.yaml`.
+3. Добавить `path:`-зависимость туда, где модуль используется (обычно — в корневое приложение
+   и в `modules/navigation`, если у модуля есть экраны).
+4. `fvm dart run melos bootstrap`.
+
+### Скрипты melos
+
+| Команда | Что делает |
+|---|---|
+| `melos run analyze` | статический анализ целиком: `analyze:dart` + `analyze:dcl` + `analyze:bloc` + `analyze:l10n`; падает на любом info/warning |
+| `melos run analyze:dart` | `fvm dart analyze --fatal-infos .` — analyzer + flutter_lints + правила dart_code_linter через плагин |
+| `melos run analyze:dcl` | `dart_code_linter` CLI — метрики и правила |
+| `melos run analyze:bloc` | `bloc lint .` — правила BLoC, запрет Cubit |
+| `melos run analyze:l10n` | `tool/check_l10n.dart` — сгенерированная локализация совпадает с ARB (не забыт `melos run l10n`) |
+| `melos run format` | `fvm dart format .` — весь workspace |
+| `melos run test` | все тесты: чистые Dart-пакеты, Flutter-пакеты, приложение |
+| `melos run test:dart` | `fvm dart test` только в пакетах без Flutter |
+| `melos run test:flutter` | `fvm flutter test` только во Flutter-пакетах |
+| `melos run gen` | `build_runner build` в пакетах, где `build_runner` в зависимостях |
+| `melos run l10n` | `flutter gen-l10n` в пакетах с `l10n.yaml` — генерация ARB → Dart |
+
+Проверка полноты словарей из olamiz (сверка ru/uz) здесь заменена проверкой свежести генерации:
+язык один (D34). Правило кита появится вместе со своим китом (D30).
+
+Корневое приложение не является пакетом workspace с точки зрения melos, поэтому в `test`
+оно вызывается явно (`fvm flutter test` в корне).
+
+Инструменты анализа (`dart_code_linter`, `bloc_lint`, `bloc_tools`) — dev-зависимости корня, ставятся
+`melos bootstrap`, глобально ничего активировать не нужно. Первый `analyze:dart` после bootstrap
+идёт заметно дольше — компилируется плагин анализатора. `flutter analyze` плагины не запускает —
+пользуемся скриптами melos. После смены `analysis_options.yaml` в IDE перезапустить Dart Analysis
+Server. Что за инструменты, severity и как подавлять — [codestyle_and_instruments.md](code_rules/codestyle_and_instruments.md#статический-анализ).
+
+## Кодогенерация
+
+`build_runner` (json_serializable, auto_route) подключается в пакетах по мере надобности;
+`melos run gen` запускает генерацию только там, где он подключён. Под капотом:
+
+```
+fvm dart run build_runner build
+```
+
+Без `--delete-conflicting-outputs`: в `build_runner` 2.16 флаг удалён, старые выходы
+чистятся сами, а лишний флаг красит зелёный прогон предупреждением.
+
+Результат генерации коммитится в git (`app_router.gr.dart`, `*.g.dart` у DTO): сборка
+на чистой машине не должна требовать прогона генератора.
+
+Запускать после клонирования, смены ветки и правок моделей и роутера.
+`toJson`/`fromJson` у DTO пишет только генератор — правило и параметры аннотации
+в [codestyle_and_instruments.md](code_rules/codestyle_and_instruments.md#генераторы-кода).
+
+Локализация генерируется отдельным скриптом — `build_runner` тут ни при чём:
+
+```
+fvm dart run melos run l10n
+```
+
+Ходит по пакетам с `l10n.yaml` (это `packages/common_base`) и обновляет
+`lib/src/localization/generated/`. Результат **коммитится в git**, поэтому после клонирования
+генерацию гнать не обязательно — только после правок ARB. Правила работы со словарём —
+[codestyle_and_instruments.md](code_rules/codestyle_and_instruments.md#локализация).
+
+## Запуск приложения
+
+**Сейчас, до решения ⏳ Q18,** режим задаётся флейвором, как в olamiz:
+
+```
+# dev по умолчанию для debug; release без define — prod
+fvm flutter run --dart-define=FLAVOR=dev
+
+# с бэкендом (пока его нет — API_BASE_URL пустой)
+fvm flutter run --dart-define=FLAVOR=dev --dart-define=API_BASE_URL=https://...
+```
+
+`APP_MODE` и проверка «release с `preproject` падает на старте» ещё не реализованы
+([followups.md](followups.md) §3). Ниже — целевое состояние.
+
+Режим задаётся `APP_MODE` через `--dart-define` и читается один раз при старте (D17):
+
+```
+# UI против фикстур — режим по умолчанию для разработки экранов
+fvm flutter run --dart-define=APP_MODE=mock
+
+# Предпроект: прямой вызов модели, только debug
+fvm flutter run --dart-define=APP_MODE=preproject \
+  --dart-define=YC_FOLDER_ID=$YC_FOLDER_ID --dart-define=YC_API_KEY=$YC_API_KEY
+
+# Основной проект: бэкенд
+fvm flutter run --dart-define=APP_MODE=prod --dart-define=API_BASE_URL=https://...
+```
+
+Release-сборка с `APP_MODE=preproject` падает на старте — это проверка запрета, а не баг.
+Как `APP_MODE` сводится с флейворами и дебаг-гейтом из olamiz — ⏳ Q18.
+
+### Ключ модели
+
+- Ключ передаётся **только** через `--dart-define` и только в debug-сборку `preproject` (D4).
+  В код, assets, `.env`-файлы и git он не попадает; `.env*` в `.gitignore`.
+- **Не кладите ключ в run-конфигурации IDE**, которые лежат в репозитории: `.vscode/` в этом
+  проекте не игнорируется, и `launch.json` с ключом уедет в git. Передавайте его из переменных
+  окружения, как в примере выше.
+- Сборка с ключом уходит только владельцу ключа: Android — apk, iPhone — TestFlight internal
+  (⏳ Q15). Дальше она не распространяется.
+
+## Харнесс
+
+Golden-кейсы клиента против живой модели (D24, D25):
+
+```
+fvm dart run harness:run --rules rules/v1.md --catalog catalog/v1.json \
+  --cases harness/cases --repeat 5 --out harness/out/$(date +%F)
+```
+
+- `base_url`, `modelUri` и температура — в `harness/config.yaml`, не в коде приложения; ключа
+  в конфиге нет.
+- Каждый прогон тратит токены: кейсы × повторы × раунды оплачивает клиент — лишних прогонов не делаем.
+- Результат — `harness/out/<дата>/`: диф с ожиданием по каждому кейсу и метрики
+  ([testing.md](testing.md), «Метрики живой модели»). Ответы модели по golden-кейсам копируются
+  в фикстуры модуля — заглушка режима `mock` кормится живой моделью.
+
+## Тесты
+
+```
+fvm dart run melos run test
+```
+
+Отдельно: `fvm dart test` в чистом Dart-пакете (в том числе `modules/alimony_core`), `fvm flutter test` —
+во Flutter-пакете или в корне. Подход, golden-снимки и golden-кейсы — в [документе по тестированию](testing.md).
+
+## Частые проблемы
+
+- **`command not found: fvm` / `melos`** — не добавлен `~/.pub-cache/bin` (или путь brew) в `PATH`;
+  melos можно не ставить глобально: `fvm dart run melos …`.
+- **`Your current directory does not appear to be within a Melos workspace`** — команда запущена
+  не из корня репозитория, либо melos пропал из `dev_dependencies` корневого `pubspec.yaml`.
+- **IDE подчёркивает корректный код красным** — в настройках IDE указан не тот Flutter SDK;
+  путь должен вести в `.fvm/flutter_sdk`.
+- **Ошибки резолва версий после смены ветки** — выполнить `melos bootstrap` заново.
+- **Ошибки вида `part 'x.g.dart' not found`** — не выполнена кодогенерация, запустить `melos run gen`.
+- **IDE не подсвечивает правила dart_code_linter** (например, `avoid-dynamic`) — перезапустить
+  Dart Analysis Server (VS Code: `Dart: Restart Analysis Server`); первый запуск после bootstrap
+  компилирует плагин и занимает до минуты.
+- **`flutter analyze` зелёный, а `melos run analyze` падает** — `flutter analyze` не запускает плагины
+  анализатора, DCL и bloc_lint; источник истины — `fvm dart run melos run analyze`.
+- **Приложение в `preproject` падает на старте** — это release-сборка: режим с прямым вызовом
+  модели работает только в debug (D4).

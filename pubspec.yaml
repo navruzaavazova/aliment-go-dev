@@ -1,0 +1,100 @@
+name: alimentgo
+description: "Alimentgo — мобильное приложение для взыскателей алиментов: план шагов и документы из шаблонов юриста."
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.2
+
+# Pub workspace: единый резолв зависимостей и один pubspec.lock на репозиторий.
+# Пакеты — инфраструктура (не знают про домен), модули — всё, что знает домен.
+workspace:
+  - packages/core_contracts
+  - packages/network
+  - packages/common_base
+  - modules/tokens
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: 1.0.9
+
+  core_contracts:
+    path: packages/core_contracts
+  network:
+    path: packages/network
+  common_base:
+    path: packages/common_base
+  tokens:
+    path: modules/tokens
+
+  # Нужны CoreDiModule: SharedPreferences и FlutterSecureStorage регистрируются в корне.
+  shared_preferences: 2.5.5
+  flutter_secure_storage: 11.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+  dart_code_linter: 4.3.0
+  bloc_lint: 0.4.2
+  bloc_tools: 0.1.0-dev.24
+  melos: 8.6.0
+  mocktail: 1.0.5
+
+flutter:
+  uses-material-design: true
+
+# melos 7 читает конфигурацию отсюда, отдельный melos.yaml не нужен.
+melos:
+  sdkPath: .fvm/flutter_sdk
+  scripts:
+    analyze:
+      run: fvm dart run melos run analyze:dart && fvm dart run melos run analyze:dcl && fvm dart run melos run analyze:bloc && fvm dart run melos run analyze:l10n
+      description: Статический анализ — analyzer + dart_code_linter + bloc_lint + свежесть генерации l10n. Падает на любом warning.
+    analyze:dart:
+      run: fvm dart analyze --fatal-infos .
+      description: analyzer + flutter_lints + плагин dart_code_linter (правила).
+    analyze:dcl:
+      run: fvm dart run dart_code_linter:metrics analyze lib test packages modules --fatal-warnings --fatal-style --fatal-performance --no-congratulate
+      description: dart_code_linter CLI — метрики и правила.
+    analyze:bloc:
+      run: fvm dart run bloc_tools:bloc lint .
+      description: bloc_lint — правила BLoC, запрет Cubit.
+    analyze:l10n:
+      # Именно `dart <файл>`, а не `dart run`: последний пишет «Running build hooks»
+      # в stderr, и melos красит зелёный прогон в ERROR.
+      run: fvm dart tool/check_l10n.dart
+      description: Сгенерированная локализация совпадает с ARB — не забыт `melos run l10n` (D34).
+    format:
+      run: fvm dart format .
+      description: Форматирование всего workspace.
+    test:
+      run: fvm dart run melos run test:dart && fvm dart run melos run test:flutter && fvm flutter test
+      description: Все тесты — чистые Dart-пакеты, Flutter-пакеты, приложение.
+    test:dart:
+      exec: fvm dart test
+      description: Тесты чистых Dart-пакетов.
+      packageFilters:
+        flutter: false
+        dirExists: test
+    test:flutter:
+      exec: fvm flutter test
+      description: Тесты Flutter-пакетов.
+      packageFilters:
+        flutter: true
+        dirExists: test
+    gen:
+      # Без --delete-conflicting-outputs: в build_runner 2.16 флаг удалён,
+      # старые выходы чистятся сами, а лишний флаг красит прогон warning'ом.
+      exec: fvm dart run build_runner build
+      description: Кодогенерация во всех пакетах с build_runner.
+      packageFilters:
+        dependsOn: build_runner
+    l10n:
+      exec: fvm flutter gen-l10n
+      description: Локализация ARB → Dart во всех пакетах с l10n.yaml.
+      packageFilters:
+        fileExists: l10n.yaml

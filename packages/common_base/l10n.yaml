@@ -1,0 +1,13 @@
+# Генерация локализации: ARB → Dart. Запуск — `fvm dart run melos run l10n`.
+# Synthetic-package в Flutter 3.47 отключён насовсем, поэтому генерим в исходники
+# и коммитим результат в git: проект собирается сразу после клонирования.
+arb-dir: lib/localization
+template-arb-file: app_ru.arb
+output-dir: lib/src/localization/generated
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+# Геттер без null: `context.locale.key` вместо `context.locale!.key` —
+# avoid-non-null-assertion у нас error.
+nullable-getter: false
+# Каждый ключ шаблона обязан нести `description` — именно он уезжает переводчику.
+required-resource-attributes: true

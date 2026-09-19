@@ -1,0 +1,1548 @@
+# Набросок HTTP API приложения Alimentgo — основной проект.
+#
+# ЭТО НАБРОСОК, А НЕ КОНТРАКТ. Собран в AG-0001 по docs/architecture.md §7 как отправная
+# точка: все эндпоинты и схемы — черновик, они не обсуждались. Каждый эндпоинт обсуждается
+# с аналитиком в задаче своей фичи и только после этого становится контрактом.
+# По `draft` код, DTO и моки не пишутся.
+#
+# Бэкенда ещё нет: он пишется после фронта (D36), язык не решён (Q16). Согласованные
+# эндпоинты — договорённости фронта: `Remote`-реализации и моки делаются строго по ним,
+# бэкенд реализует их.
+# Статус эндпоинта — расширение `x-status`:
+#   draft     — набросок AG-0001: не обсуждался, не контракт;
+#   proposed  — согласован с аналитиком в задаче фичи, ждёт подтверждения бэкенда;
+#   confirmed — подтверждён бэкендом (совпадает с его реализацией).
+# При расхождении confirmed-контракта с реальным бэком — источник истины бэкенд,
+# файл править и поднимать вопрос (CLAUDE.md про docs и код).
+#
+# Основа наброска — docs/architecture.md §7 (эндпоинты — §7.9). Сверх неё в наброске
+# есть идеи, которые тоже обсуждаются по задачам: префикс /api/v1; ошибки
+# `detail: {code, message}`; JSON Merge Patch для facts; Idempotency-Key у хода; `failure` у упавшего хода; `plan_status`
+# у дела, `stale` и `missing_fields` у плана; архив документов; ссылка на файл
+# `{url, expires_at}`; /meta без авторизации и с версиями справочников; форма `Period`;
+# id ресурсов — UUID.
+#
+# Схемы данных дела и хода (Facts, TurnRequest, PlanContent, CatalogItem, Question) —
+# тоже набросок. Контрактом они становятся в задаче `contract/` (шаг 1 предпроекта, D15):
+# согласуются, переезжают туда как JSON Schema, а здесь остаются `$ref` — источник один (D36).
+#
+# x-pii: true — персональные данные: в модель не уходят, в логи не пишутся (D7).
+# Пометка стоит у каждого листового поля и каждого массива Facts; поле без неё
+# не мержится (CLAUDE.md, запрет 2). Что уходит в модель вместо ПДн — architecture §7.3.
+#
+# Предпроект этот файл не вызывает — бэкенда нет, работают реализации InProcess
+# и Mock (D17), — но модели данных у них те же.
+
+openapi: 3.1.0
+info:
+  title: Alimentgo API — набросок контракта мобильного приложения
+  version: 0.1.0-draft
+  description: >
+    Набросок HTTP API основного проекта (AG-0001): эндпоинты в статусе `draft` — не контракт,
+    каждый обсуждается с аналитиком в задаче своей фичи. Система и данные —
+    docs/architecture.md §7; асинхронный ход — D11, версии плана — D14, порядок работы с API — D36.
+
+servers:
+  - url: '{api_base_url}'
+    description: >
+      Адрес бэкенда задаёт сборка — `--dart-define=API_BASE_URL` в режиме `prod` (D17).
+      Бэкенда пока нет.
+    variables:
+      api_base_url:
+        default: http://localhost
+
+tags:
+  - name: auth
+    description: Сессия — обновление пары токенов (способ входа — ⏳ Q10)
+  - name: meta
+    description: Версии — проверка обновления при старте
+  - name: cases
+    description: Дела и их факты (S2–S4)
+  - name: turns
+    description: Ходы — ситуация, уточнения, результат (S5–S7, S10)
+  - name: plan
+    description: План дела (S8)
+  - name: documents
+    description: Документы .docx (S9)
+  - name: reference
+    description: Справочники — каталог документов и банк вопросов
+
+paths:
+  /api/v1/auth/refresh:
+    post:
+      x-status: proposed # AG-0003; ждёт подтверждения бэкенда
+      operationId: refreshTokens
+      tags: [auth]
+      summary: Обновление пары токенов по refresh-токену
+      description: >
+        Оба токена — JWT, срок жизни в `exp` внутри токена
+        (access ~30 мин, refresh 60 дней). Ротация: каждый успешный
+        refresh выдаёт новую пару, старый refresh-токен сервер гасит.
+        Клиент не парсит JWT — refresh реактивный, по 401 любого запроса.
+      security: [] # сам refresh не требует Authorization-заголовка
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token:
+                  type: string
+                  description: Действующий refresh-JWT
+      responses:
+        '200':
+          description: Новая пара токенов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '401':
+          description: >
+            `refresh_invalid` — refresh-токен невалиден, истёк или уже погашен ротацией.
+            Клиент чистит secure storage и завершает сессию.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                refresh_invalid:
+                  value:
+                    detail:
+                      code: refresh_invalid
+                      message: Refresh token is invalid or expired
+
+  /api/v1/meta:
+    get:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: getMeta
+      tags: [meta]
+      summary: Версии приложения, контракта, правил и справочников
+      description: >
+        Первый запрос при старте — до входа, поэтому без авторизации. Клиент сверяет
+        свою версию с `min_app_version`: ниже — экран принудительного обновления
+        (сквозное состояние, design-documentation §1). Версии каталога и банка вопросов —
+        ключ кэша справочников: совпали с закэшированными — `/catalog` и `/question-bank`
+        заново не запрашиваются.
+      security: []
+      responses:
+        '200':
+          description: Текущие версии
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meta'
+
+  /api/v1/cases:
+    get:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: listCases
+      tags: [cases]
+      summary: Список дел пользователя (S2)
+      description: >
+        Краткие карточки дел без `facts`: списку персональные данные не нужны.
+        Порядок — по `updated_at`, новые сверху. Пагинации нет: дел у пользователя
+        единицы; понадобится — курсорная, отдельным решением.
+      responses:
+        '200':
+          description: "Дела пользователя; пусто — `items: []`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: createCase
+      tags: [cases]
+      summary: Создать дело
+      description: >
+        Создаёт дело в статусе `draft` с пустыми `facts` текущей версии схемы; анкета
+        (S4.1–S4.5) дальше заполняет их через `PATCH /cases/{case_id}/facts`. Первые
+        факты можно передать сразу. `title` бэкенд собирает сам (architecture §7.1 — «авто»).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                facts:
+                  $ref: '#/components/schemas/Facts'
+      responses:
+        '201':
+          description: Дело создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/cases/{case_id}:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+    get:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: getCase
+      tags: [cases]
+      summary: Дело с фактами (S3, S4)
+      responses:
+        '200':
+          description: Дело целиком
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
+    delete:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: deleteCase
+      tags: [cases]
+      summary: Удалить дело
+      description: Удаляет дело вместе с его ходами, планами и документами.
+      responses:
+        '204':
+          description: Удалено
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
+
+  /api/v1/cases/{case_id}/facts:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+    patch:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: patchCaseFacts
+      tags: [cases]
+      summary: Изменить факты дела (S4, дозаполнение на S9)
+      description: >
+        JSON Merge Patch (RFC 7396) по `facts`: присланные поля заменяются, `null` —
+        «неизвестно» (стирает значение), неприсланные остаются как были. Массивы
+        (`children`, `property`, `submissions` и другие) заменяются целиком — клиент
+        шлёт массив полностью. Если у дела есть план, он становится устаревшим
+        (`plan_status: stale`, `Plan.stale`); новый план — только новым ходом (D14).
+        Ход считает по снимку `facts` на момент запуска: правка во время хода в
+        `processing` сразу помечает его будущий план устаревшим.
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/FactsPatch'
+      responses:
+        '200':
+          description: Дело с обновлёнными фактами
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/cases/{case_id}/turns:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+    post:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: createTurn
+      tags: [turns]
+      summary: Запустить ход — ситуация или ответы на вопросы (S5, S7)
+      description: >
+        Ход асинхронный (D11): `202` сразу, результат — поллингом
+        `GET /cases/{case_id}/turns/{turn_id}` каждые 2 с (architecture §4).
+        Тело — ровно одно из двух: `message` (S5 — первый ход и «Ситуация изменилась»)
+        или `answers` (S7 — ответы на вопросы последнего `need_info`). Ответы мержатся
+        в `facts` по `field` вопроса (architecture §7.4) и пишутся в
+        `situation.clarifications`. Повтор запроса с тем же `Idempotency-Key` отдаёт
+        тот же ход, а не создаёт второй: на мобильной сети ответ `202` может потеряться.
+        Пока у дела есть ход в `processing`, новый не запускается — `409 turn_in_progress`.
+        Повтор после `failed` — новый ход с тем же вводом и новым ключом.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TurnRequest'
+            examples:
+              message:
+                value:
+                  message: Должник в марте сменил работу…
+              answers:
+                value:
+                  answers:
+                    - question_id: q5_1
+                      value: unemployed
+                    - question_id: q7_2
+                      value: [inaction, formal_replies]
+      responses:
+        '202':
+          description: Ход принят, результат — поллингом
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnAccepted'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
+        '409':
+          description: >
+            `turn_in_progress` — у дела уже идёт ход. Клиент возвращается к поллингу
+            хода из `turn_id`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                turnInProgress:
+                  value:
+                    detail:
+                      code: turn_in_progress
+                      message: Case already has a turn in progress
+                      turn_id: 7a1c2e9e-0f2b-4a4f-9d3b-2c0e5f8a1b6d
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    get:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: listTurns
+      tags: [turns]
+      summary: История ходов дела (S10)
+      description: >
+        По возрастанию `index`: ввод и результат каждого хода. Провенанс (версии правил
+        и каталога, модель, токены, латентность) хранится на бэкенде и наружу не отдаётся (D10).
+      responses:
+        '200':
+          description: "Ходы дела; пусто — `items: []`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
+
+  /api/v1/cases/{case_id}/turns/{turn_id}:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/TurnId'
+    get:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: getTurn
+      tags: [turns]
+      summary: Состояние хода — поллинг (S6)
+      description: >
+        Клиент поллит каждые 2 с, пока `status: processing`; дальше — `need_info` (S7),
+        `ready` (S8), `stop` (экран «к юристу» на S8) или `failed` (S6: ошибка
+        и «Повторить»). Сколько ждать до таймаута — решает клиент (состояние S6).
+      responses:
+        '200':
+          description: Ход
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Turn'
+              examples:
+                needInfo:
+                  value:
+                    id: 7a1c2e9e-0f2b-4a4f-9d3b-2c0e5f8a1b6d
+                    case_id: 0b8f3c1d-5e2a-4c7b-8f9d-1a2b3c4d5e6f
+                    index: 1
+                    input:
+                      message: Должник в марте сменил работу…
+                    status: need_info
+                    result:
+                      status: need_info
+                      round: 1
+                      questions: [q5_1, q7_2, q8_1]
+                      reason: нужно понять занятость должника и что уже отказано
+                    created_at: '2026-09-19T10:00:00Z'
+                    completed_at: '2026-09-19T10:00:09Z'
+                stop:
+                  value:
+                    id: 7a1c2e9e-0f2b-4a4f-9d3b-2c0e5f8a1b6d
+                    case_id: 0b8f3c1d-5e2a-4c7b-8f9d-1a2b3c4d5e6f
+                    index: 1
+                    input:
+                      message: Бывший муж уехал работать за границу…
+                    status: stop
+                    result:
+                      status: stop
+                      reason_code: abroad
+                      message: >
+                        Эта ситуация выходит за рамки моих алгоритмов. Рекомендую обратиться
+                        к юристу, специализирующемуся на международном взыскании.
+                    created_at: '2026-09-19T10:00:00Z'
+                    completed_at: '2026-09-19T10:00:07Z'
+                failed:
+                  value:
+                    id: 7a1c2e9e-0f2b-4a4f-9d3b-2c0e5f8a1b6d
+                    case_id: 0b8f3c1d-5e2a-4c7b-8f9d-1a2b3c4d5e6f
+                    index: 2
+                    input:
+                      answers:
+                        - question_id: q5_1
+                          value: unemployed
+                    status: failed
+                    failure:
+                      code: validation_failed
+                    created_at: '2026-09-19T10:01:00Z'
+                    completed_at: '2026-09-19T10:01:31Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: "`case_not_found` или `turn_not_found`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/cases/{case_id}/plan:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+    get:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: getPlan
+      tags: [plan]
+      summary: Текущий план дела (S3, S8)
+      description: >
+        Последняя версия плана (D14). `stale: true` — `facts` менялись после генерации:
+        клиент показывает план с пометкой «устарел» и предлагает «Ситуация изменилась».
+        Плана ещё нет — `404 plan_not_found` (черновик на S3).
+      responses:
+        '200':
+          description: План
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: "`case_not_found` или `plan_not_found`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/cases/{case_id}/documents/{template_id}:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/TemplateIdPath'
+    post:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: renderDocument
+      tags: [documents]
+      summary: Собрать один документ (S9)
+      description: >
+        Рендер из `facts` и шаблона, без модели (D6, D20). Не хватает обязательных полей —
+        `status: missing_fields` со списком путей в `facts`, файла нет: клиент показывает
+        дозаполнение и повторяет запрос. Шаблона ещё нет (`has_template: false` в каталоге) —
+        `409 template_unavailable`; клиент в этом случае показывает «шаблон готовится»
+        и запрос не шлёт. `transient_facts` — поля только для этого рендера, в `facts`
+        не сохраняются: так работает вариант «не хранить реквизиты, вводить при рендере»
+        (⏳ Q9).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                transient_facts:
+                  $ref: '#/components/schemas/FactsPatch'
+      responses:
+        '200':
+          description: Документ собран или не хватает данных
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: "`case_not_found` или `template_not_found` — `template_id` нет в каталоге"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: "`template_unavailable` — документ есть в каталоге, шаблона пока нет"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/cases/{case_id}/documents:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+    post:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: renderPlanDocuments
+      tags: [documents]
+      summary: Собрать все документы плана архивом («Скачать все», S8)
+      description: >
+        Рендерит документы текущего плана и складывает готовые в zip. Документы
+        с `missing_fields` и без шаблона в архив не попадают — они перечислены
+        в ответе со своим статусом. Файл архива — `GET /documents/{document_id}/file`
+        с `id` архива.
+      responses:
+        '200':
+          description: Архив и статус каждого документа
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentArchive'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: "`case_not_found` или `plan_not_found`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/documents/{document_id}/file:
+    parameters:
+      - $ref: '#/components/parameters/DocumentId'
+    get:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: getDocumentFile
+      tags: [documents]
+      summary: Ссылка на файл документа или архива
+      description: >
+        Подписанная ссылка с ограниченным сроком жизни (architecture §7.9): клиент
+        скачивает файл сразу и ссылку не хранит — после `expires_at` просит новую.
+        У документа в статусе `missing_fields` файла нет — `409 document_not_ready`.
+      responses:
+        '200':
+          description: Ссылка на файл
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: "`document_not_found`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: "`document_not_ready` — не хватает обязательных полей"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/catalog:
+    get:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: getCatalog
+      tags: [reference]
+      summary: Каталог документов текущей версии
+      description: >
+        Для отображения: название, адресат и наличие шаблона по `template_id` из плана
+        (documents-spec §1). Содержание каталога — клиента 🔒. Версия — та же, что
+        `catalog_version` в `/meta`.
+      responses:
+        '200':
+          description: Каталог
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/question-bank:
+    get:
+      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      operationId: getQuestionBank
+      tags: [reference]
+      summary: Банк вопросов с вариантами ответов
+      description: >
+        Модель возвращает только id вопросов (D8); текст, тип и варианты для S7
+        приложение берёт отсюда. Формулировки — клиента 🔒. Версия — та же, что
+        `question_bank_version` в `/meta`.
+      responses:
+        '200':
+          description: Банк вопросов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionBank'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  schemas:
+    TokenPair:
+      type: object
+      required: [access_token, refresh_token]
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+    # --- Общее ----------------------------------------------------------------
+    Meta:
+      type: object
+      required: [min_app_version, contract_version, rules_version, catalog_version, question_bank_version]
+      properties:
+        min_app_version:
+          type: string
+          example: 1.0.0
+        contract_version:
+          type: string
+          description: Версия контракта, с которой работает сервер (D15).
+          example: '0.1'
+        rules_version:
+          type: string
+          example: v1
+        catalog_version:
+          type: string
+          example: v1
+        question_bank_version:
+          type: string
+          example: v1
+    # Единая форма ошибки: `detail: {code, message}` плюс поля конкретного кода.
+    # Её разбирает `ServerError.tryParse` из переносимого ядра (packages/network, D31):
+    # `code` и `message` — поля модели, остальное — в `ServerError.details`.
+    # Тексты для UI берутся из ARB по `code`, `message` — служебный.
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+          additionalProperties: true
+    TemplateId:
+      type: string
+      description: Внутренний id документа каталога — префикс типа и `snake_case` (D18).
+      pattern: '^(req|pet|complaint|claim|notice)_[a-z0-9_]+$'
+      example: complaint_osp_head
+    QuestionId:
+      type: string
+      description: Id вопроса банка — `q<блок>_<номер>` по нумерации клиента (D18).
+      pattern: '^q[0-9]+_[0-9]+$'
+      example: q5_1
+    YesNoUnknown:
+      type: [string, 'null']
+      enum: ['yes', 'no', unknown, null]
+    Period:
+      type: object
+      description: >
+        Период «с — по». Форму предложил фронт: в architecture §7.2 тип `period`
+        не задан.
+      required: [from]
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: [string, 'null']
+          format: date
+          description: "`null` — по настоящее время"
+
+    # --- Дело -----------------------------------------------------------------
+    CaseSummary:
+      type: object
+      required: [id, title, status, plan_status, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          description: Собирает бэкенд (architecture §7.1 — «авто»).
+        status:
+          type: string
+          enum: [draft, active, archived]
+        plan_status:
+          type: string
+          enum: [none, actual, stale]
+          description: >
+            Состояния хаба S3: черновик без плана, план есть, план устарел.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Case:
+      allOf:
+        - $ref: '#/components/schemas/CaseSummary'
+        - type: object
+          required: [facts]
+          properties:
+            facts:
+              $ref: '#/components/schemas/Facts'
+    CaseList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseSummary'
+
+    # --- Факты дела (architecture §7.2; переезжает в contract/facts) -----------
+    Facts:
+      type: object
+      description: >
+        Состояние дела (D5). `null` — «неизвестно»: сигнал модели, что здесь можно
+        спросить. Массивы — пустые, если ничего не известно. Поля с `x-pii: true` в модель
+        не уходят (D7); что уходит вместо них — architecture §7.3.
+      required: [schema_version]
+      properties:
+        schema_version: { type: integer, const: 1, x-pii: false }
+        creditor:
+          type: object
+          description: >
+            Взыскатель — шапка любого документа. Паспорт, СНИЛС, ИНН и банковские
+            реквизиты нужны только `req_open_enforcement`; хранить ли их — ⏳ Q9.
+          properties:
+            full_name: { type: [string, 'null'], x-pii: true }
+            address: { type: [string, 'null'], x-pii: true }
+            phone: { type: [string, 'null'], x-pii: true }
+            email: { type: [string, 'null'], x-pii: true }
+            passport: { type: [string, 'null'], x-pii: true }
+            snils: { type: [string, 'null'], x-pii: true }
+            inn: { type: [string, 'null'], x-pii: true }
+            bank:
+              type: object
+              properties:
+                name: { type: [string, 'null'], x-pii: true }
+                account: { type: [string, 'null'], x-pii: true }
+                bik: { type: [string, 'null'], x-pii: true }
+        debtor:
+          type: object
+          properties:
+            full_name: { type: [string, 'null'], x-pii: true }
+            birth_date: { type: [string, 'null'], format: date, x-pii: true }
+            address_registration: { type: [string, 'null'], x-pii: true }
+            address_actual: { type: [string, 'null'], x-pii: true }
+            employer:
+              type: object
+              description: В модель уходит только `employer_known` — известен ли работодатель.
+              properties:
+                name: { type: [string, 'null'], x-pii: true }
+                address: { type: [string, 'null'], x-pii: true }
+            inn: { type: [string, 'null'], x-pii: true }
+            snils: { type: [string, 'null'], x-pii: true }
+            contacts: { type: [string, 'null'], x-pii: true }
+            known_addresses:
+              type: array
+              x-pii: true
+              description: В модель уходит только количество — `known_addresses_count`.
+              items:
+                type: object
+                required: [kind, address]
+                properties:
+                  kind: { type: string, enum: [mother, partner, rental, other], x-pii: false }
+                  address: { type: string, x-pii: true }
+        children:
+          type: array
+          x-pii: true
+          description: В модель уходят количество, возрасты и все ли дети несовершеннолетние.
+          items:
+            type: object
+            required: [full_name, birth_date]
+            properties:
+              full_name: { type: string, x-pii: true }
+              birth_date: { type: string, format: date, x-pii: true }
+        writ:
+          type: object
+          description: Исполнительный документ.
+          properties:
+            type: { type: [string, 'null'], enum: [court_decision, court_order, null], x-pii: false }
+            issued_by:
+              type: [string, 'null']
+              x-pii: true
+              description: Название суда — только в шапку документа.
+            issued_at: { type: [string, 'null'], format: date, x-pii: false }
+            number: { type: [string, 'null'], x-pii: true }
+        alimony:
+          type: object
+          properties:
+            kind: { type: [string, 'null'], enum: [share, fixed, mixed, null], x-pii: false }
+            share: { type: [string, 'null'], enum: ['1/4', '1/3', '1/2', null], x-pii: false }
+            fixed_amount: { type: [number, 'null'], x-pii: false }
+            mixed_variant:
+              type: [string, 'null']
+              enum: [a, b, null]
+              x-pii: false
+              description: "`a` — доли, но не ниже ПМ; `b` — доли + ТДС."
+        enforcement:
+          type: object
+          description: Исполнительное производство.
+          properties:
+            status: { type: [string, 'null'], enum: [not_opened, active, closed, unknown, null], x-pii: false }
+            number: { type: [string, 'null'], x-pii: true }
+            opened_at: { type: [string, 'null'], format: date, x-pii: false }
+            closed_at: { type: [string, 'null'], format: date, x-pii: false }
+            region:
+              type: [string, 'null']
+              x-pii: false
+              description: Код региона, например `77`; уходит в модель.
+            osp:
+              type: object
+              properties:
+                name: { type: [string, 'null'], x-pii: true }
+                address: { type: [string, 'null'], x-pii: true }
+            bailiff_name: { type: [string, 'null'], x-pii: true }
+            osp_head_name: { type: [string, 'null'], x-pii: true }
+            ufssp_head_name: { type: [string, 'null'], x-pii: true }
+            in_fssp_database: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+        debt:
+          type: object
+          properties:
+            amount: { type: [number, 'null'], x-pii: false }
+            approximate: { type: [boolean, 'null'], x-pii: false }
+            period:
+              oneOf:
+                - $ref: '#/components/schemas/Period'
+                - type: 'null'
+              x-pii: false
+            has_calc_order: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            calc_date: { type: [string, 'null'], format: date, x-pii: false }
+        liability:
+          type: object
+          properties:
+            administrative:
+              type: object
+              properties:
+                status: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                date: { type: [string, 'null'], format: date, x-pii: false }
+                works_served: { type: [string, 'null'], enum: ['yes', 'no', partial, unknown, null], x-pii: false }
+            criminal:
+              type: object
+              properties:
+                status: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                date: { type: [string, 'null'], format: date, x-pii: false }
+                punishment:
+                  type: [string, 'null']
+                  x-pii: true
+                  description: Свободный текст — может содержать ПДн, ⏳ Q22.
+            penalty_claimed:
+              type: object
+              properties:
+                status: { type: [string, 'null'], enum: ['yes', 'no', planned, null], x-pii: false }
+                period:
+                  oneOf:
+                    - $ref: '#/components/schemas/Period'
+                    - type: 'null'
+                  x-pii: false
+        property:
+          type: array
+          x-pii: false
+          description: Имущество должника; ПДн — поля `details` и `address`.
+          items:
+            type: object
+            required: [kind]
+            properties:
+              kind: { type: string, enum: [car, apartment, house, land, llc_share, other], x-pii: false }
+              description:
+                type: [string, 'null']
+                x-pii: false
+                description: >
+                  Вид и год без марки и госномера — «легковой автомобиль, 2019»; уходит
+                  в модель. Если это свободный ввод — ⏳ Q22.
+              details:
+                type: [string, 'null']
+                x-pii: true
+                description: Марка, госномер, реквизиты доли — только в документ.
+              address: { type: [string, 'null'], x-pii: true }
+              owner: { type: [string, 'null'], enum: [debtor, spouse, unknown, null], x-pii: false }
+              arrested: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+              arrest_date: { type: [string, 'null'], format: date, x-pii: false }
+              valuation: { type: [number, 'null'], x-pii: false }
+        debtor_profile:
+          type: object
+          properties:
+            employment:
+              type: [string, 'null']
+              enum: [official, unofficial, pension, disabled, unemployed, hidden_income, unknown, null]
+              x-pii: false
+            is_entrepreneur: { type: [string, 'null'], enum: [ip, llc_director, 'no', unknown, null], x-pii: false }
+            declared_income: { type: [string, 'null'], enum: [mrot, below_mrot, minimal, unknown, null], x-pii: false }
+            has_llc_share: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            drives_car: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            new_marriage: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            new_children: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            abroad:
+              type: [string, 'null']
+              enum: ['no', lives, works, residence_permit, unknown, null]
+              x-pii: false
+              description: Любое значение, кроме `no`, ведёт к `stop` (architecture §7.4, блок 10).
+            wanted: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            hiding_signs:
+              type: [string, 'null']
+              enum: [bailiff_says_missing, self_hiding, 'no', unknown, null]
+              x-pii: false
+        payments:
+          type: object
+          properties:
+            pays: { type: [string, 'null'], enum: [direct, via_bailiff, 'no', irregular, unknown, null], x-pii: false }
+            details:
+              type: [string, 'null']
+              x-pii: true
+              description: Свободный текст — может содержать ПДн, ⏳ Q22.
+        bailiff_work:
+          type: object
+          properties:
+            last_actions:
+              type: [string, 'null']
+              x-pii: true
+              description: Свободный текст — может содержать ПДн, ⏳ Q22.
+            problems:
+              type: array
+              x-pii: false
+              items:
+                type: string
+                enum: [inaction, formal_replies, unlawful_orders, no_response, other]
+            documents_on_hand:
+              type: array
+              x-pii: false
+              items:
+                type: string
+                enum: [opening_order, debt_calc, refusals, complaints_and_replies, other]
+            refusals:
+              type: array
+              x-pii: false
+              items:
+                type: object
+                required: [about, kind]
+                properties:
+                  about: { $ref: '#/components/schemas/TemplateId', x-pii: false }
+                  kind: { type: string, enum: [unmotivated, motivated], x-pii: false }
+                  date: { type: [string, 'null'], format: date, x-pii: false }
+            unfulfilled:
+              type: array
+              x-pii: false
+              items:
+                $ref: '#/components/schemas/TemplateId'
+        submissions:
+          type: array
+          x-pii: false
+          description: >
+            Что уже подавалось (S4.5). `elapsed_working_days` по каждой подаче считает код
+            (D13), в фактах его нет.
+          items:
+            type: object
+            required: [template_id, submitted_at, channel]
+            properties:
+              template_id: { $ref: '#/components/schemas/TemplateId', x-pii: false }
+              submitted_at: { type: string, format: date, x-pii: false }
+              delivered_at:
+                type: [string, 'null']
+                format: date
+                x-pii: false
+                description: Штамп ОСП или вручение почтой — от этой даты отсчёт сроков.
+              channel: { type: string, enum: [in_person, post], x-pii: false }
+              response:
+                type: string
+                enum: [none, reply, refusal, formal_reply, fulfilled]
+                default: none
+                x-pii: false
+              response_at: { type: [string, 'null'], format: date, x-pii: false }
+        situation:
+          type: object
+          properties:
+            text:
+              type: [string, 'null']
+              x-pii: true
+              description: >
+                Ситуация своими словами (S5). Может содержать ФИО и адреса, а v0.1 передаёт
+                её в модель (architecture §7.8) — как обезличивать, ⏳ Q22.
+            clarifications:
+              type: array
+              x-pii: false
+              description: >
+                Ответы на уточняющие вопросы — их пишет ход с `answers`, клиент не правит.
+                Ответ на вопрос типа `text` — свободный текст, ⏳ Q22.
+              items:
+                type: object
+                required: [question_id, answer]
+                properties:
+                  question_id: { $ref: '#/components/schemas/QuestionId', x-pii: false }
+                  answer: { $ref: '#/components/schemas/AnswerValue', x-pii: false }
+    FactsPatch:
+      type: object
+      description: >
+        Частичные `Facts` для JSON Merge Patch (RFC 7396): те же поля и типы, все
+        необязательны; `null` стирает значение, массивы заменяются целиком.
+
+    # --- Ход (architecture §7.5, D11) ------------------------------------------
+    TurnRequest:
+      description: >
+        Ввод хода — ровно одно из двух (переезжает в contract/turn_request).
+        `message` — ситуация своими словами; `answers` — ответы на вопросы последнего
+        `need_info`, не больше 4 (D8).
+      oneOf:
+        - type: object
+          required: [message]
+          properties:
+            message:
+              type: string
+              minLength: 1
+          additionalProperties: false
+        - type: object
+          required: [answers]
+          properties:
+            answers:
+              type: array
+              minItems: 1
+              maxItems: 4
+              items:
+                $ref: '#/components/schemas/Answer'
+          additionalProperties: false
+    Answer:
+      type: object
+      required: [question_id, value]
+      properties:
+        question_id:
+          $ref: '#/components/schemas/QuestionId'
+        value:
+          $ref: '#/components/schemas/AnswerValue'
+    AnswerValue:
+      description: >
+        Форма зависит от `type` вопроса (architecture §7.4): `single`, `text`, `region` —
+        строка (для `single` — `value` варианта); `multi` — массив `value`; `number` —
+        число; `date` — дата ISO 8601; `period` — `Period`. «Не знаю» — `unknown`,
+        если он есть среди вариантов, иначе `null`.
+      oneOf:
+        - type: string
+        - type: number
+        - type: array
+          items:
+            type: string
+        - $ref: '#/components/schemas/Period'
+        - type: 'null'
+    TurnAccepted:
+      type: object
+      required: [turn_id, status]
+      properties:
+        turn_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          const: processing
+    Turn:
+      type: object
+      required: [id, case_id, index, input, status, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        case_id:
+          type: string
+          format: uuid
+        index:
+          type: integer
+          minimum: 1
+        input:
+          $ref: '#/components/schemas/TurnRequest'
+        status:
+          type: string
+          enum: [processing, need_info, ready, stop, failed]
+        result:
+          description: Только при `need_info`, `ready` и `stop`; в остальных статусах поля нет.
+          $ref: '#/components/schemas/TurnResult'
+        failure:
+          description: Только при `failed`; в остальных статусах поля нет.
+          $ref: '#/components/schemas/TurnFailure'
+        created_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: [string, 'null']
+          format: date-time
+    TurnFailure:
+      type: object
+      required: [code]
+      description: >
+        Почему ход упал. Разные причины — разные тексты на S6 (CLAUDE.md, «Ошибки»);
+        повтор — новый ход с тем же вводом.
+      properties:
+        code:
+          type: string
+          enum: [validation_failed, model_unavailable, internal_error]
+          description: >
+            `validation_failed` — ответ модели не прошёл валидацию и после повтора
+            с фидбеком (D9); `model_unavailable` — модель не ответила или вернула ошибку;
+            `internal_error` — всё остальное.
+    TurnList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Turn'
+    # Итог хода. Модельная версия (contract/turn_result) — тот же oneOf, но у `ready`
+    # вместо `Plan` — `PlanContent`: полей бэкенда модель не возвращает.
+    TurnResult:
+      description: Итог хода — ровно один из трёх вариантов (architecture §7.5).
+      oneOf:
+        - $ref: '#/components/schemas/NeedInfoResult'
+        - $ref: '#/components/schemas/ReadyResult'
+        - $ref: '#/components/schemas/StopResult'
+      discriminator:
+        propertyName: status
+        mapping:
+          need_info: '#/components/schemas/NeedInfoResult'
+          ready: '#/components/schemas/ReadyResult'
+          stop: '#/components/schemas/StopResult'
+    NeedInfoResult:
+      type: object
+      required: [status, round, questions, reason]
+      properties:
+        status:
+          type: string
+          const: need_info
+        round:
+          type: integer
+          minimum: 1
+          maximum: 3
+        questions:
+          type: array
+          minItems: 1
+          maxItems: 4
+          description: Id вопросов банка; текст и варианты — `/question-bank`.
+          items:
+            $ref: '#/components/schemas/QuestionId'
+        reason:
+          type: string
+    ReadyResult:
+      type: object
+      required: [status, plan]
+      properties:
+        status:
+          type: string
+          const: ready
+        plan:
+          $ref: '#/components/schemas/Plan'
+    StopResult:
+      type: object
+      required: [status, reason_code, message]
+      properties:
+        status:
+          type: string
+          const: stop
+        reason_code:
+          type: string
+          enum: [abroad, out_of_scope, appeal_cassation]
+        message:
+          type: string
+
+    # --- План (architecture §7.6; PlanContent переезжает в contract/plan) --------
+    PlanContent:
+      type: object
+      description: >
+        План в том виде, в каком его возвращает модель, после валидации (architecture §7.7).
+        Свободный текст модели — только `summary`, `steps[].body`, `assumptions[]`,
+        `warnings[].text` (D6).
+      required: [algorithm, summary, assumptions, warnings, steps, documents]
+      properties:
+        algorithm:
+          type: string
+          enum: [base, not_opened, closed_with_debt, hidden_income, search, reopen]
+        summary:
+          type: string
+        assumptions:
+          type: array
+          description: Допущения модели; у каждого на S8 — «это не так» → S5.
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanWarning'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanStep'
+        documents:
+          type: array
+          description: Дедуплицированный список для экрана документов; привязка к шагам — `steps[].documents`.
+          items:
+            $ref: '#/components/schemas/PlanDocument'
+    PlanWarning:
+      type: object
+      required: [code, text]
+      properties:
+        code:
+          type: string
+          description: Из перечня кодов (architecture §7.7 п. 2).
+          examples: [no_gosuslugi, lawyer_recommended]
+        text:
+          type: string
+    PlanStep:
+      type: object
+      required: [n, kind, title, body, documents, condition, deadline]
+      properties:
+        n:
+          type: integer
+          minimum: 1
+        kind:
+          type: string
+          enum: [action, document, wait, check]
+        title:
+          type: string
+        body:
+          type: string
+          maxLength: 600
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateId'
+        condition:
+          oneOf:
+            - $ref: '#/components/schemas/StepCondition'
+            - type: 'null'
+        deadline:
+          oneOf:
+            - $ref: '#/components/schemas/Deadline'
+            - type: 'null'
+        howto_id:
+          type: [string, 'null']
+          description: Зарезервировано под методичку «Как подать» — основной проект.
+    StepCondition:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+        depends_on_step:
+          type: [integer, 'null']
+    Deadline:
+      type: object
+      required: [kind, value, from]
+      description: Срок — правило клиента 🔒; дни считает код, а не модель (D13).
+      properties:
+        kind:
+          type: string
+          enum: [working_days, calendar_days]
+          description: "`calendar_days` — «10 суток» из architecture §6."
+        value:
+          type: integer
+          minimum: 1
+        from:
+          type: string
+          enum: [delivery, refusal]
+          description: >
+            `delivery` — штамп ОСП или вручение почтой; `refusal` — дата отказа
+            (architecture §6).
+    PlanDocument:
+      type: object
+      required: [template_id, required, condition]
+      properties:
+        template_id:
+          $ref: '#/components/schemas/TemplateId'
+        required:
+          type: boolean
+        condition:
+          type: [string, 'null']
+    Plan:
+      description: Сохранённая версия плана — `PlanContent` плюс поля бэкенда (D14).
+      allOf:
+        - $ref: '#/components/schemas/PlanContent'
+        - type: object
+          required: [id, case_id, turn_id, version, stale, created_at, missing_fields]
+          properties:
+            id:
+              type: string
+              format: uuid
+            case_id:
+              type: string
+              format: uuid
+            turn_id:
+              type: string
+              format: uuid
+            version:
+              type: integer
+              minimum: 1
+            stale:
+              type: boolean
+              description: "`facts` менялись после генерации (architecture §7.1)."
+            created_at:
+              type: string
+              format: date-time
+            missing_fields:
+              type: object
+              description: >
+                Недостающие обязательные поля шаблона по документам плана — пути в `facts`
+                (architecture §7.7 п. 3). Считает бэкенд, не модель. Документа нет в объекте
+                или список пуст — данных хватает.
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+              example:
+                req_open_enforcement: [creditor.passport, creditor.snils]
+
+    # --- Документы (architecture §7.1, documents-spec) ---------------------------
+    Document:
+      type: object
+      required: [id, case_id, plan_id, template_id, status, missing_fields, generated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        case_id:
+          type: string
+          format: uuid
+        plan_id:
+          type: [string, 'null']
+          format: uuid
+        template_id:
+          $ref: '#/components/schemas/TemplateId'
+        status:
+          type: string
+          enum: [missing_fields, ready]
+        missing_fields:
+          type: array
+          description: Пути в `facts`, без которых документ не собрать; при `ready` — пусто.
+          items:
+            type: string
+        generated_at:
+          type: [string, 'null']
+          format: date-time
+    DocumentArchive:
+      type: object
+      required: [id, documents, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Id архива для `GET /documents/{document_id}/file`.
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Document'
+        created_at:
+          type: string
+          format: date-time
+    FileLink:
+      type: object
+      required: [url, expires_at, file_name]
+      properties:
+        url:
+          type: string
+          format: uri
+        expires_at:
+          type: string
+          format: date-time
+        file_name:
+          type: string
+          description: Имя для «Поделиться»; без персональных данных.
+          example: Жалоба начальнику ОСП.docx
+
+    # --- Справочники (documents-spec §1, architecture §7.4; переезжают в contract/) --
+    Addressee:
+      type: string
+      enum: [osp, ufssp, fssp, prosecutor, court, fns, other]
+    CatalogItem:
+      type: object
+      required: [id, title, category, addressee, addressee_variants, applicable_when, not_applicable_when, required_fields, optional_blocks, has_template, version]
+      properties:
+        id:
+          $ref: '#/components/schemas/TemplateId'
+        title:
+          type: string
+        category:
+          type: string
+          example: base_petitions
+        addressee:
+          $ref: '#/components/schemas/Addressee'
+        addressee_variants:
+          description: Мультиадресатные документы — один шаблон, рендер по числу адресатов (D19).
+          oneOf:
+            - type: array
+              items:
+                $ref: '#/components/schemas/Addressee'
+            - type: 'null'
+        applicable_when:
+          type: string
+        not_applicable_when:
+          type: [string, 'null']
+        required_fields:
+          type: array
+          description: Пути в `facts`, обязательные для шаблона.
+          items:
+            type: string
+        optional_blocks:
+          type: array
+          items:
+            type: string
+        has_template:
+          type: boolean
+          description: "`false` — документ в каталоге есть, шаблона пока нет: «шаблон готовится» (D21)."
+        version:
+          type: integer
+    Catalog:
+      type: object
+      required: [version, items]
+      properties:
+        version:
+          type: string
+          example: v1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+    Question:
+      type: object
+      required: [id, block, text, type, options, field, ask_when]
+      properties:
+        id:
+          $ref: '#/components/schemas/QuestionId'
+        block:
+          type: string
+          example: debtor
+        text:
+          type: string
+        type:
+          type: string
+          enum: [single, multi, text, number, date, period, region]
+        options:
+          type: array
+          description: Варианты для `single` и `multi`; для остальных типов — пусто.
+          items:
+            $ref: '#/components/schemas/QuestionOption'
+        field:
+          type: string
+          description: Путь в `facts`, куда ложится ответ.
+          example: debtor_profile.employment
+        ask_when:
+          type: string
+          description: Подсказка модели (`always`, `if:enforcement.status==active`); решает модель.
+    QuestionOption:
+      type: object
+      required: [value, label]
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+    QuestionBank:
+      type: object
+      required: [version, questions]
+      properties:
+        version:
+          type: string
+          example: v1
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+
+  responses:
+    Unauthorized:
+      description: >
+        Нет токена или он протух — `unauthorized`. Способ входа и выдача токена — ⏳ Q10.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    CaseNotFound:
+      description: >
+        `case_not_found` — дела нет или оно чужое: чужое дело неотличимо от несуществующего.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: >
+        `validation_error` — тело или параметры не прошли валидацию; `fields` — пути полей.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            validation:
+              value:
+                detail:
+                  code: validation_error
+                  message: Request validation failed
+                  fields: [answers.0.question_id]
+
+  parameters:
+    CaseId:
+      name: case_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TurnId:
+      name: turn_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    DocumentId:
+      name: document_id
+      in: path
+      required: true
+      description: Id документа или архива документов.
+      schema:
+        type: string
+        format: uuid
+    TemplateIdPath:
+      name: template_id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/TemplateId'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >
+        UUID, который клиент создаёт на каждый ввод пользователя и повторяет при ретрае
+        того же запроса. Сервер помнит ключ достаточно долго, чтобы пережить ретраи,
+        и на повтор отдаёт уже созданный ход.
+      schema:
+        type: string
+        format: uuid
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Access-JWT из пары `TokenPair`; при 401 клиент обновляет пару через
+        `/api/v1/auth/refresh` (AG-0003). Способ входа и выдача первой пары — ⏳ Q10.
+
+security:
+  - bearerAuth: []

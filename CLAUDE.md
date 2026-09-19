@@ -1,0 +1,210 @@
+# CLAUDE.md — приложение для взыскателей алиментов
+
+Инструкции для разработки в Claude Code. Короткие правила здесь, подробности — в `docs/`. Если что-то здесь противоречит `docs/`, прав `docs/`, а этот файл нужно поправить.
+
+## Что это
+
+Flutter-приложение (iOS/Android) для взыскателей алиментов в РФ. Пользователь заполняет анкету, описывает ситуацию, отвечает на уточняющие вопросы из банка вопросов юриста; модель (YandexGPT 5.1 Pro) по правилам юриста возвращает план шагов и набор `template_id`; приложение рендерит документы .docx из утверждённых шаблонов. Модель выбирает id — она никогда не пишет документы и никогда не видит персональных данных.
+
+Сейчас — **предпроект**: приложение без бэкенда, оркестрация внутри приложения в debug-режиме, 4 кейса клиента, 10 шаблонов. Дальше — основной проект с бэкендом. Что входит и что нет — `docs/product-spec.md` §5.
+
+Статусы в доках: ✅ решено · ⏳ открыто (`Qn` — `docs/open-questions.md`) · 🔒 зона клиента — содержимое не меняем, только формат. Решения — `Dn` в `docs/decisions.md`.
+
+## Источник истины
+
+1. **`contract/`** — JSON Schema: `facts`, `turn_request`, `turn_result`, `plan`, `catalog_item`, `question`. Фронт, ядро, харнесс и будущий бэкенд собираются от них. Любое изменение → новая `contract_version` в `contract/VERSION`, запись в `docs/decisions.md`, регенерация/правка моделей, зелёный `contract_test`. Пока `contract/` нет, их набросок лежит в `docs/api/openapi.yaml`; контрактом они становятся на шаге 1 предпроекта.
+2. **`docs/api/openapi.yaml`** — HTTP API основного проекта. Бэкенд пишется после фронта, поэтому API проектирует фронт — по задачам. Сейчас в файле **набросок** (эндпоинты `x-status: draft`, AG-0001; `/api/v1/auth/refresh` — `proposed`, AG-0003): каждый эндпоинт обсуждается с аналитиком в задаче своей фичи и переходит в `proposed`, после подтверждения бэкендом — в `confirmed`. `Remote`-реализации, DTO и моки — только по `proposed` и `confirmed`, по `draft` код не пишется; схемы данных — из `contract/` через `$ref` (D36).
+3. **`rules/`, `catalog/`, `question_bank/`** — материалы клиента, версионируются (`v1`, `v2`…). Содержание не редактируем: юридическая логика — зона клиента. Мы меняем только формат и добавляем блок [ФОРМАТ] в промпт. Нашли противоречие — не исправляем сами, заводим вопрос в `docs/open-questions.md` с пометкой ⏳ и спрашиваем.
+4. **`docs/`** — решения. Код расходится с документом → в той же задаче обновляется либо код, либо документ. Расхождение не оставляем.
+
+## Стек (архитектура перенесена из olamiz, D26)
+
+- **Flutter (Dart 3), Clean Architecture:** слои `data` / `domain` / `presentation`, обращение только вниз: Presentation → Domain → Data
+- **State management — `BLoC`.** `Cubit` не применяем (запрет — кодом, `bloc_lint`)
+- **DI — [get_it](https://pub.dev/packages/get_it) + ручной `BaseDiModule` со скоупами** (без injectable, без сервис-локатора): DI-модуль на экран/фичу + `CoreDiModule` в `lib/di/`. Вызов контейнера — только в `_screen.dart` и в composition root `lib/app_bootstrap.dart`
+- **Навигация — [auto_route](https://pub.dev/packages/auto_route), вся в `modules/navigation`:** граф роутов, врапперы экранов с `@RoutePage()`, реализации роутеров, гварды. Экран знает только свой интерфейс `<feature>_router` — импорт `auto_route` вне модуля навигации запрещён линтером
+- **Мультипакетность — melos + pub workspaces:** инфраструктура в `packages/`, всё, что знает домен, — в `modules/`. **`common_base` не содержит фич**
+- **Сеть — dio** в `packages/network`: `RestClientService`, маппинг ошибок в `AppFailure`
+- **DTO и модели контракта — `json_serializable`:** `toJson`/`fromJson` пишет генератор, не человек. Freezed — ⏳ Q19
+- **Статический анализ — analyzer + `flutter_lints`, `dart_code_linter`, `bloc_lint`, один конфиг;** `fvm dart run melos run analyze` перед пушем зелёный
+- **Версия Flutter фиксируется через FVM** (`.fvmrc`)
+- **Дизайн — свой, кит olamiz не переносится (D30).** Свой кит — `modules/ui_kit`, появится вместе с макетами; с ним правило: **есть в ките — берём готовый виджет**, экран не задаёт цвет и шрифт напрямую. Экраны предпроекта — стандартный Material без дизайна (D23)
+- **Локализация — ARB, русский,** единый словарь в `packages/common_base`; строки не хардкодим
+- **Тесты:** unit + golden-снимки, моки — mocktail; golden-кейсы модели — харнесс. Подробности — `docs/testing.md`
+
+Каркас и пакеты ядра (`core_contracts`, `network`, `common_base`, `modules/tokens`) перенесены из olamiz (AG-0002, AG-0003); `contract/`, `alimony_core`, фичи и харнесс — впереди. Здесь и в `docs/` описано **целевое состояние**.
+
+## Структура репозитория
+
+```
+alimentgo/
+├── CLAUDE.md
+├── README.md                # индекс документации
+├── docs/                    # продукт, система, инженерные правила — ЧИТАТЬ ПЕРЕД ЗАДАЧЕЙ
+│   ├── api/openapi.yaml     # HTTP API: набросок; эндпоинты — по задачам (draft → proposed → confirmed)
+│   └── client/              # материалы клиента как есть (ТЗ, бриф, ответы). Только чтение
+├── lib/                     # приложение: main.dart, app_bootstrap.dart (composition root), config/, di/
+├── packages/                # инфраструктура, не знает про домен
+│   ├── core_contracts/      # чистый Dart: Result, AppFailure, UseCase, extensions, Logger
+│   ├── network/             # чистый Dart: dio, RestClientService, маппинг ошибок
+│   └── common_base/         # Flutter: DI, base bloc, storage, сервисы, локализация (ARB)
+├── modules/                 # всё, что знает домен
+│   ├── alimony_core/        # чистый Dart, без Flutter: модели контракта, Pseudonymizer, TurnValidator,
+│   │                        #   PromptBuilder, DocxRenderer, WorkingDayCalendar
+│   ├── ui_kit/              # свой дизайн-кит — появится с макетами: тема, компоненты (StepCard, DocumentCard,
+│   │                        #   QuestionCard, AssumptionBlock, WarningBlock, WaitingScreen, DeadlineChip, ConditionBadge)
+│   ├── navigation/          # граф роутов, врапперы экранов, роутеры, гварды
+│   ├── cases/               # S2 список, S3 хаб
+│   ├── intake/              # S4.1–S4.5 анкета
+│   ├── situation/           # S5
+│   ├── turn/                # S6 ожидание, S7 вопросы; TurnService, поллинг
+│   ├── plan/                # S8, StopScreen
+│   ├── documents/           # S9, статусы, рендер/скачивание
+│   ├── history/             # S10
+│   └── auth/ profile/       # S1, S11 (основной проект)
+├── contract/                # JSON Schema + VERSION
+├── rules/  catalog/  question_bank/    # материалы клиента по версиям
+├── harness/                 # Dart CLI: golden-кейсы → модель → валидатор → диф с ожиданием
+├── tool/                    # скрипты разработчика (проверка кита — вместе с китом)
+├── test/                    # тесты приложения; тесты пакетов — в packages/*/test и modules/*/test
+├── android/ ios/
+└── pubspec.yaml             # корневой пакет + pub workspace + конфиг melos
+```
+
+Зависимости строго вниз: `modules/*` → `common_base` и `network` → `core_contracts` (`common_base` от `network` не зависит); исключение — `modules/navigation`, он зависит от фичевых модулей. Критерий `packages/` vs `modules/` — знание о домене, а не размер. `alimony_core` — чистый Dart намеренно: в предпроекте он работает внутри приложения, в основном проекте переезжает на бэкенд (Dart) или служит эталоном для порта (Python). Язык бэкенда не решён (⏳ Q16); контракт в JSON Schema от этого не зависит (D16).
+
+Ассеты — в модуле, который их использует: фикстуры ответов модели для `Mock*`, шаблоны .docx (только предпроект; в основном проекте — на бэкенде), копия банка вопросов, производственный календарь РФ по годам. Инфраструктурные модули olamiz (дебаг-инструменты, токены) переносятся по мере надобности; дебаг-инструменты — с оглядкой на ПДн (⏳ Q21).
+
+## Архитектура — минимум, который нужно держать в голове
+
+- Приложение ходит только к `CaseRepository` / `TurnService` / `DocumentRenderer` — интерфейсам в `domain`. Реализации подменяются режимом запуска: `Mock` (фикстуры), `InProcess` (предпроект, прямой вызов модели), `Remote` (основной проект, бэкенд).
+- Один ход = один вызов модели. Состояние дела — `facts` (JSON по схеме), а не транскрипт. Ответы на вопросы мержатся в `facts` по `field` из банка.
+- В модель уходит только `Pseudonymizer.compact(facts)`. Обратного пути нет.
+- `TurnResult` — sealed: `NeedInfo(questionIds)` | `Ready(plan)` | `Stop(reasonCode, message)`. Всё, что вернула модель, проходит `TurnValidator` до того, как станет `TurnResult`.
+- Документы рендерятся из `facts` + шаблон детерминированно. Пустое обязательное поле → статус `missingFields`, не файл с дыркой.
+- Рабочие дни считает `WorkingDayCalendar`, модель получает готовое число.
+
+Подробно: система и контракт — `docs/architecture.md` (§7 — данные и контракт), устройство Flutter-кода — `docs/code_rules/architecture.md`.
+
+## Конвенции
+
+**Модули и слои.** Фича — модуль в `modules/<feature>`: `data` / `domain` / `presentation` / `di` + интерфейс роутера. Юзкейсы — в `domain` (`UseCase<T, P>`), отдельного слоя `application` нет. Не создавать слой ради слоя: фича без своих данных обходится без `data`. Правила — `docs/code_rules/architecture.md`, DI — `docs/code_rules/di.md`, навигация — `docs/code_rules/navigation.md`.
+
+**Модели.** Immutable. Enum-поля контракта — Dart enum с `@JsonValue`. Неизвестное значение enum из JSON → `unknown`, не падение. Даты в данных — ISO 8601; русское форматирование — только в слое рендера и виджетах.
+
+**Ошибки.** Иерархия `AppFailure` и `Result` из `packages/core_contracts`; исключения не пересекают границу слоя. Сетевые ошибки, таймаут, `failed` от валидатора — разные типы, разные экраны.
+
+**Строки.** Все тексты интерфейса — в ARB (`packages/common_base`), русский. В виджетах строк нет. Тексты экранов и состояний — из `docs/design-documentation.md` и макетов, не сочинять новые: нет текста — вопрос.
+
+**Идентификаторы.** `template_id` — латиница, `snake_case`, префикс типа (`req_`, `pet_`, `complaint_`, `claim_`, `notice_`). `question_id` — `q<блок>_<номер>` по нумерации клиента. Пути в `facts` — точечная нотация (`debtor_profile.employment`).
+
+**Тесты.** Unit — на всё ядро (`Pseudonymizer`, каждый пункт `TurnValidator`, `WorkingDayCalendar`, `DocxRenderer`); widget-тесты — на каждое состояние ключевых компонентов и экранов; `contract_test` — фикстуры и golden-кейсы против JSON Schema. Golden-кейсы против живой модели — только через `harness`, не в `flutter test`. Подробно — `docs/testing.md`.
+
+**Git.** `docs/git.md`: ветка `feature|bugfix|tech/AG-XXXX`, коммит `[AG-XXXX] <что сделано>`, squash при мерже, базовая ветка `main`. Изменение контракта — отдельный коммит `[AG-XXXX] contract: vX.Y …` (D28).
+
+**Definition of done задачи.** `fvm dart run melos run analyze` чист; тесты зелёные; новое состояние экрана имеет тест; если изменилось решение — обновлены `docs/decisions.md` и профильный документ; если тронут контракт — версия и `contract_test`.
+
+## Запреты
+
+Нарушение любого из них — стоп и вопрос, не «сделаю пока так».
+
+1. **Ключ модели** не попадает в код, git, assets, release-сборку. Только `--dart-define` в режиме `preproject`; `.env*` в `.gitignore`; в режиме `prod` вызов модели из приложения физически отсутствует. Тест: release-сборка с `APP_MODE=preproject` падает на старте.
+2. **Персональные данные не уходят в модель.** Единственный путь к модели — `Pseudonymizer.compact()`. Новое поле в `facts` без пометки `x-pii` в схеме не мержится. Паспорт, СНИЛС, ИНН, банковские реквизиты не логируются никогда и ни в каком режиме.
+3. **Модель не пишет документы.** Никакого свободного текста модели в .docx. Свободный текст — только `summary`, `steps[].body`, `assumptions[]`, `warnings[].text`.
+4. **Валидатор не обходится.** `template_id` вне каталога, `question_id` вне банка или по заполненному полю, лишние вопросы, лишние раунды — отбрасываются. Никаких «доверенных» путей мимо `TurnValidator`.
+5. **Материалы клиента не редактируются** по содержанию (`rules/`, `catalog/`, `question_bank/`, `docs/client/`). Противоречие → ⏳ в `docs/open-questions.md`.
+6. **Контракт не меняется без версии** и записи в `docs/decisions.md`.
+7. **Рендер .docx — свой**, по конвенции `{{плейсхолдер}}` + комментарии Word. Не подключать `docx_template` и подобные пакеты на content controls.
+8. **Логи ходов** в любом режиме — `compact_facts`, id и метрики; не сырые `facts`.
+9. **Юридическую логику не додумываем.** Не хватает правила для ситуации → модель возвращает `assumptions`, а мы задаём вопрос клиенту. Не изобретаем документы, условия, сроки.
+10. **Тексты интерфейса** не рекомендуют Госуслуги как канал подачи и не обещают результата («документ поможет взыскать») — правила клиента §4.5–4.6.
+
+## Режимы запуска
+
+> **До решения ⏳ Q18 работает `FLAVOR=dev|prod`** (как в olamiz) и `API_BASE_URL`: `fvm flutter run --dart-define=FLAVOR=dev`. `APP_MODE` и тест «release с `preproject` падает на старте» ещё не реализованы — `docs/followups.md` §3. Ниже — целевое состояние.
+
+```bash
+# UI против фикстур — режим по умолчанию для разработки экранов
+fvm flutter run --dart-define=APP_MODE=mock
+
+# Предпроект: прямой вызов модели, только debug
+fvm flutter run --dart-define=APP_MODE=preproject \
+  --dart-define=YC_FOLDER_ID=... --dart-define=YC_API_KEY=...
+
+# Основной проект: бэкенд
+fvm flutter run --dart-define=APP_MODE=prod --dart-define=API_BASE_URL=https://...
+
+# Харнесс: golden-кейсы против модели
+fvm dart run harness:run --rules rules/v1.md --catalog catalog/v1.json \
+  --cases harness/cases --repeat 5 --out harness/out/$(date +%F)
+
+# Анализ и тесты
+fvm dart run melos run analyze     # весь workspace, падает на любом info/warning
+fvm dart run melos run test        # весь workspace: чистый Dart, Flutter-пакеты, приложение
+```
+
+Одно ядро — `fvm dart test` в `modules/alimony_core`. Режим читается один раз при старте, в composition root (`lib/app_bootstrap.dart`); `preproject` в release-сборке бросает исключение на старте. Как `APP_MODE` сводится с механизмом флейворов olamiz — ⏳ Q18.
+
+## Работа с моделью
+
+- Yandex AI Studio, OpenAI-совместимый эндпоинт, `response_format` с JSON-схемой `turn_result` из `contract/`. Точный `base_url` и `modelUri` — из документации Yandex, фиксируются в `harness/config.yaml`, не в коде приложения.
+- Температура 0.1–0.2. Один повтор при провале валидации с фидбеком; затем `failed`.
+- Промпт собирает `PromptBuilder` из `rules/vN.md` + `catalog/vN.json` + сокращённого банка + [ФОРМАТ]. Ручного текста промпта в коде нет.
+- Каждый ход пишет провенанс: `rules_version`, `catalog_version`, `contract_version`, модель, токены, латентность.
+- Ответы модели на golden-кейсах из харнесса сохраняются в `harness/out/` и копируются в фикстуры модуля — заглушка кормится живой моделью.
+
+## Предпроект — порядок работ
+
+0. Каркас из olamiz: FVM, melos + pub workspaces, `packages/` ядра, статический анализ — задачи AG-0002+.
+1. `contract/` — схемы из `docs/architecture.md` §7; набросок в `docs/api/openapi.yaml` — отправная точка, схемы согласуются в этой задаче, после неё в `openapi.yaml` на их месте — `$ref` (D36); `contract_test` на фикстурах кейсов.
+2. `alimony_core`: модели → `Pseudonymizer` + тесты → `TurnValidator` + тесты → `WorkingDayCalendar` → `PromptBuilder`.
+3. `harness`: прогон кейса 1 на живой модели (нужен ключ клиента ⏳ Q1); метрики стабильности и раундов.
+4. Приложение: P1 анкета+ситуация → P2 ожидание → P3 вопросы → P4 план → P5 документ; сначала в `mock`, затем `preproject`.
+5. `DocxRenderer` на 10 шаблонах клиента (⏳ Q6) + сверка с образцом.
+6. Прогон 4 кейсов, отчёт клиенту, фикстуры для основного проекта.
+
+Экраны предпроекта — стандартные Material-виджеты без дизайна; дизайн относится к основному проекту (D23, D30).
+
+## Открытые решения, влияющие на код
+
+Полный список — `docs/open-questions.md`. Здесь те, что блокируют код:
+
+| # | Вопрос | Пока делаем |
+|---|---|---|
+| Q16 | Язык бэкенда | ядро на чистом Dart, контракт в JSON Schema — не зависит; харнесс — Dart (D25) |
+| Q10 | Способ входа | `auth/` не начинаем; S1 — заглушка |
+| Q9 | Хранение реквизитов взыскателя | в предпроекте — только в памяти на время рендера |
+| Q2 | ТДС для ИП с растущим долгом | правило в валидаторе закомментировано до ответа клиента |
+| Q12 | Источник производственного календаря | JSON на 2026 год в ассетах, вручную |
+| Q18 | `APP_MODE` и флейворы olamiz | решается при переносе каркаса; до этого — `APP_MODE` |
+| Q19 | Freezed для моделей контракта | до решения — `json_serializable`, как в olamiz |
+| Q21 | ПДн в дебаг-инструментах olamiz | HTTP-инспектор и логи не переносим, пока не решено |
+| Q22 | ПДн в свободном тексте (ситуация, ответы `text`) | решить до кода `Pseudonymizer` (шаг 2 предпроекта) |
+
+## Документация (читать перед задачей — относящееся к ней)
+
+**Продукт и система:**
+- [docs/product-spec.md](docs/product-spec.md) — продукт, границы, зоны ответственности, этапы, критерии приёмки предпроекта, глоссарий
+- [docs/architecture.md](docs/architecture.md) — система: принципы, цикл хода, модель, рабочие дни, данные и контракт (§7), правила клиента для модели
+- [docs/documents-spec.md](docs/documents-spec.md) — каталог документов, конвенция шаблонов .docx, шаблоны предпроекта, плейсхолдеры → `facts`
+- [docs/design-documentation.md](docs/design-documentation.md) — карта экранов и состояний
+- [docs/api/openapi.yaml](docs/api/openapi.yaml) — набросок HTTP API основного проекта (AG-0001): каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`); `Remote` и моки — только по `proposed` и `confirmed`
+- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D38) с обоснованиями; не пересматривать молча
+- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q22) и риски
+- [docs/followups.md](docs/followups.md) — отложенные задачи
+- [docs/client/](docs/client/) — материалы клиента как есть, только чтение
+
+**Инженерные правила:**
+- [docs/code_rulebook.md](docs/code_rulebook.md) — работа с кодом: архитектура, DI, навигация, кодстайл, статический анализ, тесты
+- [docs/testing.md](docs/testing.md) — тесты: golden-снимки и golden-кейсы, харнесс, метрики модели
+- [docs/git.md](docs/git.md) — ветки, коммиты, код-ревью
+- [docs/install.md](docs/install.md) — установка и запуск
+
+Задача по экранам — `design-documentation.md` + `code_rulebook.md`; свой дизайн-кит и `docs/design.md` появятся с макетами (`docs/followups.md` §5). Задача по данным, API, модели — `architecture.md` + `api/openapi.yaml` + `testing.md`. Задача по документам — `documents-spec.md`. Задача по продукту и объёму — `product-spec.md` + `decisions.md`.
+
+## Когда сомневаешься
+
+- Про экран или состояние — `docs/design-documentation.md`.
+- Про данные, контракт, валидацию — `docs/architecture.md` §7; эндпоинты и ответы API — `docs/api/openapi.yaml` (`draft` — набросок, не решение: обсуждается с аналитиком в задаче).
+- Про юридическую логику — не решаем; ⏳ в `docs/open-questions.md` и вопрос клиенту.
+- Про объём — предпроект закрыт списком в `docs/product-spec.md` §5.1; всё сверх — §5.2, основной проект, не делаем сейчас.

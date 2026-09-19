@@ -1,0 +1,59 @@
+name: common_base
+description: Flutter-инфраструктура — DI (get_it + BaseDiModule), base bloc, storage, сервисы, локализация (ru). Без фич.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  core_contracts:
+    path: ../core_contracts
+
+  # DI
+  get_it: 9.2.1
+
+  # State management
+  bloc_concurrency: 0.3.0
+  flutter_bloc: 9.1.1
+
+  # Data classes
+  equatable: 2.1.0
+  meta: 1.19.0
+
+  # Storage
+  flutter_secure_storage: 11.0.0
+  path_provider: 2.1.6
+  shared_preferences: 2.5.5
+
+  # Services
+  share_plus: 13.3.0
+  url_launcher: 6.3.2
+  uuid: 4.6.0
+
+  # Localization
+  # Пин продиктован SDK: flutter_localizations требует intl ^0.20.3.
+  intl: 0.20.3
+
+  # Utils
+  collection: 1.19.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  bloc_test: 10.0.0
+  mocktail: 1.0.5
+
+flutter:
+  uses-material-design: true
+  # Требование gen-l10n: без флага команда отказывается генерировать,
+  # даже когда результат пишется прямо в исходники (synthetic-package мёртв).
+  generate: true

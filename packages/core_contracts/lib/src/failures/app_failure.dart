@@ -1,0 +1,117 @@
+import 'package:equatable/equatable.dart';
+
+/// Базовый класс всех ошибок приложения.
+///
+/// Единственная иерархия ошибок: её знают `network` (создаёт), `UseCase`
+/// (пропускает в `Result.failure`) и `BaseBloc` (реагирует). Новые ошибки
+/// домена наследуются отсюда в модулях, а не здесь.
+abstract class AppFailure extends Equatable implements Exception {
+  const AppFailure({required this.message});
+
+  /// Техническое описание — для логов, не для пользователя.
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+
+  @override
+  bool get stringify => true;
+}
+
+/// Сетевая ошибка, у которой есть HTTP-статус ответа.
+abstract class NetworkFailure extends AppFailure {
+  const NetworkFailure({
+    required this.statusCode,
+    super.message = 'Network error',
+  });
+
+  final int statusCode;
+
+  @override
+  List<Object?> get props => [statusCode, message];
+}
+
+/// Инфраструктурная ошибка сети: 5xx или тело ответа не разобрать.
+class NetworkInfraFailure extends NetworkFailure {
+  const NetworkInfraFailure({
+    required super.statusCode,
+    super.message = 'Network infra error',
+  });
+}
+
+/// Ошибка, которую вернул сервер в разобранном виде ([model]).
+class ServerFailure<ErrorModelT> extends NetworkFailure {
+  const ServerFailure({
+    required this.model,
+    required super.statusCode,
+    super.message = 'Server error',
+  });
+
+  final ErrorModelT model;
+
+  @override
+  List<Object?> get props => [statusCode, message, model];
+}
+
+/// 401 / 403 — нет доступа. Логику refresh-токена сюда не тащим.
+class UnauthorizedFailure extends NetworkFailure {
+  const UnauthorizedFailure({
+    required super.statusCode,
+    super.message = 'Unauthorized',
+  });
+}
+
+/// Нет соединения: connection error или таймаут.
+class NoConnectionFailure extends AppFailure {
+  const NoConnectionFailure({super.message = 'No connection'});
+}
+
+/// Запрос отменён через `CancelToken` — ожидаемое поведение, не сбой.
+class RequestCancelledFailure extends AppFailure {
+  const RequestCancelledFailure({super.message = 'Request cancelled'});
+}
+
+/// Ответ пришёл, но не разобрался в модель.
+class ParseFailure extends AppFailure {
+  const ParseFailure({
+    this.cause,
+    this.stackTrace,
+    super.message = 'Response parse failure',
+  });
+
+  final Object? cause;
+  final StackTrace? stackTrace;
+
+  @override
+  List<Object?> get props => [message, cause];
+}
+
+/// Ошибка маппинга data-модели в domain-модель.
+class MapFailure extends AppFailure {
+  const MapFailure({super.message = 'Model map failure'});
+}
+
+/// Произвольная ошибка с текстом — для мест, где своего типа ещё нет.
+class CustomFailure extends AppFailure {
+  const CustomFailure({required super.message});
+}
+
+/// Исчерпан лимит повторов (`RetryAttemptsUseCaseMixin`).
+class RetryMaxAttemptsFailure extends AppFailure {
+  const RetryMaxAttemptsFailure({super.message = 'Retry max attempts reached'});
+}
+
+/// Неизвестная необработанная ошибка — всё, что не является [AppFailure].
+class UnhandledFailure extends AppFailure {
+  const UnhandledFailure(
+    this.error,
+    this.stackTrace, {
+    super.message = 'Unhandled error',
+  });
+
+  final Object error;
+  final StackTrace stackTrace;
+
+  @override
+  List<Object?> get props => [message, error];
+}

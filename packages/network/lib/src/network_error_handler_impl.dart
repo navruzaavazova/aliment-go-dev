@@ -1,0 +1,100 @@
+import 'package:core_contracts/core_contracts.dart';
+import 'package:dio/dio.dart';
+import 'package:network/src/extended_error.dart';
+import 'package:network/src/network_error_handler.dart';
+import 'package:network/src/server_error.dart';
+
+/// Маппинг ошибок сети в `AppFailure`:
+/// - connectionError / таймауты → [NoConnectionFailure]
+/// - 401 / 403 → [UnauthorizedFailure]
+/// - 5xx, тело не разобрать → [NetworkInfraFailure]
+/// - тело в формате FastAPI → [ServerFailure]<[ServerError]>
+/// - [ParseError], не декодируемое тело (`unknown` + `FormatException`) → [ParseFailure]
+/// - отмена запроса → [RequestCancelledFailure]
+/// - прочее → [UnhandledFailure]
+///
+/// Известное ограничение: битое JSON-тело при `application/json` content-type
+/// падает в трансформере dio ДО проверки статуса — прилетает [ParseFailure]
+/// без статус-кода, в том числе для 4xx/5xx (dio не прикрепляет response).
+///
+/// Refresh по 401 здесь не делается — точка расширения: интерцепторы `Dio`.
+///
+/// Каждый упавший запрос уходит в [Logger] предупреждением: это единственная
+/// точка, через которую проходят все сетевые ошибки приложения.
+class NetworkErrorHandlerImpl implements NetworkErrorHandler {
+  const NetworkErrorHandlerImpl(this._logger);
+
+  static const _noStatusCode = -1;
+
+  final Logger _logger;
+
+  @override
+  Future<T> tryCall<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on AppFailure catch (failure) {
+      throw _logged(failure);
+    } on ParseError catch (e) {
+      throw _logged(ParseFailure(cause: e.cause, stackTrace: e.stackTrace));
+    } on DioException catch (e, stackTrace) {
+      throw _logged(_mapDioException(e, stackTrace), e.requestOptions);
+    } catch (e, stackTrace) {
+      throw _logged(UnhandledFailure(e, stackTrace));
+    }
+  }
+
+  /// Тела и заголовки не пишем никогда: в них токены и персональные данные
+  /// (CLAUDE.md, запреты 2 и 8).
+  ///
+  /// Адрес — без query: в параметрах бывают персональные данные, а лог
+  /// живёт дольше запроса.
+  AppFailure _logged(AppFailure failure, [RequestOptions? options]) {
+    final status = failure is NetworkFailure ? ' ${failure.statusCode}' : '';
+    final request = options == null
+        ? ''
+        : ' ${options.method} ${_withoutQuery(options.uri)}';
+
+    _logger.warning('Запрос упал: ${failure.runtimeType}$status$request');
+
+    return failure;
+  }
+
+  static String _withoutQuery(Uri uri) {
+    final address = uri.toString();
+
+    return uri.hasQuery ? address.split('?').first : address;
+  }
+
+  AppFailure _mapDioException(DioException exception, StackTrace stackTrace) {
+    return switch (exception.type) {
+      DioExceptionType.connectionError ||
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.transformTimeout => const NoConnectionFailure(),
+      DioExceptionType.badResponse => _mapBadResponse(exception.response),
+      DioExceptionType.cancel => const RequestCancelledFailure(),
+      DioExceptionType.badCertificate => const NetworkInfraFailure(
+        statusCode: _noStatusCode,
+        message: 'Bad certificate',
+      ),
+      DioExceptionType.unknown when exception.error is FormatException =>
+        ParseFailure(cause: exception.error, stackTrace: stackTrace),
+      DioExceptionType.unknown => UnhandledFailure(exception, stackTrace),
+    };
+  }
+
+  AppFailure _mapBadResponse(Response<dynamic>? response) {
+    final statusCode = response?.statusCode ?? _noStatusCode;
+
+    if (statusCode == 401 || statusCode == 403) {
+      return UnauthorizedFailure(statusCode: statusCode);
+    }
+    if (statusCode >= 500) return NetworkInfraFailure(statusCode: statusCode);
+
+    final model = ServerError.tryParse(response?.data);
+    if (model == null) return NetworkInfraFailure(statusCode: statusCode);
+
+    return ServerFailure<ServerError>(model: model, statusCode: statusCode);
+  }
+}

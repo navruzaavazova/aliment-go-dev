@@ -1,0 +1,256 @@
+# Общие правила анализа для всего workspace — единственный источник правил.
+# Пакеты в packages/ и modules/ подключают этот файл через
+# `include: ../../analysis_options.yaml` — своих правил не заводят.
+#
+# Три инструмента (см. docs/code_rules/codestyle_and_instruments.md):
+#   1. analyzer + flutter_lints        — `fvm dart analyze --fatal-infos .`
+#   2. dart_code_linter (плагин + CLI) — `fvm dart run dart_code_linter:metrics analyze …`
+#   3. bloc_lint                        — `fvm dart run bloc_tools:bloc lint .`
+# Всё вместе: `fvm dart run melos run analyze`. `flutter analyze` плагины НЕ запускает.
+include:
+  - package:flutter_lints/flutter.yaml
+  - package:bloc_lint/recommended.yaml
+
+# Нативный плагин анализатора (Dart ≥ 3.10). Здесь только скаляры: включение и
+# severity для IDE/`dart analyze`; параметры правил — в секции `dart_code_linter`.
+plugins:
+  dart_code_linter:
+    version: 4.3.0
+    diagnostics:
+      avoid-cascade-after-if-null: warning
+      avoid-double-slash-imports: warning
+      avoid-duplicate-exports: warning
+      avoid-redundant-async: warning
+      avoid-unnecessary-conditionals: warning
+      avoid-unnecessary-type-assertions: warning
+      avoid-unnecessary-type-casts: warning
+      avoid-unrelated-type-assertions: warning
+      avoid-returning-widgets: warning
+      avoid-shrink-wrap-in-lists: warning
+      always-remove-listener: warning
+      binary-expression-operand-order: warning
+      double-literal-format: warning
+      list-all-equatable-fields: warning
+      no-boolean-literal-compare: warning
+      no-empty-block: warning
+      no-equal-then-else: warning
+      prefer-enums-by-name: warning
+      prefer-first: warning
+      prefer-last: warning
+      prefer-immediate-return: warning
+      prefer-match-file-name: warning
+      prefer-moving-to-variable: warning
+      prefer-conditional-expressions: warning
+      prefer-trailing-comma: warning
+      prefer-correct-edge-insets-constructor: warning
+      avoid-nested-conditional-expressions: warning
+      avoid-dynamic: error
+      avoid-non-null-assertion: error
+      avoid-unused-parameters: error
+      avoid-banned-imports: error
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - .fvm/**
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.gr.dart"
+    - "**/src/localization/generated/**"
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  # Severity зеркально HCB: то, что там было error, — error.
+  errors:
+    dead_code: info
+    unused_import: error
+    avoid_relative_lib_imports: error
+    always_use_package_imports: error
+    invalid_annotation_target: error
+    must_call_super: error
+    invalid_use_of_visible_for_testing_member: error
+    unused_catch_stack: error
+    invalid_null_aware_operator: error
+    dead_null_aware_expression: error
+    duplicate_import: error
+    unused_local_variable: error
+    unused_field: error
+
+linter:
+  rules:
+    # --- были в olamiz ---
+    - prefer_single_quotes
+    - always_declare_return_types
+    - avoid_dynamic_calls
+    - unawaited_futures
+    - prefer_final_locals
+    - always_use_package_imports
+    - directives_ordering
+    - cascade_invocations
+    - require_trailing_commas
+    # --- HCB ---
+    - avoid_relative_lib_imports
+    - avoid_unnecessary_containers
+    - avoid_multiple_declarations_per_line
+    - hash_and_equals
+    - valid_regexps
+    - sort_constructors_first
+    - sort_child_properties_last
+    - sort_unnamed_constructors_first
+    - sized_box_for_whitespace
+    - depend_on_referenced_packages
+    # --- расширение (пресет solid_lints минус 80 символов, docs на всё публичное,
+    #     sort_pub_dependencies, avoid_slow_async_io и deprecated в Dart 3.13) ---
+    - always_put_required_named_parameters_first
+    - avoid_bool_literals_in_conditional_expressions
+    - avoid_catching_errors
+    - avoid_double_and_int_checks
+    - avoid_equals_and_hash_code_on_mutable_classes
+    - avoid_escaping_inner_quotes
+    - avoid_field_initializers_in_const_classes
+    - avoid_implementing_value_types
+    - avoid_positional_boolean_parameters
+    - avoid_redundant_argument_values
+    - avoid_setters_without_getters
+    - avoid_type_to_string
+    - avoid_unused_constructor_parameters
+    - avoid_void_async
+    - cancel_subscriptions
+    - cast_nullable_to_non_nullable
+    - close_sinks
+    - comment_references
+    - conditional_uri_does_not_exist
+    - deprecated_consistency
+    - eol_at_end_of_file
+    - flutter_style_todos
+    - invalid_case_patterns
+    - join_return_with_assignment
+    - leading_newlines_in_multiline_strings
+    - literal_only_boolean_expressions
+    - matching_super_parameters
+    - no_runtimeType_toString
+    - noop_primitive_operations
+    - only_throw_errors
+    - parameter_assignments
+    - prefer_asserts_in_initializer_lists
+    - prefer_constructors_over_static_methods
+    - prefer_final_in_for_each
+    - prefer_if_elements_to_conditional_expressions
+    - prefer_null_aware_method_calls
+    - sized_box_shrink_expand
+    - test_types_in_equals
+    - throw_in_finally
+    - tighten_type_of_initializing_formals
+    - type_annotate_public_apis
+    - unnecessary_breaks
+    - unnecessary_lambdas
+    - unnecessary_null_aware_operator_on_extension_on_nullable
+    - unnecessary_null_checks
+    - unnecessary_parenthesis
+    - unnecessary_raw_strings
+    - unnecessary_statements
+    - use_colored_box
+    - use_decorated_box
+    - use_enums
+    - use_is_even_rather_than_modulo
+    - use_named_constants
+    - use_raw_strings
+    - use_setters_to_change_properties
+    - use_string_buffers
+    - use_test_throws_matchers
+
+# Полный конфиг DCL — читают и плагин, и CLI. Правила HCB 1:1 (минус
+# no-object-declaration: бьёт по легитимным `Object error` в failure-классах).
+# Послабления для тестов — только явным списком внутри правила, test/** целиком не исключаем.
+dart_code_linter:
+  # Генерированное gen-l10n шапкой `// ignore_for_file: type=lint` от DCL не закрыто:
+  # анализатор не парсит дефисы в именах его правил — исключаем путём.
+  rules-exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.gr.dart"
+    - "**/src/localization/generated/**"
+  metrics:
+    cyclomatic-complexity: 15
+    number-of-parameters: 4
+    maximum-nesting-level: 3
+  metrics-exclude:
+    - "**/test/**"
+    - "**/src/localization/generated/**"
+  rules:
+    - avoid-cascade-after-if-null
+    - avoid-double-slash-imports
+    - avoid-duplicate-exports
+    - avoid-unnecessary-conditionals
+    - avoid-unnecessary-type-assertions
+    - avoid-unnecessary-type-casts
+    - avoid-unrelated-type-assertions
+    - avoid-returning-widgets
+    - avoid-shrink-wrap-in-lists
+    - always-remove-listener
+    - binary-expression-operand-order
+    - double-literal-format
+    # stackTrace намеренно вне props у ParseFailure/UnhandledFailure: у равных ошибок разные трейсы.
+    # Точечно исключить через // ignore нельзя: анализатор не читает дефисы в именах DCL-правил.
+    - list-all-equatable-fields:
+        exclude: ["**/core_contracts/lib/src/failures/app_failure.dart"]
+    - no-boolean-literal-compare
+    - no-equal-then-else
+    - prefer-enums-by-name
+    - prefer-first
+    - prefer-last
+    - prefer-immediate-return
+    - prefer-moving-to-variable
+    - prefer-conditional-expressions
+    - prefer-trailing-comma
+    - prefer-correct-edge-insets-constructor
+    - avoid-nested-conditional-expressions:
+        acceptable-level: 3
+    # стабы и моки в тестах: пустые тела, `async {}`, `!` в проверках, приватные классы
+    - avoid-redundant-async:
+        exclude: ["**/test/**"]
+    # Легитимное пустое тело: хук BaseDiModule.onPopScope.
+    - no-empty-block:
+        exclude:
+          - "**/test/**"
+          - "**/common_base/lib/src/di/base_di_module.dart"
+    - prefer-match-file-name:
+        ignore-enums: true
+        ignore-typedefs: true
+        exclude: ["**/test/**"]
+    - avoid-dynamic:
+        severity: error
+    - avoid-non-null-assertion:
+        severity: error
+        exclude: ["**/test/**"]
+    - avoid-unused-parameters:
+        severity: error
+    # Правила слоёв из docs/code_rules/{architecture,di}.md
+    - avoid-banned-imports:
+        severity: error
+        entries:
+          - paths: ['^(?!.*(?:/test/|_screen\.dart$|/di/|/lib/app_bootstrap\.dart$|common_base/lib/di\.dart$)).*\.dart$']
+            deny: ['^package:get_it/', '^package:common_base/di\.dart$']
+            message: 'DI-контейнер вызывается только в *_screen.dart, di/ и lib/app_bootstrap.dart'
+          - paths: ['.*/lib/domain/.*\.dart$']
+            deny: ['^package:[a-z_]+/data/', '^package:flutter/']
+            message: 'domain не зависит от data и от Flutter'
+          - paths: ['.*/lib/presentation/.*\.dart$']
+            deny: ['^package:[a-z_]+/data/']
+            message: 'presentation обращается к domain, не к data напрямую'
+          # Правило навигации из docs/code_rules/navigation.md: библиотека
+          # известна одному модулю, экраны ходят через свои *Router-интерфейсы.
+          # Барел `package:navigation/navigation.dart` реэкспортит из auto_route
+          # только UrlState — обойти запрет через него не выйдет.
+          - paths: ['^(?!.*modules/navigation/).*\.dart$']
+            deny: ['^package:auto_route/']
+            message: 'auto_route импортируется только в modules/navigation'
+
+# bloc_lint: recommended (из include) + запрет Cubit (docs/code_rules/architecture.md).
+bloc:
+  rules:
+    - prefer_bloc

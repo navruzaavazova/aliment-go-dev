@@ -1,0 +1,15 @@
+{
+  "@@locale": "ru",
+  "commonRetry": "Повторить",
+  "@commonRetry": {
+    "description": "Кнопка повторной попытки после ошибки."
+  },
+  "commonNoConnection": "Нет соединения. Проверьте интернет и попробуйте снова",
+  "@commonNoConnection": {
+    "description": "Тост при отсутствии сети или таймауте запроса. Введённое на экране не теряется."
+  },
+  "commonSomethingWentWrong": "Что-то пошло не так. Попробуйте ещё раз",
+  "@commonSomethingWentWrong": {
+    "description": "Тост общей ошибки: 5xx, нечитаемый ответ, неизвестный сбой."
+  }
+}
