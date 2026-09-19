@@ -102,3 +102,10 @@ class FakeVerifyEmailRouter implements VerifyEmailRouter {
     return choice;
   }
 }
+
+class FakeAccountCreatedRouter implements AccountCreatedRouter {
+  int intakeCalls = 0;
+
+  @override
+  void goToIntake(BuildContext context) => intakeCalls++;
+}

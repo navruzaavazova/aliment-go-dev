@@ -41,6 +41,7 @@ class AuthHarness {
   final FakeLoginRouter loginRouter = FakeLoginRouter();
   final FakeRegisterRouter registerRouter = FakeRegisterRouter();
   final FakeVerifyEmailRouter verifyRouter = FakeVerifyEmailRouter();
+  final FakeAccountCreatedRouter createdRouter = FakeAccountCreatedRouter();
 
   late final AuthTestDiModule module = AuthTestDiModule(mocks);
 
@@ -101,6 +102,19 @@ class AuthHarness {
       router: verifyRouter,
       module: module,
     ),
+    brightness: brightness,
+    textScale: textScale,
+    surfaceSize: surfaceSize,
+  );
+
+  Future<void> pumpAccountCreated(
+    WidgetTester tester, {
+    Brightness brightness = Brightness.light,
+    double textScale = 1,
+    Size surfaceSize = authSurfaceSize,
+  }) => pumpAuth(
+    tester,
+    AccountCreatedScreen(router: createdRouter),
     brightness: brightness,
     textScale: textScale,
     surfaceSize: surfaceSize,
