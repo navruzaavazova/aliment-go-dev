@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -376,6 +377,45 @@ void main() {
 
       expect(primary, 1);
       expect(secondary, 1);
+    });
+  });
+
+  group('AlertCard — раскладка действий', () {
+    Future<void> pumpAlert(WidgetTester tester, {double textScale = 1}) =>
+        pumpKit(
+          tester,
+          AlertCard(
+            icon: AlgIcons.gavel,
+            title: 'Здесь нужен юрист',
+            text: 'Ситуация вне правил приложения',
+            primaryLabel: 'Найти юриста',
+            onPrimary: () {},
+            secondaryLabel: 'Изменить факты',
+            onSecondary: () {},
+          ),
+          textScale: textScale,
+        );
+
+    testWidgets('обычный шрифт: кнопки рядом', (tester) async {
+      await pumpAlert(tester);
+
+      final primary = tester.getRect(find.text('Найти юриста'));
+      final secondary = tester.getRect(find.text('Изменить факты'));
+
+      expect(primary.center.dy, secondary.center.dy);
+    });
+
+    testWidgets('крупный шрифт: столбик, подписи не обрезаны', (tester) async {
+      await pumpAlert(tester, textScale: 1.3);
+
+      final primary = tester.getRect(find.text('Найти юриста'));
+      final secondary = tester.getRect(find.text('Изменить факты'));
+
+      expect(secondary.top, greaterThan(primary.bottom));
+      for (final label in <String>['Найти юриста', 'Изменить факты']) {
+        final painter = tester.renderObject<RenderParagraph>(find.text(label));
+        expect(painter.didExceedMaxLines, isFalse, reason: label);
+      }
     });
   });
 

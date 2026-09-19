@@ -102,29 +102,91 @@ class AlertCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: _actionsTopGap),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: AppButton(
-                    label: primaryLabel,
-                    onTap: onPrimary,
-                    size: ButtonSize.sm46,
-                  ),
-                ),
-                const SizedBox(width: _actionsGap),
-                Expanded(
-                  child: AppButton(
-                    label: secondaryLabel,
-                    onTap: onSecondary,
-                    variant: ButtonVariant.secondary,
-                    size: ButtonSize.sm46,
-                  ),
-                ),
-              ],
+            _AlertActions(
+              primary: AppButton(
+                label: primaryLabel,
+                onTap: onPrimary,
+                size: ButtonSize.sm46,
+              ),
+              secondary: AppButton(
+                label: secondaryLabel,
+                onTap: onSecondary,
+                variant: ButtonVariant.secondary,
+                size: ButtonSize.sm46,
+              ),
+              labels: <String>[primaryLabel, secondaryLabel],
             ),
           ],
         ),
       ),
     );
+  }
+}
+
+/// Два действия карточки: рядом, пока обе подписи помещаются в половину
+/// ширины, иначе — друг под другом во всю ширину.
+///
+/// Кнопка кита однострочная и длинную подпись обрезает многоточием; при
+/// крупном системном шрифте «Изменить факты» в половине карточки теряла
+/// половину слова. Столбик честнее обрезки: действие читается целиком.
+class _AlertActions extends StatelessWidget {
+  const _AlertActions({
+    required this.primary,
+    required this.secondary,
+    required this.labels,
+  });
+
+  /// Поле от подписи до края кнопки, ниже которого подпись считается
+  /// не поместившейся.
+  static const double _labelInset = 12;
+
+  final Widget primary;
+  final Widget secondary;
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final textScaler = MediaQuery.textScalerOf(context);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final half = (constraints.maxWidth - AlertCard._actionsGap) / 2;
+        final fits = labels.every(
+          (label) => _labelWidth(label, textScaler) + _labelInset * 2 <= half,
+        );
+
+        if (fits) {
+          return Row(
+            children: <Widget>[
+              Expanded(child: primary),
+              const SizedBox(width: AlertCard._actionsGap),
+              Expanded(child: secondary),
+            ],
+          );
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            primary,
+            const SizedBox(height: AlertCard._actionsGap),
+            secondary,
+          ],
+        );
+      },
+    );
+  }
+
+  static double _labelWidth(String label, TextScaler textScaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: ButtonSize.sm46.textStyle),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+
+    return width;
   }
 }

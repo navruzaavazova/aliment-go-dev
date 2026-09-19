@@ -94,6 +94,10 @@ class AppButton extends StatelessWidget {
   /// Горизонтальные поля кнопки, которая не тянется на всю ширину.
   static const double _contentPadding = 26;
 
+  /// Поля текстовой кнопки: заливки нет, поле — только зона нажатия, и широкое
+  /// поле без нужды отнимало место у подписи при крупном шрифте.
+  static const double _textContentPadding = 12;
+
   /// Промежуток между иконкой (или индикатором) и текстом.
   static const double _leadingGap = 10;
 
@@ -363,7 +367,11 @@ class _Surface extends StatelessWidget {
           height: button.size.height,
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: button.expanded ? 0 : AppButton._contentPadding,
+              horizontal: button.expanded
+                  ? 0
+                  : button.variant == ButtonVariant.text
+                  ? AppButton._textContentPadding
+                  : AppButton._contentPadding,
             ),
             child: _Content(
               label: button.label,
