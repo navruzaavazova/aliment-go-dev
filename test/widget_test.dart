@@ -5,14 +5,45 @@ import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:navigation/navigation.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+/// Роутер из одного пустого экрана: [AlimentgoApp] отвечает за тему, словарь
+/// и оверлей, а не за граф. Настоящий `AppRouter` сюда не завести —
+/// `auto_route` за пределами `modules/navigation` запрещён линтером,
+/// и граф проверяют тесты самого модуля.
+class _FakeRouterDelegate extends RouterDelegate<UrlState>
+    with ChangeNotifier, PopNavigatorRouterDelegateMixin<UrlState> {
+  @override
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  Widget build(BuildContext context) => Navigator(
+    key: navigatorKey,
+    pages: const <Page<void>>[MaterialPage<void>(child: Scaffold())],
+    onDidRemovePage: (_) {},
+  );
+
+  @override
+  Future<void> setNewRoutePath(UrlState configuration) async {}
+}
+
 void main() {
+  AlimentgoApp buildApp({
+    TransitionBuilder? builder,
+    RouterDelegate<UrlState>? delegate,
+  }) => AlimentgoApp(
+    routerConfig: RouterConfig<UrlState>(
+      routerDelegate: delegate ?? _FakeRouterDelegate(),
+    ),
+    builder: builder,
+  );
+
   group('AlimentgoApp', () {
     testWidgets('приложение рендерит пустой экран на ru со словарём', (
       tester,
     ) async {
-      await tester.pumpWidget(const AlimentgoApp());
+      await tester.pumpWidget(buildApp());
 
       final context = tester.element(find.byType(Scaffold));
 
@@ -24,7 +55,7 @@ void main() {
       tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-      await tester.pumpWidget(const AlimentgoApp());
+      await tester.pumpWidget(buildApp());
 
       final context = tester.element(find.byType(Scaffold));
 
@@ -42,7 +73,7 @@ void main() {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-        await tester.pumpWidget(const AlimentgoApp());
+        await tester.pumpWidget(buildApp());
 
         final context = tester.element(find.byType(Scaffold));
 
@@ -58,7 +89,7 @@ void main() {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-        await tester.pumpWidget(const AlimentgoApp());
+        await tester.pumpWidget(buildApp());
 
         final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
           find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
@@ -68,19 +99,20 @@ void main() {
       });
     }
 
-    testWidgets('navigatorKey встаёт на корневой Navigator', (tester) async {
-      // Дебаг-оверлей и HTTP-инспектор ходят мимо навигации приложения,
-      // этим ключом — отвалиться это может молча, здесь ловится.
-      final navigatorKey = GlobalKey<NavigatorState>();
+    testWidgets('экраны приходят из конфига роутера', (tester) async {
+      // Граф — не забота этого виджета, но конфиг он обязан отдать
+      // `MaterialApp.router`, иначе приложение останется пустым.
+      final delegate = _FakeRouterDelegate();
 
-      await tester.pumpWidget(AlimentgoApp(navigatorKey: navigatorKey));
+      await tester.pumpWidget(buildApp(delegate: delegate));
 
-      expect(navigatorKey.currentState, isNotNull);
+      expect(delegate.navigatorKey.currentState, isNotNull);
+      expect(find.byType(Scaffold), findsOneWidget);
     });
 
     testWidgets('builder оборачивает приложение', (tester) async {
       await tester.pumpWidget(
-        AlimentgoApp(
+        buildApp(
           builder: (context, child) => Column(
             children: [
               const Text('оверлей'),
@@ -124,7 +156,7 @@ void main() {
       await tester.pumpWidget(AppRoot(app: app.future));
       expect(find.byType(MaterialApp), findsNothing);
 
-      app.complete(const AlimentgoApp());
+      app.complete(buildApp());
       await tester.pumpAndSettle();
 
       expect(find.byType(MaterialApp), findsOneWidget);

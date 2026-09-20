@@ -10,6 +10,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:debug_service/debug_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tokens/tokens.dart';
@@ -59,8 +60,11 @@ void main() {
       );
       expect(getIt<AppRestarter>(), isA<AppRestarter>());
       expect(getIt<AuthConfig>(), appAuthConfig);
-      // Модуль tokens приезжает через dependencies core-модуля.
+      // Модули tokens и navigation приезжают через dependencies core-модуля.
       expect(getIt<TokensService>(), isA<TokensService>());
+      expect(getIt<RouterConfig<UrlState>>(), isA<RouterConfig<UrlState>>());
+      // Уводит на вход навигация, а не логирующая заглушка из tokens.
+      expect(getIt<SessionLifecycleService>(), isA<SessionLifecycleService>());
       // В dev-сборке без сохранённого выбора — встроенные моки.
       expect(getIt<MockDataPolicy>().isEnabled, isTrue);
     });
