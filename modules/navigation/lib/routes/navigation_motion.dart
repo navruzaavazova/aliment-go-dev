@@ -4,8 +4,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// Числа перенесены из olamiz как умолчание: пакет дизайна AG-0006 про
 /// движение молчит — ни таймингов, ни вида переходов в `design.md` нет.
-// TODO(Javoh): ⏳ вопрос дизайнеру — тайминги и вид переходов alimentgo
-// (`.workflow/tasks/AG-0007/01-analysis.md`, «Открытые вопросы»).
+// TODO(Javoh): ⏳ Q24 (4) — тайминги и вид переходов от дизайнера.
 abstract final class NavigationMotion {
   /// Кроссфейд между корневыми экранами.
   static const Duration rootFade = Duration(milliseconds: 240);

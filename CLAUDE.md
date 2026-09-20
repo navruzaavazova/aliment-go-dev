@@ -105,7 +105,7 @@ alimentgo/
 
 **Тесты.** Unit — на всё ядро (`Pseudonymizer`, каждый пункт `TurnValidator`, `WorkingDayCalendar`, `DocxRenderer`); widget-тесты — на каждое состояние ключевых компонентов и экранов; `contract_test` — фикстуры и golden-кейсы против JSON Schema. Golden-кейсы против живой модели — только через `harness`, не в `flutter test`. Подробно — `docs/testing.md`.
 
-**Git.** `docs/git.md`: ветка `feature|bugfix|tech/AG-XXXX`, коммит `[AG-XXXX] <что сделано>`, squash при мерже, базовая ветка `main`. Изменение контракта — отдельный коммит `[AG-XXXX] contract: vX.Y …` (D28).
+**Git.** `docs/git.md`: ветка `feature|bugfix|tech/AG-XXXX`, коммит `[AG-XXXX] <что сделано>`, squash при мерже, базовая ветка `staging` (D28, уточнено в AG-0007). Изменение контракта — отдельный коммит `[AG-XXXX] contract: vX.Y …` (D28).
 
 **Definition of done задачи.** `fvm dart run melos run analyze` чист; тесты зелёные; новое состояние экрана имеет тест; если изменилось решение — обновлены `docs/decisions.md` и профильный документ; если тронут контракт — версия и `contract_test`.
 
