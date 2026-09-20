@@ -10,6 +10,13 @@ class _MockResolver extends Mock implements NavigationResolver {}
 
 class _MockStackRouter extends Mock implements StackRouter {}
 
+class _FakeRouteData extends Fake implements RouteData<Object?> {
+  _FakeRouteData(this.name);
+
+  @override
+  final String name;
+}
+
 void main() {
   late MockTokensService tokensService;
   late _MockResolver resolver;
@@ -25,6 +32,7 @@ void main() {
     guard = AuthGuard(tokensService: tokensService);
 
     when(() => router.push(any())).thenAnswer((_) async => null);
+    when(() => router.stackData).thenReturn(const <RouteData<Object?>>[]);
   });
 
   group('AuthGuard', () {
@@ -46,6 +54,19 @@ void main() {
       expect(pushed, isA<LoginRoute>());
       // `next(false)`: защищённый роут в стек не встаёт, «назад» с входа
       // возвращает туда, откуда пришли.
+      verify(() => resolver.next(false)).called(1);
+    });
+
+    test('вход уже в стеке — второй не кладём', () async {
+      // Кнопки кита дебаунса не имеют: два быстрых тапа доходят до гварда
+      // дважды, и без этой проверки «назад» пришлось бы жать два раза.
+      stubSession(tokensService, isLive: false);
+      when(() => router.stackData)
+          .thenReturn(<RouteData<Object?>>[_FakeRouteData(LoginRoute.name)]);
+
+      await guard.onNavigation(resolver, router);
+
+      verifyNever(() => router.push(any()));
       verify(() => resolver.next(false)).called(1);
     });
 

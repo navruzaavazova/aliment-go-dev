@@ -63,7 +63,9 @@ void main() {
       // Модули tokens и navigation приезжают через dependencies core-модуля.
       expect(getIt<TokensService>(), isA<TokensService>());
       expect(getIt<RouterConfig<UrlState>>(), isA<RouterConfig<UrlState>>());
-      // Уводит на вход навигация, а не логирующая заглушка из tokens.
+      // Регистрация есть — значит, её дал `NavigationDiModule`: в `tokens`
+      // её больше нет. Какая именно реализация — за барелом навигации,
+      // это проверяет `navigation/test/di/navigation_di_module_test.dart`.
       expect(getIt<SessionLifecycleService>(), isA<SessionLifecycleService>());
       // В dev-сборке без сохранённого выбора — встроенные моки.
       expect(getIt<MockDataPolicy>().isEnabled, isTrue);

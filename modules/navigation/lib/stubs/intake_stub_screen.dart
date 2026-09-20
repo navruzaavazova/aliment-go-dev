@@ -20,11 +20,17 @@ class IntakeStubScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: EmptyState(
-          title: locale.stubIntakeTitle,
-          text: locale.stubIntakeText,
-          actionLabel: locale.stubIntakeAction,
-          onAction: onBackToCases,
+        // `EmptyState` — колонка по содержимому: голым он прилипает к верху
+        // экрана. Скролл — на случай маленького экрана с крупным шрифтом.
+        child: Center(
+          child: SingleChildScrollView(
+            child: EmptyState(
+              title: locale.stubIntakeTitle,
+              text: locale.stubIntakeText,
+              actionLabel: locale.stubIntakeAction,
+              onAction: onBackToCases,
+            ),
+          ),
         ),
       ),
     );

@@ -95,6 +95,9 @@ Future<AppRouter> pumpNavigation(
   final router = AppRouter(
     authGuard: AuthGuard(tokensService: GetIt.instance<TokensService>()),
   );
+  // Роутер — ChangeNotifier: в приложении его закрывает диспоузер DI,
+  // в тесте закрыть некому.
+  addTearDown(router.dispose);
 
   await tester.pumpWidget(
     MaterialApp.router(
@@ -123,11 +126,19 @@ Future<AppRouter> pumpNavigation(
 /// нужен экран дальше дисклеймера.
 ///
 /// Зовётся, когда S0 уже на экране: переход старта отыгрывает вызывающий.
+///
+/// Строки берутся из словаря, а не литералами: тексты дисклеймера ещё
+/// поменяются (⏳ Q25), и тесты навигации падали бы на «tap on a widget
+/// that was not found».
 Future<void> acceptDisclaimer(WidgetTester tester) async {
-  await tester.tap(find.text('Понимаю, что приложение не заменяет юриста'));
-  await tester.tap(find.text('Мне есть 18 лет, я взыскатель алиментов'));
+  final AppLocalizations locale = AppLocalizations.of(
+    tester.element(find.byType(DisclaimerScreen)),
+  );
+
+  await tester.tap(find.text(locale.authDisclaimerCheckLawyer));
+  await tester.tap(find.text(locale.authDisclaimerCheckAdult));
   await tester.pump();
-  await tester.tap(find.text('Принять и продолжить'));
+  await tester.tap(find.text(locale.authDisclaimerAccept));
   await tester.pumpAndSettle();
 }
 

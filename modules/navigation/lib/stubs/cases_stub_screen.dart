@@ -20,11 +20,17 @@ class CasesStubScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: EmptyState(
-          title: locale.stubCasesTitle,
-          text: locale.stubCasesText,
-          actionLabel: locale.stubCasesAction,
-          onAction: onFillIntake,
+        // `EmptyState` — колонка по содержимому: голым он прилипает к верху
+        // экрана. Скролл — на случай маленького экрана с крупным шрифтом.
+        child: Center(
+          child: SingleChildScrollView(
+            child: EmptyState(
+              title: locale.stubCasesTitle,
+              text: locale.stubCasesText,
+              actionLabel: locale.stubCasesAction,
+              onAction: onFillIntake,
+            ),
+          ),
         ),
       ),
     );

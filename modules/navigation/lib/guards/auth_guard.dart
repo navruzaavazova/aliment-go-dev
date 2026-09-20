@@ -18,6 +18,11 @@ import 'package:tokens/tokens.dart';
 /// (`redirectUntil` с колбэком в аргументах роута) появится вместе
 /// с настоящими защищёнными экранами — сейчас гвард стоит на заглушке
 /// анкеты.
+///
+/// Второго входа гвард не кладёт: кнопки в ките дебаунса не имеют, и два
+/// быстрых тапа по защищённому переходу дошли бы сюда дважды — человеку
+/// пришлось бы дважды жать «назад» (то же правило, что у шитов,
+/// `docs/code_rules/navigation.md`).
 class AuthGuard extends AutoRouteGuard {
   const AuthGuard({required this._tokensService});
 
@@ -34,7 +39,10 @@ class AuthGuard extends AutoRouteGuard {
       return;
     }
 
-    unawaited(router.push(const LoginRoute()));
+    if (!router.stackData.any((route) => route.name == LoginRoute.name)) {
+      unawaited(router.push(const LoginRoute()));
+    }
+
     resolver.next(false);
   }
 }

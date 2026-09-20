@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/navigation.dart';
 import 'package:navigation/routes/app_router.dart';
+import 'package:navigation/services/session_expired_handler.dart';
 import 'package:tokens/tokens.dart';
 
 import '../support/pump_navigation.dart';
@@ -55,7 +56,7 @@ void main() {
     test('истёкшую сессию обрабатывает навигация, а не заглушка tokens', () {
       expect(
         GetIt.instance<SessionLifecycleService>(),
-        isA<SessionLifecycleService>(),
+        isA<SessionExpiredHandler>(),
       );
     });
 

@@ -50,6 +50,20 @@ void main() {
       expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
     });
 
+    testWidgets('два быстрых тапа кладут один вход, а не два', (tester) async {
+      stubSession(tokensService, isLive: false);
+
+      final router = await pumpToCases(tester);
+
+      // Без `pumpAndSettle` между тапами: кнопка кита дебаунса не имеет,
+      // и оба нажатия доходят до гварда.
+      await tester.tap(find.text('Заполнить анкету'));
+      await tester.tap(find.text('Заполнить анкету'));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
+    });
+
     testWidgets('с живой сессией гвард пропускает на анкету', (tester) async {
       stubSession(tokensService, isLive: true);
 
