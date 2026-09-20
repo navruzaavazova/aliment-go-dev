@@ -18,6 +18,7 @@ workspace:
   - modules/debug_service
   - modules/ui_kit
   - modules/auth
+  - modules/navigation
 
 dependencies:
   flutter:
