@@ -10,6 +10,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:debug_service/debug_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tokens/tokens.dart';
@@ -36,6 +37,7 @@ class CoreDiModule extends BaseDiModule {
              isDebugAvailable: isDebugAvailable,
            ),
            const TokensDiModule(),
+           const NavigationDiModule(),
          ],
        );
 
@@ -53,7 +55,8 @@ class CoreDiModule extends BaseDiModule {
       )
       // Навигация вне контекста: дебаг-экран и HTTP-инспектор. Пересоздаётся
       // на рестарте вместе с деревом — GlobalKey нельзя делить между деревьями.
-      // С модулем навигации переедет в конфиг роутера (`docs/followups.md` §2).
+      // Тот же ключ уходит в `AppRouter`: граф роутов и дебаг стоят
+      // на одном `Navigator` (D39).
       ..registerLazySingleton<GlobalKey<NavigatorState>>(
         GlobalKey<NavigatorState>.new,
       )

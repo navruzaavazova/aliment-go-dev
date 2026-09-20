@@ -11,9 +11,6 @@ class FakeStartRouter implements StartRouter {
   void goToDisclaimer(BuildContext context) => calls.add('disclaimer');
 
   @override
-  void goToLogin(BuildContext context) => calls.add('login');
-
-  @override
   void goToHome(BuildContext context) => calls.add('home');
 }
 
@@ -25,7 +22,9 @@ class FakeDisclaimerRouter implements DisclaimerRouter {
 }
 
 class FakeLoginRouter implements LoginRouter {
-  /// Есть ли куда вернуться — по умолчанию нет: S1.1 — корень потока.
+  /// Есть ли куда вернуться. По умолчанию нет — вход как корень стека;
+  /// в гостевом режиме (D43) под ним лежит список дел, и тест включает
+  /// это сам.
   bool isBackAvailable = false;
 
   final List<String> calls = <String>[];

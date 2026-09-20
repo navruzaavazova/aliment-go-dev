@@ -4,7 +4,6 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:network/network.dart';
 import 'package:tokens/data/data_source/tokens_remote_data_source.dart';
 import 'package:tokens/data/interceptors/auth_interceptor.dart';
-import 'package:tokens/data/service/logging_session_lifecycle_service.dart';
 import 'package:tokens/data/service/tokens_service_impl.dart';
 import 'package:tokens/data/storage/token_pair_storage.dart';
 import 'package:tokens/domain/services/session_lifecycle_service.dart';
@@ -15,6 +14,9 @@ import 'package:tokens/domain/services/tokens_service.dart';
 ///
 /// Всё lazySingleton: [TokenPairStorage] держит кэш пары,
 /// [TokensServiceImpl] — single-flight, остальное — stateless-инфраструктура.
+///
+/// [SessionLifecycleService] регистрирует не этот модуль, а навигация:
+/// уводить на вход умеет только тот, кто знает граф роутов.
 class TokensDiModule extends BaseDiModule {
   const TokensDiModule();
 
@@ -35,10 +37,6 @@ class TokensDiModule extends BaseDiModule {
             errorHandler: getIt<NetworkErrorHandler>(),
           ),
         ),
-      )
-      ..registerLazySingleton<SessionLifecycleService>(
-        // Заглушка; заменится реализацией с навигацией в задаче авторизации.
-        () => LoggingSessionLifecycleService(getIt<Logger>()),
       )
       ..registerLazySingleton<TokensService>(
         () => TokensServiceImpl(

@@ -15,7 +15,6 @@ void main() {
 
   for (final (StartTarget target, String route) in <(StartTarget, String)>[
     (StartTarget.disclaimer, 'disclaimer'),
-    (StartTarget.login, 'login'),
     (StartTarget.home, 'home'),
   ]) {
     testWidgets('старт ведёт по решению: ${target.name}', (tester) async {

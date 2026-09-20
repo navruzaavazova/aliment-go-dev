@@ -1,0 +1,55 @@
+name: navigation
+description: Навигация Alimentgo — граф маршрутов auto_route, врапперы экранов, реализации роутеров и гварды.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Единственное место в проекте, где auto_route разрешён (см. analysis_options.yaml):
+  # экраны о библиотеке навигации не знают. Связка пинов с генератором
+  # и build_runner — `docs/code_rules/navigation.md`, иначе конфликт analyzer
+  # с dart_code_linter.
+  auto_route: 11.1.0
+
+  # DI-модуль навигации и базовые виджеты.
+  common_base:
+    path: ../../packages/common_base
+
+  # Logger — им пишется уход на вход по истёкшей сессии.
+  core_contracts:
+    path: ../../packages/core_contracts
+
+  # Проверка сессии для AuthGuard — тот же источник, что у старта.
+  tokens:
+    path: ../tokens
+
+  # Экраны в графе роутов: S0, S1.1–S1.5 и невидимый старт.
+  auth:
+    path: ../auth
+
+  # EmptyState и тема заглушек до появления реальных экранов.
+  ui_kit:
+    path: ../ui_kit
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  auto_route_generator: 10.6.0
+  build_runner: 2.16.1
+  mocktail: 1.0.5
+  # Моки корневого скоупа для экранов входа в тестах графа.
+  network:
+    path: ../../packages/network
+
+flutter:
+  # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки Material;
+  # без флага тесты модуля ругаются на рассинхрон с ними.
+  uses-material-design: true

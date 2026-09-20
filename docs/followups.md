@@ -41,19 +41,21 @@ melos + pub workspaces в корневом `pubspec.yaml`, пакеты `package
 
 ---
 
-## 2. Навигация: `modules/navigation`
+## 2. Навигация: `modules/navigation` ✅ сделано в AG-0007
 
-**Что.** Модуль навигации на auto_route 11 по [code_rules/navigation.md](code_rules/navigation.md):
+**Что было.** Модуль навигации на auto_route 11 по [code_rules/navigation.md](code_rules/navigation.md):
 граф роутов, врапперы экранов, роутер-интерфейсы у экранов, запрет `auto_route` вне модуля
-через `avoid-banned-imports`. Сплеш, вход по номеру, вкладки и шиты olamiz не переносятся:
-граф строится по карте экранов ([design-documentation.md](design-documentation.md)).
+через `avoid-banned-imports`. Сплеш, вход по номеру, вкладки и шиты olamiz не переносились:
+граф построен по карте экранов ([design-documentation.md](design-documentation.md)).
 
-**Что ждёт AG-0006.** Вход (`modules/auth`) готов и недостижим, пока нет графа: шаг 9 плана AG-0006
-подключает его после этой задачи. От неё нужны: `modules/navigation` с `AppRouter`, DI-модуль,
-`RouterConfig<UrlState>` в DI, транзишны, папка `stubs/`; приложение на `MaterialApp.router`;
-`navigatorKey` — в конфиге роутера (сейчас `GlobalKey<NavigatorState>` в `CoreDiModule`).
-Роуты входа, заглушки S2/S4.1, `AuthGuard` и реакцию на истёкшую сессию (`SessionLifecycleService`)
-добавит AG-0006 сам (D35: фичемодуль правит граф).
+**Как закрыто.** AG-0007 забрала себе и шаг 9 плана AG-0006: модуль, граф (старт, S0, S1.1–S1.5,
+заглушки S2 и S4.1), 7 реализаций роутер-интерфейсов, `AuthGuard` на `/intake`,
+`SessionExpiredHandler` вместо логирующей заглушки в `modules/tokens`, приложение
+на `MaterialApp.router`, гостевой режим (D43). `navigatorKey` остался в `CoreDiModule` —
+он общий с дебагом и уходит в `AppRouter` параметром.
+
+**Что осталось за рамками.** Дип-линки (заложены только корни путей), возврат «на то же место»
+после входа, настоящий набор защищённых роутов — сейчас гвард стоит на заглушке анкеты.
 
 **Откуда.** olamiz `modules/navigation`, D35; в olamiz — задача OZ-0009.
 
@@ -161,7 +163,8 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 
 - `git_rules/` перенесены из olamiz как есть (D28): GitLab и MR, ветки `develop` /
   `release-candidate`, канал `mobile_mrs` в Discord, два апрува, лимит MR 1000 строк.
-  Базовая ветка alimentgo — `main`. Привести к реальному процессу, когда он сложится.
+  Базовая ветка alimentgo — `staging` (уточнено в AG-0007, D28). Привести к реальному процессу,
+  когда он сложится.
 - Примеры в `code_rules/` частично из homecreditbank (`PasswordChangedEvent`, `otp_feature`,
   `PdfViewerScreen`, схемы в `assets/arch_pics/`) — заменять на примеры alimentgo по мере
   появления кода.

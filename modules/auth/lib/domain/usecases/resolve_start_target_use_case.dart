@@ -4,11 +4,12 @@ import 'package:auth/domain/repository_interfaces/registration_draft_repository.
 import 'package:core_contracts/core_contracts.dart';
 import 'package:tokens/tokens.dart';
 
-/// Куда вести на старте (SPEC §2): нет согласия с текущим текстом — S0,
-/// согласие есть, а сессии нет — вход, сессия жива — список дел без сети.
+/// Куда вести на старте (SPEC §2, D43): нет согласия с текущим текстом — S0,
+/// согласие есть — список дел, без сети и без входа.
 ///
-/// Сессию проверяет `TokensService.hasLiveSession` — единственная политика
-/// проверки на клиенте, её же спрашивает гвард.
+/// Сессию старт не спрашивает: приложение открывается гостем, а вход
+/// требует `AuthGuard` на защищённом экране. `TokensService` здесь остаётся
+/// ради чистки устройства — см. [_forgetDevice].
 class ResolveStartTargetUseCase
     extends UseCase<StartTarget, EmptyUseCaseParams> {
   const ResolveStartTargetUseCase({
@@ -36,15 +37,13 @@ class ResolveStartTargetUseCase
     // после согласия старт решается заново.
     if (!consent.isCurrent) return StartTarget.disclaimer;
 
-    return await _tokensService.hasLiveSession()
-        ? StartTarget.home
-        : StartTarget.login;
+    return StartTarget.home;
   }
 
   /// Согласия нет совсем — первый запуск или переустановка. Keychain на iOS
   /// переживает переустановку, а согласие в `SharedPreferences` — нет: без
-  /// чистки переустановленное приложение после S0 пустило бы в прежнюю
-  /// сессию мимо входа. Сбой чистки старт не останавливает.
+  /// чистки переустановленное приложение работало бы в прежней сессии,
+  /// которую человек не открывал. Сбой чистки старт не останавливает.
   Future<void> _forgetDevice() async {
     try {
       await _tokensService.clear();

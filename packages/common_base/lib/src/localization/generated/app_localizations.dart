@@ -573,6 +573,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вернуться ко входу'**
   String get authMailFailedBack;
+
+  /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь появятся ваши дела'**
+  String get stubCasesTitle;
+
+  /// Пояснение заглушки списка дел S2. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните анкету — приложение предложит план шагов и подготовит документы'**
+  String get stubCasesText;
+
+  /// Действие заглушки списка дел S2 — ведёт на анкету S4.1 через гвард входа. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполнить анкету'**
+  String get stubCasesAction;
+
+  /// Заголовок заглушки анкеты S4.1 до появления фичи intake. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета ещё не готова'**
+  String get stubIntakeTitle;
+
+  /// Пояснение заглушки анкеты S4.1. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экран появится в следующей задаче'**
+  String get stubIntakeText;
+
+  /// Действие заглушки анкеты S4.1 — возврат на список дел: пустое состояние без выхода — дефект (SPEC §7). Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'К списку дел'**
+  String get stubIntakeAction;
 }
 
 class _AppLocalizationsDelegate

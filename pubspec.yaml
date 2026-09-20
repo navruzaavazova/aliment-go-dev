@@ -18,6 +18,7 @@ workspace:
   - modules/debug_service
   - modules/ui_kit
   - modules/auth
+  - modules/navigation
 
 dependencies:
   flutter:
@@ -38,6 +39,8 @@ dependencies:
     path: modules/ui_kit
   auth:
     path: modules/auth
+  navigation:
+    path: modules/navigation
 
   # Нужны CoreDiModule: SharedPreferences и FlutterSecureStorage регистрируются в корне.
   shared_preferences: 2.5.5

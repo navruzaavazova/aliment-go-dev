@@ -1,29 +1,30 @@
 import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:navigation/navigation.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// Корневой виджет: локализация, тема кита и пустой экран.
+/// Корневой виджет: локализация, тема кита и граф маршрутов.
 ///
 /// Язык один — ru; любая локаль устройства уходит на него ([AppLocale.resolve]).
-/// Тема — [AlgTheme], светлая и тёмная по системе (D40): экраны предпроекта
-/// на стандартном Material (D23) получают цвета и шрифты кита. Навигация
-/// появится с `modules/navigation` (`docs/followups.md` §2).
+/// Тема — [AlgTheme], светлая и тёмная по системе (D40).
 ///
 /// Системные панели — прозрачные, иконки под яркость темы
 /// ([AlgTheme.overlayStyle]): `AppBar`, который делал бы это сам, в ките нет.
 ///
-/// [navigatorKey] общий с дебаг-оверлеем и HTTP-инспектором — они ходят
-/// мимо навигации приложения. [builder] — оверлею дебаг-кнопки.
+/// [routerConfig] строится один раз и приходит из DI: пересборка конфига
+/// на смене темы утащила бы за собой весь стек маршрутов. Ключ навигатора
+/// живёт внутри роутера — дебаг-оверлей и HTTP-инспектор берут тот же
+/// из DI и ходят мимо графа (D39). [builder] — оверлею дебаг-кнопки.
 class AlimentgoApp extends StatelessWidget {
-  const AlimentgoApp({this.navigatorKey, this.builder, super.key});
+  const AlimentgoApp({required this.routerConfig, this.builder, super.key});
 
-  final GlobalKey<NavigatorState>? navigatorKey;
+  final RouterConfig<UrlState> routerConfig;
   final TransitionBuilder? builder;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    navigatorKey: navigatorKey,
+  Widget build(BuildContext context) => MaterialApp.router(
+    routerConfig: routerConfig,
     debugShowCheckedModeBanner: false,
     theme: AlgTheme.light(),
     darkTheme: AlgTheme.dark(),
@@ -38,7 +39,6 @@ class AlimentgoApp extends StatelessWidget {
 
       return builder?.call(context, screen) ?? screen;
     },
-    home: const Scaffold(),
   );
 }
 

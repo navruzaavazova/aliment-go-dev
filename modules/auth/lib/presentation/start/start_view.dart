@@ -17,8 +17,6 @@ class StartView extends StatelessWidget {
         switch (target) {
           case StartTarget.disclaimer:
             router.goToDisclaimer(context);
-          case StartTarget.login:
-            router.goToLogin(context);
           case StartTarget.home:
             router.goToHome(context);
         }

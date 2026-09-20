@@ -65,18 +65,13 @@ void main() {
       verifyNever(tokensService.hasLiveSession);
     });
 
-    test('согласие есть, сессия жива — список дел', () async {
+    test('согласие есть — список дел, сессию старт не спрашивает', () async {
+      // D43: приложение открывается гостем, вход требует гвард
+      // на защищённом экране — не старт.
       when(consentRepository.read).thenAnswer((_) async => current);
-      when(tokensService.hasLiveSession).thenAnswer((_) async => true);
 
       expect(await resolve(), StartTarget.home);
-    });
-
-    test('согласие есть, сессии нет — вход', () async {
-      when(consentRepository.read).thenAnswer((_) async => current);
-      when(tokensService.hasLiveSession).thenAnswer((_) async => false);
-
-      expect(await resolve(), StartTarget.login);
+      verifyNever(tokensService.hasLiveSession);
     });
 
     test('чистка упала — всё равно S0, причина в логе', () async {

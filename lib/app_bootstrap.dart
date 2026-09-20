@@ -14,6 +14,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:debug_service/debug_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
 
 /// Composition root приложения: флейвор → логи → DI → прокси → корень.
@@ -134,10 +135,12 @@ abstract final class AppBootstrap {
   )();
 
   static Widget _buildApp() {
+    // Ключ нужен только дебаг-оверлею: продуктовая навигация ходит через
+    // конфиг роутера, внутри которого лежит этот же ключ.
     final navigatorKey = _coreModule.get<GlobalKey<NavigatorState>>();
 
     return AlimentgoApp(
-      navigatorKey: navigatorKey,
+      routerConfig: _coreModule.get<RouterConfig<UrlState>>(),
       builder: _isDebugAvailable
           ? (context, child) => DebugOverlay(
               navigatorKey: navigatorKey,

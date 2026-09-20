@@ -8,7 +8,7 @@
 а `dart_code_linter` 4.3.0 — `>=10 <15`. Один pub workspace — один резолв, конфликт
 неразрешим; рабочая связка одна: `auto_route: 11.1.0` + `auto_route_generator: 10.6.0`
 + `build_runner: 2.16.1`. Все три — точный пин, как и остальные зависимости проекта.
-Связка подобрана под Flutter olamiz; при переносе каркаса проверяется сборкой на Flutter из `.fvmrc`.
+Связка подобрана под Flutter olamiz и проверена сборкой на Flutter 3.47.2 из `.fvmrc` (AG-0007).
 
 ## Где что лежит
 
@@ -18,7 +18,8 @@ modules/navigation/lib/
                    transitions/ — транзишны переходов
   screen_wrappers/ врапперы экранов с @RoutePage() (в том числе враппер флоу с AutoRouter)
   router_impls/    реализации <feature>_router-интерфейсов
-  guards/          гварды (появятся со входом, основной проект)
+  guards/          гварды роутов
+  services/        сервисы, которым нужен граф: реакция на истёкшую сессию
   stubs/           временные заглушки экранов, которых ещё нет
   di/              navigation_di_module.dart
   navigation.dart  барел: DI-модуль и UrlState, не более
@@ -34,7 +35,9 @@ modules/navigation/lib/
 ```dart
 @AutoRouterConfig(replaceInRouteName: 'ScreenWrapper,Route')
 class AppRouter extends RootStackRouter {
-  AppRouter({super.navigatorKey});
+  AppRouter({required this.authGuard, super.navigatorKey});
+
+  final AuthGuard authGuard;
 
   @override
   List<AutoRoute> get routes => <AutoRoute>[
@@ -115,14 +118,22 @@ class CasesScreenWrapper extends StatelessWidget {
 Гвард — второй рубеж после экрана, который принял решение первым. Критерий проверки
 у обоих обязан быть один, источник истины — сервис, а не собственная копия логики.
 Гвард вешается на роут (`guards: <AutoRouteGuard>[...]`) и живёт в DI: ему нужны сервисы.
-В alimentgo гварды появятся вместе со входом (основной проект, ⏳ Q10).
+В граф он приходит параметром конструктора `AppRouter` — сам роутер к контейнеру не ходит.
+В alimentgo это `AuthGuard` на `TokensService.hasLiveSession` — тот же источник, что у старта
+(AG-0007, D43).
+
+**Простой редирект.** Метода `resolver.redirect` в auto_route 11 нет — в 11.0.0 его
+переименовали в `redirectUntil`. Увести на другой экран, не возвращая потом «на место», —
+это `router.push(<роут>)` плюс `resolver.next(false)`: ровно то, что делает штатная фабрика
+`AutoRouteGuard.redirect`. Защищённый роут в стек не встаёт, «назад» возвращает туда, откуда
+пришли. Так сейчас работает `AuthGuard` (AG-0007).
 
 **Редирект с возвратом на место.** `redirectUntil` в auto_route 11 ставит роут поверх и
 ждёт `resolver.next()`: по `next(true)` он снимает свой роут одним движением и продолжает
 исходную навигацию. Экран, на который увели, получает `resolver.next` колбэком в аргументах
 роута и зовёт его по успеху; закрытие роута крестиком или системным «назад» `redirectUntil`
-замечает сам и отвечает `next(false)`. Гвард, который ещё не висит ни на одном роуте, в
-`AppRouter` не передают: неиспользуемое поле у нас ошибка анализатора.
+замечает сам и отвечает `next(false)`. Цена — новый аргумент роута и опциональный колбэк
+в экране входа, поэтому в alimentgo он ждёт настоящих защищённых экранов.
 
 ## Транзишны
 
