@@ -23,6 +23,10 @@ dependencies:
   common_base:
     path: ../../packages/common_base
 
+  # Logger — им пишется уход на вход по истёкшей сессии.
+  core_contracts:
+    path: ../../packages/core_contracts
+
   # Проверка сессии для AuthGuard — тот же источник, что у старта.
   tokens:
     path: ../tokens
@@ -42,8 +46,6 @@ dev_dependencies:
   build_runner: 2.16.1
   mocktail: 1.0.5
   # Моки корневого скоупа для экранов входа в тестах графа.
-  core_contracts:
-    path: ../../packages/core_contracts
   network:
     path: ../../packages/network
 
