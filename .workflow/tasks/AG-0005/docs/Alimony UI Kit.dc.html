@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(402px,1fr));gap:20px;align-items:start}
+.card{background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-card);padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card-w{grid-column:span 2}
+.ct{margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)}
+.cs{margin:0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.tok{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--olz-on-surface-variant);background:var(--olz-neutral-tint-fill);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.stage{background:var(--olz-background);border:1px dashed var(--olz-outline);border-radius:var(--olz-radius-field);padding:14px;display:flex;flex-direction:column;gap:10px}
+.stage-row{flex-direction:row;flex-wrap:wrap;align-items:center}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:0;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-success{background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)}
+.pill-error{background:var(--olz-tint-error);border:1px solid var(--olz-border-error);color:var(--olz-error)}
+.badge-wait{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.doc{display:flex;align-items:center;gap:10px;min-height:40px}
+.doc-t{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface)}
+.sk{border-radius:6px;background:linear-gradient(90deg,var(--olz-shimmer-base) 0%,var(--olz-shimmer-hi) 45%,var(--olz-shimmer-base) 90%);background-size:220% 100%;animation:olz-shimmer var(--olz-duration-shimmer) linear infinite}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.kv-l{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.kv-v{font:var(--olz-text-row-title);color:var(--olz-on-surface);text-align:right;max-width:62%}
+.hair{height:1px;margin-left:14px;background:var(--olz-outline-variant)}
+.sw{display:flex;align-items:center;gap:12px}
+.swatch{width:44px;height:44px;border-radius:12px;border:1px solid var(--olz-outline-variant);flex:none}
+.fpill{display:inline-flex;align-items:center;height:48px;padding:0 18px;border-radius:var(--olz-radius-pill);background:var(--olz-container-high);border:1px solid var(--olz-outline-variant);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-muted)}
+.fpill-on{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary);font:var(--olz-text-chip)}
+.type{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--olz-outline-variant)}
+.lrow{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;font:var(--olz-text-row-title);color:var(--olz-accent-text)}
+.metric{margin:0;font:var(--olz-text-metric);color:var(--olz-on-surface)}
+.mcap{margin:2px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.frow{display:flex;align-items:center;gap:12px;min-height:56px;padding:11px 14px}
+.kvf{display:flex;align-items:flex-start;gap:12px;padding:7px 0}
+.kvf-l{flex:none;width:112px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);padding-top:2px}
+.kvf-v{flex:1;min-width:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)}
+.edit{display:inline-flex;align-items:center;gap:6px;min-height:44px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.hair0{height:1px;background:var(--olz-outline-variant)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.frame{width:220px;flex:none;border:1px solid var(--olz-outline);border-radius:22px;background:var(--olz-background);overflow:hidden;position:relative}
+.lbl{position:absolute;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--olz-accent-text);background:var(--olz-container-low);border:1px solid var(--olz-border-primary);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.rule{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--olz-outline-variant);font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.rule b{flex:none;width:22px;color:var(--olz-accent-text);font:var(--olz-text-row-strong)}
+@keyframes olz-pulse{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.4);opacity:0}}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">UI-кит · приложение для взыскателей алиментов</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 40px">База — Olamiz Design System: токены, шрифты, компоненты кита берутся как есть. Здесь — то, что добавляет приложение: словарь статусов, паттерны экранов и правила их применения. Каждый паттерн подписан токенами, чтобы Flutter-разработчик собрал его без макета.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:-28px 0 40px">Экраны: <a href="00 Карта экранов.dc.html">карта экранов</a> · <a href="01 Онбординг и вход.dc.html">01 Вход</a> · <a href="02 Дела.dc.html">02 Дела</a> · <a href="03 Анкета.dc.html">03 Анкета</a> · <a href="04 Разбор.dc.html">04 Разбор</a> · <a href="05 План.dc.html">05 План</a> · <a href="06 Документы и подачи.dc.html">06 Документы</a></p>
+
+<section class="sec" id="k1">
+<h2 class="sec-h"><a class="oid" href="#k1">01</a>Цвет и словарь статусов</h2>
+<p class="sec-d">Цвет читается без подписи. Правило унаследовано от Olamiz и переведено на предмет: <b>жёлтый — ждём ответа второй стороны</b> (пристав, суд); синий тинт — нужно действие пользователя; нейтральный — ещё в работе у нас; зелёный — готово; красный тинт — тупик, из которого есть выход (отписка → жалоба).</p>
+<div class="grid">
+<div class="card">
+<p class="ct">Семантика</p>
+<div class="sw"><span class="swatch" style="background:var(--olz-tertiary)"></span><div><p class="ct" style="font:var(--olz-text-row-title)">Ждём пристава</p><p class="cs"><span class="tok">--olz-tertiary</span> на <span class="tok">--olz-on-tertiary</span> · плотный, не тинт</p></div></div>
+<div class="sw"><span class="swatch" style="background:var(--olz-tint-primary);border-color:var(--olz-border-primary)"></span><div><p class="ct" style="font:var(--olz-text-row-title)">Нужно ваше участие</p><p class="cs"><span class="tok">--olz-tint-primary</span> + <span class="tok">--olz-accent-text</span></p></div></div>
+<div class="sw"><span class="swatch" style="background:var(--olz-container-high)"></span><div><p class="ct" style="font:var(--olz-text-row-title)">В работе у нас</p><p class="cs"><span class="tok">--olz-container-high</span> + <span class="tok">--olz-on-surface-variant</span></p></div></div>
+<div class="sw"><span class="swatch" style="background:var(--olz-tint-success);border-color:var(--olz-border-success)"></span><div><p class="ct" style="font:var(--olz-text-row-title)">Готово</p><p class="cs"><span class="tok">--olz-tint-success</span> + <span class="tok">--olz-success</span></p></div></div>
+<div class="sw"><span class="swatch" style="background:var(--olz-tint-error);border-color:var(--olz-border-error)"></span><div><p class="ct" style="font:var(--olz-text-row-title)">Отписка / стоп</p><p class="cs"><span class="tok">--olz-tint-error</span> + <span class="tok">--olz-error</span> · всегда с выходом</p></div></div>
+</div>
+<div class="card">
+<p class="ct">DocStatus · статус документа</p>
+<p class="cs">Пилюля 24 px, <span class="tok">--olz-text-chip-sm</span>, капс — свойство стиля. Иконка слева в строке документа дублирует статус.</p>
+<div class="stage stage-row">
+<span class="pill pill-success"><span class="msr" style="font-size:14px;font-variation-settings:'FILL' 1">check_circle</span>ГОТОВ</span>
+<span class="pill pill-primary">НУЖНЫ ДАННЫЕ</span>
+<span class="pill pill-neutral">В РАБОТЕ</span>
+<span class="pill pill-error">ОТПИСКА</span>
+<span class="pill pill-neutral">ОТВЕТА НЕТ</span>
+<span class="pill pill-success" style="height:28px"><span class="msr" style="font-size:14px;font-variation-settings:'FILL' 1">check_circle</span>ГОТОВ К ПОДАЧЕ</span>
+<span class="pill pill-primary" style="height:28px">НУЖНЫ ДАННЫЕ · 1 ПОЛЕ</span>
+<span class="pill pill-neutral" style="height:28px">ШАБЛОН ГОТОВИТСЯ</span>
+<span class="pill pill-primary">ЗАПОЛНИТЬ</span>
+</div>
+<p class="cs">ready · missing_fields · template_pending · formal_reply · no_response</p>
+<p class="cs">Пилюля 24 — внутри списка и строки. Пилюля 28 — заголовок экрана документа и правый край карточки дела. Счётчик добавляется через точку: «НУЖНЫ ДАННЫЕ · 1 ПОЛЕ».</p>
+</div>
+<div class="card">
+<p class="ct">WaitBadge · срок ответа</p>
+<p class="cs">Геометрия <span class="tok">StatusBadge</span>: радиус 6, отступ 6×12, <span class="tok">--olz-text-caps</span>. Единственное место жёлтого. Иконка <span class="tok">schedule</span> 14.</p>
+<div class="stage stage-row">
+<span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ ПРИСТАВА</span>
+<span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ</span>
+<span class="badge-wait">16 РАБОЧИХ ДНЕЙ</span>
+</div>
+<p class="cs">Сокращение «раб. дн.» — только в подписи под прогрессом, не в бейдже.</p>
+</div>
+<div class="card">
+<p class="ct">CasePill · статус дела</p>
+<div class="stage stage-row">
+<span class="pill pill-primary" style="height:28px">ЧЕРНОВИК</span>
+<span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span>
+<span class="pill pill-neutral" style="height:28px">ПЛАН УСТАРЕЛ</span>
+<span class="pill pill-error" style="height:28px">НУЖЕН ЮРИСТ</span>
+</div>
+<p class="cs">draft · awaiting_reply · plan_stale · stop</p>
+</div>
+</div>
+</section>
+
+<section class="sec" id="k2">
+<h2 class="sec-h"><a class="oid" href="#k2">02</a>Типографика — роли в приложении</h2>
+<p class="sec-d">Только токены <span class="tok">--olz-text-*</span>. Manrope — заголовки и числа, Inter — всё остальное. Минимум 12 px. Ни один экран не задаёт кегль напрямую.</p>
+<div class="grid">
+<div class="card card-w">
+<div class="type"><span style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display)">Разбираем ваше дело</span><span class="tok">display · заголовок состояния, S6</span></div>
+<div class="type"><span style="font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1)">Ходатайство об аресте счетов</span><span class="tok">h1 · название документа, заголовок экрана без шапки</span></div>
+<div class="type"><span style="font:var(--olz-text-h2)">Пристав бездействует</span><span class="tok">h2 · ScreenHeader.title</span></div>
+<div class="type"><span style="font:var(--olz-text-metric)">14</span><span class="tok">metric · сводка плана, StickyBottomBar</span></div>
+<div class="type"><span style="font:var(--olz-text-card-title)">Пристав бездействует</span><span class="tok">card-title · карточка дела</span></div>
+<div class="type"><span style="font:var(--olz-text-row-strong)">Подайте базовые ходатайства</span><span class="tok">row-strong · заголовок шага, вопроса</span></div>
+<div class="type"><span style="font:var(--olz-text-row)">Заявление о ходе производства</span><span class="tok">row · строка документа, тело</span></div>
+<div class="type"><span style="font:var(--olz-text-row-title)">Не через Госуслуги — лично под штамп</span><span class="tok">row-title · акцентная строка, значение в KV</span></div>
+<div class="type"><span style="font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)">Придут не одновременно. Отписка — тоже бездействие.</span><span class="tok">secondary · пояснение</span></div>
+<div class="type"><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">5 документов · одним визитом · штамп на каждом</span><span class="tok">caption · мета под заголовком</span></div>
+<div class="type" style="border-bottom:none"><span class="caps">СЕЙЧАС · 2 ШАГА</span><span class="tok">caps · заголовок группы</span></div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="k3">
+<h2 class="sec-h"><a class="oid" href="#k3">03</a>Компоненты Olamiz — как применяются</h2>
+<p class="sec-d">Имена — буква в букву из Flutter-кита. Здесь только те, что использованы в потоке A, с их вариантами и правилом выбора.</p>
+<div class="grid">
+<div class="card">
+<p class="ct">AppButton</p>
+<p class="cs">Одно главное действие на экран — <span class="tok">primaryGlow</span> в липкой панели. <span class="tok">primary</span> без свечения — «Дальше» в анкете. Выключенное — состояние, не вариант.</p>
+<div class="stage">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ bGlow }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ bPrimary }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ bSecondary }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ bDisabled }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ bText }}" hint-size="100%,46px"></x-import>
+</div>
+</div>
+<div class="card">
+<p class="ct">InfoBanner</p>
+<p class="cs"><span class="tok">info</span> — правило платформы там, где возник вопрос. <span class="tok">surface</span> — допущение модели с действием «Это не так». <span class="tok">warning</span> не используется: жёлтый занят сроком.</p>
+<div class="stage">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibInfo }}" hint-size="100%,64px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibSurface }}" hint-size="100%,72px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibLock }}" hint-size="100%,64px"></x-import>
+</div>
+</div>
+<div class="card">
+<p class="ct">ScreenHeader · SegmentedTabs · StepProgress</p>
+<p class="cs">Шапка всегда <span class="tok">back</span>: заголовок + подзаголовок с контекстом («Анкета · шаг 2 из 5»). Разделы дела — сегменты. Прогресс — полоса 4 px без подписи.</p>
+<div class="stage">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr }}" hint-size="100%,46px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr40 }}" hint-size="100%,4px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabs }}" hint-size="100%,36px"></x-import>
+</div>
+</div>
+<div class="card">
+<p class="ct">AppTextField</p>
+<p class="cs">Высота 56, кегль 16. Ошибка — что не так и зачем поле нужно. Необязательное — «· необязательно» в лейбле и ссылка «Не знаю» рядом.</p>
+<div class="stage">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="ФИО" value="Иванов Павел Андреевич" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес регистрации" hint="Город, улица, дом" on-change="{{ noop }}" state="error" error-text="Нужен для шапки документа" hint-size="100%,100px"></x-import>
+<div style="display:flex;align-items:center;gap:12px;min-width:0"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Фактический адрес · необязательно" hint="Если известен" on-change="{{ noop }}" style="flex:1 1 0;min-width:0" hint-size="100%,80px"></x-import><span style="flex:none;margin-top:20px;font:var(--olz-text-chip);color:var(--olz-accent-text)">Не знаю</span></div>
+</div>
+</div>
+<div class="card">
+<p class="ct">SheetOptionRow · ChecklistRow · FilterPill</p>
+<p class="cs">Один ответ — радио-строки. Несколько — чекбокс-строки. Короткие «Да / Нет / Не знаю» — чипы формы 48. Чипы ситуации — <span class="tok">FilterPill</span> со свечением при выборе.</p>
+<div class="stage">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Работает неофициально" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не работает" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ ck }}" hint-size="100%,54px"></x-import>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span><span class="fpill">Не знаю</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Пристав бездействует" selected="{{ t }}" hint-size="auto,48px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Должник скрывается" hint-size="auto,48px"></x-import></div>
+</div>
+</div>
+<div class="card">
+<p class="ct">EmptyState · Toast · AlertCard</p>
+<p class="cs">Пустое состояние всегда с действием. Тост — непрозрачный, 3 с. <span class="tok">AlertCard error</span> — единственный экран-тупик (<span class="tok">stop</span>), и у него два выхода.</p>
+<div class="stage">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.Toast" dc-props="{{ toast }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AlertCard" dc-props="{{ alert }}" hint-size="100%,190px"></x-import>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="k4">
+<h2 class="sec-h"><a class="oid" href="#k4">04</a>Паттерны приложения</h2>
+<p class="sec-d">Составные блоки из токенов Olamiz. Все карточки — стекло L1: <span class="tok">--olz-glass</span>, граница <span class="tok">--olz-outline-variant</span>, радиус 20, тени нет.</p>
+<div class="grid">
+<div class="card">
+<p class="ct">StepCard · шаг плана</p>
+<p class="cs">Номер в круге 28 (<span class="tok">tint-primary</span>; нейтральный — для «потом»). Заголовок <span class="tok">row-strong</span>, мета <span class="tok">caption</span>. Шаг с документами раскрыт: WaitBadge, список DocRow с волосяными линиями. Трекинга в карточке нет — он в «Моих подачах».</p>
+<div class="stage">
+<div class="glass" style="display:flex;align-items:center;gap:12px;padding:12px 14px">
+<span class="num">1</span>
+<div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong)">Проверьте должника в сервисе «Розыск» ФССП</p><p class="cs" style="margin-top:3px">Проверить · без документов · 5 минут</p></div>
+<span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span>
+</div>
+<div class="glass" style="padding:12px 14px 14px">
+<div style="display:flex;align-items:flex-start;gap:12px"><span class="num">2</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong)">Подайте базовые ходатайства — все сразу</p><p class="cs" style="margin-top:3px">5 документов · одним визитом</p></div></div>
+<div style="margin:12px 0 10px"><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ ПРИСТАВА</span></div>
+<div style="border-top:1px solid var(--olz-outline-variant)">
+<div class="doc" style="border-bottom:1px solid var(--olz-outline-variant)"><span class="msr" style="font-size:18px;color:var(--olz-success);font-variation-settings:'FILL' 1">check_circle</span><span class="doc-t">Заявление о ходе производства</span><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">download</span></div>
+<div class="doc" style="border-bottom:1px solid var(--olz-outline-variant)"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">edit_note</span><span class="doc-t">Арест счетов и имущества</span><span class="pill pill-primary">НУЖНЫ ДАННЫЕ</span></div>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">schedule</span><span class="doc-t" style="color:var(--olz-on-surface-variant)">Ограничение выезда</span><span class="pill pill-neutral">В РАБОТЕ</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="card">
+<p class="ct">DocRow · строка документа</p>
+<p class="cs">Высота 40, иконка 18 по статусу: <span class="tok">check_circle</span> зелёная заливка · <span class="tok">edit_note</span> акцент · <span class="tok">schedule</span> приглушённый. Справа — действие (<span class="tok">download</span>) или DocStatus, никогда оба.</p>
+<div class="stage" style="gap:0">
+<div class="doc" style="border-bottom:1px solid var(--olz-outline-variant)"><span class="msr" style="font-size:18px;color:var(--olz-success);font-variation-settings:'FILL' 1">check_circle</span><span class="doc-t">Готовый документ</span><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">download</span></div>
+<div class="doc" style="border-bottom:1px solid var(--olz-outline-variant)"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">edit_note</span><span class="doc-t">Не хватает данных</span><span class="pill pill-primary">НУЖНЫ ДАННЫЕ</span></div>
+<div class="doc" style="border-bottom:1px solid var(--olz-outline-variant)"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">schedule</span><span class="doc-t" style="color:var(--olz-on-surface-variant)">Шаблон готовится</span><span class="pill pill-neutral">В РАБОТЕ</span></div>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-error)">arrow_forward</span><span class="doc-t">Получена отписка</span><span class="pill pill-error">ОТПИСКА</span></div>
+</div>
+</div>
+<div class="card">
+<p class="ct">CaseCard · карточка дела</p>
+<p class="cs">Отвечает на два вопроса: что сейчас и когда срок. Заголовок <span class="tok">card-title</span>, статус справа, прогресс срока и подписи «N из 16 рабочих дней» / «ответ до …».</p>
+<div class="stage">
+<div class="glass" style="display:flex;flex-direction:column;gap:10px;padding:14px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-card-title)">Пристав бездействует</p><p class="cs" style="margin-top:3px">Иванов П. А. · долг 320 000 ₽ · Москва</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr31 }}" hint-size="100%,4px"></x-import>
+<div style="display:flex;justify-content:space-between;gap:12px"><span class="cs" style="color:var(--olz-on-surface-variant)">5 из 16 рабочих дней</span><span class="cs">ответ до 12 октября</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill pill-primary">2 ДОКУМЕНТА ГОТОВЫ</span><span class="pill pill-neutral">ШАГ 2 ИЗ 10</span></div>
+</div>
+</div>
+</div>
+<div class="card">
+<p class="ct">PlanSummary · сводка плана</p>
+<p class="cs">Три числа <span class="tok">metric</span> в одном стекле, разделены волосяными линиями. Ближайший срок — <span class="tok">accent-text</span>, единственный цветной.</p>
+<div class="stage">
+<div class="glass" style="display:flex;padding:12px 0">
+<div style="flex:1;padding:0 14px;border-right:1px solid var(--olz-outline-variant)"><p style="margin:0;font:var(--olz-text-metric)">10</p><p class="cs" style="margin-top:2px">шагов</p></div>
+<div style="flex:1;padding:0 14px;border-right:1px solid var(--olz-outline-variant)"><p style="margin:0;font:var(--olz-text-metric)">14</p><p class="cs" style="margin-top:2px">документов</p></div>
+<div style="flex:1.2;padding:0 14px"><p style="margin:0;font:var(--olz-text-metric);color:var(--olz-accent-text);white-space:nowrap">12 окт</p><p class="cs" style="margin-top:2px">ближайший срок</p></div>
+</div>
+</div>
+</div>
+<div class="card">
+<p class="ct">KeyValueList · паспорт документа</p>
+<p class="cs">Ключ <span class="tok">row</span> приглушённый слева, значение <span class="tok">row-title</span> справа не шире 62 %. Линии с отступом 14. Срок — WaitBadge вместо текста.</p>
+<div class="stage">
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Пристав Смирнова А. В., Тверской ОСП</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Как подать</span><span class="kv-v">Лично под штамп или почтой с описью</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Срок ответа</span><span class="badge-wait">16 РАБОЧИХ ДНЕЙ</span></div>
+</div>
+</div>
+</div>
+<div class="card">
+<p class="ct">SectionCaps · заголовок группы</p>
+<p class="cs"><span class="tok">--olz-text-caps</span>, трекинг <span class="tok">--olz-tracking-caps</span>, отступ слева 4. Группы плана по времени: СЕЙЧАС · ПОТОМ · ЕСЛИ. Счётчик через точку.</p>
+<div class="stage">
+<p class="caps">СЕЙЧАС · 2 ШАГА</p>
+<p class="caps">ПОТОМ</p>
+<p class="caps">ЕСЛИ · 5 ШАГОВ НАГОТОВЕ</p>
+<div style="background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card);padding:12px 14px"><p style="margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)"><b style="color:var(--olz-on-surface);font-weight:600">Нет ответа или отписка</b> → жалоба начальнику ОСП</p></div>
+</div>
+<p class="cs">Условные шаги — нейтральный тинт вместо стекла: они ещё не наступили.</p>
+</div>
+<div class="card">
+<p class="ct">StickyActionBar · липкое действие</p>
+<p class="cs">Слой L3: поверхность 94 %, грань сверху, блюр. Одна кнопка <span class="tok">primaryGlow lg54</span>, под ней подсказка <span class="tok">caption</span> по центру. Отступ снизу 42 — под home-индикатор.</p>
+<div class="stage" style="padding:0;overflow:hidden">
+<div style="height:40px;background:var(--olz-background)"></div>
+<div style="padding:12px 20px 18px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant)">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ bGlow }}" hint-size="100%,54px"></x-import>
+<p class="cs" style="margin-top:8px;text-align:center">Ещё 3 документа появятся здесь, когда будут готовы</p>
+</div>
+</div>
+</div>
+<div class="card">
+<p class="ct">PlanSkeleton · ожидание</p>
+<p class="cs">Скелет будущего плана вместо спиннера: те же номера и строки. Шиммер 1,5 с (<span class="tok">olz-shimmer</span>). Стадии: <span class="tok">check_circle</span> → <span class="tok">Spinner</span> → <span class="tok">radio_button_unchecked</span>.</p>
+<div class="stage">
+<div class="glass" style="padding:14px 16px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;margin-bottom:12px"><span class="sk" style="width:140px;height:14px"></span><span class="sk" style="width:60px;height:22px;border-radius:var(--olz-radius-pill)"></span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--olz-outline-variant)"><span class="num">1</span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:80%;height:12px"></span><span class="sk" style="width:45%;height:10px"></span></div></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0 0;border-top:1px solid var(--olz-outline-variant)"><span class="num" style="background:var(--olz-container-high);color:var(--olz-on-surface-muted)">2</span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:66%;height:12px"></span><span class="sk" style="width:52%;height:10px"></span></div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px"><span class="msr" style="font-size:20px;color:var(--olz-success);font-variation-settings:'FILL' 1">check_circle</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-muted)">Изучили ситуацию</span></div>
+<div style="display:flex;align-items:center;gap:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.Spinner" dc-props="{{ spinner }}" hint-size="20px,20px"></x-import><span style="font:var(--olz-text-row-strong)">Сверяем с правилами</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-disabled)">radio_button_unchecked</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-disabled)">Подбираем документы</span></div>
+</div>
+</div>
+</div>
+<div class="card">
+<p class="ct">SubmissionCard · подача</p>
+<p class="cs">Документ, канал и дата, статус ответа. Пока ждём — прогресс рабочих дней. Отписка — красный тинт и строка-выход: какой документ добавлен в план.</p>
+<div class="stage">
+<div class="glass" style="padding:12px 14px 14px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong)">Заявление о ходе производства</p><p class="cs" style="margin-top:3px">Подано лично 18.09.2026 · штамп есть</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ</span></div>
+<div style="margin-top:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr31 }}" hint-size="100%,4px"></x-import></div>
+<div style="display:flex;justify-content:space-between;margin-top:8px"><span class="cs" style="color:var(--olz-on-surface-variant)">5 из 16 рабочих дней</span><span class="cs">ответ до 12 октября</span></div>
+</div>
+<div class="glass" style="padding:12px 14px 14px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong)">Расчёт задолженности</p><p class="cs" style="margin-top:3px">Подано лично 01.06.2024 · ответ 20.06.2024</p></div><span class="pill pill-error" style="height:28px">ОТПИСКА</span></div>
+<div style="display:flex;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)"><span class="msr" style="font-size:18px;color:var(--olz-error);flex:none;margin-top:1px">arrow_forward</span><p style="margin:0;font:var(--olz-text-row-title)">Отписка — основание для жалобы начальнику ОСП. Документ добавлен в план.</p></div>
+</div>
+</div>
+</div>
+<div class="card">
+<p class="ct">PickerField · выбор из справочника</p>
+<p class="cs">Как AppTextField, но с иконкой слева, двумя строками и <span class="tok">expand_more</span>. Для ОСП, региона, документа из каталога.</p>
+<div class="stage">
+<p class="cs" style="margin-bottom:-4px">Отдел судебных приставов · из справочника</p>
+<div style="background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-field)">
+<div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">location_on</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-field-filled)">Тверской ОСП ГУФССП по Москве</p><p class="cs" style="margin-top:2px">77 · Москва · ул. Долгоруковская, 33</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="k5">
+<h2 class="sec-h"><a class="oid" href="#k5">05</a>Каркас экрана</h2>
+<p class="sec-d">Один каркас на все экраны потока: шапка не скроллится, контент — одноколоночная сетка с промежутком 12, липкая панель лежит поверх и перекрывает низ списка. Значения — из <span class="tok">tokens/shapes.css</span>, ни одно не задаётся числом в экране.</p>
+<div class="grid">
+<div class="card card-w">
+<p class="ct">Геометрия · iPhone 402 × 874</p>
+<p class="cs">Безопасные зоны корпуса: сверху 58 (статус-бар + запас), снизу 34 (home-индикатор). Липкая панель сама добавляет 42 снизу — под индикатор.</p>
+<div class="stage" style="flex-direction:row;gap:28px;align-items:flex-start;padding:22px 18px">
+<div class="frame" style="height:340px;display:flex;flex-direction:column">
+<div style="height:34px;background:var(--olz-neutral-tint-fill);border-bottom:1px dashed var(--olz-outline)"></div>
+<div style="flex:none;padding:4px 12px 8px;border-bottom:1px dashed var(--olz-outline);background:color-mix(in srgb,var(--olz-primary) 6%,transparent)"><div style="height:30px;border-radius:6px;background:var(--olz-container-high)"></div></div>
+<div style="flex:1;min-height:0;padding:8px 12px;display:flex;flex-direction:column;gap:7px">
+<div style="height:46px;border-radius:12px;background:var(--olz-glass);border:1px solid var(--olz-outline-variant)"></div>
+<div style="height:46px;border-radius:12px;background:var(--olz-glass);border:1px solid var(--olz-outline-variant)"></div>
+<div style="height:46px;border-radius:12px;background:var(--olz-glass);border:1px solid var(--olz-outline-variant)"></div>
+</div>
+<div style="flex:none;padding:8px 12px 24px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant)"><div style="height:32px;border-radius:10px;background:var(--olz-primary)"></div></div>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">
+<div class="kv" style="padding:0;min-height:0"><span class="kv-l">Отступ экрана по бокам</span><span class="kv-v"><span class="tok">--olz-screen-padding</span> 20</span></div>
+<div class="kv" style="padding:0;min-height:0"><span class="kv-l">Промежуток в скролле</span><span class="kv-v"><span class="tok">--olz-grid-gap</span> 12</span></div>
+<div class="kv" style="padding:0;min-height:0"><span class="kv-l">Шапка</span><span class="kv-v">padding 4 · 20 · 12 · заголовок + <span class="tok">StepProgress</span> через 10</span></div>
+<div class="kv" style="padding:0;min-height:0"><span class="kv-l">Липкая панель</span><span class="kv-v">padding 12 · 20 · 42 · грань сверху · blur 20</span></div>
+<div class="kv" style="padding:0;min-height:0"><span class="kv-l">Верх / низ корпуса</span><span class="kv-v">58 / 34 — без липкой панели</span></div>
+<div class="kv" style="padding:0;min-height:0"><span class="kv-l">Два поля в строку</span><span class="kv-v">grid 1fr 1fr, gap 10; номер + дата — 1.4fr 1fr</span></div>
+</div>
+</div>
+<p class="cs">Экран центрированного типа (пусто, ошибка, ожидание, «Аккаунт готов») заменяет скролл на колонку с <span class="tok">justify-content:center</span> и нижним запасом 60–80, чтобы блок не сидел ровно посередине.</p>
+</div>
+<div class="card">
+<p class="ct">Шапки · четыре типа</p>
+<p class="cs">Корневой экран — крупный заголовок <span class="tok">display</span> слева и <span class="tok">IconCircleButton</span> справа. Все остальные — <span class="tok">ScreenHeader back</span> с подзаголовком-контекстом. Прогресс анкеты и разбора — полоса 4 под шапкой.</p>
+<div class="stage">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><p style="margin:0;font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display)">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr }}" hint-size="100%,46px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrStep }}" hint-size="100%,46px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr40 }}" hint-size="100%,4px"></x-import>
+</div>
+<p class="cs">Подзаголовок всегда отвечает «где я»: «Анкета · шаг 2 из 5», «Иванов П. А. · план от 18 сентября», «Дело Иванова · правка факта».</p>
+</div>
+<div class="card">
+<p class="ct">Заголовок внутри контента</p>
+<p class="cs">Если у экрана нет <span class="tok">ScreenHeader</span> с названием (вход, регистрация, документ), название живёт первым блоком скролла: <span class="tok">h1</span> + <span class="tok">secondary</span>, отступ сверху 8.</p>
+<div class="stage">
+<div><p style="margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1)">Введите код из письма</p><p style="margin:4px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)">Отправили шестизначный код на m.ivanova@mail.ru. Письмо может попасть в «Спам».</p></div>
+<div class="hair0"></div>
+<div><span class="pill pill-primary" style="height:28px">НУЖНЫ ДАННЫЕ · 1 ПОЛЕ</span><p style="margin:10px 0 0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1)">Ходатайство об аресте счетов и имущества</p></div>
+</div>
+<p class="cs">На экране документа статус стоит <b style="font-weight:600">над</b> названием: сначала что можно сделать, потом что это.</p>
+</div>
+</div>
+</section>
+
+<section class="sec" id="k6">
+<h2 class="sec-h"><a class="oid" href="#k6">06</a>Паттерны дела, анкеты и разбора</h2>
+<p class="sec-d">Блоки, которые появились на экранах 02–06 и повторяются между ними. Собраны из тех же токенов: стекло L1, волосяные линии, метрики <span class="tok">metric</span>.</p>
+<div class="grid">
+
+<div class="card">
+<p class="ct">MetricStrip · полоса чисел</p>
+<p class="cs">Два–три числа в ряд, разделены вертикальными волосяными линиями, подпись <span class="tok">caption</span> под каждым. Цветом выделяется не больше одного числа. Прочерк «—» вместо нуля, когда значения ещё нет.</p>
+<div class="stage">
+<div class="glass" style="display:flex;padding:12px 0">
+<div style="flex:1;padding:0 14px;border-right:1px solid var(--olz-outline-variant)"><p class="metric" style="color:var(--olz-success)">6</p><p class="mcap">готовы</p></div>
+<div style="flex:1;padding:0 14px;border-right:1px solid var(--olz-outline-variant)"><p class="metric" style="color:var(--olz-accent-text)">3</p><p class="mcap">нужны данные</p></div>
+<div style="flex:1;padding:0 14px"><p class="metric" style="color:var(--olz-on-surface-muted)">5</p><p class="mcap">в работе</p></div>
+</div>
+<div class="glass" style="display:flex;padding:12px 0">
+<div style="flex:1;padding:0 14px;border-right:1px solid var(--olz-outline-variant)"><p class="metric" style="color:var(--olz-on-surface-muted)">—</p><p class="mcap">долг не рассчитан</p></div>
+<div style="flex:1;padding:0 14px"><p style="margin:0;font:var(--olz-text-row-title)">ИП не возбуждено</p><p class="mcap">Приказ от 04.02.2026 на руках</p></div>
+</div>
+</div>
+<p class="cs">Ячейка может быть текстовой (<span class="tok">row-title</span> + <span class="tok">caption</span>) — тогда она шире: <span class="tok">flex:1.1…1.2</span>.</p>
+</div>
+
+<div class="card">
+<p class="ct">CaseSummaryCard · шапка дела</p>
+<p class="cs">Кто должник, статус, и MetricStrip через грань. Полоса метрик выходит на края карточки отрицательными полями −15.</p>
+<div class="stage">
+<div class="glass" style="padding:14px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+<div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-card-title)">Иванов Павел Андреевич</p><p class="cs" style="margin-top:3px">род. 14.03.1986 · Москва</p></div>
+<span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span>
+</div>
+<div style="display:flex;margin:12px -15px -4px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">320 000 ₽</p><p class="mcap">долг на 1 сентября</p></div>
+<div style="flex:1;padding:0 15px;min-width:0"><p style="margin:0;font:var(--olz-text-row-title)">ИП возбуждено</p><p class="mcap">№ 12345/26/77001-ИП · Тверской ОСП</p></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<p class="ct">LinkRow · переход в раздел</p>
+<p class="cs">Последняя строка карточки-раздела: название действия <span class="tok">accent-text</span>, справа необязательная мета <span class="tok">caption</span> и шеврон 20. Высота 48, отделена волосяной линией. Раздел неактуален — вся строка уходит в <span class="tok">on-surface-variant</span>.</p>
+<div class="stage" style="gap:0">
+<div class="glass" style="overflow:hidden">
+<div class="lrow"><span style="flex:1">Открыть план</span><span class="cs">версия 2 · 18 сентября</span><span class="msr" style="font-size:20px">chevron_right</span></div>
+<div class="hair0"></div>
+<div class="lrow"><span style="flex:1">Все документы</span><span class="msr" style="font-size:20px">chevron_right</span></div>
+<div class="hair0"></div>
+<div class="lrow"><span style="flex:1;color:var(--olz-on-surface-variant)">Открыть прежний план</span><span class="cs">версия 2</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<p class="ct">FactRow · факты дела</p>
+<p class="cs">Свёрнутая строка: название <span class="tok">row-strong</span>, под ним сводка <span class="tok">caption</span>, справа <span class="tok">expand_more</span>. Незаполненный факт получает иконку <span class="tok">edit_note</span> слева и пилюлю «ЗАПОЛНИТЬ» вместо шеврона. Группа заполненных сворачивается в одну строку с зелёной галкой.</p>
+<div class="stage" style="gap:0">
+<div class="glass" style="overflow:hidden">
+<div class="frow" style="min-height:48px"><span class="msr" style="font-size:18px;color:var(--olz-success);font-variation-settings:'FILL' 1">check_circle</span><p style="flex:1;margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Стороны, дети, исполнительный документ</p><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+<div class="hair0"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong)">Дети</p><p class="cs" style="margin-top:3px">Двое · 2014 и 2019 г. р.</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+<div class="hair0"></div>
+<div class="frow"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">edit_note</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong)">Производство и долг</p><p class="cs" style="margin-top:3px">Нужно для расчёта задолженности</p></div><span class="pill pill-primary">ЗАПОЛНИТЬ</span></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<p class="ct">FactExpanded · раскрытый факт</p>
+<p class="cs">Раскрытая область лежит на <span class="tok">--olz-neutral-tint-fill</span> — видно, что это тот же блок, а не новая карточка. Ключ слева фиксированной ширины 112 (<span class="tok">caption</span>, приглушённый), значение <span class="tok">row-title</span>. Замыкает область ссылка «Изменить» с тач-зоной 44.</p>
+<div class="stage">
+<div class="glass" style="overflow:hidden">
+<div style="padding:11px 14px 6px;background:var(--olz-neutral-tint-fill)">
+<div style="display:flex;align-items:center;gap:12px;min-height:34px"><p style="flex:1;margin:0;font:var(--olz-text-row-strong)">Производство и долг</p><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_less</span></div>
+<div class="kvf"><span class="kvf-l">Номер ИП</span><span class="kvf-v">12345/26/77001-ИП от 04.03.2026</span></div>
+<div class="kvf"><span class="kvf-l">Пристав</span><span class="kvf-v">Смирнова А. В., Тверской ОСП</span></div>
+<div class="kvf" style="padding-bottom:0"><span class="kvf-l">Долг</span><span class="kvf-v">320 000 ₽ на 01.09.2026 · растёт</span></div>
+<span class="edit"><span class="msr" style="font-size:18px">edit</span>Изменить</span>
+</div>
+</div>
+</div>
+<p class="cs">Два разных KV: здесь ключ слева фиксированный, в паспорте документа (<a href="#k4">04</a>) значение прижато вправо. Не смешивать.</p>
+</div>
+
+<div class="card">
+<p class="ct">HistoryTimeline · история дела</p>
+<p class="cs">Точка 8 px: последнее событие — <span class="tok">--olz-primary</span>, остальные — <span class="tok">--olz-on-surface-disabled</span>. Вертикальной линии между точками нет. Показываются два последних события, дальше — LinkRow «Вся история».</p>
+<div class="stage">
+<div class="glass" style="overflow:hidden">
+<div class="frow" style="align-items:flex-start;min-height:0;padding:13px 14px 9px"><span style="flex:none;width:8px;height:8px;border-radius:4px;background:var(--olz-primary);margin-top:6px"></span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-title)">План пересобран · версия 2</p><p class="cs" style="margin-top:3px">18 сентября · после трёх уточняющих вопросов</p></div></div>
+<div class="frow" style="align-items:flex-start;min-height:0;padding:0 14px 13px"><span style="flex:none;width:8px;height:8px;border-radius:4px;background:var(--olz-on-surface-disabled);margin-top:6px"></span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-title)">Подано 5 документов</p><p class="cs" style="margin-top:3px">18 сентября · лично, штамп на каждом</p></div></div>
+<div class="hair0"></div>
+<div class="lrow"><span style="flex:1">Вся история</span><span class="msr" style="font-size:20px">chevron_right</span></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<p class="ct">CallToPlan · дела без плана</p>
+<p class="cs">Единственный блок на сплошном <span class="tok">--olz-tint-primary</span> с границей <span class="tok">--olz-border-primary</span>: приглашение к следующему шагу, не статус. Прогресс анкеты внутри, подпись «Анкета: 3 из 5 шагов».</p>
+<div class="stage">
+<div style="background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);border-radius:var(--olz-radius-card);padding:14px 15px">
+<div style="display:flex;align-items:flex-start;gap:10px"><span class="msr" style="font-size:20px;color:var(--olz-accent-text);flex:none">chat_bubble</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong)">Плана пока нет</p><p style="margin:4px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Опишите, что происходит, — через минуту будет план с документами.</p></div></div>
+<div style="margin-top:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr60 }}" hint-size="100%,4px"></x-import></div>
+<p style="margin:8px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">Анкета: 3 из 5 шагов</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<p class="ct">SituationField · свободный текст</p>
+<p class="cs">Главное поле экрана S5: минимум 200 в высоту, кегль 16 (<span class="tok">field-filled</span>), интерлиньяж 1.45, фокус — граница 2 <span class="tok">--olz-primary</span> и свечение 20 с альфой .11. Под полем счётчик символов и подсказка, ниже — чипы формулировок.</p>
+<div class="stage">
+<div style="background:var(--olz-container-low);border:2px solid var(--olz-primary);box-shadow:0 0 20px color-mix(in srgb,var(--olz-primary) 11%,transparent);border-radius:var(--olz-radius-field);padding:14px 16px;min-height:96px">
+<p style="margin:0;font:var(--olz-text-field-filled);line-height:1.45">Пристав за год ничего не сделал: на ходатайство прислал отписку, на заявление молчит.<span style="display:inline-block;width:2px;height:18px;background:var(--olz-primary);vertical-align:text-bottom;margin-left:1px"></span></p>
+</div>
+<div style="display:flex;justify-content:space-between"><span class="cs">Добавьте, если подходит</span><span class="cs">312 / 2000</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Пристав бездействует" selected="{{ t }}" hint-size="auto,48px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Скрывает доход" hint-size="auto,48px"></x-import></div>
+</div>
+<p class="cs">Чипы дописывают формулировку в текст и ничего не решают за пользователя.</p>
+</div>
+
+<div class="card">
+<p class="ct">QuestionCard · уточняющий вопрос</p>
+<p class="cs">Один вопрос — одна карточка-стекло. Номер в заголовке через точку-разделитель. Один ответ — <span class="tok">SheetOptionRow</span>, несколько — <span class="tok">ChecklistRow</span> с подписью «Можно выбрать несколько». «Не знаю» — текстовая ссылка последней строкой, тач-зона 48.</p>
+<div class="stage">
+<div class="glass" style="padding:14px 15px;display:flex;flex-direction:column;gap:8px">
+<p style="margin:0 0 4px;font:var(--olz-text-row-strong)">1 · Чем занимается должник?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Работает неофициально" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не работает" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<span style="display:inline-flex;align-items:center;min-height:var(--olz-min-touch);padding:0 4px;font:var(--olz-text-chip);color:var(--olz-accent-text)">Не знаю</span>
+</div>
+</div>
+<p class="cs">Не больше четырёх вопросов за раунд, максимум три раунда. «Не знаю» попадает в факты как <span class="tok">unknown</span>, а не пропускается.</p>
+</div>
+
+<div class="card">
+<p class="ct">DocPreviewCard · превью документа</p>
+<p class="cs">Не настоящий рендер, а узнаваемый силуэт: шиммер-строки, по центру название документа <span class="tok">row-strong</span> и подзаголовок <span class="tok">caption</span>, в правом верхнем углу — пилюля формата и объёма.</p>
+<div class="stage">
+<div class="glass" style="padding:16px 18px;position:relative;overflow:hidden">
+<div style="position:absolute;top:10px;right:12px" class="pill pill-neutral">.DOCX · 2 СТР.</div>
+<div style="display:flex;flex-direction:column;gap:7px;padding-right:90px"><span class="sk" style="width:60%;height:9px"></span><span class="sk" style="width:48%;height:9px"></span></div>
+<p style="margin:18px 0 0;text-align:center;font:var(--olz-text-row-strong)">ЗАЯВЛЕНИЕ</p>
+<p style="margin:2px 0 12px;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">о ходе исполнительного производства № 12345/24/77001-ИП</p>
+<div style="display:flex;flex-direction:column;gap:7px"><span class="sk" style="width:100%;height:9px"></span><span class="sk" style="width:96%;height:9px"></span><span class="sk" style="width:88%;height:9px"></span><span class="sk" style="width:64%;height:9px"></span></div>
+</div>
+</div>
+<p class="cs">Шиммер здесь декоративный и не означает загрузку: у готового документа он статичен.</p>
+</div>
+
+<div class="card">
+<p class="ct">RequirementsCard · что понадобится</p>
+<p class="cs">Список из трёх строк <span class="tok">DocRow</span> с иконками <span class="tok">accent-text</span> под заголовком-капсом. Стоит там, где пользователь решает, начинать ли: после регистрации и в пустом списке дел.</p>
+<div class="stage">
+<div class="glass" style="padding:14px 15px">
+<p class="caps" style="margin:0 0 8px">ПОНАДОБИТСЯ ПОД РУКОЙ</p>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">gavel</span><span class="doc-t">Исполнительный лист или судебный приказ</span></div>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">person</span><span class="doc-t">ФИО и дата рождения должника</span></div>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">receipt_long</span><span class="doc-t">Номер производства, если оно возбуждено</span></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<p class="ct">RuleChips · требования к паролю</p>
+<p class="cs">Требования показаны заранее и гаснут по мере выполнения, а не появляются после отказа. Выполнено — <span class="tok">pill-success</span> с галкой 13, ещё нет — <span class="tok">pill-neutral</span>. Красного здесь не бывает: невыполненное требование — не ошибка, пока пользователь не нажал кнопку.</p>
+<div class="stage stage-row">
+<span class="pill pill-success"><span class="msr" style="font-size:13px">check</span>ОТ 8 СИМВОЛОВ</span>
+<span class="pill pill-success"><span class="msr" style="font-size:13px">check</span>ЕСТЬ ЦИФРА</span>
+<span class="pill pill-neutral">ЖЕЛАТЕЛЬНО — ЗАГЛАВНАЯ</span>
+</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="k7">
+<h2 class="sec-h"><a class="oid" href="#k7">07</a>Правила, которые нельзя потерять</h2>
+<p class="sec-d">Поверх одиннадцати правил Olamiz — то, что специфично для взыскания алиментов. Нарушение любого из них ломает смысл экрана, а не только вид.</p>
+<div class="grid">
+<div class="card card-w">
+<div class="rule"><b>01</b><span>Жёлтый (<span class="tok">--olz-tertiary</span>) — только срок ответа второй стороны: пристава, суда, ОСП. Ни прогресс, ни предупреждение, ни устаревший план жёлтым не красятся.</span></div>
+<div class="rule"><b>02</b><span>Устаревание плана — <span class="tok">pill-neutral</span> «ПЛАН УСТАРЕЛ» плюс <span class="tok">InfoBanner info</span>, а не предупреждение. Ничего не сломалось — просто факты новее плана.</span></div>
+<div class="rule"><b>03</b><span><span class="tok">InfoBanner warning</span> не используется нигде. Тон <span class="tok">info</span> — правило платформы, <span class="tok">surface</span> — допущение модели с действием «Это не так», <span class="tok">error</span> — отказ, пришедший извне.</span></div>
+<div class="rule"><b>04</b><span>Одно главное действие на экран, всегда в липкой панели, всегда <span class="tok">primaryGlow lg54</span>. Два действия рядом — только когда второе не альтернатива, а сопровождение: «Поделиться» + «Скачать .docx», «Ситуация изменилась» + «Скачать все».</span></div>
+<div class="rule"><b>05</b><span>Экран-тупик один — <span class="tok">stop</span> («Здесь нужен юрист»), и у него два выхода. У остальных состояний выход есть всегда: у отписки — жалоба, у отсутствия сети — сохранённые дела, у таймаута — уведомление.</span></div>
+<div class="rule"><b>06</b><span>Паспортные данные, СНИЛС и реквизиты запрашиваются в момент сборки документа и не сохраняются. Это сказано на том же экране — <span class="tok">InfoBanner surface</span> с иконкой <span class="tok">lock</span>.</span></div>
+<div class="rule"><b>07</b><span>Имена и адреса в модель не уходят. Строка стоит под кнопкой «Разобрать ситуацию», а не в настройках приватности.</span></div>
+<div class="rule"><b>08</b><span>Ожидание разбора показывается скелетом будущего плана с теми же номерами и строками — не спиннером. Таймаут не отменяет ход: разбор продолжается на сервере.</span></div>
+<div class="rule"><b>09</b><span>Срок считается в рабочих днях от даты подачи: прогресс + «5 из 16 рабочих дней» слева и «ответ до 12 октября» справа. Сокращение «раб. дн.» — только в этой подписи, не в бейдже.</span></div>
+<div class="rule"><b>10</b><span>Трекинг подач живёт на отдельном экране «Мои подачи». Карточка шага в плане остаётся чистой: в ней документы, а не сроки.</span></div>
+<div class="rule"><b>11</b><span>Шаги плана группируются по времени: СЕЙЧАС · ПОТОМ · ЕСЛИ. Условные шаги («ЕСЛИ») рисуются нейтральным тинтом вместо стекла — они ещё не наступили.</span></div>
+<div class="rule" style="border-bottom:none"><b>12</b><span>«Не знаю» — законный ответ в любом вопросе анкеты и разбора, попадает в факты как <span class="tok">unknown</span>. Необязательное поле помечено «· необязательно» в лейбле.</span></div>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    return {
+      t: true, f: false, noop,
+      bGlow: { label: 'Скачать 2 документа', leading: 'download', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      bPrimary: { label: 'Дальше', variant: 'primary', size: 'lg54', onTap: noop },
+      bSecondary: { label: 'Добавить подачу', leading: 'add', variant: 'secondary', size: 'md50', onTap: noop },
+      bDisabled: { label: 'Сформировать документ', variant: 'primary', size: 'lg54', isEnabled: false },
+      bText: { label: 'Отменить', variant: 'text', size: 'sm46', onTap: noop },
+      ibInfo: { icon: 'block', tone: 'info', text: 'Не через Госуслуги: лично под штамп или почтой с описью.' },
+      ibSurface: { icon: 'help', tone: 'surface', text: 'Исходим из того, что должник не работает официально.', actionLabel: 'Это не так', onAction: noop },
+      ibLock: { icon: 'lock', tone: 'surface', text: 'Данные попадут только в этот документ и не сохраняются в приложении.' },
+      hdr: { variant: 'back', title: 'Пристав бездействует', subtitle: 'Иванов П. А. · план от 18 сентября', onLeadingTap: noop },
+      tabs: { items: ['План', 'Документы 14', 'Факты'], selectedIndex: 0, onChanged: noop },
+      ck: { title: 'Ездит на автомобиле', checked: true, onChanged: noop },
+      toast: { icon: 'cloud_off', tone: 'neutral', text: 'Работаем без сети. Показаны сохранённые дела.' },
+      alert: { icon: 'block', tone: 'error', title: 'Здесь нужен юрист', text: 'Должник за границей — приставы не помогут. Приложение не сможет собрать документы для этого случая.', primaryLabel: 'Как найти юриста', onPrimary: noop, secondaryLabel: 'Изменить ответ', onSecondary: noop },
+      spinner: { size: 20, color: 'var(--olz-primary)' },
+      pr40: { value: 0.4 }, pr31: { value: 0.31 }, pr60: { value: 0.6 },
+      btnProfile: { icon: 'person', variant: 'surface', onTap: noop, ariaLabel: 'Профиль' },
+      hdrStep: { variant: 'back', title: 'Производство и долг', subtitle: 'Анкета · шаг 4 из 5', onLeadingTap: noop },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -46,10 +46,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Личный ИИ-workflow и настройки Claude Code — вне git (как в olamiz)
-.claude/
-.workflow/
-
 # Секреты: ключ модели передаётся только через --dart-define, файлы окружения не коммитим
 .env*
 

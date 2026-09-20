@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<style>
+body{margin:0;background:#EFEEEB}
+a{color:#2C55B8;text-decoration:none}
+a:hover{color:#3F6BD8}
+</style></helmet>
+
+<div style="max-width:980px;margin:0 auto;padding:56px 32px 96px;font:400 15px/1.55 Inter,system-ui,sans-serif;color:#1C1B1A">
+
+<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:6px">
+<span style="font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#2C55B8;background:rgba(63,107,216,.08);border:1px solid rgba(63,107,216,.22);border-radius:6px;padding:5px 9px">AG-0006</span>
+<span style="font:400 12px/1.4 Inter,sans-serif;color:#6B6E75">пакет для разработки</span>
+</div>
+<h1 style="margin:0 0 10px;font:800 34px/1.15 Manrope,sans-serif;letter-spacing:-.4px">01 Онбординг и вход</h1>
+<p style="margin:0 0 44px;max-width:680px;font:400 15px/1.55 Inter,sans-serif;color:#54575D;text-wrap:pretty">Первый модуль AlimentGo: дисклеймер, вход, регистрация с подтверждением почты, восстановление пароля. Десять экранов и состояний. Общие правила кита и токены — в пакете AG-0005, здесь только этот модуль.</p>
+
+<p style="margin:0 0 14px;font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#6B6E75">ЧИТАТЬ ПЕРВЫМ</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:44px">
+<a href="SPEC.md" style="display:block;background:rgba(255,255,255,.82);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:18px 20px">
+<p style="margin:0;font:700 15px/1.3 Manrope,sans-serif;color:#1C1B1A">SPEC.md</p>
+<p style="margin:6px 0 0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Навигация, каждый экран и состояние, валидация, тексты ошибок, компонент диалога, чек-лист приёмки.</p>
+</a>
+<a href="README.md" style="display:block;background:rgba(255,255,255,.82);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:18px 20px">
+<p style="margin:0;font:700 15px/1.3 Manrope,sans-serif;color:#1C1B1A">README.md</p>
+<p style="margin:6px 0 0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Состав пакета, порядок работы, Definition of Done.</p>
+</a>
+<a href="../AG-0005/SPEC.md" style="display:block;background:rgba(28,27,26,.035);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:18px 20px">
+<p style="margin:0;font:700 15px/1.3 Manrope,sans-serif;color:#1C1B1A">AG-0005 · правила кита</p>
+<p style="margin:6px 0 0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Словарь статусов, каркас экрана, компоненты и токены. Действуют и здесь, в этом пакете не повторяются.</p>
+</a>
+</div>
+
+<p style="margin:0 0 14px;font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#6B6E75">ЭКРАНЫ МОДУЛЯ</p>
+<div style="background:rgba(255,255,255,.82);border:1px solid rgba(28,27,26,.06);border-radius:20px;overflow:hidden;margin-bottom:14px">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0006 Экраны.dc.html#s0" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S0</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Старт · дисклеймер. Шит с двумя согласиями, кнопка активна только при обоих</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0006 Экраны.dc.html#s1" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S1.1</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Вход. Две кнопки в потоке, без липкой панели</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0006 Экраны.dc.html#s1" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S1.1-e</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Ошибка пароля. Какое поле неверно — не раскрывается</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0006 Экраны.dc.html#s1r" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S1.2</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Регистрация. Чипы правил пароля гаснут по мере выполнения, красными не бывают</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0006 Экраны.dc.html#s1r" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S1.3</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Код из письма. Шесть ячеек, отсчёт до повтора, автопроверка на шестой цифре</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0006 Экраны.dc.html#s1r" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S1.3-e</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Код не подошёл. Кнопка повтора вместо отсчёта, лимит пяти попыток</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0006 Экраны.dc.html#s1r" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S1.4</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Аккаунт создан. Не поздравляет, а перечисляет, что понадобится в анкете</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0006 Экраны.dc.html#s1r" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S1.5</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Восстановление пароля. Ссылка на час, существование аккаунта не раскрывается</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0006 Экраны.dc.html#s1r" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S1.5-ok / err</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Диалоги результата отправки: «Перейти ко входу» и «Попробовать ещё раз»</span></div>
+</div>
+<p style="margin:0 0 44px;font:400 13px/1.45 Inter,sans-serif;color:#6B6E75">Референс целиком: <a href="AG-0006 Экраны.dc.html">AG-0006 Экраны.dc.html</a> · тот же модуль в общем наборе макетов: <a href="../../uploads/Alimony/01 Онбординг и вход.dc.html">01 Онбординг и вход</a> · место в потоке: <a href="../../uploads/Alimony/00 Карта экранов.dc.html">карта экранов</a></p>
+
+<p style="margin:0 0 14px;font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#6B6E75">ЧТО В МОДУЛЕ НОВОГО ДЛЯ КИТА</p>
+<div style="background:rgba(28,27,26,.035);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:16px 20px;font:400 14px/1.5 Inter,sans-serif;color:#54575D;text-wrap:pretty;margin-bottom:44px">
+<span style="font:12px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.7);border-radius:5px;padding:2px 5px">ConfirmDialog</span> — модальный результат отправки на S1.5. В Olamiz-ките диалога нет: <span style="font:12px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.7);border-radius:5px;padding:2px 5px">AlertCard</span> решает вопрос в потоке экрана. Диалог здесь законен, потому что сообщает результат уже отправленного действия и уводит с экрана. Геометрия и правила — в <a href="SPEC.md">SPEC.md</a> §4; это единственная карточка в продукте с тенью.
+</div>
+
+<p style="margin:0 0 14px;font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#6B6E75">ЧЕГО В ПАКЕТЕ НЕТ</p>
+<div style="background:rgba(28,27,26,.035);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:16px 20px;font:400 14px/1.5 Inter,sans-serif;color:#54575D;text-wrap:pretty">
+Экрана нового пароля по ссылке из письма — он не нарисован, поведение обсуждается в <a href="SPEC.md">SPEC.md</a> §7. Тёмной темы на экранах. Контрактов API и текстов писем — они на стороне бэкенда. Сроков жизни кода и лимитов попыток в окончательном виде: значения в спеке предложены дизайном и требуют подтверждения.
+</div>
+
+</div>
+
+</x-dc>
+</body>
+</html>
