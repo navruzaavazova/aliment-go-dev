@@ -280,15 +280,21 @@ iOS: запрос на IP в локальной сети без исключен
 | Эндпоинт | Что ввести | Ответ |
 |---|---|---|
 | `register` (S1.2) | почта содержит `taken` | 409 `email_taken` |
+| `register` (S1.2) | почта содержит `mailfail` | 503 `mail_unavailable` — письмо с кодом не ушло |
 | `login` (S1.1) | пароль `wrong` | 400 `invalid_credentials` (S1.1-e) |
 | `login` (S1.1) | почта содержит `unverified` | 403 `email_not_verified` → S1.3 |
+| `login` (S1.1) | почта содержит `unverified` **и** `mailfail` | 503 `mail_unavailable` — код неподтверждённому не ушёл |
 | `email/verify` (S1.3) | код `000000` / `111111` / `999999` | 400 `code_invalid` / 400 `code_expired` / 429 `code_locked` |
 | `email/resend` (S1.3) | почта содержит `limit` | 429 `rate_limited` |
+| `email/resend` (S1.3) | почта содержит `mailfail` | 503 `mail_unavailable` |
 | `password/reset` (S1.5) | почта содержит `mailfail` / `limit` | 503 `mail_unavailable` (S1.5-err) / 429 `rate_limited` |
 | `refresh` | — | 200; 401 `refresh_invalid` — флажок «по умолчанию» на этом ответе |
 | любой | — | 500 — флажок «по умолчанию» на запасном ответе роута; нет сети — остановить Mockoon |
 
 Почту приложение приводит к нижнему регистру, поэтому `TAKEN@mail.ru` тоже сработает.
+Слова комбинируются: `unverified.mailfail@mail.ru` — вход в неподтверждённый аккаунт, которому
+не ушло письмо. На входе `mailfail` без `unverified` ничего не ломает: письмо там уходит только
+неподтверждённому аккаунту.
 
 ### Целевое состояние: `APP_MODE`
 

@@ -112,6 +112,33 @@ void main() {
     expect(pill(tester, 'ЖЕЛАТЕЛЬНО — ЗАГЛАВНАЯ').icon, isNull);
   });
 
+  testWidgets('пароль длиннее предела — ошибка под полем, кнопку не дают', (
+    tester,
+  ) async {
+    const tooLongError = 'Пароль длиннее 128 символов. Сократите его';
+    // 129 и 128 символов: предел контракта — по символам, не по UTF-16.
+    final tooLong = 'Пароль1${'я' * 122}';
+    final atLimit = 'Пароль1${'я' * 121}';
+
+    await harness.pumpRegister(tester);
+
+    await tester.enterText(field('E-mail'), 'm.ivanova@mail.ru');
+    await tester.enterText(field('Пароль'), tooLong);
+    await tester.tap(find.text(policy));
+    await tester.pump();
+
+    expect(find.text(tooLongError), findsOneWidget);
+    expect(submitButton(tester).isEnabled, isFalse);
+    // Введённое не режем: иначе из менеджера паролей приедет чужой пароль.
+    expect(input(tester, 'Пароль').controller?.text, tooLong);
+
+    await tester.enterText(field('Пароль'), atLimit);
+    await tester.pump();
+
+    expect(find.text(tooLongError), findsNothing);
+    expect(submitButton(tester).isEnabled, isTrue);
+  });
+
   testWidgets('кнопка — только при почте, правилах и согласии', (tester) async {
     await harness.pumpRegister(tester);
     expect(submitButton(tester).isEnabled, isFalse);

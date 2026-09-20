@@ -137,6 +137,12 @@ class _RegisterViewState extends State<RegisterView>
                       focusNode: _passwordFocus,
                       isNew: true,
                       readOnly: state.isSubmitting,
+                      // Предел контракта. Вставленный из менеджера паролей
+                      // длинный пароль не режем: молча обрезанным им потом
+                      // не войти — говорим прямо (⏳ дизайнер №41).
+                      errorText: check.fitsMaxLength
+                          ? null
+                          : locale.authPasswordTooLong,
                       onChanged: (password) =>
                           add(RegisterPasswordChangedEvent(Password(password))),
                       onSubmitted: (_) => add(const RegisterSubmittedEvent()),

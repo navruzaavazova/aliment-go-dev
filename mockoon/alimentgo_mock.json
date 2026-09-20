@@ -85,6 +85,33 @@
       "endpoint": "api/v1/auth/register",
       "responses": [
         {
+          "uuid": "1fe792cd-1e0a-4217-b429-3691a96d361e",
+          "body": "{\n  \"detail\": {\n    \"code\": \"mail_unavailable\",\n    \"message\": \"Mail service unavailable\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 503,
+          "label": "mail_unavailable — почта содержит «mailfail»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "email",
+              "value": "mailfail",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "54659b70-bb0a-40b9-aba0-712ec2f21fc2",
           "body": "{\n  \"detail\": {\n    \"code\": \"email_taken\",\n    \"message\": \"Account with this email already exists\"\n  }\n}",
           "latency": 0,
@@ -293,6 +320,33 @@
       "endpoint": "api/v1/auth/email/resend",
       "responses": [
         {
+          "uuid": "87390d6e-dd70-4dc0-b1c3-563a3b90eb9d",
+          "body": "{\n  \"detail\": {\n    \"code\": \"mail_unavailable\",\n    \"message\": \"Mail service unavailable\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 503,
+          "label": "mail_unavailable — почта содержит «mailfail»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "email",
+              "value": "mailfail",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "6e7f4b5b-4dd7-43fa-a2fe-f38ccd0c3ea4",
           "body": "{\n  \"detail\": {\n    \"code\": \"rate_limited\",\n    \"message\": \"Too many requests\",\n    \"retry_after_sec\": 42\n  }\n}",
           "latency": 0,
@@ -369,6 +423,40 @@
       "method": "post",
       "endpoint": "api/v1/auth/login",
       "responses": [
+        {
+          "uuid": "fb1665f3-414a-4da3-a90f-662adef4350c",
+          "body": "{\n  \"detail\": {\n    \"code\": \"mail_unavailable\",\n    \"message\": \"Mail service unavailable\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 503,
+          "label": "mail_unavailable — почта содержит «unverified» и «mailfail»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "email",
+              "value": "unverified",
+              "invert": false,
+              "operator": "regex"
+            },
+            {
+              "target": "body",
+              "modifier": "email",
+              "value": "mailfail",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
         {
           "uuid": "4e69f989-2e02-4d6a-b3b7-8bcee671350f",
           "body": "{\n  \"detail\": {\n    \"code\": \"invalid_credentials\",\n    \"message\": \"Invalid email or password\"\n  }\n}",

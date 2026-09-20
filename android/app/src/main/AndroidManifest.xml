@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Сеть нужна всем сборкам: в debug и profile это разрешение добавляет Flutter
+         для hot reload, а release-сборки (в том числе QA `dev`) без него не ходят
+         на сервер вовсе — падают SocketException (AG-0006, ревью). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="alimentgo"
         android:name="${applicationName}"

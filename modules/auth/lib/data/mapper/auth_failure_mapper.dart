@@ -44,10 +44,14 @@ extension AuthFailureMapper on ServerError {
     _ => null,
   };
 
+  /// Число принимается любым `num`: `900.0` в JSON — то же самое `900`,
+  /// и терять из-за формы записи целый экран (счётчик вместо общей ошибки)
+  /// незачем. Число строкой не принимаем: `"900"` — уже расхождение
+  /// с контрактом, и его лучше увидеть, чем замаскировать.
   AuthFailure? _withInt(String key, AuthFailure Function(int value) build) {
     final value = details[key];
 
-    return value is int ? build(value) : null;
+    return value is num ? build(value.toInt()) : null;
   }
 
   AuthFailure? _withDuration(

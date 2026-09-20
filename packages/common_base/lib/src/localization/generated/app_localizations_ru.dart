@@ -143,6 +143,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authPasswordRuleCapital => 'Желательно — заглавная';
 
   @override
+  String get authPasswordTooLong =>
+      'Пароль длиннее 128 символов. Сократите его';
+
+  @override
   String get authRegisterPolicyConsent =>
       'Согласен с политикой и обработкой данных';
 

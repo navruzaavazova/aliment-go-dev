@@ -53,6 +53,17 @@ void main() {
       );
     });
 
+    test('дробное число — то же самое число, экран остаётся прежним', () {
+      expect(
+        error('code_locked', {'retry_after_sec': 900.0}).toAuthFailure(),
+        const CodeLockedFailure(retryAfter: Duration(minutes: 15)),
+      );
+      expect(
+        error('code_invalid', {'attempts_left': 3.0}).toAuthFailure(),
+        const CodeInvalidFailure(attemptsLeft: 3),
+      );
+    });
+
     for (final code in <String>[
       'email_not_verified',
       'code_invalid',
