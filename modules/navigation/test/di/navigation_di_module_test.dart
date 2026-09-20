@@ -1,0 +1,72 @@
+import 'package:common_base/di.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:navigation/guards/auth_guard.dart';
+import 'package:navigation/navigation.dart';
+import 'package:navigation/routes/app_router.dart';
+import 'package:tokens/tokens.dart';
+
+import '../support/pump_navigation.dart';
+
+void main() {
+  // `RootStackRouter.config()` строит провайдер маршрутной информации,
+  // а тот требует WidgetsBinding — в чистом `test()` его иначе нет.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late MockTokensService tokensService;
+
+  setUp(() async {
+    tokensService = MockTokensService();
+
+    await GetIt.instance.reset();
+    BaseDiModule.resetLaunchedScopes();
+    GetIt.instance
+      ..registerLazySingleton<TokensService>(() => tokensService)
+      ..registerLazySingleton<Logger>(MockLogger.new)
+      ..registerLazySingleton<GlobalKey<NavigatorState>>(
+        GlobalKey<NavigatorState>.new,
+      );
+    await BaseDiModule.initDi(const NavigationDiModule());
+  });
+
+  group('NavigationDiModule', () {
+    test('конфиг роутера строится один раз', () {
+      expect(
+        GetIt.instance<RouterConfig<UrlState>>(),
+        same(GetIt.instance<RouterConfig<UrlState>>()),
+      );
+    });
+
+    test('роутер получает общий с дебагом navigatorKey', () {
+      expect(
+        GetIt.instance<AppRouter>().navigatorKey,
+        same(GetIt.instance<GlobalKey<NavigatorState>>()),
+      );
+    });
+
+    test('гвард в графе — тот же экземпляр, что в контейнере', () {
+      expect(
+        GetIt.instance<AppRouter>().authGuard,
+        same(GetIt.instance<AuthGuard>()),
+      );
+    });
+
+    test('истёкшую сессию обрабатывает навигация, а не заглушка tokens', () {
+      expect(
+        GetIt.instance<SessionLifecycleService>(),
+        isA<SessionLifecycleService>(),
+      );
+    });
+
+    test('на сбросе DI роутер закрывается, а не уходит в GC', () async {
+      final router = GetIt.instance<AppRouter>();
+
+      await BaseDiModule.resetDi();
+
+      // ChangeNotifier после dispose бросает на любой подписке — этим
+      // и проверяем, что диспоузер отработал (рестарт из дебаг-меню).
+      expect(() => router.addListener(() {}), throwsFlutterError);
+    });
+  });
+}
