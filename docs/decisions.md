@@ -223,7 +223,9 @@ Clean Architecture (data / domain / presentation), BLoC без Cubit, DI — get
 
 ## D28 — Git: ID задачи в ветке и коммитах
 Ветка `feature|bugfix|tech/AG-XXXX`, коммит `[AG-XXXX] <что сделано>`, squash при мерже,
-базовая ветка — `main`; изменение контракта — отдельный коммит `[AG-XXXX] contract: vX.Y …`.
+базовая ветка — `staging`; изменение контракта — отдельный коммит `[AG-XXXX] contract: vX.Y …`.
+Уточнено в AG-0007: задачи ветвятся и мержатся в `staging` (там AG-0004…AG-0007), `main` держит
+релизное состояние и отстаёт.
 Правила веток и ревью — [git.md](git.md), перенесены из olamiz как есть.
 Почему: workflow по ролям связывает папку задачи, ветку и коммиты по ID.
 Отвергнуто: Conventional Commits из черновика CLAUDE.md — две конвенции в одном репозитории
