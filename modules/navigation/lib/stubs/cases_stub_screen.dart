@@ -1,0 +1,32 @@
+import 'package:common_base/localization.dart';
+import 'package:flutter/material.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+/// Заглушка списка дел S2 — корневой экран после старта: граф должен куда-то
+/// вести, а фичи `cases` ещё нет.
+///
+/// Единственное действие ведёт на анкету S4.1 и упирается в `AuthGuard`:
+/// гость попадает на вход, вошедший — на саму анкету. Тексты черновые.
+// TODO(Javoh): удалить вместе с приходом фичи `cases`; роут `/cases`
+// и его место в графе остаются.
+class CasesStubScreen extends StatelessWidget {
+  const CasesStubScreen({required this.onFillIntake, super.key});
+
+  final VoidCallback onFillIntake;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+
+    return Scaffold(
+      body: SafeArea(
+        child: EmptyState(
+          title: locale.stubCasesTitle,
+          text: locale.stubCasesText,
+          actionLabel: locale.stubCasesAction,
+          onAction: onFillIntake,
+        ),
+      ),
+    );
+  }
+}

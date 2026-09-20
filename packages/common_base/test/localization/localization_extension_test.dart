@@ -30,10 +30,7 @@ void main() {
       final dictionary = await localeOf(tester, const Locale('ru'));
 
       expect(dictionary.commonRetry, 'Повторить');
-      expect(
-        dictionary.commonNoConnection,
-        'Нет сети. Проверьте подключение',
-      );
+      expect(dictionary.commonNoConnection, 'Нет сети. Проверьте подключение');
       expect(
         dictionary.commonSomethingWentWrong,
         'Что-то пошло не так. Попробуйте ещё раз',

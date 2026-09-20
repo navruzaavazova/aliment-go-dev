@@ -281,4 +281,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authMailFailedBack => 'Вернуться ко входу';
+
+  @override
+  String get stubCasesTitle => 'Здесь появятся ваши дела';
+
+  @override
+  String get stubCasesText =>
+      'Заполните анкету — приложение предложит план шагов и подготовит документы';
+
+  @override
+  String get stubCasesAction => 'Заполнить анкету';
+
+  @override
+  String get stubIntakeTitle => 'Анкета ещё не готова';
+
+  @override
+  String get stubIntakeText => 'Экран появится в следующей задаче';
+
+  @override
+  String get stubIntakeAction => 'К списку дел';
 }
