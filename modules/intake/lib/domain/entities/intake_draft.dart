@@ -1,0 +1,83 @@
+import 'package:equatable/equatable.dart';
+import 'package:intake/domain/entities/child_draft.dart';
+import 'package:intake/domain/entities/enforcement_draft.dart';
+import 'package:intake/domain/entities/intake_step.dart';
+import 'package:intake/domain/entities/parties_draft.dart';
+import 'package:intake/domain/entities/writ_draft.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'intake_draft.g.dart';
+
+/// Черновик анкеты — то, что человек заполнил, какие шаги прошёл и где
+/// остановился.
+///
+/// Живёт локально в `SecureStorage` (ФИО, адреса и дети — ПДн), пишется раз
+/// в шаг и переживает перезапуск. Состояния отправки (`case_id`, флаг
+/// «не отправлено») здесь нет намеренно: им владеет data-слой, и экран
+/// не может его затереть, сохранив свою копию черновика (D45).
+///
+/// Черновик — не факты: у полей с «Не знаю» здесь три состояния, а `Facts`
+/// различает только значение и `null` (D44).
+@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
+class IntakeDraft extends Equatable {
+  const IntakeDraft({
+    this.step = IntakeStep.parties,
+    this.completedSteps = const {},
+    this.parties = const PartiesDraft(),
+    this.children = const [],
+    this.writ = const WritDraft(),
+    this.enforcement = const EnforcementDraft(),
+  });
+
+  factory IntakeDraft.fromJson(Map<String, dynamic> json) =>
+      _$IntakeDraftFromJson(json);
+
+  /// Где человек остановился — сюда он вернётся после перезапуска.
+  @JsonKey(unknownEnumValue: IntakeStep.parties)
+  final IntakeStep step;
+
+  /// Пройденные шаги — по ним собирается патч (D44): непройденный шаг ключей
+  /// не даёт, на пройденном незаполненное уходит `null`.
+  ///
+  /// Не выводится из [step]: указатель едет назад, когда человек возвращается
+  /// на прошлый шаг, а пройденный шаг пройденным и остаётся. Хранилище
+  /// объединяет набор с уже сохранённым — сузить его нельзя.
+  final Set<IntakeStep> completedSteps;
+
+  final PartiesDraft parties;
+  final List<ChildDraft> children;
+  final WritDraft writ;
+  final EnforcementDraft enforcement;
+
+  bool isCompleted(IntakeStep step) => completedSteps.contains(step);
+
+  /// Шаг 5 в этой задаче проходится пустым: список подач и форма подачи —
+  /// отдельная задача, до неё в черновике подач нет.
+  IntakeDraft copyWith({
+    IntakeStep? step,
+    Set<IntakeStep>? completedSteps,
+    PartiesDraft? parties,
+    List<ChildDraft>? children,
+    WritDraft? writ,
+    EnforcementDraft? enforcement,
+  }) => IntakeDraft(
+    step: step ?? this.step,
+    completedSteps: completedSteps ?? this.completedSteps,
+    parties: parties ?? this.parties,
+    children: children ?? this.children,
+    writ: writ ?? this.writ,
+    enforcement: enforcement ?? this.enforcement,
+  );
+
+  Map<String, dynamic> toJson() => _$IntakeDraftToJson(this);
+
+  @override
+  List<Object?> get props => [
+    step,
+    completedSteps,
+    parties,
+    children,
+    writ,
+    enforcement,
+  ];
+}

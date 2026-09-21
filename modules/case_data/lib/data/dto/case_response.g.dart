@@ -1,0 +1,39 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'case_response.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+CaseResponse _$CaseResponseFromJson(Map<String, dynamic> json) => CaseResponse(
+  id: json['id'] as String,
+  title: json['title'] as String,
+  status: $enumDecode(
+    _$CaseStatusEnumMap,
+    json['status'],
+    unknownValue: CaseStatus.unknown,
+  ),
+  planStatus: $enumDecode(
+    _$PlanStatusEnumMap,
+    json['plan_status'],
+    unknownValue: PlanStatus.unknown,
+  ),
+  createdAt: DateTime.parse(json['created_at'] as String),
+  updatedAt: DateTime.parse(json['updated_at'] as String),
+  facts: Facts.fromJson(json['facts'] as Map<String, dynamic>),
+);
+
+const _$CaseStatusEnumMap = {
+  CaseStatus.draft: 'draft',
+  CaseStatus.active: 'active',
+  CaseStatus.archived: 'archived',
+  CaseStatus.unknown: 'unknown',
+};
+
+const _$PlanStatusEnumMap = {
+  PlanStatus.none: 'none',
+  PlanStatus.actual: 'actual',
+  PlanStatus.stale: 'stale',
+  PlanStatus.unknown: 'unknown',
+};

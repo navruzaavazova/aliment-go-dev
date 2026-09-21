@@ -1,0 +1,390 @@
+import 'dart:async';
+
+import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/data/repository/intake_draft_repository_impl.dart';
+import 'package:intake/data/service/intake_sync_service_impl.dart';
+import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_step.dart';
+import 'package:intake/domain/entities/intake_sync_state.dart';
+import 'package:intake/domain/entities/parties_draft.dart';
+import 'package:intake/domain/entities/sync_outcome.dart';
+import 'package:intake/domain/entities/writ_draft.dart';
+import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:network/network.dart';
+
+import '../../support/memory_storage.dart';
+
+class _MockCaseRepository extends Mock implements CaseRepository {}
+
+/// Настоящий репозиторий, у которого не записывается признак «POST уходит».
+class _CreateMarkFailingRepository implements IntakeDraftRepository {
+  _CreateMarkFailingRepository(this._inner);
+
+  final IntakeDraftRepository _inner;
+
+  @override
+  Future<IntakeDraft?> read() => _inner.read();
+
+  @override
+  Future<(IntakeDraft, IntakeSyncState)?> readForSync() => _inner.readForSync();
+
+  @override
+  Future<void> save(IntakeDraft draft) => _inner.save(draft);
+
+  @override
+  Future<void> markCreateSent({required String idempotencyKey}) async =>
+      throw Exception('keychain');
+
+  @override
+  Future<void> markSent({
+    required String idempotencyKey,
+    required int revision,
+    required String caseId,
+    bool applied = true,
+  }) => _inner.markSent(
+    idempotencyKey: idempotencyKey,
+    revision: revision,
+    caseId: caseId,
+    applied: applied,
+  );
+
+  @override
+  Future<void> clear() => _inner.clear();
+}
+
+void main() {
+  late _MockCaseRepository caseRepository;
+  late IntakeDraftRepositoryImpl draftRepository;
+  late MemorySecureStorage secureStorage;
+  late MockLogger logger;
+  late IntakeSyncServiceImpl service;
+
+  const caseId = '0aa00009-0000-4000-8000-000000000001';
+  const draft = IntakeDraft(
+    completedSteps: {IntakeStep.parties},
+    parties: PartiesDraft(creditorFullName: 'Иванова Анна Петровна'),
+  );
+
+  Case caseWith(String id) => Case(
+    id: id,
+    title: 'Дело о взыскании алиментов',
+    status: CaseStatus.draft,
+    planStatus: PlanStatus.none,
+    createdAt: DateTime.parse('2026-01-01T00:00:00Z'),
+    updatedAt: DateTime.parse('2026-01-02T00:00:00Z'),
+    facts: const Facts(),
+  );
+
+  ServerFailure<ServerError> serverFailure(int statusCode, [String? code]) =>
+      ServerFailure<ServerError>(
+        statusCode: statusCode,
+        model: ServerError(code: code, message: code ?? 'Not Found'),
+      );
+
+  When<Future<Case>> whenCreate() => when(
+    () => caseRepository.createCase(
+      any(),
+      idempotencyKey: any(named: 'idempotencyKey'),
+    ),
+  );
+
+  When<Future<Case>> whenPatch() => when(
+    () => caseRepository.patchFacts(
+      caseId: any(named: 'caseId'),
+      patch: any(named: 'patch'),
+    ),
+  );
+
+  setUpAll(() {
+    registerFallbackValue(const FactsPatch.empty());
+    registerFallbackValue(StackTrace.empty);
+  });
+
+  setUp(() {
+    caseRepository = _MockCaseRepository();
+    secureStorage = MemorySecureStorage();
+    logger = MockLogger();
+    draftRepository = IntakeDraftRepositoryImpl(
+      secureStorage: secureStorage,
+      localStorage: MemoryLocalStorage(),
+      uuid: SequentialUuid(),
+      logger: logger,
+    );
+    service = IntakeSyncServiceImpl(
+      caseRepository: caseRepository,
+      draftRepository: draftRepository,
+      logger: logger,
+    );
+  });
+
+  tearDown(() => service.dispose());
+
+  group('Одна отправка за раз', () {
+    test('два шага подряд без ответа — один POST, следом PATCH', () async {
+      final created = Completer<Case>();
+      whenCreate().thenAnswer((_) => created.future);
+      whenPatch().thenAnswer((_) async => caseWith(caseId));
+
+      // Шаг 1: сохранили и отправили — ответа ещё нет.
+      await draftRepository.save(draft);
+      final first = service.sync();
+      await pumpEventQueue();
+
+      // Шаг 2: экран отдаёт черновик без case_id — он его и не знает.
+      await draftRepository.save(
+        draft.copyWith(completedSteps: {IntakeStep.children}),
+      );
+      final second = service.sync();
+
+      created.complete(caseWith(caseId));
+
+      expect(await first, const SyncSynced(caseId));
+      expect(await second, const SyncSynced(caseId));
+      verify(
+        () => caseRepository.createCase(
+          any(),
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).called(1);
+      verify(
+        () => caseRepository.patchFacts(
+          caseId: caseId,
+          patch: any(named: 'patch'),
+        ),
+      ).called(1);
+
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.caseId, caseId);
+      expect(sync.hasPendingChanges, isFalse);
+    });
+
+    test('медленный ответ не затирает свежий черновик', () async {
+      final created = Completer<Case>();
+      whenCreate().thenAnswer((_) => created.future);
+
+      await draftRepository.save(draft);
+      final flight = service.sync();
+      await pumpEventQueue();
+
+      // Пока летел POST, сохранили следующий шаг — но отправить не просили.
+      await draftRepository.save(draft.copyWith(step: IntakeStep.writ));
+      created.complete(caseWith(caseId));
+      await flight;
+
+      final (fresh, sync) = (await draftRepository.readForSync())!;
+      expect(fresh.step, IntakeStep.writ);
+      expect(sync.caseId, caseId);
+      // Свежий шаг ещё не ушёл — флаг остаётся.
+      expect(sync.hasPendingChanges, isTrue);
+    });
+
+    test('отправка после clear черновик не воскрешает', () async {
+      final created = Completer<Case>();
+      whenCreate().thenAnswer((_) => created.future);
+
+      await draftRepository.save(draft);
+      final flight = service.sync();
+      await pumpEventQueue();
+
+      // Конец сессии, пока летел запрос.
+      await draftRepository.clear();
+      created.complete(caseWith(caseId));
+      await flight;
+
+      expect(secureStorage.values, isEmpty);
+      expect(await draftRepository.read(), isNull);
+    });
+  });
+
+  group('Создание дела', () {
+    test('уходит снимок пройденных шагов и ключ идемпотентности', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+
+      await draftRepository.save(draft);
+      await service.sync();
+
+      final captured = verify(
+        () => caseRepository.createCase(
+          captureAny(),
+          idempotencyKey: captureAny(named: 'idempotencyKey'),
+        ),
+      ).captured;
+      final patch = captured.first as FactsPatch;
+      final (_, sync) = (await draftRepository.readForSync())!;
+
+      expect(patch.value['schema_version'], 1);
+      expect(
+        (patch.value['creditor']! as Map)['full_name'],
+        'Иванова Анна Петровна',
+      );
+      expect(captured.last, sync.idempotencyKey);
+    });
+
+    test(
+      'ответ потерялся — повтор идёт с тем же ключом, второго дела нет',
+      () async {
+        whenCreate().thenThrow(const NoConnectionFailure());
+
+        await draftRepository.save(draft);
+        expect(await service.sync(), const SyncDeferred());
+
+        whenCreate().thenAnswer((_) async => caseWith(caseId));
+        whenPatch().thenAnswer((_) async => caseWith(caseId));
+        expect(await service.sync(), const SyncSynced(caseId));
+
+        final keys = verify(
+          () => caseRepository.createCase(
+            any(),
+            idempotencyKey: captureAny(named: 'idempotencyKey'),
+          ),
+        ).captured;
+
+        expect(keys, hasLength(2));
+        expect(keys.first, keys.last);
+      },
+    );
+
+    // Сервер отдаёт дело с фактами первого запроса: флаг снимается только
+    // после PATCH, который досылает выросший снимок.
+    test('повтор POST с выросшим снимком — следом PATCH', () async {
+      // Шаг 1: POST ушёл, дело создано, ответ потерян.
+      whenCreate().thenThrow(const NoConnectionFailure());
+      await draftRepository.save(draft);
+      await service.sync();
+
+      // Шаг 2: снимок вырос. Повтор с тем же ключом сервер не применяет.
+      await draftRepository.save(
+        draft.copyWith(
+          completedSteps: {IntakeStep.writ},
+          writ: const WritDraft(alimonyKind: AlimonyKind.share, share: '1/4'),
+        ),
+      );
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      whenPatch().thenAnswer((_) async => caseWith(caseId));
+
+      expect(await service.sync(), const SyncSynced(caseId));
+
+      final patch =
+          verify(
+                () => caseRepository.patchFacts(
+                  caseId: caseId,
+                  patch: captureAny(named: 'patch'),
+                ),
+              ).captured.single
+              as FactsPatch;
+
+      // На сервер дошли поля второго шага.
+      expect((patch.value['alimony']! as Map)['share'], '1/4');
+
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.caseId, caseId);
+      expect(sync.hasPendingChanges, isFalse);
+    });
+
+    test('первый удачный POST — без лишнего PATCH', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+
+      await draftRepository.save(draft);
+      await service.sync();
+
+      verifyNever(
+        () => caseRepository.patchFacts(
+          caseId: any(named: 'caseId'),
+          patch: any(named: 'patch'),
+        ),
+      );
+    });
+
+    test('не записалось, что POST уходит, — POST не шлём', () async {
+      final failing = _CreateMarkFailingRepository(draftRepository);
+      final guarded = IntakeSyncServiceImpl(
+        caseRepository: caseRepository,
+        draftRepository: failing,
+        logger: logger,
+      );
+      await draftRepository.save(draft);
+
+      expect(await guarded.sync(), const SyncDeferred());
+      verifyZeroInteractions(caseRepository);
+      guarded.dispose();
+    });
+  });
+
+  group('Отправлять нечего', () {
+    test('черновика нет — deferred, в сеть не ходим', () async {
+      expect(await service.sync(), const SyncDeferred());
+      verifyZeroInteractions(caseRepository);
+    });
+
+    test('всё уже ушло — synced по известному делу, в сеть не ходим', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+
+      expect(await service.sync(), const SyncSynced(caseId));
+      verify(
+        () => caseRepository.createCase(
+          any(),
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).called(1);
+    });
+  });
+
+  group('Ошибки', () {
+    Future<void> saveWithCase() async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+      await draftRepository.save(draft.copyWith(step: IntakeStep.writ));
+    }
+
+    test('нет сети — deferred, черновик остаётся неотправленным', () async {
+      whenCreate().thenThrow(const NoConnectionFailure());
+      await draftRepository.save(draft);
+
+      expect(await service.sync(), const SyncDeferred());
+
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.hasPendingChanges, isTrue);
+    });
+
+    test('404 case_not_found — дело удалено: черновик стёрт', () async {
+      await saveWithCase();
+      whenPatch().thenThrow(serverFailure(404, 'case_not_found'));
+
+      final reported = service.outcomes.first;
+
+      expect(await service.sync(), const SyncCaseGone());
+      expect(await reported, const SyncCaseGone());
+      expect(await draftRepository.read(), isNull);
+    });
+
+    test('404 без кода — не удаление дела: deferred, анкета цела', () async {
+      await saveWithCase();
+      // FastAPI на несуществующий роут: {"detail": "Not Found"}.
+      whenPatch().thenThrow(serverFailure(404));
+
+      expect(await service.sync(), const SyncDeferred());
+      expect(await draftRepository.read(), isNotNull);
+    });
+
+    test('422 анкету не блокирует и черновик не стирает', () async {
+      await saveWithCase();
+      whenPatch().thenThrow(serverFailure(422, 'validation_error'));
+
+      expect(await service.sync(), const SyncDeferred());
+      expect(await draftRepository.read(), isNotNull);
+
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.hasPendingChanges, isTrue);
+      // Наш баг — он должен быть виден в дебаг-ленте.
+      verify(() => logger.error(any(), any(), message: any(named: 'message')))
+          .called(1);
+    });
+  });
+}

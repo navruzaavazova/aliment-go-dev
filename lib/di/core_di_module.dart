@@ -10,6 +10,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:debug_service/debug_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:intake/intake.dart';
 import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -118,6 +119,21 @@ class CoreDiModule extends BaseDiModule {
       ..registerLazySingleton<ShareService>(() => const SharePlusServiceImpl())
       ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
       ..registerLazySingleton<AppUrlLauncher>(() => const AppUrlLauncherImpl())
+      ///
+      /// Local data
+      // Что стирается, когда приложение забывает человека: конец сессии,
+      // сброс из дебаг-меню. Список собирается здесь — навигация и дебаг
+      // знают интерфейс, а не фичи (AG-0009).
+      ..registerLazySingleton<List<LocalDataReset>>(
+        () => [
+          IntakeLocalReset(
+            secureStorage: getIt<SecureStorage>(),
+            localStorage: getIt<LocalStorage>(),
+            uuid: getIt<UuidGenerator>(),
+            logger: getIt<Logger>(),
+          ),
+        ],
+      )
       ///
       /// Config
       // Адреса входа — конфиг приложения, модуль auth берёт их отсюда.

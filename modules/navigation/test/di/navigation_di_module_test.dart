@@ -1,4 +1,5 @@
 import 'package:common_base/di.dart';
+import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,9 @@ void main() {
     GetIt.instance
       ..registerLazySingleton<TokensService>(() => tokensService)
       ..registerLazySingleton<Logger>(MockLogger.new)
+      // Список чистильщиков локальных данных собирает корень приложения;
+      // навигации важно только, что он резолвится.
+      ..registerLazySingleton<List<LocalDataReset>>(() => const [])
       ..registerLazySingleton<GlobalKey<NavigatorState>>(
         GlobalKey<NavigatorState>.new,
       );

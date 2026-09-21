@@ -1,0 +1,20 @@
+import 'package:case_data/domain/entities/case.dart';
+import 'package:case_data/domain/entities/facts_patch.dart';
+
+/// Дело на сервере: создание и правка фактов.
+///
+/// Ошибки — `AppFailure` (`ServerFailure` с кодом при любом статусе,
+/// кроме 401, — D42); `Result` собирает use case, как и везде в проекте.
+/// 401 сюда не доходит: его разбирают `AuthInterceptor` и `SessionExpiredHandler`.
+abstract interface class CaseRepository {
+  /// `POST /api/v1/cases` — создать дело сразу с накопленными фактами.
+  ///
+  /// Анкета зовёт это при первой удачной отправке, а не на входе в первый
+  /// шаг: без сети `case_id` взять негде, а заполнять анкету это не мешает (D45).
+  /// [idempotencyKey] — заголовок `Idempotency-Key`: повтор с тем же ключом
+  /// отдаёт уже созданное дело, а не второе.
+  Future<Case> createCase(FactsPatch facts, {required String idempotencyKey});
+
+  /// `PATCH /api/v1/cases/{case_id}/facts` — merge-patch по фактам.
+  Future<Case> patchFacts({required String caseId, required FactsPatch patch});
+}

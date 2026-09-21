@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 34px;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:4px var(--olz-screen-padding) 12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding);display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-error{background:var(--olz-tint-error);border:1px solid var(--olz-border-error);color:var(--olz-error)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.hair{height:1px;margin-left:46px;background:var(--olz-outline-variant)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.sub{margin:4px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fpill{display:inline-flex;align-items:center;height:48px;padding:0 18px;border-radius:var(--olz-radius-pill);background:var(--olz-container-high);border:1px solid var(--olz-outline-variant);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-muted)}
+.fpill-on{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary);font:var(--olz-text-chip)}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0009 · 03 Анкета</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Экраны S4.1–S4.5. В анкете только то, что нужно шапке любого документа; остальное модель спросит на S7. Прогресс — полоса 4 px, шаг — в подзаголовке шапки. Паспорт, СНИЛС и реквизиты здесь не спрашиваются: они нужны одному документу и запрашиваются на S9.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px">Пакет: <a href="AG-0009 Пакет для разработки.dc.html">оглавление</a> · <a href="SPEC.md">SPEC.md</a> · <a href="README.md">README.md</a> · <a href="../AG-0005/SPEC.md">правила кита AG-0005</a> · <a href="../../uploads/Alimony/Alimony UI Kit.dc.html">UI-кит</a> · <a href="../../uploads/Alimony/00 Карта экранов.dc.html">карта экранов</a></p>
+
+<section class="sec" id="s41">
+<h2 class="sec-h"><a class="oid" href="#s41">S4.1–4.3</a>Стороны, дети, исполнительный документ</h2>
+<p class="sec-d">Обязательные поля — минимум для шапки. Необязательные помечены «· необязательно» и имеют «Не знаю»: пустое поле — сигнал модели, что здесь можно спросить.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr1 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr20 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="scroll">
+<p class="caps" style="margin-top:2px">ВЗЫСКАТЕЛЬ — ВЫ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="ФИО" value="Иванова Мария Сергеевна" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес для корреспонденции" value="Москва, ул. Тверская, д. 12, кв. 45" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Телефон" value="+7 916 000-00-00" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="E-mail" value="m.ivanova@mail.ru" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<p class="caps">ДОЛЖНИК</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="ФИО" value="Иванов Павел Андреевич" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата рождения" value="02.04.1988" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес регистрации" hint="Город, улица, дом" on-change="{{ noop }}" state="error" error-text="Нужен для шапки" hint-size="100%,100px"></x-import>
+</div>
+<div style="display:flex;align-items:center;gap:12px;min-width:0"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Фактический адрес · необязательно" hint="Если известен" on-change="{{ noop }}" style="flex:1 1 0;min-width:0" hint-size="100%,80px"></x-import><span style="flex:none;margin-top:20px;font:var(--olz-text-chip);color:var(--olz-accent-text)">Не знаю</span></div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.1 Стороны · валидация</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr2 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr40 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="scroll">
+<p class="sub" style="margin:2px 0 0">Алименты взыскиваются на каждого ребёнка — от их количества и возраста зависит доля и набор документов.</p>
+<div class="glass" style="padding:14px 15px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between"><span class="pill pill-primary">РЕБЁНОК 1</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">delete</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="ФИО" value="Иванов Артём Павлович" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата рождения" value="02.03.2018" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<div style="display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px;color:var(--olz-success)">check</span><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">8 лет · несовершеннолетний · доля 1/4</span></div>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnAddChild }}" hint-size="100%,50px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.2 Дети</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr3 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr60 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="scroll">
+<p class="caps" style="margin-top:2px">ЧТО У ВАС НА РУКАХ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsWrit }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Кем выдан" value="Тверской районный суд г. Москвы" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" value="12.03.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Номер" value="ФС 034567891" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<p class="caps">АЛИМЕНТЫ НАЗНАЧЕНЫ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="В долях от дохода" selected="{{ t }}" trailing="1/4" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="В твёрдой сумме" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Смешанно: доли и твёрдая сумма" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<div class="chips" style="margin-top:2px"><span class="fpill">1/6</span><span class="fpill fpill-on">1/4</span><span class="fpill">1/3</span><span class="fpill">1/2</span></div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.3 Исполнительный документ</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s44">
+<h2 class="sec-h"><a class="oid" href="#s44">S4.4–4.5</a>Производство, долг, прошлые подачи</h2>
+<p class="sec-d">Состав полей зависит от статуса производства: «возбуждено» открывает номер, дату, ОСП из справочника и пристава. Прошлые подачи нужны, чтобы не предлагать подать то же самое, а по отпискам сразу идти в жалобу.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr80 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="scroll">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsEnf }}" hint-size="100%,36px"></x-import>
+<div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Номер ИП" value="12345/24/77001-ИП" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Возбуждено" value="01.06.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div>
+<p style="margin:0 0 6px;font:var(--olz-text-hint);color:var(--olz-on-surface-muted)">Отдел судебных приставов · из справочника</p>
+<div style="background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-field)">
+<div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">location_on</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface)">Тверской ОСП ГУФССП по Москве</p><p style="margin:2px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">77 · Москва · ул. Долгоруковская, 33</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+</div>
+</div>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Пристав" value="Смирнова А. В." on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Начальник ОСП" hint="Не знаю" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<p class="caps">ЗАДОЛЖЕННОСТЬ</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Сумма, ₽" value="320 000" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsDebt }}" style="padding-bottom:10px" hint-size="170px,36px"></x-import>
+</div>
+<p style="margin:2px 0 -4px;font:var(--olz-text-label);color:var(--olz-on-surface)">Есть постановление о расчёте задолженности?</p>
+<div class="chips"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span><span class="fpill">Не знаю</span></div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.4 Производство и долг</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr5 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr100 }}" hint-size="100%,4px"></x-import></div></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 var(--olz-screen-padding) 80px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.EmptyState" dc-props="{{ emptySubs }}" hint-size="100%,240px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSkip }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5 · пусто</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr5 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr100 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="scroll">
+<p class="sub" style="margin:2px 0 0">Что уже подавали приставу. Мы не предложим подать то же самое повторно, а по отпискам сразу пойдём в жалобу.</p>
+<div class="glass" style="overflow:hidden">
+<div class="kv" style="align-items:flex-start"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted);margin-top:2px">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство о расчёте задолженности</p><p style="margin:3px 0 6px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Подано лично 01.06.2024</p><span class="pill pill-error">ОТПИСКА · 20.06.2024</span></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+<div class="hair"></div>
+<div class="kv" style="align-items:flex-start"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted);margin-top:2px">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Заявление о ходе производства</p><p style="margin:3px 0 6px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Почтой 14.08.2024</p><span class="pill pill-neutral">ОТВЕТА НЕТ</span></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnAddSub }}" hint-size="100%,50px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnToSituation }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5 · список подач</div>
+</div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    return {
+      t: true, f: false, noop,
+      hdr1: back('Стороны', 'Анкета · шаг 1 из 5'),
+      hdr2: back('Дети', 'Анкета · шаг 2 из 5'),
+      hdr3: back('Исполнительный документ', 'Анкета · шаг 3 из 5'),
+      hdr4: back('Производство и долг', 'Анкета · шаг 4 из 5'),
+      hdr5: back('Что уже подавалось', 'Анкета · шаг 5 из 5'),
+      tabsWrit: { items: ['Исполнительный лист', 'Судебный приказ'], selectedIndex: 0, onChanged: noop },
+      tabsEnf: { items: ['Возбуждено', 'Не возбуждено', 'Окончено'], selectedIndex: 0, onChanged: noop },
+      tabsDebt: { items: ['Точная', 'Примерная'], selectedIndex: 0, onChanged: noop },
+      btnNext: btn('Дальше', { variant: 'primary' }),
+      btnAddChild: btn('Добавить ребёнка', { variant: 'secondary', size: 'md50', leading: 'add' }),
+      btnAddSub: btn('Добавить подачу', { variant: 'secondary', size: 'md50', leading: 'add' }),
+      btnSkip: btn('Ничего не подавали — к ситуации', { variant: 'primary' }),
+      btnToSituation: btn('К описанию ситуации', { variant: 'primary' }),
+      emptySubs: { illustration: 'search', title: 'Ничего не подавали?', text: 'Если вы уже писали приставу — добавьте подачи. Мы не предложим повторить то же самое, а по отпискам сразу пойдём в жалобу.', actionLabel: 'Добавить подачу', onAction: noop },
+      pr20: { value: 0.2 }, pr40: { value: 0.4 }, pr60: { value: 0.6 }, pr80: { value: 0.8 }, pr100: { value: 1 },
+    };
+  }
+}
+</script>
+</body>
+</html>

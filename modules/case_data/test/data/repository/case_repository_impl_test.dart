@@ -1,0 +1,115 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/data/data_source/cases_remote_data_source.dart';
+import 'package:case_data/data/dto/case_response.dart';
+import 'package:case_data/data/repository/case_repository_impl.dart';
+import 'package:case_data/domain/entities/case_status.dart';
+import 'package:case_data/domain/entities/facts_patch.dart';
+import 'package:case_data/domain/entities/plan_status.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockRemoteDataSource extends Mock implements CasesRemoteDataSource {}
+
+void main() {
+  late _MockRemoteDataSource remote;
+  late CaseRepositoryImpl repository;
+
+  const caseId = '0aa00009-0000-4000-8000-000000000001';
+
+  final response = CaseResponse.fromJson(const {
+    'id': caseId,
+    'title': 'Дело о взыскании алиментов',
+    'status': 'draft',
+    'plan_status': 'none',
+    'created_at': '2026-01-01T00:00:00Z',
+    'updated_at': '2026-01-02T00:00:00Z',
+    'facts': {
+      'schema_version': 1,
+      'children': [
+        {'full_name': 'Иванов Пётр', 'birth_date': '2018-05-01'},
+      ],
+    },
+  });
+
+  setUp(() {
+    remote = _MockRemoteDataSource();
+    repository = CaseRepositoryImpl(remoteDataSource: remote);
+  });
+
+  test('createCase — патч уходит как факты, ответ становится делом', () async {
+    when(
+      () => remote.createCase(
+        any(),
+        idempotencyKey: any(named: 'idempotencyKey'),
+      ),
+    ).thenAnswer((_) async => response);
+
+    final result = await repository.createCase(
+      const FactsPatch({
+        'schema_version': 1,
+        'creditor': {'full_name': 'Иванова А. П.'},
+      }),
+      idempotencyKey: 'key-1',
+    );
+
+    expect(result.id, caseId);
+    expect(result.status, CaseStatus.draft);
+    expect(result.planStatus, PlanStatus.none);
+    expect(result.facts.children.single.fullName, 'Иванов Пётр');
+    expect(result.createdAt, DateTime.parse('2026-01-01T00:00:00Z'));
+    const sentFacts = <String, Object?>{
+      'schema_version': 1,
+      'creditor': {'full_name': 'Иванова А. П.'},
+    };
+
+    verify(() => remote.createCase(sentFacts, idempotencyKey: 'key-1'))
+        .called(1);
+  });
+
+  test('patchFacts — id и патч уходят в remote как есть', () async {
+    when(
+      () => remote.patchFacts(
+        caseId: any(named: 'caseId'),
+        patch: any(named: 'patch'),
+      ),
+    ).thenAnswer((_) async => response);
+
+    final result = await repository.patchFacts(
+      caseId: caseId,
+      patch: const FactsPatch({
+        'debtor': {'address_actual': null},
+      }),
+    );
+
+    expect(result.facts, isA<Facts>());
+    verify(
+      () => remote.patchFacts(
+        caseId: caseId,
+        patch: const {
+          'debtor': {'address_actual': null},
+        },
+      ),
+    ).called(1);
+  });
+
+  test(
+    'AppFailure из сети пробрасывается, своей иерархии у дела нет',
+    () async {
+      when(
+        () => remote.createCase(
+          any(),
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).thenThrow(const NoConnectionFailure());
+
+      await expectLater(
+        repository.createCase(
+          const FactsPatch.empty(),
+          idempotencyKey: 'key-1',
+        ),
+        throwsA(isA<NoConnectionFailure>()),
+      );
+    },
+  );
+}

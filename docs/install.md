@@ -289,7 +289,20 @@ iOS: запрос на IP в локальной сети без исключен
 | `email/resend` (S1.3) | почта содержит `mailfail` | 503 `mail_unavailable` |
 | `password/reset` (S1.5) | почта содержит `mailfail` / `limit` | 503 `mail_unavailable` (S1.5-err) / 429 `rate_limited` |
 | `refresh` | — | 200; 401 `refresh_invalid` — флажок «по умолчанию» на этом ответе |
+| `POST cases` (S4.1) | — | 201 с фактами из запроса; `case_id` всегда `0aa00009-0000-4000-8000-000000000001` |
+| `PATCH cases/{case_id}/facts` (S4.1–S4.5) | `case_id` = `gone` | 404 `case_not_found` — дело удалено с другого устройства |
+| `PATCH cases/{case_id}/facts` (S4.1–S4.5) | `case_id` = `invalid` | 422 `validation_error` |
 | любой | — | 500 — флажок «по умолчанию» на запасном ответе роута; нет сети — остановить Mockoon |
+
+Роуты `cases` (AG-0009) отвечают фактами из запроса — мок не хранит состояние и не мержит патч
+с прошлым, он показывает, что именно прислал клиент. Проверить руками:
+
+```bash
+curl -s -X POST http://localhost:5054/api/v1/cases \
+  -H 'Content-Type: application/json' -d '{"facts":{"schema_version":1}}'
+curl -s -X PATCH http://localhost:5054/api/v1/cases/0aa00009-0000-4000-8000-000000000001/facts \
+  -H 'Content-Type: application/merge-patch+json' -d '{"alimony":{"share":"1/4"}}'
+```
 
 Почту приложение приводит к нижнему регистру, поэтому `TAKEN@mail.ru` тоже сработает.
 Слова комбинируются: `unverified.mailfail@mail.ru` — вход в неподтверждённый аккаунт, которому

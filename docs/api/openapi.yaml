@@ -402,14 +402,22 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
     post:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      x-status: proposed # AG-0009; ждёт подтверждения бэкенда
       operationId: createCase
       tags: [cases]
       summary: Создать дело
       description: >
         Создаёт дело в статусе `draft` с пустыми `facts` текущей версии схемы; анкета
         (S4.1–S4.5) дальше заполняет их через `PATCH /cases/{case_id}/facts`. Первые
-        факты можно передать сразу. `title` бэкенд собирает сам (architecture §7.1 — «авто»).
+        факты можно передать сразу: приложение создаёт дело отложенно — при первой удачной
+        отправке и сразу с накопленным черновиком анкеты (D45), иначе анкета не работала бы
+        без сети. `title` бэкенд собирает сам (architecture §7.1 — «авто»).
+        Повтор с тем же `Idempotency-Key` отдаёт уже созданное дело, а не второе: ответ `201`
+        на мобильной сети может потеряться, а в деле — ПДн (D45). Ключ один на черновик анкеты.
+        **Тело повтора сервер не применяет** — отдаёт дело как есть, с фактами первого запроса.
+        Клиент, у которого снимок за это время вырос, досылает его `PATCH /cases/{case_id}/facts`.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: false
         content:
@@ -468,7 +476,7 @@ paths:
     parameters:
       - $ref: '#/components/parameters/CaseId'
     patch:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      x-status: proposed # AG-0009; ждёт подтверждения бэкенда
       operationId: patchCaseFacts
       tags: [cases]
       summary: Изменить факты дела (S4, дозаполнение на S9)
@@ -1024,9 +1032,11 @@ components:
     Facts:
       type: object
       description: >
-        Состояние дела (D5). `null` — «неизвестно»: сигнал модели, что здесь можно
-        спросить. Массивы — пустые, если ничего не известно. Поля с `x-pii: true` в модель
-        не уходят (D7); что уходит вместо них — architecture §7.3.
+        Состояние дела (D5). `null` — «неизвестно»: «не знаю», не заполнено на пройденном
+        шаге анкеты или не применимо (`share` при `kind: fixed`, D47) — сигнал модели, что
+        здесь можно спросить. Отсутствие ключа — «не заполнял»: поля никто не касался,
+        и `PATCH` его не трогает (RFC 7396, D44). Массивы — пустые, если ничего не известно. Поля с `x-pii: true` в модель не уходят (D7); что уходит вместо них —
+        architecture §7.3.
       required: [schema_version]
       properties:
         schema_version: { type: integer, const: 1, x-pii: false }
@@ -1089,6 +1099,9 @@ components:
           type: object
           description: Исполнительный документ.
           properties:
+            # Сколько видов исполнительного документа и как они называются — ⏳ Q28:
+            # на экране S4.3 «Исполнительный лист» и «Судебный приказ», здесь решение и приказ.
+            # Юридическая логика, значения не трогаем до ответа клиента (AG-0009).
             type: { type: [string, 'null'], enum: [court_decision, court_order, null], x-pii: false }
             issued_by:
               type: [string, 'null']
@@ -1100,8 +1113,21 @@ components:
           type: object
           properties:
             kind: { type: [string, 'null'], enum: [share, fixed, mixed, null], x-pii: false }
-            share: { type: [string, 'null'], enum: ['1/4', '1/3', '1/2', null], x-pii: false }
+            share:
+              type: [string, 'null']
+              x-pii: false
+              example: '1/4'
+              description: >
+                Назначенная доля от дохода строкой. Не enum: суд назначает любую долю —
+                дети от разных браков, несколько взыскателей. Экран S4.3 даёт чипы
+                1/6 · 1/4 · 1/3 · 1/2 как быстрый выбор (AG-0009).
             fixed_amount: { type: [number, 'null'], x-pii: false }
+            fixed_since:
+              type: [string, 'null']
+              format: date
+              x-pii: false
+              description: >
+                Дата начала взыскания твёрдой суммы — её спрашивает S4.3 (AG-0009).
             mixed_variant:
               type: [string, 'null']
               enum: [a, b, null]
@@ -1863,7 +1889,7 @@ components:
       description: >
         UUID, который клиент создаёт на каждый ввод пользователя и повторяет при ретрае
         того же запроса. Сервер помнит ключ достаточно долго, чтобы пережить ретраи,
-        и на повтор отдаёт уже созданный ход.
+        и на повтор отдаёт уже созданный ресурс — ход или дело.
       schema:
         type: string
         format: uuid

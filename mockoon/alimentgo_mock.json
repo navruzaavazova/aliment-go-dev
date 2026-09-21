@@ -657,6 +657,198 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20a001",
+      "type": "http",
+      "documentation": "Создать дело (AG-0009, анкета S4.1–S4.5). Дело создаётся отложенно — при первой удачной отправке, сразу с накопленным черновиком: факты из запроса возвращаются как есть. `case_id` фиксированный, чтобы PATCH можно было позвать следом руками. 401 и 500 — флажком «по умолчанию».",
+      "method": "post",
+      "endpoint": "api/v1/cases",
+      "responses": [
+        {
+          "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20b001",
+          "body": "{\n  \"id\": \"0aa00009-0000-4000-8000-000000000001\",\n  \"title\": \"Дело о взыскании алиментов\",\n  \"status\": \"draft\",\n  \"plan_status\": \"none\",\n  \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {{#if (bodyRaw 'facts')}}{{{stringify (bodyRaw 'facts')}}}{{else}}{\"schema_version\": 1}{{/if}}\n}",
+          "latency": 0,
+          "statusCode": 201,
+          "label": "Дело создано — факты из запроса",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20b002",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20b003",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20a002",
+      "type": "http",
+      "documentation": "Факты дела merge-patch'ем (AG-0009, конец каждого шага анкеты). Ответ — дело с фактами из запроса; мок не мержит с прошлым состоянием, он показывает, что именно прислал клиент. `case_id` = `gone` — 404 (дело удалено с другого устройства), `case_id` = `invalid` — 422. 401 и 500 — флажком «по умолчанию».",
+      "method": "patch",
+      "endpoint": "api/v1/cases/:case_id/facts",
+      "responses": [
+        {
+          "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20b011",
+          "body": "{\n  \"detail\": {\n    \"code\": \"case_not_found\",\n    \"message\": \"Case not found\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "case_not_found — case_id «gone»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "gone",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20b012",
+          "body": "{\n  \"detail\": {\n    \"code\": \"validation_error\",\n    \"message\": \"Request validation failed\",\n    \"fields\": [\"alimony.share\"]\n  }\n}",
+          "latency": 0,
+          "statusCode": 422,
+          "label": "validation_error — case_id «invalid»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "invalid",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20b013",
+          "body": "{\n  \"id\": \"{{urlParam 'case_id'}}\",\n  \"title\": \"Дело о взыскании алиментов\",\n  \"status\": \"draft\",\n  \"plan_status\": \"none\",\n  \"created_at\": \"2026-01-01T00:00:00Z\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {{#if (bodyRaw)}}{{{stringify (bodyRaw)}}}{{else}}{\"schema_version\": 1}{{/if}}\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Дело с фактами из запроса",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20b014",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20b015",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -683,6 +875,14 @@
     {
       "type": "route",
       "uuid": "642ff006-34ae-4a1e-92db-ab1b5414c16b"
+    },
+    {
+      "type": "route",
+      "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20a001"
+    },
+    {
+      "type": "route",
+      "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20a002"
     }
   ],
   "proxyMode": false,

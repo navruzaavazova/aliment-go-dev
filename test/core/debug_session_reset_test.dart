@@ -1,5 +1,6 @@
 import 'package:alimentgo/core/debug_session_reset.dart';
 import 'package:auth/auth.dart';
+import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:debug_service/debug_service.dart';
@@ -13,10 +14,19 @@ class _MockRestarter extends Mock implements AppRestarter {}
 
 class _MockLogger extends Mock implements Logger {}
 
+/// Участник чистки локальных данных фич — здесь это черновик анкеты.
+class _SpyLocalData implements LocalDataReset {
+  bool cleared = false;
+
+  @override
+  Future<void> clear() async => cleared = true;
+}
+
 void main() {
   late _MockAuthReset authReset;
   late _MockRestarter restarter;
   late _MockLogger logger;
+  late _SpyLocalData localData;
   late DebugSessionReset reset;
 
   setUpAll(() => registerFallbackValue(StackTrace.empty));
@@ -25,8 +35,10 @@ void main() {
     authReset = _MockAuthReset();
     restarter = _MockRestarter();
     logger = _MockLogger();
+    localData = _SpyLocalData();
     reset = DebugSessionReset(
       authReset: authReset,
+      localData: [localData],
       restarter: restarter,
       logger: logger,
     );
@@ -35,13 +47,24 @@ void main() {
   });
 
   test(
-    'стирает согласие и черновик, потом рестарт — он чистит токены',
+    'стирает согласие и черновики, потом рестарт — он чистит токены',
     () async {
       await reset();
 
       verifyInOrder(<void Function()>[authReset.reset, restarter.restart]);
+      // Черновик анкеты — тоже локальные данные фичи (AG-0009).
+      expect(localData.cleared, isTrue);
     },
   );
+
+  test('упавший участник не мешает стереть остальных', () async {
+    when(authReset.reset).thenThrow(PlatformException(code: 'keychain'));
+
+    await reset();
+
+    expect(localData.cleared, isTrue);
+    verify(restarter.restart).called(1);
+  });
 
   test('стереть не вышло — рестарт всё равно, причина в логе', () async {
     when(authReset.reset).thenThrow(PlatformException(code: 'keychain'));

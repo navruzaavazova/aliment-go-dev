@@ -1,0 +1,40 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/domain/entities/case_status.dart';
+import 'package:case_data/domain/entities/plan_status.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'case_response.g.dart';
+
+/// Ответ `POST /api/v1/cases` и `PATCH /api/v1/cases/{case_id}/facts` —
+/// схема `Case` контракта.
+///
+/// Enum'ы — доменные, своих `*Dto`-копий нет: значения те же, и лишний
+/// маппинг только добавил бы место, где они разойдутся.
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class CaseResponse {
+  const CaseResponse({
+    required this.id,
+    required this.title,
+    required this.status,
+    required this.planStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.facts,
+  });
+
+  factory CaseResponse.fromJson(Map<String, dynamic> json) =>
+      _$CaseResponseFromJson(json);
+
+  final String id;
+  final String title;
+
+  @JsonKey(unknownEnumValue: CaseStatus.unknown)
+  final CaseStatus status;
+
+  @JsonKey(unknownEnumValue: PlanStatus.unknown)
+  final PlanStatus planStatus;
+
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final Facts facts;
+}

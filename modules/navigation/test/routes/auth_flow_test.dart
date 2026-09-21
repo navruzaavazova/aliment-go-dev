@@ -245,6 +245,7 @@ void main() {
 
       await SessionExpiredHandler(
         router: () => router,
+        localData: const [],
         logger: MockLogger(),
       ).onSessionExpired();
       await tester.pumpAndSettle();
