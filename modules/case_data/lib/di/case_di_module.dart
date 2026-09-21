@@ -1,14 +1,18 @@
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
+import 'package:case_data/data/data_source/turns_remote_data_source.dart';
 import 'package:case_data/data/repository/case_repository_impl.dart';
+import 'package:case_data/data/repository/turn_repository_impl.dart';
 import 'package:case_data/domain/repository_interfaces/case_repository.dart';
+import 'package:case_data/domain/repository_interfaces/turn_repository.dart';
 import 'package:common_base/di.dart';
 import 'package:network/network.dart';
 
 /// DI домена дела. Своего скоупа нет: модуль подключается через `dependencies`
-/// того, кто работает с делом (анкета, список дел, план), и живёт в его скоупе.
+/// того, кто работает с делом (анкета, ситуация, список дел, план), и живёт
+/// в его скоупе.
 ///
 /// Из корневого скоупа берётся `RestClientService` с `AuthInterceptor`:
-/// эндпоинты `cases` требуют токен.
+/// эндпоинты `cases` и `turns` требуют токен.
 class CaseDiModule extends BaseDiModule {
   const CaseDiModule();
 
@@ -20,9 +24,17 @@ class CaseDiModule extends BaseDiModule {
       ..registerFactory<CasesRemoteDataSource>(
         () => CasesRemoteDataSourceImpl(restClient: getIt<RestClientService>()),
       )
+      ..registerFactory<TurnsRemoteDataSource>(
+        () => TurnsRemoteDataSourceImpl(restClient: getIt<RestClientService>()),
+      )
       ..registerFactory<CaseRepository>(
         () => CaseRepositoryImpl(
           remoteDataSource: getIt<CasesRemoteDataSource>(),
+        ),
+      )
+      ..registerFactory<TurnRepository>(
+        () => TurnRepositoryImpl(
+          remoteDataSource: getIt<TurnsRemoteDataSource>(),
         ),
       );
   }

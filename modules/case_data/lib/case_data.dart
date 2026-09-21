@@ -1,4 +1,5 @@
-/// Домен дела: состояние дела (`facts`) на сервере и два его эндпоинта.
+/// Домен дела: состояние дела (`facts`) на сервере и его ходы — эндпоинты
+/// `cases` и `turns` в `proposed`.
 ///
 /// Доменный модуль, а не фича (D46): от него зависят анкета, список дел,
 /// ситуация и план, а друг от друга фичи зависеть не могут. Образец —
@@ -10,4 +11,6 @@ export 'domain/entities/case.dart';
 export 'domain/entities/case_status.dart';
 export 'domain/entities/facts_patch.dart';
 export 'domain/entities/plan_status.dart';
+export 'domain/failures/turn_in_progress_failure.dart';
 export 'domain/repository_interfaces/case_repository.dart';
+export 'domain/repository_interfaces/turn_repository.dart';

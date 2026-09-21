@@ -1,5 +1,6 @@
 import 'package:case_data/data/case_urls.dart';
 import 'package:case_data/data/dto/case_response.dart';
+import 'package:case_data/data/idempotency.dart';
 import 'package:network/network.dart';
 
 /// Remote-вызовы дела. Ошибки — `AppFailure` из `NetworkErrorHandler`:
@@ -32,8 +33,6 @@ class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
     contentType: 'application/merge-patch+json',
   );
 
-  static const _idempotencyKeyHeader = 'Idempotency-Key';
-
   @override
   Future<CaseResponse> createCase(
     Map<String, Object?> facts, {
@@ -43,7 +42,7 @@ class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
     // Тело собирается здесь, а не DTO: факты приходят готовым JSON-объектом
     // от маппера анкеты — он единственный различает «не знаю» и «не заполнял».
     body: {'facts': facts},
-    options: Options(headers: {_idempotencyKeyHeader: idempotencyKey}),
+    options: Options(headers: {idempotencyKeyHeader: idempotencyKey}),
     parser: _case,
   );
 
