@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_kit/inputs/field_label.dart';
 import 'package:ui_kit/theme/alg_colors.dart';
 import 'package:ui_kit/theme/alg_shapes.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
@@ -56,14 +57,17 @@ class AppTextField extends StatefulWidget {
     this.autofillHints,
     this.obscureText = false,
     this.readOnly = false,
-    this.height = _height,
+    this.height = defaultHeight,
     this.valueStyle,
     this.hintStyle,
     this.horizontalPadding = _horizontalPadding,
     super.key,
   });
 
-  static const double _height = 56;
+  /// Высота поля экрана (SPEC §4). Публичная: соседу поля в строке
+  /// (ссылка «Не знаю») надо встать по центру коробки, а не всей колонки
+  /// с подписью и ошибкой.
+  static const double defaultHeight = 56;
   static const double _horizontalPadding = 16;
 
   /// Промежуток между содержимым и иконками по краям. Публичный: экрану,
@@ -205,13 +209,7 @@ class _AppTextFieldState extends State<AppTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (widget.label != null) ...<Widget>[
-          Text(
-            widget.label ?? '',
-            style: AlgTypography.hint.copyWith(color: colors.onSurfaceMuted),
-          ),
-          const SizedBox(height: 6),
-        ],
+        if (widget.label case final label?) FieldLabel(label),
         DecoratedBox(
           decoration: decoration,
           child: SizedBox(

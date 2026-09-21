@@ -38,6 +38,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kitA11yRuleNotMet => 'не выполнено';
 
   @override
+  String get kitUnknown => 'Не знаю';
+
+  @override
+  String get kitUnknownEnter => 'Ввести';
+
+  @override
+  String get kitDateHint => 'дд.мм.гггг';
+
+  @override
   String get authWordmark => 'AlimentGo';
 
   @override

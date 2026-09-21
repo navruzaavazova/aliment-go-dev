@@ -36,6 +36,18 @@
   "@kitA11yRuleNotMet": {
     "description": "Подпись для скринридера после названия требования в RuleChips (правила пароля): требование ещё не выполнено."
   },
+  "kitUnknown": "Не знаю",
+  "@kitUnknown": {
+    "description": "UnknownAnswerField: ссылка справа от необязательного поля — человек не знает ответа, поле уходит в факты как «неизвестно». В том же состоянии — приглушённый текст в самом поле."
+  },
+  "kitUnknownEnter": "Ввести",
+  "@kitUnknownEnter": {
+    "description": "UnknownAnswerField: ссылка, которая снимает «Не знаю» и возвращает поле для ввода."
+  },
+  "kitDateHint": "дд.мм.гггг",
+  "@kitDateHint": {
+    "description": "DateField: подсказка в пустом поле даты — формат ввода с клавиатуры. ⏳ дизайнеру на сверку (AG-0010)."
+  },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
     "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."

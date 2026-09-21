@@ -89,6 +89,9 @@ abstract final class AlgIcons {
   /// Добавить.
   static const IconData add = Symbols.add_rounded;
 
+  /// Удалить: ребёнка из анкеты (S4.2).
+  static const IconData delete = Symbols.delete_rounded;
+
   /// Поиск.
   static const IconData search = Symbols.search_rounded;
 

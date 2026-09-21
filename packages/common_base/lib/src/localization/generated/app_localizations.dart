@@ -148,6 +148,24 @@ abstract class AppLocalizations {
   /// **'не выполнено'**
   String get kitA11yRuleNotMet;
 
+  /// UnknownAnswerField: ссылка справа от необязательного поля — человек не знает ответа, поле уходит в факты как «неизвестно». В том же состоянии — приглушённый текст в самом поле.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не знаю'**
+  String get kitUnknown;
+
+  /// UnknownAnswerField: ссылка, которая снимает «Не знаю» и возвращает поле для ввода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввести'**
+  String get kitUnknownEnter;
+
+  /// DateField: подсказка в пустом поле даты — формат ввода с клавиатуры. ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'дд.мм.гггг'**
+  String get kitDateHint;
+
   /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
   ///
   /// In ru, this message translates to:
