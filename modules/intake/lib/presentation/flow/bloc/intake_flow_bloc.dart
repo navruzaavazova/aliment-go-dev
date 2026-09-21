@@ -63,7 +63,10 @@ class IntakeFlowBloc extends BaseBloc<IntakeFlowEvent, IntakeFlowState>
 
     // Битый черновик, чужая установка и сбой чтения репозиторий уже отдал
     // как «черновика нет» (D45) — ошибка здесь только баг.
-    final draft = result.fold(onSuccess: (draft) => draft, onFailure: onFailure);
+    final draft = result.fold(
+      onSuccess: (draft) => draft,
+      onFailure: onFailure,
+    );
     if (state.status == IntakeFlowStatus.caseGone) return;
 
     _session.restore(draft ?? const IntakeDraft());

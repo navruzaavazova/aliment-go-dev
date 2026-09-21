@@ -3,6 +3,7 @@ import 'package:intake/di/intake_di_module.dart';
 import 'package:intake/domain/services/clock.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
+import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
 
 import 'intake_mocks.dart';
@@ -32,6 +33,13 @@ class IntakeTestDiModule extends IntakeDiModule {
           syncDraft: mocks.syncDraft,
           syncService: mocks.syncService,
           session: getIt<IntakeSession>(),
+        ),
+      )
+      ..registerFactory(
+        () => PartiesBloc(
+          session: getIt<IntakeSession>(),
+          saver: getIt<IntakeStepSaver>(),
+          clock: mocks.clock,
         ),
       );
   }

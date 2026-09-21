@@ -694,6 +694,78 @@ abstract class AppLocalizations {
   /// **'Только цифры, без копеек'**
   String get intakeErrorAmountNotNumber;
 
+  /// Подпись поля ФИО: взыскатель и должник на S4.1, ребёнок на S4.2.
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО'**
+  String get intakeFullNameLabel;
+
+  /// Подпись поля даты рождения: должник на S4.1, ребёнок на S4.2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата рождения'**
+  String get intakeBirthDateLabel;
+
+  /// S4.1: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стороны'**
+  String get intakePartiesTitle;
+
+  /// S4.1: заголовок группы полей взыскателя. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взыскатель — вы'**
+  String get intakePartiesCreditorCaps;
+
+  /// S4.1: заголовок группы полей должника. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Должник'**
+  String get intakePartiesDebtorCaps;
+
+  /// S4.1: подпись поля адреса взыскателя, куда пристав пришлёт ответ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес для корреспонденции'**
+  String get intakePartiesCorrespondenceAddressLabel;
+
+  /// S4.1: подпись поля телефона взыскателя.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон'**
+  String get intakePartiesPhoneLabel;
+
+  /// S4.1: подпись поля почты взыскателя.
+  ///
+  /// In ru, this message translates to:
+  /// **'E-mail'**
+  String get intakePartiesEmailLabel;
+
+  /// S4.1: подпись поля адреса регистрации должника.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес регистрации'**
+  String get intakePartiesRegistrationAddressLabel;
+
+  /// S4.1: подсказка в пустом поле адреса регистрации должника.
+  ///
+  /// In ru, this message translates to:
+  /// **'Город, улица, дом'**
+  String get intakePartiesRegistrationAddressHint;
+
+  /// S4.1: подпись необязательного поля фактического адреса должника, рядом ссылка «Не знаю».
+  ///
+  /// In ru, this message translates to:
+  /// **'Фактический адрес · необязательно'**
+  String get intakePartiesActualAddressLabel;
+
+  /// S4.1: подсказка в пустом поле фактического адреса должника.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если известен'**
+  String get intakePartiesActualAddressHint;
+
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:

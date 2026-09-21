@@ -351,6 +351,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeErrorAmountNotNumber => 'Только цифры, без копеек';
 
   @override
+  String get intakeFullNameLabel => 'ФИО';
+
+  @override
+  String get intakeBirthDateLabel => 'Дата рождения';
+
+  @override
+  String get intakePartiesTitle => 'Стороны';
+
+  @override
+  String get intakePartiesCreditorCaps => 'Взыскатель — вы';
+
+  @override
+  String get intakePartiesDebtorCaps => 'Должник';
+
+  @override
+  String get intakePartiesCorrespondenceAddressLabel =>
+      'Адрес для корреспонденции';
+
+  @override
+  String get intakePartiesPhoneLabel => 'Телефон';
+
+  @override
+  String get intakePartiesEmailLabel => 'E-mail';
+
+  @override
+  String get intakePartiesRegistrationAddressLabel => 'Адрес регистрации';
+
+  @override
+  String get intakePartiesRegistrationAddressHint => 'Город, улица, дом';
+
+  @override
+  String get intakePartiesActualAddressLabel =>
+      'Фактический адрес · необязательно';
+
+  @override
+  String get intakePartiesActualAddressHint => 'Если известен';
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override

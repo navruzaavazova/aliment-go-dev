@@ -15,6 +15,7 @@ import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
+import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
 
 /// DI анкеты. Домен дела приезжает вместе с ней — анкета заполняет
@@ -90,6 +91,13 @@ class IntakeDiModule extends BaseDiModule {
           syncDraft: getIt<SyncIntakeDraftUseCase>(),
           syncService: getIt<IntakeSyncService>(),
           session: getIt<IntakeSession>(),
+        ),
+      )
+      ..registerFactory(
+        () => PartiesBloc(
+          session: getIt<IntakeSession>(),
+          saver: getIt<IntakeStepSaver>(),
+          clock: getIt<Clock>(),
         ),
       );
   }

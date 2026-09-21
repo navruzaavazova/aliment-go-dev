@@ -15,10 +15,7 @@ import 'package:intake/presentation/shared/intake_step_form.dart';
 /// Режим всегда `survey`: правка одного блока из S3 (`editBlock`) придёт
 /// с модулем «Дело».
 class IntakeStepSaver {
-  const IntakeStepSaver({
-    required this._saveStep,
-    required this._session,
-  });
+  const IntakeStepSaver({required this._saveStep, required this._session});
 
   final SaveIntakeStepUseCase _saveStep;
   final IntakeSession _session;

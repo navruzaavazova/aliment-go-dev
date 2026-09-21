@@ -434,6 +434,54 @@
   "@intakeErrorAmountNotNumber": {
     "description": "Ошибка под суммой, в которой есть не только цифры: твёрдая сумма (S4.3), долг (S4.4). SPEC §5."
   },
+  "intakeFullNameLabel": "ФИО",
+  "@intakeFullNameLabel": {
+    "description": "Подпись поля ФИО: взыскатель и должник на S4.1, ребёнок на S4.2."
+  },
+  "intakeBirthDateLabel": "Дата рождения",
+  "@intakeBirthDateLabel": {
+    "description": "Подпись поля даты рождения: должник на S4.1, ребёнок на S4.2."
+  },
+  "intakePartiesTitle": "Стороны",
+  "@intakePartiesTitle": {
+    "description": "S4.1: заголовок шапки шага."
+  },
+  "intakePartiesCreditorCaps": "Взыскатель — вы",
+  "@intakePartiesCreditorCaps": {
+    "description": "S4.1: заголовок группы полей взыскателя. В sentence case — капсом его делает SectionCaps."
+  },
+  "intakePartiesDebtorCaps": "Должник",
+  "@intakePartiesDebtorCaps": {
+    "description": "S4.1: заголовок группы полей должника. В sentence case — капсом его делает SectionCaps."
+  },
+  "intakePartiesCorrespondenceAddressLabel": "Адрес для корреспонденции",
+  "@intakePartiesCorrespondenceAddressLabel": {
+    "description": "S4.1: подпись поля адреса взыскателя, куда пристав пришлёт ответ."
+  },
+  "intakePartiesPhoneLabel": "Телефон",
+  "@intakePartiesPhoneLabel": {
+    "description": "S4.1: подпись поля телефона взыскателя."
+  },
+  "intakePartiesEmailLabel": "E-mail",
+  "@intakePartiesEmailLabel": {
+    "description": "S4.1: подпись поля почты взыскателя."
+  },
+  "intakePartiesRegistrationAddressLabel": "Адрес регистрации",
+  "@intakePartiesRegistrationAddressLabel": {
+    "description": "S4.1: подпись поля адреса регистрации должника."
+  },
+  "intakePartiesRegistrationAddressHint": "Город, улица, дом",
+  "@intakePartiesRegistrationAddressHint": {
+    "description": "S4.1: подсказка в пустом поле адреса регистрации должника."
+  },
+  "intakePartiesActualAddressLabel": "Фактический адрес · необязательно",
+  "@intakePartiesActualAddressLabel": {
+    "description": "S4.1: подпись необязательного поля фактического адреса должника, рядом ссылка «Не знаю»."
+  },
+  "intakePartiesActualAddressHint": "Если известен",
+  "@intakePartiesActualAddressHint": {
+    "description": "S4.1: подсказка в пустом поле фактического адреса должника."
+  },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
     "description": "Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
