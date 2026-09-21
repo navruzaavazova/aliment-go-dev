@@ -38,13 +38,19 @@ void main() {
   });
 
   test('createCase — патч уходит как факты, ответ становится делом', () async {
-    when(() => remote.createCase(any())).thenAnswer((_) async => response);
+    when(
+      () => remote.createCase(
+        any(),
+        idempotencyKey: any(named: 'idempotencyKey'),
+      ),
+    ).thenAnswer((_) async => response);
 
     final result = await repository.createCase(
       const FactsPatch({
         'schema_version': 1,
         'creditor': {'full_name': 'Иванова А. П.'},
       }),
+      idempotencyKey: 'key-1',
     );
 
     expect(result.id, caseId);
@@ -52,12 +58,13 @@ void main() {
     expect(result.planStatus, PlanStatus.none);
     expect(result.facts.children.single.fullName, 'Иванов Пётр');
     expect(result.createdAt, DateTime.parse('2026-01-01T00:00:00Z'));
-    verify(
-      () => remote.createCase(const {
-        'schema_version': 1,
-        'creditor': {'full_name': 'Иванова А. П.'},
-      }),
-    ).called(1);
+    const sentFacts = <String, Object?>{
+      'schema_version': 1,
+      'creditor': {'full_name': 'Иванова А. П.'},
+    };
+
+    verify(() => remote.createCase(sentFacts, idempotencyKey: 'key-1'))
+        .called(1);
   });
 
   test('patchFacts — id и патч уходят в remote как есть', () async {
@@ -89,11 +96,18 @@ void main() {
   test(
     'AppFailure из сети пробрасывается, своей иерархии у дела нет',
     () async {
-      when(() => remote.createCase(any()))
-          .thenThrow(const NoConnectionFailure());
+      when(
+        () => remote.createCase(
+          any(),
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).thenThrow(const NoConnectionFailure());
 
       await expectLater(
-        repository.createCase(const FactsPatch.empty()),
+        repository.createCase(
+          const FactsPatch.empty(),
+          idempotencyKey: 'key-1',
+        ),
         throwsA(isA<NoConnectionFailure>()),
       );
     },

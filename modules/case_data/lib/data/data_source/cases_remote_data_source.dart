@@ -6,8 +6,11 @@ import 'package:network/network.dart';
 /// ответ с `detail.code` — `ServerFailure<ServerError>` при любом статусе,
 /// кроме 401 (D42).
 abstract interface class CasesRemoteDataSource {
-  /// `POST` [CaseUrls.cases] с первыми фактами дела.
-  Future<CaseResponse> createCase(Map<String, Object?> facts);
+  /// `POST` [CaseUrls.cases] с первыми фактами дела и `Idempotency-Key`.
+  Future<CaseResponse> createCase(
+    Map<String, Object?> facts, {
+    required String idempotencyKey,
+  });
 
   /// `PATCH` [CaseUrls.facts] — JSON Merge Patch по фактам (RFC 7396).
   Future<CaseResponse> patchFacts({
@@ -29,11 +32,20 @@ class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
     contentType: 'application/merge-patch+json',
   );
 
+  static const _idempotencyKeyHeader = 'Idempotency-Key';
+
   @override
-  Future<CaseResponse> createCase(Map<String, Object?> facts) =>
-      // Тело собирается здесь, а не DTO: факты приходят готовым JSON-объектом
-      // от маппера анкеты — он единственный различает «не знаю» и «не заполнял».
-      _restClient.post(CaseUrls.cases, body: {'facts': facts}, parser: _case);
+  Future<CaseResponse> createCase(
+    Map<String, Object?> facts, {
+    required String idempotencyKey,
+  }) => _restClient.post(
+    CaseUrls.cases,
+    // Тело собирается здесь, а не DTO: факты приходят готовым JSON-объектом
+    // от маппера анкеты — он единственный различает «не знаю» и «не заполнял».
+    body: {'facts': facts},
+    options: Options(headers: {_idempotencyKeyHeader: idempotencyKey}),
+    parser: _case,
+  );
 
   @override
   Future<CaseResponse> patchFacts({

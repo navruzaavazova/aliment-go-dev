@@ -40,6 +40,7 @@ void main() {
         () => restClient.post<CaseResponse>(
           any(),
           body: any(named: 'body'),
+          options: any(named: 'options'),
           parser: any(named: 'parser'),
         ),
       ).thenAnswer((invocation) async {
@@ -65,30 +66,41 @@ void main() {
       });
 
   group('createCase', () {
-    test('POST на /cases, факты — в поле facts', () async {
+    test('POST на /cases, факты — в поле facts, ключ — в заголовке', () async {
       stubPost(caseJson);
 
-      final response = await dataSource.createCase(const {
+      const facts = <String, Object?>{
         'schema_version': 1,
         'creditor': {'full_name': 'Иванова А. П.'},
-      });
+      };
+
+      final response = await dataSource.createCase(
+        facts,
+        idempotencyKey: 'key-1',
+      );
 
       expect(response.id, caseId);
       expect(response.status, CaseStatus.draft);
       expect(response.planStatus, PlanStatus.none);
       expect(response.facts.alimony?.share, '1/4');
-      verify(
-        () => restClient.post<CaseResponse>(
-          CaseUrls.cases,
-          body: const {
-            'facts': {
-              'schema_version': 1,
-              'creditor': {'full_name': 'Иванова А. П.'},
-            },
-          },
-          parser: any(named: 'parser'),
-        ),
-      ).called(1);
+      final options =
+          verify(
+                () => restClient.post<CaseResponse>(
+                  CaseUrls.cases,
+                  body: const {
+                    'facts': {
+                      'schema_version': 1,
+                      'creditor': {'full_name': 'Иванова А. П.'},
+                    },
+                  },
+                  options: captureAny(named: 'options'),
+                  parser: any(named: 'parser'),
+                ),
+              ).captured.single
+              as Options;
+
+      // Повтор с тем же ключом отдаёт то же дело, а не второе (D45).
+      expect(options.headers, {'Idempotency-Key': 'key-1'});
     });
 
     test('ошибка сети пробрасывается как есть', () async {
@@ -96,12 +108,15 @@ void main() {
         () => restClient.post<CaseResponse>(
           any(),
           body: any(named: 'body'),
+          options: any(named: 'options'),
           parser: any(named: 'parser'),
         ),
       ).thenThrow(const NoConnectionFailure());
 
+      const facts = <String, Object?>{'schema_version': 1};
+
       expect(
-        () => dataSource.createCase(const {'schema_version': 1}),
+        () => dataSource.createCase(facts, idempotencyKey: 'key-1'),
         throwsA(isA<NoConnectionFailure>()),
       );
     });

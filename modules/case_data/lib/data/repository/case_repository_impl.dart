@@ -13,8 +13,14 @@ class CaseRepositoryImpl implements CaseRepository {
   final CasesRemoteDataSource _remoteDataSource;
 
   @override
-  Future<Case> createCase(FactsPatch facts) async {
-    final response = await _remoteDataSource.createCase(facts.value);
+  Future<Case> createCase(
+    FactsPatch facts, {
+    required String idempotencyKey,
+  }) async {
+    final response = await _remoteDataSource.createCase(
+      facts.value,
+      idempotencyKey: idempotencyKey,
+    );
 
     return response.toEntity();
   }

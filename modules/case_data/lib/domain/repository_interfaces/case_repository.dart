@@ -11,7 +11,9 @@ abstract interface class CaseRepository {
   ///
   /// Анкета зовёт это при первой удачной отправке, а не на входе в первый
   /// шаг: без сети `case_id` взять негде, а заполнять анкету это не мешает (D45).
-  Future<Case> createCase(FactsPatch facts);
+  /// [idempotencyKey] — заголовок `Idempotency-Key`: повтор с тем же ключом
+  /// отдаёт уже созданное дело, а не второе.
+  Future<Case> createCase(FactsPatch facts, {required String idempotencyKey});
 
   /// `PATCH /api/v1/cases/{case_id}/facts` — merge-patch по фактам.
   Future<Case> patchFacts({required String caseId, required FactsPatch patch});
