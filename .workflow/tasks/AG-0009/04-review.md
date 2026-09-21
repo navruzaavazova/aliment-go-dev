@@ -7,7 +7,7 @@
 
 ## Замечания
 ### Критичные (блокируют)
-- [ ] `modules/intake/lib/domain/usecases/save_intake_step_use_case.dart:27-36`,
+- [x] `modules/intake/lib/domain/usecases/save_intake_step_use_case.dart:27-36`,
   `modules/intake/lib/data/service/intake_sync_service_impl.dart:47-58, 104-108` — **у `caseId` два
   владельца, отправки идут параллельно → лишние дела и затирание черновика.**
   - Юзкейс пишет в хранилище черновик вызывающего целиком, а `caseId` туда кладёт sync-сервис. Bloc
@@ -28,12 +28,12 @@
     уже есть у ходов, эндпоинт `proposed` — дёшево сейчас; ключ живёт в черновике). Тесты: два
     сохранения шага подряд без `caseId` у вызывающего → один `POST`; медленный ответ не затирает свежий
     черновик; отправка после `clear` черновик не воскрешает.
-- [ ] `modules/intake/lib/data/service/intake_sync_service_impl.dart:76` — **404 без кода стирает всю
+- [x] `modules/intake/lib/data/service/intake_sync_service_impl.dart:76` — **404 без кода стирает всю
   анкету.** Проверяется только статус. FastAPI на несуществующий роут отвечает `{"detail":"Not Found"}` →
   `ServerError` без кода → `ServerFailure(404)` → `SyncCaseGone` → черновик стёрт. Стреляет при неверном
   base URL, невыкаченном роуте, ошибке прокси. **Фикс:** `failure.model.code == 'case_not_found'`, иначе
   `deferred`; тест на 404 без кода.
-- [ ] `modules/intake/lib/data/mapper/facts_patch_mapper.dart:117-119, 60-70` — **«полный снимок» не
+- [x] `modules/intake/lib/data/mapper/facts_patch_mapper.dart:117-119, 60-70` — **«полный снимок» не
   умеет стирать: на сервере копятся противоречивые факты.** Пустое поле не попадает в патч, а для
   merge-patch это «не трогать».
   - S4.3: «В долях 1/4» → «Дальше» → вернулись, «Твёрдая сумма» → на сервере `kind: fixed, share: "1/4",
@@ -60,23 +60,23 @@
     не даёт.
 
 ### Важные
-- [ ] `modules/navigation/lib/services/session_expired_handler.dart:34`, `docs/decisions.md:534` (D45),
+- [x] `modules/navigation/lib/services/session_expired_handler.dart:34`, `docs/decisions.md:534` (D45),
   `01-analysis.md:58, 79` — **черновик стирается на протухшей сессии, доки этого не знают.** Вариант
   согласован в чате, но анализ обещает «401 → вход → возврат на тот же шаг», а D45 — «стирается при выходе
   из аккаунта и при удалении дела». Вместе с черновиком стирается `caseId`: после повторного входа анкета
   начнётся заново, уйдёт новый `POST`, а старое дело с ПДн останется на сервере без хозяина. Поправить D45
   и сценарий в анализе, осиротевшие дела — карточкой в `docs/followups.md` (модуль «Дело»).
-- [ ] `modules/intake/lib/domain/usecases/sync_intake_draft_use_case.dart` — **ретрай «на старте
+- [x] `modules/intake/lib/domain/usecases/sync_intake_draft_use_case.dart` — **ретрай «на старте
   приложения» (D45) никто не зовёт.** `SyncIntakeDraftUseCase` нигде не вызывается, а `IntakeSyncService`
   живёт в скоупе анкеты, которого на старте нет. Либо назначить владельца (кто и в каком скоупе зовёт —
   запись в `docs/ag-0010-task.md`), либо поправить D45 на то, что есть.
 
 ### Незначительные
-- [ ] `modules/intake/lib/domain/entities/sync_outcome.dart:7-8` — комментарий: «422 приходит как
+- [x] `modules/intake/lib/domain/entities/sync_outcome.dart:7-8` — комментарий: «422 приходит как
   `SyncSynced`», код отдаёт `SyncDeferred` (отклонение от плана принято, комментарий отстал).
-- [ ] `lib/core/debug_session_reset.dart:29` — цикл по `LocalDataReset` внутри одного `try`: упал первый
+- [x] `lib/core/debug_session_reset.dart:29` — цикл по `LocalDataReset` внутри одного `try`: упал первый
   участник — остальные не чистятся. В `SessionExpiredHandler` правильно, `try` на каждого.
-- [ ] `modules/intake/lib/domain/entities/child_draft.dart`, `facts_patch_mapper.dart:118` — пустая строка
+- [x] `modules/intake/lib/domain/entities/child_draft.dart`, `facts_patch_mapper.dart:118` — пустая строка
   считается значением: `ChildDraft.isComplete` пропускает `""`, маппер шлёт `""`. Нормализовать в маппере
   (пустая/пробельная строка = не заполнено) либо зафиксировать договорённость с AG-0010.
 
