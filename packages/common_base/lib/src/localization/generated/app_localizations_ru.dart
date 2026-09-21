@@ -443,6 +443,46 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get intakeWritTitle => 'Исполнительный документ';
+
+  @override
+  String get intakeWritTypeCaps => 'Что у вас на руках';
+
+  @override
+  String get intakeWritTypeList => 'Исполнительный лист';
+
+  @override
+  String get intakeWritTypeOrder => 'Судебный приказ';
+
+  @override
+  String get intakeWritIssuedByLabel => 'Кем выдан';
+
+  @override
+  String get intakeWritDateLabel => 'Дата';
+
+  @override
+  String get intakeWritNumberLabel => 'Номер';
+
+  @override
+  String get intakeWritKindCaps => 'Алименты назначены';
+
+  @override
+  String get intakeWritKindShare => 'В долях от дохода';
+
+  @override
+  String get intakeWritKindFixed => 'В твёрдой сумме';
+
+  @override
+  String get intakeWritKindMixed => 'Смешанно: доли и твёрдая сумма';
+
+  @override
+  String get intakeWritFixedAmountLabel => 'Сумма в месяц, ₽';
+
+  @override
+  String get intakeWritFixedSinceLabel =>
+      'Дата начала взыскания · необязательно';
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override

@@ -18,6 +18,7 @@ import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
+import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 
 /// DI анкеты. Домен дела приезжает вместе с ней — анкета заполняет
 /// состояние дела, а не свои поля (D46).
@@ -103,6 +104,13 @@ class IntakeDiModule extends BaseDiModule {
       )
       ..registerFactory(
         () => ChildrenBloc(
+          session: getIt<IntakeSession>(),
+          saver: getIt<IntakeStepSaver>(),
+          clock: getIt<Clock>(),
+        ),
+      )
+      ..registerFactory(
+        () => WritBloc(
           session: getIt<IntakeSession>(),
           saver: getIt<IntakeStepSaver>(),
           clock: getIt<Clock>(),

@@ -6,6 +6,7 @@ import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
+import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 
 import 'intake_mocks.dart';
 
@@ -45,6 +46,13 @@ class IntakeTestDiModule extends IntakeDiModule {
       )
       ..registerFactory(
         () => ChildrenBloc(
+          session: getIt<IntakeSession>(),
+          saver: getIt<IntakeStepSaver>(),
+          clock: mocks.clock,
+        ),
+      )
+      ..registerFactory(
+        () => WritBloc(
           session: getIt<IntakeSession>(),
           saver: getIt<IntakeStepSaver>(),
           clock: mocks.clock,

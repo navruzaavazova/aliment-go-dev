@@ -820,6 +820,84 @@ abstract class AppLocalizations {
   /// **'Удалить ребёнка {number}'**
   String intakeA11yRemoveChild(int number);
 
+  /// S4.3: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнительный документ'**
+  String get intakeWritTitle;
+
+  /// S4.3: заголовок группы над выбором вида документа. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что у вас на руках'**
+  String get intakeWritTypeCaps;
+
+  /// S4.3: первая вкладка вида документа. Сопоставление с контрактом — ⏳ Q28.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнительный лист'**
+  String get intakeWritTypeList;
+
+  /// S4.3: вторая вкладка вида документа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Судебный приказ'**
+  String get intakeWritTypeOrder;
+
+  /// S4.3: подпись поля — суд, выдавший документ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кем выдан'**
+  String get intakeWritIssuedByLabel;
+
+  /// S4.3: подпись поля даты исполнительного документа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get intakeWritDateLabel;
+
+  /// S4.3: подпись поля номера исполнительного документа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер'**
+  String get intakeWritNumberLabel;
+
+  /// S4.3: заголовок группы над видом назначения алиментов. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Алименты назначены'**
+  String get intakeWritKindCaps;
+
+  /// S4.3: строка вида назначения — доля от дохода; значение доли — в чипах ниже, в строке не дублируется (SPEC §7.2).
+  ///
+  /// In ru, this message translates to:
+  /// **'В долях от дохода'**
+  String get intakeWritKindShare;
+
+  /// S4.3: строка вида назначения — твёрдая сумма в месяц.
+  ///
+  /// In ru, this message translates to:
+  /// **'В твёрдой сумме'**
+  String get intakeWritKindFixed;
+
+  /// S4.3: строка вида назначения — доли и твёрдая сумма вместе (⏳ Q29).
+  ///
+  /// In ru, this message translates to:
+  /// **'Смешанно: доли и твёрдая сумма'**
+  String get intakeWritKindMixed;
+
+  /// S4.3: подпись поля твёрдой суммы алиментов, целые рубли (SPEC §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма в месяц, ₽'**
+  String get intakeWritFixedAmountLabel;
+
+  /// S4.3: подпись необязательного поля даты начала взыскания твёрдой суммы. Поля нет в макете — подпись по правилу design.md §4, ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата начала взыскания · необязательно'**
+  String get intakeWritFixedSinceLabel;
+
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:
