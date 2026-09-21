@@ -47,6 +47,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kitDateHint => 'дд.мм.гггг';
 
   @override
+  String kitTextCounter(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
   String get authWordmark => 'AlimentGo';
 
   @override

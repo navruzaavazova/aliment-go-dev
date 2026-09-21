@@ -14,6 +14,31 @@ enum ConfirmDialogTone {
 
   /// Не получилось: `error` на тинте `error`.
   error,
+
+  /// Нужен аккаунт: `lock` цвета `accentText` на тинте `primary`
+  /// (стена аккаунта S5-guest, SPEC модуля 04 §4).
+  account,
+}
+
+/// Как нарисовано второе действие.
+enum ConfirmSecondaryStyle {
+  /// Ссылка под кнопкой: «Вернуться ко входу». Второй выход — запасной.
+  link,
+
+  /// Кнопка `secondary lg54` под главной: два равноправных пути
+  /// («Создать аккаунт» · «У меня уже есть аккаунт»).
+  button,
+}
+
+/// Что значит системная «назад», когда у диалога есть второе действие.
+enum ConfirmBackBehavior {
+  /// «Назад» — это второе действие ([ConfirmDialogAction.secondary]):
+  /// «Письмо не отправилось» → «Вернуться ко входу».
+  secondary,
+
+  /// «Назад» закрывает диалог без выбора — итог `null`, экран под ним
+  /// остаётся: стена аккаунта (SPEC модуля 04 §4).
+  dismiss,
 }
 
 /// Чем закрыли диалог.
@@ -21,16 +46,20 @@ enum ConfirmDialogAction {
   /// Главная кнопка.
   primary,
 
-  /// Ссылка под кнопкой — или системная «назад», когда ссылка есть.
+  /// Второе действие — или системная «назад», когда оно есть и
+  /// [ConfirmBackBehavior.secondary].
   secondary,
 }
 
-/// Диалог результата уже отправленного действия (SPEC §4 модуля входа):
-/// «Ссылка отправлена», «Письмо не отправилось».
+/// Диалог поверх экрана — карточка кита, а не системный `AlertDialog`.
 ///
-/// Диалог законен только так: он сообщает итог действия и уводит с экрана.
-/// Вопросы по ходу экрана решает `AlertCard` в потоке. Геометрия — карточка
-/// кита, а не системный `AlertDialog`.
+/// Законен в двух случаях:
+/// - итог уже отправленного действия (SPEC §4 модуля входа): «Ссылка
+///   отправлена», «Письмо не отправилось» — сообщает итог и уводит с экрана;
+/// - стена перед действием, которое без неё невозможно (SPEC модуля 04 §4):
+///   «Нужен аккаунт» — экран под скримом остаётся, введённое сохранено.
+///
+/// Вопросы по ходу экрана решает `AlertCard` в потоке, а не диалог.
 ///
 /// Как виджет — сама карточка (галерея, снимки). Показ поверх экрана —
 /// `ConfirmDialog(…).show(context)`, как у `Toast`: скрим на весь экран,
@@ -44,6 +73,8 @@ class ConfirmDialog extends StatelessWidget {
     this.onAction,
     this.secondaryLabel,
     this.onSecondary,
+    this.secondaryStyle = ConfirmSecondaryStyle.link,
+    this.backBehavior = ConfirmBackBehavior.secondary,
     super.key,
   });
 
@@ -63,6 +94,7 @@ class ConfirmDialog extends StatelessWidget {
   static const double _messageGap = 4;
   static const double _actionsGap = 18;
   static const double _secondaryGap = 10;
+  static const double _secondaryButtonGap = 8;
 
   /// Тень — единственная у карточки во всём продукте: диалог лежит над
   /// скримом, и без неё карточка сливается с затемнённым экраном.
@@ -81,18 +113,27 @@ class ConfirmDialog extends StatelessWidget {
   /// удобнее читать из `Future`, чем ловить колбэком.
   final VoidCallback? onAction;
 
-  /// Второй выход ссылкой под кнопкой: «Вернуться ко входу».
+  /// Второй выход под главной кнопкой: ссылкой «Вернуться ко входу»
+  /// или кнопкой — [secondaryStyle].
   final String? secondaryLabel;
 
   /// Нажатие ссылки; при показе — как у [onAction], итог
   /// [ConfirmDialogAction.secondary].
   final VoidCallback? onSecondary;
 
+  /// Ссылка или кнопка — для второго действия.
+  final ConfirmSecondaryStyle secondaryStyle;
+
+  /// Системная «назад» при втором действии; без него «назад» всегда
+  /// закрывает диалог с `null`.
+  final ConfirmBackBehavior backBehavior;
+
   /// Показывает диалог поверх всего приложения и ждёт, чем его закроют.
   ///
   /// Правила SPEC держатся здесь, а не у вызывающего: модальный, тап
   /// по скриму не закрывает; системная «назад» — вторичное действие
-  /// ([ConfirmDialogAction.secondary]), а без него — закрытие: `null`.
+  /// ([ConfirmDialogAction.secondary]), а без него или при
+  /// [ConfirmBackBehavior.dismiss] — закрытие: `null`.
   /// Что значит `null` (закрыли «назад» или сняли диалог снаружи), решает
   /// вызывающий — роутер экрана.
   ///
@@ -107,7 +148,9 @@ class ConfirmDialog extends StatelessWidget {
       barrierColor: context.alg.scrim,
       transitionDuration: isReduced ? Duration.zero : motion,
       pageBuilder: (dialogContext, _, _) => _ConfirmDialogPage(
-        hasSecondary: secondaryLabel != null,
+        isBackSecondary:
+            secondaryLabel != null &&
+            backBehavior == ConfirmBackBehavior.secondary,
         child: _closingOn(dialogContext),
       ),
       transitionBuilder: (_, animation, _, child) {
@@ -143,6 +186,8 @@ class ConfirmDialog extends StatelessWidget {
       onAction: () => close(ConfirmDialogAction.primary, onAction),
       secondaryLabel: secondaryLabel,
       onSecondary: () => close(ConfirmDialogAction.secondary, onSecondary),
+      secondaryStyle: secondaryStyle,
+      backBehavior: backBehavior,
     );
   }
 
@@ -196,16 +241,27 @@ class ConfirmDialog extends StatelessWidget {
                 onTap: onAction,
                 variant: ButtonVariant.primaryGlow,
               ),
-              if (secondary != null) ...<Widget>[
-                const SizedBox(height: _secondaryGap),
-                Center(
-                  child: TextLink(
-                    label: secondary,
-                    onTap: onSecondary,
-                    size: TextLinkSize.caption,
-                  ),
-                ),
-              ],
+              if (secondary != null)
+                ...switch (secondaryStyle) {
+                  ConfirmSecondaryStyle.link => <Widget>[
+                    const SizedBox(height: _secondaryGap),
+                    Center(
+                      child: TextLink(
+                        label: secondary,
+                        onTap: onSecondary,
+                        size: TextLinkSize.caption,
+                      ),
+                    ),
+                  ],
+                  ConfirmSecondaryStyle.button => <Widget>[
+                    const SizedBox(height: _secondaryButtonGap),
+                    AppButton(
+                      label: secondary,
+                      onTap: onSecondary,
+                      variant: ButtonVariant.secondary,
+                    ),
+                  ],
+                },
             ],
           ),
         ),
@@ -248,6 +304,13 @@ class _ToneCircle extends StatelessWidget {
           size: ConfirmDialog._iconSize,
           color: color,
         ),
+        // Круг — цвета `primary`, а замок — `accentText`: на тинте `primary`
+        // он контрастнее самого `primary` (SPEC модуля 04 §4).
+        ConfirmDialogTone.account => Icon(
+          AlgIcons.lock,
+          size: ConfirmDialog._iconSize,
+          color: colors.accentText,
+        ),
       },
     );
   }
@@ -256,24 +319,28 @@ class _ToneCircle extends StatelessWidget {
       switch (tone) {
         ConfirmDialogTone.success => colors.success,
         ConfirmDialogTone.error => colors.error,
+        ConfirmDialogTone.account => colors.primary,
       };
 }
 
 /// Страница диалога: карточка по центру с полями от краёв и скролл, если
 /// экран низкий, а шрифт крупный.
 ///
-/// Системная «назад» при втором выходе — это он: `PopScope` снимает диалог
-/// с [ConfirmDialogAction.secondary]. Без второго выхода «назад» просто
+/// [isBackSecondary] — системная «назад» значит второе действие: `PopScope`
+/// снимает диалог с [ConfirmDialogAction.secondary]. Иначе «назад» просто
 /// закрывает диалог — результат `null`.
 class _ConfirmDialogPage extends StatelessWidget {
-  const _ConfirmDialogPage({required this.hasSecondary, required this.child});
+  const _ConfirmDialogPage({
+    required this.isBackSecondary,
+    required this.child,
+  });
 
-  final bool hasSecondary;
+  final bool isBackSecondary;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => PopScope<ConfirmDialogAction>(
-    canPop: !hasSecondary,
+    canPop: !isBackSecondary,
     onPopInvokedWithResult: (didPop, _) {
       if (didPop) return;
 

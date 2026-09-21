@@ -48,6 +48,20 @@
   "@kitDateHint": {
     "description": "DateField: подсказка в пустом поле даты — формат ввода с клавиатуры. ⏳ дизайнеру на сверку (AG-0010)."
   },
+  "kitTextCounter": "{count} / {max}",
+  "@kitTextCounter": {
+    "description": "AppTextArea: счётчик справа под многострочным полем — сколько введено из предела (S5: «312 / 2000»).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "312"
+      },
+      "max": {
+        "type": "int",
+        "example": "2000"
+      }
+    }
+  },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
     "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."

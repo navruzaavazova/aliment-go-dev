@@ -166,6 +166,12 @@ abstract class AppLocalizations {
   /// **'дд.мм.гггг'**
   String get kitDateHint;
 
+  /// AppTextArea: счётчик справа под многострочным полем — сколько введено из предела (S5: «312 / 2000»).
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} / {max}'**
+  String kitTextCounter(int count, int max);
+
   /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
   ///
   /// In ru, this message translates to:

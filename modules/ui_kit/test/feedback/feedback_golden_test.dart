@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_kit/gallery/sections/feedback_section.dart';
 
@@ -6,32 +6,28 @@ import '../support/pump_kit.dart';
 
 void main() {
   group('Обратная связь', () {
-    for (final (String name, Brightness brightness) in <(String, Brightness)>[
-      ('light', Brightness.light),
-      ('dark', Brightness.dark),
-    ]) {
-      testWidgets('все нарисованные состояния — $name', (tester) async {
-        await pumpKit(
-          tester,
-          const FeedbackSection(),
-          brightness: brightness,
-          surfaceSize: const Size(390, 2250),
-          settle: false,
-        );
+    // Только светлая тема (D48): тёмный снимок группы снят с приходом
+    // новых образцов (AG-0011).
+    testWidgets('все нарисованные состояния — light', (tester) async {
+      await pumpKit(
+        tester,
+        const FeedbackSection(),
+        surfaceSize: const Size(390, 2700),
+        settle: false,
+      );
 
-        await expectLater(
-          find.byType(FeedbackSection),
-          matchesGoldenFile('goldens/feedback_$name.png'),
-        );
-      });
-    }
+      await expectLater(
+        find.byType(FeedbackSection),
+        matchesGoldenFile('goldens/feedback_light.png'),
+      );
+    });
 
     testWidgets('крупный системный шрифт — textScale 1.3', (tester) async {
       await pumpKit(
         tester,
         const FeedbackSection(),
         textScale: 1.3,
-        surfaceSize: const Size(390, 2750),
+        surfaceSize: const Size(390, 3300),
         settle: false,
       );
 
