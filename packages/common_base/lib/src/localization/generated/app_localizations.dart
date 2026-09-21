@@ -148,6 +148,24 @@ abstract class AppLocalizations {
   /// **'не выполнено'**
   String get kitA11yRuleNotMet;
 
+  /// UnknownAnswerField: ссылка справа от необязательного поля — человек не знает ответа, поле уходит в факты как «неизвестно». В том же состоянии — приглушённый текст в самом поле.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не знаю'**
+  String get kitUnknown;
+
+  /// UnknownAnswerField: ссылка, которая снимает «Не знаю» и возвращает поле для ввода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввести'**
+  String get kitUnknownEnter;
+
+  /// DateField: подсказка в пустом поле даты — формат ввода с клавиатуры. ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'дд.мм.гггг'**
+  String get kitDateHint;
+
   /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
   ///
   /// In ru, this message translates to:
@@ -574,6 +592,456 @@ abstract class AppLocalizations {
   /// **'Вернуться ко входу'**
   String get authMailFailedBack;
 
+  /// Подзаголовок шапки на шагах анкеты S4.1–S4.5 (SPEC §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета · шаг {step} из {total}'**
+  String intakeStepSubtitle(int step, int total);
+
+  /// Главная кнопка шагов анкеты S4.1–S4.4 в липкой панели: проверить шаг, сохранить черновик и перейти к следующему.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дальше'**
+  String get intakeNext;
+
+  /// Тост на шаге анкеты: черновик не записался на устройстве, шаг не пройден (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить черновик. Проверьте подключение'**
+  String get intakeDraftNotSaved;
+
+  /// Заголовок диалога: дело, которое заполняется в анкете, удалили на другом устройстве. Анкета закрывается. ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело удалено'**
+  String get intakeCaseGoneTitle;
+
+  /// Текст диалога «Дело удалено». ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Его удалили на другом устройстве. Заполненные данные анкеты не сохранились.'**
+  String get intakeCaseGoneText;
+
+  /// Единственная кнопка диалога «Дело удалено» — закрыть его и выйти из анкеты на список дел.
+  ///
+  /// In ru, this message translates to:
+  /// **'Понятно'**
+  String get intakeCaseGoneAction;
+
+  /// Ошибка под пустым полем ФИО на шагах анкеты — взыскатель, должник, ребёнок (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Без ФИО документ не примут'**
+  String get intakeErrorFullNameMissing;
+
+  /// Ошибка под пустым адресом для корреспонденции взыскателя, S4.1 (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сюда придёт ответ пристава'**
+  String get intakeErrorCorrespondenceAddressMissing;
+
+  /// Ошибка под пустым обязательным полем мужского рода: адрес регистрации должника (S4.1), «кем выдан» исполнительный документ (S4.3). SPEC §5 и анализ AG-0010.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужен для шапки заявления'**
+  String get intakeErrorNeededForHeader;
+
+  /// Ошибка под пустой датой исполнительного документа, S4.3. Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужна для шапки заявления'**
+  String get intakeErrorDateNeededForHeader;
+
+  /// Ошибка под полем даты: дата недописана (12.0) или такой нет (31.02.2024). Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте дату: такой нет'**
+  String get intakeErrorDateInvalid;
+
+  /// Ошибка под датой в будущем: дата документа, рождения должника, производства (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата не может быть позже сегодняшней'**
+  String get intakeErrorDateInFuture;
+
+  /// Ошибка под пустой датой рождения ребёнка, S4.2. Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужна, чтобы посчитать долю'**
+  String get intakeErrorChildBirthDateMissing;
+
+  /// Ошибка под датой рождения ребёнка в будущем, S4.2 (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте дату: она позже сегодняшней'**
+  String get intakeErrorChildBirthDateInFuture;
+
+  /// Ошибка на S4.2, когда в списке нет ни одного ребёнка (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте хотя бы одного ребёнка — на него взыскиваются алименты'**
+  String get intakeErrorNoChildren;
+
+  /// Ошибка на S4.3: не выбран вид назначения алиментов или его размер (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите долю или укажите сумму — без этого не посчитать долг'**
+  String get intakeErrorSizeMissing;
+
+  /// Ошибка под суммой, в которой есть не только цифры: твёрдая сумма (S4.3), долг (S4.4). SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только цифры, без копеек'**
+  String get intakeErrorAmountNotNumber;
+
+  /// Подпись поля ФИО: взыскатель и должник на S4.1, ребёнок на S4.2.
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО'**
+  String get intakeFullNameLabel;
+
+  /// Подпись поля даты рождения: должник на S4.1, ребёнок на S4.2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата рождения'**
+  String get intakeBirthDateLabel;
+
+  /// S4.1: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стороны'**
+  String get intakePartiesTitle;
+
+  /// S4.1: заголовок группы полей взыскателя. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взыскатель — вы'**
+  String get intakePartiesCreditorCaps;
+
+  /// S4.1: заголовок группы полей должника. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Должник'**
+  String get intakePartiesDebtorCaps;
+
+  /// S4.1: подпись поля адреса взыскателя, куда пристав пришлёт ответ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес для корреспонденции'**
+  String get intakePartiesCorrespondenceAddressLabel;
+
+  /// S4.1: подпись поля телефона взыскателя.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон'**
+  String get intakePartiesPhoneLabel;
+
+  /// S4.1: подпись поля почты взыскателя.
+  ///
+  /// In ru, this message translates to:
+  /// **'E-mail'**
+  String get intakePartiesEmailLabel;
+
+  /// S4.1: подпись поля адреса регистрации должника.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес регистрации'**
+  String get intakePartiesRegistrationAddressLabel;
+
+  /// S4.1: подсказка в пустом поле адреса регистрации должника.
+  ///
+  /// In ru, this message translates to:
+  /// **'Город, улица, дом'**
+  String get intakePartiesRegistrationAddressHint;
+
+  /// S4.1: подпись необязательного поля фактического адреса должника, рядом ссылка «Не знаю».
+  ///
+  /// In ru, this message translates to:
+  /// **'Фактический адрес · необязательно'**
+  String get intakePartiesActualAddressLabel;
+
+  /// S4.1: подсказка в пустом поле фактического адреса должника.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если известен'**
+  String get intakePartiesActualAddressHint;
+
+  /// S4.2: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дети'**
+  String get intakeChildrenTitle;
+
+  /// S4.2: вступление над карточками детей.
+  ///
+  /// In ru, this message translates to:
+  /// **'Алименты взыскиваются на каждого ребёнка — от их количества и возраста зависит доля и набор документов.'**
+  String get intakeChildrenIntro;
+
+  /// S4.2: пилюля в карточке ребёнка — номер по порядку ввода. В sentence case — капсом её делает StatusPill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ребёнок {number}'**
+  String intakeChildNumber(int number);
+
+  /// S4.2: строка возраста под полями ребёнка младше года — «0 лет» читается как ошибка. ⏳ дизайнеру на сверку, формулировка — клиенту (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'меньше года · несовершеннолетний'**
+  String get intakeChildAgeInfant;
+
+  /// S4.2: строка возраста под полями несовершеннолетнего ребёнка (SPEC §3): «8 лет · несовершеннолетний».
+  ///
+  /// In ru, this message translates to:
+  /// **'{years, plural, one{{years} год} few{{years} года} many{{years} лет} other{{years} года}} · несовершеннолетний'**
+  String intakeChildAgeMinor(int years);
+
+  /// S4.2: строка возраста ребёнка, которому исполнилось 18 (SPEC §3): «18 лет · взыскивается только долг за прошлые годы».
+  ///
+  /// In ru, this message translates to:
+  /// **'{years, plural, one{{years} год} few{{years} года} many{{years} лет} other{{years} года}} · взыскивается только долг за прошлые годы'**
+  String intakeChildAgeAdult(int years);
+
+  /// S4.2: строка под списком детей — доля по закону от числа несовершеннолетних (1/4, 1/3, 1/2). Только подсказка, в факты не пишется. ⏳ дизайнеру на сверку, формулировка — клиенту (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Доля по закону — {share}'**
+  String intakeChildrenLegalShare(String share);
+
+  /// S4.2: кнопка под списком — новая пустая карточка ребёнка.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить ребёнка'**
+  String get intakeChildrenAdd;
+
+  /// Подпись для скринридера: корзина в карточке ребёнка на S4.2, номер — как на пилюле.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить ребёнка {number}'**
+  String intakeA11yRemoveChild(int number);
+
+  /// S4.3: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнительный документ'**
+  String get intakeWritTitle;
+
+  /// S4.3: заголовок группы над выбором вида документа. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что у вас на руках'**
+  String get intakeWritTypeCaps;
+
+  /// S4.3: первая вкладка вида документа. Сопоставление с контрактом — ⏳ Q28.
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнительный лист'**
+  String get intakeWritTypeList;
+
+  /// S4.3: вторая вкладка вида документа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Судебный приказ'**
+  String get intakeWritTypeOrder;
+
+  /// S4.3: подпись поля — суд, выдавший документ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кем выдан'**
+  String get intakeWritIssuedByLabel;
+
+  /// S4.3: подпись поля даты исполнительного документа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get intakeWritDateLabel;
+
+  /// S4.3: подпись поля номера исполнительного документа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер'**
+  String get intakeWritNumberLabel;
+
+  /// S4.3: заголовок группы над видом назначения алиментов. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Алименты назначены'**
+  String get intakeWritKindCaps;
+
+  /// S4.3: строка вида назначения — доля от дохода; значение доли — в чипах ниже, в строке не дублируется (SPEC §7.2).
+  ///
+  /// In ru, this message translates to:
+  /// **'В долях от дохода'**
+  String get intakeWritKindShare;
+
+  /// S4.3: строка вида назначения — твёрдая сумма в месяц.
+  ///
+  /// In ru, this message translates to:
+  /// **'В твёрдой сумме'**
+  String get intakeWritKindFixed;
+
+  /// S4.3: строка вида назначения — доли и твёрдая сумма вместе (⏳ Q29).
+  ///
+  /// In ru, this message translates to:
+  /// **'Смешанно: доли и твёрдая сумма'**
+  String get intakeWritKindMixed;
+
+  /// S4.3: подпись поля твёрдой суммы алиментов, целые рубли (SPEC §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма в месяц, ₽'**
+  String get intakeWritFixedAmountLabel;
+
+  /// S4.3: подпись необязательного поля даты начала взыскания твёрдой суммы. Поля нет в макете — подпись по правилу design.md §4, ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата начала взыскания · необязательно'**
+  String get intakeWritFixedSinceLabel;
+
+  /// S4.4: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Производство и долг'**
+  String get intakeEnforcementTitle;
+
+  /// S4.4: вкладка статуса исполнительного производства — производство возбуждено.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возбуждено'**
+  String get intakeEnforcementStatusActive;
+
+  /// S4.4: вкладка статуса — производство не возбуждено.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не возбуждено'**
+  String get intakeEnforcementStatusNotOpened;
+
+  /// S4.4: вкладка статуса — производство окончено.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончено'**
+  String get intakeEnforcementStatusClosed;
+
+  /// S4.4: подпись поля номера исполнительного производства.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер ИП'**
+  String get intakeEnforcementNumberLabel;
+
+  /// S4.4: подпись поля даты возбуждения производства — в паре с номером ИП.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возбуждено'**
+  String get intakeEnforcementOpenedAtLabel;
+
+  /// S4.4: подпись поля даты окончания производства — при статусе «Окончено». Поля нет в макете — подпись по образцу «Возбуждено», ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончено'**
+  String get intakeEnforcementClosedAtLabel;
+
+  /// S4.4: подпись над полем выбора ОСП из справочника (SPEC §7.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отдел судебных приставов · из справочника'**
+  String get intakeEnforcementOspLabel;
+
+  /// S4.4: приглушённый текст в пустом поле выбора ОСП. Справочника пока нет. ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите отдел'**
+  String get intakeEnforcementOspHint;
+
+  /// S4.4: подпись поля ФИО пристава-исполнителя.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пристав'**
+  String get intakeEnforcementBailiffLabel;
+
+  /// S4.4: подпись необязательного поля начальника ОСП, рядом ссылка «Не знаю».
+  ///
+  /// In ru, this message translates to:
+  /// **'Начальник ОСП'**
+  String get intakeEnforcementOspHeadLabel;
+
+  /// S4.4: заголовок группы полей долга. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задолженность'**
+  String get intakeEnforcementDebtCaps;
+
+  /// S4.4: подпись поля суммы долга, целые рубли.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, ₽'**
+  String get intakeEnforcementDebtAmountLabel;
+
+  /// S4.4: вкладка рядом с суммой долга — сумма точная.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точная'**
+  String get intakeEnforcementDebtExact;
+
+  /// S4.4: вкладка рядом с суммой долга — сумма названа примерно; это не ошибка, точную посчитает пристав.
+  ///
+  /// In ru, this message translates to:
+  /// **'Примерная'**
+  String get intakeEnforcementDebtApproximate;
+
+  /// S4.4: вопрос над чипами «Да · Нет · Не знаю».
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть постановление о расчёте задолженности?'**
+  String get intakeEnforcementCalcOrderQuestion;
+
+  /// Чип ответа «Да» в анкете (S4.4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Да'**
+  String get intakeAnswerYes;
+
+  /// Чип ответа «Нет» в анкете (S4.4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get intakeAnswerNo;
+
+  /// Чип ответа «Не знаю» в анкете (S4.4) — законный ответ, уходит в факты как unknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не знаю'**
+  String get intakeAnswerUnknown;
+
+  /// S4.5: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что уже подавалось'**
+  String get intakeSubmissionsTitle;
+
+  /// S4.5 · пусто: заголовок пустого состояния.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не подавали?'**
+  String get intakeSubmissionsEmptyTitle;
+
+  /// S4.5 · пусто: текст пустого состояния.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если вы уже писали приставу — добавьте подачи. Мы не предложим повторить то же самое, а по отпискам сразу пойдём в жалобу.'**
+  String get intakeSubmissionsEmptyText;
+
+  /// S4.5 · пусто: действие пустого состояния. Формы подачи пока нет (SPEC §7.4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить подачу'**
+  String get intakeSubmissionsAdd;
+
+  /// S4.5 · пусто: главная кнопка — пройти шаг пустым и перейти к описанию ситуации (S5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не подавали — к ситуации'**
+  String get intakeSubmissionsSkip;
+
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:
@@ -586,29 +1054,29 @@ abstract class AppLocalizations {
   /// **'Заполните анкету — приложение предложит план шагов и подготовит документы'**
   String get stubCasesText;
 
-  /// Действие заглушки списка дел S2 — ведёт на анкету S4.1 через гвард входа. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  /// Действие заглушки списка дел S2 — ведёт в анкету через гвард входа. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:
   /// **'Заполнить анкету'**
   String get stubCasesAction;
 
-  /// Заголовок заглушки анкеты S4.1 до появления фичи intake. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  /// Заглушка описания ситуации S5 — куда ведёт анкета после S4.5. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:
-  /// **'Анкета ещё не готова'**
-  String get stubIntakeTitle;
+  /// **'Описание ситуации ещё не готово'**
+  String get stubSituationTitle;
 
-  /// Пояснение заглушки анкеты S4.1. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  /// Заглушка описания ситуации S5 — пояснение. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:
   /// **'Экран появится в следующей задаче'**
-  String get stubIntakeText;
+  String get stubSituationText;
 
-  /// Действие заглушки анкеты S4.1 — возврат на список дел: пустое состояние без выхода — дефект (SPEC §7). Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  /// Действие заглушки S5 — возврат на S4.5: пустое состояние без выхода — дефект (SPEC §7). Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:
-  /// **'К списку дел'**
-  String get stubIntakeAction;
+  /// **'Назад к анкете'**
+  String get stubSituationAction;
 }
 
 class _AppLocalizationsDelegate

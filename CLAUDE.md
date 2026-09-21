@@ -30,9 +30,9 @@ Flutter-приложение (iOS/Android) для взыскателей али�
 - **Версия Flutter фиксируется через FVM** (`.fvmrc`)
 - **Дизайн — кит `modules/ui_kit` на базе Olamiz DS, префикс `Alg*` (D40).** Тема `AlgColors` / `AlgTypography` / `AlgShapes` / `AlgLayout` / `AlgIcons`, `context.alg`; компоненты — под именами спеки дизайнера (`AppButton`, `InfoBanner`, `StatusPill`…). Правила — `docs/design.md`. **Есть в ките — берём готовый виджет**, экран не задаёт цвет и шрифт напрямую: `tool/check_ui_kit.dart` в `analyze`, исключение — `// alg-ignore: причина`. Голый Material (`TextField`, `ElevatedButton`…) тоже запрещён — включено в AG-0006 с первыми экранами по дизайну
 - **Локализация — ARB, русский,** единый словарь в `packages/common_base`; строки не хардкодим
-- **Тесты:** unit + golden-снимки, моки — mocktail; golden-кейсы модели — харнесс. Подробности — `docs/testing.md`
+- **Тесты:** unit + golden-снимки (только светлая тема, D48), моки — mocktail; golden-кейсы модели — харнесс. Подробности — `docs/testing.md`
 
-Каркас и пакеты ядра (`core_contracts`, `network`, `common_base`, `modules/tokens`, `modules/debug_service`) перенесены из olamiz (AG-0002…AG-0004), кит `modules/ui_kit` — AG-0005, первая фича `modules/auth` (вход, D41) — AG-0006, модуль навигации и подключение входа в граф — AG-0007; ядро `modules/alimony_core`, домен дела `modules/case_data` и данные анкеты `modules/intake` — AG-0009 (экраны анкеты — AG-0010); `contract/`, остальные фичи и харнесс — впереди. Здесь и в `docs/` описано **целевое состояние**.
+Каркас и пакеты ядра (`core_contracts`, `network`, `common_base`, `modules/tokens`, `modules/debug_service`) перенесены из olamiz (AG-0002…AG-0004), кит `modules/ui_kit` — AG-0005, первая фича `modules/auth` (вход, D41) — AG-0006, модуль навигации и подключение входа в граф — AG-0007; ядро `modules/alimony_core`, домен дела `modules/case_data` и данные анкеты `modules/intake` — AG-0009, экраны анкеты S4.1–S4.5 и её флоу `/intake` в навигации — AG-0010; `contract/`, остальные фичи и харнесс — впереди. Здесь и в `docs/` описано **целевое состояние**.
 
 ## Структура репозитория
 
@@ -59,7 +59,7 @@ alimentgo/
 │   ├── navigation/          # граф роутов, врапперы экранов, роутеры, гварды
 │   ├── debug_service/       # дебаг dev-сборок: Talker, Alice, смена сервера, прокси, моки (D39)
 │   ├── cases/               # S2 список, S3 хаб
-│   ├── intake/              # S4.1–S4.5 анкета: черновик в SecureStorage, merge-patch фактов (D45)
+│   ├── intake/              # S4.1–S4.5 анкета: экраны шагов, черновик в SecureStorage, merge-patch фактов (D45)
 │   ├── situation/           # S5
 │   ├── turn/                # S6 ожидание, S7 вопросы; TurnService, поллинг
 │   ├── plan/                # S8, StopScreen
@@ -185,7 +185,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 | Q19 | Freezed для моделей контракта | до решения — `json_serializable`, как в olamiz |
 | Q22 | ПДн в свободном тексте (ситуация, ответы `text`) | решить до кода `Pseudonymizer` (шаг 2 предпроекта) |
 | Q23 | Словарь статусов документа и дела | кит держит только тоны `AlgStatusTone`; enum и маппинг — в фиче после ответа |
-| Q28 | Виды исполнительного документа: лист, решение, приказ, соглашение | enum `writ.type` оставлен как в контракте, подписи маппит экран; ответ нужен до экранов анкеты (AG-0010) |
+| Q28 | Виды исполнительного документа: лист, решение, приказ, соглашение | enum `writ.type` оставлен как в контракте, подписи маппит экран: лист → `court_decision`, приказ → `court_order` (`WritForm`, AG-0010) |
 | Q29 | `mixed_variant` против «чипы + сумма» в дизайне S4.3 | анкета поле не заполняет, оно остаётся `null` — модель спросит на S7 |
 
 ## Документация (читать перед задачей — относящееся к ней)
@@ -197,7 +197,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 - [docs/design-documentation.md](docs/design-documentation.md) — карта экранов и состояний
 - [docs/design.md](docs/design.md) — дизайн-система: токены `Alg*`, статусы, каркас экрана, правила компонентов, чек-лист экрана
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — набросок HTTP API основного проекта (AG-0001): каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`); `Remote` и моки — только по `proposed` и `confirmed`
-- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D47) с обоснованиями; не пересматривать молча
+- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D48) с обоснованиями; не пересматривать молча
 - [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q29) и риски
 - [docs/followups.md](docs/followups.md) — отложенные задачи
 - [docs/client/](docs/client/) — материалы клиента как есть, только чтение

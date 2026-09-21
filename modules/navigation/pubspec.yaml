@@ -35,6 +35,10 @@ dependencies:
   auth:
     path: ../auth
 
+  # Анкета S4.1–S4.5: корень флоу, экраны шагов, интерфейсы их роутеров.
+  intake:
+    path: ../intake
+
   # EmptyState и тема заглушек до появления реальных экранов.
   ui_kit:
     path: ../ui_kit

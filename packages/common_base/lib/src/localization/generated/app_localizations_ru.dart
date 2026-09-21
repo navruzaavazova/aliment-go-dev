@@ -38,6 +38,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kitA11yRuleNotMet => 'не выполнено';
 
   @override
+  String get kitUnknown => 'Не знаю';
+
+  @override
+  String get kitUnknownEnter => 'Ввести';
+
+  @override
+  String get kitDateHint => 'дд.мм.гггг';
+
+  @override
   String get authWordmark => 'AlimentGo';
 
   @override
@@ -283,6 +292,272 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authMailFailedBack => 'Вернуться ко входу';
 
   @override
+  String intakeStepSubtitle(int step, int total) {
+    return 'Анкета · шаг $step из $total';
+  }
+
+  @override
+  String get intakeNext => 'Дальше';
+
+  @override
+  String get intakeDraftNotSaved =>
+      'Не удалось сохранить черновик. Проверьте подключение';
+
+  @override
+  String get intakeCaseGoneTitle => 'Дело удалено';
+
+  @override
+  String get intakeCaseGoneText =>
+      'Его удалили на другом устройстве. Заполненные данные анкеты не сохранились.';
+
+  @override
+  String get intakeCaseGoneAction => 'Понятно';
+
+  @override
+  String get intakeErrorFullNameMissing => 'Без ФИО документ не примут';
+
+  @override
+  String get intakeErrorCorrespondenceAddressMissing =>
+      'Сюда придёт ответ пристава';
+
+  @override
+  String get intakeErrorNeededForHeader => 'Нужен для шапки заявления';
+
+  @override
+  String get intakeErrorDateNeededForHeader => 'Нужна для шапки заявления';
+
+  @override
+  String get intakeErrorDateInvalid => 'Проверьте дату: такой нет';
+
+  @override
+  String get intakeErrorDateInFuture => 'Дата не может быть позже сегодняшней';
+
+  @override
+  String get intakeErrorChildBirthDateMissing => 'Нужна, чтобы посчитать долю';
+
+  @override
+  String get intakeErrorChildBirthDateInFuture =>
+      'Проверьте дату: она позже сегодняшней';
+
+  @override
+  String get intakeErrorNoChildren =>
+      'Добавьте хотя бы одного ребёнка — на него взыскиваются алименты';
+
+  @override
+  String get intakeErrorSizeMissing =>
+      'Выберите долю или укажите сумму — без этого не посчитать долг';
+
+  @override
+  String get intakeErrorAmountNotNumber => 'Только цифры, без копеек';
+
+  @override
+  String get intakeFullNameLabel => 'ФИО';
+
+  @override
+  String get intakeBirthDateLabel => 'Дата рождения';
+
+  @override
+  String get intakePartiesTitle => 'Стороны';
+
+  @override
+  String get intakePartiesCreditorCaps => 'Взыскатель — вы';
+
+  @override
+  String get intakePartiesDebtorCaps => 'Должник';
+
+  @override
+  String get intakePartiesCorrespondenceAddressLabel =>
+      'Адрес для корреспонденции';
+
+  @override
+  String get intakePartiesPhoneLabel => 'Телефон';
+
+  @override
+  String get intakePartiesEmailLabel => 'E-mail';
+
+  @override
+  String get intakePartiesRegistrationAddressLabel => 'Адрес регистрации';
+
+  @override
+  String get intakePartiesRegistrationAddressHint => 'Город, улица, дом';
+
+  @override
+  String get intakePartiesActualAddressLabel =>
+      'Фактический адрес · необязательно';
+
+  @override
+  String get intakePartiesActualAddressHint => 'Если известен';
+
+  @override
+  String get intakeChildrenTitle => 'Дети';
+
+  @override
+  String get intakeChildrenIntro =>
+      'Алименты взыскиваются на каждого ребёнка — от их количества и возраста зависит доля и набор документов.';
+
+  @override
+  String intakeChildNumber(int number) {
+    return 'Ребёнок $number';
+  }
+
+  @override
+  String get intakeChildAgeInfant => 'меньше года · несовершеннолетний';
+
+  @override
+  String intakeChildAgeMinor(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years года',
+      many: '$years лет',
+      few: '$years года',
+      one: '$years год',
+    );
+    return '$_temp0 · несовершеннолетний';
+  }
+
+  @override
+  String intakeChildAgeAdult(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years года',
+      many: '$years лет',
+      few: '$years года',
+      one: '$years год',
+    );
+    return '$_temp0 · взыскивается только долг за прошлые годы';
+  }
+
+  @override
+  String intakeChildrenLegalShare(String share) {
+    return 'Доля по закону — $share';
+  }
+
+  @override
+  String get intakeChildrenAdd => 'Добавить ребёнка';
+
+  @override
+  String intakeA11yRemoveChild(int number) {
+    return 'Удалить ребёнка $number';
+  }
+
+  @override
+  String get intakeWritTitle => 'Исполнительный документ';
+
+  @override
+  String get intakeWritTypeCaps => 'Что у вас на руках';
+
+  @override
+  String get intakeWritTypeList => 'Исполнительный лист';
+
+  @override
+  String get intakeWritTypeOrder => 'Судебный приказ';
+
+  @override
+  String get intakeWritIssuedByLabel => 'Кем выдан';
+
+  @override
+  String get intakeWritDateLabel => 'Дата';
+
+  @override
+  String get intakeWritNumberLabel => 'Номер';
+
+  @override
+  String get intakeWritKindCaps => 'Алименты назначены';
+
+  @override
+  String get intakeWritKindShare => 'В долях от дохода';
+
+  @override
+  String get intakeWritKindFixed => 'В твёрдой сумме';
+
+  @override
+  String get intakeWritKindMixed => 'Смешанно: доли и твёрдая сумма';
+
+  @override
+  String get intakeWritFixedAmountLabel => 'Сумма в месяц, ₽';
+
+  @override
+  String get intakeWritFixedSinceLabel =>
+      'Дата начала взыскания · необязательно';
+
+  @override
+  String get intakeEnforcementTitle => 'Производство и долг';
+
+  @override
+  String get intakeEnforcementStatusActive => 'Возбуждено';
+
+  @override
+  String get intakeEnforcementStatusNotOpened => 'Не возбуждено';
+
+  @override
+  String get intakeEnforcementStatusClosed => 'Окончено';
+
+  @override
+  String get intakeEnforcementNumberLabel => 'Номер ИП';
+
+  @override
+  String get intakeEnforcementOpenedAtLabel => 'Возбуждено';
+
+  @override
+  String get intakeEnforcementClosedAtLabel => 'Окончено';
+
+  @override
+  String get intakeEnforcementOspLabel =>
+      'Отдел судебных приставов · из справочника';
+
+  @override
+  String get intakeEnforcementOspHint => 'Выберите отдел';
+
+  @override
+  String get intakeEnforcementBailiffLabel => 'Пристав';
+
+  @override
+  String get intakeEnforcementOspHeadLabel => 'Начальник ОСП';
+
+  @override
+  String get intakeEnforcementDebtCaps => 'Задолженность';
+
+  @override
+  String get intakeEnforcementDebtAmountLabel => 'Сумма, ₽';
+
+  @override
+  String get intakeEnforcementDebtExact => 'Точная';
+
+  @override
+  String get intakeEnforcementDebtApproximate => 'Примерная';
+
+  @override
+  String get intakeEnforcementCalcOrderQuestion =>
+      'Есть постановление о расчёте задолженности?';
+
+  @override
+  String get intakeAnswerYes => 'Да';
+
+  @override
+  String get intakeAnswerNo => 'Нет';
+
+  @override
+  String get intakeAnswerUnknown => 'Не знаю';
+
+  @override
+  String get intakeSubmissionsTitle => 'Что уже подавалось';
+
+  @override
+  String get intakeSubmissionsEmptyTitle => 'Ничего не подавали?';
+
+  @override
+  String get intakeSubmissionsEmptyText =>
+      'Если вы уже писали приставу — добавьте подачи. Мы не предложим повторить то же самое, а по отпискам сразу пойдём в жалобу.';
+
+  @override
+  String get intakeSubmissionsAdd => 'Добавить подачу';
+
+  @override
+  String get intakeSubmissionsSkip => 'Ничего не подавали — к ситуации';
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override
@@ -293,11 +568,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stubCasesAction => 'Заполнить анкету';
 
   @override
-  String get stubIntakeTitle => 'Анкета ещё не готова';
+  String get stubSituationTitle => 'Описание ситуации ещё не готово';
 
   @override
-  String get stubIntakeText => 'Экран появится в следующей задаче';
+  String get stubSituationText => 'Экран появится в следующей задаче';
 
   @override
-  String get stubIntakeAction => 'К списку дел';
+  String get stubSituationAction => 'Назад к анкете';
 }

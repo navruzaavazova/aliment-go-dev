@@ -36,6 +36,18 @@
   "@kitA11yRuleNotMet": {
     "description": "Подпись для скринридера после названия требования в RuleChips (правила пароля): требование ещё не выполнено."
   },
+  "kitUnknown": "Не знаю",
+  "@kitUnknown": {
+    "description": "UnknownAnswerField: ссылка справа от необязательного поля — человек не знает ответа, поле уходит в факты как «неизвестно». В том же состоянии — приглушённый текст в самом поле."
+  },
+  "kitUnknownEnter": "Ввести",
+  "@kitUnknownEnter": {
+    "description": "UnknownAnswerField: ссылка, которая снимает «Не знаю» и возвращает поле для ввода."
+  },
+  "kitDateHint": "дд.мм.гггг",
+  "@kitDateHint": {
+    "description": "DateField: подсказка в пустом поле даты — формат ввода с клавиатуры. ⏳ дизайнеру на сверку (AG-0010)."
+  },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
     "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."
@@ -344,6 +356,346 @@
   "@authMailFailedBack": {
     "description": "S1.5-err: ссылка под кнопкой диалога — вернуться на вход."
   },
+  "intakeStepSubtitle": "Анкета · шаг {step} из {total}",
+  "@intakeStepSubtitle": {
+    "description": "Подзаголовок шапки на шагах анкеты S4.1–S4.5 (SPEC §3).",
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "intakeNext": "Дальше",
+  "@intakeNext": {
+    "description": "Главная кнопка шагов анкеты S4.1–S4.4 в липкой панели: проверить шаг, сохранить черновик и перейти к следующему."
+  },
+  "intakeDraftNotSaved": "Не удалось сохранить черновик. Проверьте подключение",
+  "@intakeDraftNotSaved": {
+    "description": "Тост на шаге анкеты: черновик не записался на устройстве, шаг не пройден (SPEC §5)."
+  },
+  "intakeCaseGoneTitle": "Дело удалено",
+  "@intakeCaseGoneTitle": {
+    "description": "Заголовок диалога: дело, которое заполняется в анкете, удалили на другом устройстве. Анкета закрывается. ⏳ дизайнеру на сверку (AG-0010)."
+  },
+  "intakeCaseGoneText": "Его удалили на другом устройстве. Заполненные данные анкеты не сохранились.",
+  "@intakeCaseGoneText": {
+    "description": "Текст диалога «Дело удалено». ⏳ дизайнеру на сверку (AG-0010)."
+  },
+  "intakeCaseGoneAction": "Понятно",
+  "@intakeCaseGoneAction": {
+    "description": "Единственная кнопка диалога «Дело удалено» — закрыть его и выйти из анкеты на список дел."
+  },
+  "intakeErrorFullNameMissing": "Без ФИО документ не примут",
+  "@intakeErrorFullNameMissing": {
+    "description": "Ошибка под пустым полем ФИО на шагах анкеты — взыскатель, должник, ребёнок (SPEC §5)."
+  },
+  "intakeErrorCorrespondenceAddressMissing": "Сюда придёт ответ пристава",
+  "@intakeErrorCorrespondenceAddressMissing": {
+    "description": "Ошибка под пустым адресом для корреспонденции взыскателя, S4.1 (SPEC §5)."
+  },
+  "intakeErrorNeededForHeader": "Нужен для шапки заявления",
+  "@intakeErrorNeededForHeader": {
+    "description": "Ошибка под пустым обязательным полем мужского рода: адрес регистрации должника (S4.1), «кем выдан» исполнительный документ (S4.3). SPEC §5 и анализ AG-0010."
+  },
+  "intakeErrorDateNeededForHeader": "Нужна для шапки заявления",
+  "@intakeErrorDateNeededForHeader": {
+    "description": "Ошибка под пустой датой исполнительного документа, S4.3. Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку."
+  },
+  "intakeErrorDateInvalid": "Проверьте дату: такой нет",
+  "@intakeErrorDateInvalid": {
+    "description": "Ошибка под полем даты: дата недописана (12.0) или такой нет (31.02.2024). Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку."
+  },
+  "intakeErrorDateInFuture": "Дата не может быть позже сегодняшней",
+  "@intakeErrorDateInFuture": {
+    "description": "Ошибка под датой в будущем: дата документа, рождения должника, производства (SPEC §5)."
+  },
+  "intakeErrorChildBirthDateMissing": "Нужна, чтобы посчитать долю",
+  "@intakeErrorChildBirthDateMissing": {
+    "description": "Ошибка под пустой датой рождения ребёнка, S4.2. Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку."
+  },
+  "intakeErrorChildBirthDateInFuture": "Проверьте дату: она позже сегодняшней",
+  "@intakeErrorChildBirthDateInFuture": {
+    "description": "Ошибка под датой рождения ребёнка в будущем, S4.2 (SPEC §5)."
+  },
+  "intakeErrorNoChildren": "Добавьте хотя бы одного ребёнка — на него взыскиваются алименты",
+  "@intakeErrorNoChildren": {
+    "description": "Ошибка на S4.2, когда в списке нет ни одного ребёнка (SPEC §5)."
+  },
+  "intakeErrorSizeMissing": "Выберите долю или укажите сумму — без этого не посчитать долг",
+  "@intakeErrorSizeMissing": {
+    "description": "Ошибка на S4.3: не выбран вид назначения алиментов или его размер (SPEC §5)."
+  },
+  "intakeErrorAmountNotNumber": "Только цифры, без копеек",
+  "@intakeErrorAmountNotNumber": {
+    "description": "Ошибка под суммой, в которой есть не только цифры: твёрдая сумма (S4.3), долг (S4.4). SPEC §5."
+  },
+  "intakeFullNameLabel": "ФИО",
+  "@intakeFullNameLabel": {
+    "description": "Подпись поля ФИО: взыскатель и должник на S4.1, ребёнок на S4.2."
+  },
+  "intakeBirthDateLabel": "Дата рождения",
+  "@intakeBirthDateLabel": {
+    "description": "Подпись поля даты рождения: должник на S4.1, ребёнок на S4.2."
+  },
+  "intakePartiesTitle": "Стороны",
+  "@intakePartiesTitle": {
+    "description": "S4.1: заголовок шапки шага."
+  },
+  "intakePartiesCreditorCaps": "Взыскатель — вы",
+  "@intakePartiesCreditorCaps": {
+    "description": "S4.1: заголовок группы полей взыскателя. В sentence case — капсом его делает SectionCaps."
+  },
+  "intakePartiesDebtorCaps": "Должник",
+  "@intakePartiesDebtorCaps": {
+    "description": "S4.1: заголовок группы полей должника. В sentence case — капсом его делает SectionCaps."
+  },
+  "intakePartiesCorrespondenceAddressLabel": "Адрес для корреспонденции",
+  "@intakePartiesCorrespondenceAddressLabel": {
+    "description": "S4.1: подпись поля адреса взыскателя, куда пристав пришлёт ответ."
+  },
+  "intakePartiesPhoneLabel": "Телефон",
+  "@intakePartiesPhoneLabel": {
+    "description": "S4.1: подпись поля телефона взыскателя."
+  },
+  "intakePartiesEmailLabel": "E-mail",
+  "@intakePartiesEmailLabel": {
+    "description": "S4.1: подпись поля почты взыскателя."
+  },
+  "intakePartiesRegistrationAddressLabel": "Адрес регистрации",
+  "@intakePartiesRegistrationAddressLabel": {
+    "description": "S4.1: подпись поля адреса регистрации должника."
+  },
+  "intakePartiesRegistrationAddressHint": "Город, улица, дом",
+  "@intakePartiesRegistrationAddressHint": {
+    "description": "S4.1: подсказка в пустом поле адреса регистрации должника."
+  },
+  "intakePartiesActualAddressLabel": "Фактический адрес · необязательно",
+  "@intakePartiesActualAddressLabel": {
+    "description": "S4.1: подпись необязательного поля фактического адреса должника, рядом ссылка «Не знаю»."
+  },
+  "intakePartiesActualAddressHint": "Если известен",
+  "@intakePartiesActualAddressHint": {
+    "description": "S4.1: подсказка в пустом поле фактического адреса должника."
+  },
+  "intakeChildrenTitle": "Дети",
+  "@intakeChildrenTitle": {
+    "description": "S4.2: заголовок шапки шага."
+  },
+  "intakeChildrenIntro": "Алименты взыскиваются на каждого ребёнка — от их количества и возраста зависит доля и набор документов.",
+  "@intakeChildrenIntro": {
+    "description": "S4.2: вступление над карточками детей."
+  },
+  "intakeChildNumber": "Ребёнок {number}",
+  "@intakeChildNumber": {
+    "description": "S4.2: пилюля в карточке ребёнка — номер по порядку ввода. В sentence case — капсом её делает StatusPill.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "intakeChildAgeInfant": "меньше года · несовершеннолетний",
+  "@intakeChildAgeInfant": {
+    "description": "S4.2: строка возраста под полями ребёнка младше года — «0 лет» читается как ошибка. ⏳ дизайнеру на сверку, формулировка — клиенту (AG-0010)."
+  },
+  "intakeChildAgeMinor": "{years, plural, one{{years} год} few{{years} года} many{{years} лет} other{{years} года}} · несовершеннолетний",
+  "@intakeChildAgeMinor": {
+    "description": "S4.2: строка возраста под полями несовершеннолетнего ребёнка (SPEC §3): «8 лет · несовершеннолетний».",
+    "placeholders": {
+      "years": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "intakeChildAgeAdult": "{years, plural, one{{years} год} few{{years} года} many{{years} лет} other{{years} года}} · взыскивается только долг за прошлые годы",
+  "@intakeChildAgeAdult": {
+    "description": "S4.2: строка возраста ребёнка, которому исполнилось 18 (SPEC §3): «18 лет · взыскивается только долг за прошлые годы».",
+    "placeholders": {
+      "years": {
+        "type": "int",
+        "example": "18"
+      }
+    }
+  },
+  "intakeChildrenLegalShare": "Доля по закону — {share}",
+  "@intakeChildrenLegalShare": {
+    "description": "S4.2: строка под списком детей — доля по закону от числа несовершеннолетних (1/4, 1/3, 1/2). Только подсказка, в факты не пишется. ⏳ дизайнеру на сверку, формулировка — клиенту (AG-0010).",
+    "placeholders": {
+      "share": {
+        "type": "String",
+        "example": "1/4"
+      }
+    }
+  },
+  "intakeChildrenAdd": "Добавить ребёнка",
+  "@intakeChildrenAdd": {
+    "description": "S4.2: кнопка под списком — новая пустая карточка ребёнка."
+  },
+  "intakeA11yRemoveChild": "Удалить ребёнка {number}",
+  "@intakeA11yRemoveChild": {
+    "description": "Подпись для скринридера: корзина в карточке ребёнка на S4.2, номер — как на пилюле.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "intakeWritTitle": "Исполнительный документ",
+  "@intakeWritTitle": {
+    "description": "S4.3: заголовок шапки шага."
+  },
+  "intakeWritTypeCaps": "Что у вас на руках",
+  "@intakeWritTypeCaps": {
+    "description": "S4.3: заголовок группы над выбором вида документа. В sentence case — капсом его делает SectionCaps."
+  },
+  "intakeWritTypeList": "Исполнительный лист",
+  "@intakeWritTypeList": {
+    "description": "S4.3: первая вкладка вида документа. Сопоставление с контрактом — ⏳ Q28."
+  },
+  "intakeWritTypeOrder": "Судебный приказ",
+  "@intakeWritTypeOrder": {
+    "description": "S4.3: вторая вкладка вида документа."
+  },
+  "intakeWritIssuedByLabel": "Кем выдан",
+  "@intakeWritIssuedByLabel": {
+    "description": "S4.3: подпись поля — суд, выдавший документ."
+  },
+  "intakeWritDateLabel": "Дата",
+  "@intakeWritDateLabel": {
+    "description": "S4.3: подпись поля даты исполнительного документа."
+  },
+  "intakeWritNumberLabel": "Номер",
+  "@intakeWritNumberLabel": {
+    "description": "S4.3: подпись поля номера исполнительного документа."
+  },
+  "intakeWritKindCaps": "Алименты назначены",
+  "@intakeWritKindCaps": {
+    "description": "S4.3: заголовок группы над видом назначения алиментов. В sentence case — капсом его делает SectionCaps."
+  },
+  "intakeWritKindShare": "В долях от дохода",
+  "@intakeWritKindShare": {
+    "description": "S4.3: строка вида назначения — доля от дохода; значение доли — в чипах ниже, в строке не дублируется (SPEC §7.2)."
+  },
+  "intakeWritKindFixed": "В твёрдой сумме",
+  "@intakeWritKindFixed": {
+    "description": "S4.3: строка вида назначения — твёрдая сумма в месяц."
+  },
+  "intakeWritKindMixed": "Смешанно: доли и твёрдая сумма",
+  "@intakeWritKindMixed": {
+    "description": "S4.3: строка вида назначения — доли и твёрдая сумма вместе (⏳ Q29)."
+  },
+  "intakeWritFixedAmountLabel": "Сумма в месяц, ₽",
+  "@intakeWritFixedAmountLabel": {
+    "description": "S4.3: подпись поля твёрдой суммы алиментов, целые рубли (SPEC §3)."
+  },
+  "intakeWritFixedSinceLabel": "Дата начала взыскания · необязательно",
+  "@intakeWritFixedSinceLabel": {
+    "description": "S4.3: подпись необязательного поля даты начала взыскания твёрдой суммы. Поля нет в макете — подпись по правилу design.md §4, ⏳ дизайнеру на сверку (AG-0010)."
+  },
+  "intakeEnforcementTitle": "Производство и долг",
+  "@intakeEnforcementTitle": {
+    "description": "S4.4: заголовок шапки шага."
+  },
+  "intakeEnforcementStatusActive": "Возбуждено",
+  "@intakeEnforcementStatusActive": {
+    "description": "S4.4: вкладка статуса исполнительного производства — производство возбуждено."
+  },
+  "intakeEnforcementStatusNotOpened": "Не возбуждено",
+  "@intakeEnforcementStatusNotOpened": {
+    "description": "S4.4: вкладка статуса — производство не возбуждено."
+  },
+  "intakeEnforcementStatusClosed": "Окончено",
+  "@intakeEnforcementStatusClosed": {
+    "description": "S4.4: вкладка статуса — производство окончено."
+  },
+  "intakeEnforcementNumberLabel": "Номер ИП",
+  "@intakeEnforcementNumberLabel": {
+    "description": "S4.4: подпись поля номера исполнительного производства."
+  },
+  "intakeEnforcementOpenedAtLabel": "Возбуждено",
+  "@intakeEnforcementOpenedAtLabel": {
+    "description": "S4.4: подпись поля даты возбуждения производства — в паре с номером ИП."
+  },
+  "intakeEnforcementClosedAtLabel": "Окончено",
+  "@intakeEnforcementClosedAtLabel": {
+    "description": "S4.4: подпись поля даты окончания производства — при статусе «Окончено». Поля нет в макете — подпись по образцу «Возбуждено», ⏳ дизайнеру на сверку (AG-0010)."
+  },
+  "intakeEnforcementOspLabel": "Отдел судебных приставов · из справочника",
+  "@intakeEnforcementOspLabel": {
+    "description": "S4.4: подпись над полем выбора ОСП из справочника (SPEC §7.1)."
+  },
+  "intakeEnforcementOspHint": "Выберите отдел",
+  "@intakeEnforcementOspHint": {
+    "description": "S4.4: приглушённый текст в пустом поле выбора ОСП. Справочника пока нет. ⏳ дизайнеру на сверку (AG-0010)."
+  },
+  "intakeEnforcementBailiffLabel": "Пристав",
+  "@intakeEnforcementBailiffLabel": {
+    "description": "S4.4: подпись поля ФИО пристава-исполнителя."
+  },
+  "intakeEnforcementOspHeadLabel": "Начальник ОСП",
+  "@intakeEnforcementOspHeadLabel": {
+    "description": "S4.4: подпись необязательного поля начальника ОСП, рядом ссылка «Не знаю»."
+  },
+  "intakeEnforcementDebtCaps": "Задолженность",
+  "@intakeEnforcementDebtCaps": {
+    "description": "S4.4: заголовок группы полей долга. В sentence case — капсом его делает SectionCaps."
+  },
+  "intakeEnforcementDebtAmountLabel": "Сумма, ₽",
+  "@intakeEnforcementDebtAmountLabel": {
+    "description": "S4.4: подпись поля суммы долга, целые рубли."
+  },
+  "intakeEnforcementDebtExact": "Точная",
+  "@intakeEnforcementDebtExact": {
+    "description": "S4.4: вкладка рядом с суммой долга — сумма точная."
+  },
+  "intakeEnforcementDebtApproximate": "Примерная",
+  "@intakeEnforcementDebtApproximate": {
+    "description": "S4.4: вкладка рядом с суммой долга — сумма названа примерно; это не ошибка, точную посчитает пристав."
+  },
+  "intakeEnforcementCalcOrderQuestion": "Есть постановление о расчёте задолженности?",
+  "@intakeEnforcementCalcOrderQuestion": {
+    "description": "S4.4: вопрос над чипами «Да · Нет · Не знаю»."
+  },
+  "intakeAnswerYes": "Да",
+  "@intakeAnswerYes": {
+    "description": "Чип ответа «Да» в анкете (S4.4)."
+  },
+  "intakeAnswerNo": "Нет",
+  "@intakeAnswerNo": {
+    "description": "Чип ответа «Нет» в анкете (S4.4)."
+  },
+  "intakeAnswerUnknown": "Не знаю",
+  "@intakeAnswerUnknown": {
+    "description": "Чип ответа «Не знаю» в анкете (S4.4) — законный ответ, уходит в факты как unknown."
+  },
+  "intakeSubmissionsTitle": "Что уже подавалось",
+  "@intakeSubmissionsTitle": {
+    "description": "S4.5: заголовок шапки шага."
+  },
+  "intakeSubmissionsEmptyTitle": "Ничего не подавали?",
+  "@intakeSubmissionsEmptyTitle": {
+    "description": "S4.5 · пусто: заголовок пустого состояния."
+  },
+  "intakeSubmissionsEmptyText": "Если вы уже писали приставу — добавьте подачи. Мы не предложим повторить то же самое, а по отпискам сразу пойдём в жалобу.",
+  "@intakeSubmissionsEmptyText": {
+    "description": "S4.5 · пусто: текст пустого состояния."
+  },
+  "intakeSubmissionsAdd": "Добавить подачу",
+  "@intakeSubmissionsAdd": {
+    "description": "S4.5 · пусто: действие пустого состояния. Формы подачи пока нет (SPEC §7.4)."
+  },
+  "intakeSubmissionsSkip": "Ничего не подавали — к ситуации",
+  "@intakeSubmissionsSkip": {
+    "description": "S4.5 · пусто: главная кнопка — пройти шаг пустым и перейти к описанию ситуации (S5)."
+  },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
     "description": "Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
@@ -354,18 +706,18 @@
   },
   "stubCasesAction": "Заполнить анкету",
   "@stubCasesAction": {
-    "description": "Действие заглушки списка дел S2 — ведёт на анкету S4.1 через гвард входа. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
+    "description": "Действие заглушки списка дел S2 — ведёт в анкету через гвард входа. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
   },
-  "stubIntakeTitle": "Анкета ещё не готова",
-  "@stubIntakeTitle": {
-    "description": "Заголовок заглушки анкеты S4.1 до появления фичи intake. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
+  "stubSituationTitle": "Описание ситуации ещё не готово",
+  "@stubSituationTitle": {
+    "description": "Заглушка описания ситуации S5 — куда ведёт анкета после S4.5. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
   },
-  "stubIntakeText": "Экран появится в следующей задаче",
-  "@stubIntakeText": {
-    "description": "Пояснение заглушки анкеты S4.1. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
+  "stubSituationText": "Экран появится в следующей задаче",
+  "@stubSituationText": {
+    "description": "Заглушка описания ситуации S5 — пояснение. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
   },
-  "stubIntakeAction": "К списку дел",
-  "@stubIntakeAction": {
-    "description": "Действие заглушки анкеты S4.1 — возврат на список дел: пустое состояние без выхода — дефект (SPEC §7). Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
+  "stubSituationAction": "Назад к анкете",
+  "@stubSituationAction": {
+    "description": "Действие заглушки S5 — возврат на S4.5: пустое состояние без выхода — дефект (SPEC §7). Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
   }
 }

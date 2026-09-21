@@ -1,0 +1,123 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_step.dart';
+import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
+import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
+import 'package:intake/presentation/enforcement/enforcement_form.dart';
+import 'package:intake/presentation/flow/intake_session.dart';
+import 'package:intake/presentation/shared/intake_error.dart';
+import 'package:intake/presentation/shared/intake_step_command.dart';
+import 'package:intake/presentation/shared/intake_step_saver.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../support/commands.dart';
+import '../../support/intake_mocks.dart';
+
+void main() {
+  late IntakeMocks mocks;
+  late IntakeSession session;
+
+  setUpAll(
+    () => registerFallbackValue(
+      const SaveIntakeStepParams(
+        draft: IntakeDraft(),
+        step: IntakeStep.parties,
+      ),
+    ),
+  );
+
+  setUp(() {
+    mocks = IntakeMocks();
+    session = IntakeSession();
+  });
+
+  EnforcementBloc build() => EnforcementBloc(
+    session: session,
+    saver: IntakeStepSaver(saveStep: mocks.saveStep, session: session),
+    clock: mocks.clock,
+  );
+
+  blocTest<EnforcementBloc, EnforcementState>(
+    'смена статуса снимает ошибки производства, ошибку суммы — нет',
+    build: build,
+    seed: () => const EnforcementState(
+      form: EnforcementForm(openedAt: '31.02.2024', debtAmount: '1,5'),
+      errors: {
+        EnforcementField.openedAt: IntakeError.dateInvalid,
+        EnforcementField.debtAmount: IntakeError.amountNotNumber,
+      },
+    ),
+    act: (bloc) => bloc.add(
+      const EnforcementStatusChangedEvent(EnforcementStatus.notOpened),
+    ),
+    expect: () => const <EnforcementState>[
+      EnforcementState(
+        form: EnforcementForm(
+          status: EnforcementStatus.notOpened,
+          debtAmount: '1,5',
+        ),
+        errors: {EnforcementField.debtAmount: IntakeError.amountNotNumber},
+      ),
+    ],
+  );
+
+  blocTest<EnforcementBloc, EnforcementState>(
+    'чипы постановления → YesNoUnknown, «Примерная» — в форму',
+    build: build,
+    act: (bloc) => bloc
+      ..add(const EnforcementCalcOrderChangedEvent(YesNoUnknown.unknown))
+      ..add(const EnforcementDebtApproximateChangedEvent(isApproximate: true)),
+    expect: () => const <EnforcementState>[
+      EnforcementState(
+        form: EnforcementForm(hasCalcOrder: YesNoUnknown.unknown),
+      ),
+      EnforcementState(
+        form: EnforcementForm(
+          hasCalcOrder: YesNoUnknown.unknown,
+          isDebtApproximate: true,
+        ),
+      ),
+    ],
+    verify: (_) => expect(
+      session.formOf<EnforcementForm>()?.hasCalcOrder,
+      YesNoUnknown.unknown,
+    ),
+  );
+
+  test('пустой шаг проходит «Дальше» — статус по умолчанию', () async {
+    when(() => mocks.saveStep(any()))
+        .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
+    final bloc = build();
+    final commands = recordCommands(bloc);
+
+    bloc.add(const EnforcementSubmittedEvent());
+    await pumpEventQueue();
+
+    final params =
+        verify(() => mocks.saveStep(captureAny())).captured.single
+            as SaveIntakeStepParams;
+    expect(params.step, IntakeStep.enforcement);
+    expect(params.draft.enforcement.status, EnforcementStatus.active);
+    expect(commands.single, isA<IntakeStepSavedCommand>());
+    await bloc.close();
+  });
+
+  test('«Дальше» с неверной суммой — прокрутка к ней', () async {
+    session.keep(const EnforcementForm(debtAmount: '15к'));
+    final bloc = build();
+    final commands = recordCommands(bloc);
+
+    bloc.add(const EnforcementSubmittedEvent());
+    await pumpEventQueue();
+
+    expect(
+      (commands.single as IntakeScrollToFieldCommand).field,
+      EnforcementField.debtAmount,
+    );
+    verifyNever(() => mocks.saveStep(any()));
+    await bloc.close();
+  });
+}

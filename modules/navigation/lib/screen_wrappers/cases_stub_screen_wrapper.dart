@@ -16,6 +16,6 @@ class CasesStubScreenWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CasesStubScreen(
-    onFillIntake: () => unawaited(context.router.push(const IntakeStubRoute())),
+    onFillIntake: () => unawaited(context.router.push(const IntakeFlowRoute())),
   );
 }

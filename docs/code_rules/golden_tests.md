@@ -22,9 +22,12 @@
 не растёт линейно с числом виджетов. Тонкие проверки (высота, тач-зона, наличие текста)
 пишутся обычными widget-тестами — снимок для них избыточен и хрупок.
 
-Каждая композиция снимается **во всех темах приложения — светлой и тёмной** (`<группа>_light.png`,
-`<группа>_dark.png`); там, где важен системный шрифт, добавляется снимок с `textScale: 1.3`
-(`<группа>_large_text.png`). Экраны предпроекта — без макетов (D23), снимки на них не заводим:
+Каждая композиция снимается **только в светлой теме** (`<группа>_light.png`, D48): экран цвет
+сам не задаёт, и тёмный снимок проверял бы палитру, а не вёрстку. Тёмные снимки, снятые до D48
+(`ui_kit`, `auth`), остаются, пока их группу не тронет своя задача, — новых не заводим. Там, где
+важен системный шрифт, добавляется снимок с `textScale: 1.3` (`<группа>_large_text.png`).
+Экраны снимаются в корпусе макета 402 × 874; раскладки 360 × 640 и удвоенную длину строки
+проверяет тестировщик руками. Экраны предпроекта — без макетов (D23), снимки на них не заводим:
 в основной проект они не переезжают.
 
 Эталоны снимаются и сверяются **на macOS**: рендер шрифтов зависит от платформы, CI для снимков нет,
@@ -48,26 +51,21 @@
 
 ```dart
 void main() {
+  // Только светлая тема (D48).
   group('Карточки', () {
-    for (final (String name, Brightness brightness) in <(String, Brightness)>[
-      ('light', Brightness.light),
-      ('dark', Brightness.dark),
-    ]) {
-      testWidgets('все нарисованные состояния — $name', (tester) async {
-        await pumpKit(
-          tester,
-          const CardsSection(),
-          brightness: brightness,
-          surfaceSize: const Size(390, 2100),
-          settle: false,
-        );
+    testWidgets('все нарисованные состояния — light', (tester) async {
+      await pumpKit(
+        tester,
+        const CardsSection(),
+        surfaceSize: const Size(390, 2100),
+        settle: false,
+      );
 
-        await expectLater(
-          find.byType(CardsSection),
-          matchesGoldenFile('goldens/cards_$name.png'),
-        );
-      });
-    }
+      await expectLater(
+        find.byType(CardsSection),
+        matchesGoldenFile('goldens/cards_light.png'),
+      );
+    });
   });
 }
 ```

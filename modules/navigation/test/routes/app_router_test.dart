@@ -27,29 +27,56 @@ void main() {
         '/auth/reset',
         '/cases',
         '/intake',
+        '/situation',
       ]);
       expect(router.routes.first.initial, isTrue);
       expect(router.routes.first.name, StartRoute.name);
     });
 
-    test('граф плоский: вложенных флоу и вкладок нет', () {
-      // Дип-линки не проектируются, но корни путей заложены: появится флоу —
-      // он объявится здесь, а не соберётся из вложенности задним числом.
-      expect(
-        router.routes.map((route) => route.children),
-        everyElement(isNull),
-      );
+    test('вложенный флоу один — анкета, остальной граф плоский', () {
+      final nested = router.routes.where((route) => route.children != null);
+
+      expect(nested.map((route) => route.name), <String?>[
+        IntakeFlowRoute.name,
+      ]);
     });
 
-    test('гвард висит только на анкете', () {
+    test('шаги анкеты — дети /intake по порядку, без начального', () {
+      final intake = router.routes.singleWhere(
+        (route) => route.name == IntakeFlowRoute.name,
+      );
+      final steps = intake.children ?? const <AutoRoute>[];
+
+      expect(steps.map((route) => route.name), <String>[
+        IntakePartiesRoute.name,
+        IntakeChildrenRoute.name,
+        IntakeWritRoute.name,
+        IntakeEnforcementRoute.name,
+        IntakeSubmissionsRoute.name,
+      ]);
+      expect(steps.map((route) => route.path), <String>[
+        'parties',
+        'children',
+        'writ',
+        'enforcement',
+        'submissions',
+      ]);
+      // Какой шаг открыть, решает корень анкеты по черновику.
+      expect(steps.where((route) => route.initial), isEmpty);
+    });
+
+    test('гвард висит на анкете и ситуации', () {
       final guarded = <String?, int>{
         for (final route in router.routes) route.name: route.guards.length,
       };
+      const protected = <String>[IntakeFlowRoute.name, SituationStubRoute.name];
 
-      expect(guarded[IntakeStubRoute.name], 1);
+      for (final name in protected) {
+        expect(guarded[name], 1, reason: name);
+      }
       expect(
         guarded.entries
-            .where((entry) => entry.key != IntakeStubRoute.name)
+            .where((entry) => !protected.contains(entry.key))
             .map((entry) => entry.value),
         everyElement(0),
       );

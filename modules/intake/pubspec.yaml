@@ -1,5 +1,5 @@
 name: intake
-description: Анкета S4.1–S4.5 — черновик дела локально, merge-patch фактов и фоновая синхронизация.
+description: Анкета S4.1–S4.5 — экраны шагов, черновик дела локально, merge-patch фактов и фоновая синхронизация.
 version: 0.1.0
 publish_to: 'none'
 
@@ -33,6 +33,10 @@ dependencies:
   network:
     path: ../../packages/network
 
+  # Компоненты и токены кита — экраны анкеты.
+  ui_kit:
+    path: ../ui_kit
+
   # Доменные модели — сравнимые объекты.
   equatable: 2.1.0
 
@@ -42,8 +46,14 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  bloc_test: 10.0.0
   mocktail: 1.0.5
 
   # Кодогенерация — `fvm dart run melos run gen`.
   build_runner: 2.16.1
   json_serializable: 6.14.1
+
+flutter:
+  # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки
+  # Material; без флага тесты модуля ругаются на рассинхрон с ними.
+  uses-material-design: true

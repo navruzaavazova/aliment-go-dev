@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intake/data/storage/intake_storage_key.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
@@ -40,6 +41,15 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
   static const _syncKey = 'sync';
 
   static Future<void> _queue = Future<void>.value();
+
+  /// Новая очередь записей — только для widget-тестов.
+  ///
+  /// Очередь статическая и живёт в зоне, где её создали. `testWidgets`
+  /// крутит каждый тест в своей fake-зоне: хвост очереди из прошлого теста
+  /// в новой не выполнится никогда, и первая же запись повиснет. В приложении
+  /// зона одна — там очередь не сбрасывают.
+  @visibleForTesting
+  static void resetQueue() => _queue = Future<void>.value();
 
   /// Не прочиталось, не разобралось, чужая установка — черновика нет.
   /// Анкета начинается заново; падать здесь нельзя (D45).
