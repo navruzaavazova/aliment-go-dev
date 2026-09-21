@@ -766,6 +766,60 @@ abstract class AppLocalizations {
   /// **'Если известен'**
   String get intakePartiesActualAddressHint;
 
+  /// S4.2: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дети'**
+  String get intakeChildrenTitle;
+
+  /// S4.2: вступление над карточками детей.
+  ///
+  /// In ru, this message translates to:
+  /// **'Алименты взыскиваются на каждого ребёнка — от их количества и возраста зависит доля и набор документов.'**
+  String get intakeChildrenIntro;
+
+  /// S4.2: пилюля в карточке ребёнка — номер по порядку ввода. В sentence case — капсом её делает StatusPill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ребёнок {number}'**
+  String intakeChildNumber(int number);
+
+  /// S4.2: строка возраста под полями ребёнка младше года — «0 лет» читается как ошибка. ⏳ дизайнеру на сверку, формулировка — клиенту (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'меньше года · несовершеннолетний'**
+  String get intakeChildAgeInfant;
+
+  /// S4.2: строка возраста под полями несовершеннолетнего ребёнка (SPEC §3): «8 лет · несовершеннолетний».
+  ///
+  /// In ru, this message translates to:
+  /// **'{years, plural, one{{years} год} few{{years} года} many{{years} лет} other{{years} года}} · несовершеннолетний'**
+  String intakeChildAgeMinor(int years);
+
+  /// S4.2: строка возраста ребёнка, которому исполнилось 18 (SPEC §3): «18 лет · взыскивается только долг за прошлые годы».
+  ///
+  /// In ru, this message translates to:
+  /// **'{years, plural, one{{years} год} few{{years} года} many{{years} лет} other{{years} года}} · взыскивается только долг за прошлые годы'**
+  String intakeChildAgeAdult(int years);
+
+  /// S4.2: строка под списком детей — доля по закону от числа несовершеннолетних (1/4, 1/3, 1/2). Только подсказка, в факты не пишется. ⏳ дизайнеру на сверку, формулировка — клиенту (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Доля по закону — {share}'**
+  String intakeChildrenLegalShare(String share);
+
+  /// S4.2: кнопка под списком — новая пустая карточка ребёнка.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить ребёнка'**
+  String get intakeChildrenAdd;
+
+  /// Подпись для скринридера: корзина в карточке ребёнка на S4.2, номер — как на пилюле.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить ребёнка {number}'**
+  String intakeA11yRemoveChild(int number);
+
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:

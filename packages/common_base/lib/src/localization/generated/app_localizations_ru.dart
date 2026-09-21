@@ -389,6 +389,60 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakePartiesActualAddressHint => 'Если известен';
 
   @override
+  String get intakeChildrenTitle => 'Дети';
+
+  @override
+  String get intakeChildrenIntro =>
+      'Алименты взыскиваются на каждого ребёнка — от их количества и возраста зависит доля и набор документов.';
+
+  @override
+  String intakeChildNumber(int number) {
+    return 'Ребёнок $number';
+  }
+
+  @override
+  String get intakeChildAgeInfant => 'меньше года · несовершеннолетний';
+
+  @override
+  String intakeChildAgeMinor(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years года',
+      many: '$years лет',
+      few: '$years года',
+      one: '$years год',
+    );
+    return '$_temp0 · несовершеннолетний';
+  }
+
+  @override
+  String intakeChildAgeAdult(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years года',
+      many: '$years лет',
+      few: '$years года',
+      one: '$years год',
+    );
+    return '$_temp0 · взыскивается только долг за прошлые годы';
+  }
+
+  @override
+  String intakeChildrenLegalShare(String share) {
+    return 'Доля по закону — $share';
+  }
+
+  @override
+  String get intakeChildrenAdd => 'Добавить ребёнка';
+
+  @override
+  String intakeA11yRemoveChild(int number) {
+    return 'Удалить ребёнка $number';
+  }
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override

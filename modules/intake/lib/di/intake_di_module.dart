@@ -13,6 +13,7 @@ import 'package:intake/domain/usecases/clear_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
+import 'package:intake/presentation/children/bloc/children_bloc.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
@@ -95,6 +96,13 @@ class IntakeDiModule extends BaseDiModule {
       )
       ..registerFactory(
         () => PartiesBloc(
+          session: getIt<IntakeSession>(),
+          saver: getIt<IntakeStepSaver>(),
+          clock: getIt<Clock>(),
+        ),
+      )
+      ..registerFactory(
+        () => ChildrenBloc(
           session: getIt<IntakeSession>(),
           saver: getIt<IntakeStepSaver>(),
           clock: getIt<Clock>(),
