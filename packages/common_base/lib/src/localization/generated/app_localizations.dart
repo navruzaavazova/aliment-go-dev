@@ -592,6 +592,108 @@ abstract class AppLocalizations {
   /// **'Вернуться ко входу'**
   String get authMailFailedBack;
 
+  /// Подзаголовок шапки на шагах анкеты S4.1–S4.5 (SPEC §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета · шаг {step} из {total}'**
+  String intakeStepSubtitle(int step, int total);
+
+  /// Главная кнопка шагов анкеты S4.1–S4.4 в липкой панели: проверить шаг, сохранить черновик и перейти к следующему.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дальше'**
+  String get intakeNext;
+
+  /// Тост на шаге анкеты: черновик не записался на устройстве, шаг не пройден (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить черновик. Проверьте подключение'**
+  String get intakeDraftNotSaved;
+
+  /// Заголовок диалога: дело, которое заполняется в анкете, удалили на другом устройстве. Анкета закрывается. ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело удалено'**
+  String get intakeCaseGoneTitle;
+
+  /// Текст диалога «Дело удалено». ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Его удалили на другом устройстве. Заполненные данные анкеты не сохранились.'**
+  String get intakeCaseGoneText;
+
+  /// Единственная кнопка диалога «Дело удалено» — закрыть его и выйти из анкеты на список дел.
+  ///
+  /// In ru, this message translates to:
+  /// **'Понятно'**
+  String get intakeCaseGoneAction;
+
+  /// Ошибка под пустым полем ФИО на шагах анкеты — взыскатель, должник, ребёнок (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Без ФИО документ не примут'**
+  String get intakeErrorFullNameMissing;
+
+  /// Ошибка под пустым адресом для корреспонденции взыскателя, S4.1 (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сюда придёт ответ пристава'**
+  String get intakeErrorCorrespondenceAddressMissing;
+
+  /// Ошибка под пустым обязательным полем мужского рода: адрес регистрации должника (S4.1), «кем выдан» исполнительный документ (S4.3). SPEC §5 и анализ AG-0010.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужен для шапки заявления'**
+  String get intakeErrorNeededForHeader;
+
+  /// Ошибка под пустой датой исполнительного документа, S4.3. Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужна для шапки заявления'**
+  String get intakeErrorDateNeededForHeader;
+
+  /// Ошибка под полем даты: дата недописана (12.0) или такой нет (31.02.2024). Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте дату: такой нет'**
+  String get intakeErrorDateInvalid;
+
+  /// Ошибка под датой в будущем: дата документа, рождения должника, производства (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата не может быть позже сегодняшней'**
+  String get intakeErrorDateInFuture;
+
+  /// Ошибка под пустой датой рождения ребёнка, S4.2. Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужна, чтобы посчитать долю'**
+  String get intakeErrorChildBirthDateMissing;
+
+  /// Ошибка под датой рождения ребёнка в будущем, S4.2 (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте дату: она позже сегодняшней'**
+  String get intakeErrorChildBirthDateInFuture;
+
+  /// Ошибка на S4.2, когда в списке нет ни одного ребёнка (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте хотя бы одного ребёнка — на него взыскиваются алименты'**
+  String get intakeErrorNoChildren;
+
+  /// Ошибка на S4.3: не выбран вид назначения алиментов или его размер (SPEC §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите долю или укажите сумму — без этого не посчитать долг'**
+  String get intakeErrorSizeMissing;
+
+  /// Ошибка под суммой, в которой есть не только цифры: твёрдая сумма (S4.3), долг (S4.4). SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только цифры, без копеек'**
+  String get intakeErrorAmountNotNumber;
+
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:

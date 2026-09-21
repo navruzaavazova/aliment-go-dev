@@ -1,0 +1,23 @@
+import 'package:common_base/localization.dart';
+import 'package:intake/presentation/shared/intake_error.dart';
+
+/// Текст ошибки для показа. Отдельно от [IntakeError]: блоки о словаре
+/// не знают, текст берёт вид.
+extension IntakeErrorText on IntakeError {
+  String textOf(AppLocalizations locale) => switch (this) {
+    IntakeError.fullNameMissing => locale.intakeErrorFullNameMissing,
+    IntakeError.correspondenceAddressMissing =>
+      locale.intakeErrorCorrespondenceAddressMissing,
+    IntakeError.neededForHeader => locale.intakeErrorNeededForHeader,
+    IntakeError.dateNeededForHeader => locale.intakeErrorDateNeededForHeader,
+    IntakeError.dateInvalid => locale.intakeErrorDateInvalid,
+    IntakeError.dateInFuture => locale.intakeErrorDateInFuture,
+    IntakeError.childBirthDateMissing =>
+      locale.intakeErrorChildBirthDateMissing,
+    IntakeError.childBirthDateInFuture =>
+      locale.intakeErrorChildBirthDateInFuture,
+    IntakeError.noChildren => locale.intakeErrorNoChildren,
+    IntakeError.sizeMissing => locale.intakeErrorSizeMissing,
+    IntakeError.amountNotNumber => locale.intakeErrorAmountNotNumber,
+  };
+}

@@ -292,6 +292,65 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authMailFailedBack => 'Вернуться ко входу';
 
   @override
+  String intakeStepSubtitle(int step, int total) {
+    return 'Анкета · шаг $step из $total';
+  }
+
+  @override
+  String get intakeNext => 'Дальше';
+
+  @override
+  String get intakeDraftNotSaved =>
+      'Не удалось сохранить черновик. Проверьте подключение';
+
+  @override
+  String get intakeCaseGoneTitle => 'Дело удалено';
+
+  @override
+  String get intakeCaseGoneText =>
+      'Его удалили на другом устройстве. Заполненные данные анкеты не сохранились.';
+
+  @override
+  String get intakeCaseGoneAction => 'Понятно';
+
+  @override
+  String get intakeErrorFullNameMissing => 'Без ФИО документ не примут';
+
+  @override
+  String get intakeErrorCorrespondenceAddressMissing =>
+      'Сюда придёт ответ пристава';
+
+  @override
+  String get intakeErrorNeededForHeader => 'Нужен для шапки заявления';
+
+  @override
+  String get intakeErrorDateNeededForHeader => 'Нужна для шапки заявления';
+
+  @override
+  String get intakeErrorDateInvalid => 'Проверьте дату: такой нет';
+
+  @override
+  String get intakeErrorDateInFuture => 'Дата не может быть позже сегодняшней';
+
+  @override
+  String get intakeErrorChildBirthDateMissing => 'Нужна, чтобы посчитать долю';
+
+  @override
+  String get intakeErrorChildBirthDateInFuture =>
+      'Проверьте дату: она позже сегодняшней';
+
+  @override
+  String get intakeErrorNoChildren =>
+      'Добавьте хотя бы одного ребёнка — на него взыскиваются алименты';
+
+  @override
+  String get intakeErrorSizeMissing =>
+      'Выберите долю или укажите сумму — без этого не посчитать долг';
+
+  @override
+  String get intakeErrorAmountNotNumber => 'Только цифры, без копеек';
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override

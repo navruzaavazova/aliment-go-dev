@@ -356,6 +356,84 @@
   "@authMailFailedBack": {
     "description": "S1.5-err: ссылка под кнопкой диалога — вернуться на вход."
   },
+  "intakeStepSubtitle": "Анкета · шаг {step} из {total}",
+  "@intakeStepSubtitle": {
+    "description": "Подзаголовок шапки на шагах анкеты S4.1–S4.5 (SPEC §3).",
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "intakeNext": "Дальше",
+  "@intakeNext": {
+    "description": "Главная кнопка шагов анкеты S4.1–S4.4 в липкой панели: проверить шаг, сохранить черновик и перейти к следующему."
+  },
+  "intakeDraftNotSaved": "Не удалось сохранить черновик. Проверьте подключение",
+  "@intakeDraftNotSaved": {
+    "description": "Тост на шаге анкеты: черновик не записался на устройстве, шаг не пройден (SPEC §5)."
+  },
+  "intakeCaseGoneTitle": "Дело удалено",
+  "@intakeCaseGoneTitle": {
+    "description": "Заголовок диалога: дело, которое заполняется в анкете, удалили на другом устройстве. Анкета закрывается. ⏳ дизайнеру на сверку (AG-0010)."
+  },
+  "intakeCaseGoneText": "Его удалили на другом устройстве. Заполненные данные анкеты не сохранились.",
+  "@intakeCaseGoneText": {
+    "description": "Текст диалога «Дело удалено». ⏳ дизайнеру на сверку (AG-0010)."
+  },
+  "intakeCaseGoneAction": "Понятно",
+  "@intakeCaseGoneAction": {
+    "description": "Единственная кнопка диалога «Дело удалено» — закрыть его и выйти из анкеты на список дел."
+  },
+  "intakeErrorFullNameMissing": "Без ФИО документ не примут",
+  "@intakeErrorFullNameMissing": {
+    "description": "Ошибка под пустым полем ФИО на шагах анкеты — взыскатель, должник, ребёнок (SPEC §5)."
+  },
+  "intakeErrorCorrespondenceAddressMissing": "Сюда придёт ответ пристава",
+  "@intakeErrorCorrespondenceAddressMissing": {
+    "description": "Ошибка под пустым адресом для корреспонденции взыскателя, S4.1 (SPEC §5)."
+  },
+  "intakeErrorNeededForHeader": "Нужен для шапки заявления",
+  "@intakeErrorNeededForHeader": {
+    "description": "Ошибка под пустым обязательным полем мужского рода: адрес регистрации должника (S4.1), «кем выдан» исполнительный документ (S4.3). SPEC §5 и анализ AG-0010."
+  },
+  "intakeErrorDateNeededForHeader": "Нужна для шапки заявления",
+  "@intakeErrorDateNeededForHeader": {
+    "description": "Ошибка под пустой датой исполнительного документа, S4.3. Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку."
+  },
+  "intakeErrorDateInvalid": "Проверьте дату: такой нет",
+  "@intakeErrorDateInvalid": {
+    "description": "Ошибка под полем даты: дата недописана (12.0) или такой нет (31.02.2024). Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку."
+  },
+  "intakeErrorDateInFuture": "Дата не может быть позже сегодняшней",
+  "@intakeErrorDateInFuture": {
+    "description": "Ошибка под датой в будущем: дата документа, рождения должника, производства (SPEC §5)."
+  },
+  "intakeErrorChildBirthDateMissing": "Нужна, чтобы посчитать долю",
+  "@intakeErrorChildBirthDateMissing": {
+    "description": "Ошибка под пустой датой рождения ребёнка, S4.2. Утверждена в анализе AG-0010, ⏳ дизайнеру на сверку."
+  },
+  "intakeErrorChildBirthDateInFuture": "Проверьте дату: она позже сегодняшней",
+  "@intakeErrorChildBirthDateInFuture": {
+    "description": "Ошибка под датой рождения ребёнка в будущем, S4.2 (SPEC §5)."
+  },
+  "intakeErrorNoChildren": "Добавьте хотя бы одного ребёнка — на него взыскиваются алименты",
+  "@intakeErrorNoChildren": {
+    "description": "Ошибка на S4.2, когда в списке нет ни одного ребёнка (SPEC §5)."
+  },
+  "intakeErrorSizeMissing": "Выберите долю или укажите сумму — без этого не посчитать долг",
+  "@intakeErrorSizeMissing": {
+    "description": "Ошибка на S4.3: не выбран вид назначения алиментов или его размер (SPEC §5)."
+  },
+  "intakeErrorAmountNotNumber": "Только цифры, без копеек",
+  "@intakeErrorAmountNotNumber": {
+    "description": "Ошибка под суммой, в которой есть не только цифры: твёрдая сумма (S4.3), долг (S4.4). SPEC §5."
+  },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
     "description": "Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
