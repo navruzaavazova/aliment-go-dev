@@ -19,6 +19,7 @@ import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
+import 'package:intake/presentation/submissions/bloc/submissions_bloc.dart';
 import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 
 /// DI анкеты. Домен дела приезжает вместе с ней — анкета заполняет
@@ -123,6 +124,7 @@ class IntakeDiModule extends BaseDiModule {
           saver: getIt<IntakeStepSaver>(),
           clock: getIt<Clock>(),
         ),
-      );
+      )
+      ..registerFactory(() => SubmissionsBloc(saver: getIt<IntakeStepSaver>()));
   }
 }

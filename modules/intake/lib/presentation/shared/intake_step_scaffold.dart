@@ -20,6 +20,7 @@ class IntakeStepScaffold extends StatelessWidget {
     required this.onAction,
     required this.isSaving,
     required this.children,
+    this.isCentered = false,
     super.key,
   });
 
@@ -35,6 +36,10 @@ class IntakeStepScaffold extends StatelessWidget {
   final bool isSaving;
 
   final List<Widget> children;
+
+  /// Содержимое по центру свободного места — пустое состояние (S4.5),
+  /// а не форма от верха скролла.
+  final bool isCentered;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -54,17 +59,7 @@ class IntakeStepScaffold extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: SingleChildScrollView(
-            padding: AlgLayout.scrollPadding.copyWith(
-              bottom: AlgLayout.screenGap,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children.divider(
-                const SizedBox(height: AlgLayout.screenGap),
-              ),
-            ),
-          ),
+          child: _Body(isCentered: isCentered, children: children),
         ),
         StickyActionBar(
           action: AppButton(
@@ -77,4 +72,26 @@ class IntakeStepScaffold extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Скролл одной колонкой; по центру — когда колонка ниже экрана. Скролл
+/// остаётся и в центре: крупный шрифт на маленьком экране его перерастёт.
+class _Body extends StatelessWidget {
+  const _Body({required this.isCentered, required this.children});
+
+  final bool isCentered;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scroll = SingleChildScrollView(
+      padding: AlgLayout.scrollPadding.copyWith(bottom: AlgLayout.screenGap),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children.divider(const SizedBox(height: AlgLayout.screenGap)),
+      ),
+    );
+
+    return isCentered ? Center(child: scroll) : scroll;
+  }
 }

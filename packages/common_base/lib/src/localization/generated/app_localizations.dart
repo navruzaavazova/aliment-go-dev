@@ -1012,6 +1012,36 @@ abstract class AppLocalizations {
   /// **'Не знаю'**
   String get intakeAnswerUnknown;
 
+  /// S4.5: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что уже подавалось'**
+  String get intakeSubmissionsTitle;
+
+  /// S4.5 · пусто: заголовок пустого состояния.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не подавали?'**
+  String get intakeSubmissionsEmptyTitle;
+
+  /// S4.5 · пусто: текст пустого состояния.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если вы уже писали приставу — добавьте подачи. Мы не предложим повторить то же самое, а по отпискам сразу пойдём в жалобу.'**
+  String get intakeSubmissionsEmptyText;
+
+  /// S4.5 · пусто: действие пустого состояния. Формы подачи пока нет (SPEC §7.4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить подачу'**
+  String get intakeSubmissionsAdd;
+
+  /// S4.5 · пусто: главная кнопка — пройти шаг пустым и перейти к описанию ситуации (S5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не подавали — к ситуации'**
+  String get intakeSubmissionsSkip;
+
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:

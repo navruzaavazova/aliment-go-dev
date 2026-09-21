@@ -676,6 +676,26 @@
   "@intakeAnswerUnknown": {
     "description": "Чип ответа «Не знаю» в анкете (S4.4) — законный ответ, уходит в факты как unknown."
   },
+  "intakeSubmissionsTitle": "Что уже подавалось",
+  "@intakeSubmissionsTitle": {
+    "description": "S4.5: заголовок шапки шага."
+  },
+  "intakeSubmissionsEmptyTitle": "Ничего не подавали?",
+  "@intakeSubmissionsEmptyTitle": {
+    "description": "S4.5 · пусто: заголовок пустого состояния."
+  },
+  "intakeSubmissionsEmptyText": "Если вы уже писали приставу — добавьте подачи. Мы не предложим повторить то же самое, а по отпискам сразу пойдём в жалобу.",
+  "@intakeSubmissionsEmptyText": {
+    "description": "S4.5 · пусто: текст пустого состояния."
+  },
+  "intakeSubmissionsAdd": "Добавить подачу",
+  "@intakeSubmissionsAdd": {
+    "description": "S4.5 · пусто: действие пустого состояния. Формы подачи пока нет (SPEC §7.4)."
+  },
+  "intakeSubmissionsSkip": "Ничего не подавали — к ситуации",
+  "@intakeSubmissionsSkip": {
+    "description": "S4.5 · пусто: главная кнопка — пройти шаг пустым и перейти к описанию ситуации (S5)."
+  },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
     "description": "Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."

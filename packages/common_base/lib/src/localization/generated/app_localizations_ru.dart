@@ -542,6 +542,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeAnswerUnknown => 'Не знаю';
 
   @override
+  String get intakeSubmissionsTitle => 'Что уже подавалось';
+
+  @override
+  String get intakeSubmissionsEmptyTitle => 'Ничего не подавали?';
+
+  @override
+  String get intakeSubmissionsEmptyText =>
+      'Если вы уже писали приставу — добавьте подачи. Мы не предложим повторить то же самое, а по отпискам сразу пойдём в жалобу.';
+
+  @override
+  String get intakeSubmissionsAdd => 'Добавить подачу';
+
+  @override
+  String get intakeSubmissionsSkip => 'Ничего не подавали — к ситуации';
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override
