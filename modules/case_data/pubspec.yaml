@@ -1,0 +1,45 @@
+name: case_data
+description: Домен дела — состояние дела и два его эндпоинта. Доменный модуль, а не фича; от него зависят анкета, список дел, ситуация и план.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Модели фактов дела.
+  alimony_core:
+    path: ../alimony_core
+
+  # DI-модуль.
+  common_base:
+    path: ../../packages/common_base
+
+  # AppFailure, Logger.
+  core_contracts:
+    path: ../../packages/core_contracts
+
+  # RestClientService и маппинг ошибок.
+  network:
+    path: ../../packages/network
+
+  # Доменные модели — сравнимые объекты.
+  equatable: 2.1.0
+
+  # Аннотации DTO; сами toJson/fromJson генерирует json_serializable.
+  json_annotation: 4.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: 1.0.5
+
+  # Кодогенерация DTO — `fvm dart run melos run gen`.
+  build_runner: 2.16.1
+  json_serializable: 6.14.1

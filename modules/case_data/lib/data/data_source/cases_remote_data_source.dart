@@ -1,0 +1,48 @@
+import 'package:case_data/data/case_urls.dart';
+import 'package:case_data/data/dto/case_response.dart';
+import 'package:network/network.dart';
+
+/// Remote-вызовы дела. Ошибки — `AppFailure` из `NetworkErrorHandler`:
+/// ответ с `detail.code` — `ServerFailure<ServerError>` при любом статусе,
+/// кроме 401 (D42).
+abstract interface class CasesRemoteDataSource {
+  /// `POST` [CaseUrls.cases] с первыми фактами дела.
+  Future<CaseResponse> createCase(Map<String, Object?> facts);
+
+  /// `PATCH` [CaseUrls.facts] — JSON Merge Patch по фактам (RFC 7396).
+  Future<CaseResponse> patchFacts({
+    required String caseId,
+    required Map<String, Object?> patch,
+  });
+}
+
+class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
+  const CasesRemoteDataSourceImpl({required this._restClient});
+
+  final RestClientService _restClient;
+
+  static const _case = ObjectParser(CaseResponse.fromJson);
+
+  /// Тип тела патча по RFC 7396 — его ждёт контракт
+  /// (`requestBody.content: application/merge-patch+json`).
+  static final _mergePatch = Options(
+    contentType: 'application/merge-patch+json',
+  );
+
+  @override
+  Future<CaseResponse> createCase(Map<String, Object?> facts) =>
+      // Тело собирается здесь, а не DTO: факты приходят готовым JSON-объектом
+      // от маппера анкеты — он единственный различает «не знаю» и «не заполнял».
+      _restClient.post(CaseUrls.cases, body: {'facts': facts}, parser: _case);
+
+  @override
+  Future<CaseResponse> patchFacts({
+    required String caseId,
+    required Map<String, Object?> patch,
+  }) => _restClient.patch(
+    CaseUrls.facts(caseId),
+    body: patch,
+    options: _mergePatch,
+    parser: _case,
+  );
+}

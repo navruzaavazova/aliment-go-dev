@@ -1,0 +1,195 @@
+import 'package:case_data/data/case_urls.dart';
+import 'package:case_data/data/data_source/cases_remote_data_source.dart';
+import 'package:case_data/data/dto/case_response.dart';
+import 'package:case_data/domain/entities/case_status.dart';
+import 'package:case_data/domain/entities/plan_status.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:network/network.dart';
+
+class _MockRestClient extends Mock implements RestClientService {}
+
+void main() {
+  late _MockRestClient restClient;
+  late CasesRemoteDataSourceImpl dataSource;
+
+  const caseId = '0aa00009-0000-4000-8000-000000000001';
+  const caseJson = <String, dynamic>{
+    'id': caseId,
+    'title': 'Дело о взыскании алиментов',
+    'status': 'draft',
+    'plan_status': 'none',
+    'created_at': '2026-01-01T00:00:00Z',
+    'updated_at': '2026-01-02T00:00:00Z',
+    'facts': {
+      'schema_version': 1,
+      'alimony': {'kind': 'share', 'share': '1/4'},
+    },
+  };
+
+  setUp(() {
+    restClient = _MockRestClient();
+    dataSource = CasesRemoteDataSourceImpl(restClient: restClient);
+  });
+
+  /// Заглушка отдаёт тело через парсер вызова: проверяем и адрес, и то,
+  /// что парсер собирает нужный DTO.
+  void stubPost(Map<String, dynamic> json) =>
+      when(
+        () => restClient.post<CaseResponse>(
+          any(),
+          body: any(named: 'body'),
+          parser: any(named: 'parser'),
+        ),
+      ).thenAnswer((invocation) async {
+        final parser =
+            invocation.namedArguments[#parser] as DataParser<CaseResponse>;
+
+        return parser.parse(json);
+      });
+
+  void stubPatch(Map<String, dynamic> json) =>
+      when(
+        () => restClient.patch<CaseResponse>(
+          any(),
+          body: any(named: 'body'),
+          options: any(named: 'options'),
+          parser: any(named: 'parser'),
+        ),
+      ).thenAnswer((invocation) async {
+        final parser =
+            invocation.namedArguments[#parser] as DataParser<CaseResponse>;
+
+        return parser.parse(json);
+      });
+
+  group('createCase', () {
+    test('POST на /cases, факты — в поле facts', () async {
+      stubPost(caseJson);
+
+      final response = await dataSource.createCase(const {
+        'schema_version': 1,
+        'creditor': {'full_name': 'Иванова А. П.'},
+      });
+
+      expect(response.id, caseId);
+      expect(response.status, CaseStatus.draft);
+      expect(response.planStatus, PlanStatus.none);
+      expect(response.facts.alimony?.share, '1/4');
+      verify(
+        () => restClient.post<CaseResponse>(
+          CaseUrls.cases,
+          body: const {
+            'facts': {
+              'schema_version': 1,
+              'creditor': {'full_name': 'Иванова А. П.'},
+            },
+          },
+          parser: any(named: 'parser'),
+        ),
+      ).called(1);
+    });
+
+    test('ошибка сети пробрасывается как есть', () async {
+      when(
+        () => restClient.post<CaseResponse>(
+          any(),
+          body: any(named: 'body'),
+          parser: any(named: 'parser'),
+        ),
+      ).thenThrow(const NoConnectionFailure());
+
+      expect(
+        () => dataSource.createCase(const {'schema_version': 1}),
+        throwsA(isA<NoConnectionFailure>()),
+      );
+    });
+  });
+
+  group('patchFacts', () {
+    test('PATCH по адресу дела, тело — сам патч, тип — merge-patch', () async {
+      stubPatch(caseJson);
+
+      final response = await dataSource.patchFacts(
+        caseId: caseId,
+        patch: const {
+          'debtor': {'address_actual': null},
+        },
+      );
+
+      expect(response.id, caseId);
+
+      final invocation = verify(
+        () => restClient.patch<CaseResponse>(
+          CaseUrls.facts(caseId),
+          body: const {
+            'debtor': {'address_actual': null},
+          },
+          options: captureAny(named: 'options'),
+          parser: any(named: 'parser'),
+        ),
+      )..called(1);
+      final options = invocation.captured.single as Options;
+
+      expect(options.contentType, 'application/merge-patch+json');
+    });
+
+    test('404 удалённого дела доходит до вызывающего', () async {
+      when(
+        () => restClient.patch<CaseResponse>(
+          any(),
+          body: any(named: 'body'),
+          options: any(named: 'options'),
+          parser: any(named: 'parser'),
+        ),
+      ).thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 404,
+          model: ServerError(code: 'case_not_found', message: 'Case not found'),
+        ),
+      );
+
+      expect(
+        () => dataSource.patchFacts(caseId: caseId, patch: const {}),
+        throwsA(
+          isA<ServerFailure<ServerError>>().having(
+            (failure) => failure.model.code,
+            'code',
+            'case_not_found',
+          ),
+        ),
+      );
+    });
+
+    test('422 валидации доходит до вызывающего', () async {
+      when(
+        () => restClient.patch<CaseResponse>(
+          any(),
+          body: any(named: 'body'),
+          options: any(named: 'options'),
+          parser: any(named: 'parser'),
+        ),
+      ).thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 422,
+          model: ServerError(
+            code: 'validation_error',
+            message: 'Request validation failed',
+          ),
+        ),
+      );
+
+      expect(
+        () => dataSource.patchFacts(caseId: caseId, patch: const {}),
+        throwsA(
+          isA<ServerFailure<ServerError>>().having(
+            (failure) => failure.statusCode,
+            'statusCode',
+            422,
+          ),
+        ),
+      );
+    });
+  });
+}
