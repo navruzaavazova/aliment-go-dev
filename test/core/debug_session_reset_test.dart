@@ -57,6 +57,15 @@ void main() {
     },
   );
 
+  test('упавший участник не мешает стереть остальных', () async {
+    when(authReset.reset).thenThrow(PlatformException(code: 'keychain'));
+
+    await reset();
+
+    expect(localData.cleared, isTrue);
+    verify(restarter.restart).called(1);
+  });
+
   test('стереть не вышло — рестарт всё равно, причина в логе', () async {
     when(authReset.reset).thenThrow(PlatformException(code: 'keychain'));
 
