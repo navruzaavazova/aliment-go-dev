@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<style>
+body{margin:0;background:#EFEEEB}
+a{color:#2C55B8;text-decoration:none}
+a:hover{color:#3F6BD8}
+</style></helmet>
+
+<div style="max-width:980px;margin:0 auto;padding:56px 32px 96px;font:400 15px/1.55 Inter,system-ui,sans-serif;color:#1C1B1A">
+
+<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:6px">
+<span style="font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#2C55B8;background:rgba(63,107,216,.08);border:1px solid rgba(63,107,216,.22);border-radius:6px;padding:5px 9px">AG-0009</span>
+<span style="font:400 12px/1.4 Inter,sans-serif;color:#6B6E75">пакет для разработки</span>
+</div>
+<h1 style="margin:0 0 10px;font:800 34px/1.15 Manrope,sans-serif;letter-spacing:-.4px">03 Анкета</h1>
+<p style="margin:0 0 44px;max-width:680px;font:400 15px/1.55 Inter,sans-serif;color:#54575D;text-wrap:pretty">Пять шагов между «Аккаунт готов» и описанием ситуации: стороны, дети, исполнительный документ, производство и долг, прошлые подачи. Анкета собирает только то, что нужно шапке документа и расчёту доли. Общие правила кита и токены — в пакете AG-0005, здесь только этот модуль.</p>
+
+<p style="margin:0 0 14px;font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#6B6E75">ЧИТАТЬ ПЕРВЫМ</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:44px">
+<a href="SPEC.md" style="display:block;background:rgba(255,255,255,.82);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:18px 20px">
+<p style="margin:0;font:700 15px/1.3 Manrope,sans-serif;color:#1C1B1A">SPEC.md</p>
+<p style="margin:6px 0 0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Навигация, состав полей каждого шага, валидация и «Не знаю», тексты ошибок, открытые вопросы, чек-лист приёмки.</p>
+</a>
+<a href="README.md" style="display:block;background:rgba(255,255,255,.82);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:18px 20px">
+<p style="margin:0;font:700 15px/1.3 Manrope,sans-serif;color:#1C1B1A">README.md</p>
+<p style="margin:6px 0 0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Состав пакета, порядок работы, Definition of Done.</p>
+</a>
+<a href="../AG-0005/SPEC.md" style="display:block;background:rgba(28,27,26,.035);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:18px 20px">
+<p style="margin:0;font:700 15px/1.3 Manrope,sans-serif;color:#1C1B1A">AG-0005 · правила кита</p>
+<p style="margin:6px 0 0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Словарь статусов, каркас экрана, компоненты и токены. Действуют и здесь, в этом пакете не повторяются.</p>
+</a>
+</div>
+
+<p style="margin:0 0 14px;font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#6B6E75">ЭКРАНЫ МОДУЛЯ</p>
+<div style="background:rgba(255,255,255,.82);border:1px solid rgba(28,27,26,.06);border-radius:20px;overflow:hidden;margin-bottom:14px">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0009 Экраны.dc.html#s41" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S4.1</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Стороны. Взыскатель и должник — минимум для шапки заявления</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0009 Экраны.dc.html#s41" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S4.2</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Дети. Возраст и доля считаются от даты рождения, минимум один ребёнок</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0009 Экраны.dc.html#s41" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S4.3</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Исполнительный документ. Вид, реквизиты и размер: доли, твёрдая сумма или смешанно</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0009 Экраны.dc.html#s44" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S4.4</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Производство и долг. Состав полей зависит от статуса: возбуждено, не возбуждено, окончено</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0009 Экраны.dc.html#s44" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S4.5</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Что уже подавалось · пусто. Шаг можно пройти пустым</span></div>
+<div style="height:1px;margin-left:18px;background:rgba(28,27,26,.06)"></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:52px"><a href="AG-0009 Экраны.dc.html#s44" style="flex:none;width:96px;font:500 14px/1.35 Inter,sans-serif">S4.5-list</a><span style="flex:1;min-width:0;font:400 13px/1.45 Inter,sans-serif;color:#54575D">Список подач. Статусы ответа из словаря: ОТПИСКА ведёт в жалобу</span></div>
+</div>
+<p style="margin:0 0 44px;font:400 13px/1.45 Inter,sans-serif;color:#6B6E75">Референс целиком: <a href="AG-0009 Экраны.dc.html">AG-0009 Экраны.dc.html</a> · тот же модуль в общем наборе макетов: <a href="../../uploads/Alimony/03 Анкета.dc.html">03 Анкета</a> · место в потоке: <a href="../../uploads/Alimony/00 Карта экранов.dc.html">карта экранов</a></p>
+
+<p style="margin:0 0 14px;font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#6B6E75">СОСТОЯНИЯ, КОТОРЫХ НЕТ В РЕФЕРЕНСЕ</p>
+<div style="background:rgba(28,27,26,.035);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:16px 20px;font:400 14px/1.5 Inter,sans-serif;color:#54575D;text-wrap:pretty;margin-bottom:44px">
+Собираются по спеке, не по картинке: ошибка поля по нажатию «Дальше» и проставленное «Не знаю» — <a href="SPEC.md">SPEC.md</a> §4; шаг 4 без возбуждённого производства и с окончённым — §3; твёрдая сумма и смешанное назначение на шаге 3 — §3.
+</div>
+
+<p style="margin:0 0 14px;font:700 12px/1 Inter,sans-serif;letter-spacing:.48px;color:#6B6E75">ЧЕГО В ПАКЕТЕ НЕТ</p>
+<div style="background:rgba(28,27,26,.035);border:1px solid rgba(28,27,26,.06);border-radius:20px;padding:16px 20px;font:400 14px/1.5 Inter,sans-serif;color:#54575D;text-wrap:pretty">
+Четырёх экранов, и это намеренно — они упираются в решения продукта, перечисленные в <a href="SPEC.md">SPEC.md</a> §7: справочник ОСП (источник данных и порядок обновления не выбраны), форма подачи (состав полей и глубина трекинга не решены), подтверждение удаления ребёнка и кадр выхода из анкеты. Тёмной темы на экранах: компоненты берут токены, отдельные макеты не нужны. Контрактов API и формата обмена с моделью — они на стороне бэкенда.
+</div>
+
+</div>
+
+</x-dc>
+</body>
+</html>
