@@ -56,4 +56,24 @@ void main() {
       expect(submission.response, SubmissionResponse.none);
     });
   });
+
+  group('wireValue', () {
+    test('значения контракта берутся из сгенерированной карты', () {
+      expect(WritType.courtOrder.wireValue, 'court_order');
+      expect(AlimonyKind.mixed.wireValue, 'mixed');
+      expect(EnforcementStatus.notOpened.wireValue, 'not_opened');
+      expect(SubmissionResponse.formalReply.wireValue, 'formal_reply');
+    });
+
+    test('«unknown» вне контракта наружу не уходит', () {
+      expect(WritType.unknown.wireValue, isNull);
+      expect(AlimonyKind.unknown.wireValue, isNull);
+      expect(SubmissionChannel.unknown.wireValue, isNull);
+    });
+
+    test('«unknown» из контракта уходит как есть', () {
+      expect(EnforcementStatus.unknown.wireValue, 'unknown');
+      expect(YesNoUnknown.unknown.wireValue, 'unknown');
+    });
+  });
 }

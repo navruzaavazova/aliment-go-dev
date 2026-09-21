@@ -1,6 +1,9 @@
 import 'package:json_annotation/json_annotation.dart';
 
+part 'alimony_kind.g.dart';
+
 /// Вид назначения алиментов (`Facts.alimony.kind`), S4.3.
+@JsonEnum(alwaysCreate: true)
 enum AlimonyKind {
   /// В долях от дохода — размер в `Alimony.share`.
   @JsonValue('share')
@@ -16,5 +19,12 @@ enum AlimonyKind {
   mixed,
 
   /// Значение, которого нет в контракте этой версии: разбор не падает (D15).
-  unknown,
+  unknown;
+
+  /// Значение контракта или `null`, если его в контракте нет.
+  ///
+  /// Карта — сгенерированная, руками значения не дублируются: разойтись
+  /// с `@JsonValue` им негде.
+  String? get wireValue =>
+      this == AlimonyKind.unknown ? null : _$AlimonyKindEnumMap[this];
 }

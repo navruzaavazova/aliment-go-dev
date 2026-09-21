@@ -16,6 +16,9 @@ abstract interface class IntakeSyncService {
   /// анкеты, а не ошибка экрана.
   Future<SyncOutcome> sync(IntakeDraft draft);
 
+  /// Закрывает [outcomes]. Зовёт DI при дропе скоупа.
+  void dispose();
+
   /// Исходы фоновых отправок — их запускает сохранение шага, не дожидаясь
   /// ответа. Экрану это нужно ради одного случая: дело удалено с другого
   /// устройства ([SyncCaseGone]), анкету надо закрыть.

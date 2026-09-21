@@ -29,6 +29,10 @@ dependencies:
   core_contracts:
     path: ../../packages/core_contracts
 
+  # ServerError: по коду и статусу ответа решается, что делать с отправкой.
+  network:
+    path: ../../packages/network
+
   # Доменные модели — сравнимые объекты.
   equatable: 2.1.0
 
