@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_mode.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 
-/// Конец шага анкеты: черновик — в локальное хранилище, отправка — фоном.
+/// Конец шага анкеты: шаг помечается пройденным, черновик — в локальное
+/// хранилище, отправка — фоном.
 ///
 /// Шаг блокируется только локальной записью (D45): не записалось — экран
 /// показывает «Не удалось сохранить черновик», и это единственная ошибка
@@ -24,29 +26,45 @@ class SaveIntakeStepUseCase extends UseCase<void, SaveIntakeStepParams> {
 
   @override
   Future<void> makeRequest(SaveIntakeStepParams params) async {
-    final draft = params.draft.copyWith(
-      step: params.nextStep,
-      hasPendingChanges: true,
+    final step = params.step;
+    final pointer = switch (params.mode) {
+      // Анкета идёт дальше; после последнего шага — ситуация, указатель
+      // остаётся на нём.
+      IntakeMode.survey => step.next ?? step,
+      // Правка блока из S3 не двигает место, где человек остановился в анкете.
+      IntakeMode.editBlock =>
+        (await _draftRepository.read())?.step ?? params.draft.step,
+    };
+
+    await _draftRepository.save(
+      params.draft.copyWith(
+        step: pointer,
+        completedSteps: {...params.draft.completedSteps, step},
+      ),
     );
 
-    await _draftRepository.save(draft);
-
-    // Намеренно без await: анкета не ждёт сеть. Сервис сам сохранит
-    // `case_id` и снимет флаг, а исход отправки уйдёт в `outcomes`.
-    unawaited(_syncService.sync(draft));
+    // Намеренно без await: анкета не ждёт сеть. Черновик сервис перечитает
+    // из хранилища сам, исход отправки уйдёт в `outcomes`.
+    unawaited(_syncService.sync());
   }
 }
 
 class SaveIntakeStepParams extends Equatable {
-  const SaveIntakeStepParams({required this.draft, required this.nextStep});
+  const SaveIntakeStepParams({
+    required this.draft,
+    required this.step,
+    this.mode = IntakeMode.survey,
+  });
 
   /// Черновик с полями, заполненными на этом шаге.
   final IntakeDraft draft;
 
-  /// Куда идём: следующий шаг анкеты или тот же самый, если это правка
-  /// одного блока из хаба S3.
-  final IntakeStep nextStep;
+  /// Шаг, который человек завершил «Дальше» или «Сохранить» — он становится
+  /// пройденным (D44).
+  final IntakeStep step;
+
+  final IntakeMode mode;
 
   @override
-  List<Object?> get props => [draft, nextStep];
+  List<Object?> get props => [draft, step, mode];
 }

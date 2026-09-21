@@ -12,9 +12,12 @@ void main() {
   group('IntakeDraft', () {
     test('round trip через JSON: три состояния поля переживают перезапуск', () {
       final draft = IntakeDraft(
-        caseId: '0aa00009-0000-4000-8000-000000000001',
         step: IntakeStep.enforcement,
-        hasPendingChanges: true,
+        completedSteps: const {
+          IntakeStep.parties,
+          IntakeStep.children,
+          IntakeStep.writ,
+        },
         parties: PartiesDraft(
           creditorFullName: 'Иванова Анна Петровна',
           creditorAddress: 'Москва, ул. Ленина, 1',
@@ -56,14 +59,15 @@ void main() {
       );
       expect(restored.enforcement.ospHeadName, const FieldEmpty<String>());
       expect(restored.children.last.birthDate, isNull);
+      expect(restored.isCompleted(IntakeStep.writ), isTrue);
+      expect(restored.isCompleted(IntakeStep.enforcement), isFalse);
     });
 
-    test('пустой черновик: первый шаг, нечего отправлять, дела ещё нет', () {
+    test('пустой черновик: первый шаг, ничего не пройдено', () {
       const draft = IntakeDraft();
 
       expect(draft.step, IntakeStep.parties);
-      expect(draft.caseId, isNull);
-      expect(draft.hasPendingChanges, isFalse);
+      expect(draft.completedSteps, isEmpty);
       expect(draft.children, isEmpty);
       expect(IntakeDraft.fromJson(draft.toJson()), draft);
     });
@@ -77,11 +81,10 @@ void main() {
     test('copyWith меняет только переданное', () {
       const draft = IntakeDraft(parties: PartiesDraft(creditorPhone: '+7999'));
 
-      final synced = draft.copyWith(caseId: 'case-1', hasPendingChanges: false);
+      final moved = draft.copyWith(step: IntakeStep.writ);
 
-      expect(synced.caseId, 'case-1');
-      expect(synced.hasPendingChanges, isFalse);
-      expect(synced.parties.creditorPhone, '+7999');
+      expect(moved.step, IntakeStep.writ);
+      expect(moved.parties.creditorPhone, '+7999');
     });
   });
 

@@ -1,8 +1,6 @@
 import 'dart:convert';
 
-import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
-import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/storage/intake_storage_key.dart';
@@ -12,185 +10,221 @@ import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../support/memory_storage.dart';
+
 class _MockSecureStorage extends Mock implements SecureStorage {}
 
-class _MockLocalStorage extends Mock implements LocalStorage {}
-
-class _MockLogger extends Mock implements Logger {}
-
-/// Метка установки — предсказуемая: проверяем, что записали именно её.
-class _StubUuid implements UuidGenerator {
-  const _StubUuid(this.value);
-
-  final String value;
-
-  @override
-  String v4() => value;
-}
-
 void main() {
-  late _MockSecureStorage secureStorage;
-  late _MockLocalStorage localStorage;
-  late _MockLogger logger;
+  late MemorySecureStorage secureStorage;
+  late MemoryLocalStorage localStorage;
   late IntakeDraftRepositoryImpl repository;
 
   const draft = IntakeDraft(
     step: IntakeStep.children,
-    hasPendingChanges: true,
+    completedSteps: {IntakeStep.parties},
     parties: PartiesDraft(
       creditorFullName: 'Иванова Анна Петровна',
       debtorAddressActual: FieldUnknown(),
     ),
   );
 
-  setUpAll(() {
-    registerFallbackValue(IntakeStorageKey.draft);
-    registerFallbackValue(StackTrace.empty);
-  });
+  setUpAll(() => registerFallbackValue(IntakeStorageKey.draft));
 
   setUp(() {
-    secureStorage = _MockSecureStorage();
-    localStorage = _MockLocalStorage();
-    logger = _MockLogger();
+    secureStorage = MemorySecureStorage();
+    localStorage = MemoryLocalStorage();
     repository = IntakeDraftRepositoryImpl(
       secureStorage: secureStorage,
       localStorage: localStorage,
-      uuid: const _StubUuid('install-new'),
-      logger: logger,
+      uuid: SequentialUuid(),
+      logger: MockLogger(),
     );
-
-    when(() => secureStorage.setValue(any(), any())).thenAnswer((_) async {});
-    when(() => secureStorage.deleteValue(any())).thenAnswer((_) async {});
-    when(() => localStorage.setString(any(), any())).thenAnswer((_) async {});
-    when(() => localStorage.remove(any())).thenAnswer((_) async {});
   });
-
-  /// То, что записал бы `save` при метке установки [install].
-  String stored(IntakeDraft value, String install) =>
-      jsonEncode({'install': install, 'draft': value.toJson()});
 
   group('read', () {
     test('пустое хранилище — черновика нет', () async {
-      when(() => secureStorage.getValue(IntakeStorageKey.draft))
-          .thenAnswer((_) async => null);
-      when(() => localStorage.getString(IntakeStorageKey.draftInstall))
-          .thenReturn('install-1');
-
       expect(await repository.read(), isNull);
-    });
-
-    test('черновик той же установки читается целиком', () async {
-      when(() => secureStorage.getValue(IntakeStorageKey.draft))
-          .thenAnswer((_) async => stored(draft, 'install-1'));
-      when(() => localStorage.getString(IntakeStorageKey.draftInstall))
-          .thenReturn('install-1');
-
-      final restored = await repository.read();
-
-      expect(restored, draft);
-      expect(restored?.step, IntakeStep.children);
-      expect(
-        restored?.parties.debtorAddressActual,
-        const FieldUnknown<String>(),
-      );
-    });
-
-    test('черновик прошлой установки стирается и не отдаётся', () async {
-      when(() => secureStorage.getValue(IntakeStorageKey.draft))
-          .thenAnswer((_) async => stored(draft, 'install-1'));
-      when(() => localStorage.getString(IntakeStorageKey.draftInstall))
-          .thenReturn(null);
-
-      expect(await repository.read(), isNull);
-      verify(() => secureStorage.deleteValue(IntakeStorageKey.draft)).called(1);
-    });
-
-    test('чужая метка установки — тоже не наш черновик', () async {
-      when(() => secureStorage.getValue(IntakeStorageKey.draft))
-          .thenAnswer((_) async => stored(draft, 'install-1'));
-      when(() => localStorage.getString(IntakeStorageKey.draftInstall))
-          .thenReturn('install-2');
-
-      expect(await repository.read(), isNull);
-      verify(() => secureStorage.deleteValue(IntakeStorageKey.draft)).called(1);
-    });
-
-    test('битый JSON — пустой черновик, а не исключение', () async {
-      when(() => secureStorage.getValue(IntakeStorageKey.draft))
-          .thenAnswer((_) async => '{полтора черновика');
-      when(() => localStorage.getString(IntakeStorageKey.draftInstall))
-          .thenReturn('install-1');
-
-      expect(await repository.read(), isNull);
-      verify(() => secureStorage.deleteValue(IntakeStorageKey.draft)).called(1);
-    });
-
-    test('хранилище не открылось — null, но данные не трогаем', () async {
-      when(() => secureStorage.getValue(IntakeStorageKey.draft))
-          .thenThrow(Exception('keychain locked'));
-
-      expect(await repository.read(), isNull);
-      verifyNever(() => secureStorage.deleteValue(any()));
-    });
-  });
-
-  group('save', () {
-    test('первая запись заводит метку установки', () async {
-      when(() => localStorage.getString(IntakeStorageKey.draftInstall))
-          .thenReturn(null);
-
-      await repository.save(draft);
-
-      final mark =
-          verify(
-                () => localStorage.setString(
-                  IntakeStorageKey.draftInstall,
-                  captureAny(),
-                ),
-              ).captured.single
-              as String;
-      final written =
-          verify(
-                () => secureStorage.setValue(
-                  IntakeStorageKey.draft,
-                  captureAny(),
-                ),
-              ).captured.single
-              as String;
-
-      expect(mark, 'install-new');
-      expect(written, stored(draft, mark));
+      expect(await repository.readForSync(), isNull);
     });
 
     test(
       'черновик переживает перезапуск — round trip через хранилище',
       () async {
-        when(() => localStorage.getString(IntakeStorageKey.draftInstall))
-            .thenReturn('install-1');
-
         await repository.save(draft);
 
-        final written =
-            verify(
-                  () => secureStorage.setValue(
-                    IntakeStorageKey.draft,
-                    captureAny(),
-                  ),
-                ).captured.single
-                as String;
+        final restored = await repository.read();
 
-        when(() => secureStorage.getValue(IntakeStorageKey.draft))
-            .thenAnswer((_) async => written);
-
-        expect(await repository.read(), draft);
+        expect(restored, draft);
+        expect(
+          restored?.parties.debtorAddressActual,
+          const FieldUnknown<String>(),
+        );
       },
     );
+
+    test('черновик прошлой установки стирается и не отдаётся', () async {
+      await repository.save(draft);
+      // Переустановка: SharedPreferences пусты, keychain — нет.
+      localStorage.values.clear();
+
+      expect(await repository.read(), isNull);
+      expect(secureStorage.values, isEmpty);
+    });
+
+    test('чужая метка установки — тоже не наш черновик', () async {
+      await repository.save(draft);
+      await localStorage.setString(IntakeStorageKey.draftInstall, 'другая');
+
+      expect(await repository.read(), isNull);
+      expect(secureStorage.values, isEmpty);
+    });
+
+    test('битый JSON — пустой черновик, а не исключение', () async {
+      await repository.save(draft);
+      secureStorage.values[IntakeStorageKey.draft.key] = '{полтора черновика';
+
+      expect(await repository.read(), isNull);
+      expect(secureStorage.values, isEmpty);
+    });
+
+    test('хранилище не открылось — null, но данные не трогаем', () async {
+      final locked = _MockSecureStorage();
+      when(() => locked.getValue(any())).thenThrow(Exception('keychain'));
+      final lockedRepository = IntakeDraftRepositoryImpl(
+        secureStorage: locked,
+        localStorage: localStorage,
+        uuid: SequentialUuid(),
+        logger: MockLogger(),
+      );
+
+      expect(await lockedRepository.read(), isNull);
+      verifyNever(() => locked.deleteValue(any()));
+    });
   });
 
+  group('save — состояние отправки принадлежит хранилищу (D45)', () {
+    test(
+      'первое сохранение: метка установки, ключ идемпотентности, ревизия 1',
+      () async {
+        await repository.save(draft);
+
+        final (_, sync) = (await repository.readForSync())!;
+
+        expect(
+          localStorage.values[IntakeStorageKey.draftInstall.key],
+          'uuid-1',
+        );
+        expect(sync.idempotencyKey, 'uuid-2');
+        expect(sync.caseId, isNull);
+        expect(sync.hasPendingChanges, isTrue);
+        expect(sync.revision, 1);
+      },
+    );
+
+    test(
+      'следующее сохранение не теряет case_id и ключ, ревизия растёт',
+      () async {
+        await repository.save(draft);
+        await repository.markSent(revision: 1, caseId: 'case-1');
+
+        // Экран отдаёт свою копию черновика — про case_id она не знает.
+        await repository.save(draft.copyWith(step: IntakeStep.writ));
+
+        final (_, sync) = (await repository.readForSync())!;
+
+        expect(sync.caseId, 'case-1');
+        expect(sync.idempotencyKey, 'uuid-2');
+        expect(sync.revision, 2);
+        expect(sync.hasPendingChanges, isTrue);
+      },
+    );
+
+    test('пройденные шаги копятся: устаревшая копия их не сужает', () async {
+      await repository.save(
+        draft.copyWith(
+          completedSteps: {IntakeStep.parties, IntakeStep.children},
+        ),
+      );
+      await repository.save(draft.copyWith(completedSteps: {IntakeStep.writ}));
+
+      expect((await repository.read())?.completedSteps, {
+        IntakeStep.parties,
+        IntakeStep.children,
+        IntakeStep.writ,
+      });
+    });
+  });
+
+  group('markSent', () {
+    test('та же ревизия — флаг «не отправлено» снят', () async {
+      await repository.save(draft);
+      await repository.markSent(revision: 1, caseId: 'case-1');
+
+      final (_, sync) = (await repository.readForSync())!;
+
+      expect(sync.caseId, 'case-1');
+      expect(sync.hasPendingChanges, isFalse);
+    });
+
+    test('медленный ответ не объявляет отправленным свежий шаг', () async {
+      await repository.save(draft);
+      // Пока летел запрос с ревизией 1, сохранили следующий шаг.
+      await repository.save(draft.copyWith(step: IntakeStep.writ));
+      await repository.markSent(revision: 1, caseId: 'case-1');
+
+      final (stored, sync) = (await repository.readForSync())!;
+
+      expect(stored.step, IntakeStep.writ);
+      expect(sync.caseId, 'case-1');
+      expect(sync.hasPendingChanges, isTrue);
+    });
+
+    test('стёртый черновик ответ сервера не воскрешает', () async {
+      await repository.save(draft);
+      await repository.clear();
+      await repository.markSent(revision: 1, caseId: 'case-1');
+
+      expect(secureStorage.values, isEmpty);
+      expect(await repository.read(), isNull);
+    });
+  });
+
+  test(
+    'записи идут по одной: параллельные сохранения не теряют друг друга',
+    () async {
+      await Future.wait([
+        repository.save(draft),
+        repository.save(draft.copyWith(completedSteps: {IntakeStep.children})),
+        repository.save(draft.copyWith(completedSteps: {IntakeStep.writ})),
+      ]);
+
+      final (stored, sync) = (await repository.readForSync())!;
+
+      expect(sync.revision, 3);
+      expect(stored.completedSteps, {
+        IntakeStep.parties,
+        IntakeStep.children,
+        IntakeStep.writ,
+      });
+    },
+  );
+
   test('clear стирает и черновик, и метку', () async {
+    await repository.save(draft);
     await repository.clear();
 
-    verify(() => secureStorage.deleteValue(IntakeStorageKey.draft)).called(1);
-    verify(() => localStorage.remove(IntakeStorageKey.draftInstall)).called(1);
+    expect(secureStorage.values, isEmpty);
+    expect(localStorage.values, isEmpty);
+  });
+
+  test('конверт в хранилище — install, draft, sync', () async {
+    await repository.save(draft);
+
+    final json = jsonDecode(
+      secureStorage.values[IntakeStorageKey.draft.key]!,
+    ) as Map<String, dynamic>;
+
+    expect(json.keys, ['install', 'draft', 'sync']);
+    expect((json['draft'] as Map).containsKey('case_id'), isFalse);
   });
 }

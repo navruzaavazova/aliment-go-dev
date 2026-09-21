@@ -53,6 +53,34 @@ class WritDraft extends Equatable {
   @DateOnlyNullableJson()
   final DateTime? fixedSince;
 
+  /// Выбор вида назначения: поля, которых при нём нет на экране, стираются
+  /// в самом черновике (D47) — на пройденном шаге они уйдут `null`.
+  ///
+  /// Реквизиты документа (вид, кем выдан, дата, номер) от вида назначения
+  /// не зависят. При «Смешанно» SPEC не спрашивает дату начала взыскания —
+  /// нужна ли она, ⏳ Q29.
+  WritDraft withKind(AlimonyKind kind) => WritDraft(
+    type: type,
+    issuedBy: issuedBy,
+    issuedAt: issuedAt,
+    number: number,
+    alimonyKind: kind,
+    share: switch (kind) {
+      AlimonyKind.fixed => null,
+      AlimonyKind.share || AlimonyKind.mixed || AlimonyKind.unknown => share,
+    },
+    fixedAmount: switch (kind) {
+      AlimonyKind.share => null,
+      AlimonyKind.fixed ||
+      AlimonyKind.mixed ||
+      AlimonyKind.unknown => fixedAmount,
+    },
+    fixedSince: switch (kind) {
+      AlimonyKind.share || AlimonyKind.mixed => null,
+      AlimonyKind.fixed || AlimonyKind.unknown => fixedSince,
+    },
+  );
+
   Map<String, dynamic> toJson() => _$WritDraftToJson(this);
 
   @override

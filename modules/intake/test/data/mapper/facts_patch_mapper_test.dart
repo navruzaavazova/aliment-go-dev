@@ -15,49 +15,96 @@ void main() {
   Map<String, Object?> branch(Map<String, Object?> patch, String key) =>
       patch[key]! as Map<String, Object?>;
 
-  group('Три состояния поля в одном патче', () {
-    final draft = IntakeDraft(
-      parties: PartiesDraft(
-        creditorFullName: 'Иванова Анна Петровна',
-        debtorFullName: 'Иванов Иван Иванович',
-        // Заполнено.
-        debtorBirthDate: FieldFilled(DateTime.parse('1988-03-12')),
-        // «Не знаю» — уходит null.
-        debtorAddressActual: const FieldUnknown(),
-        // Адрес регистрации не заполняли — ключа быть не должно.
-      ),
-    );
+  Map<String, Object?> snapshot(IntakeDraft draft) =>
+      mapper.snapshot(draft).value;
+
+  group('Граница — пройденный шаг (D44)', () {
+    test('непройденный шаг ключей не даёт', () {
+      const draft = IntakeDraft(
+        parties: PartiesDraft(creditorFullName: 'Иванова Анна Петровна'),
+        writ: WritDraft(share: '1/4'),
+      );
+
+      expect(snapshot(draft), {'schema_version': 1});
+    });
+
+    test('на пройденном шаге уходят все поля: значение или null', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.parties},
+        parties: PartiesDraft(
+          creditorFullName: 'Иванова Анна Петровна',
+          debtorFullName: 'Иванов Иван Иванович',
+          debtorBirthDate: FieldFilled(DateTime.parse('1988-03-12')),
+          debtorAddressActual: const FieldUnknown(),
+        ),
+      );
+
+      final patch = snapshot(draft);
+
+      expect(branch(patch, 'creditor'), {
+        'full_name': 'Иванова Анна Петровна',
+        'address': null,
+        'phone': null,
+        'email': null,
+      });
+      expect(branch(patch, 'debtor'), {
+        'full_name': 'Иванов Иван Иванович',
+        'birth_date': '1988-03-12',
+        'address_registration': null,
+        // «Не знаю» и незаполненное на пройденном шаге — оба null.
+        'address_actual': null,
+      });
+    });
 
     test(
-      'заполнено — значение, «не знаю» — null, не заполнено — ключа нет',
+      'пустая дата рождения должника уходит как «неизвестно» (SPEC S4.1)',
       () {
-        final debtor = branch(mapper.snapshot(draft).value, 'debtor');
+        const draft = IntakeDraft(completedSteps: {IntakeStep.parties});
 
-        expect(debtor['full_name'], 'Иванов Иван Иванович');
-        expect(debtor['birth_date'], '1988-03-12');
-        expect(debtor.containsKey('address_actual'), isTrue);
-        expect(debtor['address_actual'], isNull);
-        expect(debtor.containsKey('address_registration'), isFalse);
+        expect(branch(snapshot(draft), 'debtor')['birth_date'], isNull);
+        expect(
+          branch(snapshot(draft), 'debtor').containsKey('birth_date'),
+          isTrue,
+        );
       },
     );
 
-    test('незаполненная ветка в патч не попадает', () {
-      final patch = mapper.snapshot(draft).value;
+    test('очищенное необязательное поле стирается на сервере', () {
+      // Было «Москва, ул. Мира, 5», человек стёр — поле снова пустое.
+      const draft = IntakeDraft(completedSteps: {IntakeStep.parties});
 
-      expect(patch.containsKey('writ'), isFalse);
-      expect(patch.containsKey('alimony'), isFalse);
-      expect(patch.containsKey('enforcement'), isFalse);
-      expect(patch.containsKey('debt'), isFalse);
+      final debtor = branch(snapshot(draft), 'debtor');
+
+      expect(debtor.containsKey('address_actual'), isTrue);
+      expect(debtor['address_actual'], isNull);
+    });
+
+    test('пустая и пробельная строка — не значение', () {
+      const draft = IntakeDraft(
+        completedSteps: {IntakeStep.parties},
+        parties: PartiesDraft(
+          creditorFullName: '  Иванова Анна  ',
+          creditorAddress: '',
+          creditorPhone: '   ',
+        ),
+      );
+
+      final creditor = branch(snapshot(draft), 'creditor');
+
+      expect(creditor['full_name'], 'Иванова Анна');
+      expect(creditor['address'], isNull);
+      expect(creditor['phone'], isNull);
     });
 
     test('снимок несёт версию схемы — по нему создаётся дело', () {
-      expect(mapper.snapshot(draft).value['schema_version'], 1);
+      expect(snapshot(const IntakeDraft())['schema_version'], 1);
     });
   });
 
   group('Дети', () {
     test('уходят массивом целиком — merge-patch заменяет массив', () {
       final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.children},
         children: [
           ChildDraft(
             fullName: 'Иванов Пётр',
@@ -70,37 +117,47 @@ void main() {
         ],
       );
 
-      expect(mapper.snapshot(draft).value['children'], [
+      expect(snapshot(draft)['children'], [
         {'full_name': 'Иванов Пётр', 'birth_date': '2018-05-01'},
         {'full_name': 'Иванова Мария', 'birth_date': '2012-12-31'},
       ]);
     });
 
+    test(
+      'на пройденном шаге пустой список уходит [] — удалённые стираются',
+      () {
+        const draft = IntakeDraft(completedSteps: {IntakeStep.children});
+
+        expect(snapshot(draft)['children'], isEmpty);
+        expect(snapshot(draft).containsKey('children'), isTrue);
+      },
+    );
+
     test('недозаполненные карточки не уезжают на сервер', () {
       final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.children},
         children: [
           ChildDraft(
             fullName: 'Иванов Пётр',
             birthDate: DateTime.parse('2018-05-01'),
           ),
           const ChildDraft(fullName: 'Без даты'),
+          ChildDraft(fullName: ' ', birthDate: DateTime.parse('2015-01-01')),
         ],
       );
 
-      expect((mapper.snapshot(draft).value['children']! as List).length, 1);
+      expect((snapshot(draft)['children']! as List).length, 1);
     });
 
-    test('пустой список — это «не дошёл до шага», а не «детей нет»', () {
-      expect(
-        mapper.snapshot(const IntakeDraft()).value.containsKey('children'),
-        isFalse,
-      );
+    test('непройденный шаг детей не трогает', () {
+      expect(snapshot(const IntakeDraft()).containsKey('children'), isFalse);
     });
   });
 
   group('Исполнительный документ и алименты', () {
     test('enum уходит значением контракта, суммы и даты — как в схеме', () {
       final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.writ},
         writ: WritDraft(
           type: WritType.courtOrder,
           issuedBy: 'Судебный участок № 5',
@@ -112,7 +169,7 @@ void main() {
         ),
       );
 
-      final patch = mapper.snapshot(draft).value;
+      final patch = snapshot(draft);
 
       expect(branch(patch, 'writ'), {
         'type': 'court_order',
@@ -122,40 +179,43 @@ void main() {
       });
       expect(branch(patch, 'alimony'), {
         'kind': 'fixed',
+        'share': null,
         'fixed_amount': 12500,
         'fixed_since': '2024-01-01',
       });
     });
 
-    test('доля — строкой: суд назначает любую', () {
-      const draft = IntakeDraft(
-        writ: WritDraft(alimonyKind: AlimonyKind.share, share: '1/6'),
+    test('смена «в долях» на «твёрдую сумму» стирает долю на сервере', () {
+      const inShares = WritDraft(alimonyKind: AlimonyKind.share, share: '1/4');
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.writ},
+        writ: inShares.withKind(AlimonyKind.fixed),
       );
 
-      expect(branch(mapper.snapshot(draft).value, 'alimony'), {
-        'kind': 'share',
-        'share': '1/6',
-      });
+      final alimony = branch(snapshot(draft), 'alimony');
+
+      expect(alimony['kind'], 'fixed');
+      expect(alimony.containsKey('share'), isTrue);
+      expect(alimony['share'], isNull);
     });
 
     test('mixed_variant анкета не заполняет — ⏳ Q29', () {
       const draft = IntakeDraft(
+        completedSteps: {IntakeStep.writ},
         writ: WritDraft(alimonyKind: AlimonyKind.mixed, share: '1/4'),
       );
 
       expect(
-        branch(
-          mapper.snapshot(draft).value,
-          'alimony',
-        ).containsKey('mixed_variant'),
+        branch(snapshot(draft), 'alimony').containsKey('mixed_variant'),
         isFalse,
       );
     });
   });
 
   group('Производство и долг', () {
-    test('ОСП и «не знаю» у начальника отдела', () {
+    test('ОСП, «не знаю» у начальника отдела и долг', () {
       const draft = IntakeDraft(
+        completedSteps: {IntakeStep.enforcement},
         enforcement: EnforcementDraft(
           status: EnforcementStatus.active,
           number: '12345/24/77001-ИП',
@@ -167,13 +227,15 @@ void main() {
         ),
       );
 
-      final patch = mapper.snapshot(draft).value;
+      final patch = snapshot(draft);
       final enforcement = branch(patch, 'enforcement');
 
       expect(enforcement['status'], 'active');
       expect(enforcement['number'], '12345/24/77001-ИП');
-      expect(branch(enforcement, 'osp'), {'name': 'ОСП по ЦАО'});
-      expect(enforcement.containsKey('osp_head_name'), isTrue);
+      expect(branch(enforcement, 'osp'), {
+        'name': 'ОСП по ЦАО',
+        'address': null,
+      });
       expect(enforcement['osp_head_name'], isNull);
       expect(branch(patch, 'debt'), {
         'amount': 450000,
@@ -182,20 +244,41 @@ void main() {
       });
     });
 
+    test('смена «возбуждено» на «не возбуждено» стирает поля производства', () {
+      final opened = EnforcementDraft(
+        status: EnforcementStatus.active,
+        number: '12345/24/77001-ИП',
+        openedAt: DateTime.parse('2024-03-01'),
+        ospName: 'ОСП по ЦАО',
+        bailiffName: 'Сидоров С. С.',
+      );
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.enforcement},
+        enforcement: opened.withStatus(EnforcementStatus.notOpened),
+      );
+
+      final enforcement = branch(snapshot(draft), 'enforcement');
+
+      expect(enforcement['status'], 'not_opened');
+      expect(enforcement['number'], isNull);
+      expect(enforcement['opened_at'], isNull);
+      expect(enforcement['bailiff_name'], isNull);
+      expect(branch(enforcement, 'osp')['name'], 'ОСП по ЦАО');
+    });
+
     test('доменное «не знаю» статуса уходит значением контракта', () {
       const draft = IntakeDraft(
+        completedSteps: {IntakeStep.enforcement},
         enforcement: EnforcementDraft(status: EnforcementStatus.unknown),
       );
 
-      expect(
-        branch(mapper.snapshot(draft).value, 'enforcement')['status'],
-        'unknown',
-      );
+      expect(branch(snapshot(draft), 'enforcement')['status'], 'unknown');
     });
   });
 
   group('Патч одного шага', () {
     final draft = IntakeDraft(
+      completedSteps: IntakeStep.values.toSet(),
       parties: const PartiesDraft(creditorFullName: 'Иванова Анна Петровна'),
       children: [
         ChildDraft(
@@ -210,21 +293,27 @@ void main() {
     test('чужих полей не тянет — правка блока из S3', () {
       final patch = mapper.stepPatch(draft, IntakeStep.parties).value;
 
-      expect(patch.keys, ['creditor']);
-      expect(branch(patch, 'creditor'), {'full_name': 'Иванова Анна Петровна'});
+      expect(patch.keys, ['creditor', 'debtor']);
+      expect(branch(patch, 'creditor')['full_name'], 'Иванова Анна Петровна');
     });
 
     test('шаг документа — обе его ветки, и только они', () {
       final patch = mapper.stepPatch(draft, IntakeStep.writ).value;
 
-      expect(patch.keys, ['writ']);
+      expect(patch.keys, ['writ', 'alimony']);
     });
 
     test('версии схемы в патче шага нет: дело уже создано', () {
       final patch = mapper.stepPatch(draft, IntakeStep.children).value;
 
-      expect(patch.containsKey('schema_version'), isFalse);
-      expect(patch.containsKey('children'), isTrue);
+      expect(patch.keys, ['children']);
+    });
+
+    test('непройденный шаг не даёт ничего', () {
+      expect(
+        mapper.stepPatch(const IntakeDraft(), IntakeStep.parties).value,
+        isEmpty,
+      );
     });
 
     test('шаг подач пока пуст — формы подачи ещё нет', () {

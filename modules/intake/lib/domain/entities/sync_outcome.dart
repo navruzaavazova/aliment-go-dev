@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 ///
 /// 401 сюда не доходит: его разбирают `AuthInterceptor` и
 /// `SessionExpiredHandler` (AG-0003). 422 — наш баг, а не ошибка человека:
-/// он не блокирует анкету и приходит как [SyncSynced] с записью в дебаг-ленту (D45).
+/// он не блокирует анкету и приходит как [SyncDeferred] с записью в дебаг-ленту (D45).
 sealed class SyncOutcome extends Equatable {
   const SyncOutcome();
 
@@ -28,8 +28,9 @@ final class SyncDeferred extends SyncOutcome {
   const SyncDeferred();
 }
 
-/// Дела больше нет (404) — его удалили с другого устройства. Черновик стёрт,
-/// анкету надо закрыть.
+/// Дела больше нет (404 `case_not_found`) — его удалили с другого устройства.
+/// Черновик стёрт, анкету надо закрыть. 404 без этого кода — не удаление дела,
+/// а сбой адреса или роута: это [SyncDeferred].
 final class SyncCaseGone extends SyncOutcome {
   const SyncCaseGone();
 }

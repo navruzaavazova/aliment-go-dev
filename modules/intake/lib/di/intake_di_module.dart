@@ -58,10 +58,7 @@ class IntakeDiModule extends BaseDiModule {
         ),
       )
       ..registerFactory(
-        () => SyncIntakeDraftUseCase(
-          draftRepository: getIt<IntakeDraftRepository>(),
-          syncService: getIt<IntakeSyncService>(),
-        ),
+        () => SyncIntakeDraftUseCase(syncService: getIt<IntakeSyncService>()),
       )
       ..registerFactory(
         () => ClearIntakeDraftUseCase(

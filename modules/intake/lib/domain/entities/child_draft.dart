@@ -22,14 +22,15 @@ class ChildDraft extends Equatable {
   final DateTime? birthDate;
 
   /// Заполнен полностью — только такого ребёнка можно отправить в факты.
-  bool get isComplete => fullName != null && birthDate != null;
+  /// Пустое или пробельное ФИО — не заполнено.
+  bool get isComplete => toChild() != null;
 
   /// Готовая доменная модель или `null`, если карточку не дозаполнили.
   Child? toChild() {
-    final name = fullName;
+    final name = fullName?.trim();
     final date = birthDate;
 
-    if (name == null || date == null) return null;
+    if (name == null || name.isEmpty || date == null) return null;
 
     return Child(fullName: name, birthDate: date);
   }

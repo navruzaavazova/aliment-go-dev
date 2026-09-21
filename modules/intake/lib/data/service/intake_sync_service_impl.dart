@@ -3,14 +3,17 @@ import 'dart:async';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/mapper/facts_patch_mapper.dart';
-import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:network/network.dart';
 
 /// Отправка черновика: `POST /cases`, пока дела нет, дальше `PATCH` фактов.
-/// Уходит полный снимок черновика — очередь патчей не нужна (D45).
+///
+/// Одна отправка за раз (D45). Пока летит запрос, новые вызовы [sync] только
+/// ставят [_hasMore] и получают тот же `Future`; по возвращении цикл
+/// перечитывает хранилище и отправляет свежий снимок. Так два шага подряд
+/// без ответа сервера дают один `POST` и следом `PATCH`, а не два дела.
 class IntakeSyncServiceImpl implements IntakeSyncService {
   IntakeSyncServiceImpl({
     required this._caseRepository,
@@ -26,34 +29,69 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
 
   final _outcomes = StreamController<SyncOutcome>.broadcast();
 
+  Future<SyncOutcome>? _flight;
+  bool _hasMore = false;
+
   static const _caseNotFound = 404;
+  static const _caseNotFoundCode = 'case_not_found';
   static const _validationError = 422;
 
   @override
   Stream<SyncOutcome> get outcomes => _outcomes.stream;
 
   @override
-  Future<SyncOutcome> sync(IntakeDraft draft) async {
-    final outcome = await _send(draft);
+  Future<SyncOutcome> sync() {
+    _hasMore = true;
 
-    if (!_outcomes.isClosed) _outcomes.add(outcome);
-
-    return outcome;
+    return _flight ??= _run();
   }
 
   @override
   void dispose() => unawaited(_outcomes.close());
 
-  Future<SyncOutcome> _send(IntakeDraft draft) async {
+  /// Отправляет, пока за время запроса появлялось новое. Не ушло —
+  /// останавливается: следующий шаг или вход в анкету повторит.
+  Future<SyncOutcome> _run() async {
+    SyncOutcome outcome;
+
+    try {
+      do {
+        _hasMore = false;
+        outcome = await _sendOnce();
+        if (!_outcomes.isClosed) _outcomes.add(outcome);
+      } while (_hasMore && outcome is SyncSynced);
+    } finally {
+      // Без await между проверкой цикла и этой строкой: вызов, пришедший
+      // после выхода из цикла, начнёт новый полёт, а не прицепится к старому.
+      _flight = null;
+    }
+
+    return outcome;
+  }
+
+  Future<SyncOutcome> _sendOnce() async {
+    final stored = await _draftRepository.readForSync();
+
+    if (stored == null) return const SyncDeferred();
+
+    final (draft, state) = stored;
+    final caseId = state.caseId;
+
+    if (!state.hasPendingChanges) {
+      return caseId == null ? const SyncDeferred() : SyncSynced(caseId);
+    }
+
     final snapshot = _mapper.snapshot(draft);
-    final caseId = draft.caseId;
 
     try {
       final result = caseId == null
-          ? await _caseRepository.createCase(snapshot)
+          ? await _caseRepository.createCase(
+              snapshot,
+              idempotencyKey: state.idempotencyKey,
+            )
           : await _caseRepository.patchFacts(caseId: caseId, patch: snapshot);
 
-      await _markSynced(draft, result.id);
+      await _markSent(state.revision, result.id);
 
       return SyncSynced(result.id);
     } on ServerFailure<ServerError> catch (failure, stackTrace) {
@@ -73,39 +111,33 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
     ServerFailure<ServerError> failure,
     StackTrace stackTrace,
   ) async {
-    if (failure.statusCode == _caseNotFound) {
-      // Дело удалено с другого устройства — продолжать нечего.
+    final status = failure.statusCode;
+
+    // Только 404 с кодом значит «дела нет». 404 без кода — неверный адрес,
+    // невыкаченный роут, прокси: стирать из-за этого анкету нельзя.
+    if (status == _caseNotFound && failure.model.code == _caseNotFoundCode) {
       _logger.info('Дело удалено, черновик анкеты стираем');
       await _clearDraft();
 
       return const SyncCaseGone();
     }
 
-    if (failure.statusCode == _validationError) {
-      // Это наш баг, а не ошибка человека: анкету не блокируем, разбираемся
-      // по дебаг-ленте. Флаг «не синхронизировано» остаётся — повтор ничего
-      // не испортит, а после правки поля патч уедет целиком.
-      _logger.error(
-        failure,
-        stackTrace,
-        message: 'Сервер не принял факты анкеты: ${failure.model.message}',
-      );
-
-      return const SyncDeferred();
-    }
-
-    _logger.error(failure, stackTrace, message: 'Факты анкеты не ушли');
+    // 422 — наш баг, а не ошибка человека: анкету не блокируем, разбираемся
+    // по дебаг-ленте. Флаг «не отправлено» остаётся — повтор ничего
+    // не испортит, а после правки поля снимок уедет целиком.
+    final message = status == _validationError
+        ? 'Сервер не принял факты анкеты: ${failure.model.message}'
+        : 'Факты анкеты не ушли';
+    _logger.error(failure, stackTrace, message: message);
 
     return const SyncDeferred();
   }
 
-  /// `case_id` и снятый флаг — в черновик. Не записалось — не беда:
-  /// факты на сервере, а флаг поднимет следующий шаг.
-  Future<void> _markSynced(IntakeDraft draft, String caseId) async {
+  /// Сервер принял ревизию. Не записалось — не беда: факты на сервере,
+  /// а `case_id` подхватит следующая отправка по тому же ключу идемпотентности.
+  Future<void> _markSent(int revision, String caseId) async {
     try {
-      await _draftRepository.save(
-        draft.copyWith(caseId: caseId, hasPendingChanges: false),
-      );
+      await _draftRepository.markSent(revision: revision, caseId: caseId);
     } on Object catch (error, stackTrace) {
       _logger.error(
         error,

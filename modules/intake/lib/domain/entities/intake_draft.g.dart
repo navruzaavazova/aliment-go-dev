@@ -7,7 +7,6 @@ part of 'intake_draft.dart';
 // **************************************************************************
 
 IntakeDraft _$IntakeDraftFromJson(Map<String, dynamic> json) => IntakeDraft(
-  caseId: json['case_id'] as String?,
   step:
       $enumDecodeNullable(
         _$IntakeStepEnumMap,
@@ -15,7 +14,11 @@ IntakeDraft _$IntakeDraftFromJson(Map<String, dynamic> json) => IntakeDraft(
         unknownValue: IntakeStep.parties,
       ) ??
       IntakeStep.parties,
-  hasPendingChanges: json['has_pending_changes'] as bool? ?? false,
+  completedSteps:
+      (json['completed_steps'] as List<dynamic>?)
+          ?.map((e) => $enumDecode(_$IntakeStepEnumMap, e))
+          .toSet() ??
+      const {},
   parties: json['parties'] == null
       ? const PartiesDraft()
       : PartiesDraft.fromJson(json['parties'] as Map<String, dynamic>),
@@ -34,9 +37,10 @@ IntakeDraft _$IntakeDraftFromJson(Map<String, dynamic> json) => IntakeDraft(
 
 Map<String, dynamic> _$IntakeDraftToJson(IntakeDraft instance) =>
     <String, dynamic>{
-      'case_id': instance.caseId,
       'step': _$IntakeStepEnumMap[instance.step]!,
-      'has_pending_changes': instance.hasPendingChanges,
+      'completed_steps': instance.completedSteps
+          .map((e) => _$IntakeStepEnumMap[e]!)
+          .toList(),
       'parties': instance.parties.toJson(),
       'children': instance.children.map((e) => e.toJson()).toList(),
       'writ': instance.writ.toJson(),

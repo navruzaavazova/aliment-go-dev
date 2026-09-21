@@ -61,6 +61,33 @@ class EnforcementDraft extends Equatable {
   @JsonKey(unknownEnumValue: YesNoUnknown.unknown)
   final YesNoUnknown? hasCalcOrder;
 
+  /// Выбор статуса производства: поля, которых при нём нет на экране,
+  /// стираются в самом черновике (D47).
+  ///
+  /// «Не возбуждено» оставляет только ОСП и долг как оценку взыскателя,
+  /// «Возбуждено» — всё, кроме даты окончания, «Окончено» — всё. Статус
+  /// `unknown` в интерфейсе не выбирается; пришёл из данных — поля не трогаем.
+  EnforcementDraft withStatus(EnforcementStatus status) {
+    final isOpened = status != EnforcementStatus.notOpened;
+    final isClosed =
+        status == EnforcementStatus.closed ||
+        status == EnforcementStatus.unknown;
+
+    return EnforcementDraft(
+      status: status,
+      number: isOpened ? number : null,
+      openedAt: isOpened ? openedAt : null,
+      closedAt: isClosed ? closedAt : null,
+      ospName: ospName,
+      ospAddress: ospAddress,
+      bailiffName: isOpened ? bailiffName : null,
+      ospHeadName: isOpened ? ospHeadName : const FieldEmpty(),
+      debtAmount: debtAmount,
+      debtApproximate: debtApproximate,
+      hasCalcOrder: hasCalcOrder,
+    );
+  }
+
   Map<String, dynamic> toJson() => _$EnforcementDraftToJson(this);
 
   @override

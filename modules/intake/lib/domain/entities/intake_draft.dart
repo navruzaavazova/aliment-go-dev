@@ -8,20 +8,21 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'intake_draft.g.dart';
 
-/// Черновик анкеты — то, что человек уже заполнил, и где он остановился.
+/// Черновик анкеты — то, что человек заполнил, какие шаги прошёл и где
+/// остановился.
 ///
 /// Живёт локально в `SecureStorage` (ФИО, адреса и дети — ПДн), пишется раз
-/// в шаг и переживает перезапуск. На сервер уходят только факты: [caseId],
-/// [step] и [hasPendingChanges] — свойства устройства, не дела (D45).
+/// в шаг и переживает перезапуск. Состояния отправки (`case_id`, флаг
+/// «не отправлено») здесь нет намеренно: им владеет data-слой, и экран
+/// не может его затереть, сохранив свою копию черновика (D45).
 ///
 /// Черновик — не факты: у полей с «Не знаю» здесь три состояния, а `Facts`
 /// различает только значение и `null` (D44).
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class IntakeDraft extends Equatable {
   const IntakeDraft({
-    this.caseId,
     this.step = IntakeStep.parties,
-    this.hasPendingChanges = false,
+    this.completedSteps = const {},
     this.parties = const PartiesDraft(),
     this.children = const [],
     this.writ = const WritDraft(),
@@ -31,37 +32,37 @@ class IntakeDraft extends Equatable {
   factory IntakeDraft.fromJson(Map<String, dynamic> json) =>
       _$IntakeDraftFromJson(json);
 
-  /// Дело на сервере. `null` — дело ещё не создано: анкета стартует локально,
-  /// `POST /cases` уходит при первой удачной отправке (D45).
-  final String? caseId;
-
   /// Где человек остановился — сюда он вернётся после перезапуска.
   @JsonKey(unknownEnumValue: IntakeStep.parties)
   final IntakeStep step;
 
-  /// Есть что отправить: прошлая отправка не дошла. Ретрай — на следующем
-  /// шаге, на выходе из анкеты и на старте приложения.
-  final bool hasPendingChanges;
+  /// Пройденные шаги — по ним собирается патч (D44): непройденный шаг ключей
+  /// не даёт, на пройденном незаполненное уходит `null`.
+  ///
+  /// Не выводится из [step]: указатель едет назад, когда человек возвращается
+  /// на прошлый шаг, а пройденный шаг пройденным и остаётся. Хранилище
+  /// объединяет набор с уже сохранённым — сузить его нельзя.
+  final Set<IntakeStep> completedSteps;
 
   final PartiesDraft parties;
   final List<ChildDraft> children;
   final WritDraft writ;
   final EnforcementDraft enforcement;
 
+  bool isCompleted(IntakeStep step) => completedSteps.contains(step);
+
   /// Шаг 5 в этой задаче проходится пустым: список подач и форма подачи —
   /// отдельная задача, до неё в черновике подач нет.
   IntakeDraft copyWith({
-    String? caseId,
     IntakeStep? step,
-    bool? hasPendingChanges,
+    Set<IntakeStep>? completedSteps,
     PartiesDraft? parties,
     List<ChildDraft>? children,
     WritDraft? writ,
     EnforcementDraft? enforcement,
   }) => IntakeDraft(
-    caseId: caseId ?? this.caseId,
     step: step ?? this.step,
-    hasPendingChanges: hasPendingChanges ?? this.hasPendingChanges,
+    completedSteps: completedSteps ?? this.completedSteps,
     parties: parties ?? this.parties,
     children: children ?? this.children,
     writ: writ ?? this.writ,
@@ -72,9 +73,8 @@ class IntakeDraft extends Equatable {
 
   @override
   List<Object?> get props => [
-    caseId,
     step,
-    hasPendingChanges,
+    completedSteps,
     parties,
     children,
     writ,

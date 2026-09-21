@@ -1,30 +1,32 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/service/intake_sync_service_impl.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
-import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network/network.dart';
 
+import '../../support/memory_storage.dart';
+
 class _MockCaseRepository extends Mock implements CaseRepository {}
-
-class _MockDraftRepository extends Mock implements IntakeDraftRepository {}
-
-class _MockLogger extends Mock implements Logger {}
 
 void main() {
   late _MockCaseRepository caseRepository;
-  late _MockDraftRepository draftRepository;
-  late _MockLogger logger;
+  late IntakeDraftRepositoryImpl draftRepository;
+  late MemorySecureStorage secureStorage;
+  late MockLogger logger;
   late IntakeSyncServiceImpl service;
 
   const caseId = '0aa00009-0000-4000-8000-000000000001';
   const draft = IntakeDraft(
-    hasPendingChanges: true,
+    completedSteps: {IntakeStep.parties},
     parties: PartiesDraft(creditorFullName: 'Иванова Анна Петровна'),
   );
 
@@ -38,151 +40,246 @@ void main() {
     facts: const Facts(),
   );
 
-  ServerFailure<ServerError> serverFailure(int statusCode, String code) =>
+  ServerFailure<ServerError> serverFailure(int statusCode, [String? code]) =>
       ServerFailure<ServerError>(
         statusCode: statusCode,
-        model: ServerError(code: code, message: code),
+        model: ServerError(code: code, message: code ?? 'Not Found'),
       );
+
+  When<Future<Case>> whenCreate() => when(
+    () => caseRepository.createCase(
+      any(),
+      idempotencyKey: any(named: 'idempotencyKey'),
+    ),
+  );
+
+  When<Future<Case>> whenPatch() => when(
+    () => caseRepository.patchFacts(
+      caseId: any(named: 'caseId'),
+      patch: any(named: 'patch'),
+    ),
+  );
 
   setUpAll(() {
     registerFallbackValue(const FactsPatch.empty());
-    registerFallbackValue(const IntakeDraft());
     registerFallbackValue(StackTrace.empty);
   });
 
   setUp(() {
     caseRepository = _MockCaseRepository();
-    draftRepository = _MockDraftRepository();
-    logger = _MockLogger();
+    secureStorage = MemorySecureStorage();
+    logger = MockLogger();
+    draftRepository = IntakeDraftRepositoryImpl(
+      secureStorage: secureStorage,
+      localStorage: MemoryLocalStorage(),
+      uuid: SequentialUuid(),
+      logger: logger,
+    );
     service = IntakeSyncServiceImpl(
       caseRepository: caseRepository,
       draftRepository: draftRepository,
       logger: logger,
     );
-
-    when(() => draftRepository.save(any())).thenAnswer((_) async {});
-    when(draftRepository.clear).thenAnswer((_) async {});
   });
 
   tearDown(() => service.dispose());
 
-  test('дела нет — POST, а дальше PATCH по сохранённому id', () async {
-    when(() => caseRepository.createCase(any()))
-        .thenAnswer((_) async => caseWith(caseId));
+  group('Одна отправка за раз', () {
+    test('два шага подряд без ответа — один POST, следом PATCH', () async {
+      final created = Completer<Case>();
+      whenCreate().thenAnswer((_) => created.future);
+      whenPatch().thenAnswer((_) async => caseWith(caseId));
 
-    final outcome = await service.sync(draft);
+      // Шаг 1: сохранили и отправили — ответа ещё нет.
+      await draftRepository.save(draft);
+      final first = service.sync();
+      await pumpEventQueue();
 
-    expect(outcome, const SyncSynced(caseId));
+      // Шаг 2: экран отдаёт черновик без case_id — он его и не знает.
+      await draftRepository.save(
+        draft.copyWith(completedSteps: {IntakeStep.children}),
+      );
+      final second = service.sync();
 
-    final saved =
-        verify(() => draftRepository.save(captureAny())).captured.single
-            as IntakeDraft;
+      created.complete(caseWith(caseId));
 
-    expect(saved.caseId, caseId);
-    expect(saved.hasPendingChanges, isFalse);
+      expect(await first, const SyncSynced(caseId));
+      expect(await second, const SyncSynced(caseId));
+      verify(
+        () => caseRepository.createCase(
+          any(),
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).called(1);
+      verify(
+        () => caseRepository.patchFacts(
+          caseId: caseId,
+          patch: any(named: 'patch'),
+        ),
+      ).called(1);
 
-    // Второй ход — уже по известному делу.
-    when(
-      () => caseRepository.patchFacts(
-        caseId: any(named: 'caseId'),
-        patch: any(named: 'patch'),
-      ),
-    ).thenAnswer((_) async => caseWith(caseId));
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.caseId, caseId);
+      expect(sync.hasPendingChanges, isFalse);
+    });
 
-    await service.sync(saved.copyWith(hasPendingChanges: true));
+    test('медленный ответ не затирает свежий черновик', () async {
+      final created = Completer<Case>();
+      whenCreate().thenAnswer((_) => created.future);
 
-    verify(
-      () => caseRepository.patchFacts(
-        caseId: caseId,
-        patch: any(named: 'patch'),
-      ),
-    ).called(1);
-    // Дело создано ровно один раз: второй ход ушёл в PATCH.
-    verify(() => caseRepository.createCase(any())).called(1);
+      await draftRepository.save(draft);
+      final flight = service.sync();
+      await pumpEventQueue();
+
+      // Пока летел POST, сохранили следующий шаг — но отправить не просили.
+      await draftRepository.save(draft.copyWith(step: IntakeStep.writ));
+      created.complete(caseWith(caseId));
+      await flight;
+
+      final (fresh, sync) = (await draftRepository.readForSync())!;
+      expect(fresh.step, IntakeStep.writ);
+      expect(sync.caseId, caseId);
+      // Свежий шаг ещё не ушёл — флаг остаётся.
+      expect(sync.hasPendingChanges, isTrue);
+    });
+
+    test('отправка после clear черновик не воскрешает', () async {
+      final created = Completer<Case>();
+      whenCreate().thenAnswer((_) => created.future);
+
+      await draftRepository.save(draft);
+      final flight = service.sync();
+      await pumpEventQueue();
+
+      // Конец сессии, пока летел запрос.
+      await draftRepository.clear();
+      created.complete(caseWith(caseId));
+      await flight;
+
+      expect(secureStorage.values, isEmpty);
+      expect(await draftRepository.read(), isNull);
+    });
   });
 
-  test('уходит полный снимок черновика, а не изменения шага', () async {
-    when(() => caseRepository.createCase(any()))
-        .thenAnswer((_) async => caseWith(caseId));
+  group('Создание дела', () {
+    test('уходит снимок пройденных шагов и ключ идемпотентности', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
 
-    await service.sync(draft);
+      await draftRepository.save(draft);
+      await service.sync();
 
-    final patch =
-        verify(() => caseRepository.createCase(captureAny())).captured.single
-            as FactsPatch;
+      final captured = verify(
+        () => caseRepository.createCase(
+          captureAny(),
+          idempotencyKey: captureAny(named: 'idempotencyKey'),
+        ),
+      ).captured;
+      final patch = captured.first as FactsPatch;
+      final (_, sync) = (await draftRepository.readForSync())!;
 
-    expect(patch.value['schema_version'], 1);
-    expect(patch.value['creditor'], {'full_name': 'Иванова Анна Петровна'});
+      expect(patch.value['schema_version'], 1);
+      expect(
+        (patch.value['creditor']! as Map)['full_name'],
+        'Иванова Анна Петровна',
+      );
+      expect(captured.last, sync.idempotencyKey);
+    });
+
+    test(
+      'ответ потерялся — повтор идёт с тем же ключом, второго дела нет',
+      () async {
+        whenCreate().thenThrow(const NoConnectionFailure());
+
+        await draftRepository.save(draft);
+        expect(await service.sync(), const SyncDeferred());
+
+        whenCreate().thenAnswer((_) async => caseWith(caseId));
+        expect(await service.sync(), const SyncSynced(caseId));
+
+        final keys = verify(
+          () => caseRepository.createCase(
+            any(),
+            idempotencyKey: captureAny(named: 'idempotencyKey'),
+          ),
+        ).captured;
+
+        expect(keys, hasLength(2));
+        expect(keys.first, keys.last);
+      },
+    );
   });
 
-  test('нет сети — deferred, черновик остаётся неотправленным', () async {
-    when(() => caseRepository.createCase(any()))
-        .thenThrow(const NoConnectionFailure());
+  group('Отправлять нечего', () {
+    test('черновика нет — deferred, в сеть не ходим', () async {
+      expect(await service.sync(), const SyncDeferred());
+      verifyZeroInteractions(caseRepository);
+    });
 
-    expect(await service.sync(draft), const SyncDeferred());
-    verifyNever(() => draftRepository.save(any()));
+    test('всё уже ушло — synced по известному делу, в сеть не ходим', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+
+      expect(await service.sync(), const SyncSynced(caseId));
+      verify(
+        () => caseRepository.createCase(
+          any(),
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).called(1);
+    });
   });
 
-  test('повтор после deferred отправляет снова', () async {
-    when(() => caseRepository.createCase(any()))
-        .thenThrow(const NoConnectionFailure());
-    await service.sync(draft);
+  group('Ошибки', () {
+    Future<void> saveWithCase() async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+      await draftRepository.save(draft.copyWith(step: IntakeStep.writ));
+    }
 
-    when(() => caseRepository.createCase(any()))
-        .thenAnswer((_) async => caseWith(caseId));
+    test('нет сети — deferred, черновик остаётся неотправленным', () async {
+      whenCreate().thenThrow(const NoConnectionFailure());
+      await draftRepository.save(draft);
 
-    expect(await service.sync(draft), const SyncSynced(caseId));
-    verify(() => caseRepository.createCase(any())).called(2);
-  });
+      expect(await service.sync(), const SyncDeferred());
 
-  test('404 — дело удалено: черновик стираем, анкету закрываем', () async {
-    when(
-      () => caseRepository.patchFacts(
-        caseId: any(named: 'caseId'),
-        patch: any(named: 'patch'),
-      ),
-    ).thenThrow(serverFailure(404, 'case_not_found'));
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.hasPendingChanges, isTrue);
+    });
 
-    final outcome = await service.sync(draft.copyWith(caseId: caseId));
+    test('404 case_not_found — дело удалено: черновик стёрт', () async {
+      await saveWithCase();
+      whenPatch().thenThrow(serverFailure(404, 'case_not_found'));
 
-    expect(outcome, const SyncCaseGone());
-    verify(draftRepository.clear).called(1);
-  });
+      final reported = service.outcomes.first;
 
-  test('422 анкету не блокирует и черновик не стирает', () async {
-    when(
-      () => caseRepository.patchFacts(
-        caseId: any(named: 'caseId'),
-        patch: any(named: 'patch'),
-      ),
-    ).thenThrow(serverFailure(422, 'validation_error'));
+      expect(await service.sync(), const SyncCaseGone());
+      expect(await reported, const SyncCaseGone());
+      expect(await draftRepository.read(), isNull);
+    });
 
-    final outcome = await service.sync(draft.copyWith(caseId: caseId));
+    test('404 без кода — не удаление дела: deferred, анкета цела', () async {
+      await saveWithCase();
+      // FastAPI на несуществующий роут: {"detail": "Not Found"}.
+      whenPatch().thenThrow(serverFailure(404));
 
-    expect(outcome, const SyncDeferred());
-    verifyNever(draftRepository.clear);
-    verifyNever(() => draftRepository.save(any()));
-    // Наш баг — он должен быть виден в дебаг-ленте.
-    verify(() => logger.error(any(), any(), message: any(named: 'message')))
-        .called(1);
-  });
+      expect(await service.sync(), const SyncDeferred());
+      expect(await draftRepository.read(), isNotNull);
+    });
 
-  test('исход фоновой отправки приходит в outcomes', () async {
-    when(() => caseRepository.createCase(any()))
-        .thenThrow(serverFailure(404, 'case_not_found'));
+    test('422 анкету не блокирует и черновик не стирает', () async {
+      await saveWithCase();
+      whenPatch().thenThrow(serverFailure(422, 'validation_error'));
 
-    final reported = service.outcomes.first;
+      expect(await service.sync(), const SyncDeferred());
+      expect(await draftRepository.read(), isNotNull);
 
-    await service.sync(draft);
-
-    expect(await reported, const SyncCaseGone());
-  });
-
-  test('сбой записи черновика не отменяет удачную отправку', () async {
-    when(() => caseRepository.createCase(any()))
-        .thenAnswer((_) async => caseWith(caseId));
-    when(() => draftRepository.save(any())).thenThrow(Exception('keychain'));
-
-    expect(await service.sync(draft), const SyncSynced(caseId));
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.hasPendingChanges, isTrue);
+      // Наш баг — он должен быть виден в дебаг-ленте.
+      verify(() => logger.error(any(), any(), message: any(named: 'message')))
+          .called(1);
+    });
   });
 }
