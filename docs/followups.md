@@ -129,7 +129,8 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 **Что.** В [api/openapi.yaml](api/openapi.yaml) — набросок AG-0001: все эндпоинты в `x-status: draft`.
 Каждый обсуждается с аналитиком в задаче своей фичи и переходит в `proposed` — только тогда
 по нему пишутся `Remote`, DTO и моки. Когда начнётся бэкенд — подтверждение (`confirmed`).
-Эндпоинты входа — `proposed` с AG-0006 (D41). Карточка закрывается, когда в файле не останется `draft`.
+Эндпоинты входа — `proposed` с AG-0006 (D41), `POST /cases` и `PATCH /cases/{case_id}/facts` —
+с AG-0009. Карточка закрывается, когда в файле не останется `draft`.
 
 **Откуда.** Шапка `openapi.yaml` — какие идеи в наброске сверх architecture §7.9; D36; язык
 бэкенда — Q16.
