@@ -99,6 +99,18 @@ class InputsSection extends StatelessWidget {
         ),
       ),
       GallerySpecimen(
+        label: 'AppTextArea: helperText — текста мало',
+        child: AppTextArea(
+          maxLength: 2000,
+          minHeight: 120,
+          counterLabel: 'Добавьте, если подходит',
+          helperText:
+              'Опишите ситуацию хотя бы парой предложений — иначе план '
+              'будет общим',
+          controller: TextEditingController(text: 'Пристав молчит'),
+        ),
+      ),
+      GallerySpecimen(
         label: 'AppTextArea: у предела — счётчик error (warnBefore)',
         child: AppTextArea(
           maxLength: 240,

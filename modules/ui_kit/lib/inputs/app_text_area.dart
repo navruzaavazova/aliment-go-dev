@@ -29,6 +29,7 @@ class AppTextArea extends StatefulWidget {
     this.focusNode,
     this.hint,
     this.counterLabel,
+    this.helperText,
     this.warnBefore = defaultWarnBefore,
     this.minHeight = defaultMinHeight,
     this.state = FieldState.normal,
@@ -64,6 +65,10 @@ class AppTextArea extends StatefulWidget {
 
   /// Подпись слева в строке счётчика: «Добавьте, если подходит».
   final String? counterLabel;
+
+  /// Серая подсказка сразу под полем, над счётчиком: «Опишите ситуацию хотя
+  /// бы парой предложений…». Не ошибка — поле не краснеет.
+  final String? helperText;
 
   /// За сколько символов до [maxLength] счётчик становится `error`.
   final int warnBefore;
@@ -206,6 +211,13 @@ class _AppTextAreaState extends State<AppTextArea> {
             ),
           ),
         ),
+        if (widget.helperText case final helper?) ...<Widget>[
+          const SizedBox(height: AppTextArea._counterGap),
+          Text(
+            helper,
+            style: AlgTypography.hint.copyWith(color: colors.onSurfaceMuted),
+          ),
+        ],
         const SizedBox(height: AppTextArea._counterGap),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
