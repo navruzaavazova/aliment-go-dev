@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:common_base/di.dart';
+import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:navigation/guards/auth_guard.dart';
@@ -47,6 +48,7 @@ class NavigationDiModule extends BaseDiModule {
       ..registerLazySingleton<SessionLifecycleService>(
         () => SessionExpiredHandler(
           router: () => getIt<AppRouter>(),
+          localData: getIt<List<LocalDataReset>>(),
           logger: getIt<Logger>(),
         ),
       );

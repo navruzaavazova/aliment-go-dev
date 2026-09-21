@@ -8,6 +8,7 @@ import 'package:auth/auth.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
+import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:common_base/utils.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -130,6 +131,7 @@ abstract final class AppBootstrap {
       localStorage: _coreModule.get<LocalStorage>(),
       secureStorage: _coreModule.get<SecureStorage>(),
     ),
+    localData: _coreModule.get<List<LocalDataReset>>(),
     restarter: _coreModule.get<AppRestarter>(),
     logger: _coreModule.get<Logger>(),
   )();

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,16 @@ class _MockSecureStorage extends Mock implements SecureStorage {}
 class _MockLocalStorage extends Mock implements LocalStorage {}
 
 class _MockLogger extends Mock implements Logger {}
+
+/// Метка установки — предсказуемая: проверяем, что записали именно её.
+class _StubUuid implements UuidGenerator {
+  const _StubUuid(this.value);
+
+  final String value;
+
+  @override
+  String v4() => value;
+}
 
 void main() {
   late _MockSecureStorage secureStorage;
@@ -44,6 +55,7 @@ void main() {
     repository = IntakeDraftRepositoryImpl(
       secureStorage: secureStorage,
       localStorage: localStorage,
+      uuid: const _StubUuid('install-new'),
       logger: logger,
     );
 
@@ -146,7 +158,7 @@ void main() {
               ).captured.single
               as String;
 
-      expect(mark, hasLength(32));
+      expect(mark, 'install-new');
       expect(written, stored(draft, mark));
     });
 

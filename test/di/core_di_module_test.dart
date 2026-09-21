@@ -10,6 +10,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:debug_service/debug_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/intake.dart';
 import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,6 +55,8 @@ void main() {
       expect(getIt<ShareService>(), isA<ShareService>());
       expect(getIt<UuidGenerator>().v4(), hasLength(36));
       expect(getIt<AppUrlLauncher>(), isA<AppUrlLauncher>());
+      // Чистильщики локальных данных фич: их зовут конец сессии и дебаг-сброс.
+      expect(getIt<List<LocalDataReset>>(), contains(isA<IntakeLocalReset>()));
       expect(
         getIt<GlobalKey<NavigatorState>>(),
         isA<GlobalKey<NavigatorState>>(),

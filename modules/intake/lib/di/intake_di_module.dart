@@ -1,5 +1,6 @@
 import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
+import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
@@ -31,6 +32,7 @@ class IntakeDiModule extends BaseDiModule {
         () => IntakeDraftRepositoryImpl(
           secureStorage: getIt<SecureStorage>(),
           localStorage: getIt<LocalStorage>(),
+          uuid: getIt<UuidGenerator>(),
           logger: getIt<Logger>(),
         ),
       )

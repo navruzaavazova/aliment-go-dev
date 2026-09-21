@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:math';
 
+import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/storage/intake_storage_key.dart';
@@ -18,16 +18,17 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
   const IntakeDraftRepositoryImpl({
     required this._secureStorage,
     required this._localStorage,
+    required this._uuid,
     required this._logger,
   });
 
   final SecureStorage _secureStorage;
   final LocalStorage _localStorage;
+  final UuidGenerator _uuid;
   final Logger _logger;
 
   static const _installKey = 'install';
   static const _draftKey = 'draft';
-  static const _installBytes = 16;
 
   /// Не прочиталось, не разобралось, чужая установка — черновика нет.
   /// Анкета начинается заново; падать здесь нельзя (D45).
@@ -92,11 +93,7 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
   }
 
   Future<String> _createInstallMark() async {
-    final random = Random.secure();
-    final mark = List.generate(
-      _installBytes,
-      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
+    final mark = _uuid.v4();
 
     await _localStorage.setString(IntakeStorageKey.draftInstall, mark);
 
