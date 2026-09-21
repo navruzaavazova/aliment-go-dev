@@ -12,6 +12,7 @@ class IntakeSyncState extends Equatable {
   const IntakeSyncState({
     required this.idempotencyKey,
     this.caseId,
+    this.createSent = false,
     this.hasPendingChanges = false,
     this.revision = 0,
   });
@@ -27,6 +28,15 @@ class IntakeSyncState extends Equatable {
   /// при первой удачной отправке (D45).
   final String? caseId;
 
+  /// `POST /cases` с [idempotencyKey] уже уходил — сервер мог создать дело,
+  /// даже если ответ до нас не дошёл. Тело повтора с тем же ключом сервер
+  /// не применяет (D45), поэтому удачный повтор не снимает [hasPendingChanges]:
+  /// следом уходит `PATCH` со снимком.
+  ///
+  /// Ставится до запроса, а не по ошибке: так повтор распознаётся и после
+  /// того, как приложение убили посреди запроса.
+  final bool createSent;
+
   /// Есть что отправить: черновик менялся после последней удачной отправки.
   final bool hasPendingChanges;
 
@@ -37,11 +47,13 @@ class IntakeSyncState extends Equatable {
 
   IntakeSyncState copyWith({
     String? caseId,
+    bool? createSent,
     bool? hasPendingChanges,
     int? revision,
   }) => IntakeSyncState(
     idempotencyKey: idempotencyKey,
     caseId: caseId ?? this.caseId,
+    createSent: createSent ?? this.createSent,
     hasPendingChanges: hasPendingChanges ?? this.hasPendingChanges,
     revision: revision ?? this.revision,
   );
@@ -52,6 +64,7 @@ class IntakeSyncState extends Equatable {
   List<Object?> get props => [
     idempotencyKey,
     caseId,
+    createSent,
     hasPendingChanges,
     revision,
   ];

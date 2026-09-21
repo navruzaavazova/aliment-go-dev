@@ -10,6 +10,7 @@ IntakeSyncState _$IntakeSyncStateFromJson(Map<String, dynamic> json) =>
     IntakeSyncState(
       idempotencyKey: json['idempotency_key'] as String,
       caseId: json['case_id'] as String?,
+      createSent: json['create_sent'] as bool? ?? false,
       hasPendingChanges: json['has_pending_changes'] as bool? ?? false,
       revision: (json['revision'] as num?)?.toInt() ?? 0,
     );
@@ -18,6 +19,7 @@ Map<String, dynamic> _$IntakeSyncStateToJson(IntakeSyncState instance) =>
     <String, dynamic>{
       'idempotency_key': instance.idempotencyKey,
       'case_id': instance.caseId,
+      'create_sent': instance.createSent,
       'has_pending_changes': instance.hasPendingChanges,
       'revision': instance.revision,
     };

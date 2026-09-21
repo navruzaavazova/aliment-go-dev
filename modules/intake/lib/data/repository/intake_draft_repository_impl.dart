@@ -7,6 +7,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/storage/intake_storage_key.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
+import 'package:intake/domain/failures/intake_failure.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 
 /// Черновик анкеты и состояние его отправки — одной JSON-строкой
@@ -54,51 +55,83 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
 
   @override
   Future<void> save(IntakeDraft draft) => _exclusive(() async {
-    final stored = (await _load()).envelope;
-    final install =
-        _localStorage.getString(IntakeStorageKey.draftInstall) ??
-        await _createInstallMark();
-    final sync = stored?.sync ?? IntakeSyncState(idempotencyKey: _uuid.v4());
+    final loaded = await _load();
+    final unreadable = loaded.unreadable;
 
-    await _write(
-      _Envelope(
-        install: install,
-        draft: draft.copyWith(
-          completedSteps: {
-            ...?stored?.draft.completedSteps,
-            ...draft.completedSteps,
-          },
+    // Хранилище не открылось: писать вслепую нельзя — затёрли бы `case_id`
+    // и ключ идемпотентности, и следующая отправка создала бы второе дело.
+    if (unreadable != null) {
+      throw IntakeDraftNotSavedFailure(cause: unreadable);
+    }
+
+    final stored = loaded.envelope;
+
+    try {
+      final install =
+          _localStorage.getString(IntakeStorageKey.draftInstall) ??
+          await _createInstallMark();
+      final sync = stored?.sync ?? IntakeSyncState(idempotencyKey: _uuid.v4());
+
+      await _write(
+        _Envelope(
+          install: install,
+          draft: draft.copyWith(
+            completedSteps: {
+              ...?stored?.draft.completedSteps,
+              ...draft.completedSteps,
+            },
+          ),
+          sync: sync.copyWith(
+            revision: sync.revision + 1,
+            hasPendingChanges: true,
+          ),
         ),
-        sync: sync.copyWith(
-          revision: sync.revision + 1,
-          hasPendingChanges: true,
-        ),
-      ),
-    );
+      );
+    } on Object catch (error, stackTrace) {
+      _logger.error(error, stackTrace, message: 'Черновик анкеты не записан');
+
+      throw IntakeDraftNotSavedFailure(cause: error);
+    }
   });
 
   @override
-  Future<void> markSent({required int revision, required String caseId}) =>
-      _exclusive(() async {
-        final stored = (await _load()).envelope;
+  Future<void> markCreateSent({required String idempotencyKey}) =>
+      _updateSync(idempotencyKey, (sync) => sync.copyWith(createSent: true));
 
-        // Черновик стёрли, пока летел запрос (выход, конец сессии, дело
-        // удалено) — воскрешать его нельзя.
-        if (stored == null) return;
+  @override
+  Future<void> markSent({
+    required String idempotencyKey,
+    required int revision,
+    required String caseId,
+    bool applied = true,
+  }) => _updateSync(idempotencyKey, (sync) {
+    // Флаг снимается, только если сервер применил именно эту ревизию:
+    // пока летел запрос, могли сохранить следующий шаг, а повтор `POST`
+    // сервер не применяет вовсе (D45).
+    final isDelivered = applied && sync.revision == revision;
 
-        final isSameRevision = stored.sync.revision == revision;
+    return sync.copyWith(
+      caseId: caseId,
+      hasPendingChanges: sync.hasPendingChanges && !isDelivered,
+    );
+  });
 
-        await _write(
-          stored.withSync(
-            stored.sync.copyWith(
-              caseId: caseId,
-              // Пока летел запрос, сохранили следующий шаг: он ещё не ушёл.
-              hasPendingChanges:
-                  !isSameRevision && stored.sync.hasPendingChanges,
-            ),
-          ),
-        );
-      });
+  /// Правка состояния отправки своего черновика. Черновика нет, он не
+  /// прочитался или это уже другой черновик (другой ключ — после `clear`
+  /// ревизии начинаются заново) — ничего не пишет: чужое не трогаем,
+  /// стёртое не воскрешаем.
+  Future<void> _updateSync(
+    String idempotencyKey,
+    IntakeSyncState Function(IntakeSyncState sync) update,
+  ) => _exclusive(() async {
+    final stored = (await _load()).envelope;
+
+    if (stored == null || stored.sync.idempotencyKey != idempotencyKey) {
+      return;
+    }
+
+    await _write(stored.withSync(update(stored.sync)));
+  });
 
   @override
   Future<void> clear() => _exclusive(_delete);
@@ -124,10 +157,11 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
     try {
       raw = await _secureStorage.getValue(IntakeStorageKey.draft);
     } on Object catch (error, stackTrace) {
-      // Хранилище не открылось — молчим и не стираем: данные могут быть целы.
+      // Хранилище не открылось — не стираем и поверх не пишем: данные
+      // могут быть целы. Чтение отдаёт «черновика нет», запись падает.
       _logger.error(error, stackTrace, message: 'Черновик анкеты не прочитан');
 
-      return const _Loaded.empty();
+      return _Loaded.unreadable(error);
     }
 
     if (raw == null) return const _Loaded.empty();
@@ -217,14 +251,23 @@ class _Envelope {
       _Envelope(install: install, draft: draft, sync: value);
 }
 
-/// Итог чтения: конверт, «пусто» или мусор, который надо стереть.
+/// Итог чтения: конверт, «пусто», мусор, который надо стереть, или хранилище
+/// не открылось ([unreadable] — причина).
 class _Loaded {
-  const _Loaded(this.envelope) : isGarbage = false;
+  const _Loaded(this.envelope) : isGarbage = false, unreadable = null;
 
-  const _Loaded.empty() : envelope = null, isGarbage = false;
+  const _Loaded.empty() : envelope = null, isGarbage = false, unreadable = null;
 
-  const _Loaded.garbage() : envelope = null, isGarbage = true;
+  const _Loaded.garbage()
+    : envelope = null,
+      isGarbage = true,
+      unreadable = null;
+
+  const _Loaded.unreadable(Object this.unreadable)
+    : envelope = null,
+      isGarbage = false;
 
   final _Envelope? envelope;
   final bool isGarbage;
+  final Object? unreadable;
 }

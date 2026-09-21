@@ -22,17 +22,14 @@ class FactsPatchMapper {
   const FactsPatchMapper();
 
   /// Снимок всех пройденных шагов — им создаётся дело и им же идёт каждая
-  /// отправка: последний удачный запрос перекрывает все пропущенные (D45).
+  /// отправка, в том числе правка блока из S3: последний удачный запрос
+  /// перекрывает все пропущенные (D45). Патча «одного шага» нет намеренно —
+  /// снимок идемпотентен и покрывает и его.
   FactsPatch snapshot(IntakeDraft draft) => FactsPatch({
     'schema_version': currentFactsSchemaVersion,
     for (final step in IntakeStep.values)
       if (draft.isCompleted(step)) ..._step(draft, step),
   });
-
-  /// Патч одного шага — для правки блока из хаба S3: чужие поля он не трогает.
-  /// Шаг, который ещё не пройден, ничего не даёт.
-  FactsPatch stepPatch(IntakeDraft draft, IntakeStep step) =>
-      FactsPatch(draft.isCompleted(step) ? _step(draft, step) : const {});
 
   Map<String, Object?> _step(IntakeDraft draft, IntakeStep step) =>
       switch (step) {

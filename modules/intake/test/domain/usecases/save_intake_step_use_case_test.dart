@@ -1,10 +1,13 @@
+import 'package:common_base/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
+import 'package:intake/data/storage/intake_storage_key.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_mode.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
+import 'package:intake/domain/failures/intake_failure.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:mocktail/mocktail.dart';
@@ -12,6 +15,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../support/memory_storage.dart';
 
 class _MockSyncService extends Mock implements IntakeSyncService {}
+
+class _MockSecureStorage extends Mock implements SecureStorage {}
 
 void main() {
   late IntakeDraftRepositoryImpl repository;
@@ -21,6 +26,8 @@ void main() {
   const draft = IntakeDraft(
     parties: PartiesDraft(creditorFullName: 'Иванова Анна Петровна'),
   );
+
+  setUpAll(() => registerFallbackValue(IntakeStorageKey.draft));
 
   setUp(() {
     repository = IntakeDraftRepositoryImpl(
@@ -93,6 +100,33 @@ void main() {
 
       expect(saved?.step, IntakeStep.writ);
       expect(saved?.completedSteps, {IntakeStep.parties, IntakeStep.children});
+    },
+  );
+
+  test(
+    'черновик не записался — ошибка шага, отправка не запускается',
+    () async {
+      final locked = _MockSecureStorage();
+      when(() => locked.getValue(any())).thenThrow(Exception('keychain'));
+      final lockedUseCase = SaveIntakeStepUseCase(
+        draftRepository: IntakeDraftRepositoryImpl(
+          secureStorage: locked,
+          localStorage: MemoryLocalStorage(),
+          uuid: SequentialUuid(),
+          logger: MockLogger(),
+        ),
+        syncService: syncService,
+      );
+
+      final result = await lockedUseCase(
+        const SaveIntakeStepParams(draft: draft, step: IntakeStep.parties),
+      );
+
+      expect(
+        result.fold(onFailure: (failure) => failure, onSuccess: (_) => null),
+        isA<IntakeDraftNotSavedFailure>(),
+      );
+      verifyNever(syncService.sync);
     },
   );
 }

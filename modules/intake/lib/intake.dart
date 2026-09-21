@@ -13,6 +13,7 @@ export 'domain/entities/intake_step.dart';
 export 'domain/entities/parties_draft.dart';
 export 'domain/entities/sync_outcome.dart';
 export 'domain/entities/writ_draft.dart';
+export 'domain/failures/intake_failure.dart';
 export 'domain/legal_share.dart';
 export 'domain/repository_interfaces/intake_draft_repository.dart';
 export 'domain/services/intake_sync_service.dart';

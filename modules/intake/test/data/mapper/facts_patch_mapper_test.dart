@@ -275,49 +275,4 @@ void main() {
       expect(branch(snapshot(draft), 'enforcement')['status'], 'unknown');
     });
   });
-
-  group('Патч одного шага', () {
-    final draft = IntakeDraft(
-      completedSteps: IntakeStep.values.toSet(),
-      parties: const PartiesDraft(creditorFullName: 'Иванова Анна Петровна'),
-      children: [
-        ChildDraft(
-          fullName: 'Иванов Пётр',
-          birthDate: DateTime.parse('2018-05-01'),
-        ),
-      ],
-      writ: const WritDraft(type: WritType.courtDecision),
-      enforcement: const EnforcementDraft(debtAmount: 1000),
-    );
-
-    test('чужих полей не тянет — правка блока из S3', () {
-      final patch = mapper.stepPatch(draft, IntakeStep.parties).value;
-
-      expect(patch.keys, ['creditor', 'debtor']);
-      expect(branch(patch, 'creditor')['full_name'], 'Иванова Анна Петровна');
-    });
-
-    test('шаг документа — обе его ветки, и только они', () {
-      final patch = mapper.stepPatch(draft, IntakeStep.writ).value;
-
-      expect(patch.keys, ['writ', 'alimony']);
-    });
-
-    test('версии схемы в патче шага нет: дело уже создано', () {
-      final patch = mapper.stepPatch(draft, IntakeStep.children).value;
-
-      expect(patch.keys, ['children']);
-    });
-
-    test('непройденный шаг не даёт ничего', () {
-      expect(
-        mapper.stepPatch(const IntakeDraft(), IntakeStep.parties).value,
-        isEmpty,
-      );
-    });
-
-    test('шаг подач пока пуст — формы подачи ещё нет', () {
-      expect(mapper.stepPatch(draft, IntakeStep.submissions).value, isEmpty);
-    });
-  });
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/mapper/facts_patch_mapper.dart';
+import 'package:intake/domain/entities/intake_sync_state.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
@@ -14,6 +15,10 @@ import 'package:network/network.dart';
 /// ставят [_hasMore] и получают тот же `Future`; по возвращении цикл
 /// перечитывает хранилище и отправляет свежий снимок. Так два шага подряд
 /// без ответа сервера дают один `POST` и следом `PATCH`, а не два дела.
+///
+/// Повтор `POST` с тем же ключом сервер не применяет — отдаёт дело с фактами
+/// первого запроса. Поэтому удачный повтор флаг «не отправлено» не снимает,
+/// и цикл сразу досылает снимок `PATCH`.
 class IntakeSyncServiceImpl implements IntakeSyncService {
   IntakeSyncServiceImpl({
     required this._caseRepository,
@@ -81,6 +86,14 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
       return caseId == null ? const SyncDeferred() : SyncSynced(caseId);
     }
 
+    // `POST` с этим ключом уже уходил — сервер мог создать дело, и тело
+    // повтора он не применит.
+    final isCreateRetry = caseId == null && state.createSent;
+
+    if (caseId == null && !isCreateRetry && !await _markCreateSent(state)) {
+      return const SyncDeferred();
+    }
+
     final snapshot = _mapper.snapshot(draft);
 
     try {
@@ -91,7 +104,16 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
             )
           : await _caseRepository.patchFacts(caseId: caseId, patch: snapshot);
 
-      await _markSent(state.revision, result.id);
+      final isMarked = await _markSent(
+        state,
+        result.id,
+        applied: !isCreateRetry,
+      );
+
+      // Повтор отдал дело со старыми фактами — снимок досылается сразу,
+      // не дожидаясь следующего шага. Не записался `case_id` — не крутимся:
+      // следующая отправка повторит `POST` с тем же ключом.
+      if (isCreateRetry && isMarked) _hasMore = true;
 
       return SyncSynced(result.id);
     } on ServerFailure<ServerError> catch (failure, stackTrace) {
@@ -133,17 +155,51 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
     return const SyncDeferred();
   }
 
-  /// Сервер принял ревизию. Не записалось — не беда: факты на сервере,
-  /// а `case_id` подхватит следующая отправка по тому же ключу идемпотентности.
-  Future<void> _markSent(int revision, String caseId) async {
+  /// Запомнить до запроса, что `POST` уходит. Не записалось — не шлём:
+  /// потерянный ответ такого `POST` потом не отличить от первого, и снимок
+  /// объявили бы отправленным по фактам, которых сервер не применил.
+  Future<bool> _markCreateSent(IntakeSyncState state) async {
     try {
-      await _draftRepository.markSent(revision: revision, caseId: caseId);
+      await _draftRepository.markCreateSent(
+        idempotencyKey: state.idempotencyKey,
+      );
+
+      return true;
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        error,
+        stackTrace,
+        message: 'Не записано, что дело создаётся, — отправку откладываем',
+      );
+
+      return false;
+    }
+  }
+
+  /// Сервер ответил делом. Не записалось — не беда: факты на сервере,
+  /// а `case_id` подхватит следующая отправка по тому же ключу идемпотентности.
+  Future<bool> _markSent(
+    IntakeSyncState state,
+    String caseId, {
+    required bool applied,
+  }) async {
+    try {
+      await _draftRepository.markSent(
+        idempotencyKey: state.idempotencyKey,
+        revision: state.revision,
+        caseId: caseId,
+        applied: applied,
+      );
+
+      return true;
     } on Object catch (error, stackTrace) {
       _logger.error(
         error,
         stackTrace,
         message: 'Черновик анкеты не обновлён после отправки',
       );
+
+      return false;
     }
   }
 

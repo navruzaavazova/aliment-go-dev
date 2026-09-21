@@ -8,14 +8,53 @@ import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/service/intake_sync_service_impl.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
+import 'package:intake/domain/entities/intake_sync_state.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
+import 'package:intake/domain/entities/writ_draft.dart';
+import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network/network.dart';
 
 import '../../support/memory_storage.dart';
 
 class _MockCaseRepository extends Mock implements CaseRepository {}
+
+/// Настоящий репозиторий, у которого не записывается признак «POST уходит».
+class _CreateMarkFailingRepository implements IntakeDraftRepository {
+  _CreateMarkFailingRepository(this._inner);
+
+  final IntakeDraftRepository _inner;
+
+  @override
+  Future<IntakeDraft?> read() => _inner.read();
+
+  @override
+  Future<(IntakeDraft, IntakeSyncState)?> readForSync() => _inner.readForSync();
+
+  @override
+  Future<void> save(IntakeDraft draft) => _inner.save(draft);
+
+  @override
+  Future<void> markCreateSent({required String idempotencyKey}) async =>
+      throw Exception('keychain');
+
+  @override
+  Future<void> markSent({
+    required String idempotencyKey,
+    required int revision,
+    required String caseId,
+    bool applied = true,
+  }) => _inner.markSent(
+    idempotencyKey: idempotencyKey,
+    revision: revision,
+    caseId: caseId,
+    applied: applied,
+  );
+
+  @override
+  Future<void> clear() => _inner.clear();
+}
 
 void main() {
   late _MockCaseRepository caseRepository;
@@ -194,6 +233,7 @@ void main() {
         expect(await service.sync(), const SyncDeferred());
 
         whenCreate().thenAnswer((_) async => caseWith(caseId));
+        whenPatch().thenAnswer((_) async => caseWith(caseId));
         expect(await service.sync(), const SyncSynced(caseId));
 
         final keys = verify(
@@ -207,6 +247,71 @@ void main() {
         expect(keys.first, keys.last);
       },
     );
+
+    // Сервер отдаёт дело с фактами первого запроса: флаг снимается только
+    // после PATCH, который досылает выросший снимок.
+    test('повтор POST с выросшим снимком — следом PATCH', () async {
+      // Шаг 1: POST ушёл, дело создано, ответ потерян.
+      whenCreate().thenThrow(const NoConnectionFailure());
+      await draftRepository.save(draft);
+      await service.sync();
+
+      // Шаг 2: снимок вырос. Повтор с тем же ключом сервер не применяет.
+      await draftRepository.save(
+        draft.copyWith(
+          completedSteps: {IntakeStep.writ},
+          writ: const WritDraft(alimonyKind: AlimonyKind.share, share: '1/4'),
+        ),
+      );
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      whenPatch().thenAnswer((_) async => caseWith(caseId));
+
+      expect(await service.sync(), const SyncSynced(caseId));
+
+      final patch =
+          verify(
+                () => caseRepository.patchFacts(
+                  caseId: caseId,
+                  patch: captureAny(named: 'patch'),
+                ),
+              ).captured.single
+              as FactsPatch;
+
+      // На сервер дошли поля второго шага.
+      expect((patch.value['alimony']! as Map)['share'], '1/4');
+
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.caseId, caseId);
+      expect(sync.hasPendingChanges, isFalse);
+    });
+
+    test('первый удачный POST — без лишнего PATCH', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+
+      await draftRepository.save(draft);
+      await service.sync();
+
+      verifyNever(
+        () => caseRepository.patchFacts(
+          caseId: any(named: 'caseId'),
+          patch: any(named: 'patch'),
+        ),
+      );
+    });
+
+    test('не записалось, что POST уходит, — POST не шлём', () async {
+      final failing = _CreateMarkFailingRepository(draftRepository);
+      final guarded = IntakeSyncServiceImpl(
+        caseRepository: caseRepository,
+        draftRepository: failing,
+        logger: logger,
+      );
+      await draftRepository.save(draft);
+
+      expect(await guarded.sync(), const SyncDeferred());
+      verifyZeroInteractions(caseRepository);
+      guarded.dispose();
+    });
   });
 
   group('Отправлять нечего', () {

@@ -8,6 +8,7 @@ import 'package:intake/domain/entities/field_value.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
+import 'package:intake/domain/failures/intake_failure.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/memory_storage.dart';
@@ -125,7 +126,11 @@ void main() {
       'следующее сохранение не теряет case_id и ключ, ревизия растёт',
       () async {
         await repository.save(draft);
-        await repository.markSent(revision: 1, caseId: 'case-1');
+        await repository.markSent(
+          idempotencyKey: 'uuid-2',
+          revision: 1,
+          caseId: 'case-1',
+        );
 
         // Экран отдаёт свою копию черновика — про case_id она не знает.
         await repository.save(draft.copyWith(step: IntakeStep.writ));
@@ -158,7 +163,11 @@ void main() {
   group('markSent', () {
     test('та же ревизия — флаг «не отправлено» снят', () async {
       await repository.save(draft);
-      await repository.markSent(revision: 1, caseId: 'case-1');
+      await repository.markSent(
+        idempotencyKey: 'uuid-2',
+        revision: 1,
+        caseId: 'case-1',
+      );
 
       final (_, sync) = (await repository.readForSync())!;
 
@@ -170,7 +179,11 @@ void main() {
       await repository.save(draft);
       // Пока летел запрос с ревизией 1, сохранили следующий шаг.
       await repository.save(draft.copyWith(step: IntakeStep.writ));
-      await repository.markSent(revision: 1, caseId: 'case-1');
+      await repository.markSent(
+        idempotencyKey: 'uuid-2',
+        revision: 1,
+        caseId: 'case-1',
+      );
 
       final (stored, sync) = (await repository.readForSync())!;
 
@@ -182,11 +195,103 @@ void main() {
     test('стёртый черновик ответ сервера не воскрешает', () async {
       await repository.save(draft);
       await repository.clear();
-      await repository.markSent(revision: 1, caseId: 'case-1');
+      await repository.markSent(
+        idempotencyKey: 'uuid-2',
+        revision: 1,
+        caseId: 'case-1',
+      );
 
       expect(secureStorage.values, isEmpty);
       expect(await repository.read(), isNull);
     });
+  });
+
+  group('Ревью, итерация 1', () {
+    test(
+      'ответ старого черновика не пишется в новый, даже при той же ревизии',
+      () async {
+        await repository.save(draft);
+        final (_, oldSync) = (await repository.readForSync())!;
+
+        // Выход из аккаунта, пока летел запрос, — и новая анкета с ревизией 1.
+        await repository.clear();
+        await repository.save(draft);
+        await repository.markSent(
+          idempotencyKey: oldSync.idempotencyKey,
+          revision: oldSync.revision,
+          caseId: 'case-old',
+        );
+
+        final (_, sync) = (await repository.readForSync())!;
+
+        expect(sync.revision, oldSync.revision);
+        expect(sync.caseId, isNull);
+        expect(sync.hasPendingChanges, isTrue);
+      },
+    );
+
+    test('неприменённый повтор POST: case_id записан, флаг остаётся', () async {
+      await repository.save(draft);
+      await repository.markSent(
+        idempotencyKey: 'uuid-2',
+        revision: 1,
+        caseId: 'case-1',
+        applied: false,
+      );
+
+      final (_, sync) = (await repository.readForSync())!;
+
+      expect(sync.caseId, 'case-1');
+      expect(sync.hasPendingChanges, isTrue);
+    });
+
+    test('признак «POST уходил» ставится и переживает сохранения', () async {
+      await repository.save(draft);
+      await repository.markCreateSent(idempotencyKey: 'uuid-2');
+      await repository.save(draft.copyWith(step: IntakeStep.writ));
+
+      final (_, sync) = (await repository.readForSync())!;
+
+      expect(sync.createSent, isTrue);
+    });
+
+    test('хранилище не открылось — save падает и ничего не пишет', () async {
+      final locked = _MockSecureStorage();
+      when(() => locked.getValue(any())).thenThrow(Exception('keychain'));
+      final lockedRepository = IntakeDraftRepositoryImpl(
+        secureStorage: locked,
+        localStorage: localStorage,
+        uuid: SequentialUuid(),
+        logger: MockLogger(),
+      );
+
+      await expectLater(
+        lockedRepository.save(draft),
+        throwsA(isA<IntakeDraftNotSavedFailure>()),
+      );
+      verifyNever(() => locked.setValue(any(), any()));
+    });
+
+    test(
+      'хранилище не приняло запись — тоже IntakeDraftNotSavedFailure',
+      () async {
+        final readOnly = _MockSecureStorage();
+        when(() => readOnly.getValue(any())).thenAnswer((_) async => null);
+        when(() => readOnly.setValue(any(), any()))
+            .thenThrow(Exception('disk full'));
+        final readOnlyRepository = IntakeDraftRepositoryImpl(
+          secureStorage: readOnly,
+          localStorage: localStorage,
+          uuid: SequentialUuid(),
+          logger: MockLogger(),
+        );
+
+        await expectLater(
+          readOnlyRepository.save(draft),
+          throwsA(isA<IntakeDraftNotSavedFailure>()),
+        );
+      },
+    );
   });
 
   test(
