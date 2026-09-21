@@ -64,7 +64,9 @@ void main() {
       expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
     });
 
-    testWidgets('с живой сессией гвард пропускает на анкету', (tester) async {
+    testWidgets('с живой сессией гвард пропускает на анкету, на S4.1', (
+      tester,
+    ) async {
       stubSession(tokensService, isLive: true);
 
       final router = await pumpToCases(tester);
@@ -74,8 +76,10 @@ void main() {
 
       expect(stackOf(router), <String?>[
         CasesStubRoute.name,
-        IntakeStubRoute.name,
+        IntakeFlowRoute.name,
       ]);
+      // Черновика нет — анкета открылась на первом шаге.
+      expect(intakeStackOf(router), <String?>[IntakePartiesRoute.name]);
     });
 
     testWidgets('«назад» с входа возвращает гостя на список дел', (
@@ -163,8 +167,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(stackOf(router), <String?>[
         CasesStubRoute.name,
-        IntakeStubRoute.name,
+        IntakeFlowRoute.name,
       ]);
+      // Черновика нет — анкета открылась на первом шаге.
+      expect(intakeStackOf(router), <String?>[IntakePartiesRoute.name]);
     });
 
     testWidgets('«Назад» с S1.3 возвращает на регистрацию', (tester) async {

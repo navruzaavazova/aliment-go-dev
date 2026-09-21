@@ -59,17 +59,97 @@ class DisclaimerRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [IntakeStubScreenWrapper]
-class IntakeStubRoute extends PageRouteInfo<void> {
-  const IntakeStubRoute({List<PageRouteInfo>? children})
-    : super(IntakeStubRoute.name, initialChildren: children);
+/// [IntakeChildrenScreenWrapper]
+class IntakeChildrenRoute extends PageRouteInfo<void> {
+  const IntakeChildrenRoute({List<PageRouteInfo>? children})
+    : super(IntakeChildrenRoute.name, initialChildren: children);
 
-  static const String name = 'IntakeStubRoute';
+  static const String name = 'IntakeChildrenRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const IntakeStubScreenWrapper();
+      return const IntakeChildrenScreenWrapper();
+    },
+  );
+}
+
+/// generated route for
+/// [IntakeEnforcementScreenWrapper]
+class IntakeEnforcementRoute extends PageRouteInfo<void> {
+  const IntakeEnforcementRoute({List<PageRouteInfo>? children})
+    : super(IntakeEnforcementRoute.name, initialChildren: children);
+
+  static const String name = 'IntakeEnforcementRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const IntakeEnforcementScreenWrapper();
+    },
+  );
+}
+
+/// generated route for
+/// [IntakeFlowScreenWrapper]
+class IntakeFlowRoute extends PageRouteInfo<void> {
+  const IntakeFlowRoute({List<PageRouteInfo>? children})
+    : super(IntakeFlowRoute.name, initialChildren: children);
+
+  static const String name = 'IntakeFlowRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const IntakeFlowScreenWrapper();
+    },
+  );
+}
+
+/// generated route for
+/// [IntakePartiesScreenWrapper]
+class IntakePartiesRoute extends PageRouteInfo<void> {
+  const IntakePartiesRoute({List<PageRouteInfo>? children})
+    : super(IntakePartiesRoute.name, initialChildren: children);
+
+  static const String name = 'IntakePartiesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const IntakePartiesScreenWrapper();
+    },
+  );
+}
+
+/// generated route for
+/// [IntakeSubmissionsScreenWrapper]
+class IntakeSubmissionsRoute extends PageRouteInfo<void> {
+  const IntakeSubmissionsRoute({List<PageRouteInfo>? children})
+    : super(IntakeSubmissionsRoute.name, initialChildren: children);
+
+  static const String name = 'IntakeSubmissionsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const IntakeSubmissionsScreenWrapper();
+    },
+  );
+}
+
+/// generated route for
+/// [IntakeWritScreenWrapper]
+class IntakeWritRoute extends PageRouteInfo<void> {
+  const IntakeWritRoute({List<PageRouteInfo>? children})
+    : super(IntakeWritRoute.name, initialChildren: children);
+
+  static const String name = 'IntakeWritRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const IntakeWritScreenWrapper();
     },
   );
 }
@@ -149,6 +229,22 @@ class RegisterRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const RegisterScreenWrapper();
+    },
+  );
+}
+
+/// generated route for
+/// [SituationStubScreenWrapper]
+class SituationStubRoute extends PageRouteInfo<void> {
+  const SituationStubRoute({List<PageRouteInfo>? children})
+    : super(SituationStubRoute.name, initialChildren: children);
+
+  static const String name = 'SituationStubRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SituationStubScreenWrapper();
     },
   );
 }

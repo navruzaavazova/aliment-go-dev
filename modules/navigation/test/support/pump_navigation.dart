@@ -60,7 +60,7 @@ class _InMemorySecureStorage implements SecureStorage {
 }
 
 /// Регистрирует то, что экраны графа берут из корневого скоупа: сеть, ссылки,
-/// конфиг, лог, хранилища и сессию. Всё моками и памятью — тесты навигации
+/// конфиг, лог, хранилища, генератор id и сессию. Всё моками и памятью — тесты навигации
 /// проверяют переходы, а не запросы.
 Future<void> setUpNavigationDi(TokensService tokensService) async {
   await GetIt.instance.reset();
@@ -73,6 +73,8 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
     ..registerLazySingleton<Logger>(MockLogger.new)
     ..registerLazySingleton<LocalStorage>(_InMemoryLocalStorage.new)
     ..registerLazySingleton<SecureStorage>(_InMemorySecureStorage.new)
+    // Ключ идемпотентности и метка установки черновика анкеты.
+    ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
     ..registerLazySingleton<AuthConfig>(
       () => const AuthConfig(
         privacyPolicyUrl: 'https://alimentgo.example/privacy',
@@ -145,3 +147,12 @@ Future<void> acceptDisclaimer(WidgetTester tester) async {
 /// Имена роутов в текущем стеке — читаемее, чем сравнение объектов.
 List<String?> stackOf(RootStackRouter router) =>
     router.stack.map((route) => route.name).toList(growable: false);
+
+/// Имена шагов во вложенном стеке анкеты; анкеты нет — пусто.
+List<String?> intakeStackOf(RootStackRouter router) =>
+    router
+        .innerRouterOf<StackRouter>(IntakeFlowRoute.name)
+        ?.stack
+        .map((route) => route.name)
+        .toList(growable: false) ??
+    const <String?>[];

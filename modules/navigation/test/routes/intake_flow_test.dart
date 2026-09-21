@@ -1,0 +1,261 @@
+import 'package:common_base/di.dart';
+import 'package:common_base/services.dart';
+import 'package:common_base/storage.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/data/repository/intake_draft_repository_impl.dart';
+import 'package:intake/intake.dart';
+import 'package:navigation/routes/app_router.dart';
+import 'package:network/network.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+import '../support/pump_navigation.dart';
+
+/// Сервер дел: каждый запрос отвечает ошибкой [failure] — по умолчанию
+/// «нет сети». Анкете этого достаточно: она проходится офлайн, а дело,
+/// удалённое на другом устройстве, — 404 с кодом `case_not_found`.
+class _CasesServer extends Fake implements RestClientService {
+  AppFailure failure = const NoConnectionFailure();
+  int requests = 0;
+
+  Future<T> _fail<T>() async {
+    requests++;
+
+    throw failure;
+  }
+
+  @override
+  Future<T> post<T>(
+    String url, {
+    Object? body,
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    DataParser<T>? parser,
+  }) => _fail<T>();
+
+  @override
+  Future<T> patch<T>(
+    String url, {
+    Object? body,
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    DataParser<T>? parser,
+  }) => _fail<T>();
+}
+
+/// Анкета на настоящем `IntakeDiModule`: хранилища в памяти, сеть — [_CasesServer].
+void main() {
+  late MockTokensService tokensService;
+  late _CasesServer server;
+
+  setUp(() async {
+    tokensService = MockTokensService();
+    await setUpNavigationDi(tokensService);
+    stubSession(tokensService, isLive: true);
+
+    server = _CasesServer();
+    GetIt.instance
+      ..unregister<RestClientService>()
+      ..registerLazySingleton<RestClientService>(() => server);
+  });
+
+  /// `testWidgets` с новой очередью записей черновика: у каждого теста
+  /// своя fake-зона, а очередь репозитория статическая
+  /// (`IntakeDraftRepositoryImpl.resetQueue`).
+  void testIntake(String description, WidgetTesterCallback body) =>
+      testWidgets(description, (tester) async {
+        IntakeDraftRepositoryImpl.resetQueue();
+        await body(tester);
+      });
+
+  /// Черновик в том же хранилище, которым пользуется анкета.
+  IntakeDraftRepositoryImpl drafts() => IntakeDraftRepositoryImpl(
+    secureStorage: GetIt.instance<SecureStorage>(),
+    localStorage: GetIt.instance<LocalStorage>(),
+    uuid: GetIt.instance<UuidGenerator>(),
+    logger: GetIt.instance<Logger>(),
+  );
+
+  /// «Заполнить анкету» на списке дел.
+  Future<void> openIntake(WidgetTester tester) async {
+    await tester.tap(find.text('Заполнить анкету'));
+    await tester.pumpAndSettle();
+  }
+
+  /// Старт → S0 → список дел → анкета.
+  Future<AppRouter> pumpToIntake(WidgetTester tester) async {
+    final router = await pumpNavigation(tester);
+    await tester.pumpAndSettle();
+    await acceptDisclaimer(tester);
+    await openIntake(tester);
+
+    return router;
+  }
+
+  Future<void> tapBack(WidgetTester tester) async {
+    await tester.tap(find.byType(IconCircleButton));
+    await tester.pumpAndSettle();
+  }
+
+  testIntake('указатель на S4.3: стек шагов 1–3, «назад» ×3 — список дел', (
+    tester,
+  ) async {
+    await drafts().save(
+      const IntakeDraft(
+        step: IntakeStep.writ,
+        completedSteps: {IntakeStep.parties, IntakeStep.children},
+      ),
+    );
+
+    final router = await pumpToIntake(tester);
+
+    expect(intakeStackOf(router), <String?>[
+      IntakePartiesRoute.name,
+      IntakeChildrenRoute.name,
+      IntakeWritRoute.name,
+    ]);
+    expect(find.text('Анкета · шаг 3 из 5'), findsOneWidget);
+
+    await tapBack(tester);
+    expect(find.text('Анкета · шаг 2 из 5'), findsOneWidget);
+    await tapBack(tester);
+    expect(find.text('Анкета · шаг 1 из 5'), findsOneWidget);
+    // С S4.1 — молча из анкеты.
+    await tapBack(tester);
+
+    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+  });
+
+  testIntake('S4.5 → ситуация → «назад» — снова S4.5', (tester) async {
+    await drafts().save(
+      const IntakeDraft(
+        step: IntakeStep.submissions,
+        completedSteps: {
+          IntakeStep.parties,
+          IntakeStep.children,
+          IntakeStep.writ,
+          IntakeStep.enforcement,
+        },
+      ),
+    );
+    final router = await pumpToIntake(tester);
+
+    await tester.tap(find.text('Ничего не подавали — к ситуации'));
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router), <String?>[
+      CasesStubRoute.name,
+      IntakeFlowRoute.name,
+      SituationStubRoute.name,
+    ]);
+
+    await tester.tap(find.text('Назад к анкете'));
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router).last, IntakeFlowRoute.name);
+    expect(intakeStackOf(router).last, IntakeSubmissionsRoute.name);
+    expect(find.text('Анкета · шаг 5 из 5'), findsOneWidget);
+  });
+
+  testIntake('после S4.5 повторный вход открывает S4.5', (tester) async {
+    await drafts().save(
+      const IntakeDraft(
+        step: IntakeStep.submissions,
+        completedSteps: {
+          IntakeStep.parties,
+          IntakeStep.children,
+          IntakeStep.writ,
+          IntakeStep.enforcement,
+        },
+      ),
+    );
+    final router = await pumpToIntake(tester);
+    await tester.tap(find.text('Ничего не подавали — к ситуации'));
+    await tester.pumpAndSettle();
+
+    // Ушли на список дел и вошли снова.
+    await router.navigate(const CasesStubRoute());
+    await tester.pumpAndSettle();
+    await openIntake(tester);
+
+    expect(intakeStackOf(router), hasLength(5));
+    expect(intakeStackOf(router).last, IntakeSubmissionsRoute.name);
+    expect(
+      (await drafts().read())?.isCompleted(IntakeStep.submissions),
+      isTrue,
+    );
+  });
+
+  testIntake('дело удалено: диалог, «Понятно» — список дел, черновик стёрт', (
+    tester,
+  ) async {
+    server.failure = const ServerFailure<ServerError>(
+      model: ServerError(message: 'Case not found', code: 'case_not_found'),
+      statusCode: 404,
+    );
+    await drafts().save(
+      const IntakeDraft(
+        step: IntakeStep.children,
+        completedSteps: {IntakeStep.parties},
+        parties: PartiesDraft(creditorFullName: 'Иванова Мария Сергеевна'),
+      ),
+    );
+
+    final router = await pumpToIntake(tester);
+
+    // Повтор отправки на входе получил 404 `case_not_found`.
+    expect(server.requests, greaterThan(0));
+    expect(find.text('Дело удалено'), findsOneWidget);
+
+    await tester.tap(find.text('Понятно'));
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+    expect(await drafts().read(), isNull);
+  });
+
+  testIntake(
+    'стёртое на пройденном шаге и не подтверждённое «Дальше» в хранилище не попадает',
+    (tester) async {
+      await drafts().save(
+        IntakeDraft(
+          step: IntakeStep.writ,
+          completedSteps: const {IntakeStep.parties, IntakeStep.children},
+          parties: const PartiesDraft(
+            creditorFullName: 'Иванова Мария Сергеевна',
+            creditorAddress: 'Москва, ул. Тверская, д. 12',
+            debtorFullName: 'Иванов Павел Андреевич',
+            debtorAddressRegistration: 'Москва, ул. Ленина, д. 1',
+          ),
+          children: <ChildDraft>[
+            ChildDraft(fullName: 'Артём', birthDate: DateTime(2018, 3, 2)),
+          ],
+        ),
+      );
+      await pumpToIntake(tester);
+
+      // S4.3 → S4.2: стёрли ФИО ребёнка и ушли «назад» на S4.1.
+      await tapBack(tester);
+      await tester.enterText(find.text('Артём'), '');
+      await tester.pump();
+      await tapBack(tester);
+
+      expect((await drafts().read())?.children.single.fullName, 'Артём');
+
+      // «Дальше» на S4.1 пишет только стороны — дети остаются сохранёнными.
+      await tester.tap(find.text('Дальше'));
+      await tester.pumpAndSettle();
+
+      final stored = await drafts().read();
+      expect(stored?.children.single.fullName, 'Артём');
+      expect(stored?.parties.creditorFullName, 'Иванова Мария Сергеевна');
+      // Шаг 2 открылся снова — с введённым, а не с сохранённым.
+      expect(find.text('Анкета · шаг 2 из 5'), findsOneWidget);
+      expect(find.text('Артём'), findsNothing);
+    },
+  );
+}

@@ -568,11 +568,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stubCasesAction => 'Заполнить анкету';
 
   @override
-  String get stubIntakeTitle => 'Анкета ещё не готова';
+  String get stubSituationTitle => 'Описание ситуации ещё не готово';
 
   @override
-  String get stubIntakeText => 'Экран появится в следующей задаче';
+  String get stubSituationText => 'Экран появится в следующей задаче';
 
   @override
-  String get stubIntakeAction => 'К списку дел';
+  String get stubSituationAction => 'Назад к анкете';
 }
