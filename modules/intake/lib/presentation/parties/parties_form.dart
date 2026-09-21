@@ -85,16 +85,16 @@ class PartiesForm extends Equatable implements IntakeStepForm<PartiesField> {
 
   /// Правка поля — как есть, без обрезки: её делает черновик.
   PartiesForm withText(PartiesField field, String value) => switch (field) {
-    PartiesField.creditorFullName => _copy(creditorFullName: value),
-    PartiesField.creditorAddress => _copy(creditorAddress: value),
-    PartiesField.creditorPhone => _copy(creditorPhone: value),
-    PartiesField.creditorEmail => _copy(creditorEmail: value),
-    PartiesField.debtorFullName => _copy(debtorFullName: value),
-    PartiesField.debtorBirthDate => _copy(debtorBirthDate: value),
-    PartiesField.debtorAddressRegistration => _copy(
+    PartiesField.creditorFullName => copyWith(creditorFullName: value),
+    PartiesField.creditorAddress => copyWith(creditorAddress: value),
+    PartiesField.creditorPhone => copyWith(creditorPhone: value),
+    PartiesField.creditorEmail => copyWith(creditorEmail: value),
+    PartiesField.debtorFullName => copyWith(debtorFullName: value),
+    PartiesField.debtorBirthDate => copyWith(debtorBirthDate: value),
+    PartiesField.debtorAddressRegistration => copyWith(
       debtorAddressRegistration: value,
     ),
-    PartiesField.debtorAddressActual => _copy(debtorAddressActual: value),
+    PartiesField.debtorAddressActual => copyWith(debtorAddressActual: value),
   };
 
   bool isUnknown(PartiesField field) => switch (field) {
@@ -107,11 +107,11 @@ class PartiesForm extends Equatable implements IntakeStepForm<PartiesField> {
   /// «Не знаю» стирает введённое: поле показывает «Не знаю», а не текст.
   PartiesForm withUnknown(PartiesField field, {required bool isUnknown}) =>
       switch (field) {
-        PartiesField.debtorBirthDate => _copy(
+        PartiesField.debtorBirthDate => copyWith(
           debtorBirthDate: isUnknown ? '' : debtorBirthDate,
           isDebtorBirthDateUnknown: isUnknown,
         ),
-        PartiesField.debtorAddressActual => _copy(
+        PartiesField.debtorAddressActual => copyWith(
           debtorAddressActual: isUnknown ? '' : debtorAddressActual,
           isDebtorAddressActualUnknown: isUnknown,
         ),
@@ -159,7 +159,7 @@ class PartiesForm extends Equatable implements IntakeStepForm<PartiesField> {
   @override
   IntakeDraft applyTo(IntakeDraft draft) => draft.copyWith(parties: toDraft());
 
-  PartiesForm _copy({
+  PartiesForm copyWith({
     String? creditorFullName,
     String? creditorAddress,
     String? creditorPhone,

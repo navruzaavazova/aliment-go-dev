@@ -898,6 +898,120 @@ abstract class AppLocalizations {
   /// **'Дата начала взыскания · необязательно'**
   String get intakeWritFixedSinceLabel;
 
+  /// S4.4: заголовок шапки шага.
+  ///
+  /// In ru, this message translates to:
+  /// **'Производство и долг'**
+  String get intakeEnforcementTitle;
+
+  /// S4.4: вкладка статуса исполнительного производства — производство возбуждено.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возбуждено'**
+  String get intakeEnforcementStatusActive;
+
+  /// S4.4: вкладка статуса — производство не возбуждено.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не возбуждено'**
+  String get intakeEnforcementStatusNotOpened;
+
+  /// S4.4: вкладка статуса — производство окончено.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончено'**
+  String get intakeEnforcementStatusClosed;
+
+  /// S4.4: подпись поля номера исполнительного производства.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер ИП'**
+  String get intakeEnforcementNumberLabel;
+
+  /// S4.4: подпись поля даты возбуждения производства — в паре с номером ИП.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возбуждено'**
+  String get intakeEnforcementOpenedAtLabel;
+
+  /// S4.4: подпись поля даты окончания производства — при статусе «Окончено». Поля нет в макете — подпись по образцу «Возбуждено», ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончено'**
+  String get intakeEnforcementClosedAtLabel;
+
+  /// S4.4: подпись над полем выбора ОСП из справочника (SPEC §7.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отдел судебных приставов · из справочника'**
+  String get intakeEnforcementOspLabel;
+
+  /// S4.4: приглушённый текст в пустом поле выбора ОСП. Справочника пока нет. ⏳ дизайнеру на сверку (AG-0010).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите отдел'**
+  String get intakeEnforcementOspHint;
+
+  /// S4.4: подпись поля ФИО пристава-исполнителя.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пристав'**
+  String get intakeEnforcementBailiffLabel;
+
+  /// S4.4: подпись необязательного поля начальника ОСП, рядом ссылка «Не знаю».
+  ///
+  /// In ru, this message translates to:
+  /// **'Начальник ОСП'**
+  String get intakeEnforcementOspHeadLabel;
+
+  /// S4.4: заголовок группы полей долга. В sentence case — капсом его делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задолженность'**
+  String get intakeEnforcementDebtCaps;
+
+  /// S4.4: подпись поля суммы долга, целые рубли.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, ₽'**
+  String get intakeEnforcementDebtAmountLabel;
+
+  /// S4.4: вкладка рядом с суммой долга — сумма точная.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точная'**
+  String get intakeEnforcementDebtExact;
+
+  /// S4.4: вкладка рядом с суммой долга — сумма названа примерно; это не ошибка, точную посчитает пристав.
+  ///
+  /// In ru, this message translates to:
+  /// **'Примерная'**
+  String get intakeEnforcementDebtApproximate;
+
+  /// S4.4: вопрос над чипами «Да · Нет · Не знаю».
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть постановление о расчёте задолженности?'**
+  String get intakeEnforcementCalcOrderQuestion;
+
+  /// Чип ответа «Да» в анкете (S4.4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Да'**
+  String get intakeAnswerYes;
+
+  /// Чип ответа «Нет» в анкете (S4.4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get intakeAnswerNo;
+
+  /// Чип ответа «Не знаю» в анкете (S4.4) — законный ответ, уходит в факты как unknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не знаю'**
+  String get intakeAnswerUnknown;
+
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:

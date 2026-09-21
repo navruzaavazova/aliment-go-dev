@@ -483,6 +483,65 @@ class AppLocalizationsRu extends AppLocalizations {
       'Дата начала взыскания · необязательно';
 
   @override
+  String get intakeEnforcementTitle => 'Производство и долг';
+
+  @override
+  String get intakeEnforcementStatusActive => 'Возбуждено';
+
+  @override
+  String get intakeEnforcementStatusNotOpened => 'Не возбуждено';
+
+  @override
+  String get intakeEnforcementStatusClosed => 'Окончено';
+
+  @override
+  String get intakeEnforcementNumberLabel => 'Номер ИП';
+
+  @override
+  String get intakeEnforcementOpenedAtLabel => 'Возбуждено';
+
+  @override
+  String get intakeEnforcementClosedAtLabel => 'Окончено';
+
+  @override
+  String get intakeEnforcementOspLabel =>
+      'Отдел судебных приставов · из справочника';
+
+  @override
+  String get intakeEnforcementOspHint => 'Выберите отдел';
+
+  @override
+  String get intakeEnforcementBailiffLabel => 'Пристав';
+
+  @override
+  String get intakeEnforcementOspHeadLabel => 'Начальник ОСП';
+
+  @override
+  String get intakeEnforcementDebtCaps => 'Задолженность';
+
+  @override
+  String get intakeEnforcementDebtAmountLabel => 'Сумма, ₽';
+
+  @override
+  String get intakeEnforcementDebtExact => 'Точная';
+
+  @override
+  String get intakeEnforcementDebtApproximate => 'Примерная';
+
+  @override
+  String get intakeEnforcementCalcOrderQuestion =>
+      'Есть постановление о расчёте задолженности?';
+
+  @override
+  String get intakeAnswerYes => 'Да';
+
+  @override
+  String get intakeAnswerNo => 'Нет';
+
+  @override
+  String get intakeAnswerUnknown => 'Не знаю';
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override

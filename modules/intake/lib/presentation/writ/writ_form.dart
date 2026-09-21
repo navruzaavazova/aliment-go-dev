@@ -118,20 +118,20 @@ class WritForm extends Equatable implements IntakeStepForm<WritField> {
     WritField.alimonyKind || WritField.share => '',
   };
 
-  WritForm withType(WritType value) => _copy(type: value);
+  WritForm withType(WritType value) => copyWith(type: value);
 
   WritForm withText(WritField field, String value) => switch (field) {
-    WritField.issuedBy => _copy(issuedBy: value),
-    WritField.issuedAt => _copy(issuedAt: value),
-    WritField.number => _copy(number: value),
-    WritField.fixedAmount => _copy(fixedAmount: value),
-    WritField.fixedSince => _copy(fixedSince: value),
+    WritField.issuedBy => copyWith(issuedBy: value),
+    WritField.issuedAt => copyWith(issuedAt: value),
+    WritField.number => copyWith(number: value),
+    WritField.fixedAmount => copyWith(fixedAmount: value),
+    WritField.fixedSince => copyWith(fixedSince: value),
     WritField.alimonyKind || WritField.share => this,
   };
 
   /// Выбор вида назначения: ввод полей, которых при нём нет, стирается.
   WritForm withKind(AlimonyKind kind) {
-    final next = _copy(alimonyKind: kind);
+    final next = copyWith(alimonyKind: kind);
 
     return WritForm(
       type: type,
@@ -145,7 +145,7 @@ class WritForm extends Equatable implements IntakeStepForm<WritField> {
     );
   }
 
-  WritForm withShare(String value) => _copy(share: value);
+  WritForm withShare(String value) => copyWith(share: value);
 
   @override
   Map<WritField, IntakeError> validate({required DateTime today}) {
@@ -197,7 +197,7 @@ class WritForm extends Equatable implements IntakeStepForm<WritField> {
   static String _dateText(DateTime? date) =>
       date == null ? '' : DateInput.format(date);
 
-  WritForm _copy({
+  WritForm copyWith({
     WritType? type,
     String? issuedBy,
     String? issuedAt,

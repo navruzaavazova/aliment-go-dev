@@ -6,6 +6,7 @@ import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/presentation/children/children_screen.dart';
+import 'package:intake/presentation/enforcement/enforcement_screen.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/parties_screen.dart';
 import 'package:intake/presentation/writ/writ_screen.dart';
@@ -107,6 +108,19 @@ class IntakeHarness {
   }) => pumpStep(
     tester,
     WritScreen(router: router, module: module),
+    draft: draft,
+    textScale: textScale,
+    surfaceSize: surfaceSize,
+  );
+
+  Future<void> pumpEnforcement(
+    WidgetTester tester, {
+    IntakeDraft draft = const IntakeDraft(),
+    double textScale = 1,
+    Size surfaceSize = intakeSurfaceSize,
+  }) => pumpStep(
+    tester,
+    EnforcementScreen(router: router, module: module),
     draft: draft,
     textScale: textScale,
     surfaceSize: surfaceSize,

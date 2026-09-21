@@ -62,7 +62,7 @@ class ChildrenForm extends Equatable implements IntakeStepForm<ChildrenField> {
   final int nextId;
 
   /// «Добавить ребёнка» — пустая карточка в конец списка.
-  ChildrenForm added() => _copy(
+  ChildrenForm added() => copyWith(
     children: [
       ...children,
       ChildEntry(id: nextId),
@@ -74,7 +74,7 @@ class ChildrenForm extends Equatable implements IntakeStepForm<ChildrenField> {
   // TODO(AG-0010): подтверждение удаления (SPEC §7.3) — когда появится
   // макет вопроса по ходу экрана (docs/followups.md).
   ChildrenForm removed(int id) =>
-      _copy(children: [...children.where((child) => child.id != id)]);
+      copyWith(children: [...children.where((child) => child.id != id)]);
 
   ChildrenForm withFullName(int id, String text) =>
       _edit(id, (child) => child.copyWith(fullName: text));
@@ -150,18 +150,19 @@ class ChildrenForm extends Equatable implements IntakeStepForm<ChildrenField> {
   IntakeDraft applyTo(IntakeDraft draft) => draft.copyWith(children: toDraft());
 
   ChildrenForm _edit(int id, ChildEntry Function(ChildEntry child) edit) =>
-      _copy(
+      copyWith(
         children: [
           for (final child in children)
             if (child.id == id) edit(child) else child,
         ],
       );
 
-  ChildrenForm _copy({List<ChildEntry>? children, int? nextId}) => ChildrenForm(
-    filledOn: filledOn,
-    children: children ?? this.children,
-    nextId: nextId ?? this.nextId,
-  );
+  ChildrenForm copyWith({List<ChildEntry>? children, int? nextId}) =>
+      ChildrenForm(
+        filledOn: filledOn,
+        children: children ?? this.children,
+        nextId: nextId ?? this.nextId,
+      );
 
   @override
   List<Object?> get props => [filledOn, children, nextId];

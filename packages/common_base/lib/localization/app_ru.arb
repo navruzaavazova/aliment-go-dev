@@ -600,6 +600,82 @@
   "@intakeWritFixedSinceLabel": {
     "description": "S4.3: подпись необязательного поля даты начала взыскания твёрдой суммы. Поля нет в макете — подпись по правилу design.md §4, ⏳ дизайнеру на сверку (AG-0010)."
   },
+  "intakeEnforcementTitle": "Производство и долг",
+  "@intakeEnforcementTitle": {
+    "description": "S4.4: заголовок шапки шага."
+  },
+  "intakeEnforcementStatusActive": "Возбуждено",
+  "@intakeEnforcementStatusActive": {
+    "description": "S4.4: вкладка статуса исполнительного производства — производство возбуждено."
+  },
+  "intakeEnforcementStatusNotOpened": "Не возбуждено",
+  "@intakeEnforcementStatusNotOpened": {
+    "description": "S4.4: вкладка статуса — производство не возбуждено."
+  },
+  "intakeEnforcementStatusClosed": "Окончено",
+  "@intakeEnforcementStatusClosed": {
+    "description": "S4.4: вкладка статуса — производство окончено."
+  },
+  "intakeEnforcementNumberLabel": "Номер ИП",
+  "@intakeEnforcementNumberLabel": {
+    "description": "S4.4: подпись поля номера исполнительного производства."
+  },
+  "intakeEnforcementOpenedAtLabel": "Возбуждено",
+  "@intakeEnforcementOpenedAtLabel": {
+    "description": "S4.4: подпись поля даты возбуждения производства — в паре с номером ИП."
+  },
+  "intakeEnforcementClosedAtLabel": "Окончено",
+  "@intakeEnforcementClosedAtLabel": {
+    "description": "S4.4: подпись поля даты окончания производства — при статусе «Окончено». Поля нет в макете — подпись по образцу «Возбуждено», ⏳ дизайнеру на сверку (AG-0010)."
+  },
+  "intakeEnforcementOspLabel": "Отдел судебных приставов · из справочника",
+  "@intakeEnforcementOspLabel": {
+    "description": "S4.4: подпись над полем выбора ОСП из справочника (SPEC §7.1)."
+  },
+  "intakeEnforcementOspHint": "Выберите отдел",
+  "@intakeEnforcementOspHint": {
+    "description": "S4.4: приглушённый текст в пустом поле выбора ОСП. Справочника пока нет. ⏳ дизайнеру на сверку (AG-0010)."
+  },
+  "intakeEnforcementBailiffLabel": "Пристав",
+  "@intakeEnforcementBailiffLabel": {
+    "description": "S4.4: подпись поля ФИО пристава-исполнителя."
+  },
+  "intakeEnforcementOspHeadLabel": "Начальник ОСП",
+  "@intakeEnforcementOspHeadLabel": {
+    "description": "S4.4: подпись необязательного поля начальника ОСП, рядом ссылка «Не знаю»."
+  },
+  "intakeEnforcementDebtCaps": "Задолженность",
+  "@intakeEnforcementDebtCaps": {
+    "description": "S4.4: заголовок группы полей долга. В sentence case — капсом его делает SectionCaps."
+  },
+  "intakeEnforcementDebtAmountLabel": "Сумма, ₽",
+  "@intakeEnforcementDebtAmountLabel": {
+    "description": "S4.4: подпись поля суммы долга, целые рубли."
+  },
+  "intakeEnforcementDebtExact": "Точная",
+  "@intakeEnforcementDebtExact": {
+    "description": "S4.4: вкладка рядом с суммой долга — сумма точная."
+  },
+  "intakeEnforcementDebtApproximate": "Примерная",
+  "@intakeEnforcementDebtApproximate": {
+    "description": "S4.4: вкладка рядом с суммой долга — сумма названа примерно; это не ошибка, точную посчитает пристав."
+  },
+  "intakeEnforcementCalcOrderQuestion": "Есть постановление о расчёте задолженности?",
+  "@intakeEnforcementCalcOrderQuestion": {
+    "description": "S4.4: вопрос над чипами «Да · Нет · Не знаю»."
+  },
+  "intakeAnswerYes": "Да",
+  "@intakeAnswerYes": {
+    "description": "Чип ответа «Да» в анкете (S4.4)."
+  },
+  "intakeAnswerNo": "Нет",
+  "@intakeAnswerNo": {
+    "description": "Чип ответа «Нет» в анкете (S4.4)."
+  },
+  "intakeAnswerUnknown": "Не знаю",
+  "@intakeAnswerUnknown": {
+    "description": "Чип ответа «Не знаю» в анкете (S4.4) — законный ответ, уходит в факты как unknown."
+  },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
     "description": "Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
