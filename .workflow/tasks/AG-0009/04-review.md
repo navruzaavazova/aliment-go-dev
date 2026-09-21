@@ -70,7 +70,7 @@
   приложения» (D45) никто не зовёт.** `SyncIntakeDraftUseCase` нигде не вызывается, а `IntakeSyncService`
   живёт в скоупе анкеты, которого на старте нет. Либо назначить владельца (кто и в каком скоупе зовёт —
   запись в `docs/ag-0010-task.md`), либо поправить D45 на то, что есть.
-- [ ] *(итерация 1, блокирует)* `modules/intake/lib/data/service/intake_sync_service_impl.dart:87-96` —
+- [x] *(итерация 1, блокирует)* `modules/intake/lib/data/service/intake_sync_service_impl.dart:87-96` —
   **повторный `POST` с тем же ключом, но другим телом: новые шаги не доходят до сервера.** Ключ один на
   черновик, а снимок растёт. Шаг 1 → `POST` (ключ K, тело S1): дело создано, ответ потерян → шаг 2 →
   `POST` (K, тело S1+S2) → сервер по контракту отдаёт уже созданное дело с фактами S1 → `markSent`
@@ -90,17 +90,17 @@
 - [x] `modules/intake/lib/domain/entities/child_draft.dart`, `facts_patch_mapper.dart:118` — пустая строка
   считается значением: `ChildDraft.isComplete` пропускает `""`, маппер шлёт `""`. Нормализовать в маппере
   (пустая/пробельная строка = не заполнено) либо зафиксировать договорённость с AG-0010.
-- [ ] *(итерация 1)* `modules/intake/lib/data/repository/intake_draft_repository_impl.dart:89` — **совпадение
+- [x] *(итерация 1)* `modules/intake/lib/data/repository/intake_draft_repository_impl.dart:89` — **совпадение
   ревизий после `clear`.** `markSent` сверяет только ревизию, а новый черновик после `clear` снова
   начинает с 1: запоздалый ответ старого черновика запишет чужой `caseId` в новый и снимет флаг. Сейчас
   почти недостижимо (конец сессии даёт 401 и летящему запросу), но реально с «Выйти» на S11. Фикс —
   сверять ещё и `idempotencyKey`: он уникален для черновика.
-- [ ] *(итерация 1)* `modules/intake/lib/data/repository/intake_draft_repository_impl.dart:57-61` —
+- [x] *(итерация 1)* `modules/intake/lib/data/repository/intake_draft_repository_impl.dart:57-61` —
   **`save` при сбое чтения затирает состояние отправки.** Keychain не открылся → `_load` отдаёт «пусто» →
   `save` заводит новое `IntakeSyncState`: `caseId` и ключ потеряны, следующий `POST` создаёт второе дело.
   Комментарий в `_load` обещает «не стираем», а `save` стирает. Лучше при ошибке чтения ронять `save` —
   экран покажет «Не удалось сохранить черновик».
-- [ ] *(итерация 1)* `modules/intake/lib/data/mapper/facts_patch_mapper.dart:34` — `stepPatch` больше нигде
+- [x] *(итерация 1)* `modules/intake/lib/data/mapper/facts_patch_mapper.dart:34` — `stepPatch` больше нигде
   не используется: отправка всегда шлёт снимок, `editBlock` тоже. Удалить (с тестами) либо пометить,
   кто его подключит.
 
