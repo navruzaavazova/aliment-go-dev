@@ -28,16 +28,17 @@ abstract interface class IntakeDraftRepository {
   Future<void> markCreateSent({required String idempotencyKey});
 
   /// Сервер принял ревизию [revision] черновика с ключом [idempotencyKey]
-  /// и дело [caseId].
+  /// и дело [caseId] с именем [caseTitle].
   ///
   /// Ничего не пишет, если черновика уже нет или это другой черновик
   /// (другой ключ — после `clear` ревизии начинаются заново). Флаг
   /// «не отправлено» снимается, только если [applied] и черновик не менялся
-  /// после [revision]; иначе записывается один [caseId].
+  /// после [revision]; иначе записываются только [caseId] и [caseTitle].
   Future<void> markSent({
     required String idempotencyKey,
     required int revision,
     required String caseId,
+    required String caseTitle,
     bool applied = true,
   });
 

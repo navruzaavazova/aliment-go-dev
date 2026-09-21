@@ -13,18 +13,24 @@ class IntakeStepRouterImpl implements IntakeStepRouter {
 
   final IntakeStep step;
 
-  /// После S4.5 — ситуация поверх анкеты: анкета жива, «назад» с ситуации
-  /// вернёт на S4.5.
+  /// Следующий шаг во вложенном стеке. С S4.5 не зовётся — оттуда
+  /// [openSituation].
   @override
   void goNext(BuildContext context) {
     final next = step.next;
+    if (next == null) return;
 
-    unawaited(
-      next == null
-          ? context.router.root.push(const SituationStubRoute())
-          : context.router.push(intakeStepRoute(next)),
-    );
+    unawaited(context.router.push(intakeStepRoute(next)));
   }
+
+  /// Ситуация поверх анкеты: анкета жива, «назад» с ситуации вернёт на S4.5.
+  // TODO(AG-0011): SituationRoute с делом — шаг 6.
+  @override
+  void openSituation(
+    BuildContext context, {
+    required String caseId,
+    String? caseTitle,
+  }) => unawaited(context.router.root.push(const SituationStubRoute()));
 
   /// С S4.1 — закрыть анкету целиком, молча (SPEC §7.5): черновик уже
   /// сохранён. С остальных — предыдущий шаг.

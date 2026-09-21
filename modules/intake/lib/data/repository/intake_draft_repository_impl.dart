@@ -113,6 +113,7 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
     required String idempotencyKey,
     required int revision,
     required String caseId,
+    required String caseTitle,
     bool applied = true,
   }) => _updateSync(idempotencyKey, (sync) {
     // Флаг снимается, только если сервер применил именно эту ревизию:
@@ -122,6 +123,7 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
 
     return sync.copyWith(
       caseId: caseId,
+      caseTitle: caseTitle,
       hasPendingChanges: sync.hasPendingChanges && !isDelivered,
     );
   });

@@ -67,6 +67,11 @@ class IntakeTestDiModule extends IntakeDiModule {
           clock: mocks.clock,
         ),
       )
-      ..registerFactory(() => SubmissionsBloc(saver: getIt<IntakeStepSaver>()));
+      ..registerFactory(
+        () => SubmissionsBloc(
+          saver: getIt<IntakeStepSaver>(),
+          syncDraft: mocks.syncDraft,
+        ),
+      );
   }
 }

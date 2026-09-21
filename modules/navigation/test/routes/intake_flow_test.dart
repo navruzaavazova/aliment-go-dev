@@ -14,14 +14,33 @@ import '../support/pump_navigation.dart';
 /// Сервер дел: каждый запрос отвечает ошибкой [failure] — по умолчанию
 /// «нет сети». Анкете этого достаточно: она проходится офлайн, а дело,
 /// удалённое на другом устройстве, — 404 с кодом `case_not_found`.
+/// Без [failure] — отвечает делом с фактами из запроса: выход с S4.5
+/// ждёт отправку (D50).
 class _CasesServer extends Fake implements RestClientService {
-  AppFailure failure = const NoConnectionFailure();
+  AppFailure? failure = const NoConnectionFailure();
   int requests = 0;
 
-  Future<T> _fail<T>() async {
+  static const caseId = 'case-1';
+
+  Future<T> _fail<T>(Object? body, DataParser<T>? parser) async {
     requests++;
 
-    throw failure;
+    final failure = this.failure;
+    if (failure != null) throw failure;
+
+    final facts = body is Map<String, Object?> && body['facts'] != null
+        ? body['facts']
+        : body;
+
+    return parser!.parse(<String, dynamic>{
+      'id': caseId,
+      'title': 'Дело о взыскании алиментов',
+      'status': 'draft',
+      'plan_status': 'none',
+      'created_at': '2026-01-01T00:00:00Z',
+      'updated_at': '2026-01-01T00:00:00Z',
+      'facts': facts,
+    });
   }
 
   @override
@@ -33,7 +52,7 @@ class _CasesServer extends Fake implements RestClientService {
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     DataParser<T>? parser,
-  }) => _fail<T>();
+  }) => _fail<T>(body, parser);
 
   @override
   Future<T> patch<T>(
@@ -44,7 +63,7 @@ class _CasesServer extends Fake implements RestClientService {
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     DataParser<T>? parser,
-  }) => _fail<T>();
+  }) => _fail<T>(body, parser);
 }
 
 /// Анкета на настоящем `IntakeDiModule`: хранилища в памяти, сеть — [_CasesServer].
@@ -131,6 +150,7 @@ void main() {
   });
 
   testIntake('S4.5 → ситуация → «назад» — снова S4.5', (tester) async {
+    server.failure = null;
     await drafts().save(
       const IntakeDraft(
         step: IntakeStep.submissions,
@@ -161,7 +181,32 @@ void main() {
     expect(find.text('Анкета · шаг 5 из 5'), findsOneWidget);
   });
 
+  testIntake('S4.5 без сети — тост, остаёмся на S4.5', (tester) async {
+    await drafts().save(
+      const IntakeDraft(
+        step: IntakeStep.submissions,
+        completedSteps: {
+          IntakeStep.parties,
+          IntakeStep.children,
+          IntakeStep.writ,
+          IntakeStep.enforcement,
+        },
+      ),
+    );
+    final router = await pumpToIntake(tester);
+
+    await tester.tap(find.text('Ничего не подавали — к ситуации'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Нет сети. Проверьте подключение'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(stackOf(router).last, IntakeFlowRoute.name);
+    expect(intakeStackOf(router).last, IntakeSubmissionsRoute.name);
+  });
+
   testIntake('после S4.5 повторный вход открывает S4.5', (tester) async {
+    server.failure = null;
     await drafts().save(
       const IntakeDraft(
         step: IntakeStep.submissions,

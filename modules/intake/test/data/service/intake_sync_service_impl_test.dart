@@ -44,11 +44,13 @@ class _CreateMarkFailingRepository implements IntakeDraftRepository {
     required String idempotencyKey,
     required int revision,
     required String caseId,
+    required String caseTitle,
     bool applied = true,
   }) => _inner.markSent(
     idempotencyKey: idempotencyKey,
     revision: revision,
     caseId: caseId,
+    caseTitle: caseTitle,
     applied: applied,
   );
 
@@ -64,6 +66,7 @@ void main() {
   late IntakeSyncServiceImpl service;
 
   const caseId = '0aa00009-0000-4000-8000-000000000001';
+  const caseTitle = 'Дело о взыскании алиментов';
   const draft = IntakeDraft(
     completedSteps: {IntakeStep.parties},
     parties: PartiesDraft(creditorFullName: 'Иванова Анна Петровна'),
@@ -71,7 +74,7 @@ void main() {
 
   Case caseWith(String id) => Case(
     id: id,
-    title: 'Дело о взыскании алиментов',
+    title: caseTitle,
     status: CaseStatus.draft,
     planStatus: PlanStatus.none,
     createdAt: DateTime.parse('2026-01-01T00:00:00Z'),
@@ -142,8 +145,8 @@ void main() {
 
       created.complete(caseWith(caseId));
 
-      expect(await first, const SyncSynced(caseId));
-      expect(await second, const SyncSynced(caseId));
+      expect(await first, const SyncSynced(caseId, caseTitle: caseTitle));
+      expect(await second, const SyncSynced(caseId, caseTitle: caseTitle));
       verify(
         () => caseRepository.createCase(
           any(),
@@ -234,7 +237,7 @@ void main() {
 
         whenCreate().thenAnswer((_) async => caseWith(caseId));
         whenPatch().thenAnswer((_) async => caseWith(caseId));
-        expect(await service.sync(), const SyncSynced(caseId));
+        expect(await service.sync(), const SyncSynced(caseId, caseTitle: caseTitle));
 
         final keys = verify(
           () => caseRepository.createCase(
@@ -266,7 +269,7 @@ void main() {
       whenCreate().thenAnswer((_) async => caseWith(caseId));
       whenPatch().thenAnswer((_) async => caseWith(caseId));
 
-      expect(await service.sync(), const SyncSynced(caseId));
+      expect(await service.sync(), const SyncSynced(caseId, caseTitle: caseTitle));
 
       final patch =
           verify(
@@ -325,7 +328,7 @@ void main() {
       await draftRepository.save(draft);
       await service.sync();
 
-      expect(await service.sync(), const SyncSynced(caseId));
+      expect(await service.sync(), const SyncSynced(caseId, caseTitle: caseTitle));
       verify(
         () => caseRepository.createCase(
           any(),

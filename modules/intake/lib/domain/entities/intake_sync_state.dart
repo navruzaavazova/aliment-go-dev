@@ -12,6 +12,7 @@ class IntakeSyncState extends Equatable {
   const IntakeSyncState({
     required this.idempotencyKey,
     this.caseId,
+    this.caseTitle,
     this.createSent = false,
     this.hasPendingChanges = false,
     this.revision = 0,
@@ -27,6 +28,11 @@ class IntakeSyncState extends Equatable {
   /// Дело на сервере. `null` — ещё не создано: `POST /cases` уходит
   /// при первой удачной отправке (D45).
   final String? caseId;
+
+  /// Имя дела, как его собрал сервер (`Case.title`) — подзаголовок ситуации
+  /// после анкеты (D50). Приходит вместе с [caseId]; конверты, записанные
+  /// до AG-0011, его не несут — там `null`.
+  final String? caseTitle;
 
   /// `POST /cases` с [idempotencyKey] уже уходил — сервер мог создать дело,
   /// даже если ответ до нас не дошёл. Тело повтора с тем же ключом сервер
@@ -47,12 +53,14 @@ class IntakeSyncState extends Equatable {
 
   IntakeSyncState copyWith({
     String? caseId,
+    String? caseTitle,
     bool? createSent,
     bool? hasPendingChanges,
     int? revision,
   }) => IntakeSyncState(
     idempotencyKey: idempotencyKey,
     caseId: caseId ?? this.caseId,
+    caseTitle: caseTitle ?? this.caseTitle,
     createSent: createSent ?? this.createSent,
     hasPendingChanges: hasPendingChanges ?? this.hasPendingChanges,
     revision: revision ?? this.revision,
@@ -64,6 +72,7 @@ class IntakeSyncState extends Equatable {
   List<Object?> get props => [
     idempotencyKey,
     caseId,
+    caseTitle,
     createSent,
     hasPendingChanges,
     revision,

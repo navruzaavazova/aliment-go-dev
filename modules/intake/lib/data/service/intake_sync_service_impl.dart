@@ -83,7 +83,9 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
     final caseId = state.caseId;
 
     if (!state.hasPendingChanges) {
-      return caseId == null ? const SyncDeferred() : SyncSynced(caseId);
+      return caseId == null
+          ? const SyncDeferred()
+          : SyncSynced(caseId, caseTitle: state.caseTitle);
     }
 
     // `POST` с этим ключом уже уходил — сервер мог создать дело, и тело
@@ -106,7 +108,7 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
 
       final isMarked = await _markSent(
         state,
-        result.id,
+        result,
         applied: !isCreateRetry,
       );
 
@@ -115,7 +117,7 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
       // следующая отправка повторит `POST` с тем же ключом.
       if (isCreateRetry && isMarked) _hasMore = true;
 
-      return SyncSynced(result.id);
+      return SyncSynced(result.id, caseTitle: result.title);
     } on ServerFailure<ServerError> catch (failure, stackTrace) {
       return _onServerFailure(failure, stackTrace);
     } on AppFailure catch (failure, stackTrace) {
@@ -180,14 +182,15 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
   /// а `case_id` подхватит следующая отправка по тому же ключу идемпотентности.
   Future<bool> _markSent(
     IntakeSyncState state,
-    String caseId, {
+    Case result, {
     required bool applied,
   }) async {
     try {
       await _draftRepository.markSent(
         idempotencyKey: state.idempotencyKey,
         revision: state.revision,
-        caseId: caseId,
+        caseId: result.id,
+        caseTitle: result.title,
         applied: applied,
       );
 
