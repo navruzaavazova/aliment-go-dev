@@ -1,0 +1,23 @@
+name: alimony_core
+description: Доменное ядро Alimentgo — модели фактов дела и правила, не зависящие от платформы. Чистый Dart, без Flutter.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+
+resolution: workspace
+
+dependencies:
+  # Data classes
+  equatable: 2.1.0
+
+  # Аннотации моделей контракта; сами toJson/fromJson генерирует json_serializable.
+  json_annotation: 4.12.0
+
+dev_dependencies:
+  test: 1.31.1
+
+  # Кодогенерация моделей — `fvm dart run melos run gen`.
+  build_runner: 2.16.1
+  json_serializable: 6.14.1

@@ -14,6 +14,7 @@ workspace:
   - packages/core_contracts
   - packages/network
   - packages/common_base
+  - modules/alimony_core
   - modules/tokens
   - modules/debug_service
   - modules/ui_kit
@@ -31,6 +32,8 @@ dependencies:
     path: packages/network
   common_base:
     path: packages/common_base
+  alimony_core:
+    path: modules/alimony_core
   tokens:
     path: modules/tokens
   debug_service:
