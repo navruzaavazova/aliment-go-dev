@@ -580,4 +580,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get stubSituationAction => 'Назад к анкете';
+
+  @override
+  String get situationTitle => 'Опишите ситуацию';
+
+  @override
+  String situationCaseSubtitle(String title) {
+    return 'Дело · $title';
+  }
+
+  @override
+  String get situationPrompt =>
+      'Своими словами: что происходит, что делал пристав, что отвечал. Чем конкретнее, тем точнее план.';
+
+  @override
+  String get situationHintsLabel => 'Добавьте, если подходит';
+
+  @override
+  String get situationShortText =>
+      'Опишите ситуацию хотя бы парой предложений — иначе план будет общим';
+
+  @override
+  String get situationHintBailiffInactive => 'Пристав бездействует';
+
+  @override
+  String get situationHintHidesIncome => 'Скрывает доход';
+
+  @override
+  String get situationHintDebtorHiding => 'Должник скрывается';
+
+  @override
+  String get situationHintNotInitiated => 'Не возбуждено';
+
+  @override
+  String get situationHintProceedingsClosed => 'Производство окончено';
+
+  @override
+  String get situationPrevious => 'Прошлая ситуация';
+
+  @override
+  String get situationSubmit => 'Разобрать ситуацию';
+
+  @override
+  String get situationPrivacy =>
+      'Имена и адреса не передаются модели — только суть ситуации';
+
+  @override
+  String get situationWallTitle => 'Нужен аккаунт';
+
+  @override
+  String get situationWallText =>
+      'Разбор занимает до 20 секунд, а план и документы останутся в деле — к ним вы будете возвращаться месяцами. Регистрация займёт минуту, анкета и описание сохранены.';
+
+  @override
+  String get situationWallCreateAccount => 'Создать аккаунт';
+
+  @override
+  String get situationWallHaveAccount => 'У меня уже есть аккаунт';
+
+  @override
+  String get stubTurnTitle => 'Разбор запущен';
+
+  @override
+  String get stubTurnText => 'Экран ожидания появится в следующей задаче';
+
+  @override
+  String get stubTurnAction => 'К списку дел';
 }

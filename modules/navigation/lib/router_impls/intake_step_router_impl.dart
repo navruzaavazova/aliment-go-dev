@@ -29,7 +29,7 @@ class IntakeStepRouterImpl implements IntakeStepRouter {
   void openSituation(
     BuildContext context, {
     required String caseId,
-    String? caseTitle,
+    required String caseTitle,
   }) => unawaited(context.router.root.push(const SituationStubRoute()));
 
   /// С S4.1 — закрыть анкету целиком, молча (SPEC §7.5): черновик уже

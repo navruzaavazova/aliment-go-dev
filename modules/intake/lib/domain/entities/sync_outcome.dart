@@ -14,13 +14,12 @@ sealed class SyncOutcome extends Equatable {
 
 /// Факты на сервере. [caseId] — дело, в которое они ушли.
 final class SyncSynced extends SyncOutcome {
-  const SyncSynced(this.caseId, {this.caseTitle});
+  const SyncSynced(this.caseId, {required this.caseTitle});
 
   final String caseId;
 
-  /// Имя дела от сервера — `null`, если его не сохранили: состояние отправки
-  /// записано до AG-0011 или не записалось после ответа.
-  final String? caseTitle;
+  /// Имя дела, как его собрал сервер (`Case.title`) — шапка ситуации (D50).
+  final String caseTitle;
 
   @override
   List<Object?> get props => [caseId, caseTitle];

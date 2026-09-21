@@ -187,7 +187,8 @@ void main() {
         caseTitle: 'Дело о взыскании алиментов',
       );
       final key = IntakeStorageKey.draft.key;
-      final json = jsonDecode(secureStorage.values[key]!) as Map<String, dynamic>;
+      final json =
+          jsonDecode(secureStorage.values[key]!) as Map<String, dynamic>;
       (json['sync'] as Map<String, dynamic>).remove('case_title');
       secureStorage.values[key] = jsonEncode(json);
 

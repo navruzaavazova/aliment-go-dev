@@ -19,12 +19,12 @@ final class IntakeStepSavedCommand extends IntakeStepCommand {
 
 /// Анкета пройдена и ушла на сервер — к ситуации (S5) по делу [caseId] (D50).
 final class IntakeFinishedCommand extends IntakeStepCommand {
-  const IntakeFinishedCommand({required this.caseId, this.caseTitle});
+  const IntakeFinishedCommand({required this.caseId, required this.caseTitle});
 
   final String caseId;
 
-  /// Имя дела для подзаголовка S5; `null` — подзаголовка нет.
-  final String? caseTitle;
+  /// Имя дела для подзаголовка S5.
+  final String caseTitle;
 }
 
 /// Анкета сохранена, но не ушла на сервер — тост «Нет сети», человек

@@ -1,0 +1,320 @@
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:situation/domain/entities/situation_draft.dart';
+import 'package:situation/domain/entities/situation_hint.dart';
+import 'package:situation/domain/entities/submit_outcome.dart';
+import 'package:situation/domain/usecases/save_situation_draft_use_case.dart';
+import 'package:situation/presentation/bloc/situation_bloc.dart';
+import 'package:situation/presentation/situation_args.dart';
+
+import '../../support/commands.dart';
+import '../../support/situation_mocks.dart';
+
+void main() {
+  late SituationMocks mocks;
+
+  const caseId = 'case-1';
+  const previous =
+      'Пристав не отвечает на жалобы полгода.\n\n1. Пристав бездействует';
+  String text(int length) => List<String>.filled(length, 'а').join();
+  final enough = text(40);
+
+  setUpAll(
+    () => registerFallbackValue(
+      const SituationInput(caseId: caseId, text: '', hints: {}),
+    ),
+  );
+
+  setUp(() {
+    mocks = SituationMocks();
+    when(() => mocks.readDraft(any())).thenAnswer(
+      (_) async => const Result<AppFailure, SituationDraft?>.success(null),
+    );
+    when(() => mocks.saveDraft(any()))
+        .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
+  });
+
+  SituationBloc build({String? previousText}) => SituationBloc(
+    args: SituationArgs(
+      caseId: caseId,
+      caseTitle: 'Дело',
+      previousText: previousText,
+    ),
+    readDraft: mocks.readDraft,
+    saveDraft: mocks.saveDraft,
+    submit: mocks.submit,
+    draftDelay: const Duration(milliseconds: 10),
+  );
+
+  Future<SituationBloc> started({String? previousText}) async {
+    final bloc = build(previousText: previousText)
+      ..add(const SituationStartedEvent());
+    await pumpEventQueue();
+
+    return bloc;
+  }
+
+  Future<void> type(SituationBloc bloc, String value) async {
+    bloc.add(SituationTextChangedEvent(value));
+    await pumpEventQueue();
+  }
+
+  void whenSubmit(Result<AppFailure, SubmitOutcome> result) =>
+      when(() => mocks.submit(any())).thenAnswer((_) async => result);
+
+  group('Пороги кнопки и подсказка', () {
+    for (final (int length, bool canSubmit, bool hint) in <(int, bool, bool)>[
+      (0, false, false),
+      (1, false, true),
+      (39, false, true),
+      (40, true, false),
+      (2000, true, false),
+      (2001, false, false),
+    ]) {
+      test('$length символов: кнопка $canSubmit, подсказка $hint', () async {
+        final bloc = await started();
+
+        await type(bloc, text(length));
+
+        expect(bloc.state.canSubmit, canSubmit);
+        expect(bloc.state.showsShortHint, hint);
+        await bloc.close();
+      });
+    }
+
+    test('одни пробелы — не текст: ни кнопки, ни подсказки', () async {
+      final bloc = await started();
+
+      await type(bloc, text(0).padLeft(50));
+
+      expect(bloc.state.canSubmit, isFalse);
+      expect(bloc.state.showsShortHint, isFalse);
+      await bloc.close();
+    });
+
+    test('пока читается черновик, кнопка выключена', () {
+      final bloc = build();
+
+      expect(bloc.state.status, SituationStatus.loading);
+      expect(bloc.state.canSubmit, isFalse);
+    });
+  });
+
+  group('Черновик', () {
+    test('на входе — текст в поле и чипсы из черновика', () async {
+      when(() => mocks.readDraft(caseId)).thenAnswer(
+        (_) async => Result<AppFailure, SituationDraft?>.success(
+          SituationDraft(
+            text: enough,
+            hints: const {SituationHint.hidesIncome},
+          ),
+        ),
+      );
+      final bloc = build();
+      final commands = recordCommands(bloc);
+
+      bloc.add(const SituationStartedEvent());
+      await pumpEventQueue();
+
+      expect(bloc.state.text, enough);
+      expect(bloc.state.hints, {SituationHint.hidesIncome});
+      expect(bloc.state.canSubmit, isTrue);
+      expect((commands.single as SituationSetTextCommand).text, enough);
+      await bloc.close();
+    });
+
+    test('ввод пишется одним разом после паузы', () async {
+      final bloc = await started();
+
+      await type(bloc, 'При');
+      await type(bloc, 'Пристав');
+      bloc.add(const SituationHintToggledEvent(SituationHint.debtorHiding));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      final saved =
+          verify(() => mocks.saveDraft(captureAny())).captured.single
+              as SituationInput;
+      expect(saved.text, 'Пристав');
+      expect(saved.hints, {SituationHint.debtorHiding});
+      await bloc.close();
+    });
+
+    test('ушли раньше паузы — ввод дописывается при закрытии', () async {
+      final bloc = await started();
+
+      await type(bloc, 'Пристав');
+      await bloc.close();
+
+      verify(() => mocks.saveDraft(any())).called(1);
+    });
+
+    test('ничего не меняли — при закрытии не пишем', () async {
+      final bloc = await started();
+
+      await bloc.close();
+
+      verifyNever(() => mocks.saveDraft(any()));
+    });
+  });
+
+  group('Чипсы', () {
+    test('ни одна не отмечена; нажатие отмечает и снимает', () async {
+      final bloc = await started();
+      expect(bloc.state.hints, isEmpty);
+
+      bloc.add(const SituationHintToggledEvent(SituationHint.notInitiated));
+      await pumpEventQueue();
+      expect(bloc.state.hints, {SituationHint.notInitiated});
+
+      bloc.add(const SituationHintToggledEvent(SituationHint.notInitiated));
+      await pumpEventQueue();
+      expect(bloc.state.hints, isEmpty);
+      await bloc.close();
+    });
+
+    test('текст поля чипсы не меняют', () async {
+      final bloc = await started();
+      await type(bloc, 'Пристав');
+
+      bloc.add(const SituationHintToggledEvent(SituationHint.bailiffInactive));
+      await pumpEventQueue();
+
+      expect(bloc.state.text, 'Пристав');
+      await bloc.close();
+    });
+  });
+
+  group('Прошлая ситуация', () {
+    test('видна только под пустым полем и при тексте прошлого хода', () async {
+      final without = await started();
+      expect(without.state.showsPrevious, isFalse);
+      await without.close();
+
+      final bloc = await started(previousText: previous);
+      expect(bloc.state.showsPrevious, isTrue);
+      await type(bloc, 'П');
+      expect(bloc.state.showsPrevious, isFalse);
+      await bloc.close();
+    });
+
+    test('подставляет текст как есть — в поле и в состояние', () async {
+      final bloc = await started(previousText: previous);
+      final commands = recordCommands(bloc);
+
+      bloc.add(const SituationPreviousInsertedEvent());
+      await pumpEventQueue();
+
+      expect(bloc.state.text, previous);
+      expect((commands.single as SituationSetTextCommand).text, previous);
+      expect(bloc.state.showsPrevious, isFalse);
+      await bloc.close();
+    });
+  });
+
+  group('Разобрать ситуацию', () {
+    Future<(SituationBloc, List<SituationCommand>)> submit() async {
+      final bloc = await started();
+      final commands = recordCommands(bloc);
+      await type(bloc, enough);
+      bloc.add(const SituationSubmittedEvent());
+      await pumpEventQueue();
+
+      return (bloc, commands);
+    }
+
+    test('короткий текст — запроса нет', () async {
+      final bloc = await started();
+      await type(bloc, text(39));
+
+      bloc.add(const SituationSubmittedEvent());
+      await pumpEventQueue();
+
+      verifyNever(() => mocks.submit(any()));
+      await bloc.close();
+    });
+
+    test('ход принят — к ожиданию, кнопка остаётся крутиться', () async {
+      whenSubmit(const Result.success(SubmitAccepted('turn-1')));
+
+      final (bloc, commands) = await submit();
+
+      final command = commands.single as SituationOpenTurnCommand;
+      expect(command.caseId, caseId);
+      expect(command.turnId, 'turn-1');
+      expect(bloc.state.isSubmitting, isTrue);
+      await bloc.close();
+      // Черновик уже стёрт use case'ом — закрытие его не воскрешает.
+      verifyNever(() => mocks.saveDraft(any()));
+    });
+
+    test('ход уже идёт — к нему', () async {
+      whenSubmit(const Result.success(SubmitTurnInProgress('turn-0')));
+
+      final (bloc, commands) = await submit();
+
+      expect((commands.single as SituationOpenTurnCommand).turnId, 'turn-0');
+      await bloc.close();
+    });
+
+    test('сессии нет — стена, экран снова редактируется', () async {
+      whenSubmit(const Result.success(SubmitNeedsAccount()));
+
+      final (bloc, commands) = await submit();
+
+      expect(commands.single, isA<SituationShowAccountWallCommand>());
+      expect(bloc.state.status, SituationStatus.editing);
+      expect(bloc.state.text, enough);
+      await bloc.close();
+    });
+
+    test('нет сети — тост, текст на месте', () async {
+      whenSubmit(const Result.failure(NoConnectionFailure()));
+
+      final (bloc, commands) = await submit();
+
+      expect(commands.single, isA<SituationNoConnectionCommand>());
+      expect(bloc.state.canSubmit, isTrue);
+      await bloc.close();
+    });
+
+    test('422 и прочее — «Что-то пошло не так»', () async {
+      whenSubmit(const Result.failure(NetworkInfraFailure(statusCode: 500)));
+
+      final (bloc, commands) = await submit();
+
+      expect(commands.single, isA<SituationSomethingWentWrongCommand>());
+      await bloc.close();
+    });
+
+    test('401 — без тоста: на вход уводит конец сессии', () async {
+      whenSubmit(const Result.failure(UnauthorizedFailure(statusCode: 401)));
+
+      final (bloc, commands) = await submit();
+
+      expect(commands, isEmpty);
+      await bloc.close();
+    });
+
+    test('в полёте ввод и повторное нажатие не проходят', () async {
+      when(() => mocks.submit(any())).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        return const Result.success(SubmitAccepted('turn-1'));
+      });
+      final bloc = await started();
+      await type(bloc, enough);
+
+      bloc
+        ..add(const SituationSubmittedEvent())
+        ..add(const SituationSubmittedEvent());
+      await pumpEventQueue();
+      await type(bloc, 'другое');
+
+      expect(bloc.state.text, enough);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      verify(() => mocks.submit(any())).called(1);
+      await bloc.close();
+    });
+  });
+}

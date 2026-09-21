@@ -54,7 +54,7 @@ void main() {
   ).thenAnswer((_) async => Result<AppFailure, SyncOutcome>.success(outcome));
 
   test('шаг проходится пустым: сохранён черновик как есть', () async {
-    whenSync(const SyncSynced('case-1'));
+    whenSync(const SyncSynced('case-1', caseTitle: 'Дело'));
     final bloc = build()..add(const SubmissionsSubmittedEvent());
     await pumpEventQueue();
 
@@ -112,17 +112,20 @@ void main() {
       await bloc.close();
     });
 
-    test('дело удалено — команд нет: диалог показывает корень анкеты', () async {
-      whenSync(const SyncCaseGone());
-      final bloc = build();
-      final commands = recordCommands(bloc);
+    test(
+      'дело удалено — команд нет: диалог показывает корень анкеты',
+      () async {
+        whenSync(const SyncCaseGone());
+        final bloc = build();
+        final commands = recordCommands(bloc);
 
-      bloc.add(const SubmissionsSubmittedEvent());
-      await pumpEventQueue();
+        bloc.add(const SubmissionsSubmittedEvent());
+        await pumpEventQueue();
 
-      expect(commands, isEmpty);
-      await bloc.close();
-    });
+        expect(commands, isEmpty);
+        await bloc.close();
+      },
+    );
   });
 
   test('черновик не записался — тост, отправки нет', () async {

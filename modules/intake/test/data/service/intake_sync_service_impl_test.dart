@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
@@ -237,7 +238,10 @@ void main() {
 
         whenCreate().thenAnswer((_) async => caseWith(caseId));
         whenPatch().thenAnswer((_) async => caseWith(caseId));
-        expect(await service.sync(), const SyncSynced(caseId, caseTitle: caseTitle));
+        expect(
+          await service.sync(),
+          const SyncSynced(caseId, caseTitle: caseTitle),
+        );
 
         final keys = verify(
           () => caseRepository.createCase(
@@ -269,7 +273,10 @@ void main() {
       whenCreate().thenAnswer((_) async => caseWith(caseId));
       whenPatch().thenAnswer((_) async => caseWith(caseId));
 
-      expect(await service.sync(), const SyncSynced(caseId, caseTitle: caseTitle));
+      expect(
+        await service.sync(),
+        const SyncSynced(caseId, caseTitle: caseTitle),
+      );
 
       final patch =
           verify(
@@ -328,7 +335,10 @@ void main() {
       await draftRepository.save(draft);
       await service.sync();
 
-      expect(await service.sync(), const SyncSynced(caseId, caseTitle: caseTitle));
+      expect(
+        await service.sync(),
+        const SyncSynced(caseId, caseTitle: caseTitle),
+      );
       verify(
         () => caseRepository.createCase(
           any(),
@@ -389,5 +399,53 @@ void main() {
       verify(() => logger.error(any(), any(), message: any(named: 'message')))
           .called(1);
     });
+  });
+
+  group('Имя дела (D50)', () {
+    test('отправлять нечего — отдаёт сохранённое имя без запроса', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+      clearInteractions(caseRepository);
+
+      expect(
+        await service.sync(),
+        const SyncSynced(caseId, caseTitle: caseTitle),
+      );
+      verifyZeroInteractions(caseRepository);
+    });
+
+    test(
+      'конверт до AG-0011 без имени — снимок досылается ради title',
+      () async {
+        await draftRepository.save(draft);
+        await draftRepository.markSent(
+          idempotencyKey: 'uuid-2',
+          revision: 1,
+          caseId: caseId,
+          caseTitle: caseTitle,
+        );
+        // Имя стирается, как будто конверт записан до AG-0011.
+        final key = secureStorage.values.keys.single;
+        final json =
+            jsonDecode(secureStorage.values[key]!) as Map<String, dynamic>;
+        (json['sync'] as Map<String, dynamic>).remove('case_title');
+        secureStorage.values[key] = jsonEncode(json);
+        whenPatch().thenAnswer((_) async => caseWith(caseId));
+
+        expect(
+          await service.sync(),
+          const SyncSynced(caseId, caseTitle: caseTitle),
+        );
+        verify(
+          () => caseRepository.patchFacts(
+            caseId: caseId,
+            patch: any(named: 'patch'),
+          ),
+        ).called(1);
+        final (_, sync) = (await draftRepository.readForSync())!;
+        expect(sync.caseTitle, caseTitle);
+      },
+    );
   });
 }

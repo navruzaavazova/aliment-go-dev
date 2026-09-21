@@ -82,10 +82,14 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
     final (draft, state) = stored;
     final caseId = state.caseId;
 
+    final caseTitle = state.caseTitle;
+
+    // Отправлять нечего. Исключение — дело есть, а имени нет (конверт
+    // до AG-0011): снимок досылается ещё раз ради `title` из ответа —
+    // без него ситуации нечего показать в шапке (D50).
     if (!state.hasPendingChanges) {
-      return caseId == null
-          ? const SyncDeferred()
-          : SyncSynced(caseId, caseTitle: state.caseTitle);
+      if (caseId == null) return const SyncDeferred();
+      if (caseTitle != null) return SyncSynced(caseId, caseTitle: caseTitle);
     }
 
     // `POST` с этим ключом уже уходил — сервер мог создать дело, и тело
@@ -106,11 +110,7 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
             )
           : await _caseRepository.patchFacts(caseId: caseId, patch: snapshot);
 
-      final isMarked = await _markSent(
-        state,
-        result,
-        applied: !isCreateRetry,
-      );
+      final isMarked = await _markSent(state, result, applied: !isCreateRetry);
 
       // Повтор отдал дело со старыми фактами — снимок досылается сразу,
       // не дожидаясь следующего шага. Не записался `case_id` — не крутимся:

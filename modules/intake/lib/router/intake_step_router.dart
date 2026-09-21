@@ -12,7 +12,7 @@ abstract interface class IntakeStepRouter {
   void openSituation(
     BuildContext context, {
     required String caseId,
-    String? caseTitle,
+    required String caseTitle,
   });
 
   /// «Назад» в шапке: предыдущий шаг с введённым на нём; с S4.1 — выход

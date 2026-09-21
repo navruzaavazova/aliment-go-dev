@@ -13,7 +13,8 @@ import 'package:intake/domain/entities/sync_outcome.dart';
 abstract interface class IntakeSyncService {
   /// Отправить то, что лежит в хранилище. Исключений не бросает: «не ушло» —
   /// обычное состояние анкеты, а не ошибка экрана. Отправлять нечего —
-  /// [SyncDeferred], если дела ещё нет, иначе [SyncSynced].
+  /// [SyncDeferred], если дела ещё нет, иначе [SyncSynced]; не знаем имени
+  /// дела — снимок досылается ради него.
   Future<SyncOutcome> sync();
 
   /// Закрывает [outcomes]. Зовёт DI при дропе скоупа.
