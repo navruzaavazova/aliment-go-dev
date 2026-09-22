@@ -261,6 +261,31 @@ void main() {
       expect(server.bodies, isEmpty);
     });
 
+    testWidgets('вошёл со стены, «назад» до S2 — кнопки входа нет', (
+      tester,
+    ) async {
+      final router = await pumpPending(tester);
+      // Гостю S2 показал кнопку входа — она лежит под S5.
+      expect(
+        find.text('У меня уже есть аккаунт', skipOffstage: false),
+        findsOneWidget,
+      );
+      await analyze(tester);
+      await tester.tap(find.text('У меня уже есть аккаунт'));
+      await tester.pumpAndSettle();
+      stubSession(tokensService, isLive: true);
+      const LoginRouterImpl(exit: back)
+          .goToHome(contextOf<LoginScreen>(tester));
+      await tester.pumpAndSettle();
+
+      await router.maybePop();
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[CasesStubRoute.name]);
+      expect(find.text('Заполнить анкету'), findsOneWidget);
+      expect(find.text('У меня уже есть аккаунт'), findsNothing);
+    });
+
     testWidgets('стена → S1.2 → S1.3 → код — S5, S1.4 нет', (tester) async {
       final router = await pumpPending(tester);
       await analyze(tester);

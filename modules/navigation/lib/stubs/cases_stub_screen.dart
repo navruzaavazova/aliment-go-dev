@@ -9,6 +9,10 @@ import 'package:ui_kit/ui_kit.dart';
 ///
 /// «Заполнить анкету» открывает анкету — гостю тоже (D51). Гостю под ней
 /// «У меня уже есть аккаунт» — вход S1.1 без анкеты; вошедший её не видит.
+///
+/// Сессия проверяется при открытии и каждый раз, когда заглушка снова
+/// наверху: вход со стены S5 возвращает на S5, а не пересобирает стек, и S2
+/// под анкетой узнаёт о входе, только когда к нему вернулись «назад».
 /// Тексты черновые, место и вид второй кнопки — ⏳ Q32.
 // TODO(Javoh): удалить вместе с приходом фичи `cases`; роут `/cases`
 // и его место в графе остаются.
@@ -33,14 +37,38 @@ class _CasesStubScreenState extends State<CasesStubScreen> {
   /// не увидел её на мгновение.
   bool? _isGuest;
 
+  /// Анимация экрана поверх заглушки: вернулась в `dismissed` — экран
+  /// сверху сняли, заглушка снова наверху. Роутер auto_route о снятии
+  /// страницы «назад» слушателей не оповещает, поэтому — через маршрут.
+  Animation<double>? _covered;
+
   @override
   void initState() {
     super.initState();
     unawaited(_checkSession());
   }
 
-  /// После входа заглушка собирается заново (`replaceAll`) — проверки
-  /// на входе в экран хватает.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final covered = ModalRoute.of(context)?.secondaryAnimation;
+    if (covered == _covered) return;
+
+    _covered?.removeStatusListener(_onCoveredStatus);
+    _covered = covered?..addStatusListener(_onCoveredStatus);
+  }
+
+  @override
+  void dispose() {
+    _covered?.removeStatusListener(_onCoveredStatus);
+    super.dispose();
+  }
+
+  void _onCoveredStatus(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed) unawaited(_checkSession());
+  }
+
   Future<void> _checkSession() async {
     final hasSession = await widget.hasSession();
     if (mounted) setState(() => _isGuest = !hasSession);
