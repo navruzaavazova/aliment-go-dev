@@ -27,7 +27,7 @@ class SituationScreen extends StatelessWidget {
       create: (_) =>
           module.get<SituationBloc>(param1: args)
             ..add(const SituationStartedEvent()),
-      child: SituationView(caseTitle: args.caseTitle, router: router),
+      child: SituationView(router: router),
     ),
   );
 }

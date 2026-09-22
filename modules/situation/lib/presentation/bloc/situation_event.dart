@@ -32,3 +32,10 @@ final class SituationPreviousInsertedEvent extends SituationEvent {
 final class SituationSubmittedEvent extends SituationEvent {
   const SituationSubmittedEvent();
 }
+
+/// Дело из анкеты появилось — например, фоновый перенос после входа (D51).
+final class SituationCaseCreatedEvent extends SituationEvent {
+  const SituationCaseCreatedEvent(this.caseRef);
+
+  final CaseRef caseRef;
+}

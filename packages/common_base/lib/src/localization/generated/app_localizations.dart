@@ -1072,6 +1072,12 @@ abstract class AppLocalizations {
   /// **'Опишите ситуацию'**
   String get situationTitle;
 
+  /// S5 без дела (гость, дело из анкеты ещё не создано, D51): имя дела в подзаголовке «Дело · …». Согласовано владельцем.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое дело'**
+  String get situationNewCase;
+
   /// S5 (SPEC модуля 04 §3): подзаголовок шапки — имя дела, как его собрал сервер.
   ///
   /// In ru, this message translates to:

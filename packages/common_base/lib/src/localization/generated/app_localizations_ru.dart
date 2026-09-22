@@ -576,6 +576,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get situationTitle => 'Опишите ситуацию';
 
   @override
+  String get situationNewCase => 'Новое дело';
+
+  @override
   String situationCaseSubtitle(String title) {
     return 'Дело · $title';
   }

@@ -232,4 +232,34 @@ void main() {
     expect(secureStorage.values, isEmpty);
     expect(await repository.read('case-2'), isNull);
   });
+
+  group('rebind (D51)', () {
+    test('черновик без дела переходит к делу', () async {
+      await repository.saveInput('pending', text: 'гость', hints: const {});
+
+      await repository.rebind(from: 'pending', to: 'case-1');
+
+      expect(await repository.read('pending'), isNull);
+      expect((await repository.read('case-1'))?.text, 'гость');
+    });
+
+    test('у дела свой черновик — он остаётся, старый стёрт', () async {
+      await repository.saveInput('pending', text: 'старое', hints: const {});
+      await repository.saveInput('case-1', text: 'свежее', hints: const {});
+
+      await repository.rebind(from: 'pending', to: 'case-1');
+
+      expect(await repository.read('pending'), isNull);
+      expect((await repository.read('case-1'))?.text, 'свежее');
+    });
+
+    test('переносить нечего — черновики других дел целы', () async {
+      await repository.saveInput('case-2', text: 'другое', hints: const {});
+
+      await repository.rebind(from: 'pending', to: 'case-1');
+
+      expect(await repository.read('case-1'), isNull);
+      expect((await repository.read('case-2'))?.text, 'другое');
+    });
+  });
 }

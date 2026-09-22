@@ -726,6 +726,10 @@
   "@situationTitle": {
     "description": "S5 (SPEC модуля 04 §3): заголовок шапки."
   },
+  "situationNewCase": "Новое дело",
+  "@situationNewCase": {
+    "description": "S5 без дела (гость, дело из анкеты ещё не создано, D51): имя дела в подзаголовке «Дело · …». Согласовано владельцем."
+  },
   "situationCaseSubtitle": "Дело · {title}",
   "@situationCaseSubtitle": {
     "description": "S5 (SPEC модуля 04 §3): подзаголовок шапки — имя дела, как его собрал сервер.",

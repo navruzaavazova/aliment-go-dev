@@ -74,6 +74,31 @@ class SituationDraftRepositoryImpl implements SituationDraftRepository {
   Future<void> remove(String caseId) => _update(caseId, (_) => null);
 
   @override
+  Future<void> rebind({required String from, required String to}) =>
+      _exclusive(() async {
+        final loaded = await _load();
+        final drafts = loaded.drafts;
+        if (loaded.isUnreadable || drafts == null) return;
+
+        final moving = drafts[from];
+        if (moving == null) return;
+
+        try {
+          await _write(
+            Map<String, SituationDraft>.of(drafts)
+              ..remove(from)
+              ..putIfAbsent(to, () => moving),
+          );
+        } on Object catch (error, stackTrace) {
+          _logger.error(
+            error.runtimeType,
+            stackTrace,
+            message: 'Черновик ситуации не перенесён к делу',
+          );
+        }
+      });
+
+  @override
   Future<void> clear() => _exclusive(() async {
     try {
       await _delete();

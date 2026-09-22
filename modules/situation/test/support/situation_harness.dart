@@ -58,7 +58,9 @@ class SituationTestDiModule extends SituationDiModule {
           args: args,
           readDraft: mocks.readDraft,
           saveDraft: mocks.saveDraft,
+          attachDraft: mocks.attachDraft,
           submit: mocks.submit,
+          pendingCase: mocks.pendingCase,
         ),
       );
 }
@@ -71,6 +73,8 @@ class SituationHarness {
       (_) async => const Result<AppFailure, SituationDraft?>.success(null),
     );
     when(() => mocks.saveDraft(any()))
+        .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
+    when(() => mocks.attachDraft(any()))
         .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
   }
 
@@ -93,9 +97,10 @@ class SituationHarness {
   late final SituationTestDiModule module = SituationTestDiModule(mocks);
 
   /// S5 в корпусе макета: безопасная зона 58 · 34, [keyboard] — высота
-  /// открытой клавиатуры.
+  /// открытой клавиатуры. [isPending] — S5 после анкеты без дела (D51).
   Future<void> pump(
     WidgetTester tester, {
+    bool isPending = false,
     String caseTitle = caseTitle,
     String? previousText,
     double textScale = 1,
@@ -127,11 +132,13 @@ class SituationHarness {
           child: navigator ?? const SizedBox.shrink(),
         ),
         home: SituationScreen(
-          args: SituationArgs(
-            caseId: caseId,
-            caseTitle: caseTitle,
-            previousText: previousText,
-          ),
+          args: isPending
+              ? const SituationArgs.pending()
+              : SituationArgs.existing(
+                  caseId: caseId,
+                  caseTitle: caseTitle,
+                  previousText: previousText,
+                ),
           router: router,
           module: module,
         ),

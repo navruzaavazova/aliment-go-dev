@@ -18,16 +18,9 @@ import 'package:ui_kit/ui_kit.dart';
 /// приватности клавиатурой не закрывается (design.md §3). Контроллер поля
 /// живёт здесь: блок держит значение для правил, текст поля — забота экрана.
 class SituationView extends StatefulWidget {
-  const SituationView({
-    required this.router,
-    required this.caseTitle,
-    super.key,
-  });
+  const SituationView({required this.router, super.key});
 
   final SituationRouter router;
-
-  /// Имя дела для подзаголовка «Дело · …».
-  final String caseTitle;
 
   @override
   State<SituationView> createState() => _SituationViewState();
@@ -84,7 +77,9 @@ class _SituationViewState extends State<SituationView>
                 bottom: false,
                 child: ScreenHeader(
                   title: locale.situationTitle,
-                  subtitle: locale.situationCaseSubtitle(widget.caseTitle),
+                  subtitle: locale.situationCaseSubtitle(
+                    state.caseTitle ?? locale.situationNewCase,
+                  ),
                   onLeadingTap: () => widget.router.goBack(context),
                 ),
               ),

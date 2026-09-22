@@ -2,23 +2,33 @@ import 'package:equatable/equatable.dart';
 
 /// С чем открывается S5.
 ///
-/// - [caseId] — дело, по которому пойдёт ход; без него S5 не открывается
-///   (после анкеты — D50).
-/// - [caseTitle] — подзаголовок «Дело · …»: у `ScreenHeader back` он
-///   обязателен (SPEC кита §4).
-/// - [previousText] — `facts.situation.text` прошлого хода: вход «Ситуация
-///   изменилась» с S3/S8 (придёт с модулем «Дело»). Есть — под пустым полем
-///   кнопка «Прошлая ситуация».
+/// - [SituationArgs.pending] — после анкеты: дела может ещё не быть (гость,
+///   не ушла отправка). S5 найдёт дело из анкеты или создаст его на первом
+///   «Разобрать» (D51); до того шапка — «Дело · Новое дело».
+/// - [SituationArgs.existing] — по готовому делу: вход «Ситуация изменилась»
+///   с S3/S8 (придёт с модулем «Дело»).
+///
+/// [caseTitle] — подзаголовок «Дело · …». [previousText] —
+/// `facts.situation.text` прошлого хода: есть — под пустым полем кнопка
+/// «Прошлая ситуация».
 class SituationArgs extends Equatable {
-  const SituationArgs({
-    required this.caseId,
-    required this.caseTitle,
+  const SituationArgs.pending()
+    : caseId = null,
+      caseTitle = null,
+      previousText = null;
+
+  const SituationArgs.existing({
+    required String this.caseId,
+    required String this.caseTitle,
     this.previousText,
   });
 
-  final String caseId;
-  final String caseTitle;
+  final String? caseId;
+  final String? caseTitle;
   final String? previousText;
+
+  /// Дело из анкеты, которое ещё может быть не создано.
+  bool get isPending => caseId == null;
 
   @override
   List<Object?> get props => <Object?>[caseId, caseTitle, previousText];

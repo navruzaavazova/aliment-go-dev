@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:situation/domain/entities/situation_draft.dart';
 import 'package:situation/domain/entities/situation_hint.dart';
 import 'package:situation/domain/entities/submit_outcome.dart';
+import 'package:situation/domain/failures/case_not_created_failure.dart';
+import 'package:situation/domain/repository_interfaces/situation_draft_repository.dart';
 import 'package:situation/domain/usecases/save_situation_draft_use_case.dart';
 import 'package:situation/presentation/bloc/situation_bloc.dart';
 import 'package:situation/presentation/situation_args.dart';
@@ -36,27 +39,39 @@ void main() {
     );
     when(() => mocks.saveDraft(any()))
         .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
+    when(() => mocks.attachDraft(any()))
+        .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
   });
+
+  tearDown(() => mocks.pendingCase.dispose());
 
   SituationBloc build({
     String? previousText,
+    bool isPending = false,
     Duration draftDelay = const Duration(days: 1),
   }) => SituationBloc(
-    args: SituationArgs(
-      caseId: caseId,
-      caseTitle: 'Дело',
-      previousText: previousText,
-    ),
+    args: isPending
+        ? const SituationArgs.pending()
+        : SituationArgs.existing(
+            caseId: caseId,
+            caseTitle: 'Дело',
+            previousText: previousText,
+          ),
     readDraft: mocks.readDraft,
     saveDraft: mocks.saveDraft,
+    attachDraft: mocks.attachDraft,
     submit: mocks.submit,
+    pendingCase: mocks.pendingCase,
     // Таймер дебаунса в тестах не срабатывает сам: реальные миллисекунды
     // под нагрузкой прогона флакают. Паузу проверяет тест в `fakeAsync`.
     draftDelay: draftDelay,
   );
 
-  Future<SituationBloc> started({String? previousText}) async {
-    final bloc = build(previousText: previousText)
+  Future<SituationBloc> started({
+    String? previousText,
+    bool isPending = false,
+  }) async {
+    final bloc = build(previousText: previousText, isPending: isPending)
       ..add(const SituationStartedEvent());
     await pumpEventQueue();
 
@@ -253,7 +268,11 @@ void main() {
     });
 
     test('ход принят — к ожиданию, кнопка остаётся крутиться', () async {
-      whenSubmit(const Result.success(SubmitAccepted('turn-1')));
+      whenSubmit(
+        const Result.success(
+          SubmitAccepted(caseId: 'case-1', turnId: 'turn-1'),
+        ),
+      );
 
       final (bloc, commands) = await submit();
 
@@ -267,7 +286,11 @@ void main() {
     });
 
     test('ход уже идёт — к нему', () async {
-      whenSubmit(const Result.success(SubmitTurnInProgress('turn-0')));
+      whenSubmit(
+        const Result.success(
+          SubmitTurnInProgress(caseId: 'case-1', turnId: 'turn-0'),
+        ),
+      );
 
       final (bloc, commands) = await submit();
 
@@ -327,9 +350,104 @@ void main() {
       await type(bloc, 'другое');
 
       expect(bloc.state.text, enough);
-      response.complete(const Result.success(SubmitAccepted('turn-1')));
+      response.complete(
+        const Result.success(
+          SubmitAccepted(caseId: 'case-1', turnId: 'turn-1'),
+        ),
+      );
       await pumpEventQueue();
       verify(() => mocks.submit(any())).called(1);
+      await bloc.close();
+    });
+  });
+
+  group('Дело из анкеты (D51)', () {
+    const created = CaseRef(id: 'case-9', title: 'Иванов П. А.');
+
+    test('дела нет — шапки нет, черновик под служебным ключом', () async {
+      final bloc = await started(isPending: true);
+
+      expect(bloc.state.caseId, isNull);
+      expect(bloc.state.caseTitle, isNull);
+      verify(() => mocks.readDraft(SituationDraftRepository.pendingKey))
+          .called(1);
+      verifyNever(() => mocks.attachDraft(any()));
+      await bloc.close();
+    });
+
+    test('дело уже есть — его имя, черновик переходит к нему', () async {
+      mocks.pendingCase.existing = created;
+
+      final bloc = await started(isPending: true);
+
+      expect(bloc.state.caseId, created.id);
+      expect(bloc.state.caseTitle, created.title);
+      verifyInOrder(<void Function()>[
+        () => mocks.attachDraft(created.id),
+        () => mocks.readDraft(created.id),
+      ]);
+      await bloc.close();
+    });
+
+    test('дело появилось позже — шапка и черновик у дела', () async {
+      final bloc = await started(isPending: true);
+
+      mocks.pendingCase.announce(created);
+      await pumpEventQueue();
+      await type(bloc, enough);
+      await bloc.close();
+
+      expect(bloc.state.caseTitle, created.title);
+      verify(() => mocks.attachDraft(created.id)).called(1);
+      final saved =
+          verify(() => mocks.saveDraft(captureAny())).captured.last
+              as SituationInput;
+      expect(saved.caseId, created.id);
+    });
+
+    test('по готовому делу событий создания не слушает', () async {
+      final bloc = await started();
+
+      mocks.pendingCase.announce(created);
+      await pumpEventQueue();
+
+      expect(bloc.state.caseId, caseId);
+      verifyNever(() => mocks.attachDraft(any()));
+      await bloc.close();
+    });
+
+    test('ход принят по только что созданному делу — S6 этого дела', () async {
+      whenSubmit(
+        const Result.success(
+          SubmitAccepted(caseId: 'case-9', turnId: 'turn-1'),
+        ),
+      );
+      final bloc = await started(isPending: true);
+      final commands = recordCommands(bloc);
+      await type(bloc, enough);
+
+      bloc.add(const SituationSubmittedEvent());
+      await pumpEventQueue();
+
+      final command = commands.single as SituationOpenTurnCommand;
+      expect(command.caseId, 'case-9');
+      await bloc.close();
+    });
+
+    test('дело не создалось — «Что-то пошло не так», текст на месте', () async {
+      whenSubmit(
+        const Result.failure(CaseNotCreatedFailure(message: 'server')),
+      );
+      final bloc = await started(isPending: true);
+      final commands = recordCommands(bloc);
+      await type(bloc, enough);
+
+      bloc.add(const SituationSubmittedEvent());
+      await pumpEventQueue();
+
+      expect(commands.single, isA<SituationSomethingWentWrongCommand>());
+      expect(bloc.state.text, enough);
+      expect(bloc.state.status, SituationStatus.editing);
       await bloc.close();
     });
   });

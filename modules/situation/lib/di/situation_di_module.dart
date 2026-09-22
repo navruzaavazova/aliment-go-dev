@@ -5,6 +5,7 @@ import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:situation/data/repository/situation_draft_repository_impl.dart';
 import 'package:situation/domain/repository_interfaces/situation_draft_repository.dart';
+import 'package:situation/domain/usecases/attach_situation_draft_use_case.dart';
 import 'package:situation/domain/usecases/read_situation_draft_use_case.dart';
 import 'package:situation/domain/usecases/save_situation_draft_use_case.dart';
 import 'package:situation/domain/usecases/submit_situation_use_case.dart';
@@ -48,11 +49,18 @@ class SituationDiModule extends BaseDiModule {
         ),
       )
       ..registerFactory(
+        () => AttachSituationDraftUseCase(
+          repository: getIt<SituationDraftRepository>(),
+        ),
+      )
+      ..registerFactory(
         () => SubmitSituationUseCase(
           tokensService: getIt<TokensService>(),
           turnRepository: getIt<TurnRepository>(),
+          pendingCase: getIt<PendingCaseService>(),
           draftRepository: getIt<SituationDraftRepository>(),
           uuid: getIt<UuidGenerator>(),
+          logger: getIt<Logger>(),
         ),
       )
       ///
@@ -62,7 +70,9 @@ class SituationDiModule extends BaseDiModule {
           args: args,
           readDraft: getIt<ReadSituationDraftUseCase>(),
           saveDraft: getIt<SaveSituationDraftUseCase>(),
+          attachDraft: getIt<AttachSituationDraftUseCase>(),
           submit: getIt<SubmitSituationUseCase>(),
+          pendingCase: getIt<PendingCaseService>(),
         ),
       );
   }
