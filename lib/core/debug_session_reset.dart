@@ -4,7 +4,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:debug_service/debug_service.dart';
 
 /// «Сбросить сессию» из дебаг-меню: согласие S0, черновик регистрации
-/// и локальные данные фич ([LocalDataReset] — черновик анкеты) стираются,
+/// и локальные данные фич ([LocalDataReset] — черновики анкеты и ситуации) стираются,
 /// пару токенов чистит рестарт. Приложение стартует как после установки (S0).
 /// Нужно для прогонов входа против Mockoon.
 class DebugSessionReset {

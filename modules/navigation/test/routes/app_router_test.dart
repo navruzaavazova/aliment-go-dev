@@ -28,6 +28,7 @@ void main() {
         '/cases',
         '/intake',
         '/situation',
+        '/turn',
       ]);
       expect(router.routes.first.initial, isTrue);
       expect(router.routes.first.name, StartRoute.name);
@@ -65,11 +66,15 @@ void main() {
       expect(steps.where((route) => route.initial), isEmpty);
     });
 
-    test('гвард висит на анкете и ситуации', () {
+    test('гвард висит на анкете, ситуации и ходе', () {
       final guarded = <String?, int>{
         for (final route in router.routes) route.name: route.guards.length,
       };
-      const protected = <String>[IntakeFlowRoute.name, SituationStubRoute.name];
+      const protected = <String>[
+        IntakeFlowRoute.name,
+        SituationRoute.name,
+        TurnStubRoute.name,
+      ];
 
       for (final name in protected) {
         expect(guarded[name], 1, reason: name);

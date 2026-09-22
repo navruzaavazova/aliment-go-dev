@@ -39,6 +39,10 @@ dependencies:
   intake:
     path: ../intake
 
+  # Ситуация S5: экран, аргументы, интерфейс роутера и стена аккаунта.
+  situation:
+    path: ../situation
+
   # EmptyState и тема заглушек до появления реальных экранов.
   ui_kit:
     path: ../ui_kit

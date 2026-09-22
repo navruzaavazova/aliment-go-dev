@@ -170,11 +170,13 @@ void main() {
     expect(stackOf(router), <String?>[
       CasesStubRoute.name,
       IntakeFlowRoute.name,
-      SituationStubRoute.name,
+      SituationRoute.name,
     ]);
 
-    await tester.tap(find.text('Назад к анкете'));
-    await tester.pumpAndSettle();
+    // Ситуация открылась с делом из ответа сервера (D50).
+    expect(find.text('Дело · Дело о взыскании алиментов'), findsOneWidget);
+
+    await tapBack(tester);
 
     expect(stackOf(router).last, IntakeFlowRoute.name);
     expect(intakeStackOf(router).last, IntakeSubmissionsRoute.name);

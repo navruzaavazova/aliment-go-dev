@@ -573,15 +573,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stubCasesAction => 'Заполнить анкету';
 
   @override
-  String get stubSituationTitle => 'Описание ситуации ещё не готово';
-
-  @override
-  String get stubSituationText => 'Экран появится в следующей задаче';
-
-  @override
-  String get stubSituationAction => 'Назад к анкете';
-
-  @override
   String get situationTitle => 'Опишите ситуацию';
 
   @override

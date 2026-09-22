@@ -14,6 +14,7 @@ import 'package:intake/intake.dart';
 import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:situation/situation.dart';
 import 'package:tokens/tokens.dart';
 
 void main() {
@@ -56,7 +57,13 @@ void main() {
       expect(getIt<UuidGenerator>().v4(), hasLength(36));
       expect(getIt<AppUrlLauncher>(), isA<AppUrlLauncher>());
       // Чистильщики локальных данных фич: их зовут конец сессии и дебаг-сброс.
-      expect(getIt<List<LocalDataReset>>(), contains(isA<IntakeLocalReset>()));
+      expect(
+        getIt<List<LocalDataReset>>(),
+        containsAll(<Matcher>[
+          isA<IntakeLocalReset>(),
+          isA<SituationLocalReset>(),
+        ]),
+      );
       expect(
         getIt<GlobalKey<NavigatorState>>(),
         isA<GlobalKey<NavigatorState>>(),

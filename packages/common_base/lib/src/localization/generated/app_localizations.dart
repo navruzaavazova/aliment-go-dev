@@ -1066,24 +1066,6 @@ abstract class AppLocalizations {
   /// **'Заполнить анкету'**
   String get stubCasesAction;
 
-  /// Заглушка описания ситуации S5 — куда ведёт анкета после S4.5. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
-  ///
-  /// In ru, this message translates to:
-  /// **'Описание ситуации ещё не готово'**
-  String get stubSituationTitle;
-
-  /// Заглушка описания ситуации S5 — пояснение. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
-  ///
-  /// In ru, this message translates to:
-  /// **'Экран появится в следующей задаче'**
-  String get stubSituationText;
-
-  /// Действие заглушки S5 — возврат на S4.5: пустое состояние без выхода — дефект (SPEC §7). Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
-  ///
-  /// In ru, this message translates to:
-  /// **'Назад к анкете'**
-  String get stubSituationAction;
-
   /// S5 (SPEC модуля 04 §3): заголовок шапки.
   ///
   /// In ru, this message translates to:
