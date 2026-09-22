@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:core_contracts/core_contracts.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:situation/domain/entities/situation_draft.dart';
@@ -35,7 +38,10 @@ void main() {
         .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
   });
 
-  SituationBloc build({String? previousText}) => SituationBloc(
+  SituationBloc build({
+    String? previousText,
+    Duration draftDelay = const Duration(days: 1),
+  }) => SituationBloc(
     args: SituationArgs(
       caseId: caseId,
       caseTitle: 'Дело',
@@ -44,7 +50,9 @@ void main() {
     readDraft: mocks.readDraft,
     saveDraft: mocks.saveDraft,
     submit: mocks.submit,
-    draftDelay: const Duration(milliseconds: 10),
+    // Таймер дебаунса в тестах не срабатывает сам: реальные миллисекунды
+    // под нагрузкой прогона флакают. Паузу проверяет тест в `fakeAsync`.
+    draftDelay: draftDelay,
   );
 
   Future<SituationBloc> started({String? previousText}) async {
@@ -124,20 +132,30 @@ void main() {
       await bloc.close();
     });
 
-    test('ввод пишется одним разом после паузы', () async {
-      final bloc = await started();
+    test('ввод пишется одним разом после паузы', () {
+      fakeAsync((async) {
+        final bloc = build(draftDelay: SituationBloc.draftDelay)
+          ..add(const SituationStartedEvent())
+          ..add(const SituationTextChangedEvent('При'))
+          ..add(const SituationTextChangedEvent('Пристав'))
+          ..add(const SituationHintToggledEvent(SituationHint.debtorHiding));
+        async
+          ..flushMicrotasks()
+          ..elapse(SituationBloc.draftDelay - const Duration(milliseconds: 1));
+        verifyNever(() => mocks.saveDraft(any()));
 
-      await type(bloc, 'При');
-      await type(bloc, 'Пристав');
-      bloc.add(const SituationHintToggledEvent(SituationHint.debtorHiding));
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+        async.elapse(const Duration(milliseconds: 1));
 
-      final saved =
-          verify(() => mocks.saveDraft(captureAny())).captured.single
-              as SituationInput;
-      expect(saved.text, 'Пристав');
-      expect(saved.hints, {SituationHint.debtorHiding});
-      await bloc.close();
+        final saved =
+            verify(() => mocks.saveDraft(captureAny())).captured.single
+                as SituationInput;
+        expect(saved.text, 'Пристав');
+        expect(saved.hints, {SituationHint.debtorHiding});
+        unawaited(bloc.close());
+        async.flushMicrotasks();
+        // Записанное не пишется второй раз при закрытии.
+        verifyNever(() => mocks.saveDraft(any()));
+      });
     });
 
     test('ушли раньше паузы — ввод дописывается при закрытии', () async {
@@ -297,11 +315,8 @@ void main() {
     });
 
     test('в полёте ввод и повторное нажатие не проходят', () async {
-      when(() => mocks.submit(any())).thenAnswer((_) async {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-
-        return const Result.success(SubmitAccepted('turn-1'));
-      });
+      final response = Completer<Result<AppFailure, SubmitOutcome>>();
+      when(() => mocks.submit(any())).thenAnswer((_) => response.future);
       final bloc = await started();
       await type(bloc, enough);
 
@@ -312,7 +327,8 @@ void main() {
       await type(bloc, 'другое');
 
       expect(bloc.state.text, enough);
-      await Future<void>.delayed(const Duration(milliseconds: 80));
+      response.complete(const Result.success(SubmitAccepted('turn-1')));
+      await pumpEventQueue();
       verify(() => mocks.submit(any())).called(1);
       await bloc.close();
     });
