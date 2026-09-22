@@ -13,12 +13,14 @@ import 'package:situation/presentation/situation_args.dart';
 import 'package:tokens/tokens.dart';
 
 /// DI ситуации (S5). Скоуп — экрана: открывает `SituationScreen`.
-/// Ход дела приезжает из `case_data` (D46): фича от анкеты не зависит.
+/// Ход дела и дело из анкеты приезжают из `case_data` (D46): фича от анкеты
+/// не зависит.
 ///
 /// Из корневого скоупа берутся `SecureStorage`, `LocalStorage`,
-/// `UuidGenerator`, `Logger`, `TokensService` и `RestClientService`.
+/// `UuidGenerator`, `Logger`, `TokensService`, `TurnRepository`
+/// (`CaseDiModule`) и `PendingCaseService` (D51).
 class SituationDiModule extends BaseDiModule {
-  const SituationDiModule() : super(dependencies: const [CaseDiModule()]);
+  const SituationDiModule();
 
   @override
   void initModule(GetIt getIt) {

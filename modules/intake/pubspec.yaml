@@ -33,6 +33,10 @@ dependencies:
   network:
     path: ../../packages/network
 
+  # Есть ли сессия: гость не отправляет анкету (D51).
+  tokens:
+    path: ../tokens
+
   # Компоненты и токены кита — экраны анкеты.
   ui_kit:
     path: ../ui_kit

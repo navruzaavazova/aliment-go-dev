@@ -8,9 +8,11 @@ library;
 
 export 'di/case_di_module.dart';
 export 'domain/entities/case.dart';
+export 'domain/entities/case_ref.dart';
 export 'domain/entities/case_status.dart';
 export 'domain/entities/facts_patch.dart';
 export 'domain/entities/plan_status.dart';
 export 'domain/failures/turn_in_progress_failure.dart';
 export 'domain/repository_interfaces/case_repository.dart';
 export 'domain/repository_interfaces/turn_repository.dart';
+export 'domain/services/pending_case_service.dart';

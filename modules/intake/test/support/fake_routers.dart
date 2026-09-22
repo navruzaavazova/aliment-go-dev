@@ -27,17 +27,13 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
 class FakeIntakeStepRouter implements IntakeStepRouter {
   int nextCalls = 0;
   int backCalls = 0;
-  final List<(String, String)> situations = <(String, String)>[];
+  int situationCalls = 0;
 
   @override
   void goNext(BuildContext context) => nextCalls++;
 
   @override
-  void openSituation(
-    BuildContext context, {
-    required String caseId,
-    required String caseTitle,
-  }) => situations.add((caseId, caseTitle));
+  void openSituation(BuildContext context) => situationCalls++;
 
   @override
   void goBack(BuildContext context) => backCalls++;

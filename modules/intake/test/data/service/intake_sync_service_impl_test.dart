@@ -7,7 +7,6 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/service/intake_sync_service_impl.dart';
-import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
@@ -17,10 +16,13 @@ import 'package:intake/domain/entities/writ_draft.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:network/network.dart';
+import 'package:tokens/tokens.dart';
 
 import '../../support/memory_storage.dart';
 
 class _MockCaseRepository extends Mock implements CaseRepository {}
+
+class _MockTokensService extends Mock implements TokensService {}
 
 /// Настоящий репозиторий, у которого не записывается признак «POST уходит».
 class _CreateMarkFailingRepository implements IntakeDraftRepository {
@@ -60,6 +62,7 @@ class _CreateMarkFailingRepository implements IntakeDraftRepository {
 
 void main() {
   late _MockCaseRepository caseRepository;
+  late _MockTokensService tokensService;
   late IntakeDraftRepositoryImpl draftRepository;
   late MemorySecureStorage secureStorage;
   late MockLogger logger;
@@ -109,6 +112,8 @@ void main() {
 
   setUp(() {
     caseRepository = _MockCaseRepository();
+    tokensService = _MockTokensService();
+    when(tokensService.hasLiveSession).thenAnswer((_) async => true);
     secureStorage = MemorySecureStorage();
     logger = MockLogger();
     draftRepository = IntakeDraftRepositoryImpl(
@@ -120,6 +125,7 @@ void main() {
     service = IntakeSyncServiceImpl(
       caseRepository: caseRepository,
       draftRepository: draftRepository,
+      tokensService: tokensService,
       logger: logger,
     );
   });
@@ -313,6 +319,7 @@ void main() {
       final guarded = IntakeSyncServiceImpl(
         caseRepository: caseRepository,
         draftRepository: failing,
+        tokensService: tokensService,
         logger: logger,
       );
       await draftRepository.save(draft);
@@ -330,7 +337,7 @@ void main() {
     test('черновика нет — deferred, в сеть не ходим', () async {
       expect(
         await service.sync(),
-        const SyncDeferred(reason: SyncDeferReason.storage),
+        const SyncDeferred(reason: SyncDeferReason.noDraft),
       );
       verifyZeroInteractions(caseRepository);
     });
@@ -489,6 +496,136 @@ void main() {
         await service.sync(),
         const SyncDeferred(caseId: caseId, caseTitle: caseTitle),
       );
+    });
+  });
+
+  group('Гость (D51)', () {
+    setUp(() {
+      when(tokensService.hasLiveSession).thenAnswer((_) async => false);
+    });
+
+    test('без сессии — ни одного запроса, POST не помечен ушедшим', () async {
+      await draftRepository.save(draft);
+
+      expect(
+        await service.sync(),
+        const SyncDeferred(reason: SyncDeferReason.noSession),
+      );
+      verifyZeroInteractions(caseRepository);
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.createSent, isFalse);
+    });
+
+    test('после входа — POST со снимком и ключом черновика', () async {
+      await draftRepository.save(draft);
+      await service.sync();
+      when(tokensService.hasLiveSession).thenAnswer((_) async => true);
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+
+      expect(
+        await service.sync(),
+        const SyncSynced(caseId, caseTitle: caseTitle),
+      );
+      final (_, sync) = (await draftRepository.readForSync())!;
+      verify(
+        () => caseRepository.createCase(
+          any(),
+          idempotencyKey: sync.idempotencyKey,
+        ),
+      ).called(1);
+    });
+
+    test('ensureCreated без сессии — failed(noSession)', () async {
+      await draftRepository.save(draft);
+
+      expect(
+        await service.ensureCreated(),
+        const PendingCaseFailed(PendingCaseFailure.noSession),
+      );
+    });
+  });
+
+  group('PendingCaseService', () {
+    const caseRef = CaseRef(id: caseId, title: caseTitle);
+
+    test('ensureCreated — дело создано', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+
+      expect(await service.ensureCreated(), const PendingCaseCreated(caseRef));
+    });
+
+    test('ensureCreated — черновика нет: absent без запроса', () async {
+      expect(await service.ensureCreated(), const PendingCaseAbsent());
+      verifyZeroInteractions(caseRepository);
+    });
+
+    test(
+      'ensureCreated — нет сети до создания: failed(noConnection)',
+      () async {
+        whenCreate().thenThrow(const NoConnectionFailure());
+        await draftRepository.save(draft);
+
+        expect(
+          await service.ensureCreated(),
+          const PendingCaseFailed(PendingCaseFailure.noConnection),
+        );
+      },
+    );
+
+    test('ensureCreated — 5xx до создания: failed(server)', () async {
+      whenCreate().thenThrow(const NetworkInfraFailure(statusCode: 500));
+      await draftRepository.save(draft);
+
+      expect(
+        await service.ensureCreated(),
+        const PendingCaseFailed(PendingCaseFailure.server),
+      );
+    });
+
+    test('ensureCreated — дело есть, снимок не ушёл: created', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+      await draftRepository.save(draft.copyWith(step: IntakeStep.writ));
+      whenPatch().thenThrow(const NoConnectionFailure());
+
+      expect(await service.ensureCreated(), const PendingCaseCreated(caseRef));
+    });
+
+    test('ensureCreated — дело удалено: absent', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+      await draftRepository.save(draft.copyWith(step: IntakeStep.writ));
+      whenPatch().thenThrow(serverFailure(404, 'case_not_found'));
+
+      expect(await service.ensureCreated(), const PendingCaseAbsent());
+    });
+
+    test('current — без сети: дела нет, после создания есть', () async {
+      await draftRepository.save(draft);
+      expect(await service.current(), isNull);
+
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await service.sync();
+
+      expect(await service.current(), caseRef);
+    });
+
+    test('created — одно дело, одно событие', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      whenPatch().thenAnswer((_) async => caseWith(caseId));
+      final events = <CaseRef>[];
+      final subscription = service.created.listen(events.add);
+      await draftRepository.save(draft);
+      await service.sync();
+      await draftRepository.save(draft.copyWith(step: IntakeStep.writ));
+      await service.sync();
+      await pumpEventQueue();
+      await subscription.cancel();
+
+      expect(events, [caseRef]);
     });
   });
 }

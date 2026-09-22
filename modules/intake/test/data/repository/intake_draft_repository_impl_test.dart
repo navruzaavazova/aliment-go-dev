@@ -1,10 +1,10 @@
 import 'dart:convert';
 
+import 'package:case_data/case_data.dart';
 import 'package:common_base/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/storage/intake_storage_key.dart';
-import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/field_value.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';

@@ -2,6 +2,7 @@ import 'package:alimentgo/config/auth_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/core/app_restarter_impl.dart';
 import 'package:auth/auth.dart';
+import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/services.dart';
@@ -39,6 +40,10 @@ class CoreDiModule extends BaseDiModule {
              isDebugAvailable: isDebugAvailable,
            ),
            const TokensDiModule(),
+           // Домен дела и отправка анкеты — на весь процесс: анкета, перенос
+           // после входа и S5 делят одну отправку за раз (D51).
+           const CaseDiModule(),
+           const IntakeRootDiModule(),
            const NavigationDiModule(),
          ],
        );
@@ -140,6 +145,12 @@ class CoreDiModule extends BaseDiModule {
             uuid: getIt<UuidGenerator>(),
             logger: getIt<Logger>(),
           ),
+        ],
+      )
+      // Кому сообщить о входе: анкета гостя уходит на сервер (D51).
+      ..registerLazySingleton<List<SessionOpenedListener>>(
+        () => [
+          IntakeSessionOpenedListener(syncService: getIt<IntakeSyncService>()),
         ],
       )
       ///

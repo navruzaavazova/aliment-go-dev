@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:case_data/case_data.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intake/data/storage/intake_storage_key.dart';
-import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
 import 'package:intake/domain/failures/intake_failure.dart';

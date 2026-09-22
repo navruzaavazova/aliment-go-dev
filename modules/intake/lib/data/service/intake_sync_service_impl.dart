@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/mapper/facts_patch_mapper.dart';
-import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:network/network.dart';
+import 'package:tokens/tokens.dart';
 
 /// Отправка черновика: `POST /cases`, пока дела нет, дальше `PATCH` фактов.
 ///
@@ -20,23 +20,36 @@ import 'package:network/network.dart';
 /// Повтор `POST` с тем же ключом сервер не применяет — отдаёт дело с фактами
 /// первого запроса. Поэтому удачный повтор флаг «не отправлено» не снимает,
 /// и цикл сразу досылает снимок `PATCH`.
-class IntakeSyncServiceImpl implements IntakeSyncService {
+///
+/// Без сессии запросов нет (гость, D51): `401` увёл бы в
+/// `SessionExpiredHandler`, а тот стирает черновики. Анкета уйдёт после
+/// входа — её отправит слушатель входа.
+///
+/// Экземпляр один на приложение (корневой скоуп): он же [PendingCaseService]
+/// для ситуации и переноса после входа — одна отправка за раз на всех.
+class IntakeSyncServiceImpl implements IntakeSyncService, PendingCaseService {
   IntakeSyncServiceImpl({
     required this._caseRepository,
     required this._draftRepository,
+    required this._tokensService,
     required this._logger,
     this._mapper = const FactsPatchMapper(),
   });
 
   final CaseRepository _caseRepository;
   final IntakeDraftRepository _draftRepository;
+  final TokensService _tokensService;
   final Logger _logger;
   final FactsPatchMapper _mapper;
 
   final _outcomes = StreamController<SyncOutcome>.broadcast();
+  final _created = StreamController<CaseRef>.broadcast();
 
   Future<SyncOutcome>? _flight;
   bool _hasMore = false;
+
+  /// Дело, о котором уже сообщили в [created], — второй раз о нём молчим.
+  String? _announcedCaseId;
 
   static const _caseNotFound = 404;
   static const _caseNotFoundCode = 'case_not_found';
@@ -53,7 +66,48 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
   }
 
   @override
-  void dispose() => unawaited(_outcomes.close());
+  Stream<CaseRef> get created => _created.stream;
+
+  @override
+  Future<PendingCaseResult> ensureCreated() async => switch (await sync()) {
+    SyncSynced(:final caseId, :final caseTitle) => PendingCaseCreated(
+      CaseRef(id: caseId, title: caseTitle),
+    ),
+    SyncDeferred(caseId: final caseId?, caseTitle: final caseTitle?) =>
+      PendingCaseCreated(CaseRef(id: caseId, title: caseTitle)),
+    SyncDeferred(reason: SyncDeferReason.noDraft) ||
+    SyncCaseGone() => const PendingCaseAbsent(),
+    SyncDeferred(:final reason) => PendingCaseFailed(switch (reason) {
+      SyncDeferReason.noConnection => PendingCaseFailure.noConnection,
+      SyncDeferReason.noSession => PendingCaseFailure.noSession,
+      SyncDeferReason.storage => PendingCaseFailure.storage,
+      SyncDeferReason.server ||
+      SyncDeferReason.noDraft => PendingCaseFailure.server,
+    }),
+  };
+
+  @override
+  Future<CaseRef?> current() async {
+    try {
+      final state = (await _draftRepository.readForSync())?.$2;
+      final caseId = state?.caseId;
+      final caseTitle = state?.caseTitle;
+
+      return caseId == null || caseTitle == null
+          ? null
+          : CaseRef(id: caseId, title: caseTitle);
+    } on Object catch (error, stackTrace) {
+      _logger.error(error, stackTrace, message: 'Дело анкеты не прочиталось');
+
+      return null;
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_outcomes.close());
+    unawaited(_created.close());
+  }
 
   /// Отправляет, пока за время запроса появлялось новое. Не ушло —
   /// останавливается: следующий шаг или вход в анкету повторит.
@@ -65,6 +119,7 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
         _hasMore = false;
         outcome = await _sendOnce();
         if (!_outcomes.isClosed) _outcomes.add(outcome);
+        _announce(outcome);
       } while (_hasMore && outcome is SyncSynced);
     } finally {
       // Без await между проверкой цикла и этой строкой: вызов, пришедший
@@ -75,11 +130,29 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
     return outcome;
   }
 
+  /// Дело появилось или сменилось — в [created]; удалено — забываем.
+  void _announce(SyncOutcome outcome) {
+    final ref = switch (outcome) {
+      SyncSynced(:final caseId, :final caseTitle) ||
+      SyncDeferred(
+        caseId: final caseId?,
+        caseTitle: final caseTitle?,
+      ) => CaseRef(id: caseId, title: caseTitle),
+      _ => null,
+    };
+
+    if (outcome is SyncCaseGone) _announcedCaseId = null;
+    if (ref == null || ref.id == _announcedCaseId || _created.isClosed) return;
+
+    _announcedCaseId = ref.id;
+    _created.add(ref);
+  }
+
   Future<SyncOutcome> _sendOnce() async {
     final stored = await _draftRepository.readForSync();
 
     if (stored == null) {
-      return const SyncDeferred(reason: SyncDeferReason.storage);
+      return const SyncDeferred(reason: SyncDeferReason.noDraft);
     }
 
     final (draft, state) = stored;
@@ -92,7 +165,7 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
     // без него ситуации нечего показать в шапке (D50).
     if (!state.hasPendingChanges) {
       if (caseId == null) {
-        return const SyncDeferred(reason: SyncDeferReason.storage);
+        return const SyncDeferred(reason: SyncDeferReason.noDraft);
       }
       if (caseTitle != null) return SyncSynced(caseId, caseTitle: caseTitle);
     }
@@ -100,6 +173,12 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
     // `POST` с этим ключом уже уходил — сервер мог создать дело, и тело
     // повтора он не применит.
     final isCreateRetry = caseId == null && state.createSent;
+
+    // Гость — до любой записи и запроса: признак «POST уходит» без запроса
+    // сделал бы первый настоящий POST повтором.
+    if (!await _tokensService.hasLiveSession()) {
+      return _deferred(state, SyncDeferReason.noSession);
+    }
 
     if (caseId == null && !isCreateRetry && !await _markCreateSent(state)) {
       return const SyncDeferred(reason: SyncDeferReason.storage);

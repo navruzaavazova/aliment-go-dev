@@ -3,7 +3,6 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
-import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/entities/writ_draft.dart';
 import 'package:intake/domain/failures/intake_failure.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
@@ -46,15 +45,9 @@ void main() {
 
   SubmissionsBloc build() => SubmissionsBloc(
     saver: IntakeStepSaver(saveStep: mocks.saveStep, session: session),
-    syncDraft: mocks.syncDraft,
   );
 
-  void whenSync(SyncOutcome outcome) => when(
-    () => mocks.syncDraft(any()),
-  ).thenAnswer((_) async => Result<AppFailure, SyncOutcome>.success(outcome));
-
   test('шаг проходится пустым: сохранён черновик как есть', () async {
-    whenSync(const SyncSynced('case-1', caseTitle: 'Дело'));
     final bloc = build()..add(const SubmissionsSubmittedEvent());
     await pumpEventQueue();
 
@@ -66,118 +59,31 @@ void main() {
     await bloc.close();
   });
 
-  group('Выход к ситуации ждёт отправку (D50)', () {
+  group('К ситуации сразу, сеть не ждём (D51)', () {
     blocTest<SubmissionsBloc, SubmissionsState>(
-      'ушло — к ситуации с делом и его именем, кнопка крутится до ответа',
-      setUp: () => whenSync(
-        const SyncSynced('case-1', caseTitle: 'Дело о взыскании алиментов'),
-      ),
+      'кнопка крутится только на время сохранения',
       build: build,
       act: (bloc) => bloc.add(const SubmissionsSubmittedEvent()),
       expect: () => const <SubmissionsState>[
         SubmissionsState(isSaving: true),
         SubmissionsState(),
       ],
-      verify: (bloc) {
-        verify(() => mocks.syncDraft(any())).called(1);
-      },
+      verify: (_) => verifyZeroInteractions(mocks.syncDraft),
     );
 
-    test('ушло — команда IntakeFinishedCommand', () async {
-      whenSync(
-        const SyncSynced('case-1', caseTitle: 'Дело о взыскании алиментов'),
-      );
+    test('сохранено — команда IntakeFinishedCommand', () async {
       final bloc = build();
       final commands = recordCommands(bloc);
 
       bloc.add(const SubmissionsSubmittedEvent());
       await pumpEventQueue();
 
-      final command = commands.single as IntakeFinishedCommand;
-      expect(command.caseId, 'case-1');
-      expect(command.caseTitle, 'Дело о взыскании алиментов');
+      expect(commands.single, isA<IntakeFinishedCommand>());
       await bloc.close();
     });
-
-    test('дела нет, нет сети — тост «Нет сети», к ситуации не идём', () async {
-      whenSync(const SyncDeferred());
-      final bloc = build();
-      final commands = recordCommands(bloc);
-
-      bloc.add(const SubmissionsSubmittedEvent());
-      await pumpEventQueue();
-
-      expect((commands.single as IntakeNotSentCommand).isNoConnection, isTrue);
-      expect(bloc.state, const SubmissionsState());
-      await bloc.close();
-    });
-
-    test('дела нет, сервер ответил ошибкой — «Что-то пошло не так»', () async {
-      whenSync(const SyncDeferred(reason: SyncDeferReason.server));
-      final bloc = build();
-      final commands = recordCommands(bloc);
-
-      bloc.add(const SubmissionsSubmittedEvent());
-      await pumpEventQueue();
-
-      expect((commands.single as IntakeNotSentCommand).isNoConnection, isFalse);
-      await bloc.close();
-    });
-
-    for (final reason in SyncDeferReason.values) {
-      test(
-        'дело есть, снимок не ушёл ($reason) — всё равно к ситуации',
-        () async {
-          whenSync(
-            SyncDeferred(
-              reason: reason,
-              caseId: 'case-1',
-              caseTitle: 'Дело о взыскании алиментов',
-            ),
-          );
-          final bloc = build();
-          final commands = recordCommands(bloc);
-
-          bloc.add(const SubmissionsSubmittedEvent());
-          await pumpEventQueue();
-
-          final command = commands.single as IntakeFinishedCommand;
-          expect(command.caseId, 'case-1');
-          expect(command.caseTitle, 'Дело о взыскании алиментов');
-          await bloc.close();
-        },
-      );
-    }
-
-    test('дело есть, но имени нет — к ситуации не идём', () async {
-      whenSync(const SyncDeferred(caseId: 'case-1'));
-      final bloc = build();
-      final commands = recordCommands(bloc);
-
-      bloc.add(const SubmissionsSubmittedEvent());
-      await pumpEventQueue();
-
-      expect(commands.single, isA<IntakeNotSentCommand>());
-      await bloc.close();
-    });
-
-    test(
-      'дело удалено — команд нет: диалог показывает корень анкеты',
-      () async {
-        whenSync(const SyncCaseGone());
-        final bloc = build();
-        final commands = recordCommands(bloc);
-
-        bloc.add(const SubmissionsSubmittedEvent());
-        await pumpEventQueue();
-
-        expect(commands, isEmpty);
-        await bloc.close();
-      },
-    );
   });
 
-  test('черновик не записался — тост, отправки нет', () async {
+  test('черновик не записался — тост, к ситуации не идём', () async {
     when(() => mocks.saveStep(any())).thenAnswer(
       (_) async => const Result<AppFailure, void>.failure(
         IntakeDraftNotSavedFailure(cause: 'keychain'),
@@ -191,7 +97,6 @@ void main() {
 
     expect(commands.single, isA<IntakeDraftNotSavedCommand>());
     expect(bloc.state, const SubmissionsState());
-    verifyNever(() => mocks.syncDraft(any()));
     await bloc.close();
   });
 }

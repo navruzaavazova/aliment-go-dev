@@ -7,13 +7,9 @@ abstract interface class IntakeStepRouter {
   /// оттуда [openSituation].
   void goNext(BuildContext context);
 
-  /// Анкета пройдена и ушла на сервер: ситуация (S5) по делу [caseId],
-  /// [caseTitle] — подзаголовок «Дело · …» (D50).
-  void openSituation(
-    BuildContext context, {
-    required String caseId,
-    required String caseTitle,
-  });
+  /// Анкета пройдена: ситуация (S5). Дело из анкеты S5 найдёт или создаст
+  /// сама (D51).
+  void openSituation(BuildContext context);
 
   /// «Назад» в шапке: предыдущий шаг с введённым на нём; с S4.1 — выход
   /// из анкеты молча, черновик уже сохранён (SPEC §7.5).
