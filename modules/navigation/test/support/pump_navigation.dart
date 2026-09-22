@@ -1,5 +1,8 @@
 import 'package:auth/auth.dart';
+import 'package:auth/data/repository/consent_repository_impl.dart';
+import 'package:auth/domain/entities/consent.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/services.dart';
@@ -7,6 +10,7 @@ import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/intake.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/app_router.dart';
@@ -60,7 +64,8 @@ class _InMemorySecureStorage implements SecureStorage {
 }
 
 /// Регистрирует то, что экраны графа берут из корневого скоупа: сеть, ссылки,
-/// конфиг, лог, хранилища, генератор id и сессию. Всё моками и памятью — тесты навигации
+/// конфиг, лог, хранилища, генератор id, сессию, домен дела с отправкой
+/// анкеты и слушателей входа (D51). Всё моками и памятью — тесты навигации
 /// проверяют переходы, а не запросы.
 Future<void> setUpNavigationDi(TokensService tokensService) async {
   await GetIt.instance.reset();
@@ -79,7 +84,45 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
       () => const AuthConfig(
         privacyPolicyUrl: 'https://alimentgo.example/privacy',
       ),
+    )
+    ..registerLazySingleton<List<SessionOpenedListener>>(
+      () => <SessionOpenedListener>[
+        IntakeSessionOpenedListener(
+          syncService: GetIt.instance<IntakeSyncService>(),
+        ),
+      ],
     );
+
+  // Как в корне приложения: домен дела и отправка анкеты — на весь процесс.
+  const CaseDiModule().init();
+  const IntakeRootDiModule().init();
+}
+
+/// Согласие с текущей версией S0 уже принято — повторный запуск: старт
+/// ведёт на список дел.
+Future<void> seedConsent({int version = currentDisclaimerVersion}) =>
+    ConsentRepositoryImpl(storage: GetIt.instance<LocalStorage>())
+        .accept(Consent(version: version, acceptedAt: DateTime.utc(2026)));
+
+/// Повторный запуск до списка дел: согласие уже есть, старт → S2.
+Future<AppRouter> pumpToCases(
+  WidgetTester tester, {
+  bool disableAnimations = true,
+}) async {
+  await seedConsent();
+  final router = await pumpNavigation(
+    tester,
+    disableAnimations: disableAnimations,
+  );
+  await tester.pumpAndSettle();
+
+  return router;
+}
+
+/// «У меня уже есть аккаунт» на заглушке S2 — вход для гостя.
+Future<void> openLoginFromCases(WidgetTester tester) async {
+  await tester.tap(find.text('У меня уже есть аккаунт'));
+  await tester.pumpAndSettle();
 }
 
 /// Ответ проверки сессии — единственное, что читает гвард.
@@ -123,9 +166,8 @@ Future<AppRouter> pumpNavigation(
   return router;
 }
 
-/// Проход S0: две отметки и «Принять и продолжить». После него старт решает
-/// заново и уводит на список дел — так согласие появляется у тестов, которым
-/// нужен экран дальше дисклеймера.
+/// Проход S0: две отметки и «Принять и продолжить». Первое согласие ведёт
+/// сразу в анкету, под ней список дел (D51).
 ///
 /// Зовётся, когда S0 уже на экране: переход старта отыгрывает вызывающий.
 ///

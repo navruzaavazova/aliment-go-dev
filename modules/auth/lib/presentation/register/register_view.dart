@@ -111,7 +111,7 @@ class _RegisterViewState extends State<RegisterView>
               ),
               caption: locale.authRegisterHaveAccount,
               captionLink: locale.authRegisterHaveAccountLink,
-              onCaptionTap: () => router.close(context),
+              onCaptionTap: () => router.goToLogin(context),
             ),
             children: <Widget>[
               AuthTitle(

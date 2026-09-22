@@ -8,6 +8,10 @@
   "@commonNoConnection": {
     "description": "Тост при отсутствии сети или таймауте запроса (Toast neutral). Введённое на экране не теряется. Текст — пакет дизайна AG-0006, SPEC §5."
   },
+  "commonHaveAccount": "У меня уже есть аккаунт",
+  "@commonHaveAccount": {
+    "description": "Вход S1.1 для гостя (D51): вторая кнопка стены аккаунта S5-guest, S0 и заглушки S2. Место и вид на S0 и S2 — ⏳ дизайнер."
+  },
   "commonSomethingWentWrong": "Что-то пошло не так. Попробуйте ещё раз",
   "@commonSomethingWentWrong": {
     "description": "Тост общей ошибки: 5xx, нечитаемый ответ, неизвестный сбой."
@@ -795,10 +799,6 @@
   "situationWallCreateAccount": "Создать аккаунт",
   "@situationWallCreateAccount": {
     "description": "S5-guest (SPEC модуля 04 §4): главная кнопка стены — на регистрацию S1.2."
-  },
-  "situationWallHaveAccount": "У меня уже есть аккаунт",
-  "@situationWallHaveAccount": {
-    "description": "S5-guest (SPEC модуля 04 §4): вторая кнопка стены — на вход S1.1."
   },
   "stubTurnTitle": "Разбор запущен",
   "@stubTurnTitle": {

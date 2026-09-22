@@ -27,7 +27,7 @@ abstract final class SituationDialogs {
       title: locale.situationWallTitle,
       message: locale.situationWallText,
       actionLabel: locale.situationWallCreateAccount,
-      secondaryLabel: locale.situationWallHaveAccount,
+      secondaryLabel: locale.commonHaveAccount,
       secondaryStyle: ConfirmSecondaryStyle.button,
       backBehavior: ConfirmBackBehavior.dismiss,
     ).show(context);

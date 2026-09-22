@@ -57,7 +57,10 @@ void main() {
     test('canAccept — обе отметки и не в полёте', () {
       expect(const DisclaimerState().canAccept, isFalse);
       expect(ready.canAccept, isTrue);
-      expect(ready.copyWith(isAccepting: true).canAccept, isFalse);
+      expect(
+        ready.copyWith(accepting: DisclaimerExit.proceed).canAccept,
+        isFalse,
+      );
     });
   });
 
@@ -74,15 +77,43 @@ void main() {
       'успех: загрузка и команда дальше — кнопка остаётся в загрузке',
       setUp: () =>
           when(() => accept(any()))
-              .thenAnswer((_) async => const Result.success(null)),
+              .thenAnswer((_) async => const Result.success(true)),
       build: build,
       seed: () => ready,
       act: (bloc) {
         commands = recordCommands(bloc);
         bloc.add(const DisclaimerAcceptedEvent());
       },
-      expect: () => <DisclaimerState>[ready.copyWith(isAccepting: true)],
-      verify: (_) => expect(commands, <Matcher>[isA<DisclaimerDoneCommand>()]),
+      expect: () => <DisclaimerState>[
+        ready.copyWith(accepting: DisclaimerExit.proceed),
+      ],
+      verify: (_) => expect(commands, <Matcher>[
+        isA<DisclaimerDoneCommand>().having(
+          (c) => c.isFirstConsent,
+          'isFirstConsent',
+          isTrue,
+        ),
+      ]),
+    );
+
+    blocTest<DisclaimerBloc, DisclaimerState>(
+      'повторное согласие (новая версия текста) — не первое',
+      setUp: () =>
+          when(() => accept(any()))
+              .thenAnswer((_) async => const Result.success(false)),
+      build: build,
+      seed: () => ready,
+      act: (bloc) {
+        commands = recordCommands(bloc);
+        bloc.add(const DisclaimerAcceptedEvent());
+      },
+      verify: (_) => expect(commands, <Matcher>[
+        isA<DisclaimerDoneCommand>().having(
+          (c) => c.isFirstConsent,
+          'isFirstConsent',
+          isFalse,
+        ),
+      ]),
     );
 
     blocTest<DisclaimerBloc, DisclaimerState>(
@@ -98,7 +129,10 @@ void main() {
         commands = recordCommands(bloc);
         bloc.add(const DisclaimerAcceptedEvent());
       },
-      expect: () => <DisclaimerState>[ready.copyWith(isAccepting: true), ready],
+      expect: () => <DisclaimerState>[
+        ready.copyWith(accepting: DisclaimerExit.proceed),
+        ready,
+      ],
       verify: (_) =>
           expect(commands, <Matcher>[isA<DisclaimerNotSavedCommand>()]),
     );
@@ -106,9 +140,9 @@ void main() {
     blocTest<DisclaimerBloc, DisclaimerState>(
       'двойной тап, пока согласие пишется, — одна запись',
       setUp: () {
-        final pending = Completer<Result<AppFailure, void>>();
+        final pending = Completer<Result<AppFailure, bool>>();
         when(() => accept(any())).thenAnswer((_) => pending.future);
-        addTearDown(() => pending.complete(const Result.success(null)));
+        addTearDown(() => pending.complete(const Result.success(true)));
       },
       build: build,
       seed: () => ready,
@@ -117,8 +151,37 @@ void main() {
         await Future<void>.delayed(Duration.zero);
         bloc.add(const DisclaimerAcceptedEvent());
       },
-      expect: () => <DisclaimerState>[ready.copyWith(isAccepting: true)],
+      expect: () => <DisclaimerState>[
+        ready.copyWith(accepting: DisclaimerExit.proceed),
+      ],
       verify: (_) => verify(() => accept(any())).called(1),
+    );
+  });
+
+  group('У меня уже есть аккаунт (D51)', () {
+    blocTest<DisclaimerBloc, DisclaimerState>(
+      'без обеих отметок ничего не делает',
+      build: build,
+      act: (bloc) => bloc.add(const DisclaimerLoginRequestedEvent()),
+      expect: () => const <DisclaimerState>[],
+      verify: (_) => verifyNever(() => accept(any())),
+    );
+
+    blocTest<DisclaimerBloc, DisclaimerState>(
+      'согласие записано — на вход, крутится своя кнопка',
+      setUp: () =>
+          when(() => accept(any()))
+              .thenAnswer((_) async => const Result.success(true)),
+      build: build,
+      seed: () => ready,
+      act: (bloc) {
+        commands = recordCommands(bloc);
+        bloc.add(const DisclaimerLoginRequestedEvent());
+      },
+      expect: () => <DisclaimerState>[
+        ready.copyWith(accepting: DisclaimerExit.login),
+      ],
+      verify: (_) => expect(commands, <Matcher>[isA<DisclaimerLoginCommand>()]),
     );
   });
 }

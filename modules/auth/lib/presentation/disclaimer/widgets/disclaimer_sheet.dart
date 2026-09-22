@@ -5,8 +5,9 @@ import 'package:common_base/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// Шит S0: дисклеймер, две отметки, «Принять и продолжить» и подпись
-/// со ссылкой на политику (SPEC §3, S0).
+/// Шит S0: дисклеймер, две отметки, «Принять и продолжить», «У меня уже
+/// есть аккаунт» и подпись со ссылкой на политику (SPEC §3, S0, D51).
+/// Место и вид второй кнопки — рабочие до ответа дизайнера (⏳ Q32).
 ///
 /// Шит сам не скроллится, пока помещается; на низком экране с крупным
 /// шрифтом содержимое скроллится внутри, а верх экрана ужимается
@@ -14,6 +15,7 @@ import 'package:ui_kit/ui_kit.dart';
 class DisclaimerSheet extends StatelessWidget {
   const DisclaimerSheet({
     required this.onAccept,
+    required this.onLogin,
     required this.onPolicyTap,
     super.key,
   });
@@ -32,6 +34,7 @@ class DisclaimerSheet extends StatelessWidget {
   static const double _paddingBottom = 10;
 
   final VoidCallback onAccept;
+  final VoidCallback onLogin;
   final VoidCallback onPolicyTap;
 
   @override
@@ -114,7 +117,14 @@ class DisclaimerSheet extends StatelessWidget {
                     onTap: onAccept,
                     variant: ButtonVariant.primaryGlow,
                     isEnabled: state.canAccept,
-                    isLoading: state.isAccepting,
+                    isLoading: state.accepting == DisclaimerExit.proceed,
+                  ),
+                  AppButton(
+                    label: locale.commonHaveAccount,
+                    onTap: onLogin,
+                    variant: ButtonVariant.text,
+                    isEnabled: state.canAccept,
+                    isLoading: state.accepting == DisclaimerExit.login,
                   ),
                 ],
               ),

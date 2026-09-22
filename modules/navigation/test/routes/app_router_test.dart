@@ -1,6 +1,7 @@
+import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:common_base/localization.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/app_router.dart';
 
@@ -66,15 +67,11 @@ void main() {
       expect(steps.where((route) => route.initial), isEmpty);
     });
 
-    test('гвард висит на анкете, ситуации и ходе', () {
+    test('гвард — только на ходе: анкета и ситуация открыты гостю (D51)', () {
       final guarded = <String?, int>{
         for (final route in router.routes) route.name: route.guards.length,
       };
-      const protected = <String>[
-        IntakeFlowRoute.name,
-        SituationRoute.name,
-        TurnStubRoute.name,
-      ];
+      const protected = <String>[TurnStubRoute.name];
 
       for (final name in protected) {
         expect(guarded[name], 1, reason: name);
@@ -116,18 +113,64 @@ void main() {
       expect(stackOf(router), <String?>[DisclaimerRoute.name]);
     });
 
-    testWidgets('согласие принято — список дел, и вход не спрашивается', (
+    testWidgets('первое согласие — сразу анкета, под ней список дел (D51)', (
       tester,
     ) async {
-      // D43: гость и вошедший идут одним путём, сессию старт не читает.
       stubSession(tokensService, isLive: false);
 
       final router = await pumpNavigation(tester);
       await tester.pumpAndSettle();
       await acceptDisclaimer(tester);
 
+      expect(stackOf(router), <String?>[
+        CasesStubRoute.name,
+        IntakeFlowRoute.name,
+      ]);
+      expect(intakeStackOf(router), <String?>[IntakePartiesRoute.name]);
+    });
+
+    testWidgets('повторный запуск — список дел, вход не спрашивается', (
+      tester,
+    ) async {
+      stubSession(tokensService, isLive: false);
+
+      final router = await pumpToCases(tester);
+
       expect(stackOf(router), <String?>[CasesStubRoute.name]);
-      verifyNever(tokensService.hasLiveSession);
+    });
+
+    testWidgets('новая версия текста S0 — после согласия список дел', (
+      tester,
+    ) async {
+      stubSession(tokensService, isLive: false);
+      await seedConsent(version: 0);
+
+      final router = await pumpNavigation(tester);
+      await tester.pumpAndSettle();
+      expect(stackOf(router), <String?>[DisclaimerRoute.name]);
+      await acceptDisclaimer(tester);
+
+      expect(stackOf(router), <String?>[CasesStubRoute.name]);
+    });
+
+    testWidgets('S0 «У меня уже есть аккаунт» — вход над списком дел', (
+      tester,
+    ) async {
+      stubSession(tokensService, isLive: false);
+
+      final router = await pumpNavigation(tester);
+      await tester.pumpAndSettle();
+      final locale = AppLocalizations.of(
+        tester.element(find.byType(DisclaimerScreen)),
+      );
+      await tester.tap(find.text(locale.authDisclaimerCheckLawyer));
+      await tester.tap(find.text(locale.authDisclaimerCheckAdult));
+      await tester.pump();
+      await tester.tap(find.text(locale.commonHaveAccount));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
+      expect((router.current.args! as LoginRouteArgs).exit, AuthExit.home);
     });
   });
 }

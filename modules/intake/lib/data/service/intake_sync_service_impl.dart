@@ -158,17 +158,8 @@ class IntakeSyncServiceImpl implements IntakeSyncService, PendingCaseService {
     final (draft, state) = stored;
     final caseId = state.caseId;
 
-    final caseTitle = state.caseTitle;
-
-    // Отправлять нечего. Исключение — дело есть, а имени нет (конверт
-    // до AG-0011): снимок досылается ещё раз ради `title` из ответа —
-    // без него ситуации нечего показать в шапке (D50).
-    if (!state.hasPendingChanges) {
-      if (caseId == null) {
-        return const SyncDeferred(reason: SyncDeferReason.noDraft);
-      }
-      if (caseTitle != null) return SyncSynced(caseId, caseTitle: caseTitle);
-    }
+    final nothingToSend = _nothingToSend(state);
+    if (nothingToSend != null) return nothingToSend;
 
     // `POST` с этим ключом уже уходил — сервер мог создать дело, и тело
     // повтора он не применит.
@@ -218,6 +209,22 @@ class IntakeSyncServiceImpl implements IntakeSyncService, PendingCaseService {
             : SyncDeferReason.server,
       );
     }
+  }
+
+  /// Отправлять нечего — исход без запроса. Исключение — дело есть, а имени
+  /// нет (конверт до AG-0011): снимок досылается ещё раз ради `title`
+  /// из ответа — без него ситуации нечего показать в шапке (D50).
+  SyncOutcome? _nothingToSend(IntakeSyncState state) {
+    if (state.hasPendingChanges) return null;
+
+    final caseId = state.caseId;
+    final caseTitle = state.caseTitle;
+
+    if (caseId == null) {
+      return const SyncDeferred(reason: SyncDeferReason.noDraft);
+    }
+
+    return caseTitle == null ? null : SyncSynced(caseId, caseTitle: caseTitle);
   }
 
   Future<SyncOutcome> _onServerFailure(

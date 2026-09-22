@@ -23,6 +23,10 @@ void main() {
   AppButton acceptButton(WidgetTester tester) =>
       tester.widget<AppButton>(find.widgetWithText(AppButton, accept));
 
+  AppButton haveAccountButton(WidgetTester tester) => tester.widget<AppButton>(
+    find.widgetWithText(AppButton, 'У меня уже есть аккаунт'),
+  );
+
   Future<void> checkBoth(WidgetTester tester) async {
     await tester.tap(find.text(lawyer));
     await tester.tap(find.text(adult));
@@ -56,20 +60,49 @@ void main() {
     expect(acceptButton(tester).isEnabled, isTrue);
   });
 
-  testWidgets('принять — согласие и старт заново', (tester) async {
+  for (final (bool isFirst, String route) in <(bool, String)>[
+    (true, 'intake'),
+    (false, 'start'),
+  ]) {
+    testWidgets('принять (первое согласие: $isFirst) — $route', (tester) async {
+      when(() => harness.mocks.acceptDisclaimer(any()))
+          .thenAnswer((_) async => Result.success(isFirst));
+      await harness.pumpDisclaimer(tester);
+
+      await checkBoth(tester);
+      await tester.tap(find.text(accept));
+      // Кнопка остаётся в загрузке до ухода с экрана — спиннер не даст
+      // дереву успокоиться, поэтому два кадра, а не pumpAndSettle.
+      await tester.pump();
+      await tester.pump();
+
+      expect(harness.disclaimerRouter.calls, <String>[route]);
+      expect(acceptButton(tester).isLoading, isTrue);
+    });
+  }
+
+  testWidgets('«У меня уже есть аккаунт» — выключена без отметок', (
+    tester,
+  ) async {
+    await harness.pumpDisclaimer(tester);
+
+    expect(haveAccountButton(tester).isEnabled, isFalse);
+    await checkBoth(tester);
+    expect(haveAccountButton(tester).isEnabled, isTrue);
+  });
+
+  testWidgets('«У меня уже есть аккаунт» — согласие и вход', (tester) async {
     when(() => harness.mocks.acceptDisclaimer(any()))
-        .thenAnswer((_) async => const Result.success(null));
+        .thenAnswer((_) async => const Result.success(true));
     await harness.pumpDisclaimer(tester);
 
     await checkBoth(tester);
-    await tester.tap(find.text(accept));
-    // Кнопка остаётся в загрузке до ухода с экрана — спиннер не даст
-    // дереву успокоиться, поэтому два кадра, а не pumpAndSettle.
+    await tester.tap(find.text('У меня уже есть аккаунт'));
     await tester.pump();
     await tester.pump();
 
-    expect(harness.disclaimerRouter.startCalls, 1);
-    expect(acceptButton(tester).isLoading, isTrue);
+    expect(harness.disclaimerRouter.calls, <String>['login']);
+    verify(() => harness.mocks.acceptDisclaimer(any())).called(1);
   });
 
   testWidgets('согласие не записалось — тост, экран остаётся', (tester) async {
@@ -87,7 +120,7 @@ void main() {
       find.text('Не удалось сохранить согласие. Попробуйте ещё раз'),
       findsOneWidget,
     );
-    expect(harness.disclaimerRouter.startCalls, 0);
+    expect(harness.disclaimerRouter.calls, isEmpty);
     expect(acceptButton(tester).isEnabled, isTrue);
 
     // Тост уходит сам — таймер не должен пережить тест.

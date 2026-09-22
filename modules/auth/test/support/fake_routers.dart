@@ -15,10 +15,16 @@ class FakeStartRouter implements StartRouter {
 }
 
 class FakeDisclaimerRouter implements DisclaimerRouter {
-  int startCalls = 0;
+  final List<String> calls = <String>[];
 
   @override
-  void goToStart(BuildContext context) => startCalls++;
+  void goToStart(BuildContext context) => calls.add('start');
+
+  @override
+  void goToIntake(BuildContext context) => calls.add('intake');
+
+  @override
+  void goToLogin(BuildContext context) => calls.add('login');
 }
 
 class FakeLoginRouter implements LoginRouter {
@@ -63,11 +69,15 @@ class FakeLoginRouter implements LoginRouter {
 
 class FakeRegisterRouter implements RegisterRouter {
   int closeCalls = 0;
+  int loginCalls = 0;
   final List<VerifyEmailArgs> verifyArgs = <VerifyEmailArgs>[];
   final List<MailFailedChoice> mailChoices = <MailFailedChoice>[];
 
   @override
   void close(BuildContext context) => closeCalls++;
+
+  @override
+  void goToLogin(BuildContext context) => loginCalls++;
 
   @override
   void goToVerifyEmail(BuildContext context, VerifyEmailArgs args) =>

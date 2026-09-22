@@ -253,13 +253,16 @@ void main() {
     ]);
   });
 
-  testWidgets('«назад» и «Уже есть аккаунт? Войти» — на вход', (tester) async {
+  testWidgets('«назад» — закрыть, «Уже есть аккаунт? Войти» — на вход', (
+    tester,
+  ) async {
     await harness.pumpRegister(tester);
 
     await tester.tap(find.byType(IconCircleButton));
     await tester.tap(find.byType(LinkedText));
 
-    expect(harness.registerRouter.closeCalls, 2);
+    expect(harness.registerRouter.closeCalls, 1);
+    expect(harness.registerRouter.loginCalls, 1);
   });
 
   for (final (String name, Size size) in <(String, Size)>[

@@ -16,6 +16,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonNoConnection => 'Нет сети. Проверьте подключение';
 
   @override
+  String get commonHaveAccount => 'У меня уже есть аккаунт';
+
+  @override
   String get commonSomethingWentWrong =>
       'Что-то пошло не так. Попробуйте ещё раз';
 
@@ -628,9 +631,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get situationWallCreateAccount => 'Создать аккаунт';
-
-  @override
-  String get situationWallHaveAccount => 'У меня уже есть аккаунт';
 
   @override
   String get stubTurnTitle => 'Разбор запущен';

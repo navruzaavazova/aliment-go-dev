@@ -106,6 +106,12 @@ abstract class AppLocalizations {
   /// **'Нет сети. Проверьте подключение'**
   String get commonNoConnection;
 
+  /// Вход S1.1 для гостя (D51): вторая кнопка стены аккаунта S5-guest, S0 и заглушки S2. Место и вид на S0 и S2 — ⏳ дизайнер.
+  ///
+  /// In ru, this message translates to:
+  /// **'У меня уже есть аккаунт'**
+  String get commonHaveAccount;
+
   /// Тост общей ошибки: 5xx, нечитаемый ответ, неизвестный сбой.
   ///
   /// In ru, this message translates to:
@@ -1167,12 +1173,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Создать аккаунт'**
   String get situationWallCreateAccount;
-
-  /// S5-guest (SPEC модуля 04 §4): вторая кнопка стены — на вход S1.1.
-  ///
-  /// In ru, this message translates to:
-  /// **'У меня уже есть аккаунт'**
-  String get situationWallHaveAccount;
 
   /// Заглушка ожидания S6 — куда ведёт S5 после запуска хода. Черновик. TODO(AG-0013): удалить вместе с заглушкой.
   ///

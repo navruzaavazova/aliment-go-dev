@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:navigation/router_impls/situation_router_impl.dart';
 import 'package:situation/situation.dart';
 
-/// Враппер S5 «Опишите ситуацию». [args] — дело и его имя: данные экрана,
-/// а не роутера.
+/// Враппер S5 «Опишите ситуацию». [args] — дело из анкеты или готовое
+/// дело: данные экрана, а не роутера.
 @RoutePage()
 class SituationScreenWrapper extends StatelessWidget {
   const SituationScreenWrapper({required this.args, super.key});

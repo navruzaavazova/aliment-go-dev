@@ -2,6 +2,7 @@ import 'package:alimentgo/config/auth_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/di/core_di_module.dart';
 import 'package:auth/auth.dart';
+import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
@@ -79,6 +80,22 @@ void main() {
       expect(getIt<SessionLifecycleService>(), isA<SessionLifecycleService>());
       // В dev-сборке без сохранённого выбора — встроенные моки.
       expect(getIt<MockDataPolicy>().isEnabled, isTrue);
+    });
+
+    test('отправка анкеты одна на приложение и слушает вход (D51)', () async {
+      await initCore();
+
+      final syncService = getIt<IntakeSyncService>();
+
+      // Анкета, ситуация и перенос после входа делят один экземпляр —
+      // одна отправка за раз.
+      expect(identical(getIt<PendingCaseService>(), syncService), isTrue);
+      expect(getIt<CaseRepository>(), isA<CaseRepository>());
+      expect(getIt<TurnRepository>(), isA<TurnRepository>());
+      expect(
+        getIt<List<SessionOpenedListener>>(),
+        contains(isA<IntakeSessionOpenedListener>()),
+      );
     });
 
     test('Dio несёт AuthInterceptor и AcceptLanguageInterceptor', () async {

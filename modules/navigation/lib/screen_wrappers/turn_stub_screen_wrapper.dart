@@ -23,7 +23,6 @@ class TurnStubScreenWrapper extends StatelessWidget {
 
   /// Под заглушкой — список дел (стек после запуска хода).
   @override
-  Widget build(BuildContext context) => TurnStubScreen(
-    onBackToCases: () => unawaited(context.router.maybePop()),
-  );
+  Widget build(BuildContext context) =>
+      TurnStubScreen(onBackToCases: () => unawaited(context.router.maybePop()));
 }

@@ -23,7 +23,7 @@ void main() {
   late _MockStackRouter router;
   late AuthGuard guard;
 
-  setUpAll(() => registerFallbackValue(const LoginRoute()));
+  setUpAll(() => registerFallbackValue(LoginRoute()));
 
   setUp(() {
     tokensService = MockTokensService();

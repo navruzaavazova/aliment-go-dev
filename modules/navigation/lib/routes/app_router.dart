@@ -33,15 +33,15 @@ part 'app_router.gr.dart';
 /// `Navigator` через общий [navigatorKey] (D39).
 ///
 /// Старт (`/`) — невидимый экран: читает согласие и сессию и уходит из стека.
-/// Дальше граф публичный (D43, гостевой режим): вход не требуется, пока
-/// человек не упёрся в защищённый роут — анкету `/intake`, ситуацию
-/// `/situation` или ход `/turn`, на них и висит [AuthGuard]. Настоящий набор защищённых
-/// экранов закрепит отдельная задача.
+/// Дальше граф публичный (гостевой режим, D51): гость заполняет анкету
+/// `/intake` и описывает ситуацию `/situation` без аккаунта — всё на
+/// устройстве. [AuthGuard] стоит там, где нужны серверные данные: ход
+/// `/turn`, а с приходом фич — S3, S8–S11. Аккаунт на S5 спрашивает стена
+/// аккаунта, а не гвард: после входа человек возвращается на S5 с текстом.
 ///
-/// Анкета — вложенный флоу (`docs/code_rules/navigation.md`): гвард стоит
-/// на корне `/intake`, шаги — его дети, и мимо корня к ним не попасть.
-/// Начального ребёнка нет намеренно: какой шаг открыть, решает корень
-/// анкеты по черновику. Переходы между шагами — платформенные: своих
+/// Анкета — вложенный флоу (`docs/code_rules/navigation.md`): шаги — дети
+/// корня `/intake`, и мимо корня к ним не попасть. Начального ребёнка нет
+/// намеренно: какой шаг открыть, решает корень анкеты по черновику. Переходы между шагами — платформенные: своих
 /// в `NavigationMotion` нет (⏳ Q24).
 @AutoRouterConfig(replaceInRouteName: 'ScreenWrapper,Route')
 class AppRouter extends RootStackRouter {
@@ -97,7 +97,6 @@ class AppRouter extends RootStackRouter {
     CustomRoute<void>(
       page: IntakeFlowRoute.page,
       path: '/intake',
-      guards: <AutoRouteGuard>[authGuard],
       customRouteBuilder: RootTransitions.fadeIn,
       children: <AutoRoute>[
         AutoRoute(page: IntakePartiesRoute.page, path: 'parties'),
@@ -107,11 +106,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: IntakeSubmissionsRoute.page, path: 'submissions'),
       ],
     ),
-    AutoRoute(
-      page: SituationRoute.page,
-      path: '/situation',
-      guards: <AutoRouteGuard>[authGuard],
-    ),
+    AutoRoute(page: SituationRoute.page, path: '/situation'),
     // TODO(AG-0013): заглушка S6 — до экрана ожидания.
     AutoRoute(
       page: TurnStubRoute.page,

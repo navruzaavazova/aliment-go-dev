@@ -59,11 +59,8 @@ void main() {
 
   group('Экран поверх текущего', () {
     testWidgets('регистрация въезжает снизу — 260 мс', (tester) async {
-      await pumpNavigation(tester, disableAnimations: false);
-      await tester.pumpAndSettle();
-      await acceptDisclaimer(tester);
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.pumpAndSettle();
+      await pumpToCases(tester, disableAnimations: false);
+      await openLoginFromCases(tester);
 
       const LoginRouterImpl().goToRegister(
         tester.element(find.byType(LoginScreen)),
@@ -76,11 +73,8 @@ void main() {
     testWidgets('при «уменьшить движение» — короткий фейд без слайда', (
       tester,
     ) async {
-      await pumpNavigation(tester);
-      await tester.pumpAndSettle();
-      await acceptDisclaimer(tester);
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.pumpAndSettle();
+      await pumpToCases(tester);
+      await openLoginFromCases(tester);
 
       const LoginRouterImpl().goToRegister(
         tester.element(find.byType(LoginScreen)),

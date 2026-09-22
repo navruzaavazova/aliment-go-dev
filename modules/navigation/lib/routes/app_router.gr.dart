@@ -156,18 +156,51 @@ class IntakeWritRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [LoginScreenWrapper]
-class LoginRoute extends PageRouteInfo<void> {
-  const LoginRoute({List<PageRouteInfo>? children})
-    : super(LoginRoute.name, initialChildren: children);
+class LoginRoute extends PageRouteInfo<LoginRouteArgs> {
+  LoginRoute({
+    AuthExit exit = AuthExit.home,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         LoginRoute.name,
+         args: LoginRouteArgs(exit: exit, key: key),
+         initialChildren: children,
+       );
 
   static const String name = 'LoginRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const LoginScreenWrapper();
+      final args = data.argsAs<LoginRouteArgs>(
+        orElse: () => const LoginRouteArgs(),
+      );
+      return LoginScreenWrapper(exit: args.exit, key: args.key);
     },
   );
+}
+
+class LoginRouteArgs {
+  const LoginRouteArgs({this.exit = AuthExit.home, this.key});
+
+  final AuthExit exit;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'LoginRouteArgs{exit: $exit, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! LoginRouteArgs) return false;
+    return exit == other.exit && key == other.key;
+  }
+
+  @override
+  int get hashCode => exit.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -219,18 +252,51 @@ class PasswordResetRouteArgs {
 
 /// generated route for
 /// [RegisterScreenWrapper]
-class RegisterRoute extends PageRouteInfo<void> {
-  const RegisterRoute({List<PageRouteInfo>? children})
-    : super(RegisterRoute.name, initialChildren: children);
+class RegisterRoute extends PageRouteInfo<RegisterRouteArgs> {
+  RegisterRoute({
+    AuthExit exit = AuthExit.home,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         RegisterRoute.name,
+         args: RegisterRouteArgs(exit: exit, key: key),
+         initialChildren: children,
+       );
 
   static const String name = 'RegisterRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const RegisterScreenWrapper();
+      final args = data.argsAs<RegisterRouteArgs>(
+        orElse: () => const RegisterRouteArgs(),
+      );
+      return RegisterScreenWrapper(exit: args.exit, key: args.key);
     },
   );
+}
+
+class RegisterRouteArgs {
+  const RegisterRouteArgs({this.exit = AuthExit.home, this.key});
+
+  final AuthExit exit;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'RegisterRouteArgs{exit: $exit, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! RegisterRouteArgs) return false;
+    return exit == other.exit && key == other.key;
+  }
+
+  @override
+  int get hashCode => exit.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -359,11 +425,12 @@ class TurnStubRouteArgs {
 class VerifyEmailRoute extends PageRouteInfo<VerifyEmailRouteArgs> {
   VerifyEmailRoute({
     required VerifyEmailArgs args,
+    AuthExit exit = AuthExit.home,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          VerifyEmailRoute.name,
-         args: VerifyEmailRouteArgs(args: args, key: key),
+         args: VerifyEmailRouteArgs(args: args, exit: exit, key: key),
          initialChildren: children,
        );
 
@@ -373,30 +440,40 @@ class VerifyEmailRoute extends PageRouteInfo<VerifyEmailRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<VerifyEmailRouteArgs>();
-      return VerifyEmailScreenWrapper(args: args.args, key: args.key);
+      return VerifyEmailScreenWrapper(
+        args: args.args,
+        exit: args.exit,
+        key: args.key,
+      );
     },
   );
 }
 
 class VerifyEmailRouteArgs {
-  const VerifyEmailRouteArgs({required this.args, this.key});
+  const VerifyEmailRouteArgs({
+    required this.args,
+    this.exit = AuthExit.home,
+    this.key,
+  });
 
   final VerifyEmailArgs args;
+
+  final AuthExit exit;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'VerifyEmailRouteArgs{args: $args, key: $key}';
+    return 'VerifyEmailRouteArgs{args: $args, exit: $exit, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! VerifyEmailRouteArgs) return false;
-    return args == other.args && key == other.key;
+    return args == other.args && exit == other.exit && key == other.key;
   }
 
   @override
-  int get hashCode => args.hashCode ^ key.hashCode;
+  int get hashCode => args.hashCode ^ exit.hashCode ^ key.hashCode;
 }

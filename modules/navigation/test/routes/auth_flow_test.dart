@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:auth/auth.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:navigation/router_impls/account_created_router_impl.dart';
@@ -8,6 +11,7 @@ import 'package:navigation/router_impls/register_router_impl.dart';
 import 'package:navigation/router_impls/verify_email_router_impl.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:navigation/services/session_expired_handler.dart';
+import 'package:situation/situation.dart';
 
 import '../support/pump_navigation.dart';
 
@@ -24,53 +28,11 @@ void main() {
   BuildContext contextOf<T extends Widget>(WidgetTester tester) =>
       tester.element(find.byType(T));
 
-  /// Путь до списка дел: старт → S0 → согласие → S2.
-  Future<AppRouter> pumpToCases(WidgetTester tester) async {
-    final router = await pumpNavigation(tester);
-    // Старт дочитал согласие и ушёл на S0.
-    await tester.pumpAndSettle();
-    await acceptDisclaimer(tester);
-
-    return router;
-  }
-
-  group('Гость и гвард', () {
-    testWidgets('«Заполнить анкету» без сессии разворачивает на вход', (
-      tester,
-    ) async {
+  group('Гость и гвард (D51)', () {
+    testWidgets('гость открывает анкету без входа', (tester) async {
       stubSession(tokensService, isLive: false);
 
       final router = await pumpToCases(tester);
-
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.pumpAndSettle();
-
-      // Анкета в стек не встала: гвард отменил переход и поднял вход.
-      expect(find.byType(LoginScreen), findsOneWidget);
-      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
-    });
-
-    testWidgets('два быстрых тапа кладут один вход, а не два', (tester) async {
-      stubSession(tokensService, isLive: false);
-
-      final router = await pumpToCases(tester);
-
-      // Без `pumpAndSettle` между тапами: кнопка кита дебаунса не имеет,
-      // и оба нажатия доходят до гварда.
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.pumpAndSettle();
-
-      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
-    });
-
-    testWidgets('с живой сессией гвард пропускает на анкету, на S4.1', (
-      tester,
-    ) async {
-      stubSession(tokensService, isLive: true);
-
-      final router = await pumpToCases(tester);
-
       await tester.tap(find.text('Заполнить анкету'));
       await tester.pumpAndSettle();
 
@@ -78,8 +40,40 @@ void main() {
         CasesStubRoute.name,
         IntakeFlowRoute.name,
       ]);
-      // Черновика нет — анкета открылась на первом шаге.
       expect(intakeStackOf(router), <String?>[IntakePartiesRoute.name]);
+    });
+
+    testWidgets('ход без сессии — гвард разворачивает на вход', (tester) async {
+      stubSession(tokensService, isLive: false);
+
+      final router = await pumpToCases(tester);
+      unawaited(router.push(TurnStubRoute(caseId: 'case-1', turnId: 't-1')));
+      await tester.pumpAndSettle();
+
+      // Ход в стек не встал: гвард отменил переход и поднял вход.
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
+    });
+
+    testWidgets('S2 гостю — «У меня уже есть аккаунт» ведёт на вход', (
+      tester,
+    ) async {
+      stubSession(tokensService, isLive: false);
+
+      final router = await pumpToCases(tester);
+      await openLoginFromCases(tester);
+
+      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
+      expect((router.current.args! as LoginRouteArgs).exit, AuthExit.home);
+    });
+
+    testWidgets('S2 вошедшему — без «У меня уже есть аккаунт»', (tester) async {
+      stubSession(tokensService, isLive: true);
+
+      await pumpToCases(tester);
+
+      expect(find.text('Заполнить анкету'), findsOneWidget);
+      expect(find.text('У меня уже есть аккаунт'), findsNothing);
     });
 
     testWidgets('«назад» с входа возвращает гостя на список дел', (
@@ -88,8 +82,7 @@ void main() {
       stubSession(tokensService, isLive: false);
 
       final router = await pumpToCases(tester);
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.pumpAndSettle();
+      await openLoginFromCases(tester);
 
       final context = contextOf<LoginScreen>(tester);
       expect(const LoginRouterImpl().canGoBack(context), isTrue);
@@ -104,10 +97,126 @@ void main() {
       stubSession(tokensService, isLive: false);
 
       final router = await pumpToCases(tester);
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.pumpAndSettle();
+      await openLoginFromCases(tester);
 
       const LoginRouterImpl().goToHome(contextOf<LoginScreen>(tester));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[CasesStubRoute.name]);
+    });
+  });
+
+  group('Возврат со стены аккаунта (D51)', () {
+    /// S5 после анкеты поверх списка дел и вход/регистрация поверх неё —
+    /// так их открывает стена.
+    Future<AppRouter> pumpWall(WidgetTester tester, PageRouteInfo auth) async {
+      stubSession(tokensService, isLive: false);
+      final router = await pumpToCases(tester);
+      unawaited(
+        router.push(SituationRoute(args: const SituationArgs.pending())),
+      );
+      await tester.pumpAndSettle();
+      unawaited(router.push(auth));
+      await tester.pumpAndSettle();
+
+      return router;
+    }
+
+    const back = AuthExit.back;
+    const wallStack = <String?>[CasesStubRoute.name, SituationRoute.name];
+
+    final VerifyEmailArgs args = VerifyEmailArgs(
+      email: Email.tryParse('user@mail.ru')!,
+      resendAfter: const Duration(seconds: 42),
+    );
+
+    testWidgets('вход — снова S5', (tester) async {
+      final router = await pumpWall(tester, LoginRoute(exit: back));
+
+      const LoginRouterImpl(exit: back)
+          .goToHome(contextOf<LoginScreen>(tester));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), wallStack);
+    });
+
+    testWidgets('S1.2 → S1.3 → код — S5, S1.4 пропущена', (tester) async {
+      final router = await pumpWall(tester, RegisterRoute(exit: back));
+
+      const RegisterRouterImpl(exit: back)
+          .goToVerifyEmail(contextOf<RegisterScreen>(tester), args);
+      await tester.pumpAndSettle();
+      expect(
+        (router.current.args! as VerifyEmailRouteArgs).exit,
+        AuthExit.back,
+      );
+
+      const VerifyEmailRouterImpl(exit: back)
+          .goToAccountCreated(contextOf<VerifyEmailScreen>(tester));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), wallStack);
+      expect(find.byType(AccountCreatedScreen), findsNothing);
+    });
+
+    testWidgets('S1.1 → «Создать аккаунт» — регистрация с той же целью', (
+      tester,
+    ) async {
+      final router = await pumpWall(tester, LoginRoute(exit: back));
+
+      const LoginRouterImpl(exit: back)
+          .goToRegister(contextOf<LoginScreen>(tester));
+      await tester.pumpAndSettle();
+
+      expect((router.current.args! as RegisterRouteArgs).exit, AuthExit.back);
+    });
+
+    testWidgets('S1.2 со стены — «Войти» открывает вход с той же целью', (
+      tester,
+    ) async {
+      final router = await pumpWall(tester, RegisterRoute(exit: back));
+
+      const RegisterRouterImpl(exit: back)
+          .goToLogin(contextOf<RegisterScreen>(tester));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[...wallStack, LoginRoute.name]);
+      expect((router.current.args! as LoginRouteArgs).exit, AuthExit.back);
+    });
+
+    testWidgets('S1.2 со стены — «назад» на S5', (tester) async {
+      final router = await pumpWall(tester, RegisterRoute(exit: back));
+
+      const RegisterRouterImpl(exit: back)
+          .close(contextOf<RegisterScreen>(tester));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), wallStack);
+    });
+
+    testWidgets('S1.1 → S1.2 → «Войти» — обратно на тот же вход', (
+      tester,
+    ) async {
+      final router = await pumpWall(tester, LoginRoute(exit: back));
+      const LoginRouterImpl(exit: back)
+          .goToRegister(contextOf<LoginScreen>(tester));
+      await tester.pumpAndSettle();
+
+      const RegisterRouterImpl(exit: back)
+          .goToLogin(contextOf<RegisterScreen>(tester));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[...wallStack, LoginRoute.name]);
+    });
+
+    testWidgets('S5 в стеке нет — после входа список дел', (tester) async {
+      stubSession(tokensService, isLive: false);
+      final router = await pumpToCases(tester);
+      unawaited(router.push(LoginRoute(exit: back)));
+      await tester.pumpAndSettle();
+
+      const LoginRouterImpl(exit: back)
+          .goToHome(contextOf<LoginScreen>(tester));
       await tester.pumpAndSettle();
 
       expect(stackOf(router), <String?>[CasesStubRoute.name]);
@@ -121,12 +230,11 @@ void main() {
     );
 
     testWidgets('S1.1 → S1.2 → S1.3 → S1.4 → S4.1', (tester) async {
-      // Гость упёрся в анкету и оказался на входе — дальше регистрация.
+      // Гость пошёл во вход с S2 — дальше регистрация.
       stubSession(tokensService, isLive: false);
 
       final router = await pumpToCases(tester);
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.pumpAndSettle();
+      await openLoginFromCases(tester);
 
       const LoginRouterImpl().goToRegister(contextOf<LoginScreen>(tester));
       await tester.pumpAndSettle();
@@ -159,7 +267,6 @@ void main() {
         AccountCreatedRoute.name,
       ]);
 
-      // После подтверждения почты сессия жива — гвард пропускает.
       stubSession(tokensService, isLive: true);
       const AccountCreatedRouterImpl().goToIntake(
         contextOf<AccountCreatedScreen>(tester),
@@ -177,8 +284,7 @@ void main() {
       stubSession(tokensService, isLive: false);
 
       final router = await pumpToCases(tester);
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.pumpAndSettle();
+      await openLoginFromCases(tester);
 
       const LoginRouterImpl().goToRegister(contextOf<LoginScreen>(tester));
       await tester.pumpAndSettle();
@@ -207,8 +313,7 @@ void main() {
       stubSession(tokensService, isLive: false);
 
       final router = await pumpToCases(tester);
-      await tester.tap(find.text('Заполнить анкету'));
-      await tester.pumpAndSettle();
+      await openLoginFromCases(tester);
 
       const LoginRouterImpl().goToPasswordReset(
         contextOf<LoginScreen>(tester),
