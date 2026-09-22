@@ -24,7 +24,7 @@ import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 ///
 /// Скоуп открывает корень анкеты (`IntakeFlowScreen`), экраны шагов
 /// делят его — скоупы считают ссылки. [IntakeSyncService] — из корня
-/// (`IntakeRootDiModule`, D51): отправка переживает и анкету, и вход.
+/// (`IntakeSharedDiModule`, D51): отправка переживает и анкету, и вход.
 /// Одиночка скоупа:
 /// - [IntakeSession] — последний сохранённый черновик и несохранённые формы
 ///   шагов, общие для всех экранов анкеты.

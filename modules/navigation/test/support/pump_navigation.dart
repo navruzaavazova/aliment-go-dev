@@ -95,7 +95,7 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
 
   // Как в корне приложения: домен дела и отправка анкеты — на весь процесс.
   const CaseDiModule().init();
-  const IntakeRootDiModule().init();
+  const IntakeSharedDiModule().init();
 }
 
 /// Согласие с текущей версией S0 уже принято — повторный запуск: старт

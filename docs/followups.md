@@ -228,7 +228,7 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
   саму ошибку `jsonDecode`, а `FormatException` несёт фрагмент строки — ФИО и адреса. В ситуации
   уже пишется только тип ошибки; в анкете — так же.
 
-**Где.** `modules/situation`, `modules/intake`, S6 — AG-0013; удалённое дело — AG-0012 или модуль «Дело».
+**Где.** `modules/situation`, `modules/intake`, S6 — AG-0013; удалённое дело — модуль «Дело» (в AG-0012 не вошло: вне её scope).
 
 **Откуда.** Ревью AG-0011.
 

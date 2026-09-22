@@ -43,7 +43,7 @@ class CoreDiModule extends BaseDiModule {
            // Домен дела и отправка анкеты — на весь процесс: анкета, перенос
            // после входа и S5 делят одну отправку за раз (D51).
            const CaseDiModule(),
-           const IntakeRootDiModule(),
+           const IntakeSharedDiModule(),
            const NavigationDiModule(),
          ],
        );

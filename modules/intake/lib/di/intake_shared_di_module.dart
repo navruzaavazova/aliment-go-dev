@@ -17,8 +17,8 @@ import 'package:tokens/tokens.dart';
 ///
 /// Из корневого скоупа берутся `CaseRepository` (`CaseDiModule` — тоже
 /// в корне), хранилища, `UuidGenerator`, `TokensService` и `Logger`.
-class IntakeRootDiModule extends BaseDiModule {
-  const IntakeRootDiModule();
+class IntakeSharedDiModule extends BaseDiModule {
+  const IntakeSharedDiModule();
 
   @override
   void initModule(GetIt getIt) {
