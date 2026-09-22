@@ -318,7 +318,10 @@ void main() {
       );
       await draftRepository.save(draft);
 
-      expect(await guarded.sync(), const SyncDeferred());
+      expect(
+        await guarded.sync(),
+        const SyncDeferred(reason: SyncDeferReason.storage),
+      );
       verifyZeroInteractions(caseRepository);
       guarded.dispose();
     });
@@ -326,7 +329,10 @@ void main() {
 
   group('Отправлять нечего', () {
     test('черновика нет — deferred, в сеть не ходим', () async {
-      expect(await service.sync(), const SyncDeferred());
+      expect(
+        await service.sync(),
+        const SyncDeferred(reason: SyncDeferReason.storage),
+      );
       verifyZeroInteractions(caseRepository);
     });
 
@@ -382,7 +388,14 @@ void main() {
       // FastAPI на несуществующий роут: {"detail": "Not Found"}.
       whenPatch().thenThrow(serverFailure(404));
 
-      expect(await service.sync(), const SyncDeferred());
+      expect(
+        await service.sync(),
+        const SyncDeferred(
+          reason: SyncDeferReason.server,
+          caseId: caseId,
+          caseTitle: caseTitle,
+        ),
+      );
       expect(await draftRepository.read(), isNotNull);
     });
 
@@ -390,7 +403,14 @@ void main() {
       await saveWithCase();
       whenPatch().thenThrow(serverFailure(422, 'validation_error'));
 
-      expect(await service.sync(), const SyncDeferred());
+      expect(
+        await service.sync(),
+        const SyncDeferred(
+          reason: SyncDeferReason.server,
+          caseId: caseId,
+          caseTitle: caseTitle,
+        ),
+      );
       expect(await draftRepository.read(), isNotNull);
 
       final (_, sync) = (await draftRepository.readForSync())!;
@@ -447,5 +467,30 @@ void main() {
         expect(sync.caseTitle, caseTitle);
       },
     );
+  });
+
+  group('Не ушло — причина и известное дело (D50)', () {
+    test('дела нет, сервер ответил 500 — причина server, дела нет', () async {
+      whenCreate().thenThrow(const NetworkInfraFailure(statusCode: 500));
+      await draftRepository.save(draft);
+
+      expect(
+        await service.sync(),
+        const SyncDeferred(reason: SyncDeferReason.server),
+      );
+    });
+
+    test('дело есть, нет сети — deferred с делом и его именем', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+      await draftRepository.save(draft.copyWith(step: IntakeStep.writ));
+      whenPatch().thenThrow(const NoConnectionFailure());
+
+      expect(
+        await service.sync(),
+        const SyncDeferred(caseId: caseId, caseTitle: caseTitle),
+      );
+    });
   });
 }

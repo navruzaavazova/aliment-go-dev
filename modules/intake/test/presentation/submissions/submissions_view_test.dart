@@ -63,4 +63,48 @@ void main() {
     expect(find.text('Что уже подавалось'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
+
+  testWidgets('дела нет, сервер ответил ошибкой — «Что-то пошло не так»', (
+    tester,
+  ) async {
+    when(() => harness.mocks.syncDraft(any())).thenAnswer(
+      (_) async => const Result<AppFailure, SyncOutcome>.success(
+        SyncDeferred(reason: SyncDeferReason.server),
+      ),
+    );
+    await harness.pumpSubmissions(tester);
+
+    await tester.tap(find.text('Ничего не подавали — к ситуации'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.text('Что-то пошло не так. Попробуйте ещё раз'),
+      findsOneWidget,
+    );
+    expect(harness.router.situations, isEmpty);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('дело есть, снимок не ушёл — всё равно к ситуации (D50)', (
+    tester,
+  ) async {
+    when(() => harness.mocks.syncDraft(any())).thenAnswer(
+      (_) async => const Result<AppFailure, SyncOutcome>.success(
+        SyncDeferred(
+          reason: SyncDeferReason.server,
+          caseId: IntakeHarness.caseId,
+          caseTitle: IntakeHarness.caseTitle,
+        ),
+      ),
+    );
+    await harness.pumpSubmissions(tester);
+
+    await tester.tap(find.text('Ничего не подавали — к ситуации'));
+    await tester.pumpAndSettle();
+
+    expect(harness.router.situations, [
+      (IntakeHarness.caseId, IntakeHarness.caseTitle),
+    ]);
+  });
 }

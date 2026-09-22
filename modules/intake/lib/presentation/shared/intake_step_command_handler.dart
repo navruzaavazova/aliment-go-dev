@@ -26,10 +26,15 @@ void handleIntakeStepCommand(
       router.goNext(context);
     case IntakeFinishedCommand(:final caseId, :final caseTitle):
       router.openSituation(context, caseId: caseId, caseTitle: caseTitle);
-    case IntakeNotSentCommand():
+    case IntakeNotSentCommand(isNoConnection: true):
       Toast(
         icon: AlgIcons.cloudOff,
         text: context.locale.commonNoConnection,
+      ).show(context);
+    case IntakeNotSentCommand(isNoConnection: false):
+      Toast(
+        icon: AlgIcons.error,
+        text: context.locale.commonSomethingWentWrong,
       ).show(context);
     case IntakeDraftNotSavedCommand():
       Toast(

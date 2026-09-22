@@ -77,7 +77,9 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
   Future<SyncOutcome> _sendOnce() async {
     final stored = await _draftRepository.readForSync();
 
-    if (stored == null) return const SyncDeferred();
+    if (stored == null) {
+      return const SyncDeferred(reason: SyncDeferReason.storage);
+    }
 
     final (draft, state) = stored;
     final caseId = state.caseId;
@@ -88,7 +90,9 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
     // до AG-0011): снимок досылается ещё раз ради `title` из ответа —
     // без него ситуации нечего показать в шапке (D50).
     if (!state.hasPendingChanges) {
-      if (caseId == null) return const SyncDeferred();
+      if (caseId == null) {
+        return const SyncDeferred(reason: SyncDeferReason.storage);
+      }
       if (caseTitle != null) return SyncSynced(caseId, caseTitle: caseTitle);
     }
 
@@ -97,7 +101,7 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
     final isCreateRetry = caseId == null && state.createSent;
 
     if (caseId == null && !isCreateRetry && !await _markCreateSent(state)) {
-      return const SyncDeferred();
+      return const SyncDeferred(reason: SyncDeferReason.storage);
     }
 
     final snapshot = _mapper.snapshot(draft);
@@ -119,7 +123,7 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
 
       return SyncSynced(result.id, caseTitle: result.title);
     } on ServerFailure<ServerError> catch (failure, stackTrace) {
-      return _onServerFailure(failure, stackTrace);
+      return _onServerFailure(failure, stackTrace, state);
     } on AppFailure catch (failure, stackTrace) {
       // Нет сети, таймаут, 5xx — обычное состояние анкеты: человек
       // продолжает заполнять, следующий шаг повторит отправку.
@@ -127,13 +131,19 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
         ..info('Факты не ушли, повторим на следующем шаге: $failure')
         ..debug(stackTrace.toString());
 
-      return const SyncDeferred();
+      return _deferred(
+        state,
+        failure is NoConnectionFailure
+            ? SyncDeferReason.noConnection
+            : SyncDeferReason.server,
+      );
     }
   }
 
   Future<SyncOutcome> _onServerFailure(
     ServerFailure<ServerError> failure,
     StackTrace stackTrace,
+    IntakeSyncState state,
   ) async {
     final status = failure.statusCode;
 
@@ -154,8 +164,17 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
         : 'Факты анкеты не ушли';
     _logger.error(failure, stackTrace, message: message);
 
-    return const SyncDeferred();
+    return _deferred(state, SyncDeferReason.server);
   }
+
+  /// Не ушло — с делом, если оно уже есть: выход с S4.5 ждёт создания
+  /// дела, а не доставки последнего снимка (D50).
+  SyncDeferred _deferred(IntakeSyncState state, SyncDeferReason reason) =>
+      SyncDeferred(
+        reason: reason,
+        caseId: state.caseId,
+        caseTitle: state.caseTitle,
+      );
 
   /// Запомнить до запроса, что `POST` уходит. Не записалось — не шлём:
   /// потерянный ответ такого `POST` потом не отличить от первого, и снимок

@@ -207,6 +207,39 @@ void main() {
     expect(intakeStackOf(router).last, IntakeSubmissionsRoute.name);
   });
 
+  testIntake(
+    'S4.5: дело есть, сервер отвечает 500 — всё равно ситуация (D50)',
+    (tester) async {
+      final repository = drafts();
+      await repository.save(
+        const IntakeDraft(
+          step: IntakeStep.submissions,
+          completedSteps: {
+            IntakeStep.parties,
+            IntakeStep.children,
+            IntakeStep.writ,
+            IntakeStep.enforcement,
+          },
+        ),
+      );
+      final (_, sync) = (await repository.readForSync())!;
+      await repository.markSent(
+        idempotencyKey: sync.idempotencyKey,
+        revision: sync.revision,
+        caseId: 'case-1',
+        caseTitle: 'Дело о взыскании алиментов',
+      );
+      server.failure = const NetworkInfraFailure(statusCode: 500);
+      final router = await pumpToIntake(tester);
+
+      await tester.tap(find.text('Ничего не подавали — к ситуации'));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router).last, SituationRoute.name);
+      expect(find.text('Дело · Дело о взыскании алиментов'), findsOneWidget);
+    },
+  );
+
   testIntake('после S4.5 повторный вход открывает S4.5', (tester) async {
     server.failure = null;
     await drafts().save(

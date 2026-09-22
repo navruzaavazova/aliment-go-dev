@@ -27,10 +27,13 @@ final class IntakeFinishedCommand extends IntakeStepCommand {
   final String caseTitle;
 }
 
-/// Анкета сохранена, но не ушла на сервер — тост «Нет сети», человек
-/// остаётся на S4.5 (D50).
+/// Дела на сервере ещё нет, а создать его не вышло — тост, человек
+/// остаётся на S4.5 (D50). [isNoConnection] — «Нет сети», иначе «Что-то
+/// пошло не так»: про сеть не врём, когда ответил сервер.
 final class IntakeNotSentCommand extends IntakeStepCommand {
-  const IntakeNotSentCommand();
+  const IntakeNotSentCommand({required this.isNoConnection});
+
+  final bool isNoConnection;
 }
 
 /// Черновик не записался — тост «Не удалось сохранить черновик» (SPEC §5).

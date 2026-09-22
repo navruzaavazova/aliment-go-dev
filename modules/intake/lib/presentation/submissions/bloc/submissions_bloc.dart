@@ -14,10 +14,11 @@ part 'submissions_state.dart';
 /// проходится пустым, прогресс всё равно доходит до 1 (SPEC §3).
 ///
 /// Липкая кнопка сохраняет шаг и **дожидается отправки** — единственное место,
-/// где анкета ждёт сеть (D50): ситуации (S5) нужен `case_id`, а дело может
-/// ещё не существовать на сервере. Ушло — к ситуации с делом; не ушло — тост
-/// «Нет сети», человек остаётся на S4.5. Дело удалено — ничего: диалог
-/// показывает `IntakeFlowBloc` из исходов отправки.
+/// где анкета ждёт сеть (D50): ситуации (S5) нужен `case_id`. Дело есть —
+/// к ситуации, даже если последний снимок не ушёл (дошлют следующие отправки);
+/// дела нет и создать не вышло — тост («Нет сети» или «Что-то пошло не так»),
+/// человек остаётся на S4.5. Дело удалено — ничего: диалог показывает
+/// `IntakeFlowBloc` из исходов отправки.
 ///
 /// Указатель анкеты остаётся на S4.5 — повторный вход откроет его.
 class SubmissionsBloc extends BaseBloc<SubmissionsEvent, SubmissionsState>
@@ -65,11 +66,12 @@ class SubmissionsBloc extends BaseBloc<SubmissionsEvent, SubmissionsState>
       // Сервис отправки исключений не бросает — сюда попадает только баг.
       onFailure: onFailure,
     )) {
-      SyncSynced(:final caseId, :final caseTitle) => IntakeFinishedCommand(
-        caseId: caseId,
-        caseTitle: caseTitle,
+      SyncSynced(:final caseId, :final caseTitle) ||
+      SyncDeferred(caseId: final caseId?, caseTitle: final caseTitle?) =>
+        IntakeFinishedCommand(caseId: caseId, caseTitle: caseTitle),
+      SyncDeferred(:final reason) => IntakeNotSentCommand(
+        isNoConnection: reason == SyncDeferReason.noConnection,
       ),
-      SyncDeferred() => const IntakeNotSentCommand(),
       SyncCaseGone() => null,
     };
 

@@ -99,7 +99,7 @@ void main() {
       await bloc.close();
     });
 
-    test('не ушло — тост «Нет сети», к ситуации не идём', () async {
+    test('дела нет, нет сети — тост «Нет сети», к ситуации не идём', () async {
       whenSync(const SyncDeferred());
       final bloc = build();
       final commands = recordCommands(bloc);
@@ -107,8 +107,57 @@ void main() {
       bloc.add(const SubmissionsSubmittedEvent());
       await pumpEventQueue();
 
-      expect(commands.single, isA<IntakeNotSentCommand>());
+      expect((commands.single as IntakeNotSentCommand).isNoConnection, isTrue);
       expect(bloc.state, const SubmissionsState());
+      await bloc.close();
+    });
+
+    test('дела нет, сервер ответил ошибкой — «Что-то пошло не так»', () async {
+      whenSync(const SyncDeferred(reason: SyncDeferReason.server));
+      final bloc = build();
+      final commands = recordCommands(bloc);
+
+      bloc.add(const SubmissionsSubmittedEvent());
+      await pumpEventQueue();
+
+      expect((commands.single as IntakeNotSentCommand).isNoConnection, isFalse);
+      await bloc.close();
+    });
+
+    for (final reason in SyncDeferReason.values) {
+      test(
+        'дело есть, снимок не ушёл ($reason) — всё равно к ситуации',
+        () async {
+          whenSync(
+            SyncDeferred(
+              reason: reason,
+              caseId: 'case-1',
+              caseTitle: 'Дело о взыскании алиментов',
+            ),
+          );
+          final bloc = build();
+          final commands = recordCommands(bloc);
+
+          bloc.add(const SubmissionsSubmittedEvent());
+          await pumpEventQueue();
+
+          final command = commands.single as IntakeFinishedCommand;
+          expect(command.caseId, 'case-1');
+          expect(command.caseTitle, 'Дело о взыскании алиментов');
+          await bloc.close();
+        },
+      );
+    }
+
+    test('дело есть, но имени нет — к ситуации не идём', () async {
+      whenSync(const SyncDeferred(caseId: 'case-1'));
+      final bloc = build();
+      final commands = recordCommands(bloc);
+
+      bloc.add(const SubmissionsSubmittedEvent());
+      await pumpEventQueue();
+
+      expect(commands.single, isA<IntakeNotSentCommand>());
       await bloc.close();
     });
 
