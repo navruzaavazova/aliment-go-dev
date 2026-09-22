@@ -1,0 +1,282 @@
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:situation/domain/entities/situation_draft.dart';
+import 'package:situation/domain/entities/situation_hint.dart';
+import 'package:situation/domain/entities/submit_outcome.dart';
+import 'package:situation/domain/usecases/save_situation_draft_use_case.dart';
+import 'package:situation/presentation/situation_dialogs.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+import '../support/situation_harness.dart';
+
+void main() {
+  late SituationHarness harness;
+
+  setUp(() async => harness = await SituationHarness.setUp());
+
+  const situation =
+      'Пристав за год ничего не сделал, должник не платит алименты.';
+  const privacy = 'Имена и адреса не передаются модели — только суть ситуации';
+  const shortHint =
+      'Опишите ситуацию хотя бы парой предложений — иначе план будет общим';
+
+  AppButton submitButton(WidgetTester tester) => tester.widget<AppButton>(
+    find.widgetWithText(AppButton, 'Разобрать ситуацию'),
+  );
+
+  Future<void> enter(WidgetTester tester, String text) async {
+    await tester.enterText(find.byType(TextField), text);
+    await tester.pump();
+  }
+
+  void whenSubmit(Result<AppFailure, SubmitOutcome> result) =>
+      when(() => harness.mocks.submit(any())).thenAnswer((_) async => result);
+
+  testWidgets('пусто: тексты макета, кнопка выключена, без подсказки', (
+    tester,
+  ) async {
+    await harness.pump(tester);
+
+    expect(find.text('Опишите ситуацию'), findsOneWidget);
+    expect(find.text('Дело · Иванов П. А.'), findsOneWidget);
+    expect(
+      find.text(
+        'Своими словами: что происходит, что делал пристав, что отвечал. '
+        'Чем конкретнее, тем точнее план.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Добавьте, если подходит'), findsOneWidget);
+    expect(find.text('0 / 2000'), findsOneWidget);
+    expect(find.text(privacy), findsOneWidget);
+    expect(find.text(shortHint), findsNothing);
+    expect(submitButton(tester).isEnabled, isFalse);
+    expect(find.byType(FilterPill), findsNWidgets(5));
+    expect(
+      tester
+          .widgetList<FilterPill>(find.byType(FilterPill))
+          .where((pill) => pill.selected),
+      isEmpty,
+    );
+    expect(find.text('Прошлая ситуация'), findsNothing);
+  });
+
+  testWidgets('короткий текст — серая подсказка, от 40 — кнопка', (
+    tester,
+  ) async {
+    await harness.pump(tester);
+
+    await enter(tester, 'Пристав молчит');
+    expect(find.text(shortHint), findsOneWidget);
+    expect(submitButton(tester).isEnabled, isFalse);
+
+    await enter(tester, situation);
+    expect(find.text(shortHint), findsNothing);
+    expect(submitButton(tester).isEnabled, isTrue);
+  });
+
+  testWidgets('чипса отмечается и не меняет текст поля', (tester) async {
+    await harness.pump(tester);
+    await enter(tester, situation);
+
+    await tester.tap(find.text('Скрывает доход'));
+    await tester.pump();
+
+    expect(
+      tester
+          .widget<FilterPill>(find.widgetWithText(FilterPill, 'Скрывает доход'))
+          .selected,
+      isTrue,
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      situation,
+    );
+  });
+
+  testWidgets('тач-зона чипсы и кнопок ≥ 48', (tester) async {
+    await harness.pump(tester, previousText: situation);
+
+    expect(
+      tester.getSize(find.byType(FilterPill).first).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      tester.getSize(find.widgetWithText(AppButton, 'Прошлая ситуация')).height,
+      greaterThanOrEqualTo(48),
+    );
+  });
+
+  testWidgets('«Прошлая ситуация» подставляет текст в пустое поле', (
+    tester,
+  ) async {
+    await harness.pump(tester, previousText: situation);
+
+    await tester.tap(find.text('Прошлая ситуация'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      situation,
+    );
+    expect(find.text('Прошлая ситуация'), findsNothing);
+    expect(submitButton(tester).isEnabled, isTrue);
+  });
+
+  testWidgets('черновик на входе — в поле', (tester) async {
+    when(() => harness.mocks.readDraft(any())).thenAnswer(
+      (_) async => const Result<AppFailure, SituationDraft?>.success(
+        SituationDraft(text: situation, hints: {SituationHint.debtorHiding}),
+      ),
+    );
+
+    await harness.pump(tester);
+
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      situation,
+    );
+    expect(
+      tester
+          .widget<FilterPill>(
+            find.widgetWithText(FilterPill, 'Должник скрывается'),
+          )
+          .selected,
+      isTrue,
+    );
+  });
+
+  testWidgets('«Разобрать» — ход принят, к ожиданию', (tester) async {
+    whenSubmit(const Result.success(SubmitAccepted('turn-1')));
+    await harness.pump(tester);
+    await enter(tester, situation);
+
+    await tester.tap(find.text('Разобрать ситуацию'));
+    await tester.pump();
+
+    final input =
+        verify(() => harness.mocks.submit(captureAny())).captured.single
+            as SituationInput;
+    expect(input.text, situation);
+    expect(harness.router.turns, [(SituationHarness.caseId, 'turn-1')]);
+  });
+
+  testWidgets('нет сети — тост, текст на месте', (tester) async {
+    whenSubmit(const Result.failure(NoConnectionFailure()));
+    await harness.pump(tester);
+    await enter(tester, situation);
+
+    await tester.tap(find.text('Разобрать ситуацию'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Нет сети. Проверьте подключение'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      situation,
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  group('Стена аккаунта', () {
+    Future<void> openWall(WidgetTester tester) async {
+      whenSubmit(const Result.success(SubmitNeedsAccount()));
+      await harness.pump(tester);
+      await enter(tester, situation);
+      await tester.tap(find.text('Разобрать ситуацию'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('тексты и кнопки SPEC §4', (tester) async {
+      await openWall(tester);
+
+      expect(find.text('Нужен аккаунт'), findsOneWidget);
+      expect(
+        find.text(
+          'Разбор занимает до 20 секунд, а план и документы останутся в деле '
+          '— к ним вы будете возвращаться месяцами. Регистрация займёт '
+          'минуту, анкета и описание сохранены.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(AlgIcons.lock), findsOneWidget);
+    });
+
+    testWidgets('«Создать аккаунт» и «У меня уже есть аккаунт»', (
+      tester,
+    ) async {
+      await openWall(tester);
+      await tester.tap(find.text('Создать аккаунт'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Разобрать ситуацию'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('У меня уже есть аккаунт'));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.wallChoices, [
+        AccountWallChoice.createAccount,
+        AccountWallChoice.haveAccount,
+      ]);
+    });
+
+    testWidgets('скрим не закрывает, «назад» закрывает — S5 с текстом', (
+      tester,
+    ) async {
+      await openWall(tester);
+
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.text('Нужен аккаунт'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Нужен аккаунт'), findsNothing);
+      expect(harness.router.wallChoices, <AccountWallChoice?>[null]);
+      expect(harness.router.backCalls, 0);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        situation,
+      );
+    });
+  });
+
+  testWidgets('строку приватности клавиатура не закрывает', (tester) async {
+    const keyboard = 336.0;
+    await harness.pump(tester, keyboard: keyboard);
+
+    final bottom = tester.getBottomLeft(find.text(privacy)).dy;
+
+    expect(bottom, lessThanOrEqualTo(situationSurfaceSize.height - keyboard));
+  });
+
+  testWidgets('шапка «назад» — роутер', (tester) async {
+    await harness.pump(tester);
+
+    await tester.tap(find.byType(IconCircleButton));
+    await tester.pump();
+
+    expect(harness.router.backCalls, 1);
+  });
+
+  for (final (String name, Size size, double scale) in <(String, Size, double)>[
+    ('360 × 640', const Size(360, 640), 1),
+    ('шрифт ×2', situationSurfaceSize, 2),
+    ('360 × 640 и шрифт ×2', const Size(360, 640), 2),
+  ]) {
+    testWidgets('$name — без переполнения', (tester) async {
+      await harness.pump(
+        tester,
+        surfaceSize: size,
+        textScale: scale,
+        previousText: situation,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(privacy), findsOneWidget);
+    });
+  }
+}

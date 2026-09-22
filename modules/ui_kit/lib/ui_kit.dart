@@ -32,6 +32,7 @@ export 'feedback/spinner.dart';
 export 'feedback/step_progress.dart';
 export 'feedback/toast.dart';
 export 'inputs/amount_field.dart';
+export 'inputs/app_text_area.dart';
 export 'inputs/app_text_field.dart';
 export 'inputs/date_field.dart';
 export 'inputs/field_label.dart';

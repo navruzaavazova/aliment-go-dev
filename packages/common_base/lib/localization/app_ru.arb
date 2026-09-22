@@ -48,6 +48,20 @@
   "@kitDateHint": {
     "description": "DateField: подсказка в пустом поле даты — формат ввода с клавиатуры. ⏳ дизайнеру на сверку (AG-0010)."
   },
+  "kitTextCounter": "{count} / {max}",
+  "@kitTextCounter": {
+    "description": "AppTextArea: счётчик справа под многострочным полем — сколько введено из предела (S5: «312 / 2000»).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "312"
+      },
+      "max": {
+        "type": "int",
+        "example": "2000"
+      }
+    }
+  },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
     "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."
@@ -708,16 +722,90 @@
   "@stubCasesAction": {
     "description": "Действие заглушки списка дел S2 — ведёт в анкету через гвард входа. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
   },
-  "stubSituationTitle": "Описание ситуации ещё не готово",
-  "@stubSituationTitle": {
-    "description": "Заглушка описания ситуации S5 — куда ведёт анкета после S4.5. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
+  "situationTitle": "Опишите ситуацию",
+  "@situationTitle": {
+    "description": "S5 (SPEC модуля 04 §3): заголовок шапки."
   },
-  "stubSituationText": "Экран появится в следующей задаче",
-  "@stubSituationText": {
-    "description": "Заглушка описания ситуации S5 — пояснение. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
+  "situationCaseSubtitle": "Дело · {title}",
+  "@situationCaseSubtitle": {
+    "description": "S5 (SPEC модуля 04 §3): подзаголовок шапки — имя дела, как его собрал сервер.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Иванов П. А."
+      }
+    }
   },
-  "stubSituationAction": "Назад к анкете",
-  "@stubSituationAction": {
-    "description": "Действие заглушки S5 — возврат на S4.5: пустое состояние без выхода — дефект (SPEC §7). Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
+  "situationPrompt": "Своими словами: что происходит, что делал пристав, что отвечал. Чем конкретнее, тем точнее план.",
+  "@situationPrompt": {
+    "description": "S5 (SPEC модуля 04 §7): подсказка над полем."
+  },
+  "situationHintsLabel": "Добавьте, если подходит",
+  "@situationHintsLabel": {
+    "description": "S5 (SPEC модуля 04 §3): подпись слева под полем — к чипсам ниже."
+  },
+  "situationShortText": "Опишите ситуацию хотя бы парой предложений — иначе план будет общим",
+  "@situationShortText": {
+    "description": "S5 (SPEC модуля 04 §7): серая подсказка под полем, когда введено 1–39 символов; кнопка выключена."
+  },
+  "situationHintBailiffInactive": "Пристав бездействует",
+  "@situationHintBailiffInactive": {
+    "description": "S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.bailiffInactive.phrase` — расхождение ловит тест."
+  },
+  "situationHintHidesIncome": "Скрывает доход",
+  "@situationHintHidesIncome": {
+    "description": "S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.hidesIncome.phrase` — расхождение ловит тест."
+  },
+  "situationHintDebtorHiding": "Должник скрывается",
+  "@situationHintDebtorHiding": {
+    "description": "S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.debtorHiding.phrase` — расхождение ловит тест."
+  },
+  "situationHintNotInitiated": "Не возбуждено",
+  "@situationHintNotInitiated": {
+    "description": "S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.notInitiated.phrase` — расхождение ловит тест."
+  },
+  "situationHintProceedingsClosed": "Производство окончено",
+  "@situationHintProceedingsClosed": {
+    "description": "S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.proceedingsClosed.phrase` — расхождение ловит тест."
+  },
+  "situationPrevious": "Прошлая ситуация",
+  "@situationPrevious": {
+    "description": "S5 (SPEC модуля 04): кнопка под пустым полем — подставляет текст прошлого хода. Рабочая подпись — в макетах её нет, ⏳ Q30."
+  },
+  "situationSubmit": "Разобрать ситуацию",
+  "@situationSubmit": {
+    "description": "S5 (SPEC модуля 04 §3): главная кнопка липкой панели."
+  },
+  "situationPrivacy": "Имена и адреса не передаются модели — только суть ситуации",
+  "@situationPrivacy": {
+    "description": "S5 (SPEC модуля 04 §7): строка приватности под кнопкой, обязательна. Обещание без гарантии до решения ⏳ Q22."
+  },
+  "situationWallTitle": "Нужен аккаунт",
+  "@situationWallTitle": {
+    "description": "S5-guest (SPEC модуля 04 §4, §7): заголовок стены аккаунта."
+  },
+  "situationWallText": "Разбор занимает до 20 секунд, а план и документы останутся в деле — к ним вы будете возвращаться месяцами. Регистрация займёт минуту, анкета и описание сохранены.",
+  "@situationWallText": {
+    "description": "S5-guest (SPEC модуля 04 §7): текст стены аккаунта."
+  },
+  "situationWallCreateAccount": "Создать аккаунт",
+  "@situationWallCreateAccount": {
+    "description": "S5-guest (SPEC модуля 04 §4): главная кнопка стены — на регистрацию S1.2."
+  },
+  "situationWallHaveAccount": "У меня уже есть аккаунт",
+  "@situationWallHaveAccount": {
+    "description": "S5-guest (SPEC модуля 04 §4): вторая кнопка стены — на вход S1.1."
+  },
+  "stubTurnTitle": "Разбор запущен",
+  "@stubTurnTitle": {
+    "description": "Заглушка ожидания S6 — куда ведёт S5 после запуска хода. Черновик. TODO(AG-0013): удалить вместе с заглушкой."
+  },
+  "stubTurnText": "Экран ожидания появится в следующей задаче",
+  "@stubTurnText": {
+    "description": "Заглушка S6 — пояснение. Черновик. TODO(AG-0013): удалить вместе с заглушкой."
+  },
+  "stubTurnAction": "К списку дел",
+  "@stubTurnAction": {
+    "description": "Действие заглушки S6 — на список дел: пустое состояние без выхода — дефект. Черновик. TODO(AG-0013): удалить вместе с заглушкой."
   }
 }

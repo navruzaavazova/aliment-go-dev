@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_kit/inputs/field_decoration.dart';
 import 'package:ui_kit/inputs/field_label.dart';
-import 'package:ui_kit/theme/alg_colors.dart';
-import 'package:ui_kit/theme/alg_shapes.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
 
@@ -27,8 +26,8 @@ enum FieldState {
 
 /// Поле ввода кита.
 ///
-/// Высота по умолчанию 56 (настраивается [height]) и радиус
-/// [AlgShapes.radiusField]; в фокусе граница становится двойной и появляется
+/// Высота по умолчанию 56 (настраивается [height]), коробка по состоянию —
+/// [FieldDecoration]: в фокусе граница становится двойной и появляется
 /// мягкое свечение — так поле видно даже на белом фоне.
 ///
 /// Кегль 16 не уменьшать: на iOS поле мельче 16 зумит экран при фокусе.
@@ -74,10 +73,6 @@ class AppTextField extends StatefulWidget {
   /// который решает, помещается ли значение рядом с суффиксом, нужен тот же
   /// промежуток, что у поля.
   static const double affixGap = 10;
-
-  /// Свечение поля в фокусе — то же, что у главной кнопки, но слабее.
-  static const double _focusGlowBlur = 20;
-  static const double _focusGlowAlpha = 0.11;
 
   final TextEditingController? controller;
 
@@ -202,7 +197,7 @@ class _AppTextFieldState extends State<AppTextField> {
   Widget build(BuildContext context) {
     final colors = context.alg;
     final state = _effectiveState;
-    final decoration = _decorationOf(colors, state);
+    final decoration = FieldDecoration.of(colors, state);
     final isDisabled = state == FieldState.disabled;
 
     return Column(
@@ -279,40 +274,5 @@ class _AppTextFieldState extends State<AppTextField> {
         ],
       ],
     );
-  }
-
-  static BoxDecoration _decorationOf(AlgColors colors, FieldState state) {
-    final radius = BorderRadius.circular(AlgShapes.radiusField);
-
-    return switch (state) {
-      FieldState.normal => BoxDecoration(
-        color: colors.containerLow,
-        borderRadius: radius,
-        border: Border.all(color: colors.outline),
-      ),
-      FieldState.focused => BoxDecoration(
-        color: colors.containerLow,
-        borderRadius: radius,
-        border: Border.all(color: colors.primary, width: 2),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: colors.primary.withValues(
-              alpha: AppTextField._focusGlowAlpha,
-            ),
-            blurRadius: AppTextField._focusGlowBlur,
-          ),
-        ],
-      ),
-      FieldState.error => BoxDecoration(
-        color: colors.tintOf(colors.error),
-        borderRadius: radius,
-        border: Border.all(color: colors.error, width: 2),
-      ),
-      FieldState.disabled => BoxDecoration(
-        color: colors.fieldDisabled,
-        borderRadius: radius,
-        border: Border.all(color: colors.outlineVariant),
-      ),
-    };
   }
 }

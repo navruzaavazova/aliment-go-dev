@@ -14,6 +14,7 @@ import 'package:intake/intake.dart';
 import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:situation/situation.dart';
 import 'package:tokens/tokens.dart';
 
 /// Core-модуль приложения: инфраструктура, общая для всех фич.
@@ -127,6 +128,13 @@ class CoreDiModule extends BaseDiModule {
       ..registerLazySingleton<List<LocalDataReset>>(
         () => [
           IntakeLocalReset(
+            secureStorage: getIt<SecureStorage>(),
+            localStorage: getIt<LocalStorage>(),
+            uuid: getIt<UuidGenerator>(),
+            logger: getIt<Logger>(),
+          ),
+          // Черновики S5 — текст ситуации, ПДн (AG-0011).
+          SituationLocalReset(
             secureStorage: getIt<SecureStorage>(),
             localStorage: getIt<LocalStorage>(),
             uuid: getIt<UuidGenerator>(),

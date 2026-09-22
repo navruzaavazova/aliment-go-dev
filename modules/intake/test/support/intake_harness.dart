@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
+import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/presentation/children/children_screen.dart';
 import 'package:intake/presentation/enforcement/enforcement_screen.dart';
@@ -24,9 +25,15 @@ import 'pump_intake.dart';
 /// Один экземпляр на тест: `setUp(() async => harness = await IntakeHarness.setUp())`.
 class IntakeHarness {
   IntakeHarness._() {
-    // Сохранение шага по умолчанию проходит; сбой тест стабит сам.
+    // Сохранение шага по умолчанию проходит, отправка на выходе из анкеты
+    // уходит в дело [caseId]; сбой тест стабит сам.
     when(() => mocks.saveStep(any()))
         .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
+    when(() => mocks.syncDraft(any())).thenAnswer(
+      (_) async => const Result<AppFailure, SyncOutcome>.success(
+        SyncSynced(caseId, caseTitle: caseTitle),
+      ),
+    );
   }
 
   /// Сброс DI — асинхронный: не дождаться его значит получить сброс
@@ -34,6 +41,7 @@ class IntakeHarness {
   static Future<IntakeHarness> setUp() async {
     await GetIt.instance.reset();
     BaseDiModule.resetLaunchedScopes();
+    registerFallbackValue(const EmptyUseCaseParams());
     registerFallbackValue(
       const SaveIntakeStepParams(
         draft: IntakeDraft(),
@@ -43,6 +51,10 @@ class IntakeHarness {
 
     return IntakeHarness._();
   }
+
+  /// Дело, в которое по умолчанию уходит анкета.
+  static const caseId = 'case-1';
+  static const caseTitle = 'Дело о взыскании алиментов';
 
   final IntakeMocks mocks = IntakeMocks();
   final FakeIntakeStepRouter router = FakeIntakeStepRouter();

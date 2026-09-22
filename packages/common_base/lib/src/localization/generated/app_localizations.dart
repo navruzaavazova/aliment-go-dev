@@ -166,6 +166,12 @@ abstract class AppLocalizations {
   /// **'дд.мм.гггг'**
   String get kitDateHint;
 
+  /// AppTextArea: счётчик справа под многострочным полем — сколько введено из предела (S5: «312 / 2000»).
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} / {max}'**
+  String kitTextCounter(int count, int max);
+
   /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
   ///
   /// In ru, this message translates to:
@@ -1060,23 +1066,125 @@ abstract class AppLocalizations {
   /// **'Заполнить анкету'**
   String get stubCasesAction;
 
-  /// Заглушка описания ситуации S5 — куда ведёт анкета после S4.5. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  /// S5 (SPEC модуля 04 §3): заголовок шапки.
   ///
   /// In ru, this message translates to:
-  /// **'Описание ситуации ещё не готово'**
-  String get stubSituationTitle;
+  /// **'Опишите ситуацию'**
+  String get situationTitle;
 
-  /// Заглушка описания ситуации S5 — пояснение. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  /// S5 (SPEC модуля 04 §3): подзаголовок шапки — имя дела, как его собрал сервер.
   ///
   /// In ru, this message translates to:
-  /// **'Экран появится в следующей задаче'**
-  String get stubSituationText;
+  /// **'Дело · {title}'**
+  String situationCaseSubtitle(String title);
 
-  /// Действие заглушки S5 — возврат на S4.5: пустое состояние без выхода — дефект (SPEC §7). Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
+  /// S5 (SPEC модуля 04 §7): подсказка над полем.
   ///
   /// In ru, this message translates to:
-  /// **'Назад к анкете'**
-  String get stubSituationAction;
+  /// **'Своими словами: что происходит, что делал пристав, что отвечал. Чем конкретнее, тем точнее план.'**
+  String get situationPrompt;
+
+  /// S5 (SPEC модуля 04 §3): подпись слева под полем — к чипсам ниже.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте, если подходит'**
+  String get situationHintsLabel;
+
+  /// S5 (SPEC модуля 04 §7): серая подсказка под полем, когда введено 1–39 символов; кнопка выключена.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите ситуацию хотя бы парой предложений — иначе план будет общим'**
+  String get situationShortText;
+
+  /// S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.bailiffInactive.phrase` — расхождение ловит тест.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пристав бездействует'**
+  String get situationHintBailiffInactive;
+
+  /// S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.hidesIncome.phrase` — расхождение ловит тест.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрывает доход'**
+  String get situationHintHidesIncome;
+
+  /// S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.debtorHiding.phrase` — расхождение ловит тест.
+  ///
+  /// In ru, this message translates to:
+  /// **'Должник скрывается'**
+  String get situationHintDebtorHiding;
+
+  /// S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.notInitiated.phrase` — расхождение ловит тест.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не возбуждено'**
+  String get situationHintNotInitiated;
+
+  /// S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.proceedingsClosed.phrase` — расхождение ловит тест.
+  ///
+  /// In ru, this message translates to:
+  /// **'Производство окончено'**
+  String get situationHintProceedingsClosed;
+
+  /// S5 (SPEC модуля 04): кнопка под пустым полем — подставляет текст прошлого хода. Рабочая подпись — в макетах её нет, ⏳ Q30.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прошлая ситуация'**
+  String get situationPrevious;
+
+  /// S5 (SPEC модуля 04 §3): главная кнопка липкой панели.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разобрать ситуацию'**
+  String get situationSubmit;
+
+  /// S5 (SPEC модуля 04 §7): строка приватности под кнопкой, обязательна. Обещание без гарантии до решения ⏳ Q22.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имена и адреса не передаются модели — только суть ситуации'**
+  String get situationPrivacy;
+
+  /// S5-guest (SPEC модуля 04 §4, §7): заголовок стены аккаунта.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужен аккаунт'**
+  String get situationWallTitle;
+
+  /// S5-guest (SPEC модуля 04 §7): текст стены аккаунта.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбор занимает до 20 секунд, а план и документы останутся в деле — к ним вы будете возвращаться месяцами. Регистрация займёт минуту, анкета и описание сохранены.'**
+  String get situationWallText;
+
+  /// S5-guest (SPEC модуля 04 §4): главная кнопка стены — на регистрацию S1.2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать аккаунт'**
+  String get situationWallCreateAccount;
+
+  /// S5-guest (SPEC модуля 04 §4): вторая кнопка стены — на вход S1.1.
+  ///
+  /// In ru, this message translates to:
+  /// **'У меня уже есть аккаунт'**
+  String get situationWallHaveAccount;
+
+  /// Заглушка ожидания S6 — куда ведёт S5 после запуска хода. Черновик. TODO(AG-0013): удалить вместе с заглушкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбор запущен'**
+  String get stubTurnTitle;
+
+  /// Заглушка S6 — пояснение. Черновик. TODO(AG-0013): удалить вместе с заглушкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экран ожидания появится в следующей задаче'**
+  String get stubTurnText;
+
+  /// Действие заглушки S6 — на список дел: пустое состояние без выхода — дефект. Черновик. TODO(AG-0013): удалить вместе с заглушкой.
+  ///
+  /// In ru, this message translates to:
+  /// **'К списку дел'**
+  String get stubTurnAction;
 }
 
 class _AppLocalizationsDelegate

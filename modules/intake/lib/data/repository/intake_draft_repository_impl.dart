@@ -6,6 +6,7 @@ import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intake/data/storage/intake_storage_key.dart';
+import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
 import 'package:intake/domain/failures/intake_failure.dart';
@@ -112,7 +113,7 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
   Future<void> markSent({
     required String idempotencyKey,
     required int revision,
-    required String caseId,
+    required CaseRef sentCase,
     bool applied = true,
   }) => _updateSync(idempotencyKey, (sync) {
     // Флаг снимается, только если сервер применил именно эту ревизию:
@@ -121,7 +122,8 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
     final isDelivered = applied && sync.revision == revision;
 
     return sync.copyWith(
-      caseId: caseId,
+      caseId: sentCase.id,
+      caseTitle: sentCase.title,
       hasPendingChanges: sync.hasPendingChanges && !isDelivered,
     );
   });

@@ -849,6 +849,129 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20a001",
+      "type": "http",
+      "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress с turn_id идущего хода, «invalid» — 422. 401 и 500 — флажком «по умолчанию». Мок не хранит ходы: GET хода — AG-0013.",
+      "method": "post",
+      "endpoint": "api/v1/cases/:case_id/turns",
+      "responses": [
+        {
+          "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20b001",
+          "body": "{\n  \"detail\": {\n    \"code\": \"turn_in_progress\",\n    \"message\": \"Case already has a turn in progress\",\n    \"turn_id\": \"0aa00011-0000-4000-8000-000000000002\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 409,
+          "label": "turn_in_progress — message содержит «busy»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "message",
+              "value": "busy",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20b002",
+          "body": "{\n  \"detail\": [\n    {\n      \"loc\": [\"body\", \"message\"],\n      \"msg\": \"String should have at most 2200 characters\",\n      \"type\": \"string_too_long\"\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 422,
+          "label": "validation_error — message содержит «invalid»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "message",
+              "value": "invalid",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20b003",
+          "body": "{\n  \"turn_id\": \"0aa00011-0000-4000-8000-000000000001\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход принят",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20b004",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20b005",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -883,6 +1006,10 @@
     {
       "type": "route",
       "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20a002"
+    },
+    {
+      "type": "route",
+      "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20a001"
     }
   ],
   "proxyMode": false,

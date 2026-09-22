@@ -4,6 +4,7 @@ import 'package:ui_kit/chips/segmented_tabs.dart';
 import 'package:ui_kit/controls/app_checkbox.dart';
 import 'package:ui_kit/controls/app_radio.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
+import 'package:ui_kit/inputs/app_text_area.dart';
 import 'package:ui_kit/inputs/app_text_field.dart';
 import 'package:ui_kit/inputs/otp_field.dart';
 
@@ -13,6 +14,11 @@ class InputsSection extends StatelessWidget {
 
   static const String _label = 'Номер исполнительного производства';
   static const String _hint = '12345/26/77001-ИП';
+  static const String _situation =
+      'Производство возбуждено в июне 2024. Пристав за год ничего не '
+      'сделала: на ходатайство о расчёте прислала отписку, на заявление '
+      'о ходе — молчит. Должник официально не работает, но ездит '
+      'на новой машине.';
 
   @override
   Widget build(BuildContext context) => GallerySection(
@@ -74,6 +80,52 @@ class InputsSection extends StatelessWidget {
         child: OtpField(
           state: FieldState.error,
           controller: TextEditingController(text: '482910'),
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'AppTextArea: пусто, подпись и счётчик',
+        child: AppTextArea(
+          maxLength: 2000,
+          counterLabel: 'Добавьте, если подходит',
+        ),
+      ),
+      GallerySpecimen(
+        label: 'AppTextArea: focused — растёт по тексту от 200',
+        child: AppTextArea(
+          maxLength: 2000,
+          counterLabel: 'Добавьте, если подходит',
+          state: FieldState.focused,
+          controller: TextEditingController(text: _situation),
+        ),
+      ),
+      GallerySpecimen(
+        label: 'AppTextArea: helperText — текста мало',
+        child: AppTextArea(
+          maxLength: 2000,
+          minHeight: 120,
+          counterLabel: 'Добавьте, если подходит',
+          helperText:
+              'Опишите ситуацию хотя бы парой предложений — иначе план '
+              'будет общим',
+          controller: TextEditingController(text: 'Пристав молчит'),
+        ),
+      ),
+      GallerySpecimen(
+        label: 'AppTextArea: у предела — счётчик error (warnBefore)',
+        child: AppTextArea(
+          maxLength: 240,
+          warnBefore: 40,
+          minHeight: 120,
+          counterLabel: 'Добавьте, если подходит',
+          controller: TextEditingController(text: _situation),
+        ),
+      ),
+      GallerySpecimen(
+        label: 'AppTextArea: сверх предела подставлено программно',
+        child: AppTextArea(
+          maxLength: 200,
+          minHeight: 120,
+          controller: TextEditingController(text: _situation),
         ),
       ),
       const GallerySpecimen(

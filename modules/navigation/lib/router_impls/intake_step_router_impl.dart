@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intake/intake.dart';
 import 'package:navigation/router_impls/intake_step_routes.dart';
 import 'package:navigation/routes/app_router.dart';
+import 'package:situation/situation.dart';
 
 /// Переходы с шага анкеты [step]. `context.router` шага — вложенный стек
 /// `/intake`: шаги ходят по нему, выход из анкеты и ситуация — на корне.
@@ -13,18 +14,29 @@ class IntakeStepRouterImpl implements IntakeStepRouter {
 
   final IntakeStep step;
 
-  /// После S4.5 — ситуация поверх анкеты: анкета жива, «назад» с ситуации
-  /// вернёт на S4.5.
+  /// Следующий шаг во вложенном стеке. С S4.5 не зовётся — оттуда
+  /// [openSituation].
   @override
   void goNext(BuildContext context) {
     final next = step.next;
+    if (next == null) return;
 
-    unawaited(
-      next == null
-          ? context.router.root.push(const SituationStubRoute())
-          : context.router.push(intakeStepRoute(next)),
-    );
+    unawaited(context.router.push(intakeStepRoute(next)));
   }
+
+  /// Ситуация поверх анкеты: анкета жива, «назад» с ситуации вернёт на S4.5.
+  @override
+  void openSituation(
+    BuildContext context, {
+    required String caseId,
+    required String caseTitle,
+  }) => unawaited(
+    context.router.root.push(
+      SituationRoute(
+        args: SituationArgs(caseId: caseId, caseTitle: caseTitle),
+      ),
+    ),
+  );
 
   /// С S4.1 — закрыть анкету целиком, молча (SPEC §7.5): черновик уже
   /// сохранён. С остальных — предыдущий шаг.

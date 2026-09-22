@@ -743,4 +743,118 @@ void main() {
       expect(controller.text, 'm.ivanova@mail.ru');
     });
   });
+
+  group('AppTextArea', () {
+    String text(int length) => List<String>.filled(length, 'а').join();
+
+    /// Поле растёт по тексту — на экране оно всегда в скролле.
+    Future<void> pumpArea(WidgetTester tester, AppTextArea area) =>
+        pumpKit(tester, SingleChildScrollView(child: area));
+
+    Text counter(WidgetTester tester, String value) =>
+        tester.widget<Text>(find.text(value));
+
+    testWidgets('счётчик «n / max», подпись слева', (tester) async {
+      await pumpArea(
+        tester,
+        const AppTextArea(maxLength: 2000, counterLabel: 'Добавьте'),
+      );
+      await tester.enterText(find.byType(TextField), 'Пристав молчит');
+      await tester.pump();
+
+      expect(find.text('Добавьте'), findsOneWidget);
+      expect(
+        counter(tester, '14 / 2000').style?.color,
+        AlgColors.light.onSurfaceMuted,
+      );
+    });
+
+    testWidgets('за warnBefore до предела счётчик error', (tester) async {
+      await pumpArea(tester, const AppTextArea(maxLength: 2000));
+
+      await tester.enterText(find.byType(TextField), text(1899));
+      await tester.pump();
+      expect(
+        counter(tester, '1899 / 2000').style?.color,
+        AlgColors.light.onSurfaceMuted,
+      );
+
+      await tester.enterText(find.byType(TextField), text(1900));
+      await tester.pump();
+      expect(
+        counter(tester, '1900 / 2000').style?.color,
+        AlgColors.light.error,
+      );
+    });
+
+    testWidgets('ввод сверх предела обрезается до предела', (tester) async {
+      final controller = TextEditingController();
+      await pumpArea(
+        tester,
+        AppTextArea(maxLength: 10, controller: controller),
+      );
+
+      await tester.enterText(find.byType(TextField), text(15));
+      await tester.pump();
+
+      expect(controller.text, text(10));
+      expect(find.text('10 / 10'), findsOneWidget);
+    });
+
+    testWidgets('программный текст сверх предела не режется, стирать можно', (
+      tester,
+    ) async {
+      final controller = TextEditingController(text: text(12));
+      await pumpArea(
+        tester,
+        AppTextArea(maxLength: 10, warnBefore: 2, controller: controller),
+      );
+
+      expect(counter(tester, '12 / 10').style?.color, AlgColors.light.error);
+
+      // Дописать нельзя, стереть — можно, хвост не пропадает.
+      await tester.enterText(find.byType(TextField), text(13));
+      expect(controller.text, text(12));
+      await tester.enterText(find.byType(TextField), text(11));
+      expect(controller.text, text(11));
+    });
+
+    testWidgets('длина — в кодовых точках, как в контракте', (tester) async {
+      await pumpArea(tester, const AppTextArea(maxLength: 2000));
+
+      await tester.enterText(find.byType(TextField), '😀а');
+      await tester.pump();
+
+      expect(find.text('2 / 2000'), findsOneWidget);
+    });
+
+    testWidgets('пустое поле — не ниже 200, текст его растит', (tester) async {
+      final controller = TextEditingController();
+      await pumpArea(
+        tester,
+        AppTextArea(maxLength: 2000, controller: controller),
+      );
+      final box = find.byType(DecoratedBox).first;
+
+      expect(tester.getSize(box).height, 200);
+
+      controller.text = List<String>.filled(20, 'строка').join('\n');
+      await tester.pump();
+
+      expect(tester.getSize(box).height, greaterThan(200));
+    });
+
+    testWidgets('тап по пустому месту коробки ставит фокус', (tester) async {
+      final focus = FocusNode();
+      await pumpArea(tester, AppTextArea(maxLength: 2000, focusNode: focus));
+
+      await tester.tapAt(
+        tester.getBottomLeft(find.byType(DecoratedBox).first) +
+            const Offset(20, -20),
+      );
+      await tester.pump();
+
+      expect(focus.hasFocus, isTrue);
+    });
+  });
 }

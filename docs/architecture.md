@@ -48,7 +48,10 @@
 
 ```
 S5  пользователь описал ситуацию → POST /cases/{id}/turns {message}
-    бэкенд: Turn(status=processing), 202 → приложение поллит каждые 2 с (S6)
+    message = текст поля (40–2000) + отмеченные чипсы нумерованным списком, ≤ 2200 (D49);
+    ход с message заменяет facts.situation.text, clarifications не трогает
+    бэкенд: Turn(status=processing, stage=received), 202 → приложение поллит каждые 2 с (S6)
+    у дела уже идёт ход → 409 turn_in_progress с turn_id — клиент поллит его
 
     job:
       1. facts → псевдонимизация → compact_facts
@@ -56,6 +59,12 @@ S5  пользователь описал ситуацию → POST /cases/{id}/
       3. вызов модели, structured output
       4. валидация (§7.7); при провале — один повтор с фидбеком, затем failed
       5. Turn.result, status → need_info | ready | stop
+    stage (только при processing): received → analyzing (ждём модель) → validating (валидатор) —
+    по нему S6 меняет текст стадии; промежуточного вывода модели нет
+    ход дольше дедлайна бэкенда → failed: смерть хода решает бэкенд, клиент поллинг не бросает;
+    «дольше обычного» (45 с) — только показ на S6
+    S6 «Отменить» → POST …/turns/{turn_id}/cancel → cancelled, результат в дело не пишется;
+    ход уже закончился → 409 turn_not_cancellable, клиент ведёт на результат
 
 S7  need_info → вопросы из банка по id → пользователь отвечает → POST /turns {answers}
     бэкенд: ответы мержатся в facts по field → job снова (лимит 3 раунда)
@@ -95,8 +104,10 @@ S9  документ → POST /documents/{template_id} → рендер из fac
 ```
 User        id, created_at
 Case        id, user_id, title (авто), status (draft|active|archived),
-            facts (JSON), facts_schema_version, created_at, updated_at
-Turn        id, case_id, index, input {message?, answers?}, status (processing|need_info|ready|stop|failed),
+            facts (JSON), facts_schema_version, active_turn_id (ход в processing | null),
+            created_at, updated_at
+Turn        id, case_id, index, input {message?, answers?},
+            status (processing|need_info|ready|stop|failed|cancelled), stage (received|analyzing|validating),
             result (Questions | Plan), rules_version, catalog_version, model, tokens_in, tokens_out,
             latency_ms, created_at
 Plan        id, case_id, turn_id, version, algorithm, summary, assumptions[], warnings[], steps[], documents[]
@@ -417,8 +428,9 @@ GET    /cases/{id}
 PATCH  /cases/{id}/facts                       → план помечается устаревшим
 DELETE /cases/{id}
 
-POST   /cases/{id}/turns   {message?, answers?} → 202 {turn_id, status: processing}
-GET    /cases/{id}/turns/{turn_id}             поллинг до need_info | ready | stop | failed
+POST   /cases/{id}/turns   {message?, answers?} → 202 {turn_id, status: processing}; 409 turn_in_progress
+GET    /cases/{id}/turns/{turn_id}             поллинг до need_info | ready | stop | failed | cancelled
+POST   /cases/{id}/turns/{turn_id}/cancel      отмена хода → cancelled; 409 turn_not_cancellable
 GET    /cases/{id}/turns                       история
 
 GET    /cases/{id}/plan                        текущий

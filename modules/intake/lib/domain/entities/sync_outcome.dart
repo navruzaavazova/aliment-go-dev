@@ -14,18 +14,49 @@ sealed class SyncOutcome extends Equatable {
 
 /// Факты на сервере. [caseId] — дело, в которое они ушли.
 final class SyncSynced extends SyncOutcome {
-  const SyncSynced(this.caseId);
+  const SyncSynced(this.caseId, {required this.caseTitle});
 
   final String caseId;
 
+  /// Имя дела, как его собрал сервер (`Case.title`) — шапка ситуации (D50).
+  final String caseTitle;
+
   @override
-  List<Object?> get props => [caseId];
+  List<Object?> get props => [caseId, caseTitle];
 }
 
-/// Не ушло — нет сети или сервер не ответил. Анкету это не останавливает:
-/// черновик остаётся с флагом «не синхронизировано», следующий шаг повторит.
+/// Не ушло. Анкету это не останавливает: черновик остаётся с флагом
+/// «не синхронизировано», следующий шаг повторит.
+///
+/// [caseId] и [caseTitle] — дело, если оно уже создано раньше: с S4.5 тогда
+/// можно идти к ситуации, снимок дошлют следующие отправки (D50).
 final class SyncDeferred extends SyncOutcome {
-  const SyncDeferred();
+  const SyncDeferred({
+    this.reason = SyncDeferReason.noConnection,
+    this.caseId,
+    this.caseTitle,
+  });
+
+  final SyncDeferReason reason;
+  final String? caseId;
+  final String? caseTitle;
+
+  @override
+  List<Object?> get props => [reason, caseId, caseTitle];
+}
+
+/// Почему отправка не ушла — для текста на S4.5: сеть и сервер человеку
+/// объясняются по-разному.
+enum SyncDeferReason {
+  /// Нет сети или таймаут.
+  noConnection,
+
+  /// Сервер ответил ошибкой: 5xx, `422` (наш баг), `404` без кода, ответ
+  /// не разобрался.
+  server,
+
+  /// Черновик не прочитался или не записалось, что `POST` уходит.
+  storage,
 }
 
 /// Дела больше нет (404 `case_not_found`) — его удалили с другого устройства.

@@ -7,6 +7,7 @@ library;
 
 export 'data/service/intake_local_reset.dart';
 export 'di/intake_di_module.dart';
+export 'domain/entities/case_ref.dart';
 export 'domain/entities/child_draft.dart';
 export 'domain/entities/enforcement_draft.dart';
 export 'domain/entities/field_value.dart';

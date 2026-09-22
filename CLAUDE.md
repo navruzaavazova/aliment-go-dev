@@ -32,7 +32,7 @@ Flutter-приложение (iOS/Android) для взыскателей али�
 - **Локализация — ARB, русский,** единый словарь в `packages/common_base`; строки не хардкодим
 - **Тесты:** unit + golden-снимки (только светлая тема, D48), моки — mocktail; golden-кейсы модели — харнесс. Подробности — `docs/testing.md`
 
-Каркас и пакеты ядра (`core_contracts`, `network`, `common_base`, `modules/tokens`, `modules/debug_service`) перенесены из olamiz (AG-0002…AG-0004), кит `modules/ui_kit` — AG-0005, первая фича `modules/auth` (вход, D41) — AG-0006, модуль навигации и подключение входа в граф — AG-0007; ядро `modules/alimony_core`, домен дела `modules/case_data` и данные анкеты `modules/intake` — AG-0009, экраны анкеты S4.1–S4.5 и её флоу `/intake` в навигации — AG-0010; `contract/`, остальные фичи и харнесс — впереди. Здесь и в `docs/` описано **целевое состояние**.
+Каркас и пакеты ядра (`core_contracts`, `network`, `common_base`, `modules/tokens`, `modules/debug_service`) перенесены из olamiz (AG-0002…AG-0004), кит `modules/ui_kit` — AG-0005, первая фича `modules/auth` (вход, D41) — AG-0006, модуль навигации и подключение входа в граф — AG-0007; ядро `modules/alimony_core`, домен дела `modules/case_data` и данные анкеты `modules/intake` — AG-0009, экраны анкеты S4.1–S4.5 и её флоу `/intake` в навигации — AG-0010; экран ситуации S5 `modules/situation`, запуск хода в `case_data` и API хода в `proposed` — AG-0011 (S6 пока заглушка); `contract/`, остальные фичи и харнесс — впереди. Здесь и в `docs/` описано **целевое состояние**.
 
 ## Структура репозитория
 
@@ -53,14 +53,14 @@ alimentgo/
 ├── modules/                 # всё, что знает домен
 │   ├── alimony_core/        # чистый Dart, без Flutter: модели контракта, Pseudonymizer, TurnValidator,
 │   │                        #   PromptBuilder, DocxRenderer, WorkingDayCalendar
-│   ├── case_data/           # домен дела: CaseRepository, FactsPatch, эндпоинты cases (D46)
+│   ├── case_data/           # домен дела: CaseRepository, TurnRepository, FactsPatch, эндпоинты cases и turns (D46)
 │   ├── ui_kit/              # кит alimentgo (D40): тема Alg*, базовые компоненты SPEC §4, общие блоки,
 │   │                        #   тоны статусов, галерея (gallery.dart); доменные паттерны — в задачах фич
 │   ├── navigation/          # граф роутов, врапперы экранов, роутеры, гварды
 │   ├── debug_service/       # дебаг dev-сборок: Talker, Alice, смена сервера, прокси, моки (D39)
 │   ├── cases/               # S2 список, S3 хаб
 │   ├── intake/              # S4.1–S4.5 анкета: экраны шагов, черновик в SecureStorage, merge-patch фактов (D45)
-│   ├── situation/           # S5
+│   ├── situation/           # S5: текст и чипсы, черновик в SecureStorage, запуск хода, стена аккаунта
 │   ├── turn/                # S6 ожидание, S7 вопросы; TurnService, поллинг
 │   ├── plan/                # S8, StopScreen
 │   ├── documents/           # S9, статусы, рендер/скачивание
@@ -197,8 +197,8 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 - [docs/design-documentation.md](docs/design-documentation.md) — карта экранов и состояний
 - [docs/design.md](docs/design.md) — дизайн-система: токены `Alg*`, статусы, каркас экрана, правила компонентов, чек-лист экрана
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — набросок HTTP API основного проекта (AG-0001): каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`); `Remote` и моки — только по `proposed` и `confirmed`
-- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D48) с обоснованиями; не пересматривать молча
-- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q29) и риски
+- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D50) с обоснованиями; не пересматривать молча
+- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q31) и риски
 - [docs/followups.md](docs/followups.md) — отложенные задачи
 - [docs/client/](docs/client/) — материалы клиента как есть, только чтение
 

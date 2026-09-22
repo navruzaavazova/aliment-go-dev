@@ -4,6 +4,7 @@ import 'package:common_base/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/storage/intake_storage_key.dart';
+import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/field_value.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
@@ -129,7 +130,7 @@ void main() {
         await repository.markSent(
           idempotencyKey: 'uuid-2',
           revision: 1,
-          caseId: 'case-1',
+          sentCase: CaseRef(id: 'case-1', title: 'Дело о взыскании алиментов'),
         );
 
         // Экран отдаёт свою копию черновика — про case_id она не знает.
@@ -166,13 +167,33 @@ void main() {
       await repository.markSent(
         idempotencyKey: 'uuid-2',
         revision: 1,
-        caseId: 'case-1',
+        sentCase: CaseRef(id: 'case-1', title: 'Дело о взыскании алиментов'),
       );
 
       final (_, sync) = (await repository.readForSync())!;
 
       expect(sync.caseId, 'case-1');
+      expect(sync.caseTitle, 'Дело о взыскании алиментов');
       expect(sync.hasPendingChanges, isFalse);
+    });
+
+    test('конверт без имени дела (до AG-0011) читается — имени нет', () async {
+      await repository.save(draft);
+      await repository.markSent(
+        idempotencyKey: 'uuid-2',
+        revision: 1,
+        sentCase: CaseRef(id: 'case-1', title: 'Дело о взыскании алиментов'),
+      );
+      final key = IntakeStorageKey.draft.key;
+      final json =
+          jsonDecode(secureStorage.values[key]!) as Map<String, dynamic>;
+      (json['sync'] as Map<String, dynamic>).remove('case_title');
+      secureStorage.values[key] = jsonEncode(json);
+
+      final (_, sync) = (await repository.readForSync())!;
+
+      expect(sync.caseId, 'case-1');
+      expect(sync.caseTitle, isNull);
     });
 
     test('медленный ответ не объявляет отправленным свежий шаг', () async {
@@ -182,7 +203,7 @@ void main() {
       await repository.markSent(
         idempotencyKey: 'uuid-2',
         revision: 1,
-        caseId: 'case-1',
+        sentCase: CaseRef(id: 'case-1', title: 'Дело о взыскании алиментов'),
       );
 
       final (stored, sync) = (await repository.readForSync())!;
@@ -198,7 +219,7 @@ void main() {
       await repository.markSent(
         idempotencyKey: 'uuid-2',
         revision: 1,
-        caseId: 'case-1',
+        sentCase: CaseRef(id: 'case-1', title: 'Дело о взыскании алиментов'),
       );
 
       expect(secureStorage.values, isEmpty);
@@ -219,7 +240,10 @@ void main() {
         await repository.markSent(
           idempotencyKey: oldSync.idempotencyKey,
           revision: oldSync.revision,
-          caseId: 'case-old',
+          sentCase: CaseRef(
+            id: 'case-old',
+            title: 'Дело о взыскании алиментов',
+          ),
         );
 
         final (_, sync) = (await repository.readForSync())!;
@@ -235,7 +259,7 @@ void main() {
       await repository.markSent(
         idempotencyKey: 'uuid-2',
         revision: 1,
-        caseId: 'case-1',
+        sentCase: CaseRef(id: 'case-1', title: 'Дело о взыскании алиментов'),
         applied: false,
       );
 

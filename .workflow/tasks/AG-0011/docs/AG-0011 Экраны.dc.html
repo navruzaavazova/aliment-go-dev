@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 34px;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:4px var(--olz-screen-padding) 12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding);display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.sk{border-radius:6px;background:linear-gradient(90deg,var(--olz-shimmer-base) 0%,var(--olz-shimmer-hi) 45%,var(--olz-shimmer-base) 90%);background-size:220% 100%;animation:olz-shimmer var(--olz-duration-shimmer) linear infinite}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.sub{margin:4px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.stage-txt{font:var(--olz-text-row);color:var(--olz-on-surface-muted)}
+.dlg-scrim{position:absolute;inset:0;background:var(--olz-scrim);display:flex;align-items:center;justify-content:center;padding:0 24px}
+.dlg{width:100%;box-sizing:border-box;background:var(--olz-container-low);border-radius:var(--olz-radius-card);padding:22px 20px 18px;box-shadow:0 16px 44px var(--olz-sheet-shadow-color);text-align:center}
+.dlg-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto}
+.h2{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0011 · 04 Разбор</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Модуль разбора: S5 описание ситуации и стена аккаунта для гостя, S6 ожидание во всех состояниях, S7 уточняющие вопросы. Имена и адреса в модель не уходят — это сказано на экране, где возникает вопрос.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px">Пакет: <a href="SPEC.md">SPEC.md</a> · <a href="README.md">README.md</a> · общий набор: <a href="../../uploads/Alimony/00 Карта экранов.dc.html">карта экранов</a> · <a href="../../uploads/Alimony/04 Разбор.dc.html">04 Разбор</a> · <a href="../../uploads/Alimony/Alimony UI Kit.dc.html">UI-кит</a></p>
+
+<section class="sec" id="s5">
+<h2 class="sec-h"><a class="oid" href="#s5">S5</a>Ситуация</h2>
+<p class="sec-d">Свободный текст — главное поле экрана, в фокусе с двойной границей. Чипсы подсказывают формулировку и ничего не решают за пользователя. Разбор — первое действие, которое требует аккаунта: по «Разобрать» гость получает диалог, введённое при этом сохраняется.</p>
+<div class="row">
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSituation }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="sub" style="margin:2px 0 0">Своими словами: что происходит, что делал пристав, что отвечал. Чем конкретнее, тем точнее план.</p>
+<div style="background:var(--olz-container-low);border:2px solid var(--olz-primary);box-shadow:0 0 20px color-mix(in srgb,var(--olz-primary) 11%,transparent);border-radius:var(--olz-radius-field);padding:14px 16px;min-height:200px">
+<p style="margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface);line-height:1.45">Производство возбуждено в июне 2024. Пристав Смирнова за год ничего не сделала: на ходатайство о расчёте прислала отписку, на заявление о ходе — молчит. Бывший муж официально не работает, но ездит на новой машине. Алименты не платит больше двух лет.<span style="display:inline-block;width:2px;height:18px;background:var(--olz-primary);vertical-align:text-bottom;margin-left:1px"></span></p>
+</div>
+<div style="display:flex;justify-content:space-between"><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Добавьте, если подходит</span><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">312 / 2000</span></div>
+<div class="chips">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Пристав бездействует" selected="{{ t }}" hint-size="auto,48px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Скрывает доход" selected="{{ t }}" hint-size="auto,48px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Должник скрывается" hint-size="auto,48px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Не возбуждено" hint-size="auto,48px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Производство окончено" hint-size="auto,48px"></x-import>
+</div>
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnAnalyze }}" hint-size="100%,54px"></x-import>
+<p style="margin:8px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Имена и адреса не передаются модели — только суть ситуации</p>
+</div>
+</div>
+</x-import>
+<div class="mono">S5 Ситуация</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSituation }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="sub" style="margin:2px 0 0">Своими словами: что происходит, что делал пристав, что отвечал. Чем конкретнее, тем точнее план.</p>
+<div style="background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-field);padding:14px 16px;min-height:200px">
+<p style="margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface);line-height:1.45">Производство возбуждено в июне 2024. Пристав Смирнова за год ничего не сделала: на ходатайство о расчёте прислала отписку, на заявление о ходе — молчит. Бывший муж официально не работает, но ездит на новой машине. Алименты не платит больше двух лет.</p>
+</div>
+<div style="display:flex;justify-content:space-between"><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Добавьте, если подходит</span><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">312 / 2000</span></div>
+<div class="chips">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Пристав бездействует" selected="{{ t }}" hint-size="auto,48px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Скрывает доход" selected="{{ t }}" hint-size="auto,48px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.FilterPill" label="Должник скрывается" hint-size="auto,48px"></x-import>
+</div>
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnAnalyze }}" hint-size="100%,54px"></x-import>
+<p style="margin:8px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Имена и адреса не передаются модели — только суть ситуации</p>
+</div>
+<div class="dlg-scrim">
+<div class="dlg">
+<span class="dlg-ic" style="background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary)"><span class="msr" style="font-size:26px;color:var(--olz-accent-text)">lock</span></span>
+<p class="h2" style="margin-top:14px">Нужен аккаунт</p>
+<p class="sub">Разбор занимает до 20 секунд, а план и документы останутся в деле — к ним вы будете возвращаться месяцами. Регистрация займёт минуту, анкета и описание сохранены.</p>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnCreateAccount }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnHaveAccount }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono">S5 · нужен аккаунт</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="s6">
+<h2 class="sec-h"><a class="oid" href="#s6">S6</a>Ожидание · 3 состояния</h2>
+<p class="sec-d">Вместо спиннера — скелет будущего плана: те же номера и строки, что появятся. Таймаут не отменяет ход: разбор продолжается на сервере, пользователь получает уведомление. Ошибка сохраняет введённое.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div style="flex:none;padding:8px var(--olz-screen-padding) 0"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr55 }}" hint-size="100%,4px"></x-import></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:0 var(--olz-screen-padding)">
+<div>
+<p style="margin:0 0 6px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-accent-text)">ШАГ 2 ИЗ 3</p>
+<h2 style="margin:0;font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface)">Сверяем ситуацию с правилами</h2>
+<p style="margin:8px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Пристав бездействует, должник не платит больше двух месяцев — подбираем шаги и документы под этот случай.</p>
+</div>
+<div class="glass" style="padding:16px 16px 18px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span class="sk" style="width:150px;height:14px"></span><span class="sk" style="width:64px;height:22px;border-radius:var(--olz-radius-pill)"></span></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--olz-outline-variant)"><span class="num">1</span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:82%;height:12px"></span><span class="sk" style="width:46%;height:10px"></span></div></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--olz-outline-variant)"><span class="num">2</span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:70%;height:12px"></span><span class="sk" style="width:58%;height:10px"></span></div></div>
+<div style="display:flex;gap:12px;align-items:center;padding:10px 0 0;border-top:1px solid var(--olz-outline-variant)"><span class="num" style="background:var(--olz-container-high);color:var(--olz-on-surface-muted)">3</span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:60%;height:12px"></span><span class="sk" style="width:38%;height:10px"></span></div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px"><span class="msr" style="font-size:20px;color:var(--olz-success);flex:none;font-variation-settings:'FILL' 1">check_circle</span><span class="stage-txt">Изучили ситуацию</span></div>
+<div style="display:flex;align-items:center;gap:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.Spinner" dc-props="{{ spinner }}" hint-size="20px,20px"></x-import><span style="font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Сверяем с правилами</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-disabled);flex:none">radio_button_unchecked</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-disabled)">Подбираем документы</span></div>
+</div>
+</div>
+<div style="flex:none;padding:0 var(--olz-screen-padding) 8px">
+<p style="margin:0 0 10px;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Обычно до 20 секунд. Можно закрыть экран — результат сохранится.</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnCancel }}" hint-size="100%,46px"></x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">S6 · скелет плана</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div style="flex:none;padding:8px var(--olz-screen-padding) 0"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr90 }}" hint-size="100%,4px"></x-import></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:0 var(--olz-screen-padding)">
+<div>
+<h2 style="margin:0;font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface)">Идёт разбор</h2>
+<p style="margin:8px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Связь с сервером медленная. Разбор продолжается — как только план будет готов, придёт уведомление.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnWaitNotify }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRetry }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+<div style="flex:none;padding:0 var(--olz-screen-padding) 8px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnCancel }}" hint-size="100%,46px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S6 · таймаут</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 var(--olz-screen-padding)">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.EmptyState" dc-props="{{ emptyTurnError }}" hint-size="100%,300px"></x-import>
+</div>
+<div style="flex:none;padding:0 var(--olz-screen-padding) 8px"><p style="margin:0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Анкета и описание сохранены — заполнять заново не придётся</p></div>
+</div>
+</x-import>
+<div class="mono">S6 · ошибка</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s7">
+<h2 class="sec-h"><a class="oid" href="#s7">S7</a>Уточняющие вопросы</h2>
+<p class="sec-d">Не больше четырёх вопросов за раунд, максимум три раунда. Один ответ — радио-строки, несколько — чекбоксы. У каждого вопроса есть «Не знаю»: незнание — тоже ответ, он попадает в факты как <code>unknown</code>.</p>
+<div class="row">
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrClarify }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr33 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="scroll">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ bannerWhyAsk }}" hint-size="100%,64px"></x-import>
+<div class="glass" style="padding:14px 15px;display:flex;flex-direction:column;gap:8px">
+<p style="margin:0 0 4px;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">1 · Чем занимается должник?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Работает официально" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Работает неофициально" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="ИП или директор фирмы" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не работает" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<span style="display:inline-flex;align-items:center;min-height:var(--olz-min-touch);padding:0 4px;font:var(--olz-text-chip);color:var(--olz-accent-text)">Не знаю</span>
+</div>
+<div class="glass" style="padding:14px 15px;display:flex;flex-direction:column;gap:8px">
+<p style="margin:0 0 4px;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">2 · Что известно о должнике?</p>
+<p style="margin:-4px 0 4px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Можно выбрать несколько</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ ckCar }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ ckMarriage }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ ckProperty }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnContinue }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S7 · уточнение 1 из 3</div>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    return {
+      t: true, f: false, noop,
+      hdrSituation: back('Опишите ситуацию', 'Дело · Иванов П. А.'),
+      hdrClarify: back('Уточнение 1 из 3', 'Ответы уточняют план'),
+      btnAnalyze: btn('Разобрать ситуацию', { variant: 'primaryGlow', leading: 'bolt' }),
+      btnCancel: btn('Отменить', { variant: 'text', size: 'sm46' }),
+      btnWaitNotify: btn('Ждать и получить уведомление', { variant: 'primary' }),
+      btnRetry: btn('Повторить сейчас', { variant: 'secondary' }),
+      btnContinue: btn('Продолжить', { variant: 'primary' }),
+      btnCreateAccount: btn('Создать аккаунт', { variant: 'primaryGlow' }),
+      btnHaveAccount: btn('У меня уже есть аккаунт', { variant: 'secondary' }),
+      bannerWhyAsk: { icon: 'info', tone: 'info', text: 'Пара вопросов, которых не было в анкете. От ответов зависит набор документов.' },
+      emptyTurnError: { illustration: 'offline', title: 'Не удалось получить план', text: 'Сервер не ответил. Проверьте интернет и повторите — анкета и описание сохранены.', actionLabel: 'Повторить', onAction: noop, secondaryLabel: 'Вернуться к делу', onSecondary: noop },
+      ckCar: { title: 'Ездит на автомобиле', checked: true, onChanged: noop },
+      ckMarriage: { title: 'Вступил в новый брак', checked: false, onChanged: noop },
+      ckProperty: { title: 'Есть недвижимость или доля в фирме', checked: false, onChanged: noop },
+      spinner: { size: 20, color: 'var(--olz-primary)' },
+      pr33: { value: 0.33 }, pr55: { value: 0.55 }, pr90: { value: 0.9 },
+    };
+  }
+}
+</script>
+</body>
+</html>

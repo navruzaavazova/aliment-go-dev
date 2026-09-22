@@ -512,7 +512,7 @@ paths:
     parameters:
       - $ref: '#/components/parameters/CaseId'
     post:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      x-status: proposed # AG-0011; ждёт подтверждения бэкенда. Форма `answers` уточняется в AG-0014
       operationId: createTurn
       tags: [turns]
       summary: Запустить ход — ситуация или ответы на вопросы (S5, S7)
@@ -520,12 +520,16 @@ paths:
         Ход асинхронный (D11): `202` сразу, результат — поллингом
         `GET /cases/{case_id}/turns/{turn_id}` каждые 2 с (architecture §4).
         Тело — ровно одно из двух: `message` (S5 — первый ход и «Ситуация изменилась»)
-        или `answers` (S7 — ответы на вопросы последнего `need_info`). Ответы мержатся
+        или `answers` (S7 — ответы на вопросы последнего `need_info`).
+        `message` — текст поля S5 и, если отмечены чипсы, их формулировки нумерованным
+        списком, склеенные клиентом в одну строку (AG-0011); 40–2200 символов (D49), вне
+        границ — `422`. Ход с `message` **заменяет** `facts.situation.text`,
+        `situation.clarifications` прошлых ходов не трогает. Ответы мержатся
         в `facts` по `field` вопроса (architecture §7.4) и пишутся в
         `situation.clarifications`. Повтор запроса с тем же `Idempotency-Key` отдаёт
         тот же ход, а не создаёт второй: на мобильной сети ответ `202` может потеряться.
         Пока у дела есть ход в `processing`, новый не запускается — `409 turn_in_progress`.
-        Повтор после `failed` — новый ход с тем же вводом и новым ключом.
+        Повтор после `failed` или `cancelled` — новый ход с тем же вводом и новым ключом.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -598,14 +602,17 @@ paths:
       - $ref: '#/components/parameters/CaseId'
       - $ref: '#/components/parameters/TurnId'
     get:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      x-status: proposed # AG-0011; ждёт подтверждения бэкенда
       operationId: getTurn
       tags: [turns]
       summary: Состояние хода — поллинг (S6)
       description: >
-        Клиент поллит каждые 2 с, пока `status: processing`; дальше — `need_info` (S7),
-        `ready` (S8), `stop` (экран «к юристу» на S8) или `failed` (S6: ошибка
-        и «Повторить»). Сколько ждать до таймаута — решает клиент (состояние S6).
+        Клиент поллит каждые 2 с, пока `status: processing` (этап — в `stage`); дальше —
+        `need_info` (S7), `ready` (S8), `stop` (экран «к юристу» на S8), `failed` (S6:
+        ошибка и «Повторить») или `cancelled` (отменён клиентом). Когда ход считать
+        умершим, решает бэкенд: ход в `processing` дольше его дедлайна он переводит
+        в `failed`, клиент поллинг сам не бросает. Порог «дольше обычного» на S6 (45 с) —
+        только показ на клиенте, на сервер не влияет (AG-0011).
       responses:
         '200':
           description: Ход
@@ -667,6 +674,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/v1/cases/{case_id}/turns/{turn_id}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/TurnId'
+    post:
+      x-status: proposed # AG-0011; ждёт подтверждения бэкенда
+      operationId: cancelTurn
+      tags: [turns]
+      summary: Отменить ход — «Отменить» и «Повторить сейчас» на S6
+      description: >
+        Переводит ход из `processing` в `cancelled`: результат модели, если придёт позже,
+        в дело не пишется, `active_turn_id` дела очищается. Повтор отмены уже отменённого
+        хода — `200` с тем же ходом. Ход уже закончился (`need_info`, `ready`, `stop`,
+        `failed`) — `409 turn_not_cancellable` с текущим статусом: клиент не отменяет,
+        а ведёт на результат. «Повторить сейчас» — отмена и новый ход с тем же вводом.
+      responses:
+        '200':
+          description: Ход отменён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Turn'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: "`case_not_found` или `turn_not_found`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: >
+            `turn_not_cancellable` — ход уже закончился; `status` — его текущий статус.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                turnNotCancellable:
+                  value:
+                    detail:
+                      code: turn_not_cancellable
+                      message: Turn is already completed
+                      status: ready
 
   /api/v1/cases/{case_id}/plan:
     parameters:
@@ -1005,6 +1057,12 @@ components:
           enum: [none, actual, stale]
           description: >
             Состояния хаба S3: черновик без плана, план есть, план устарел.
+        active_turn_id:
+          type: [string, 'null']
+          format: uuid
+          description: >
+            Ход дела в `processing`, `null` — хода нет. По нему S2/S3 показывают «идёт
+            разбор» и возвращают на поллинг S6 после ухода с экрана (AG-0011).
         created_at:
           type: string
           format: date-time
@@ -1345,7 +1403,14 @@ components:
           properties:
             message:
               type: string
-              minLength: 1
+              minLength: 40
+              maxLength: 2200
+              x-pii: true
+              description: >
+                Ситуация своими словами — становится `facts.situation.text` (там же `x-pii`,
+                ⏳ Q22). Поле S5 — не больше 2000 символов и не меньше 40 без пробелов
+                по краям; запас до 2200 — строки отмеченных чипсов, которые клиент
+                дописывает нумерованным списком (D49).
           additionalProperties: false
         - type: object
           required: [answers]
@@ -1406,7 +1471,15 @@ components:
           $ref: '#/components/schemas/TurnRequest'
         status:
           type: string
-          enum: [processing, need_info, ready, stop, failed]
+          enum: [processing, need_info, ready, stop, failed, cancelled]
+          description: "`cancelled` — отменён клиентом (`POST …/cancel`, AG-0011)."
+        stage:
+          type: string
+          enum: [received, analyzing, validating]
+          description: >
+            Только при `processing`: этап хода на бэкенде — по нему S6 меняет текст стадии
+            (AG-0011). `received` — принят, `analyzing` — ждём модель, `validating` —
+            проверка ответа валидатором. Набор этапов подтверждает бэкенд.
         result:
           description: Только при `need_info`, `ready` и `stop`; в остальных статусах поля нет.
           $ref: '#/components/schemas/TurnResult'

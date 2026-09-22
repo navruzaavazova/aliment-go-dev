@@ -125,6 +125,11 @@ class IntakeDiModule extends BaseDiModule {
           clock: getIt<Clock>(),
         ),
       )
-      ..registerFactory(() => SubmissionsBloc(saver: getIt<IntakeStepSaver>()));
+      ..registerFactory(
+        () => SubmissionsBloc(
+          saver: getIt<IntakeStepSaver>(),
+          syncDraft: getIt<SyncIntakeDraftUseCase>(),
+        ),
+      );
   }
 }

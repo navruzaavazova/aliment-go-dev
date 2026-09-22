@@ -17,6 +17,7 @@ workspace:
   - modules/alimony_core
   - modules/case_data
   - modules/intake
+  - modules/situation
   - modules/tokens
   - modules/debug_service
   - modules/ui_kit
@@ -40,6 +41,8 @@ dependencies:
     path: modules/case_data
   intake:
     path: modules/intake
+  situation:
+    path: modules/situation
   tokens:
     path: modules/tokens
   debug_service:

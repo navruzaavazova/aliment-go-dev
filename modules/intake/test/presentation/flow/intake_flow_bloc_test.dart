@@ -158,7 +158,7 @@ void main() {
 
       mocks.syncService
         ..emit(const SyncDeferred())
-        ..emit(const SyncSynced('case-1'));
+        ..emit(const SyncSynced('case-1', caseTitle: 'Дело'));
       await pumpEventQueue();
 
       expect(commands.whereType<IntakeCaseGoneCommand>(), isEmpty);

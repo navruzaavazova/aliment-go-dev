@@ -254,4 +254,88 @@ void main() {
       expect(find.text('Вернуться ко входу'), findsOneWidget);
     });
   });
+
+  group('ConfirmDialog · стена аккаунта', () {
+    const wall = ConfirmDialog(
+      tone: ConfirmDialogTone.account,
+      title: 'Нужен аккаунт',
+      message: 'Регистрация займёт минуту, анкета и описание сохранены.',
+      actionLabel: 'Создать аккаунт',
+      secondaryLabel: 'У меня уже есть аккаунт',
+      secondaryStyle: ConfirmSecondaryStyle.button,
+      backBehavior: ConfirmBackBehavior.dismiss,
+    );
+
+    testWidgets('замок accentText, второе действие — кнопка secondary', (
+      tester,
+    ) async {
+      await pumpHost(tester, wall);
+      await open(tester);
+
+      expect(
+        tester.widget<Icon>(find.byIcon(AlgIcons.lock)).color,
+        AlgColors.light.accentText,
+      );
+      final secondary = tester.widget<AppButton>(
+        find.widgetWithText(AppButton, 'У меня уже есть аккаунт'),
+      );
+      expect(secondary.variant, ButtonVariant.secondary);
+      expect(secondary.size, ButtonSize.lg54);
+      expect(find.byType(TextLink), findsNothing);
+    });
+
+    testWidgets('кнопки дают primary и secondary', (tester) async {
+      final results = await pumpHost(tester, wall);
+      await open(tester);
+      await tester.tap(find.text('Создать аккаунт'));
+      await tester.pumpAndSettle();
+      await open(tester);
+      await tester.tap(find.text('У меня уже есть аккаунт'));
+      await tester.pumpAndSettle();
+
+      expect(results, <ConfirmDialogAction?>[
+        ConfirmDialogAction.primary,
+        ConfirmDialogAction.secondary,
+      ]);
+    });
+
+    testWidgets('скрим не закрывает', (tester) async {
+      final results = await pumpHost(tester, wall);
+      await open(tester);
+
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ConfirmDialog), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('«назад» закрывает без выбора — null', (tester) async {
+      final results = await pumpHost(tester, wall);
+      await open(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ConfirmDialog), findsNothing);
+      expect(results, <ConfirmDialogAction?>[null]);
+    });
+
+    testWidgets('360 × 640 и крупный шрифт — без overflow', (tester) async {
+      await pumpHost(
+        tester,
+        wall,
+        textScale: 2,
+        surfaceSize: const Size(360, 640),
+      );
+      await open(tester);
+
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+        find.text('У меня уже есть аккаунт'),
+        100,
+      );
+      expect(find.text('У меня уже есть аккаунт'), findsOneWidget);
+    });
+  });
 }

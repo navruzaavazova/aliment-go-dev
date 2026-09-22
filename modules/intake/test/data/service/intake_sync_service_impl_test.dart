@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
@@ -6,6 +7,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/service/intake_sync_service_impl.dart';
+import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
@@ -43,12 +45,12 @@ class _CreateMarkFailingRepository implements IntakeDraftRepository {
   Future<void> markSent({
     required String idempotencyKey,
     required int revision,
-    required String caseId,
+    required CaseRef sentCase,
     bool applied = true,
   }) => _inner.markSent(
     idempotencyKey: idempotencyKey,
     revision: revision,
-    caseId: caseId,
+    sentCase: sentCase,
     applied: applied,
   );
 
@@ -64,6 +66,7 @@ void main() {
   late IntakeSyncServiceImpl service;
 
   const caseId = '0aa00009-0000-4000-8000-000000000001';
+  const caseTitle = 'Дело о взыскании алиментов';
   const draft = IntakeDraft(
     completedSteps: {IntakeStep.parties},
     parties: PartiesDraft(creditorFullName: 'Иванова Анна Петровна'),
@@ -71,7 +74,7 @@ void main() {
 
   Case caseWith(String id) => Case(
     id: id,
-    title: 'Дело о взыскании алиментов',
+    title: caseTitle,
     status: CaseStatus.draft,
     planStatus: PlanStatus.none,
     createdAt: DateTime.parse('2026-01-01T00:00:00Z'),
@@ -142,8 +145,8 @@ void main() {
 
       created.complete(caseWith(caseId));
 
-      expect(await first, const SyncSynced(caseId));
-      expect(await second, const SyncSynced(caseId));
+      expect(await first, const SyncSynced(caseId, caseTitle: caseTitle));
+      expect(await second, const SyncSynced(caseId, caseTitle: caseTitle));
       verify(
         () => caseRepository.createCase(
           any(),
@@ -234,7 +237,10 @@ void main() {
 
         whenCreate().thenAnswer((_) async => caseWith(caseId));
         whenPatch().thenAnswer((_) async => caseWith(caseId));
-        expect(await service.sync(), const SyncSynced(caseId));
+        expect(
+          await service.sync(),
+          const SyncSynced(caseId, caseTitle: caseTitle),
+        );
 
         final keys = verify(
           () => caseRepository.createCase(
@@ -266,7 +272,10 @@ void main() {
       whenCreate().thenAnswer((_) async => caseWith(caseId));
       whenPatch().thenAnswer((_) async => caseWith(caseId));
 
-      expect(await service.sync(), const SyncSynced(caseId));
+      expect(
+        await service.sync(),
+        const SyncSynced(caseId, caseTitle: caseTitle),
+      );
 
       final patch =
           verify(
@@ -308,7 +317,10 @@ void main() {
       );
       await draftRepository.save(draft);
 
-      expect(await guarded.sync(), const SyncDeferred());
+      expect(
+        await guarded.sync(),
+        const SyncDeferred(reason: SyncDeferReason.storage),
+      );
       verifyZeroInteractions(caseRepository);
       guarded.dispose();
     });
@@ -316,7 +328,10 @@ void main() {
 
   group('Отправлять нечего', () {
     test('черновика нет — deferred, в сеть не ходим', () async {
-      expect(await service.sync(), const SyncDeferred());
+      expect(
+        await service.sync(),
+        const SyncDeferred(reason: SyncDeferReason.storage),
+      );
       verifyZeroInteractions(caseRepository);
     });
 
@@ -325,7 +340,10 @@ void main() {
       await draftRepository.save(draft);
       await service.sync();
 
-      expect(await service.sync(), const SyncSynced(caseId));
+      expect(
+        await service.sync(),
+        const SyncSynced(caseId, caseTitle: caseTitle),
+      );
       verify(
         () => caseRepository.createCase(
           any(),
@@ -369,7 +387,14 @@ void main() {
       // FastAPI на несуществующий роут: {"detail": "Not Found"}.
       whenPatch().thenThrow(serverFailure(404));
 
-      expect(await service.sync(), const SyncDeferred());
+      expect(
+        await service.sync(),
+        const SyncDeferred(
+          reason: SyncDeferReason.server,
+          caseId: caseId,
+          caseTitle: caseTitle,
+        ),
+      );
       expect(await draftRepository.read(), isNotNull);
     });
 
@@ -377,7 +402,14 @@ void main() {
       await saveWithCase();
       whenPatch().thenThrow(serverFailure(422, 'validation_error'));
 
-      expect(await service.sync(), const SyncDeferred());
+      expect(
+        await service.sync(),
+        const SyncDeferred(
+          reason: SyncDeferReason.server,
+          caseId: caseId,
+          caseTitle: caseTitle,
+        ),
+      );
       expect(await draftRepository.read(), isNotNull);
 
       final (_, sync) = (await draftRepository.readForSync())!;
@@ -385,6 +417,78 @@ void main() {
       // Наш баг — он должен быть виден в дебаг-ленте.
       verify(() => logger.error(any(), any(), message: any(named: 'message')))
           .called(1);
+    });
+  });
+
+  group('Имя дела (D50)', () {
+    test('отправлять нечего — отдаёт сохранённое имя без запроса', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+      clearInteractions(caseRepository);
+
+      expect(
+        await service.sync(),
+        const SyncSynced(caseId, caseTitle: caseTitle),
+      );
+      verifyZeroInteractions(caseRepository);
+    });
+
+    test(
+      'конверт до AG-0011 без имени — снимок досылается ради title',
+      () async {
+        await draftRepository.save(draft);
+        await draftRepository.markSent(
+          idempotencyKey: 'uuid-2',
+          revision: 1,
+          sentCase: CaseRef(id: caseId, title: caseTitle),
+        );
+        // Имя стирается, как будто конверт записан до AG-0011.
+        final key = secureStorage.values.keys.single;
+        final json =
+            jsonDecode(secureStorage.values[key]!) as Map<String, dynamic>;
+        (json['sync'] as Map<String, dynamic>).remove('case_title');
+        secureStorage.values[key] = jsonEncode(json);
+        whenPatch().thenAnswer((_) async => caseWith(caseId));
+
+        expect(
+          await service.sync(),
+          const SyncSynced(caseId, caseTitle: caseTitle),
+        );
+        verify(
+          () => caseRepository.patchFacts(
+            caseId: caseId,
+            patch: any(named: 'patch'),
+          ),
+        ).called(1);
+        final (_, sync) = (await draftRepository.readForSync())!;
+        expect(sync.caseTitle, caseTitle);
+      },
+    );
+  });
+
+  group('Не ушло — причина и известное дело (D50)', () {
+    test('дела нет, сервер ответил 500 — причина server, дела нет', () async {
+      whenCreate().thenThrow(const NetworkInfraFailure(statusCode: 500));
+      await draftRepository.save(draft);
+
+      expect(
+        await service.sync(),
+        const SyncDeferred(reason: SyncDeferReason.server),
+      );
+    });
+
+    test('дело есть, нет сети — deferred с делом и его именем', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+      await service.sync();
+      await draftRepository.save(draft.copyWith(step: IntakeStep.writ));
+      whenPatch().thenThrow(const NoConnectionFailure());
+
+      expect(
+        await service.sync(),
+        const SyncDeferred(caseId: caseId, caseTitle: caseTitle),
+      );
     });
   });
 }
