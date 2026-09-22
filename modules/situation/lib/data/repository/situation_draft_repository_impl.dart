@@ -13,10 +13,12 @@ import 'package:situation/domain/repository_interfaces/situation_draft_repositor
 /// Черновики S5 — одной JSON-строкой в `SecureStorage`:
 /// `{install, drafts: {case_id: черновик}}`. Текст ситуации — ПДн.
 ///
-/// Не прочиталось, битое, от прошлой установки — «черновиков нет», мусор
-/// стирается; крашем это не кончается. Сбой записи — в лог: черновик —
-/// удобство, экран без него работает. В лог идут только причины, ни текст,
-/// ни `message` туда не попадают.
+/// Битое, от прошлой установки — «черновиков нет», мусор стирается; крашем
+/// это не кончается. Хранилище не открылось — чтение отдаёт «нет черновика»,
+/// а запись не идёт: поверх непрочитанного затёрлись бы черновики других дел.
+/// Сбой записи — в лог: черновик — удобство, экран без него работает. В лог
+/// идут только типы ошибок: ни текст, ни `message`, ни их обрывки из
+/// `FormatException` туда не попадают.
 ///
 /// Записи идут строго по одной ([_exclusive]) — очередь общая на все
 /// экземпляры: репозиторий живёт и в скоупе экрана, и в корне (сброс).
@@ -47,7 +49,7 @@ class SituationDraftRepositoryImpl implements SituationDraftRepository {
   /// не посреди чужой записи.
   @override
   Future<SituationDraft?> read(String caseId) =>
-      _exclusive(() async => (await _load())?[caseId]);
+      _exclusive(() async => (await _load()).drafts?[caseId]);
 
   @override
   Future<void> saveInput(
@@ -63,6 +65,10 @@ class SituationDraftRepositoryImpl implements SituationDraftRepository {
   @override
   Future<void> markSending(String caseId, SituationDraft draft) =>
       _update(caseId, (_) => draft);
+
+  @override
+  Future<void> forgetSending(String caseId) =>
+      _update(caseId, (stored) => stored?.withoutSending());
 
   @override
   Future<void> remove(String caseId) => _update(caseId, (_) => null);
@@ -82,8 +88,12 @@ class SituationDraftRepositoryImpl implements SituationDraftRepository {
     String caseId,
     SituationDraft? Function(SituationDraft? stored) change,
   ) => _exclusive(() async {
+    final loaded = await _load();
+    // Не прочиталось — не пишем: затёрли бы черновики других дел.
+    if (loaded.isUnreadable) return;
+
     try {
-      final drafts = Map<String, SituationDraft>.of(await _load() ?? {});
+      final drafts = Map<String, SituationDraft>.of(loaded.drafts ?? {});
       final draft = change(drafts[caseId]);
 
       if (draft == null || (draft.isEmpty && draft.idempotencyKey == null)) {
@@ -94,27 +104,32 @@ class SituationDraftRepositoryImpl implements SituationDraftRepository {
 
       await _write(drafts);
     } on Object catch (error, stackTrace) {
-      _logger.error(error, stackTrace, message: 'Черновик ситуации не записан');
+      _logger.error(
+        error.runtimeType,
+        stackTrace,
+        message: 'Черновик ситуации не записан',
+      );
     }
   });
 
-  /// Черновики, если они наши и читаются; иначе `null`, мусор стирается.
-  Future<Map<String, SituationDraft>?> _load() async {
+  /// Черновики, если они наши и читаются. Мусор стирается и читается как
+  /// «черновиков нет»; не открылось хранилище — [_Loaded.unreadable].
+  Future<_Loaded> _load() async {
     final String? raw;
 
     try {
       raw = await _secureStorage.getValue(SituationStorageKey.drafts);
     } on Object catch (error, stackTrace) {
       _logger.error(
-        error,
+        error.runtimeType,
         stackTrace,
         message: 'Черновики ситуации не прочитаны',
       );
 
-      return null;
+      return const _Loaded.unreadable();
     }
 
-    if (raw == null) return null;
+    if (raw == null) return const _Loaded(null);
 
     try {
       final json = jsonDecode(raw) as Map<String, dynamic>;
@@ -126,26 +141,30 @@ class SituationDraftRepositoryImpl implements SituationDraftRepository {
         _logger.info('Черновики ситуации от прошлой установки — стираем');
         await _delete();
 
-        return null;
+        return const _Loaded(null);
       }
 
       final drafts = json[_draftsKey] as Map<String, dynamic>;
 
-      return drafts.map(
-        (caseId, draft) => MapEntry(
-          caseId,
-          SituationDraft.fromJson(draft as Map<String, dynamic>),
+      return _Loaded(
+        drafts.map(
+          (caseId, draft) => MapEntry(
+            caseId,
+            SituationDraft.fromJson(draft as Map<String, dynamic>),
+          ),
         ),
       );
     } on Object catch (error, stackTrace) {
+      // Тип, а не сама ошибка: `FormatException` несёт обрывок строки —
+      // текста ситуации (ПДн).
       _logger.error(
-        error,
+        error.runtimeType,
         stackTrace,
         message: 'Черновики ситуации не разобраны — стираем',
       );
       await _delete();
 
-      return null;
+      return const _Loaded(null);
     }
   }
 
@@ -190,4 +209,14 @@ class SituationDraftRepositoryImpl implements SituationDraftRepository {
 
     return result;
   }
+}
+
+/// Итог чтения: черновики (`null` — их нет) или хранилище не открылось.
+class _Loaded {
+  const _Loaded(this.drafts) : isUnreadable = false;
+
+  const _Loaded.unreadable() : drafts = null, isUnreadable = true;
+
+  final Map<String, SituationDraft>? drafts;
+  final bool isUnreadable;
 }

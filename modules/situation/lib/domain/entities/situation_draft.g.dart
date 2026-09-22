@@ -9,11 +9,9 @@ part of 'situation_draft.dart';
 SituationDraft _$SituationDraftFromJson(Map<String, dynamic> json) =>
     SituationDraft(
       text: json['text'] as String? ?? '',
-      hints:
-          (json['hints'] as List<dynamic>?)
-              ?.map((e) => $enumDecode(_$SituationHintEnumMap, e))
-              .toSet() ??
-          const {},
+      hints: json['hints'] == null
+          ? const {}
+          : SituationDraft._hintsFromJson(json['hints'] as List?),
       idempotencyKey: json['idempotency_key'] as String?,
       sentMessage: json['sent_message'] as String?,
     );

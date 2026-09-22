@@ -16,7 +16,9 @@ import 'package:tokens/tokens.dart';
 ///   (ответ `202` мог потеряться), другой — новый. Ключ и `message`
 ///   записываются в черновик **до** запроса.
 /// - `202` — [SubmitAccepted], черновик дела стёрт: текст теперь в деле.
-/// - `409 turn_in_progress` — [SubmitTurnInProgress], черновик не трогаем.
+/// - `409 turn_in_progress` — [SubmitTurnInProgress]: ввод остаётся, ключ
+///   и `message` забываются — ничего не создано, и повтор после конца того
+///   хода должен уйти новым ходом.
 /// - Сеть и прочее — `Result.failure`, черновик на месте.
 class SubmitSituationUseCase extends UseCase<SubmitOutcome, SituationInput> {
   const SubmitSituationUseCase({
@@ -72,6 +74,8 @@ class SubmitSituationUseCase extends UseCase<SubmitOutcome, SituationInput> {
 
       return SubmitAccepted(turnId);
     } on TurnInProgressFailure catch (failure) {
+      await _draftRepository.forgetSending(caseId);
+
       return SubmitTurnInProgress(failure.turnId);
     }
   }

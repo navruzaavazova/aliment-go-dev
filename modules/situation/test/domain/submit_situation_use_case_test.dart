@@ -97,18 +97,35 @@ void main() {
     expect(await drafts.read(caseId), isNull);
   });
 
-  test('409 turn_in_progress — к идущему ходу, черновик на месте', () async {
+  test(
+    '409 turn_in_progress — к идущему ходу, ввод на месте, ключ забыт',
+    () async {
+      whenCreate().thenThrow(const TurnInProgressFailure(turnId: 'turn-0'));
+
+      final result = await submit(input);
+
+      expect(
+        result,
+        const Result<AppFailure, SubmitOutcome>.success(
+          SubmitTurnInProgress('turn-0'),
+        ),
+      );
+      final draft = await drafts.read(caseId);
+      expect(draft?.text, text);
+      expect(draft?.hints, input.hints);
+      expect(draft?.idempotencyKey, isNull);
+      expect(draft?.sentMessage, isNull);
+    },
+  );
+
+  test('после 409 тот же текст уходит новым ключом', () async {
     whenCreate().thenThrow(const TurnInProgressFailure(turnId: 'turn-0'));
+    await submit(input);
+    whenCreate().thenAnswer((_) async => 'turn-1');
 
-    final result = await submit(input);
+    await submit(input);
 
-    expect(
-      result,
-      const Result<AppFailure, SubmitOutcome>.success(
-        SubmitTurnInProgress('turn-0'),
-      ),
-    );
-    expect((await drafts.read(caseId))?.text, text);
+    expect(sentKeys(), <String>['uuid-1', 'uuid-2']);
   });
 
   test('нет сети — ошибка, черновик с ключом и message на месте', () async {

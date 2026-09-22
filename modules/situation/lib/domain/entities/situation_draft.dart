@@ -22,6 +22,9 @@ class SituationDraft extends Equatable {
 
   final String text;
 
+  /// Неизвестная чипса (переименовали, убрали) пропускается, а не роняет
+  /// разбор: иначе стирались бы черновики всех дел.
+  @JsonKey(fromJson: _hintsFromJson)
   final Set<SituationHint> hints;
 
   /// `Idempotency-Key` последней отправки. Повтор того же [sentMessage]
@@ -45,7 +48,15 @@ class SituationDraft extends Equatable {
     sentMessage: sentMessage,
   );
 
+  /// Тот же ввод без памяти об отправке: следующий запрос уйдёт с новым ключом.
+  SituationDraft withoutSending() => SituationDraft(text: text, hints: hints);
+
   Map<String, dynamic> toJson() => _$SituationDraftToJson(this);
+
+  static Set<SituationHint> _hintsFromJson(List<Object?>? json) => {
+    for (final name in json ?? const <Object?>[])
+      ...SituationHint.values.where((hint) => hint.name == name),
+  };
 
   @override
   List<Object?> get props => [text, hints, idempotencyKey, sentMessage];

@@ -134,6 +134,76 @@ void main() {
         .called(1);
   });
 
+  test('разовый сбой чтения не стирает черновики других дел', () async {
+    await repository.saveInput('case-1', text: 'один', hints: const {});
+    final flaky = _MockSecureStorage();
+    when(() => flaky.getValue(any())).thenThrow(Exception('keychain'));
+    final broken = SituationDraftRepositoryImpl(
+      secureStorage: flaky,
+      localStorage: localStorage,
+      uuid: SequentialUuid(),
+      logger: logger,
+    );
+
+    await broken.saveInput('case-2', text: 'два', hints: const {});
+
+    verifyNever(() => flaky.setValue(any(), any()));
+    verifyNever(() => flaky.deleteValue(any()));
+    expect((await repository.read('case-1'))?.text, 'один');
+  });
+
+  test('неизвестная чипса пропускается, черновик цел', () async {
+    await repository.saveInput(
+      'case-1',
+      text: 'один',
+      hints: const {SituationHint.bailiffInactive},
+    );
+    final json =
+        jsonDecode(secureStorage.values[draftsKey]!) as Map<String, dynamic>;
+    ((json['drafts'] as Map<String, dynamic>)['case-1']
+        as Map<String, dynamic>)['hints'] = <String>[
+      'bailiffInactive',
+      'removedHint',
+    ];
+    secureStorage.values[draftsKey] = jsonEncode(json);
+
+    final draft = await repository.read('case-1');
+
+    expect(draft?.text, 'один');
+    expect(draft?.hints, {SituationHint.bailiffInactive});
+  });
+
+  test('forgetSending оставляет ввод и забывает ключ', () async {
+    await repository.markSending(
+      'case-1',
+      const SituationDraft(
+        text: 'один',
+        hints: {SituationHint.hidesIncome},
+        idempotencyKey: 'key-1',
+        sentMessage: 'один',
+      ),
+    );
+
+    await repository.forgetSending('case-1');
+
+    expect(
+      await repository.read('case-1'),
+      const SituationDraft(text: 'один', hints: {SituationHint.hidesIncome}),
+    );
+  });
+
+  test('битый JSON — в лог только тип ошибки, без текста', () async {
+    secureStorage.values[draftsKey] = '{"drafts": "Иванов Пётр, ул. Ленина';
+
+    await repository.read('case-1');
+
+    final logged = verify(
+      () => logger.error(captureAny(), any(), message: any(named: 'message')),
+    ).captured;
+    expect(logged.single, isA<Type>());
+    expect(logged.join(), isNot(contains('Иванов')));
+  });
+
   test('в лог не попадает текст ситуации', () async {
     secureStorage.values[draftsKey] = jsonEncode({
       'install': 'x',
