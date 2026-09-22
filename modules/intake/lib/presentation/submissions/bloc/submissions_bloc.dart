@@ -67,8 +67,10 @@ class SubmissionsBloc extends BaseBloc<SubmissionsEvent, SubmissionsState>
       onFailure: onFailure,
     )) {
       SyncSynced(:final caseId, :final caseTitle) ||
-      SyncDeferred(caseId: final caseId?, caseTitle: final caseTitle?) =>
-        IntakeFinishedCommand(caseId: caseId, caseTitle: caseTitle),
+      SyncDeferred(
+        caseId: final caseId?,
+        caseTitle: final caseTitle?,
+      ) => IntakeFinishedCommand(caseId: caseId, caseTitle: caseTitle),
       SyncDeferred(:final reason) => IntakeNotSentCommand(
         isNoConnection: reason == SyncDeferReason.noConnection,
       ),

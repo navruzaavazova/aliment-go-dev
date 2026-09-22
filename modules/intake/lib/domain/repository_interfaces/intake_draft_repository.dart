@@ -1,3 +1,4 @@
+import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
 
@@ -28,17 +29,16 @@ abstract interface class IntakeDraftRepository {
   Future<void> markCreateSent({required String idempotencyKey});
 
   /// Сервер принял ревизию [revision] черновика с ключом [idempotencyKey]
-  /// и дело [caseId] с именем [caseTitle].
+  /// в дело [sentCase].
   ///
   /// Ничего не пишет, если черновика уже нет или это другой черновик
   /// (другой ключ — после `clear` ревизии начинаются заново). Флаг
   /// «не отправлено» снимается, только если [applied] и черновик не менялся
-  /// после [revision]; иначе записываются только [caseId] и [caseTitle].
+  /// после [revision]; иначе записывается только дело.
   Future<void> markSent({
     required String idempotencyKey,
     required int revision,
-    required String caseId,
-    required String caseTitle,
+    required CaseRef sentCase,
     bool applied = true,
   });
 

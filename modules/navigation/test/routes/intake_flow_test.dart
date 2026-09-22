@@ -226,8 +226,7 @@ void main() {
       await repository.markSent(
         idempotencyKey: sync.idempotencyKey,
         revision: sync.revision,
-        caseId: 'case-1',
-        caseTitle: 'Дело о взыскании алиментов',
+        sentCase: CaseRef(id: 'case-1', title: 'Дело о взыскании алиментов'),
       );
       server.failure = const NetworkInfraFailure(statusCode: 500);
       final router = await pumpToIntake(tester);

@@ -7,6 +7,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/service/intake_sync_service_impl.dart';
+import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
@@ -44,14 +45,12 @@ class _CreateMarkFailingRepository implements IntakeDraftRepository {
   Future<void> markSent({
     required String idempotencyKey,
     required int revision,
-    required String caseId,
-    required String caseTitle,
+    required CaseRef sentCase,
     bool applied = true,
   }) => _inner.markSent(
     idempotencyKey: idempotencyKey,
     revision: revision,
-    caseId: caseId,
-    caseTitle: caseTitle,
+    sentCase: sentCase,
     applied: applied,
   );
 
@@ -442,8 +441,7 @@ void main() {
         await draftRepository.markSent(
           idempotencyKey: 'uuid-2',
           revision: 1,
-          caseId: caseId,
-          caseTitle: caseTitle,
+          sentCase: CaseRef(id: caseId, title: caseTitle),
         );
         // Имя стирается, как будто конверт записан до AG-0011.
         final key = secureStorage.values.keys.single;

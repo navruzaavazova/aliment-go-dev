@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/mapper/facts_patch_mapper.dart';
+import 'package:intake/domain/entities/case_ref.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
@@ -208,8 +209,7 @@ class IntakeSyncServiceImpl implements IntakeSyncService {
       await _draftRepository.markSent(
         idempotencyKey: state.idempotencyKey,
         revision: state.revision,
-        caseId: result.id,
-        caseTitle: result.title,
+        sentCase: CaseRef(id: result.id, title: result.title),
         applied: applied,
       );
 
