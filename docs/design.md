@@ -178,7 +178,7 @@
 | `HistoryTimeline` | точка 8: последнее событие `primary`, остальные `onSurfaceDisabled`. Линии между точками нет. Два события + `LinkRow` «Вся история» | S3 |
 | `CallToPlan` | сплошной `tintOf(primary)` + `borderOf(primary)`, иконка `chat_bubble`, прогресс анкеты | S3 черновик |
 | `SituationField` | min-height 200, `fieldFilled`, интерлиньяж 1.45, фокус: граница 2 `primary` + свечение 20 / .11. Под полем счётчик и подсказка, ниже чипы | S5 |
-| `PlanSkeleton` | скелет будущего плана + список стадий `check_circle` → `Spinner` → `radio_button_unchecked` | S6 |
+| `PlanSkeleton` | скелет будущего плана + список стадий `check_circle` → `Spinner` → `radio_button_unchecked` | S6. ✅ AG-0013 — только скелет (три шага, третий номер приглушён); список стадий не делается, пока нет подписей под `stage` (⏳ Q33) |
 | `QuestionCard` | «N · вопрос» `rowStrong`, `SheetOptionRow` или `ChecklistRow`, «Не знаю» текстовой ссылкой (тач 48) | S7 |
 | `StepCard` | номер в круге 28 (`tintOf(primary)`; нейтральный — для «потом»), заголовок `rowStrong`, мета `caption`, внутри `DocRow` с волосяными линиями. Трекинга внутри нет | S8 |
 | Условный шаг | `neutralTintFill` + `outlineVariant` вместо стекла | S8 |
