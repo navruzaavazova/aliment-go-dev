@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/transitions/root_transitions.dart';
 import 'package:navigation/screen_wrappers/account_created_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/case_hub_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/cases_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/disclaimer_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/intake_children_screen_wrapper.dart';
@@ -16,10 +17,12 @@ import 'package:navigation/screen_wrappers/intake_submissions_screen_wrapper.dar
 import 'package:navigation/screen_wrappers/intake_writ_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/login_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/plan_stub_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/questions_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/register_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/situation_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/start_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/turn_stub_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/turn_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/verify_email_screen_wrapper.dart';
 import 'package:situation/situation.dart';
 
@@ -107,10 +110,27 @@ class AppRouter extends RootStackRouter {
       ],
     ),
     AutoRoute(page: SituationRoute.page, path: '/situation'),
-    // TODO(AG-0013): заглушка S6 — до экрана ожидания.
     AutoRoute(
-      page: TurnStubRoute.page,
+      page: TurnRoute.page,
       path: '/turn',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    // TODO(Javoh): заглушка хаба дела S3 — до фичи `cases`.
+    AutoRoute(
+      page: CaseHubStubRoute.page,
+      path: '/case',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    // TODO(AG-0014): заглушка вопросов S7 — до экрана уточнений.
+    AutoRoute(
+      page: QuestionsStubRoute.page,
+      path: '/questions',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    // TODO(Javoh): заглушка плана S8 — до экрана плана.
+    AutoRoute(
+      page: PlanStubRoute.page,
+      path: '/plan',
       guards: <AutoRouteGuard>[authGuard],
     ),
   ];

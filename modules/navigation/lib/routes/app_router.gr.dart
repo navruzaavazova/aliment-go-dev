@@ -27,6 +27,53 @@ class AccountCreatedRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [CaseHubStubScreenWrapper]
+class CaseHubStubRoute extends PageRouteInfo<CaseHubStubRouteArgs> {
+  CaseHubStubRoute({
+    required String caseId,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         CaseHubStubRoute.name,
+         args: CaseHubStubRouteArgs(caseId: caseId, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'CaseHubStubRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<CaseHubStubRouteArgs>();
+      return CaseHubStubScreenWrapper(caseId: args.caseId, key: args.key);
+    },
+  );
+}
+
+class CaseHubStubRouteArgs {
+  const CaseHubStubRouteArgs({required this.caseId, this.key});
+
+  final String caseId;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'CaseHubStubRouteArgs{caseId: $caseId, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CaseHubStubRouteArgs) return false;
+    return caseId == other.caseId && key == other.key;
+  }
+
+  @override
+  int get hashCode => caseId.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [CasesStubScreenWrapper]
 class CasesStubRoute extends PageRouteInfo<void> {
   const CasesStubRoute({List<PageRouteInfo>? children})
@@ -251,6 +298,100 @@ class PasswordResetRouteArgs {
 }
 
 /// generated route for
+/// [PlanStubScreenWrapper]
+class PlanStubRoute extends PageRouteInfo<PlanStubRouteArgs> {
+  PlanStubRoute({
+    required String caseId,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PlanStubRoute.name,
+         args: PlanStubRouteArgs(caseId: caseId, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'PlanStubRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<PlanStubRouteArgs>();
+      return PlanStubScreenWrapper(caseId: args.caseId, key: args.key);
+    },
+  );
+}
+
+class PlanStubRouteArgs {
+  const PlanStubRouteArgs({required this.caseId, this.key});
+
+  final String caseId;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'PlanStubRouteArgs{caseId: $caseId, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PlanStubRouteArgs) return false;
+    return caseId == other.caseId && key == other.key;
+  }
+
+  @override
+  int get hashCode => caseId.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [QuestionsStubScreenWrapper]
+class QuestionsStubRoute extends PageRouteInfo<QuestionsStubRouteArgs> {
+  QuestionsStubRoute({
+    required String caseId,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         QuestionsStubRoute.name,
+         args: QuestionsStubRouteArgs(caseId: caseId, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'QuestionsStubRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<QuestionsStubRouteArgs>();
+      return QuestionsStubScreenWrapper(caseId: args.caseId, key: args.key);
+    },
+  );
+}
+
+class QuestionsStubRouteArgs {
+  const QuestionsStubRouteArgs({required this.caseId, this.key});
+
+  final String caseId;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'QuestionsStubRouteArgs{caseId: $caseId, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! QuestionsStubRouteArgs) return false;
+    return caseId == other.caseId && key == other.key;
+  }
+
+  @override
+  int get hashCode => caseId.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [RegisterScreenWrapper]
 class RegisterRoute extends PageRouteInfo<RegisterRouteArgs> {
   RegisterRoute({
@@ -363,26 +504,26 @@ class StartRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [TurnStubScreenWrapper]
-class TurnStubRoute extends PageRouteInfo<TurnStubRouteArgs> {
-  TurnStubRoute({
+/// [TurnScreenWrapper]
+class TurnRoute extends PageRouteInfo<TurnRouteArgs> {
+  TurnRoute({
     required String caseId,
     required String turnId,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         TurnStubRoute.name,
-         args: TurnStubRouteArgs(caseId: caseId, turnId: turnId, key: key),
+         TurnRoute.name,
+         args: TurnRouteArgs(caseId: caseId, turnId: turnId, key: key),
          initialChildren: children,
        );
 
-  static const String name = 'TurnStubRoute';
+  static const String name = 'TurnRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<TurnStubRouteArgs>();
-      return TurnStubScreenWrapper(
+      final args = data.argsAs<TurnRouteArgs>();
+      return TurnScreenWrapper(
         caseId: args.caseId,
         turnId: args.turnId,
         key: args.key,
@@ -391,12 +532,8 @@ class TurnStubRoute extends PageRouteInfo<TurnStubRouteArgs> {
   );
 }
 
-class TurnStubRouteArgs {
-  const TurnStubRouteArgs({
-    required this.caseId,
-    required this.turnId,
-    this.key,
-  });
+class TurnRouteArgs {
+  const TurnRouteArgs({required this.caseId, required this.turnId, this.key});
 
   final String caseId;
 
@@ -406,13 +543,13 @@ class TurnStubRouteArgs {
 
   @override
   String toString() {
-    return 'TurnStubRouteArgs{caseId: $caseId, turnId: $turnId, key: $key}';
+    return 'TurnRouteArgs{caseId: $caseId, turnId: $turnId, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    if (other is! TurnStubRouteArgs) return false;
+    if (other is! TurnRouteArgs) return false;
     return caseId == other.caseId && turnId == other.turnId && key == other.key;
   }
 

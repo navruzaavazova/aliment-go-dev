@@ -47,7 +47,7 @@ void main() {
       stubSession(tokensService, isLive: false);
 
       final router = await pumpToCases(tester);
-      unawaited(router.push(TurnStubRoute(caseId: 'case-1', turnId: 't-1')));
+      unawaited(router.push(TurnRoute(caseId: 'case-1', turnId: 't-1')));
       await tester.pumpAndSettle();
 
       // Ход в стек не встал: гвард отменил переход и поднял вход.

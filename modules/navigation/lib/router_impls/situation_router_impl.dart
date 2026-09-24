@@ -23,7 +23,7 @@ class SituationRouterImpl implements SituationRouter {
   }) => unawaited(
     context.router.root.replaceAll(<PageRouteInfo>[
       const CasesStubRoute(),
-      TurnStubRoute(caseId: caseId, turnId: turnId),
+      TurnRoute(caseId: caseId, turnId: turnId),
     ]),
   );
 
