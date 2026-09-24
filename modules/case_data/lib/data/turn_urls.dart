@@ -1,7 +1,13 @@
 /// Эндпоинты хода. Контракт — `docs/api/openapi.yaml`, тег `turns`.
 ///
-/// Код — только по `createTurn` (AG-0011). `getTurn` и `cancelTurn` —
-/// тоже `proposed`, их код приходит с S6 (AG-0013); `listTurns` — `draft`.
+/// Код — по `createTurn`, `getTurn` и `cancelTurn` (AG-0011, AG-0013);
+/// `listTurns` — `draft`, кода нет.
 abstract final class TurnUrls {
   static String turns(String caseId) => '/api/v1/cases/$caseId/turns';
+
+  static String turn(String caseId, String turnId) =>
+      '${turns(caseId)}/$turnId';
+
+  static String cancel(String caseId, String turnId) =>
+      '${turn(caseId, turnId)}/cancel';
 }

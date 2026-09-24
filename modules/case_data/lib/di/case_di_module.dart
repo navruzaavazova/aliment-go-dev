@@ -5,6 +5,7 @@ import 'package:case_data/data/repository/turn_repository_impl.dart';
 import 'package:case_data/domain/repository_interfaces/case_repository.dart';
 import 'package:case_data/domain/repository_interfaces/turn_repository.dart';
 import 'package:common_base/di.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:network/network.dart';
 
 /// DI домена дела. Своего скоупа нет: модуль подключается в `dependencies`
@@ -35,6 +36,7 @@ class CaseDiModule extends BaseDiModule {
       ..registerFactory<TurnRepository>(
         () => TurnRepositoryImpl(
           remoteDataSource: getIt<TurnsRemoteDataSource>(),
+          logger: getIt<Logger>(),
         ),
       );
   }
