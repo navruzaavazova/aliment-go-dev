@@ -861,7 +861,7 @@
           "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20b001",
           "body": "{\n  \"detail\": {\n    \"code\": \"turn_in_progress\",\n    \"message\": \"Case already has a turn in progress\",\n    \"turn_id\": \"0aa00011-0000-4000-8000-000000000002\"\n  }\n}",
           "latency": 0,
-          "statusCode": 409,
+          "statusCode": 200,
           "label": "turn_in_progress — message содержит «busy»",
           "headers": [],
           "bodyType": "INLINE",
@@ -1144,7 +1144,7 @@
       "responses": [
         {
           "uuid": "b061128c-3c64-4600-b31f-be566d24511a",
-          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage received",
@@ -1163,7 +1163,7 @@
         },
         {
           "uuid": "7dbb2b91-615a-4f81-8775-5b9d3ad7e1b5",
-          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage analyzing",
@@ -1182,7 +1182,7 @@
         },
         {
           "uuid": "e7b3d73e-cfc1-4c7b-abf5-6ac7d00a3953",
-          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage validating",
@@ -1201,7 +1201,7 @@
         },
         {
           "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20d004",
-          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": \"{{now format='iso'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"plan_id\": \"0aa00021-0000-4000-8000-000000000001\"\n  }\n}",
+          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"plan_id\": \"0aa00021-0000-4000-8000-000000000001\"\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "ready — план готов",
@@ -1232,7 +1232,7 @@
       "responses": [
         {
           "uuid": "31ceed49-3acb-4bcf-9543-ee4377d3cf36",
-          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage received",
@@ -1251,7 +1251,7 @@
         },
         {
           "uuid": "42b78bf9-1477-4494-82b1-21ac1f7bd261",
-          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage analyzing",
@@ -1270,7 +1270,7 @@
         },
         {
           "uuid": "5ab9566d-d00d-4121-ab04-4143e84ccff0",
-          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage validating",
@@ -1289,7 +1289,7 @@
         },
         {
           "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20e004",
-          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"need_info\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": \"{{now format='iso'}}\",\n  \"result\": {\n    \"status\": \"need_info\",\n    \"round\": 1,\n    \"questions\": [\n      \"q5_1\",\n      \"q7_2\",\n      \"q8_1\"\n    ],\n    \"reason\": \"нужно понять занятость должника\"\n  }\n}",
+          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"need_info\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"need_info\",\n    \"round\": 1,\n    \"questions\": [\n      \"q5_1\",\n      \"q7_2\",\n      \"q8_1\"\n    ],\n    \"reason\": \"нужно понять занятость должника\"\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "need_info — нужны уточнения",
@@ -1320,7 +1320,7 @@
       "responses": [
         {
           "uuid": "d15bc92b-6ffb-4dac-a4cb-8f51b88b3faf",
-          "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage received",
@@ -1339,7 +1339,7 @@
         },
         {
           "uuid": "30d0dcae-5a1e-48cc-b7dd-878c71062963",
-          "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage analyzing",
@@ -1358,7 +1358,7 @@
         },
         {
           "uuid": "1c72cee8-d7f4-45a0-bd22-5d1f03028b2b",
-          "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage validating",
@@ -1377,7 +1377,7 @@
         },
         {
           "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20f004",
-          "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"stop\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": \"{{now format='iso'}}\",\n  \"result\": {\n    \"status\": \"stop\",\n    \"reason_code\": \"abroad\",\n    \"message\": \"Рекомендую обратиться к юристу по международному взысканию.\"\n  }\n}",
+          "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"stop\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"stop\",\n    \"reason_code\": \"abroad\",\n    \"message\": \"Рекомендую обратиться к юристу по международному взысканию.\"\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "stop — ситуация вне алгоритмов",
@@ -1408,7 +1408,7 @@
       "responses": [
         {
           "uuid": "fda96b07-2340-411e-a213-d365a93e240a",
-          "body": "{\n  \"id\": \"mock-failed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-failed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage received",
@@ -1427,7 +1427,7 @@
         },
         {
           "uuid": "bc82d8c6-44f1-43e6-99ee-12253ecb6354",
-          "body": "{\n  \"id\": \"mock-failed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-failed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage analyzing",
@@ -1446,7 +1446,7 @@
         },
         {
           "uuid": "358d95ef-cb32-472c-ac0d-51bcd66f7594",
-          "body": "{\n  \"id\": \"mock-failed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-failed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · stage validating",
@@ -1465,7 +1465,7 @@
         },
         {
           "uuid": "6a217f14-48f0-4fee-8574-4860228f37ad",
-          "body": "{\n  \"id\": \"mock-failed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"failed\",\n  \"failure\": {\n    \"code\": \"validation_failed\"\n  },\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": \"{{now format='iso'}}\"\n}",
+          "body": "{\n  \"id\": \"mock-failed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"failed\",\n  \"failure\": {\n    \"code\": \"validation_failed\"\n  },\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "failed — validation_failed",
@@ -1496,7 +1496,7 @@
       "responses": [
         {
           "uuid": "ec803234-e29c-47c9-be4a-4799efc48409",
-          "body": "{\n  \"id\": \"mock-slow\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift shift='-60s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-slow\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-60 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-60 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing · ход идёт дольше порога 45 с",
@@ -1558,7 +1558,7 @@
       "responses": [
         {
           "uuid": "4a5ae228-a547-4921-a956-02355b7bb6b7",
-          "body": "{\n  \"id\": \"mock-race\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift shift='-3s' format='iso'}}\",\n  \"completed_at\": null\n}",
+          "body": "{\n  \"id\": \"mock-race\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "processing — ждём нажатия «Отменить»",
@@ -1591,7 +1591,7 @@
           "uuid": "87f53d46-a05c-4dd4-bf15-54af54b54f1d",
           "body": "{\n  \"detail\": {\n    \"code\": \"turn_not_cancellable\",\n    \"message\": \"Turn is already completed\",\n    \"status\": \"ready\"\n  }\n}",
           "latency": 0,
-          "statusCode": 409,
+          "statusCode": 200,
           "label": "turn_not_cancellable — turn_id «mock-race»",
           "headers": [],
           "bodyType": "INLINE",
@@ -1643,7 +1643,7 @@
         },
         {
           "uuid": "dcba211e-bb98-428f-92e8-da18c19bef48",
-          "body": "{\n  \"id\": \"{{urlParam 'turn_id'}}\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"cancelled\",\n  \"created_at\": \"{{dateTimeShift shift='-30s' format='iso'}}\",\n  \"completed_at\": \"{{now format='iso'}}\"\n}",
+          "body": "{\n  \"id\": \"{{urlParam 'turn_id'}}\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"cancelled\",\n  \"created_at\": \"{{dateTimeShift seconds=-30 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-30 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "cancelled — ход отменён",
