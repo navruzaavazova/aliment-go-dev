@@ -17,6 +17,9 @@ dependencies:
   case_data:
     path: ../case_data
 
+  # MapEquality: тот же выбор на S7 — тот же ключ идемпотентности.
+  collection: 1.19.1
+
   # DI-модуль, BaseBloc, словарь, UuidGenerator.
   common_base:
     path: ../../packages/common_base
