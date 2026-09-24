@@ -42,6 +42,7 @@ void main() {
     int statusCode,
     String body, {
     String contentType = Headers.jsonContentType,
+    Map<String, List<String>> headers = const {},
   }) {
     when(() => adapter.fetch(any(), any(), any())).thenAnswer(
       (_) async => ResponseBody.fromString(
@@ -49,6 +50,7 @@ void main() {
         statusCode,
         headers: {
           Headers.contentTypeHeader: [contentType],
+          ...headers,
         },
       ),
     );
@@ -79,6 +81,62 @@ void main() {
     final result = await client.get<Map<String, dynamic>>('/items/1');
 
     expect(result, {'id': 1});
+  });
+
+  test('getResponse отдаёт модель и заголовки ответа', () async {
+    stubResponse(
+      200,
+      '{"id": 1}',
+      headers: {
+        'Date': ['Fri, 19 Sep 2026 10:00:00 GMT'],
+      },
+    );
+
+    final response = await client.getResponse(
+      '/items/1',
+      parser: ObjectParser((json) => json['id'] as int),
+    );
+
+    expect(response.data, 1);
+    expect(response.header('date'), 'Fri, 19 Sep 2026 10:00:00 GMT');
+    // Регистр имени не важен: Dio отдаёт заголовки в нижнем.
+    expect(response.header('Date'), 'Fri, 19 Sep 2026 10:00:00 GMT');
+    expect(capturedRequest().method, 'GET');
+  });
+
+  test('getResponse без заголовка отдаёт null', () async {
+    stubResponse(200, '{"id": 1}');
+
+    final response = await client.getResponse<Map<String, dynamic>>('/items/1');
+
+    expect(response.data, {'id': 1});
+    expect(response.header('date'), isNull);
+  });
+
+  test('getResponse маппит ошибки как get', () async {
+    stubResponse(404, '{"detail": "Not found"}');
+
+    await expectLater(
+      client.getResponse<Map<String, dynamic>>('/items/1'),
+      throwsA(
+        const ServerFailure<ServerError>(
+          model: ServerError(message: 'Not found'),
+          statusCode: 404,
+        ),
+      ),
+    );
+  });
+
+  test('getResponse: ошибка парсера → ParseFailure', () async {
+    stubResponse(200, '{"id": "one"}');
+
+    await expectLater(
+      client.getResponse(
+        '/items/1',
+        parser: ObjectParser((json) => json['id'] as int),
+      ),
+      throwsA(isA<ParseFailure>()),
+    );
   });
 
   test('post передаёт body', () async {

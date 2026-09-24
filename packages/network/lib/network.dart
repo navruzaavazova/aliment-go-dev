@@ -15,4 +15,5 @@ export 'src/network_config.dart';
 export 'src/network_error_handler.dart';
 export 'src/network_error_handler_impl.dart';
 export 'src/rest_client_service.dart';
+export 'src/rest_response.dart';
 export 'src/server_error.dart';
