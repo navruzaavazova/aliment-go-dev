@@ -17,6 +17,7 @@ import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:situation/situation.dart';
 import 'package:tokens/tokens.dart';
+import 'package:turn/turn.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -63,6 +64,7 @@ void main() {
         containsAll(<Matcher>[
           isA<IntakeLocalReset>(),
           isA<SituationLocalReset>(),
+          isA<TurnLocalReset>(),
         ]),
       );
       expect(
