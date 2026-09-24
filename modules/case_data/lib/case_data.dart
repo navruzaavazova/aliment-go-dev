@@ -15,6 +15,7 @@ export 'domain/entities/plan_status.dart';
 export 'domain/entities/turn.dart';
 export 'domain/entities/turn_failure_code.dart';
 export 'domain/entities/turn_input.dart';
+export 'domain/entities/turn_result.dart';
 export 'domain/entities/turn_snapshot.dart';
 export 'domain/entities/turn_stage.dart';
 export 'domain/entities/turn_status.dart';

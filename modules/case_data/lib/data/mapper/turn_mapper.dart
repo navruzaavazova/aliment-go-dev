@@ -1,6 +1,7 @@
 import 'package:case_data/data/dto/turn_response.dart';
 import 'package:case_data/domain/entities/turn.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
+import 'package:case_data/domain/entities/turn_result.dart';
 
 /// `TurnResponse` → [Turn].
 extension TurnMapper on TurnResponse {
@@ -12,6 +13,7 @@ extension TurnMapper on TurnResponse {
     createdAt: createdAt,
     stage: stage,
     failureCode: failure?.code,
+    result: _result(),
   );
 
   /// `TurnRequest` — `oneOf`: ход с ситуацией (`message`) либо ход с ответами
@@ -24,4 +26,35 @@ extension TurnMapper on TurnResponse {
         ? MessageTurnInput(message)
         : const UnsupportedTurnInput();
   }
+
+  /// `TurnResult` — `oneOf` с дискриминатором `status`. Разобран только
+  /// `need_info`; `ready`, `stop`, незнакомый вариант и `need_info`
+  /// не по схеме — [UnsupportedTurnResult]: экран ведёт к делу, а не падает.
+  TurnResult? _result() {
+    final result = this.result;
+    if (result == null) return null;
+
+    if (result['status'] != _needInfo) return const UnsupportedTurnResult();
+
+    final round = result['round'];
+    final questions = result['questions'];
+    final reason = result['reason'];
+
+    if (round is! int || questions is! List || reason is! String) {
+      return const UnsupportedTurnResult();
+    }
+
+    final questionIds = questions.whereType<String>().toList(growable: false);
+    if (questionIds.length != questions.length) {
+      return const UnsupportedTurnResult();
+    }
+
+    return NeedInfoTurnResult(
+      round: round,
+      questionIds: questionIds,
+      reason: reason,
+    );
+  }
+
+  static const _needInfo = 'need_info';
 }

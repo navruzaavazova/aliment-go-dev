@@ -20,6 +20,7 @@ TurnResponse _$TurnResponseFromJson(Map<String, dynamic> json) => TurnResponse(
   failure: json['failure'] == null
       ? null
       : TurnFailureResponse.fromJson(json['failure'] as Map<String, dynamic>),
+  result: json['result'] as Map<String, dynamic>?,
 );
 
 const _$TurnStageEnumMap = {

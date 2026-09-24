@@ -1,13 +1,11 @@
 import 'package:case_data/domain/entities/turn_failure_code.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
+import 'package:case_data/domain/entities/turn_result.dart';
 import 'package:case_data/domain/entities/turn_stage.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
 import 'package:equatable/equatable.dart';
 
 /// Ход дела: один вызов модели на бэкенде (D11).
-///
-/// `result` не разбирается: экранам ожидания и результата хватает [status],
-/// а разбор итога придёт с S7 и S8.
 class Turn extends Equatable {
   const Turn({
     required this.id,
@@ -17,6 +15,7 @@ class Turn extends Equatable {
     required this.createdAt,
     this.stage,
     this.failureCode,
+    this.result,
   });
 
   final String id;
@@ -36,6 +35,10 @@ class Turn extends Equatable {
   /// Причина — только при [TurnStatus.failed] (⏳ Q34).
   final TurnFailureCode? failureCode;
 
+  /// Итог — только при `need_info`, `ready` и `stop`; у идущего, упавшего
+  /// и отменённого хода его нет.
+  final TurnResult? result;
+
   /// Ход ещё идёт — клиент продолжает поллинг.
   bool get isProcessing => status == TurnStatus.processing;
 
@@ -48,5 +51,6 @@ class Turn extends Equatable {
     createdAt,
     stage,
     failureCode,
+    result,
   ];
 }
