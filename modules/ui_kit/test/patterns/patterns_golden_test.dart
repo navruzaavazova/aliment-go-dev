@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_kit/gallery/sections/patterns_section.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../support/pump_kit.dart';
 
@@ -15,7 +16,9 @@ void main() {
           tester,
           const PatternsSection(),
           brightness: brightness,
-          surfaceSize: const Size(390, 700),
+          surfaceSize: const Size(390, 1000),
+          // В секции живёт шиммер PlanSkeleton — снимок после одного кадра.
+          settle: false,
         );
 
         await expectLater(
@@ -30,12 +33,28 @@ void main() {
         tester,
         const PatternsSection(),
         textScale: 1.3,
-        surfaceSize: const Size(390, 900),
+        surfaceSize: const Size(390, 1240),
+        settle: false,
       );
 
       await expectLater(
         find.byType(PatternsSection),
         matchesGoldenFile('goldens/patterns_large_text.png'),
+      );
+    });
+  });
+
+  group('PlanSkeleton', () {
+    testWidgets('скелет плана — светлая тема (D48)', (tester) async {
+      await pumpKit(
+        tester,
+        const PlanSkeleton(animate: false),
+        surfaceSize: const Size(390, 240),
+      );
+
+      await expectLater(
+        find.byType(PlanSkeleton),
+        matchesGoldenFile('goldens/plan_skeleton.png'),
       );
     });
   });

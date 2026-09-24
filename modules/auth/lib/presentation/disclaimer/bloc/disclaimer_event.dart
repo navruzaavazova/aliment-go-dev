@@ -28,3 +28,8 @@ final class DisclaimerCheckToggledEvent extends DisclaimerEvent {
 final class DisclaimerAcceptedEvent extends DisclaimerEvent {
   const DisclaimerAcceptedEvent();
 }
+
+/// «У меня уже есть аккаунт» — принять согласие и на вход (D51).
+final class DisclaimerLoginRequestedEvent extends DisclaimerEvent {
+  const DisclaimerLoginRequestedEvent();
+}

@@ -180,4 +180,48 @@ void main() {
       handle.dispose();
     });
   });
+  group('PlanSkeleton', () {
+    testWidgets('три шага на стекле, третий номер приглушён', (tester) async {
+      await pumpKit(tester, const PlanSkeleton(animate: false));
+
+      expect(find.byType(GlassPanel), findsOneWidget);
+      final circles = tester
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .map((box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .where((decoration) => decoration.shape == BoxShape.circle)
+          .toList();
+      expect(circles, hasLength(PlanSkeleton.stepCount));
+      // Третий шаг ещё не подобран: его круг нейтральный, а не в primary.
+      expect(circles.last.color, isNot(circles.first.color));
+      expect(circles.first.color, circles[1].color);
+    });
+
+    testWidgets('скелет не озвучивается — пустые полосы', (tester) async {
+      await pumpKit(tester, const PlanSkeleton(animate: false));
+
+      expect(
+        find.descendant(
+          of: find.byType(PlanSkeleton),
+          matching: find.byType(ExcludeSemantics),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('animate: false — дерево успокаивается', (tester) async {
+      await pumpKit(tester, const PlanSkeleton(animate: false));
+
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('animate: true — шиммер идёт', (tester) async {
+      await pumpKit(tester, const PlanSkeleton(), settle: false);
+
+      expect(tester.hasRunningAnimations, isTrue);
+      // Полосы перерисовываются вместе с контроллером.
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.hasRunningAnimations, isTrue);
+    });
+  });
 }

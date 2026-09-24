@@ -7,7 +7,9 @@ part 'disclaimer_command.dart';
 part 'disclaimer_event.dart';
 part 'disclaimer_state.dart';
 
-/// S0: две обязательные отметки и «Принять и продолжить» (SPEC §3).
+/// S0: две обязательные отметки, «Принять и продолжить» и «У меня уже есть
+/// аккаунт» (SPEC §3, D51). Обе кнопки требуют отметок и записывают
+/// согласие; дальше — анкета (первое согласие), старт или вход.
 ///
 /// Отметки живут только в стейте: до принятия целиком они никуда
 /// не сохраняются и между запусками не переживают (SPEC §3, S0).
@@ -28,7 +30,9 @@ class DisclaimerBloc extends BaseBloc<DisclaimerEvent, DisclaimerState>
       case DisclaimerCheckToggledEvent():
         _onCheckToggled(event, emit);
       case DisclaimerAcceptedEvent():
-        await _onAccepted(emit);
+        await _onAccepted(DisclaimerExit.proceed, emit);
+      case DisclaimerLoginRequestedEvent():
+        await _onAccepted(DisclaimerExit.login, emit);
     }
   }
 
@@ -45,19 +49,28 @@ class DisclaimerBloc extends BaseBloc<DisclaimerEvent, DisclaimerState>
   });
 
   /// Один запрос в полёте: пока согласие пишется, повторное нажатие
-  /// ничего не делает. Успех — экран уходит, кнопка остаётся в загрузке.
-  Future<void> _onAccepted(Emitter<DisclaimerState> emit) async {
+  /// любой из кнопок ничего не делает. Успех — экран уходит, нажатая кнопка
+  /// остаётся в загрузке.
+  Future<void> _onAccepted(
+    DisclaimerExit exit,
+    Emitter<DisclaimerState> emit,
+  ) async {
     if (!state.canAccept) return;
 
-    emit(state.copyWith(isAccepting: true));
+    emit(state.copyWith(accepting: exit));
 
     final result = await _acceptDisclaimer(const EmptyUseCaseParams());
     if (isClosed) return;
 
     result.fold(
-      onSuccess: (_) => addUiCommand(const DisclaimerDoneCommand()),
+      onSuccess: (isFirstConsent) => addUiCommand(switch (exit) {
+        DisclaimerExit.proceed => DisclaimerDoneCommand(
+          isFirstConsent: isFirstConsent,
+        ),
+        DisclaimerExit.login => const DisclaimerLoginCommand(),
+      }),
       onFailure: (_) {
-        emit(state.copyWith(isAccepting: false));
+        emit(state.copyWith(clearAccepting: true));
         addUiCommand(const DisclaimerNotSavedCommand());
       },
     );

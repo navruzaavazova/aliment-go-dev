@@ -9,6 +9,7 @@ library;
 export 'data/service/auth_local_reset.dart';
 export 'di/auth_di_module.dart';
 export 'domain/entities/auth_config.dart';
+export 'domain/entities/auth_exit.dart';
 export 'domain/entities/email.dart';
 export 'presentation/account_created/account_created_screen.dart';
 export 'presentation/disclaimer/disclaimer_screen.dart';

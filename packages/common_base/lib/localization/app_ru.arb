@@ -8,6 +8,10 @@
   "@commonNoConnection": {
     "description": "Тост при отсутствии сети или таймауте запроса (Toast neutral). Введённое на экране не теряется. Текст — пакет дизайна AG-0006, SPEC §5."
   },
+  "commonHaveAccount": "У меня уже есть аккаунт",
+  "@commonHaveAccount": {
+    "description": "Вход S1.1 для гостя (D51): вторая кнопка стены аккаунта S5-guest, S0 и заглушки S2. Место и вид на S0 и S2 — ⏳ дизайнер."
+  },
   "commonSomethingWentWrong": "Что-то пошло не так. Попробуйте ещё раз",
   "@commonSomethingWentWrong": {
     "description": "Тост общей ошибки: 5xx, нечитаемый ответ, неизвестный сбой."
@@ -726,6 +730,10 @@
   "@situationTitle": {
     "description": "S5 (SPEC модуля 04 §3): заголовок шапки."
   },
+  "situationNewCase": "Новое дело",
+  "@situationNewCase": {
+    "description": "S5 без дела (гость, дело из анкеты ещё не создано, D51): имя дела в подзаголовке «Дело · …». Согласовано владельцем."
+  },
   "situationCaseSubtitle": "Дело · {title}",
   "@situationCaseSubtitle": {
     "description": "S5 (SPEC модуля 04 §3): подзаголовок шапки — имя дела, как его собрал сервер.",
@@ -792,20 +800,72 @@
   "@situationWallCreateAccount": {
     "description": "S5-guest (SPEC модуля 04 §4): главная кнопка стены — на регистрацию S1.2."
   },
-  "situationWallHaveAccount": "У меня уже есть аккаунт",
-  "@situationWallHaveAccount": {
-    "description": "S5-guest (SPEC модуля 04 §4): вторая кнопка стены — на вход S1.1."
+  "turnCaption": "Обычно до 20 секунд. Можно закрыть экран — результат сохранится.",
+  "@turnCaption": {
+    "description": "S6 (SPEC модуля 04 §7): подпись под скелетом плана."
   },
-  "stubTurnTitle": "Разбор запущен",
-  "@stubTurnTitle": {
-    "description": "Заглушка ожидания S6 — куда ведёт S5 после запуска хода. Черновик. TODO(AG-0013): удалить вместе с заглушкой."
+  "turnCancel": "Отменить",
+  "@turnCancel": {
+    "description": "S6 (SPEC модуля 04 §5): отмена хода внизу экрана — без диалога."
   },
-  "stubTurnText": "Экран ожидания появится в следующей задаче",
-  "@stubTurnText": {
-    "description": "Заглушка S6 — пояснение. Черновик. TODO(AG-0013): удалить вместе с заглушкой."
+  "turnSlowTitle": "Идёт разбор",
+  "@turnSlowTitle": {
+    "description": "S6-slow (SPEC модуля 04 §7): заголовок «дольше обычного», порог 45 с."
   },
-  "stubTurnAction": "К списку дел",
-  "@stubTurnAction": {
-    "description": "Действие заглушки S6 — на список дел: пустое состояние без выхода — дефект. Черновик. TODO(AG-0013): удалить вместе с заглушкой."
+  "turnSlowText": "Связь с сервером медленная. Разбор продолжается — как только план будет готов, придёт уведомление.",
+  "@turnSlowText": {
+    "description": "S6-slow (SPEC модуля 04 §7): пояснение к «дольше обычного»."
+  },
+  "turnSlowWait": "Ждать и получить уведомление",
+  "@turnSlowWait": {
+    "description": "S6-slow (SPEC модуля 04 §5): уйти на дело, ход продолжается. TODO: пуш о готовности — задача пушей."
+  },
+  "turnSlowRetryNow": "Повторить сейчас",
+  "@turnSlowRetryNow": {
+    "description": "S6-slow (SPEC модуля 04 §5): отменить ход и запустить новый с тем же вводом."
+  },
+  "turnErrorTitle": "Не удалось получить план",
+  "@turnErrorTitle": {
+    "description": "S6-err (SPEC модуля 04 §7): заголовок ошибки хода. Один текст на все причины — ⏳ Q34."
+  },
+  "turnErrorText": "Сервер не ответил. Проверьте интернет и повторите — анкета и описание сохранены.",
+  "@turnErrorText": {
+    "description": "S6-err (SPEC модуля 04 §7): пояснение ошибки хода. Один текст на все причины — ⏳ Q34."
+  },
+  "turnErrorFooter": "Анкета и описание сохранены — заполнять заново не придётся",
+  "@turnErrorFooter": {
+    "description": "S6-err (SPEC модуля 04 §5): строка внизу экрана ошибки."
+  },
+  "turnBackToCase": "Вернуться к делу",
+  "@turnBackToCase": {
+    "description": "S6-err (SPEC модуля 04 §5): второй выход с ошибки — на дело S3."
+  },
+  "stubCaseHubTitle": "Дело",
+  "@stubCaseHubTitle": {
+    "description": "Заглушка хаба дела S3 — куда ведут выходы S6. Черновик. TODO: удалить с приходом фичи дел."
+  },
+  "stubCaseHubText": "Экран дела появится вместе со списком дел",
+  "@stubCaseHubText": {
+    "description": "Заглушка S3 — пояснение. Черновик. TODO: удалить с приходом фичи дел."
+  },
+  "stubQuestionsTitle": "Нужны уточнения",
+  "@stubQuestionsTitle": {
+    "description": "Заглушка вопросов S7 — куда ведёт итог need_info. Черновик. TODO(AG-0014): удалить вместе с S7."
+  },
+  "stubQuestionsText": "Экран уточняющих вопросов появится в следующей задаче",
+  "@stubQuestionsText": {
+    "description": "Заглушка S7 — пояснение. Черновик. TODO(AG-0014): удалить вместе с S7."
+  },
+  "stubPlanTitle": "План готов",
+  "@stubPlanTitle": {
+    "description": "Заглушка плана S8 — куда ведут итоги ready и stop. Черновик. TODO: удалить вместе с экраном плана."
+  },
+  "stubPlanText": "Экран плана появится в отдельной задаче",
+  "@stubPlanText": {
+    "description": "Заглушка S8 — пояснение. Черновик. TODO: удалить вместе с экраном плана."
+  },
+  "stubBackToCases": "К списку дел",
+  "@stubBackToCases": {
+    "description": "Выход заглушек S3, S7 и S8 — на список дел: пустое состояние без выхода — дефект. Черновик."
   }
 }

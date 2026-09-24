@@ -38,8 +38,9 @@ import 'package:tokens/tokens.dart';
 /// с закрытием последнего.
 ///
 /// Из корневого скоупа берутся `RestClientService`, `LocalStorage`,
-/// `SecureStorage`, `TokensService`, `AppUrlLauncher`, `Logger` и `AuthConfig`
-/// (адреса — конфиг приложения).
+/// `SecureStorage`, `TokensService`, `AppUrlLauncher`, `Logger`, `AuthConfig`
+/// (адреса — конфиг приложения) и слушатели входа `SessionOpenedListener`
+/// (список собирает корень, D51).
 class AuthDiModule extends BaseDiModule {
   const AuthDiModule();
 
@@ -74,6 +75,7 @@ class AuthDiModule extends BaseDiModule {
         () => SessionOpener(
           tokensService: getIt<TokensService>(),
           draftRepository: getIt<RegistrationDraftRepository>(),
+          listeners: getIt<List<SessionOpenedListener>>(),
           logger: getIt<Logger>(),
         ),
       )

@@ -9,7 +9,6 @@ class IntakePartiesScreenWrapper extends StatelessWidget {
   const IntakePartiesScreenWrapper({super.key});
 
   @override
-  Widget build(BuildContext context) => const PartiesScreen(
-    router: IntakeStepRouterImpl(IntakeStep.parties),
-  );
+  Widget build(BuildContext context) =>
+      const PartiesScreen(router: IntakeStepRouterImpl(IntakeStep.parties));
 }

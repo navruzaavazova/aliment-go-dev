@@ -1,4 +1,4 @@
-import 'package:intake/domain/entities/case_ref.dart';
+import 'package:case_data/case_data.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
 

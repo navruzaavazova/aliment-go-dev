@@ -5,11 +5,12 @@ import 'package:case_data/data/repository/turn_repository_impl.dart';
 import 'package:case_data/domain/repository_interfaces/case_repository.dart';
 import 'package:case_data/domain/repository_interfaces/turn_repository.dart';
 import 'package:common_base/di.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:network/network.dart';
 
-/// DI домена дела. Своего скоупа нет: модуль подключается через `dependencies`
-/// того, кто работает с делом (анкета, ситуация, список дел, план), и живёт
-/// в его скоупе.
+/// DI домена дела. Своего скоупа нет: модуль подключается в `dependencies`
+/// корня приложения — дело из анкеты создаётся и после входа, вне скоупа
+/// любой фичи (D51). Регистрации — фабрики без состояния.
 ///
 /// Из корневого скоупа берётся `RestClientService` с `AuthInterceptor`:
 /// эндпоинты `cases` и `turns` требуют токен.
@@ -35,6 +36,7 @@ class CaseDiModule extends BaseDiModule {
       ..registerFactory<TurnRepository>(
         () => TurnRepositoryImpl(
           remoteDataSource: getIt<TurnsRemoteDataSource>(),
+          logger: getIt<Logger>(),
         ),
       );
   }

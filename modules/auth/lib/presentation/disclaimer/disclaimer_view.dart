@@ -28,8 +28,12 @@ class DisclaimerView extends StatelessWidget
 
   void _onCommand(BuildContext context, DisclaimerCommand command) {
     switch (command) {
-      case DisclaimerDoneCommand():
+      case DisclaimerDoneCommand(isFirstConsent: true):
+        router.goToIntake(context);
+      case DisclaimerDoneCommand(isFirstConsent: false):
         router.goToStart(context);
+      case DisclaimerLoginCommand():
+        router.goToLogin(context);
       case DisclaimerNotSavedCommand():
         showAuthMessage(context, context.locale.authDisclaimerNotSaved);
     }
@@ -63,6 +67,8 @@ class DisclaimerView extends StatelessWidget
                       child: DisclaimerSheet(
                         onAccept: () =>
                             add(context, const DisclaimerAcceptedEvent()),
+                        onLogin: () =>
+                            add(context, const DisclaimerLoginRequestedEvent()),
                         onPolicyTap: () => unawaited(links.openPrivacyPolicy()),
                       ),
                     ),

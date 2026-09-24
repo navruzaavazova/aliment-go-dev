@@ -1,9 +1,13 @@
+import 'package:case_data/domain/entities/turn.dart';
+import 'package:case_data/domain/entities/turn_snapshot.dart';
+
 /// Ходы дела на сервере. Один ход — один вызов модели на бэкенде (D11);
-/// клиент запускает ход и поллит его (поллинг — AG-0013).
+/// клиент запускает ход, поллит его и может отменить.
 ///
-/// Ошибки — `AppFailure`: `TurnInProgressFailure`, если у дела уже идёт ход;
-/// прочее — как пришло из сети (`ServerFailure` с кодом, D42). 401 сюда
-/// не доходит: его разбирают `AuthInterceptor` и `SessionExpiredHandler`.
+/// Ошибки — `AppFailure`: `TurnInProgressFailure`, если у дела уже идёт ход,
+/// `TurnNotFoundFailure` и `TurnNotCancellableFailure`; прочее — как пришло
+/// из сети (`ServerFailure` с кодом, D42). 401 сюда не доходит: его разбирают
+/// `AuthInterceptor` и `SessionExpiredHandler`.
 abstract interface class TurnRepository {
   /// `POST /api/v1/cases/{case_id}/turns` с ситуацией [message] — `202`,
   /// результат — `turn_id` запущенного хода.
@@ -15,4 +19,16 @@ abstract interface class TurnRepository {
     required String message,
     required String idempotencyKey,
   });
+
+  /// `GET /api/v1/cases/{case_id}/turns/{turn_id}` — состояние хода и время
+  /// сервера на момент ответа: порог «дольше обычного» на S6 считается
+  /// по нему, а не по часам устройства (AG-0013).
+  Future<TurnSnapshot> getTurn({
+    required String caseId,
+    required String turnId,
+  });
+
+  /// `POST /api/v1/cases/{case_id}/turns/{turn_id}/cancel` — отменённый ход.
+  /// Ход уже закончился — `TurnNotCancellableFailure` с его статусом.
+  Future<Turn> cancelTurn({required String caseId, required String turnId});
 }

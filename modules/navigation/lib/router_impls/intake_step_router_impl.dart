@@ -25,16 +25,11 @@ class IntakeStepRouterImpl implements IntakeStepRouter {
   }
 
   /// Ситуация поверх анкеты: анкета жива, «назад» с ситуации вернёт на S4.5.
+  /// Дело из анкеты S5 найдёт или создаст сама (D51).
   @override
-  void openSituation(
-    BuildContext context, {
-    required String caseId,
-    required String caseTitle,
-  }) => unawaited(
+  void openSituation(BuildContext context) => unawaited(
     context.router.root.push(
-      SituationRoute(
-        args: SituationArgs(caseId: caseId, caseTitle: caseTitle),
-      ),
+      SituationRoute(args: const SituationArgs.pending()),
     ),
   );
 

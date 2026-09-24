@@ -34,12 +34,11 @@ class IntakeFlowRouterImpl implements IntakeFlowRouter {
     unawaited(_open(steps, upTo));
   }
 
-  Future<void> _open(StackRouter steps, IntakeStep upTo) => steps.replaceAll(
-    <PageRouteInfo>[
-      for (final step in IntakeStep.values.take(upTo.index + 1))
-        intakeStepRoute(step),
-    ],
-  );
+  Future<void> _open(StackRouter steps, IntakeStep upTo) =>
+      steps.replaceAll(<PageRouteInfo>[
+        for (final step in IntakeStep.values.take(upTo.index + 1))
+          intakeStepRoute(step),
+      ]);
 
   @override
   Future<void> showCaseGone(BuildContext context) =>

@@ -1,0 +1,46 @@
+name: turn
+description: Ожидание разбора S6 — поллинг хода, скелет плана, «дольше обычного», ошибка и отмена.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # TurnRepository: поллинг, отмена и запуск хода.
+  case_data:
+    path: ../case_data
+
+  # DI-модуль, BaseBloc, словарь, UuidGenerator.
+  common_base:
+    path: ../../packages/common_base
+
+  # UseCase, AppFailure, Result, Logger.
+  core_contracts:
+    path: ../../packages/core_contracts
+
+  # Компоненты и токены кита.
+  ui_kit:
+    path: ../ui_kit
+
+  # Состояния, события и доменные модели — сравнимые объекты.
+  equatable: 2.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  bloc_test: 10.0.0
+  # Поллинг в тестах — без реальных таймеров.
+  fake_async: 1.3.3
+  mocktail: 1.0.5
+
+flutter:
+  # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки
+  # Material; без флага тесты модуля ругаются на рассинхрон с ними.
+  uses-material-design: true

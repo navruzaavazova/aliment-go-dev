@@ -43,6 +43,14 @@ dependencies:
   situation:
     path: ../situation
 
+  # Статус хода — по нему роутер S6 выбирает экран результата.
+  case_data:
+    path: ../case_data
+
+  # Ожидание разбора S6: экран, TurnTarget и интерфейс роутера.
+  turn:
+    path: ../turn
+
   # EmptyState и тема заглушек до появления реальных экранов.
   ui_kit:
     path: ../ui_kit
@@ -53,6 +61,7 @@ dev_dependencies:
   auto_route_generator: 10.6.0
   build_runner: 2.16.1
   mocktail: 1.0.5
+
   # Моки корневого скоупа для экранов входа в тестах графа.
   network:
     path: ../../packages/network

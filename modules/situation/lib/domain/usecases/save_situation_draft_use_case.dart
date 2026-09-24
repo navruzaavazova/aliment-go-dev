@@ -11,13 +11,14 @@ class SaveSituationDraftUseCase extends UseCase<void, SituationInput> {
 
   @override
   Future<void> makeRequest(SituationInput params) => _repository.saveInput(
-    params.caseId,
+    params.draftKey,
     text: params.text,
     hints: params.hints,
   );
 }
 
-/// Что введено на S5 по делу [caseId].
+/// Что введено на S5 по делу [caseId]; `null` — дело из анкеты ещё
+/// не создано (D51).
 class SituationInput extends Equatable {
   const SituationInput({
     required this.caseId,
@@ -25,7 +26,11 @@ class SituationInput extends Equatable {
     required this.hints,
   });
 
-  final String caseId;
+  final String? caseId;
+
+  /// Ключ черновика: дело или служебный ключ дела из анкеты.
+  String get draftKey => caseId ?? SituationDraftRepository.pendingKey;
+
   final String text;
   final Set<SituationHint> hints;
 

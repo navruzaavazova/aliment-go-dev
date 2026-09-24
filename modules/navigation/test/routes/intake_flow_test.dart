@@ -1,3 +1,4 @@
+import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
@@ -14,8 +15,7 @@ import '../support/pump_navigation.dart';
 /// Сервер дел: каждый запрос отвечает ошибкой [failure] — по умолчанию
 /// «нет сети». Анкете этого достаточно: она проходится офлайн, а дело,
 /// удалённое на другом устройстве, — 404 с кодом `case_not_found`.
-/// Без [failure] — отвечает делом с фактами из запроса: выход с S4.5
-/// ждёт отправку (D50).
+/// Без [failure] — отвечает делом с фактами из запроса.
 class _CasesServer extends Fake implements RestClientService {
   AppFailure? failure = const NoConnectionFailure();
   int requests = 0;
@@ -105,15 +105,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Старт → S0 → список дел → анкета.
+  /// Первый запуск: старт → S0 → анкета поверх списка дел (D51).
   Future<AppRouter> pumpToIntake(WidgetTester tester) async {
     final router = await pumpNavigation(tester);
     await tester.pumpAndSettle();
     await acceptDisclaimer(tester);
-    await openIntake(tester);
 
     return router;
   }
+
+  /// Черновик, дошедший до S4.5.
+  Future<void> saveUpToSubmissions() => drafts().save(
+    const IntakeDraft(
+      step: IntakeStep.submissions,
+      completedSteps: {
+        IntakeStep.parties,
+        IntakeStep.children,
+        IntakeStep.writ,
+        IntakeStep.enforcement,
+      },
+    ),
+  );
 
   Future<void> tapBack(WidgetTester tester) async {
     await tester.tap(find.byType(IconCircleButton));
@@ -173,7 +185,7 @@ void main() {
       SituationRoute.name,
     ]);
 
-    // Ситуация открылась с делом из ответа сервера (D50).
+    // Фоновая отправка создала дело — шапка S5 с его именем (D51).
     expect(find.text('Дело · Дело о взыскании алиментов'), findsOneWidget);
 
     await tapBack(tester);
@@ -183,8 +195,25 @@ void main() {
     expect(find.text('Анкета · шаг 5 из 5'), findsOneWidget);
   });
 
-  testIntake('S4.5 без сети — тост, остаёмся на S4.5', (tester) async {
-    await drafts().save(
+  testIntake('S4.5 без сети — всё равно ситуация, «Новое дело» (D51)', (
+    tester,
+  ) async {
+    await saveUpToSubmissions();
+    final router = await pumpToIntake(tester);
+
+    await tester.tap(find.text('Ничего не подавали — к ситуации'));
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router).last, SituationRoute.name);
+    expect(find.text('Дело · Новое дело'), findsOneWidget);
+    expect(find.text('Нет сети. Проверьте подключение'), findsNothing);
+  });
+
+  testIntake('S4.5: дело есть, сервер отвечает 500 — ситуация с именем дела', (
+    tester,
+  ) async {
+    final repository = drafts();
+    await repository.save(
       const IntakeDraft(
         step: IntakeStep.submissions,
         completedSteps: {
@@ -195,49 +224,21 @@ void main() {
         },
       ),
     );
+    final (_, sync) = (await repository.readForSync())!;
+    await repository.markSent(
+      idempotencyKey: sync.idempotencyKey,
+      revision: sync.revision,
+      sentCase: CaseRef(id: 'case-1', title: 'Дело о взыскании алиментов'),
+    );
+    server.failure = const NetworkInfraFailure(statusCode: 500);
     final router = await pumpToIntake(tester);
 
     await tester.tap(find.text('Ничего не подавали — к ситуации'));
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Нет сети. Проверьте подключение'), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 5));
-    expect(stackOf(router).last, IntakeFlowRoute.name);
-    expect(intakeStackOf(router).last, IntakeSubmissionsRoute.name);
+    expect(stackOf(router).last, SituationRoute.name);
+    expect(find.text('Дело · Дело о взыскании алиментов'), findsOneWidget);
   });
-
-  testIntake(
-    'S4.5: дело есть, сервер отвечает 500 — всё равно ситуация (D50)',
-    (tester) async {
-      final repository = drafts();
-      await repository.save(
-        const IntakeDraft(
-          step: IntakeStep.submissions,
-          completedSteps: {
-            IntakeStep.parties,
-            IntakeStep.children,
-            IntakeStep.writ,
-            IntakeStep.enforcement,
-          },
-        ),
-      );
-      final (_, sync) = (await repository.readForSync())!;
-      await repository.markSent(
-        idempotencyKey: sync.idempotencyKey,
-        revision: sync.revision,
-        sentCase: CaseRef(id: 'case-1', title: 'Дело о взыскании алиментов'),
-      );
-      server.failure = const NetworkInfraFailure(statusCode: 500);
-      final router = await pumpToIntake(tester);
-
-      await tester.tap(find.text('Ничего не подавали — к ситуации'));
-      await tester.pumpAndSettle();
-
-      expect(stackOf(router).last, SituationRoute.name);
-      expect(find.text('Дело · Дело о взыскании алиментов'), findsOneWidget);
-    },
-  );
 
   testIntake('после S4.5 повторный вход открывает S4.5', (tester) async {
     server.failure = null;
@@ -337,4 +338,45 @@ void main() {
       expect(find.text('Артём'), findsNothing);
     },
   );
+
+  group('Гость (D51)', () {
+    setUp(() => stubSession(tokensService, isLive: false));
+
+    testIntake('анкета и ситуация без единого запроса по делу', (tester) async {
+      server.failure = null;
+      await saveUpToSubmissions();
+      final router = await pumpToIntake(tester);
+
+      await tester.tap(find.text('Ничего не подавали — к ситуации'));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesStubRoute.name,
+        IntakeFlowRoute.name,
+        SituationRoute.name,
+      ]);
+      expect(find.text('Дело · Новое дело'), findsOneWidget);
+      expect(server.requests, 0);
+    });
+
+    testIntake('вошёл — анкета уходит, в шапке S5 имя дела', (tester) async {
+      server.failure = null;
+      await saveUpToSubmissions();
+      await pumpToIntake(tester);
+      await tester.tap(find.text('Ничего не подавали — к ситуации'));
+      await tester.pumpAndSettle();
+
+      // Вход удался: `SessionOpener` зовёт слушателей.
+      stubSession(tokensService, isLive: true);
+      for (final listener in GetIt.instance<List<SessionOpenedListener>>()) {
+        listener.onSessionOpened();
+      }
+      await tester.pumpAndSettle();
+
+      expect(server.requests, 1);
+      expect(find.text('Дело · Дело о взыскании алиментов'), findsOneWidget);
+      final (_, sync) = (await drafts().readForSync())!;
+      expect(sync.caseId, _CasesServer.caseId);
+    });
+  });
 }

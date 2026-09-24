@@ -29,6 +29,7 @@ void main() {
       logger: logger,
     );
     when(() => consentRepository.accept(any())).thenAnswer((_) async {});
+    when(consentRepository.read).thenAnswer((_) async => null);
   });
 
   tearDown(() => clock.dispose());
@@ -36,7 +37,7 @@ void main() {
   test('согласие — текущая версия текста и время по часам, в UTC', () async {
     final result = await useCase(const EmptyUseCaseParams());
 
-    expect(result, const Result<AppFailure, void>.success(null));
+    expect(result, const Result<AppFailure, bool>.success(true));
     verify(
       () => consentRepository.accept(
         Consent(
@@ -63,5 +64,15 @@ void main() {
     );
     verify(() => logger.error(error, any(), message: any(named: 'message')))
         .called(1);
+  });
+
+  test('согласие уже было (новая версия текста) — не первое', () async {
+    when(consentRepository.read).thenAnswer(
+      (_) async => Consent(version: 0, acceptedAt: DateTime.utc(2026)),
+    );
+
+    final result = await useCase(const EmptyUseCaseParams());
+
+    expect(result, const Result<AppFailure, bool>.success(false));
   });
 }

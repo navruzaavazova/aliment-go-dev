@@ -32,7 +32,7 @@ class SessionExpiredHandler implements SessionLifecycleService {
     _logger.warning('Сессия истекла: refresh-токен мёртв, уводим на вход');
 
     await _clearLocalData();
-    await _router().replaceAll(<PageRouteInfo>[const LoginRoute()]);
+    await _router().replaceAll(<PageRouteInfo>[LoginRoute()]);
   }
 
   /// Сбой чистки увод на вход не отменяет: человек в закрытой сессии

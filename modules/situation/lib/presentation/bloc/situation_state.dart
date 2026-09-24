@@ -17,10 +17,18 @@ class SituationState extends Equatable {
     this.status = SituationStatus.loading,
     this.text = '',
     this.hints = const {},
+    this.caseId,
+    this.caseTitle,
     this.previousText,
   });
 
   final SituationStatus status;
+
+  /// Дело хода; `null` — дело из анкеты ещё не создано (D51).
+  final String? caseId;
+
+  /// Имя дела для «Дело · …»; `null` — «Новое дело».
+  final String? caseTitle;
 
   /// Текст поля как есть.
   final String text;
@@ -53,13 +61,24 @@ class SituationState extends Equatable {
     SituationStatus? status,
     String? text,
     Set<SituationHint>? hints,
+    String? caseId,
+    String? caseTitle,
   }) => SituationState(
     status: status ?? this.status,
     text: text ?? this.text,
     hints: hints ?? this.hints,
+    caseId: caseId ?? this.caseId,
+    caseTitle: caseTitle ?? this.caseTitle,
     previousText: previousText,
   );
 
   @override
-  List<Object?> get props => <Object?>[status, text, hints, previousText];
+  List<Object?> get props => <Object?>[
+    status,
+    text,
+    hints,
+    caseId,
+    caseTitle,
+    previousText,
+  ];
 }

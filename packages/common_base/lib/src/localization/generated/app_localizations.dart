@@ -106,6 +106,12 @@ abstract class AppLocalizations {
   /// **'Нет сети. Проверьте подключение'**
   String get commonNoConnection;
 
+  /// Вход S1.1 для гостя (D51): вторая кнопка стены аккаунта S5-guest, S0 и заглушки S2. Место и вид на S0 и S2 — ⏳ дизайнер.
+  ///
+  /// In ru, this message translates to:
+  /// **'У меня уже есть аккаунт'**
+  String get commonHaveAccount;
+
   /// Тост общей ошибки: 5xx, нечитаемый ответ, неизвестный сбой.
   ///
   /// In ru, this message translates to:
@@ -1072,6 +1078,12 @@ abstract class AppLocalizations {
   /// **'Опишите ситуацию'**
   String get situationTitle;
 
+  /// S5 без дела (гость, дело из анкеты ещё не создано, D51): имя дела в подзаголовке «Дело · …». Согласовано владельцем.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое дело'**
+  String get situationNewCase;
+
   /// S5 (SPEC модуля 04 §3): подзаголовок шапки — имя дела, как его собрал сервер.
   ///
   /// In ru, this message translates to:
@@ -1162,29 +1174,107 @@ abstract class AppLocalizations {
   /// **'Создать аккаунт'**
   String get situationWallCreateAccount;
 
-  /// S5-guest (SPEC модуля 04 §4): вторая кнопка стены — на вход S1.1.
+  /// S6 (SPEC модуля 04 §7): подпись под скелетом плана.
   ///
   /// In ru, this message translates to:
-  /// **'У меня уже есть аккаунт'**
-  String get situationWallHaveAccount;
+  /// **'Обычно до 20 секунд. Можно закрыть экран — результат сохранится.'**
+  String get turnCaption;
 
-  /// Заглушка ожидания S6 — куда ведёт S5 после запуска хода. Черновик. TODO(AG-0013): удалить вместе с заглушкой.
+  /// S6 (SPEC модуля 04 §5): отмена хода внизу экрана — без диалога.
   ///
   /// In ru, this message translates to:
-  /// **'Разбор запущен'**
-  String get stubTurnTitle;
+  /// **'Отменить'**
+  String get turnCancel;
 
-  /// Заглушка S6 — пояснение. Черновик. TODO(AG-0013): удалить вместе с заглушкой.
+  /// S6-slow (SPEC модуля 04 §7): заголовок «дольше обычного», порог 45 с.
   ///
   /// In ru, this message translates to:
-  /// **'Экран ожидания появится в следующей задаче'**
-  String get stubTurnText;
+  /// **'Идёт разбор'**
+  String get turnSlowTitle;
 
-  /// Действие заглушки S6 — на список дел: пустое состояние без выхода — дефект. Черновик. TODO(AG-0013): удалить вместе с заглушкой.
+  /// S6-slow (SPEC модуля 04 §7): пояснение к «дольше обычного».
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь с сервером медленная. Разбор продолжается — как только план будет готов, придёт уведомление.'**
+  String get turnSlowText;
+
+  /// S6-slow (SPEC модуля 04 §5): уйти на дело, ход продолжается. TODO: пуш о готовности — задача пушей.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждать и получить уведомление'**
+  String get turnSlowWait;
+
+  /// S6-slow (SPEC модуля 04 §5): отменить ход и запустить новый с тем же вводом.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить сейчас'**
+  String get turnSlowRetryNow;
+
+  /// S6-err (SPEC модуля 04 §7): заголовок ошибки хода. Один текст на все причины — ⏳ Q34.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось получить план'**
+  String get turnErrorTitle;
+
+  /// S6-err (SPEC модуля 04 §7): пояснение ошибки хода. Один текст на все причины — ⏳ Q34.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер не ответил. Проверьте интернет и повторите — анкета и описание сохранены.'**
+  String get turnErrorText;
+
+  /// S6-err (SPEC модуля 04 §5): строка внизу экрана ошибки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета и описание сохранены — заполнять заново не придётся'**
+  String get turnErrorFooter;
+
+  /// S6-err (SPEC модуля 04 §5): второй выход с ошибки — на дело S3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к делу'**
+  String get turnBackToCase;
+
+  /// Заглушка хаба дела S3 — куда ведут выходы S6. Черновик. TODO: удалить с приходом фичи дел.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело'**
+  String get stubCaseHubTitle;
+
+  /// Заглушка S3 — пояснение. Черновик. TODO: удалить с приходом фичи дел.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экран дела появится вместе со списком дел'**
+  String get stubCaseHubText;
+
+  /// Заглушка вопросов S7 — куда ведёт итог need_info. Черновик. TODO(AG-0014): удалить вместе с S7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужны уточнения'**
+  String get stubQuestionsTitle;
+
+  /// Заглушка S7 — пояснение. Черновик. TODO(AG-0014): удалить вместе с S7.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экран уточняющих вопросов появится в следующей задаче'**
+  String get stubQuestionsText;
+
+  /// Заглушка плана S8 — куда ведут итоги ready и stop. Черновик. TODO: удалить вместе с экраном плана.
+  ///
+  /// In ru, this message translates to:
+  /// **'План готов'**
+  String get stubPlanTitle;
+
+  /// Заглушка S8 — пояснение. Черновик. TODO: удалить вместе с экраном плана.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экран плана появится в отдельной задаче'**
+  String get stubPlanText;
+
+  /// Выход заглушек S3, S7 и S8 — на список дел: пустое состояние без выхода — дефект. Черновик.
   ///
   /// In ru, this message translates to:
   /// **'К списку дел'**
-  String get stubTurnAction;
+  String get stubBackToCases;
 }
 
 class _AppLocalizationsDelegate

@@ -9,7 +9,6 @@ class IntakeChildrenScreenWrapper extends StatelessWidget {
   const IntakeChildrenScreenWrapper({super.key});
 
   @override
-  Widget build(BuildContext context) => const ChildrenScreen(
-    router: IntakeStepRouterImpl(IntakeStep.children),
-  );
+  Widget build(BuildContext context) =>
+      const ChildrenScreen(router: IntakeStepRouterImpl(IntakeStep.children));
 }

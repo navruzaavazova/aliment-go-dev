@@ -18,6 +18,7 @@ workspace:
   - modules/case_data
   - modules/intake
   - modules/situation
+  - modules/turn
   - modules/tokens
   - modules/debug_service
   - modules/ui_kit
@@ -43,6 +44,8 @@ dependencies:
     path: modules/intake
   situation:
     path: modules/situation
+  turn:
+    path: modules/turn
   tokens:
     path: modules/tokens
   debug_service:

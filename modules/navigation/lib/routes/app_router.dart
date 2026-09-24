@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/transitions/root_transitions.dart';
 import 'package:navigation/screen_wrappers/account_created_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/case_hub_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/cases_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/disclaimer_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/intake_children_screen_wrapper.dart';
@@ -16,10 +17,12 @@ import 'package:navigation/screen_wrappers/intake_submissions_screen_wrapper.dar
 import 'package:navigation/screen_wrappers/intake_writ_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/login_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/plan_stub_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/questions_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/register_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/situation_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/start_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/turn_stub_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/turn_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/verify_email_screen_wrapper.dart';
 import 'package:situation/situation.dart';
 
@@ -33,15 +36,15 @@ part 'app_router.gr.dart';
 /// `Navigator` через общий [navigatorKey] (D39).
 ///
 /// Старт (`/`) — невидимый экран: читает согласие и сессию и уходит из стека.
-/// Дальше граф публичный (D43, гостевой режим): вход не требуется, пока
-/// человек не упёрся в защищённый роут — анкету `/intake`, ситуацию
-/// `/situation` или ход `/turn`, на них и висит [AuthGuard]. Настоящий набор защищённых
-/// экранов закрепит отдельная задача.
+/// Дальше граф публичный (гостевой режим, D51): гость заполняет анкету
+/// `/intake` и описывает ситуацию `/situation` без аккаунта — всё на
+/// устройстве. [AuthGuard] стоит там, где нужны серверные данные: ход
+/// `/turn`, а с приходом фич — S3, S8–S11. Аккаунт на S5 спрашивает стена
+/// аккаунта, а не гвард: после входа человек возвращается на S5 с текстом.
 ///
-/// Анкета — вложенный флоу (`docs/code_rules/navigation.md`): гвард стоит
-/// на корне `/intake`, шаги — его дети, и мимо корня к ним не попасть.
-/// Начального ребёнка нет намеренно: какой шаг открыть, решает корень
-/// анкеты по черновику. Переходы между шагами — платформенные: своих
+/// Анкета — вложенный флоу (`docs/code_rules/navigation.md`): шаги — дети
+/// корня `/intake`, и мимо корня к ним не попасть. Начального ребёнка нет
+/// намеренно: какой шаг открыть, решает корень анкеты по черновику. Переходы между шагами — платформенные: своих
 /// в `NavigationMotion` нет (⏳ Q24).
 @AutoRouterConfig(replaceInRouteName: 'ScreenWrapper,Route')
 class AppRouter extends RootStackRouter {
@@ -97,7 +100,6 @@ class AppRouter extends RootStackRouter {
     CustomRoute<void>(
       page: IntakeFlowRoute.page,
       path: '/intake',
-      guards: <AutoRouteGuard>[authGuard],
       customRouteBuilder: RootTransitions.fadeIn,
       children: <AutoRoute>[
         AutoRoute(page: IntakePartiesRoute.page, path: 'parties'),
@@ -107,15 +109,28 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: IntakeSubmissionsRoute.page, path: 'submissions'),
       ],
     ),
+    AutoRoute(page: SituationRoute.page, path: '/situation'),
     AutoRoute(
-      page: SituationRoute.page,
-      path: '/situation',
+      page: TurnRoute.page,
+      path: '/turn',
       guards: <AutoRouteGuard>[authGuard],
     ),
-    // TODO(AG-0013): заглушка S6 — до экрана ожидания.
+    // TODO(Javoh): заглушка хаба дела S3 — до фичи `cases`.
     AutoRoute(
-      page: TurnStubRoute.page,
-      path: '/turn',
+      page: CaseHubStubRoute.page,
+      path: '/case',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    // TODO(AG-0014): заглушка вопросов S7 — до экрана уточнений.
+    AutoRoute(
+      page: QuestionsStubRoute.page,
+      path: '/questions',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    // TODO(Javoh): заглушка плана S8 — до экрана плана.
+    AutoRoute(
+      page: PlanStubRoute.page,
+      path: '/plan',
       guards: <AutoRouteGuard>[authGuard],
     ),
   ];

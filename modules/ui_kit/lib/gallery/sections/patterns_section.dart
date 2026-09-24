@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/cards/plan_skeleton.dart';
 import 'package:ui_kit/cards/requirements_card.dart';
 import 'package:ui_kit/chips/rule_chips.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
@@ -74,6 +75,10 @@ class PatternsSection extends StatelessWidget {
             ),
           ],
         ),
+      ),
+      GallerySpecimen(
+        label: 'PlanSkeleton — ожидание разбора S6: три шага, третий приглушён',
+        child: PlanSkeleton(),
       ),
     ],
   );

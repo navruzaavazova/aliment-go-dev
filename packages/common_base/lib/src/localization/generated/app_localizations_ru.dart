@@ -16,6 +16,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonNoConnection => 'Нет сети. Проверьте подключение';
 
   @override
+  String get commonHaveAccount => 'У меня уже есть аккаунт';
+
+  @override
   String get commonSomethingWentWrong =>
       'Что-то пошло не так. Попробуйте ещё раз';
 
@@ -576,6 +579,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get situationTitle => 'Опишите ситуацию';
 
   @override
+  String get situationNewCase => 'Новое дело';
+
+  @override
   String situationCaseSubtitle(String title) {
     return 'Дело · $title';
   }
@@ -627,14 +633,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String get situationWallCreateAccount => 'Создать аккаунт';
 
   @override
-  String get situationWallHaveAccount => 'У меня уже есть аккаунт';
+  String get turnCaption =>
+      'Обычно до 20 секунд. Можно закрыть экран — результат сохранится.';
 
   @override
-  String get stubTurnTitle => 'Разбор запущен';
+  String get turnCancel => 'Отменить';
 
   @override
-  String get stubTurnText => 'Экран ожидания появится в следующей задаче';
+  String get turnSlowTitle => 'Идёт разбор';
 
   @override
-  String get stubTurnAction => 'К списку дел';
+  String get turnSlowText =>
+      'Связь с сервером медленная. Разбор продолжается — как только план будет готов, придёт уведомление.';
+
+  @override
+  String get turnSlowWait => 'Ждать и получить уведомление';
+
+  @override
+  String get turnSlowRetryNow => 'Повторить сейчас';
+
+  @override
+  String get turnErrorTitle => 'Не удалось получить план';
+
+  @override
+  String get turnErrorText =>
+      'Сервер не ответил. Проверьте интернет и повторите — анкета и описание сохранены.';
+
+  @override
+  String get turnErrorFooter =>
+      'Анкета и описание сохранены — заполнять заново не придётся';
+
+  @override
+  String get turnBackToCase => 'Вернуться к делу';
+
+  @override
+  String get stubCaseHubTitle => 'Дело';
+
+  @override
+  String get stubCaseHubText => 'Экран дела появится вместе со списком дел';
+
+  @override
+  String get stubQuestionsTitle => 'Нужны уточнения';
+
+  @override
+  String get stubQuestionsText =>
+      'Экран уточняющих вопросов появится в следующей задаче';
+
+  @override
+  String get stubPlanTitle => 'План готов';
+
+  @override
+  String get stubPlanText => 'Экран плана появится в отдельной задаче';
+
+  @override
+  String get stubBackToCases => 'К списку дел';
 }

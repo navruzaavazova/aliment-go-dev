@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/utils.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -7,6 +8,7 @@ import 'package:equatable/equatable.dart';
 import 'package:situation/domain/entities/situation_hint.dart';
 import 'package:situation/domain/entities/situation_limits.dart';
 import 'package:situation/domain/entities/submit_outcome.dart';
+import 'package:situation/domain/usecases/attach_situation_draft_use_case.dart';
 import 'package:situation/domain/usecases/read_situation_draft_use_case.dart';
 import 'package:situation/domain/usecases/save_situation_draft_use_case.dart';
 import 'package:situation/domain/usecases/submit_situation_use_case.dart';
@@ -23,28 +25,50 @@ part 'situation_state.dart';
 ///   экрана и перед отправкой. Системная «назад» черновик сохраняет.
 /// - «Разобрать ситуацию» — [SubmitSituationUseCase]: стена аккаунта, ход
 ///   принят или уже идёт — к ожиданию S6; сеть — тост, текст на месте.
+/// - После анкеты ([SituationArgs.pending]) дела может не быть: шапка
+///   «Новое дело», черновик — под служебным ключом. Дело есть на входе или
+///   появилось позже (перенос после входа) — шапка с его именем, черновик
+///   переходит к делу (D51).
 class SituationBloc extends BaseBloc<SituationEvent, SituationState>
     with UiCommands<SituationCommand> {
   SituationBloc({
     required SituationArgs args,
     required this._readDraft,
     required this._saveDraft,
+    required this._attachDraft,
     required this._submit,
+    required this._pendingCase,
     Duration draftDelay = SituationBloc.draftDelay,
-  }) : _caseId = args.caseId,
+  }) : _isPending = args.isPending,
        _debouncer = Debouncer(delay: draftDelay),
-       super(SituationState(previousText: args.previousText)) {
+       super(
+         SituationState(
+           caseId: args.caseId,
+           caseTitle: args.caseTitle,
+           previousText: args.previousText,
+         ),
+       ) {
     on<SituationEvent>(_onEvent);
+
+    if (_isPending) {
+      _created = _pendingCase.created.listen(
+        (caseRef) => add(SituationCaseCreatedEvent(caseRef)),
+      );
+    }
   }
 
   /// Задержка записи черновика: не писать keychain на каждую букву.
   static const Duration draftDelay = Duration(milliseconds: 500);
 
-  final String _caseId;
+  final bool _isPending;
   final ReadSituationDraftUseCase _readDraft;
   final SaveSituationDraftUseCase _saveDraft;
+  final AttachSituationDraftUseCase _attachDraft;
   final SubmitSituationUseCase _submit;
+  final PendingCaseService _pendingCase;
   final Debouncer _debouncer;
+
+  StreamSubscription<CaseRef>? _created;
 
   /// Ввод изменился после последней записи черновика.
   bool _isDraftDirty = false;
@@ -66,11 +90,19 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
         _onPreviousInserted(emit);
       case SituationSubmittedEvent():
         await _onSubmitted(emit);
+      case SituationCaseCreatedEvent(:final caseRef):
+        await _onCaseCreated(caseRef, emit);
     }
   }
 
   Future<void> _onStarted(Emitter<SituationState> emit) async {
-    final result = await _readDraft(_caseId);
+    if (_isPending) {
+      final caseRef = await _pendingCase.current();
+      if (isClosed) return;
+      if (caseRef != null) await _onCaseCreated(caseRef, emit);
+    }
+
+    final result = await _readDraft(_input.draftKey);
     if (isClosed) return;
 
     // Не прочитался — репозиторий уже отдал «черновика нет».
@@ -94,6 +126,19 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
       ),
     );
     addUiCommand(SituationSetTextCommand(draft.text));
+  }
+
+  /// Дело из анкеты появилось. Сначала шапка и ключ черновика — запись
+  /// ввода с этой минуты идёт под делом, — потом перенос: у дела уже
+  /// записанный черновик свежее, и перенос его не перетрёт.
+  Future<void> _onCaseCreated(
+    CaseRef caseRef,
+    Emitter<SituationState> emit,
+  ) async {
+    if (state.caseId != null) return;
+
+    emit(state.copyWith(caseId: caseRef.id, caseTitle: caseRef.title));
+    await _attachDraft(caseRef.id);
   }
 
   void _onInput(Emitter<SituationState> emit, SituationState next) {
@@ -138,8 +183,9 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
         emit(state.copyWith(status: SituationStatus.editing));
         addUiCommand(const SituationShowAccountWallCommand());
       // Статус остаётся `submitting`: экран уходит, второго запроса не нужно.
-      case SubmitAccepted(:final turnId) || SubmitTurnInProgress(:final turnId):
-        addUiCommand(SituationOpenTurnCommand(caseId: _caseId, turnId: turnId));
+      case SubmitAccepted(:final caseId, :final turnId) ||
+          SubmitTurnInProgress(:final caseId, :final turnId):
+        addUiCommand(SituationOpenTurnCommand(caseId: caseId, turnId: turnId));
     }
   }
 
@@ -156,8 +202,11 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
     }
   }
 
-  SituationInput get _input =>
-      SituationInput(caseId: _caseId, text: state.text, hints: state.hints);
+  SituationInput get _input => SituationInput(
+    caseId: state.caseId,
+    text: state.text,
+    hints: state.hints,
+  );
 
   /// Записать ввод, если он менялся. Сбой записи экран не останавливает:
   /// use case вернёт ошибку, а репозиторий уже записал её в лог.
@@ -170,6 +219,7 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
 
   @override
   Future<void> close() {
+    unawaited(_created?.cancel());
     _debouncer.cancel();
     // Ушли раньше задержки — ввод не теряется.
     if (!state.isSubmitting) _flushDraft();

@@ -1,3 +1,4 @@
+import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -149,7 +150,9 @@ void main() {
   });
 
   testWidgets('«Разобрать» — ход принят, к ожиданию', (tester) async {
-    whenSubmit(const Result.success(SubmitAccepted('turn-1')));
+    whenSubmit(
+      const Result.success(SubmitAccepted(caseId: 'case-1', turnId: 'turn-1')),
+    );
     await harness.pump(tester);
     await enter(tester, situation);
 
@@ -279,4 +282,20 @@ void main() {
       expect(find.text(privacy), findsOneWidget);
     });
   }
+
+  testWidgets('после анкеты без дела — «Дело · Новое дело», потом имя', (
+    tester,
+  ) async {
+    await harness.pump(tester, isPending: true);
+
+    expect(find.text('Дело · Новое дело'), findsOneWidget);
+
+    harness.mocks.pendingCase.announce(
+      const CaseRef(id: 'case-9', title: 'Иванов П. А.'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Дело · Иванов П. А.'), findsOneWidget);
+    await harness.mocks.pendingCase.dispose();
+  });
 }

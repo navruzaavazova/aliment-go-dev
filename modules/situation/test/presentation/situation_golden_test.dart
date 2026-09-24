@@ -37,6 +37,12 @@ void main() {
     await expectGolden('empty');
   });
 
+  testWidgets('после анкеты, дела нет — «Новое дело» (D51)', (tester) async {
+    await harness.pump(tester, isPending: true);
+
+    await expectGolden('new_case');
+  });
+
   testWidgets('короткий текст — подсказка', (tester) async {
     whenDraft(const SituationDraft(text: 'Пристав молчит'));
     await harness.pump(tester);
@@ -94,7 +100,9 @@ void main() {
     when(() => harness.mocks.submit(any())).thenAnswer(
       (_) => Future<Result<AppFailure, SubmitOutcome>>.delayed(
         const Duration(seconds: 1),
-        () => const Result.success(SubmitAccepted('turn-1')),
+        () => const Result.success(
+          SubmitAccepted(caseId: 'case-1', turnId: 'turn-1'),
+        ),
       ),
     );
     whenDraft(const SituationDraft(text: situation));

@@ -14,10 +14,11 @@ import 'package:tokens/tokens.dart';
 /// Без сессии вход встаёт поверх, а сама навигация отменяется
 /// (`push` + `next(false)` — так же устроена штатная фабрика
 /// `AutoRouteGuard.redirect`): «назад» возвращает туда, откуда пришли,
-/// а после входа человек попадает на список дел. Возврат «на то же место»
-/// (`redirectUntil` с колбэком в аргументах роута) появится вместе
-/// с набором защищённых экранов — сейчас гвард стоит на анкете и заглушке
-/// ситуации.
+/// а после входа человек попадает на список дел.
+///
+/// Стоит на экранах с серверными данными (D51): ход `/turn`, с приходом
+/// фич — S3, S8–S11. Анкета и ситуация открыты гостю; вход с S5 — через
+/// стену аккаунта с возвратом на S5 (`AuthExit.back`), а не через гвард.
 ///
 /// Второго входа гвард не кладёт: кнопки в ките дебаунса не имеют, и два
 /// быстрых тапа по защищённому переходу дошли бы сюда дважды — человеку
@@ -27,6 +28,10 @@ class AuthGuard extends AutoRouteGuard {
   const AuthGuard({required this._tokensService});
 
   final TokensService _tokensService;
+
+  /// Жива ли сессия — та же проверка, что у перехода. Для экранов вне
+  /// гвардов, которым нужно знать, гость ли человек (заглушка S2).
+  Future<bool> hasSession() => _tokensService.hasLiveSession();
 
   @override
   Future<void> onNavigation(
@@ -40,7 +45,7 @@ class AuthGuard extends AutoRouteGuard {
     }
 
     if (!router.stackData.any((route) => route.name == LoginRoute.name)) {
-      unawaited(router.push(const LoginRoute()));
+      unawaited(router.push(LoginRoute()));
     }
 
     resolver.next(false);

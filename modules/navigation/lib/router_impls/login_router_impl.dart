@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
+import 'package:navigation/router_impls/auth_exits.dart';
 import 'package:navigation/routes/app_router.dart';
 
 /// Переходы с S1.1.
@@ -10,8 +11,13 @@ import 'package:navigation/routes/app_router.dart';
 /// Вход — не корень стека: в гостевом режиме (D43) на него уводит гвард
 /// с защищённого роута, и под ним остаётся список дел. Поэтому «назад»
 /// показывается по состоянию стека, а не константой.
+///
+/// [exit] — куда после входа: список дел или S5 со стены (D51). Регистрация
+/// и подтверждение почты открываются с той же целью.
 class LoginRouterImpl implements LoginRouter {
-  const LoginRouterImpl();
+  const LoginRouterImpl({this.exit = AuthExit.home});
+
+  final AuthExit exit;
 
   @override
   bool canGoBack(BuildContext context) => context.router.canPop();
@@ -19,15 +25,14 @@ class LoginRouterImpl implements LoginRouter {
   @override
   void goBack(BuildContext context) => unawaited(context.router.maybePop());
 
-  /// Вход удался — стек гостя схлопывается: назад на вход не возвращаются.
+  /// Вход удался — на список дел, стек схлопывается; со стены — на S5
+  /// с текстом. Назад на вход не возвращаются.
   @override
-  void goToHome(BuildContext context) => unawaited(
-    context.router.replaceAll(<PageRouteInfo>[const CasesStubRoute()]),
-  );
+  void goToHome(BuildContext context) => context.router.finishAuth(exit);
 
   @override
   void goToRegister(BuildContext context) =>
-      unawaited(context.router.push(const RegisterRoute()));
+      unawaited(context.router.push(RegisterRoute(exit: exit)));
 
   @override
   void goToPasswordReset(BuildContext context, {required String email}) =>
@@ -35,7 +40,7 @@ class LoginRouterImpl implements LoginRouter {
 
   @override
   void goToVerifyEmail(BuildContext context, VerifyEmailArgs args) =>
-      unawaited(context.router.push(VerifyEmailRoute(args: args)));
+      unawaited(context.router.push(VerifyEmailRoute(args: args, exit: exit)));
 
   /// Оба выхода диалога оставляют на входе: «вернуться ко входу» — это он
   /// и есть. Экран сам решает, что делать с выбором.
