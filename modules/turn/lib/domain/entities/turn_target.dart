@@ -9,6 +9,10 @@ class TurnTarget extends Equatable {
   final String caseId;
   final String turnId;
 
+  /// Тот же дело, другой ход — после «Повторить» и «Повторить сейчас».
+  TurnTarget withTurn(String turnId) =>
+      TurnTarget(caseId: caseId, turnId: turnId);
+
   @override
   List<Object?> get props => [caseId, turnId];
 }
