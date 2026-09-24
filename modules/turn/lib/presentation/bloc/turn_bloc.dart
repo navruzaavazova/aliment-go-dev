@@ -218,11 +218,12 @@ class TurnBloc extends BaseBloc<TurnEvent, TurnState>
     return false;
   }
 
-  /// Новый ход с вводом прошлого. Ввода нет (первый ответ ещё не пришёл)
-  /// или это ход с ответами — повторять нечем, остаётся «Вернуться к делу».
+  /// Новый ход с вводом прошлого — ситуацией или ответами. Ввода нет (первый
+  /// ответ ещё не пришёл) или клиент его не знает — повторять нечем,
+  /// остаётся «Вернуться к делу».
   Future<void> _restart(Emitter<TurnState> emit) async {
     final input = state.input;
-    if (input is! MessageTurnInput) {
+    if (input == null || input is UnsupportedTurnInput) {
       emit(state.toError(TurnErrorKind.missing));
 
       return;

@@ -1,5 +1,6 @@
 import 'package:case_data/data/dto/turn_response.dart';
 import 'package:case_data/data/mapper/turn_mapper.dart';
+import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_result.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,12 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TurnResponse response({
     TurnStatus status = TurnStatus.needInfo,
+    Map<String, dynamic> input = const {'message': 'Пристав бездействует'},
     Map<String, dynamic>? result,
   }) => TurnResponse(
     id: 'turn-1',
     caseId: 'case-1',
     status: status,
-    input: const {'message': 'Пристав бездействует'},
+    input: input,
     createdAt: DateTime.utc(2026, 9, 19, 10),
     result: result,
   );
@@ -37,10 +39,7 @@ void main() {
     });
 
     test('processing без result — null', () {
-      expect(
-        response(status: TurnStatus.processing).toEntity().result,
-        isNull,
-      );
+      expect(response(status: TurnStatus.processing).toEntity().result, isNull);
     });
 
     test('ready — UnsupportedTurnResult до экрана плана', () {
@@ -76,9 +75,7 @@ void main() {
 
     test('need_info без status в result — UnsupportedTurnResult', () {
       expect(
-        response(
-          result: Map.of(needInfo)..remove('status'),
-        ).toEntity().result,
+        response(result: Map.of(needInfo)..remove('status')).toEntity().result,
         const UnsupportedTurnResult(),
       );
     });
@@ -103,6 +100,63 @@ void main() {
         const UnsupportedTurnResult(),
       );
     });
+  });
+
+  group('input', () {
+    TurnInput inputOf(Map<String, dynamic> input) =>
+        response(input: input).toEntity().input;
+
+    test('message — MessageTurnInput', () {
+      expect(
+        inputOf(const {'message': 'Пристав бездействует'}),
+        const MessageTurnInput('Пристав бездействует'),
+      );
+    });
+
+    final unsupported = <String, Map<String, dynamic>>{
+      'ни message, ни answers': const {},
+      'пустой answers': const {'answers': <Object>[]},
+      'ответ-число': const {
+        'answers': [
+          {'question_id': 'q9_1', 'value': 150000},
+        ],
+      },
+      'ответ-период': const {
+        'answers': [
+          {
+            'question_id': 'q9_2',
+            'value': {'from': '2026-01-01'},
+          },
+        ],
+      },
+      'список не из строк': const {
+        'answers': [
+          {
+            'question_id': 'q7_2',
+            'value': ['no_search', 1],
+          },
+        ],
+      },
+      'ответ без value': const {
+        'answers': [
+          {'question_id': 'q5_1'},
+        ],
+      },
+      'ответ без question_id': const {
+        'answers': [
+          {'value': 'unknown'},
+        ],
+      },
+      'ответ не объект': const {
+        'answers': ['q5_1'],
+      },
+    };
+
+    for (final MapEntry(key: name, value: input) in unsupported.entries) {
+      test('$name — UnsupportedTurnInput', () {
+        expect(inputOf(input), const UnsupportedTurnInput());
+      });
+    }
   });
 
   test('fromJson — result доходит до сущности', () {

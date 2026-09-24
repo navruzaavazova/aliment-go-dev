@@ -1,4 +1,5 @@
 import 'package:case_data/domain/entities/turn.dart';
+import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_snapshot.dart';
 
 /// Ходы дела на сервере. Один ход — один вызов модели на бэкенде (D11);
@@ -9,14 +10,15 @@ import 'package:case_data/domain/entities/turn_snapshot.dart';
 /// из сети (`ServerFailure` с кодом, D42). 401 сюда не доходит: его разбирают
 /// `AuthInterceptor` и `SessionExpiredHandler`.
 abstract interface class TurnRepository {
-  /// `POST /api/v1/cases/{case_id}/turns` с ситуацией [message] — `202`,
-  /// результат — `turn_id` запущенного хода.
+  /// `POST /api/v1/cases/{case_id}/turns` с ситуацией или ответами [input] —
+  /// `202`, результат — `turn_id` запущенного хода. [UnsupportedTurnInput]
+  /// не отправляется — `ArgumentError`.
   ///
   /// [idempotencyKey] — заголовок `Idempotency-Key`: повтор с тем же ключом
   /// отдаёт тот же ход, а не второй.
   Future<String> createTurn({
     required String caseId,
-    required String message,
+    required TurnInput input,
     required String idempotencyKey,
   });
 

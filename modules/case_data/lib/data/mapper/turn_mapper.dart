@@ -1,4 +1,5 @@
 import 'package:case_data/data/dto/turn_response.dart';
+import 'package:case_data/domain/entities/question_answer.dart';
 import 'package:case_data/domain/entities/turn.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_result.dart';
@@ -17,15 +18,43 @@ extension TurnMapper on TurnResponse {
   );
 
   /// `TurnRequest` — `oneOf`: ход с ситуацией (`message`) либо ход с ответами
-  /// на вопросы. Второй вариант клиент этой версии повторить не умеет
-  /// (AG-0014), поэтому он и всё незнакомое — [UnsupportedTurnInput].
+  /// на вопросы (`answers`). Незнакомый вариант и ответы формы, которой клиент
+  /// не отправляет (число, период), — [UnsupportedTurnInput]: повторить такой
+  /// ход один в один клиент не может.
   TurnInput _input() {
     final message = input['message'];
+    if (message is String) return MessageTurnInput(message);
 
-    return message is String
-        ? MessageTurnInput(message)
-        : const UnsupportedTurnInput();
+    final answers = input['answers'];
+    if (answers is! List || answers.isEmpty) {
+      return const UnsupportedTurnInput();
+    }
+
+    final parsed = <QuestionAnswer>[];
+    for (final answer in answers) {
+      // `value` обязателен: `null` — это «Не знаю», а не отсутствие ключа.
+      if (answer is! Map || !answer.containsKey('value')) {
+        return const UnsupportedTurnInput();
+      }
+      final questionId = answer['question_id'];
+      final value = _answerValue(answer['value']);
+      if (questionId is! String || value == null) {
+        return const UnsupportedTurnInput();
+      }
+      parsed.add(QuestionAnswer(questionId: questionId, value: value));
+    }
+
+    return AnswersTurnInput(List.unmodifiable(parsed));
   }
+
+  /// `AnswerValue` → домен; форма, которой клиент не отправляет, — `null`.
+  static AnswerValue? _answerValue(Object? value) => switch (value) {
+    null => const NullAnswerValue(),
+    final String value => StringAnswerValue(value),
+    final List<Object?> values when values.every((v) => v is String) =>
+      StringListAnswerValue(List.unmodifiable(values.cast<String>())),
+    _ => null,
+  };
 
   /// `TurnResult` — `oneOf` с дискриминатором `status`. Разобран только
   /// `need_info`; `ready`, `stop`, незнакомый вариант и `need_info`

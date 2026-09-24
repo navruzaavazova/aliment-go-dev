@@ -34,6 +34,8 @@ void main() {
     input: MessageTurnInput('Пристав бездействует'),
   );
 
+  setUpAll(() => registerFallbackValue(params.input));
+
   setUp(() {
     repository = _MockTurnRepository();
     uuid = _FixedUuid();
@@ -43,7 +45,7 @@ void main() {
   When<Future<String>> whenCreate() => when(
     () => repository.createTurn(
       caseId: any(named: 'caseId'),
-      message: any(named: 'message'),
+      input: any(named: 'input'),
       idempotencyKey: any(named: 'idempotencyKey'),
     ),
   );
@@ -57,7 +59,7 @@ void main() {
     verify(
       () => repository.createTurn(
         caseId: caseId,
-        message: 'Пристав бездействует',
+        input: const MessageTurnInput('Пристав бездействует'),
         idempotencyKey: 'key-1',
       ),
     ).called(1);
@@ -72,7 +74,7 @@ void main() {
     verify(
       () => repository.createTurn(
         caseId: caseId,
-        message: any(named: 'message'),
+        input: any(named: 'input'),
         idempotencyKey: 'key-2',
       ),
     ).called(1);
@@ -94,12 +96,24 @@ void main() {
     expect(errorOf(result), const NoConnectionFailure());
   });
 
-  test('ход с ответами повторить нечем — это баг экрана, не сценарий', () {
-    expect(
-      useCase(
-        const RestartTurnParams(caseId: caseId, input: UnsupportedTurnInput()),
-      ),
-      throwsStateError,
+  test('ход с ответами — новый ход с теми же ответами', () async {
+    whenCreate().thenAnswer((_) async => 'turn-2');
+    const answers = AnswersTurnInput([
+      QuestionAnswer(questionId: 'q5_1', value: StringAnswerValue('unknown')),
+      QuestionAnswer(questionId: 'q7_2', value: NullAnswerValue()),
+    ]);
+
+    final result = await useCase(
+      const RestartTurnParams(caseId: caseId, input: answers),
     );
+
+    expect(dataOf(result), 'turn-2');
+    verify(
+      () => repository.createTurn(
+        caseId: caseId,
+        input: answers,
+        idempotencyKey: 'key-1',
+      ),
+    ).called(1);
   });
 }

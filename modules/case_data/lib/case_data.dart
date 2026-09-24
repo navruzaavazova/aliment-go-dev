@@ -12,6 +12,7 @@ export 'domain/entities/case_ref.dart';
 export 'domain/entities/case_status.dart';
 export 'domain/entities/facts_patch.dart';
 export 'domain/entities/plan_status.dart';
+export 'domain/entities/question_answer.dart';
 export 'domain/entities/turn.dart';
 export 'domain/entities/turn_failure_code.dart';
 export 'domain/entities/turn_input.dart';

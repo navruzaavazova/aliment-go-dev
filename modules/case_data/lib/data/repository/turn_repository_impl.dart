@@ -1,9 +1,10 @@
 import 'dart:io';
 
 import 'package:case_data/data/data_source/turns_remote_data_source.dart';
-import 'package:case_data/data/dto/create_turn_request.dart';
+import 'package:case_data/data/mapper/turn_input_mapper.dart';
 import 'package:case_data/data/mapper/turn_mapper.dart';
 import 'package:case_data/domain/entities/turn.dart';
+import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_snapshot.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
 import 'package:case_data/domain/failures/turn_in_progress_failure.dart';
@@ -36,13 +37,15 @@ class TurnRepositoryImpl implements TurnRepository {
   @override
   Future<String> createTurn({
     required String caseId,
-    required String message,
+    required TurnInput input,
     required String idempotencyKey,
   }) async {
+    final request = input.toRequest();
+
     try {
       final response = await _remoteDataSource.createTurn(
         caseId: caseId,
-        request: CreateTurnRequest(message: message),
+        request: request,
         idempotencyKey: idempotencyKey,
       );
 
