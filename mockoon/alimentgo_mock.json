@@ -851,6 +851,102 @@
       "streamingInterval": 0
     },
     {
+      "uuid": "52f327c2-ee3d-433b-ac6a-d7050ea20670",
+      "type": "http",
+      "documentation": "Дело целиком (AG-0015, proposed) — S8 берёт `title`, `facts.submissions[].delivered_at` и `facts.situation.text`. Подача `req_ip_status_info` вручена 18.09.2026 — от неё S8-wait считает «ОТВЕТ ДО». 404 `case_not_found` — case_id «gone» или флажок «по умолчанию» на этом ответе.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id",
+      "responses": [
+        {
+          "uuid": "12c7b3ab-deb6-4d32-8210-78524f3db89e",
+          "body": "{\n  \"detail\": {\n    \"code\": \"case_not_found\",\n    \"message\": \"Case not found\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "case_not_found — case_id «gone»; на устройстве — флажок «по умолчанию» на этом ответе",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "gone",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "90167930-7c69-4a07-a06c-8489f2897eea",
+          "body": "{\n  \"id\": \"{{urlParam 'case_id'}}\",\n  \"title\": \"Иванов И. И.\",\n  \"status\": \"active\",\n  \"plan_status\": \"actual\",\n  \"created_at\": \"2026-09-01T09:00:00+03:00\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {\n    \"schema_version\": 1,\n    \"submissions\": [\n      {\n        \"template_id\": \"req_ip_status_info\",\n        \"submitted_at\": \"2026-09-18\",\n        \"channel\": \"in_person\",\n        \"delivered_at\": \"2026-09-18\",\n        \"response\": \"none\",\n        \"response_at\": null\n      }\n    ],\n    \"situation\": {\n      \"text\": \"Пристав полгода ничего не делает, на звонки не отвечает.\",\n      \"clarifications\": []\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Дело с подачей и текстом ситуации",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "bc8086cf-ed64-4721-b6c3-3287b3f459f0",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "b5c358de-2d74-4a40-b414-843c01f7ce2c",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
       "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20a001",
       "type": "http",
       "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress, «invalid» — 422. Сценарии S6 (AG-0013) выбираются словом в `message`: need_info, stop, failed, slow, gone, race; без слова — mock-ready. turn_id сценария ведёт на свой роут GET ниже. Ход с answers (AG-0014): ответы на раунд 1 — mock-need-info-2, на раунд 2 — «Ход принят» (mock-ready).",
@@ -927,6 +1023,87 @@
               "target": "body",
               "modifier": "message",
               "value": "need_info",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "7c536511-dc2f-45be-b198-dfbc8547ecbf",
+          "body": "{\n  \"turn_id\": \"mock-stop-scope\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Сценарий S8: message содержит «stop_scope» — stop out_of_scope",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "message",
+              "value": "stop_scope",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "9a34a885-3f3a-4a66-b530-1074e57a3028",
+          "body": "{\n  \"turn_id\": \"mock-stop-appeal\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Сценарий S8: message содержит «stop_appeal» — stop appeal_cassation",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "message",
+              "value": "stop_appeal",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "00550fba-e5a1-40b7-9c46-cedff09936e7",
+          "body": "{\n  \"turn_id\": \"mock-ready-wait\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Сценарий S8: message содержит «wait» — план без документов, идёт срок ответа",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "message",
+              "value": "wait",
               "invert": false,
               "operator": "regex"
             }
@@ -1165,22 +1342,30 @@
     {
       "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20a001",
       "type": "http",
-      "documentation": "S6 (AG-0013): три раза processing, затем ready — уходим на план S8. Счётчик ответов общий и сбрасывается только перезапуском окружения Mockoon.",
+      "documentation": "S6 → S8 (AG-0013, AG-0015): запросы 1–3 — processing по стадиям, дальше всегда ready — S8 перечитывает тот же ход. План с документами: «сейчас», «потом», «если», строка с «НУЖНЫ ДАННЫЕ» и документ без шаблона. Счётчик запросов сбрасывается перезапуском окружения.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id/turns/mock-ready",
       "responses": [
         {
-          "uuid": "b061128c-3c64-4600-b31f-be566d24511a",
+          "uuid": "4a58107f-ce32-4387-87bb-6f72551f4801",
           "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "processing · stage received",
+          "label": "processing · stage received — запрос 1",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [],
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
@@ -1189,17 +1374,25 @@
           "callbacks": []
         },
         {
-          "uuid": "7dbb2b91-615a-4f81-8775-5b9d3ad7e1b5",
+          "uuid": "8104daac-6a07-4d53-9c3c-9a24f889f43b",
           "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "processing · stage analyzing",
+          "label": "processing · stage analyzing — запрос 2",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [],
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
@@ -1208,17 +1401,25 @@
           "callbacks": []
         },
         {
-          "uuid": "e7b3d73e-cfc1-4c7b-abf5-6ac7d00a3953",
+          "uuid": "cb299cdb-2d7e-4471-af84-8e34c7d5863f",
           "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "processing · stage validating",
+          "label": "processing · stage validating — запрос 3",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [],
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
@@ -1227,11 +1428,11 @@
           "callbacks": []
         },
         {
-          "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20d004",
-          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"plan_id\": \"0aa00021-0000-4000-8000-000000000001\"\n  }\n}",
+          "uuid": "06253619-4ad7-4e4f-b93c-464a34049e6c",
+          "body": "{\n  \"id\": \"mock-ready\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"plan\": {\n      \"id\": \"0aa00021-0000-4000-8000-000000000001\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-ready\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {\n        \"pet_arrest_accounts_property\": [\n          \"creditor.bank_account\"\n        ]\n      },\n      \"algorithm\": \"base\",\n      \"summary\": \"Пристав не совершает исполнительных действий. Подаём базовый комплекс ходатайств сразу, одним визитом.\",\n      \"assumptions\": [\n        \"Исходим из того, что должник не работает официально.\"\n      ],\n      \"warnings\": [\n        {\n          \"code\": \"coap_5_35_1\",\n          \"text\": \"Заявление по ст. 5.35.1 КоАП обязательно — долг больше двух месяцев.\"\n        }\n      ],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте базовые ходатайства — все сразу\",\n          \"body\": \"3 документа · одним визитом · штамп на каждом\",\n          \"documents\": [\n            \"req_ip_status_info\",\n            \"pet_property_financial_check\",\n            \"pet_arrest_accounts_property\"\n          ],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": null\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"check\",\n          \"phase\": \"now\",\n          \"title\": \"Проверьте должника в сервисе «Розыск» ФССП\",\n          \"body\": \"Раз в неделю · без документов · 5 минут\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"wait\",\n          \"phase\": \"later\",\n          \"title\": \"Дождитесь ответов на ходатайства\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"req_ip_status_info\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"жалоба начальнику ОСП\",\n          \"body\": \"Жалоба на бездействие по каждому ходатайству без ответа\",\n          \"documents\": [\n            \"complaint_osp_head\"\n          ],\n          \"condition\": {\n            \"text\": \"Пришла отписка или срок истёк\",\n            \"depends_on_step\": 1\n          },\n          \"deadline\": null,\n          \"howto_id\": null\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"req_ip_status_info\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_property_financial_check\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_accounts_property\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_osp_head\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ]\n    }\n  }\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "ready — план готов",
+          "label": "ready — план с документами (с 4-го запроса и дальше)",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -1241,12 +1442,12 @@
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
-          "default": false,
+          "default": true,
           "crudKey": "id",
           "callbacks": []
         }
       ],
-      "responseMode": "SEQUENTIAL",
+      "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
     },
@@ -1365,22 +1566,30 @@
     {
       "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20a003",
       "type": "http",
-      "documentation": "S6 (AG-0013): три раза processing, затем stop — уходим на S8, экран «к юристу».",
+      "documentation": "S6 → S8-stop (AG-0013, AG-0015): запросы 1–3 — processing, дальше всегда stop `abroad`. Другие причины — `mock-stop-scope`, `mock-stop-appeal`.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id/turns/mock-stop",
       "responses": [
         {
-          "uuid": "d15bc92b-6ffb-4dac-a4cb-8f51b88b3faf",
+          "uuid": "38841d3c-92a3-4959-8542-b4e4ff2fdf7b",
           "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "processing · stage received",
+          "label": "processing · stage received — запрос 1",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [],
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
@@ -1389,17 +1598,25 @@
           "callbacks": []
         },
         {
-          "uuid": "30d0dcae-5a1e-48cc-b7dd-878c71062963",
+          "uuid": "e626e7c5-d8db-4cb5-9e67-8ee9b9097744",
           "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "processing · stage analyzing",
+          "label": "processing · stage analyzing — запрос 2",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [],
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
@@ -1408,17 +1625,25 @@
           "callbacks": []
         },
         {
-          "uuid": "1c72cee8-d7f4-45a0-bd22-5d1f03028b2b",
+          "uuid": "5116f2fd-77eb-4011-a678-93c186ca02c3",
           "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "processing · stage validating",
+          "label": "processing · stage validating — запрос 3",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [],
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
@@ -1427,11 +1652,11 @@
           "callbacks": []
         },
         {
-          "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20f004",
+          "uuid": "57cc9101-17fd-41ae-9192-383288c97e42",
           "body": "{\n  \"id\": \"mock-stop\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"stop\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"stop\",\n    \"reason_code\": \"abroad\",\n    \"message\": \"Рекомендую обратиться к юристу по международному взысканию.\"\n  }\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "stop — ситуация вне алгоритмов",
+          "label": "stop — abroad (с 4-го запроса и дальше)",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -1441,12 +1666,348 @@
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
-          "default": false,
+          "default": true,
           "crudKey": "id",
           "callbacks": []
         }
       ],
-      "responseMode": "SEQUENTIAL",
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "2ecfe322-f1cb-4804-8cc2-44120af018e3",
+      "type": "http",
+      "documentation": "S6 → S8-wait (AG-0015): запросы 1–3 — processing, дальше всегда ready без документов. Шаг ожидания ссылается на подачу `req_ip_status_info` — дата «ОТВЕТ ДО» из `delivered_at` дела (GET cases/{case_id}).",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-ready-wait",
+      "responses": [
+        {
+          "uuid": "6df459a2-8b04-404c-9722-0b9354464cff",
+          "body": "{\n  \"id\": \"mock-ready-wait\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "045394a1-7a21-418c-9737-eeb2c41f8d4f",
+          "body": "{\n  \"id\": \"mock-ready-wait\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "162d3a84-e57d-43c5-8fd0-bd0a0ea1ec6d",
+          "body": "{\n  \"id\": \"mock-ready-wait\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "6ce14bec-f7a2-4886-8eaa-7a0600125036",
+          "body": "{\n  \"id\": \"mock-ready-wait\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"plan\": {\n      \"id\": \"0aa00021-0000-4000-8000-000000000002\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-ready-wait\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Базовый комплекс подан 18 сентября. Пока идёт срок ответа, новые ходатайства подавать рано — они не ускорят пристава.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"req_ip_status_info\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"check\",\n          \"phase\": \"now\",\n          \"title\": \"Проверьте должника в сервисе «Розыск» ФССП\",\n          \"body\": \"Раз в неделю · без документов · 5 минут\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"action\",\n          \"phase\": \"now\",\n          \"title\": \"Сохраняйте всё, что приходит из ОСП\",\n          \"body\": \"Конверт с датой — доказательство просрочки\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"жалоба начальнику ОСП\",\n          \"body\": \"\",\n          \"documents\": [\n            \"complaint_osp_head\"\n          ],\n          \"condition\": {\n            \"text\": \"Пришла отписка или срок истёк\",\n            \"depends_on_step\": 1\n          },\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 10,\n            \"from\": \"refusal\",\n            \"submission_template_id\": \"req_ip_status_info\"\n          },\n          \"howto_id\": null\n        }\n      ],\n      \"documents\": []\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — план без документов (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "1f106138-1cf3-4770-a52b-2d17a3329dfe",
+      "type": "http",
+      "documentation": "S6 → S8-stop (AG-0015): stop `out_of_scope`.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-stop-scope",
+      "responses": [
+        {
+          "uuid": "866271b1-7e52-4c59-ba27-ceb1df77a47b",
+          "body": "{\n  \"id\": \"mock-stop-scope\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a078153b-3682-48e9-ab8f-70d6210c488f",
+          "body": "{\n  \"id\": \"mock-stop-scope\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "7b772e1e-a82f-43dc-938b-0baf0c79dbc7",
+          "body": "{\n  \"id\": \"mock-stop-scope\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "bbdb8399-5352-40dc-bae7-40155b3804b4",
+          "body": "{\n  \"id\": \"mock-stop-scope\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"stop\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"stop\",\n    \"reason_code\": \"out_of_scope\",\n    \"message\": \"Ситуация вне алгоритмов.\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "stop — out_of_scope (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "88dbd49a-78c1-4869-9f12-dff4d62733c7",
+      "type": "http",
+      "documentation": "S6 → S8-stop (AG-0015): stop `appeal_cassation`.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-stop-appeal",
+      "responses": [
+        {
+          "uuid": "b6f675db-e0a8-422c-9774-36a023f8727c",
+          "body": "{\n  \"id\": \"mock-stop-appeal\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "1b52e348-3e2e-4f43-ab3f-445b13f8af51",
+          "body": "{\n  \"id\": \"mock-stop-appeal\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "00688ae8-eca7-4339-8ca4-b9f9a8b6a786",
+          "body": "{\n  \"id\": \"mock-stop-appeal\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "237d1f34-c5ef-4cdf-826b-627205bcd8fa",
+          "body": "{\n  \"id\": \"mock-stop-appeal\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"stop\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"stop\",\n    \"reason_code\": \"appeal_cassation\",\n    \"message\": \"Нужно обжаловать решение суда.\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "stop — appeal_cassation (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
     },
@@ -1896,6 +2457,75 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "b4733d1c-d5fe-42e7-a8f3-53192b259a81",
+      "type": "http",
+      "documentation": "Каталог документов (AG-0015, proposed): названия — наши заглушки, не каталог клиента 🔒. `complaint_osp_head` — `has_template: false`: строка без статуса и перехода на S9. Ошибка S8 — флажок «по умолчанию» на запасном 500 и очистка данных приложения (каталог в кэше).",
+      "method": "get",
+      "endpoint": "api/v1/catalog",
+      "responses": [
+        {
+          "uuid": "30f11063-3046-4e0d-a5be-0e392134e818",
+          "body": "{\n  \"version\": \"v1\",\n  \"items\": [\n    {\n      \"id\": \"req_ip_status_info\",\n      \"title\": \"Заявление о ходе производства\",\n      \"category\": \"base_petitions\",\n      \"addressee\": \"bailiff\",\n      \"addressee_variants\": null,\n      \"applicable_when\": \"always\",\n      \"not_applicable_when\": null,\n      \"required_fields\": [\n        \"creditor.full_name\"\n      ],\n      \"optional_blocks\": [],\n      \"has_template\": true,\n      \"version\": 1\n    },\n    {\n      \"id\": \"pet_property_financial_check\",\n      \"title\": \"Выявление имущества и доходов\",\n      \"category\": \"base_petitions\",\n      \"addressee\": \"bailiff\",\n      \"addressee_variants\": null,\n      \"applicable_when\": \"always\",\n      \"not_applicable_when\": null,\n      \"required_fields\": [\n        \"creditor.full_name\"\n      ],\n      \"optional_blocks\": [],\n      \"has_template\": true,\n      \"version\": 1\n    },\n    {\n      \"id\": \"pet_arrest_accounts_property\",\n      \"title\": \"Арест счетов и имущества\",\n      \"category\": \"base_petitions\",\n      \"addressee\": \"bailiff\",\n      \"addressee_variants\": null,\n      \"applicable_when\": \"always\",\n      \"not_applicable_when\": null,\n      \"required_fields\": [\n        \"creditor.full_name\"\n      ],\n      \"optional_blocks\": [],\n      \"has_template\": true,\n      \"version\": 1\n    },\n    {\n      \"id\": \"pet_travel_ban\",\n      \"title\": \"Запрет выезда за границу\",\n      \"category\": \"base_petitions\",\n      \"addressee\": \"bailiff\",\n      \"addressee_variants\": null,\n      \"applicable_when\": \"always\",\n      \"not_applicable_when\": null,\n      \"required_fields\": [\n        \"creditor.full_name\"\n      ],\n      \"optional_blocks\": [],\n      \"has_template\": true,\n      \"version\": 1\n    },\n    {\n      \"id\": \"complaint_osp_head\",\n      \"title\": \"Жалоба начальнику ОСП\",\n      \"category\": \"complaints\",\n      \"addressee\": \"bailiff\",\n      \"addressee_variants\": null,\n      \"applicable_when\": \"always\",\n      \"not_applicable_when\": null,\n      \"required_fields\": [\n        \"creditor.full_name\"\n      ],\n      \"optional_blocks\": [],\n      \"has_template\": false,\n      \"version\": 1\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Каталог",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "252d3201-3d7a-4694-920f-1e6a52e97972",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "c967a918-43d5-4ea3-a49a-fb1f941da260",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -1933,6 +2563,10 @@
     },
     {
       "type": "route",
+      "uuid": "52f327c2-ee3d-433b-ac6a-d7050ea20670"
+    },
+    {
+      "type": "route",
       "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20a001"
     },
     {
@@ -1950,6 +2584,18 @@
     {
       "type": "route",
       "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20a003"
+    },
+    {
+      "type": "route",
+      "uuid": "2ecfe322-f1cb-4804-8cc2-44120af018e3"
+    },
+    {
+      "type": "route",
+      "uuid": "1f106138-1cf3-4770-a52b-2d17a3329dfe"
+    },
+    {
+      "type": "route",
+      "uuid": "88dbd49a-78c1-4869-9f12-dff4d62733c7"
     },
     {
       "type": "route",
@@ -1974,6 +2620,10 @@
     {
       "type": "route",
       "uuid": "3b20024c-03f4-49fa-93c7-8386e6815faf"
+    },
+    {
+      "type": "route",
+      "uuid": "b4733d1c-d5fe-42e7-a8f3-53192b259a81"
     }
   ],
   "proxyMode": false,
