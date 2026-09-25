@@ -1,6 +1,6 @@
-import 'package:turn/data/dto/question_bank_response.dart';
-import 'package:turn/domain/entities/question.dart';
-import 'package:turn/domain/entities/question_bank.dart';
+import 'package:reference/data/dto/question_bank_response.dart';
+import 'package:reference/domain/entities/question.dart';
+import 'package:reference/domain/entities/question_bank.dart';
 
 /// `QuestionBankResponse` → [QuestionBank].
 extension QuestionBankMapper on QuestionBankResponse {

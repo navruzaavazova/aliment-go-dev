@@ -4,12 +4,12 @@ import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:turn/data/data_source/question_bank_local_data_source.dart';
-import 'package:turn/data/data_source/question_bank_remote_data_source.dart';
-import 'package:turn/data/dto/question_bank_response.dart';
-import 'package:turn/data/repository/question_bank_repository_impl.dart';
-import 'package:turn/data/storage/turn_storage_key.dart';
-import 'package:turn/domain/entities/question.dart';
+import 'package:reference/data/data_source/question_bank_local_data_source.dart';
+import 'package:reference/data/data_source/question_bank_remote_data_source.dart';
+import 'package:reference/data/dto/question_bank_response.dart';
+import 'package:reference/data/repository/question_bank_repository_impl.dart';
+import 'package:reference/data/storage/reference_storage_key.dart';
+import 'package:reference/domain/entities/question.dart';
 
 import '../../support/memory_storage.dart';
 import '../../support/question_bank_fixture.dart';
@@ -28,7 +28,7 @@ void main() {
   late MemoryLocalStorage storage;
   late MockLogger logger;
 
-  final cacheKey = TurnStorageKey.questionBank.key;
+  final cacheKey = ReferenceStorageKey.questionBank.key;
   final serverBank = QuestionBankResponse.fromJson(questionBankJson);
 
   setUpAll(() => registerFallbackValue(StackTrace.empty));

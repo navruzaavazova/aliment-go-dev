@@ -1,4 +1,4 @@
-import 'package:turn/domain/entities/question_bank.dart';
+import 'package:reference/domain/entities/question_bank.dart';
 
 /// Банк вопросов: `GET /api/v1/question-bank` с кэшем на устройстве.
 ///

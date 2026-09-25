@@ -1,0 +1,41 @@
+name: reference
+description: Справочники с бэкенда — банк вопросов и каталог документов (тег `reference` API), с кэшем на устройстве по `version`. Доменный модуль, а не фича; от него зависят вопросы S7 и план S8.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # DI-модуль, LocalStorage.
+  common_base:
+    path: ../../packages/common_base
+
+  # AppFailure, Logger.
+  core_contracts:
+    path: ../../packages/core_contracts
+
+  # RestClientService и маппинг ошибок.
+  network:
+    path: ../../packages/network
+
+  # Доменные модели — сравнимые объекты.
+  equatable: 2.1.0
+
+  # Аннотации DTO; сами toJson/fromJson генерирует json_serializable.
+  json_annotation: 4.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: 1.0.5
+
+  # Кодогенерация DTO — `fvm dart run melos run gen`.
+  build_runner: 2.16.1
+  json_serializable: 6.14.1

@@ -14,6 +14,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intake/intake.dart';
 import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
+import 'package:reference/reference.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:situation/situation.dart';
 import 'package:tokens/tokens.dart';
@@ -45,6 +46,8 @@ class CoreDiModule extends BaseDiModule {
            // после входа и S5 делят одну отправку за раз (D51).
            const CaseDiModule(),
            const IntakeSharedDiModule(),
+           // Справочники — общие для S7 и S8 (D54).
+           const ReferenceDiModule(),
            const NavigationDiModule(),
          ],
        );

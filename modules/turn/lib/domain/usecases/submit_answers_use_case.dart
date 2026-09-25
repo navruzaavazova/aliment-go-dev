@@ -3,9 +3,9 @@ import 'package:collection/collection.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
+import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/answers_draft.dart';
-import 'package:turn/domain/entities/question.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/repository_interfaces/answers_draft_repository.dart';
 

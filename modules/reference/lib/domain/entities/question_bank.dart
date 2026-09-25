@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:turn/domain/entities/question.dart';
+import 'package:reference/domain/entities/question.dart';
 
 /// Банк вопросов (`QuestionBank` контракта): модель возвращает только id
 /// вопросов (D8), текст и варианты S7 берёт отсюда.

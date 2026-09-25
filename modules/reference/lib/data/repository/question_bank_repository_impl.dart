@@ -1,8 +1,8 @@
-import 'package:turn/data/data_source/question_bank_local_data_source.dart';
-import 'package:turn/data/data_source/question_bank_remote_data_source.dart';
-import 'package:turn/data/mapper/question_bank_mapper.dart';
-import 'package:turn/domain/entities/question_bank.dart';
-import 'package:turn/domain/repository_interfaces/question_bank_repository.dart';
+import 'package:reference/data/data_source/question_bank_local_data_source.dart';
+import 'package:reference/data/data_source/question_bank_remote_data_source.dart';
+import 'package:reference/data/mapper/question_bank_mapper.dart';
+import 'package:reference/domain/entities/question_bank.dart';
+import 'package:reference/domain/repository_interfaces/question_bank_repository.dart';
 
 /// Банк вопросов: кэш, если он есть и перезапрос не нужен, иначе сервер
 /// с перезаписью кэша. Ключ кэша — `version` из тела ответа (AG-0014).

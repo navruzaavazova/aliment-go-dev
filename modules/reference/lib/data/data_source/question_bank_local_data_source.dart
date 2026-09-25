@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
-import 'package:turn/data/dto/question_bank_response.dart';
-import 'package:turn/data/storage/turn_storage_key.dart';
+import 'package:reference/data/dto/question_bank_response.dart';
+import 'package:reference/data/storage/reference_storage_key.dart';
 
 /// Кэш банка вопросов — одной JSON-строкой в `LocalStorage`: ПДн в банке нет.
 ///
@@ -25,7 +25,7 @@ class QuestionBankLocalDataSourceImpl implements QuestionBankLocalDataSource {
   final LocalStorage _localStorage;
   final Logger _logger;
 
-  static const _key = TurnStorageKey.questionBank;
+  static const _key = ReferenceStorageKey.questionBank;
 
   @override
   Future<QuestionBankResponse?> read() async {

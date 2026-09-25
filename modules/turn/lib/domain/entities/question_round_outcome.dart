@@ -1,7 +1,7 @@
 import 'package:case_data/case_data.dart';
 import 'package:equatable/equatable.dart';
+import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/question.dart';
 
 /// Что показать на S7 по ходу.
 sealed class QuestionRoundOutcome extends Equatable {

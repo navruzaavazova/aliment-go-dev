@@ -66,6 +66,10 @@ dev_dependencies:
   network:
     path: ../../packages/network
 
+  # Справочники корневого скоупа (банк вопросов S7) в тестах графа.
+  reference:
+    path: ../reference
+
 flutter:
   # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки Material;
   # без флага тесты модуля ругаются на рассинхрон с ними.

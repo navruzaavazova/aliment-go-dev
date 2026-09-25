@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:turn/domain/entities/question.dart';
+import 'package:reference/domain/entities/question.dart';
 
 part 'question_bank_response.g.dart';
 

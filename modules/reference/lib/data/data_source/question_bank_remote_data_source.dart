@@ -1,6 +1,6 @@
 import 'package:network/network.dart';
-import 'package:turn/data/dto/question_bank_response.dart';
-import 'package:turn/data/reference_urls.dart';
+import 'package:reference/data/dto/question_bank_response.dart';
+import 'package:reference/data/reference_urls.dart';
 
 /// Remote-вызов банка вопросов. Ошибки — `AppFailure` из
 /// `NetworkErrorHandler` (D42).
