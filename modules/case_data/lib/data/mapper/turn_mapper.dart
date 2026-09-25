@@ -4,10 +4,14 @@ import 'package:case_data/domain/entities/question_answer.dart';
 import 'package:case_data/domain/entities/turn.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_result.dart';
+import 'package:core_contracts/core_contracts.dart';
 
 /// `TurnResponse` → [Turn].
 extension TurnMapper on TurnResponse {
-  Turn toEntity() => Turn(
+  /// [logger] — предупреждение, когда итог хода пришёл не по схеме: экран
+  /// уведёт к делу, а в ленте будет видно почему. В плане и стопе нет данных
+  /// дела (D6), в лог они не попадают.
+  Turn toEntity({Logger? logger}) => Turn(
     id: id,
     caseId: caseId,
     status: status,
@@ -16,7 +20,7 @@ extension TurnMapper on TurnResponse {
     completedAt: completedAt,
     stage: stage,
     failureCode: failure?.code,
-    result: _result(),
+    result: _result(logger),
   );
 
   /// `TurnRequest` — `oneOf`: ход с ситуацией (`message`) либо ход с ответами
@@ -61,16 +65,23 @@ extension TurnMapper on TurnResponse {
   /// `TurnResult` — `oneOf` с дискриминатором `status`: `need_info`, `ready`
   /// и `stop`. Незнакомый вариант и вариант не по схеме —
   /// [UnsupportedTurnResult]: экран ведёт к делу, а не падает.
-  TurnResult? _result() {
+  TurnResult? _result(Logger? logger) {
     final result = this.result;
     if (result == null) return null;
 
-    return switch (result['status']) {
+    final parsed = switch (result['status']) {
       _needInfo => _needInfoResult(result),
-      _ready => _readyResult(result),
+      _ready => _readyResult(result, id, logger),
       _stop => _stopResult(result),
       _ => const UnsupportedTurnResult(),
     };
+    if (parsed is UnsupportedTurnResult) {
+      logger?.warning(
+        'Итог хода $id (${result['status']}) не разобран — экран ведёт к делу',
+      );
+    }
+
+    return parsed;
   }
 
   static TurnResult _needInfoResult(Map<String, dynamic> result) {
@@ -96,15 +107,25 @@ extension TurnMapper on TurnResponse {
 
   /// План разбирает модель ядра; не по схеме — [UnsupportedTurnResult].
   /// Неизвестные значения enum плана — `unknown`, это не поломка (D15).
-  static TurnResult _readyResult(Map<String, dynamic> result) {
+  static TurnResult _readyResult(
+    Map<String, dynamic> result,
+    String turnId,
+    Logger? logger,
+  ) {
     final plan = result['plan'];
     if (plan is! Map<String, dynamic>) return const UnsupportedTurnResult();
 
     try {
       return ReadyTurnResult(Plan.fromJson(plan));
-    } on Object {
+    } on Object catch (error, stackTrace) {
       // Битый план от бэкенда: json_serializable бросает TypeError
       // или CheckedFromJsonException — для экрана это одно и то же.
+      logger?.warning(
+        'План хода $turnId не по схеме',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
       return const UnsupportedTurnResult();
     }
   }

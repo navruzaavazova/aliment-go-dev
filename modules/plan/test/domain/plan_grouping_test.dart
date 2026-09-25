@@ -81,6 +81,32 @@ void main() {
       expect(complaint.status, PlanDocumentStatus.noTemplate);
     });
 
+    test('все документы не из каталога — S8-wait, а не «0 документов»', () {
+      final plan = PlanFixture.withDocuments(
+        steps: [
+          PlanFixture.step(n: 1, documents: const ['req_unknown']),
+        ],
+      );
+      final data = build(
+        Plan(
+          id: plan.id,
+          caseId: plan.caseId,
+          turnId: plan.turnId,
+          version: plan.version,
+          createdAt: plan.createdAt,
+          algorithm: plan.algorithm,
+          summary: plan.summary,
+          steps: plan.steps,
+          documents: const [
+            PlanDocument(templateId: 'req_unknown', required: true),
+          ],
+        ),
+      );
+
+      expect(data.documentCount, 0);
+      expect(data.hasDocuments, isFalse);
+    });
+
     test('template_id не из каталога — строка скрыта и не считается', () {
       final data = build(
         PlanFixture.withDocuments(

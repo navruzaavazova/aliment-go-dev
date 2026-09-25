@@ -311,14 +311,16 @@ class _Step extends StatelessWidget {
     }
 
     final deadline = step.showsWaitBadge ? null : _deadlineText(context);
+    final captionLines = <String>[
+      if (step.body.isNotEmpty) step.body,
+      ?deadline,
+    ];
 
     return StepCard(
       number: step.number,
       title: step.title,
-      caption: <String>[
-        if (step.body.isNotEmpty) step.body,
-        ?deadline,
-      ].join('\n'),
+      // Ни тела, ни срока — подписи нет совсем, а не пустая строка с отступом.
+      caption: captionLines.isEmpty ? null : captionLines.join('\n'),
       badge: step.showsWaitBadge && dueDate != null
           ? WaitBadge(
               label: locale.planWaitBadge(

@@ -75,7 +75,7 @@ class TurnRepositoryImpl implements TurnRepository {
     );
 
     return TurnSnapshot(
-      turn: response.data.toEntity(),
+      turn: response.data.toEntity(logger: _logger),
       serverNow: _serverNow(response.header(HttpHeaders.dateHeader)),
     );
   }
@@ -105,7 +105,7 @@ class TurnRepositoryImpl implements TurnRepository {
       }
     });
 
-    return response.toEntity();
+    return response.toEntity(logger: _logger);
   }
 
   /// `404` — и `turn_not_found`, и `case_not_found`: для клиента это одно

@@ -33,6 +33,9 @@ abstract final class PlanGrouping {
         ),
     ];
     final dates = [for (final item in items) ?item.dueDate]..sort();
+    final documentCount = plan.documents
+        .where((document) => catalog[document.templateId] != null)
+        .length;
 
     return PlanScreenData(
       algorithm: plan.algorithm,
@@ -40,14 +43,14 @@ abstract final class PlanGrouping {
       createdAt: plan.createdAt,
       summary: plan.summary,
       stepCount: plan.steps.length,
-      documentCount: plan.documents
-          .where((document) => catalog[document.templateId] != null)
-          .length,
+      documentCount: documentCount,
       nearestDeadline: dates.firstOrNull,
       warnings: [for (final warning in plan.warnings) warning.text],
       assumptions: plan.assumptions,
       groups: _groups(plan.steps, items),
-      hasDocuments: plan.documents.isNotEmpty,
+      // По каталогу, а не по сырому списку: документы, которых в каталоге
+      // нет, не показываются — план из одних таких — S8-wait, а не «0 документов».
+      hasDocuments: documentCount > 0,
     );
   }
 

@@ -118,6 +118,19 @@ void main() {
     );
   }
 
+  for (final failure in <AppFailure>[
+    const UnauthorizedFailure(statusCode: 401),
+    const RequestCancelledFailure(),
+  ]) {
+    blocTest<PlanBloc, PlanState>(
+      '${failure.runtimeType} — экран остаётся на скелете, ничего нового',
+      setUp: () => whenLoad(Result.failure(failure)),
+      build: build,
+      act: (bloc) => bloc.add(const PlanRequested()),
+      expect: () => [const PlanState(target: target)],
+    );
+  }
+
   test('«Изменить ответ» — S5 с названием дела и прошлым текстом', () async {
     whenLoad(const Result.success(stop));
     final bloc = build();

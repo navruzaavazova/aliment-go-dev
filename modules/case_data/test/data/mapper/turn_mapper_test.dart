@@ -4,7 +4,11 @@ import 'package:case_data/data/mapper/turn_mapper.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_result.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockLogger extends Mock implements Logger {}
 
 void main() {
   TurnResponse response({
@@ -261,5 +265,39 @@ void main() {
       response(status: TurnStatus.processing).toEntity().completedAt,
       isNull,
     );
+  });
+
+  group('лог битого итога', () {
+    test('битый план — warning с ошибкой разбора и итог хода', () {
+      final logger = _MockLogger();
+
+      final turn = response(
+        status: TurnStatus.ready,
+        result: {
+          'status': 'ready',
+          'plan': {...planJson, 'steps': 'много'},
+        },
+      ).toEntity(logger: logger);
+
+      expect(turn.result, const UnsupportedTurnResult());
+      verify(
+        () => logger.warning(
+          'План хода turn-1 не по схеме',
+          error: any(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
+      verify(
+        () => logger.warning(any(that: contains('turn-1 (ready) не разобран'))),
+      ).called(1);
+    });
+
+    test('разобранный итог — без лога', () {
+      final logger = _MockLogger();
+
+      response(result: needInfo).toEntity(logger: logger);
+
+      verifyZeroInteractions(logger);
+    });
   });
 }

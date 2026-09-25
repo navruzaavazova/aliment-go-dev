@@ -45,7 +45,7 @@ class PlanScreenData extends Equatable {
   /// Группы шагов в порядке «сейчас», «потом», «если»; пустых нет.
   final List<PlanStepGroup> groups;
 
-  /// `plan.documents` не пуст: S8, иначе S8-wait.
+  /// В `plan.documents` есть документ из каталога: S8, иначе S8-wait.
   final bool hasDocuments;
 
   @override

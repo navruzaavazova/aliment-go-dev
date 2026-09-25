@@ -165,6 +165,20 @@ void main() {
     });
   });
 
+  testWidgets('шаг без тела и срока — без подписи', (tester) async {
+    harness.whenOutcome(
+      PlanHarness.ready(
+        PlanFixture.withDocuments(
+          steps: [PlanFixture.step(n: 1, title: 'Только заголовок', body: '')],
+        ),
+      ),
+    );
+
+    await harness.pump(tester);
+
+    expect(tester.widget<StepCard>(find.byType(StepCard)).caption, isNull);
+  });
+
   group('S8-wait — план без документов', () {
     setUp(() => harness.whenOutcome(PlanHarness.ready(PlanFixture.waiting())));
 
