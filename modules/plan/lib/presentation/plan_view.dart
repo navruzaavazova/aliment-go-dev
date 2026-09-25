@@ -1,0 +1,558 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:common_base/bloc.dart';
+import 'package:common_base/localization.dart';
+import 'package:common_base/utils.dart';
+import 'package:flutter/material.dart';
+import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_screen_data.dart';
+import 'package:plan/presentation/bloc/plan_bloc.dart';
+import 'package:plan/router/plan_router.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+/// S8 (SPEC AG-0015): план с документами, план без документов (S8-wait)
+/// и `stop` (S8-stop). Слои плана — резюме, предупреждения, допущения,
+/// группы шагов; пустой слой не рисуется вместе с заголовком.
+///
+/// Загрузка — скелет плана; ошибка — как S6-err (⏳ Q34). Системная «назад» —
+/// к делу, как «Назад» в шапке: на S6 и S7 закончившегося хода не возвращаются.
+class PlanView extends StatefulWidget {
+  const PlanView({required this.router, super.key});
+
+  final PlanRouter router;
+
+  @override
+  State<PlanView> createState() => _PlanViewState();
+}
+
+class _PlanViewState extends State<PlanView>
+    with AddEventStateful<PlanView, PlanBloc, PlanEvent> {
+  void _onCommand(BuildContext context, PlanCommand command) {
+    final router = widget.router;
+
+    switch (command) {
+      case PlanOpenCaseCommand():
+        router.openCase(context);
+      case PlanOpenDocumentCommand(:final templateId):
+        router.openDocument(context, templateId: templateId);
+      case PlanEditSituationCommand(:final caseTitle, :final previousText):
+        router.editSituation(
+          context,
+          caseTitle: caseTitle,
+          previousText: previousText,
+        );
+      case PlanFindLawyerCommand():
+        router.findLawyer(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      UiCommandsConsumer<PlanBloc, PlanCommand>(
+        listener: _onCommand,
+        child: BlocBuilder<PlanBloc, PlanState>(
+          builder: (context, state) => PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) add(const PlanBackTapped());
+            },
+            child: Scaffold(
+              body: switch ((state.phase, state.data, state.stop)) {
+                (PlanScreenPhase.plan, final data?, _) => _PlanContent(
+                  data: data,
+                  onEvent: add,
+                ),
+                (PlanScreenPhase.stop, _, final stop?) => _StopContent(
+                  stop: stop,
+                  onEvent: add,
+                ),
+                (PlanScreenPhase.error, _, _) => _PlanError(
+                  canRetry: state.canRetry,
+                  onEvent: add,
+                ),
+                _ => const _PlanLoading(),
+              },
+            ),
+          ),
+        ),
+      );
+}
+
+/// Ход, дело и каталог грузятся — скелет будущего плана (D52).
+class _PlanLoading extends StatelessWidget {
+  const _PlanLoading();
+
+  @override
+  Widget build(BuildContext context) => const SafeArea(
+    child: SingleChildScrollView(
+      padding: AlgLayout.scrollPadding,
+      child: PlanSkeleton(),
+    ),
+  );
+}
+
+/// Не загрузилось — тексты S6-err (⏳ Q34). `404` хода или дела — без повтора.
+class _PlanError extends StatelessWidget {
+  const _PlanError({required this.canRetry, required this.onEvent});
+
+  final bool canRetry;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+
+    return SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          child: EmptyState(
+            illustration: EmptyKind.offline,
+            title: locale.turnErrorTitle,
+            text: locale.turnErrorText,
+            actionLabel: canRetry ? locale.commonRetry : locale.turnBackToCase,
+            onAction: () => onEvent(
+              canRetry ? const PlanRequested() : const PlanBackTapped(),
+            ),
+            secondaryLabel: canRetry ? locale.turnBackToCase : null,
+            onSecondary: canRetry
+                ? () => onEvent(const PlanBackTapped())
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// S8 и S8-wait: одни компоненты, разное наполнение и липкая панель.
+class _PlanContent extends StatelessWidget {
+  const _PlanContent({required this.data, required this.onEvent});
+
+  final PlanScreenData data;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final title = _algorithmTitle(context, data.algorithm);
+    final date = AppDateFormat.dayMonth(
+      data.createdAt,
+      Localizations.localeOf(context),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SafeArea(
+          bottom: false,
+          // Незнакомый алгоритм — названия нет: заголовком встаёт дело.
+          child: ScreenHeader(
+            title: title ?? data.caseTitle,
+            subtitle: title == null
+                ? locale.planSubtitleNoAlgorithm(date)
+                : locale.planSubtitle(data.caseTitle, date),
+            onLeadingTap: () => onEvent(const PlanBackTapped()),
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: AlgLayout.scrollPadding.copyWith(
+              bottom: AlgLayout.screenGap,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _Summary(data: data),
+                if (data.warnings.isNotEmpty) ...<Widget>[
+                  SectionCaps(title: locale.planWarningsTitle),
+                  WarningCard(items: data.warnings),
+                ],
+                if (data.assumptions.isNotEmpty) ...<Widget>[
+                  SectionCaps(title: locale.planAssumptionsTitle),
+                  for (final assumption in data.assumptions)
+                    InfoBanner(
+                      icon: AlgIcons.help,
+                      text: assumption,
+                      tone: BannerTone.surface,
+                      actionLabel: locale.planAssumptionWrong,
+                      onAction: () => onEvent(
+                        const PlanStubTapped(PlanStubAction.assumptionWrong),
+                      ),
+                    ),
+                ],
+                for (final group in data.groups) ...<Widget>[
+                  SectionCaps(
+                    title: _groupTitle(context, group, data.hasDocuments),
+                  ),
+                  for (final step in group.steps)
+                    _Step(
+                      step: step,
+                      group: group.kind,
+                      hasDocuments: data.hasDocuments,
+                      onEvent: onEvent,
+                    ),
+                ],
+              ].divider(const SizedBox(height: AlgLayout.screenGap)),
+            ),
+          ),
+        ),
+        _PlanActions(hasDocuments: data.hasDocuments, onEvent: onEvent),
+      ],
+    );
+  }
+
+  static String? _algorithmTitle(
+    BuildContext context,
+    PlanAlgorithm algorithm,
+  ) {
+    final locale = context.locale;
+
+    return switch (algorithm) {
+      PlanAlgorithm.base => locale.planAlgorithmBase,
+      PlanAlgorithm.notOpened => locale.planAlgorithmNotOpened,
+      PlanAlgorithm.closedWithDebt => locale.planAlgorithmClosedWithDebt,
+      PlanAlgorithm.hiddenIncome => locale.planAlgorithmHiddenIncome,
+      PlanAlgorithm.search => locale.planAlgorithmSearch,
+      PlanAlgorithm.reopen => locale.planAlgorithmReopen,
+      PlanAlgorithm.unknown => null,
+    };
+  }
+
+  static String _groupTitle(
+    BuildContext context,
+    PlanStepGroup group,
+    bool hasDocuments,
+  ) {
+    final locale = context.locale;
+    final count = group.steps.length;
+
+    return switch (group.kind) {
+      PlanGroupKind.now =>
+        hasDocuments
+            ? locale.planGroupNow(count)
+            : locale.planGroupNowWait(count),
+      PlanGroupKind.later => locale.planGroupLater(count),
+      PlanGroupKind.conditional =>
+        hasDocuments
+            ? locale.planGroupIf(count)
+            : locale.planGroupIfWait(count),
+    };
+  }
+}
+
+/// Резюме и три метрики. «—» — числа нет; ближайший срок — акцентом.
+class _Summary extends StatelessWidget {
+  const _Summary({required this.data});
+
+  final PlanScreenData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final deadline = data.nearestDeadline;
+    final documents = data.hasDocuments ? data.documentCount : 0;
+
+    return SummaryCard(
+      text: data.summary,
+      metrics: <MetricItem>[
+        MetricItem(
+          value: '${data.stepCount}',
+          label: locale.planMetricSteps(data.stepCount),
+        ),
+        MetricItem(
+          value: data.hasDocuments ? '$documents' : locale.planMetricNone,
+          label: locale.planMetricDocuments(documents),
+          isMuted: !data.hasDocuments,
+        ),
+        MetricItem(
+          value: deadline == null
+              ? locale.planMetricNone
+              : AppDateFormat.dayMonthShort(
+                  deadline,
+                  Localizations.localeOf(context),
+                ),
+          label: data.hasDocuments
+              ? locale.planMetricNearestDeadline
+              : locale.planMetricResponseDeadline,
+          isAccent: deadline != null,
+          isMuted: deadline == null,
+        ),
+      ],
+    );
+  }
+}
+
+/// Шаг: карточка или, в группе «ЕСЛИ», строка-условие.
+class _Step extends StatelessWidget {
+  const _Step({
+    required this.step,
+    required this.group,
+    required this.hasDocuments,
+    required this.onEvent,
+  });
+
+  final PlanStepItem step;
+  final PlanGroupKind group;
+  final bool hasDocuments;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final condition = step.condition;
+    final dueDate = step.dueDate;
+    final appLocale = Localizations.localeOf(context);
+
+    if (condition != null) {
+      return ConditionRow(
+        condition: condition,
+        outcome: locale.planConditionOutcome(step.title, step.documents.length),
+        onTint: !hasDocuments,
+      );
+    }
+
+    final deadline = step.showsWaitBadge ? null : _deadlineText(context);
+
+    return StepCard(
+      number: step.number,
+      title: step.title,
+      caption: <String>[
+        if (step.body.isNotEmpty) step.body,
+        ?deadline,
+      ].join('\n'),
+      badge: step.showsWaitBadge && dueDate != null
+          ? WaitBadge(
+              label: locale.planWaitBadge(
+                AppDateFormat.dayMonth(dueDate, appLocale),
+              ),
+            )
+          : null,
+      isMuted: group == PlanGroupKind.later,
+      documents: <Widget>[
+        for (final document in step.documents)
+          _Document(document: document, onEvent: onEvent),
+      ],
+    );
+  }
+
+  /// Срок под телом шага: дата, если посчиталась, иначе относительный.
+  String? _deadlineText(BuildContext context) {
+    final locale = context.locale;
+    final deadline = step.deadline;
+    if (deadline == null) return null;
+
+    final dueDate = step.dueDate;
+    if (dueDate != null) {
+      return locale.planDeadlineDate(
+        AppDateFormat.dayMonth(dueDate, Localizations.localeOf(context)),
+      );
+    }
+
+    final amount = switch (deadline.kind) {
+      DeadlineKind.workingDays => locale.planDeadlineWorkingDays(
+        deadline.value,
+      ),
+      DeadlineKind.calendarDays => locale.planDeadlineCalendarDays(
+        deadline.value,
+      ),
+      DeadlineKind.unknown => null,
+    };
+    if (amount == null) return null;
+
+    return switch (deadline.from) {
+      DeadlineFrom.delivery => locale.planDeadlineFromDelivery(amount),
+      DeadlineFrom.refusal => locale.planDeadlineFromRefusal(amount),
+      DeadlineFrom.unknown => amount,
+    };
+  }
+}
+
+/// Строка документа по статусу (SPEC AG-0015 §3.1).
+class _Document extends StatelessWidget {
+  const _Document({required this.document, required this.onEvent});
+
+  final PlanDocumentItem document;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => onEvent(PlanDocumentTapped(document.templateId));
+
+    return switch (document.status) {
+      PlanDocumentStatus.ready => DocRow.ready(
+        title: document.title,
+        onTap: open,
+        onDownload: () =>
+            onEvent(const PlanStubTapped(PlanStubAction.downloadDocument)),
+      ),
+      PlanDocumentStatus.missing => DocRow.missing(
+        title: document.title,
+        statusLabel: context.locale.planDocMissing,
+        onTap: open,
+      ),
+      // Шаблона нет — ни статуса, ни перехода на S9 (D21).
+      PlanDocumentStatus.noTemplate => DocRow(
+        icon: AlgIcons.description,
+        title: document.title,
+        iconColor: context.alg.onSurfaceMuted,
+      ),
+    };
+  }
+}
+
+/// Липкая панель: S8 — «Ситуация изменилась» и «Скачать все»; S8-wait —
+/// одна «Ситуация изменилась» и подпись «Скачивать нечего…». Обе кнопки —
+/// заглушки до AG-0016 и AG-0017.
+class _PlanActions extends StatelessWidget {
+  const _PlanActions({required this.hasDocuments, required this.onEvent});
+
+  final bool hasDocuments;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    void situationChanged() =>
+        onEvent(const PlanStubTapped(PlanStubAction.situationChanged));
+
+    if (!hasDocuments) {
+      return StickyActionBar(
+        action: AppButton(
+          label: locale.planSituationChanged,
+          onTap: situationChanged,
+          variant: ButtonVariant.primaryGlow,
+          leading: AlgIcons.edit,
+        ),
+        caption: locale.planNothingToDownload,
+      );
+    }
+
+    return StickyActionBar(
+      companion: AppButton(
+        label: locale.planSituationChanged,
+        onTap: situationChanged,
+        variant: ButtonVariant.secondary,
+      ),
+      action: AppButton(
+        label: locale.planDownloadAll,
+        onTap: () => onEvent(const PlanStubTapped(PlanStubAction.downloadAll)),
+        variant: ButtonVariant.primaryGlow,
+        leading: AlgIcons.download,
+      ),
+    );
+  }
+}
+
+/// S8-stop: `AlertCard` с двумя выходами, «Почему останавливаемся»
+/// и «Что можно сделать сейчас». Липкой панели нет. Тексты — статичные
+/// по `reason_code` (⏳ Q38), `message` модели не показываем.
+class _StopContent extends StatelessWidget {
+  const _StopContent({required this.stop, required this.onEvent});
+
+  final PlanStopped stop;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final completedAt = stop.completedAt;
+    final texts = _StopTexts.of(context, stop.reason);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SafeArea(
+          bottom: false,
+          child: ScreenHeader(
+            title: locale.planStopTitle,
+            subtitle: completedAt == null
+                ? stop.caseTitle
+                : locale.planStopSubtitle(
+                    stop.caseTitle,
+                    AppDateFormat.dayMonth(
+                      completedAt,
+                      Localizations.localeOf(context),
+                    ),
+                  ),
+            onLeadingTap: () => onEvent(const PlanBackTapped()),
+          ),
+        ),
+        Expanded(
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: AlgLayout.scrollPadding.copyWith(
+                bottom: AlgLayout.screenGap,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  AlertCard(
+                    icon: AlgIcons.block,
+                    title: locale.planStopAlertTitle,
+                    text: texts.reason,
+                    primaryLabel: locale.planStopFindLawyer,
+                    onPrimary: () => onEvent(const PlanFindLawyerTapped()),
+                    secondaryLabel: locale.planStopEditAnswer,
+                    onSecondary: () => onEvent(const PlanEditAnswerTapped()),
+                  ),
+                  ExplanationCard(
+                    title: locale.planStopWhyTitle,
+                    text: texts.why,
+                  ),
+                  RequirementsCard(
+                    title: locale.planStopCanDoTitle,
+                    items: <RequirementItem>[
+                      for (final item in texts.canDo)
+                        RequirementItem(icon: AlgIcons.check, title: item),
+                    ],
+                  ),
+                ].divider(const SizedBox(height: AlgLayout.screenGap)),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Тексты S8-stop по причине; незнакомая — как `out_of_scope`.
+class _StopTexts {
+  const _StopTexts({
+    required this.reason,
+    required this.why,
+    required this.canDo,
+  });
+
+  factory _StopTexts.of(BuildContext context, StopReason reason) {
+    final locale = context.locale;
+
+    return switch (reason) {
+      StopReason.abroad => _StopTexts(
+        reason: locale.planStopReasonAbroad,
+        why: locale.planStopWhyAbroad,
+        canDo: <String>[
+          locale.planStopCanDoAbroad1,
+          locale.planStopCanDoAbroad2,
+        ],
+      ),
+      StopReason.appealCassation => _StopTexts(
+        reason: locale.planStopReasonAppealCassation,
+        why: locale.planStopWhyAppealCassation,
+        canDo: <String>[locale.planStopCanDoAppealCassation1],
+      ),
+      StopReason.outOfScope || StopReason.unknown => _StopTexts(
+        reason: locale.planStopReasonOutOfScope,
+        why: locale.planStopWhyOutOfScope,
+        canDo: <String>[
+          locale.planStopCanDoOutOfScope1,
+          locale.planStopCanDoOutOfScope2,
+        ],
+      ),
+    };
+  }
+
+  final String reason;
+  final String why;
+  final List<String> canDo;
+}

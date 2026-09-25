@@ -727,4 +727,282 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get stubBackToCases => 'К списку дел';
+
+  @override
+  String get planAlgorithmBase => 'Пристав бездействует';
+
+  @override
+  String get planAlgorithmNotOpened => 'Производство не возбуждено';
+
+  @override
+  String get planAlgorithmClosedWithDebt =>
+      'Производство окончено, а долг остался';
+
+  @override
+  String get planAlgorithmHiddenIncome => 'Должник скрывает доход';
+
+  @override
+  String get planAlgorithmSearch => 'Должника нужно найти';
+
+  @override
+  String get planAlgorithmReopen => 'Производство нужно возобновить';
+
+  @override
+  String planSubtitle(String debtor, String date) {
+    return '$debtor · план от $date';
+  }
+
+  @override
+  String planMetricSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шага',
+      many: 'шагов',
+      few: 'шага',
+      one: 'шаг',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planMetricDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'документа',
+      many: 'документов',
+      few: 'документа',
+      one: 'документ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planMetricNearestDeadline => 'ближайший срок';
+
+  @override
+  String get planMetricResponseDeadline => 'срок ответа';
+
+  @override
+  String get planMetricNone => '—';
+
+  @override
+  String get planWarningsTitle => 'Предупреждения';
+
+  @override
+  String get planAssumptionsTitle => 'Допущения';
+
+  @override
+  String get planAssumptionWrong => 'Это не так';
+
+  @override
+  String planGroupNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шага',
+      many: '$count шагов',
+      few: '$count шага',
+      one: '$count шаг',
+    );
+    return 'Сейчас · $_temp0';
+  }
+
+  @override
+  String planGroupNowWait(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шага',
+      many: '$count шагов',
+      few: '$count шага',
+      one: '$count шаг',
+    );
+    return 'Сейчас · $_temp0 без документов';
+  }
+
+  @override
+  String planGroupLater(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шага',
+      many: '$count шагов',
+      few: '$count шага',
+      one: '$count шаг',
+    );
+    return 'Потом · $_temp0';
+  }
+
+  @override
+  String planGroupIf(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шага',
+      many: '$count шагов',
+      few: '$count шага',
+      one: '$count шаг',
+    );
+    return 'Если · $_temp0';
+  }
+
+  @override
+  String planGroupIfWait(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шага',
+      many: '$count шагов',
+      few: '$count шага',
+      one: '$count шаг',
+    );
+    return 'Если · $_temp0 наготове';
+  }
+
+  @override
+  String planConditionOutcome(String title, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$title, $count документа',
+      many: '$title, $count документов',
+      few: '$title, $count документа',
+      one: '$title, $count документ',
+      zero: '$title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planDocMissing => 'Нужны данные';
+
+  @override
+  String planWaitBadge(String date) {
+    return 'Ответ до $date';
+  }
+
+  @override
+  String planDeadlineDate(String date) {
+    return 'до $date';
+  }
+
+  @override
+  String planDeadlineWorkingDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days раб. дня',
+      many: '$days раб. дней',
+      few: '$days раб. дня',
+      one: '$days раб. день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planDeadlineCalendarDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days суток',
+      many: '$days суток',
+      few: '$days суток',
+      one: '$days сутки',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planDeadlineFromDelivery(String amount) {
+    return '$amount с вручения';
+  }
+
+  @override
+  String planDeadlineFromRefusal(String amount) {
+    return '$amount с отказа';
+  }
+
+  @override
+  String get planSituationChanged => 'Ситуация изменилась';
+
+  @override
+  String get planDownloadAll => 'Скачать все';
+
+  @override
+  String get planNothingToDownload =>
+      'Скачивать нечего: документы появятся, когда придёт ответ';
+
+  @override
+  String get planStopTitle => 'Разбор остановлен';
+
+  @override
+  String planStopSubtitle(String debtor, String date) {
+    return '$debtor · $date';
+  }
+
+  @override
+  String get planStopAlertTitle => 'Здесь нужен юрист';
+
+  @override
+  String get planStopFindLawyer => 'Как найти юриста';
+
+  @override
+  String get planStopEditAnswer => 'Изменить ответ';
+
+  @override
+  String get planStopWhyTitle => 'Почему останавливаемся';
+
+  @override
+  String get planStopCanDoTitle => 'Что можно сделать сейчас';
+
+  @override
+  String get planStopReasonAbroad =>
+      'Должник за границей — приставы не помогут. Приложение не сможет собрать документы для этого случая.';
+
+  @override
+  String get planStopWhyAbroad =>
+      'Вы указали, что должник живёт или работает за границей. Для взыскания за рубежом нужны другие правила, в приложении их нет.';
+
+  @override
+  String get planStopCanDoAbroad1 =>
+      'Сохраните исполнительный документ и копии поданных заявлений';
+
+  @override
+  String get planStopCanDoAbroad2 =>
+      'Запишите, что известно о стране и работе должника';
+
+  @override
+  String get planStopReasonOutOfScope =>
+      'Ситуация не подходит под алгоритмы приложения. Собрать документы для неё мы не сможем.';
+
+  @override
+  String get planStopWhyOutOfScope =>
+      'То, что вы описали, не совпадает ни с одним сценарием приложения. Любой план здесь был бы догадкой.';
+
+  @override
+  String get planStopCanDoOutOfScope1 =>
+      'Проверьте ответы: возможно, где-то закралась ошибка';
+
+  @override
+  String get planStopCanDoOutOfScope2 =>
+      'Сохраните исполнительный документ и переписку с приставом';
+
+  @override
+  String get planStopReasonAppealCassation =>
+      'Нужно обжаловать решение суда — приложение с этим не работает.';
+
+  @override
+  String get planStopWhyAppealCassation =>
+      'Вы хотите оспорить решение суда. Это судебный процесс, а не работа с приставом.';
+
+  @override
+  String get planStopCanDoAppealCassation1 =>
+      'Сохраните копию решения суда и отметьте, когда вы его получили';
+
+  @override
+  String planSubtitleNoAlgorithm(String date) {
+    return 'План от $date';
+  }
 }
