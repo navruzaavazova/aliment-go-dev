@@ -60,9 +60,27 @@ void main() {
             responseAt: DateTime.parse('2024-07-01'),
           ),
         ],
+        situation: const Situation(text: 'Пристав не отвечает полгода.'),
       );
 
       expect(Facts.fromJson(facts.toJson()), facts);
+    });
+
+    test('situation: разбирается текст, clarifications пропускаются', () {
+      final facts = Facts.fromJson(const {
+        'schema_version': 1,
+        'situation': {
+          'text': 'Пристав не отвечает полгода.',
+          'clarifications': [
+            {'question_id': 'q2_1', 'answer': 'unofficial'},
+          ],
+        },
+      });
+
+      expect(
+        facts.situation,
+        const Situation(text: 'Пристав не отвечает полгода.'),
+      );
     });
 
     test('пустые факты — версия схемы и пустые массивы', () {

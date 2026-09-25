@@ -4,6 +4,7 @@ import 'package:alimony_core/models/creditor.dart';
 import 'package:alimony_core/models/debt.dart';
 import 'package:alimony_core/models/debtor.dart';
 import 'package:alimony_core/models/enforcement.dart';
+import 'package:alimony_core/models/situation.dart';
 import 'package:alimony_core/models/submission.dart';
 import 'package:alimony_core/models/writ.dart';
 import 'package:equatable/equatable.dart';
@@ -28,9 +29,10 @@ const currentFactsSchemaVersion = 1;
 /// (RFC 7396) собирает маппер анкеты из своего черновика.
 ///
 /// Ветки, которых анкета не касается — `liability`, `property`,
-/// `debtor_profile`, `payments`, `bailiff_work`, `situation` и другие, —
-/// в модели ещё нет: при разборе ответа они теряются. Это безопасно, пока
-/// факты правит только анкета; ход (`turn`) придёт со своими задачами (D46).
+/// `debtor_profile`, `payments`, `bailiff_work` и другие, — в модели ещё нет:
+/// при разборе ответа они теряются. Это безопасно, пока факты правит только
+/// анкета; ход (`turn`) придёт со своими задачами (D46). `situation` разобран
+/// частично — ради «Изменить ответ» на S8 (AG-0015).
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class Facts extends Equatable {
   const Facts({
@@ -43,6 +45,7 @@ class Facts extends Equatable {
     this.enforcement,
     this.debt,
     this.submissions = const [],
+    this.situation,
   });
 
   factory Facts.fromJson(Map<String, dynamic> json) => _$FactsFromJson(json);
@@ -59,6 +62,7 @@ class Facts extends Equatable {
   final Enforcement? enforcement;
   final Debt? debt;
   final List<Submission> submissions;
+  final Situation? situation;
 
   Map<String, dynamic> toJson() => _$FactsToJson(this);
 
@@ -73,5 +77,6 @@ class Facts extends Equatable {
     enforcement,
     debt,
     submissions,
+    situation,
   ];
 }

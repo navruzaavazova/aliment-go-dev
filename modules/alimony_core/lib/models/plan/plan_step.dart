@@ -1,0 +1,60 @@
+import 'package:alimony_core/models/enums/plan_phase.dart';
+import 'package:alimony_core/models/enums/step_kind.dart';
+import 'package:alimony_core/models/plan/deadline.dart';
+import 'package:alimony_core/models/plan/step_condition.dart';
+import 'package:equatable/equatable.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'plan_step.g.dart';
+
+/// Шаг плана (`Plan.steps[]`) — карточка шага на S8.
+@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
+class PlanStep extends Equatable {
+  const PlanStep({
+    required this.n,
+    required this.kind,
+    required this.phase,
+    required this.title,
+    required this.body,
+    this.documents = const [],
+    this.condition,
+    this.deadline,
+  });
+
+  factory PlanStep.fromJson(Map<String, dynamic> json) =>
+      _$PlanStepFromJson(json);
+
+  /// Номер шага, с 1.
+  final int n;
+
+  @JsonKey(unknownEnumValue: StepKind.unknown)
+  final StepKind kind;
+
+  @JsonKey(unknownEnumValue: PlanPhase.unknown)
+  final PlanPhase phase;
+
+  final String title;
+
+  /// Свободный текст модели, ≤ 600 символов (D6).
+  final String body;
+
+  /// Id документов каталога, которые подаются на этом шаге.
+  final List<String> documents;
+
+  final StepCondition? condition;
+  final Deadline? deadline;
+
+  Map<String, dynamic> toJson() => _$PlanStepToJson(this);
+
+  @override
+  List<Object?> get props => [
+    n,
+    kind,
+    phase,
+    title,
+    body,
+    documents,
+    condition,
+    deadline,
+  ];
+}
