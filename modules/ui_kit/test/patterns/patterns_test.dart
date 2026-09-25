@@ -224,4 +224,118 @@ void main() {
       expect(tester.hasRunningAnimations, isTrue);
     });
   });
+
+  group('QuestionCard', () {
+    const options = <QuestionCardOption>[
+      QuestionCardOption(label: 'Работает официально', isSelected: false),
+      QuestionCardOption(label: 'Не работает', isSelected: true),
+    ];
+
+    Future<List<String>> pumpCard(
+      WidgetTester tester, {
+      QuestionCardKind kind = QuestionCardKind.single,
+      bool isUnknown = false,
+    }) async {
+      final taps = <String>[];
+      await pumpKit(
+        tester,
+        QuestionCard(
+          number: 2,
+          question: 'Чем занимается должник?',
+          kind: kind,
+          options: options,
+          isUnknown: isUnknown,
+          onOptionTap: (index) => taps.add('option $index'),
+          onUnknownTap: () => taps.add('unknown'),
+          onChooseTap: () => taps.add('choose'),
+        ),
+      );
+
+      return taps;
+    }
+
+    testWidgets('один ответ: номер в заголовке, нажатие — индекс варианта', (
+      tester,
+    ) async {
+      final taps = await pumpCard(tester);
+
+      expect(find.text('2 · Чем занимается должник?'), findsOneWidget);
+      expect(find.byType(SheetOptionRow), findsNWidgets(2));
+      expect(find.text('Можно выбрать несколько'), findsNothing);
+
+      await tester.tap(find.text('Работает официально'));
+      await tester.tap(find.text('Не знаю'));
+
+      expect(taps, ['option 0', 'unknown']);
+    });
+
+    testWidgets('несколько ответов: чекбоксы и подпись', (tester) async {
+      final taps = await pumpCard(tester, kind: QuestionCardKind.multi);
+
+      expect(find.byType(ChecklistRow), findsNWidgets(2));
+      expect(find.text('Можно выбрать несколько'), findsOneWidget);
+
+      await tester.tap(find.text('Не работает'));
+
+      expect(taps, ['option 1']);
+    });
+
+    testWidgets('«Не знаю» — тач-зона не меньше 48', (tester) async {
+      await pumpCard(tester);
+
+      final size = tester.getSize(
+        find
+            .ancestor(
+              of: find.text('Не знаю'),
+              matching: find.byType(ConstrainedBox),
+            )
+            .first,
+      );
+
+      expect(size.width, greaterThanOrEqualTo(AlgShapes.minTouch));
+      expect(size.height, greaterThanOrEqualTo(AlgShapes.minTouch));
+    });
+
+    testWidgets('отмечено «Не знаю»: варианты гаснут и нажимаются, «Выбрать»', (
+      tester,
+    ) async {
+      final taps = await pumpCard(tester, isUnknown: true);
+
+      final rows = tester.widgetList<SheetOptionRow>(
+        find.byType(SheetOptionRow),
+      );
+      expect(rows.every((row) => row.isMuted), isTrue);
+
+      await tester.tap(find.text('Выбрать'));
+      await tester.tap(find.text('Работает официально'));
+
+      expect(taps, ['choose', 'option 0']);
+    });
+
+    testWidgets('тип без поля: пояснение, вариантов нет, только «Не знаю»', (
+      tester,
+    ) async {
+      final taps = await pumpCard(tester, kind: QuestionCardKind.unsupported);
+
+      expect(find.byType(SheetOptionRow), findsNothing);
+      expect(find.byType(ChecklistRow), findsNothing);
+      expect(find.textContaining('пока не ввести'), findsOneWidget);
+
+      await tester.tap(find.text('Не знаю'));
+      expect(taps, ['unknown']);
+    });
+
+    testWidgets('тип без поля с «Не знаю» — снять нечем, «Выбрать» нет', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        kind: QuestionCardKind.unsupported,
+        isUnknown: true,
+      );
+
+      expect(find.text('Не знаю'), findsOneWidget);
+      expect(find.text('Выбрать'), findsNothing);
+    });
+  });
 }

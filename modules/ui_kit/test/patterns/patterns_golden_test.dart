@@ -16,7 +16,7 @@ void main() {
           tester,
           const PatternsSection(),
           brightness: brightness,
-          surfaceSize: const Size(390, 1000),
+          surfaceSize: const Size(390, 2500),
           // В секции живёт шиммер PlanSkeleton — снимок после одного кадра.
           settle: false,
         );
@@ -33,7 +33,7 @@ void main() {
         tester,
         const PatternsSection(),
         textScale: 1.3,
-        surfaceSize: const Size(390, 1240),
+        surfaceSize: const Size(390, 3300),
         settle: false,
       );
 

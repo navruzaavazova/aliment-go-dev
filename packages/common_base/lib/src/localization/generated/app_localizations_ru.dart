@@ -55,6 +55,21 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get kitUnknownChoose => 'Выбрать';
+
+  @override
+  String kitQuestionTitle(int number, String question) {
+    return '$number · $question';
+  }
+
+  @override
+  String get kitQuestionMultiHint => 'Можно выбрать несколько';
+
+  @override
+  String get kitQuestionUnsupported =>
+      'Ответ на этот вопрос в приложении пока не ввести. Отметьте «Не знаю» — план учтёт это как допущение';
+
+  @override
   String get authWordmark => 'AlimentGo';
 
   @override

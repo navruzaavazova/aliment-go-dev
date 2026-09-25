@@ -66,6 +66,32 @@
       }
     }
   },
+  "kitUnknownChoose": "Выбрать",
+  "@kitUnknownChoose": {
+    "description": "QuestionCard (S7): ссылка, которая снимает «Не знаю» с вопроса и возвращает выбор варианта — пара к «Ввести» у UnknownAnswerField. Черновик — ⏳ дизайнер (AG-0014)."
+  },
+  "kitQuestionTitle": "{number} · {question}",
+  "@kitQuestionTitle": {
+    "description": "QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      },
+      "question": {
+        "type": "String",
+        "example": "Чем занимается должник?"
+      }
+    }
+  },
+  "kitQuestionMultiHint": "Можно выбрать несколько",
+  "@kitQuestionMultiHint": {
+    "description": "QuestionCard (S7): подпись под заголовком вопроса с несколькими ответами (SPEC AG-0011 §6)."
+  },
+  "kitQuestionUnsupported": "Ответ на этот вопрос в приложении пока не ввести. Отметьте «Не знаю» — план учтёт это как допущение",
+  "@kitQuestionUnsupported": {
+    "description": "QuestionCard (S7): пояснение у вопроса типа, который приложение пока не показывает (текст, число, дата, период, регион) — единственный ответ «Не знаю». Черновик — ⏳ Q36, дизайнер (AG-0014)."
+  },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
     "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."

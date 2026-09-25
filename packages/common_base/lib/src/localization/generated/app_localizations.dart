@@ -178,6 +178,30 @@ abstract class AppLocalizations {
   /// **'{count} / {max}'**
   String kitTextCounter(int count, int max);
 
+  /// QuestionCard (S7): ссылка, которая снимает «Не знаю» с вопроса и возвращает выбор варианта — пара к «Ввести» у UnknownAnswerField. Черновик — ⏳ дизайнер (AG-0014).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать'**
+  String get kitUnknownChoose;
+
+  /// QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} · {question}'**
+  String kitQuestionTitle(int number, String question);
+
+  /// QuestionCard (S7): подпись под заголовком вопроса с несколькими ответами (SPEC AG-0011 §6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно выбрать несколько'**
+  String get kitQuestionMultiHint;
+
+  /// QuestionCard (S7): пояснение у вопроса типа, который приложение пока не показывает (текст, число, дата, период, регион) — единственный ответ «Не знаю». Черновик — ⏳ Q36, дизайнер (AG-0014).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ на этот вопрос в приложении пока не ввести. Отметьте «Не знаю» — план учтёт это как допущение'**
+  String get kitQuestionUnsupported;
+
   /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
   ///
   /// In ru, this message translates to:

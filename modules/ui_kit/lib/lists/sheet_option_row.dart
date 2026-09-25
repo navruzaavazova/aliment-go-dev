@@ -14,6 +14,7 @@ class SheetOptionRow extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.trailing,
+    this.isMuted = false,
     super.key,
   });
 
@@ -33,6 +34,10 @@ class SheetOptionRow extends StatelessWidget {
 
   /// Выбор варианта. `null` — строка показывает выбор, но не меняет его.
   final VoidCallback? onTap;
+
+  /// Приглушённая подпись: на вопрос уже ответили «Не знаю» (`QuestionCard`).
+  /// Строка нажимается как обычно — нажатие и есть новый ответ.
+  final bool isMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +72,11 @@ class SheetOptionRow extends StatelessWidget {
                     child: Text(
                       label,
                       style: AlgTypography.label.copyWith(
-                        color: selected
-                            ? colors.onSurface
-                            : colors.onSurfaceVariant,
+                        color: switch ((selected, isMuted)) {
+                          (true, _) => colors.onSurface,
+                          (false, true) => colors.onSurfaceDisabled,
+                          (false, false) => colors.onSurfaceVariant,
+                        },
                       ),
                     ),
                   ),
