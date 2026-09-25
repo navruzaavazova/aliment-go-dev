@@ -532,4 +532,46 @@ void main() {
       expect(find.text('Выбрать'), findsNothing);
     });
   });
+
+  group('Карточки плана', () {
+    testWidgets('SummaryCard: текст и метрики; «—» — onSurfaceMuted', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const SummaryCard(
+          text: 'Резюме',
+          metrics: <MetricItem>[
+            MetricItem(value: '3', label: 'шага'),
+            MetricItem(value: '—', label: 'документов', isMuted: true),
+          ],
+        ),
+      );
+
+      expect(find.text('Резюме'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('—')).style?.color,
+        AlgColors.light.onSurfaceMuted,
+      );
+    });
+
+    testWidgets('WarningCard: gavel на каждую строку', (tester) async {
+      await pumpKit(
+        tester,
+        const WarningCard(items: <String>['Первое', 'Второе']),
+      );
+
+      expect(find.byIcon(AlgIcons.gavel), findsNWidgets(2));
+    });
+
+    testWidgets('ExplanationCard: заголовок капсом', (tester) async {
+      await pumpKit(
+        tester,
+        const ExplanationCard(title: 'Почему', text: 'Потому'),
+      );
+
+      expect(find.text('ПОЧЕМУ'), findsOneWidget);
+      expect(find.text('Потому'), findsOneWidget);
+    });
+  });
 }

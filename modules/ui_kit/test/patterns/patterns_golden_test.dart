@@ -16,7 +16,7 @@ void main() {
           tester,
           const PatternsSection(),
           brightness: brightness,
-          surfaceSize: const Size(390, 3400),
+          surfaceSize: const Size(390, 3900),
           // В секции живёт шиммер PlanSkeleton — снимок после одного кадра.
           settle: false,
         );
@@ -33,7 +33,7 @@ void main() {
         tester,
         const PatternsSection(),
         textScale: 1.3,
-        surfaceSize: const Size(390, 4500),
+        surfaceSize: const Size(390, 5200),
         settle: false,
       );
 
@@ -115,6 +115,51 @@ void main() {
       await expectLater(
         find.byKey(const Key('plan-step-cards')),
         matchesGoldenFile('goldens/plan_step_cards.png'),
+      );
+    });
+  });
+
+  group('План S8 — карточки', () {
+    testWidgets('SummaryCard, WarningCard, ExplanationCard — светлая тема', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const Column(
+          key: Key('plan-cards'),
+          children: <Widget>[
+            SummaryCard(
+              text: 'Пристав не совершает исполнительных действий.',
+              metrics: <MetricItem>[
+                MetricItem(value: '3', label: 'шага'),
+                MetricItem(value: '—', label: 'документов', isMuted: true),
+                MetricItem(
+                  value: '12 окт.',
+                  label: 'срок ответа',
+                  isAccent: true,
+                ),
+              ],
+            ),
+            SizedBox(height: 12),
+            WarningCard(
+              items: <String>[
+                'Заявление по ст. 5.35.1 КоАП обязательно.',
+                'Перед подачей иска проконсультируйтесь с юристом.',
+              ],
+            ),
+            SizedBox(height: 12),
+            ExplanationCard(
+              title: 'Почему останавливаемся',
+              text: 'Для взыскания за рубежом нужны другие правила.',
+            ),
+          ],
+        ),
+        surfaceSize: const Size(390, 560),
+      );
+
+      await expectLater(
+        find.byKey(const Key('plan-cards')),
+        matchesGoldenFile('goldens/plan_cards.png'),
       );
     });
   });

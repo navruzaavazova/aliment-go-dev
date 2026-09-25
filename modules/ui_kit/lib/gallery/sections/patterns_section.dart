@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/badges/wait_badge.dart';
+import 'package:ui_kit/cards/explanation_card.dart';
+import 'package:ui_kit/cards/metric_strip.dart';
 import 'package:ui_kit/cards/plan_skeleton.dart';
 import 'package:ui_kit/cards/question_card.dart';
 import 'package:ui_kit/cards/requirements_card.dart';
 import 'package:ui_kit/cards/step_card.dart';
+import 'package:ui_kit/cards/summary_card.dart';
+import 'package:ui_kit/cards/warning_card.dart';
 import 'package:ui_kit/chips/rule_chips.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
 import 'package:ui_kit/lists/condition_row.dart';
@@ -168,6 +172,37 @@ class PatternsSection extends StatelessWidget {
           onOptionTap: _noopOption,
           onUnknownTap: _noop,
           onChooseTap: _noop,
+        ),
+      ),
+      GallerySpecimen(
+        label: 'SummaryCard — резюме плана и три метрики; «—» приглушён',
+        child: SummaryCard(
+          text:
+              'Базовый комплекс подан 18 сентября. Пока идёт срок ответа, '
+              'новые ходатайства подавать рано.',
+          metrics: <MetricItem>[
+            MetricItem(value: '3', label: 'шага'),
+            MetricItem(value: '—', label: 'документов', isMuted: true),
+            MetricItem(value: '12 окт.', label: 'срок ответа', isAccent: true),
+          ],
+        ),
+      ),
+      GallerySpecimen(
+        label: 'WarningCard — предупреждения плана с gavel',
+        child: WarningCard(
+          items: <String>[
+            'Заявление по ст. 5.35.1 КоАП обязательно — долг больше двух '
+                'месяцев.',
+          ],
+        ),
+      ),
+      GallerySpecimen(
+        label: 'ExplanationCard — капс-заголовок и текст',
+        child: ExplanationCard(
+          title: 'Почему останавливаемся',
+          text:
+              'Для взыскания за рубежом нужны другие правила, в приложении '
+              'их нет.',
         ),
       ),
       GallerySpecimen(
