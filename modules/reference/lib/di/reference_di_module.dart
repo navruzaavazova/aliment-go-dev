@@ -39,6 +39,7 @@ class ReferenceDiModule extends BaseDiModule {
         () => QuestionBankRepositoryImpl(
           remoteDataSource: getIt<QuestionBankRemoteDataSource>(),
           localDataSource: getIt<QuestionBankLocalDataSource>(),
+          clock: const SystemAppClock(),
         ),
       )
       ..registerFactory<CatalogRemoteDataSource>(
@@ -55,6 +56,7 @@ class ReferenceDiModule extends BaseDiModule {
         () => CatalogRepositoryImpl(
           remoteDataSource: getIt<CatalogRemoteDataSource>(),
           localDataSource: getIt<CatalogLocalDataSource>(),
+          clock: const SystemAppClock(),
         ),
       );
   }

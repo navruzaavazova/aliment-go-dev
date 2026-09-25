@@ -27,7 +27,9 @@ void main() {
   late _MockRemoteDataSource remote;
   late MemoryLocalStorage storage;
   late MockLogger logger;
+  late FixedClock clock;
 
+  final now = DateTime.utc(2026, 9, 25, 12);
   final cacheKey = ReferenceStorageKey.questionBank.key;
   final serverBank = QuestionBankResponse.fromJson(questionBankJson);
 
@@ -37,6 +39,7 @@ void main() {
     remote = _MockRemoteDataSource();
     storage = MemoryLocalStorage();
     logger = MockLogger();
+    clock = FixedClock(now);
   });
 
   QuestionBankRepositoryImpl repository() => QuestionBankRepositoryImpl(
@@ -45,12 +48,20 @@ void main() {
       localStorage: storage,
       logger: logger,
     ),
+    clock: clock,
   );
 
-  String cachedBank(String version) =>
-      jsonEncode({...questionBankJson, 'version': version});
+  /// Кэш версии [version], полученный [age] назад.
+  String cachedBank(String version, {Duration age = Duration.zero}) {
+    final bank = {...questionBankJson, 'version': version};
 
-  test('кэша нет — с сервера, банк лёг в кэш', () async {
+    return cacheEnvelope(bank, fetchedAt: now.subtract(age));
+  }
+
+  Map<String, dynamic> stored() =>
+      jsonDecode(storage.values[cacheKey]! as String) as Map<String, dynamic>;
+
+  test('кэша нет — с сервера, банк лёг в кэш со временем получения', () async {
     when(remote.get).thenAnswer((_) async => serverBank);
 
     final bank = await repository().get();
@@ -62,19 +73,43 @@ void main() {
       'no_arrest',
     ]);
     expect(bank['q99_1'], isNull);
-    expect(
-      jsonDecode(storage.values[cacheKey]! as String),
-      containsPair('version', 'v1'),
-    );
+    expect(stored()['fetched_at'], now.toIso8601String());
+    expect(stored()['value'], containsPair('version', 'v1'));
   });
 
-  test('кэш есть — сервер не трогаем', () async {
-    storage.values[cacheKey] = cachedBank('v0');
+  test('свежий кэш — сервер не трогаем', () async {
+    storage.values[cacheKey] = cachedBank('v0', age: const Duration(hours: 23));
 
     final bank = await repository().get();
 
     expect(bank.version, 'v0');
     verifyNever(remote.get);
+  });
+
+  test('кэш старше суток — с сервера, кэш перезаписан', () async {
+    storage.values[cacheKey] = cachedBank('v0', age: const Duration(hours: 25));
+    when(remote.get).thenAnswer((_) async => serverBank);
+
+    expect((await repository().get()).version, 'v1');
+    expect(stored()['value'], containsPair('version', 'v1'));
+  });
+
+  test('кэш протух, сервер не ответил — старый кэш вместо ошибки', () async {
+    storage.values[cacheKey] = cachedBank('v0', age: const Duration(days: 3));
+    when(remote.get).thenThrow(const NoConnectionFailure());
+
+    expect((await repository().get()).version, 'v0');
+  });
+
+  test('кэш AG-0014 без конверта — читается, но протухшим', () async {
+    storage.values[cacheKey] = jsonEncode({
+      ...questionBankJson,
+      'version': 'v0',
+    });
+    when(remote.get).thenThrow(const NoConnectionFailure());
+
+    expect((await repository().get()).version, 'v0');
+    verify(remote.get).called(1);
   });
 
   test('refresh — мимо кэша, кэш перезаписан', () async {
@@ -84,10 +119,24 @@ void main() {
     final bank = await repository().get(refresh: true);
 
     expect(bank.version, 'v1');
-    expect(
-      jsonDecode(storage.values[cacheKey]! as String),
-      containsPair('version', 'v1'),
+    expect(stored()['value'], containsPair('version', 'v1'));
+  });
+
+  test('refresh и сеть упала — ошибка наверх, кэш не тронут', () async {
+    storage.values[cacheKey] = cachedBank('v0');
+    when(remote.get).thenThrow(const NoConnectionFailure());
+
+    await expectLater(
+      repository().get(refresh: true),
+      throwsA(isA<NoConnectionFailure>()),
     );
+    expect(storage.values[cacheKey], cachedBank('v0'));
+  });
+
+  test('кэша нет и сеть упала — ошибка наверх', () async {
+    when(remote.get).thenThrow(const NoConnectionFailure());
+
+    await expectLater(repository().get(), throwsA(isA<NoConnectionFailure>()));
   });
 
   test('битый кэш — стёрт, банк с сервера, в лог', () async {
@@ -111,17 +160,6 @@ void main() {
     when(remote.get).thenAnswer((_) async => serverBank);
 
     expect((await repository().get()).version, 'v1');
-  });
-
-  test('сеть упала — ошибка наверх, кэш не тронут', () async {
-    storage.values[cacheKey] = cachedBank('v0');
-    when(remote.get).thenThrow(const NoConnectionFailure());
-
-    await expectLater(
-      repository().get(refresh: true),
-      throwsA(isA<NoConnectionFailure>()),
-    );
-    expect(storage.values[cacheKey], cachedBank('v0'));
   });
 
   test('кэш не записался — банк всё равно отдан, в лог', () async {

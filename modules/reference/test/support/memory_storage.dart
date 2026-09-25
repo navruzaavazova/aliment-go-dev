@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:mocktail/mocktail.dart';
@@ -26,3 +28,22 @@ class MemoryLocalStorage implements LocalStorage {
 }
 
 class MockLogger extends Mock implements Logger {}
+
+/// Часы с заданным «сейчас».
+class FixedClock implements AppClock {
+  FixedClock(this.moment);
+
+  DateTime moment;
+
+  @override
+  DateTime now() => moment;
+}
+
+/// Кэш справочника в формате `JsonCache`: ответ сервера и время получения.
+String cacheEnvelope(
+  Map<String, dynamic> value, {
+  required DateTime fetchedAt,
+}) => jsonEncode({
+  'fetched_at': fetchedAt.toUtc().toIso8601String(),
+  'value': value,
+});

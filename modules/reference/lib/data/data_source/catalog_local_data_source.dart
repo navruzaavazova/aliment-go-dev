@@ -5,10 +5,10 @@ import 'package:reference/data/storage/reference_storage_key.dart';
 
 /// Кэш каталога документов.
 abstract interface class CatalogLocalDataSource {
-  /// Закэшированный каталог; нет или битый — `null`.
-  Future<CatalogResponse?> read();
+  /// Закэшированный каталог и время получения; нет или битый — `null`.
+  Future<CacheEntry<CatalogResponse>?> read();
 
-  Future<void> write(CatalogResponse catalog);
+  Future<void> write(CatalogResponse value, {required DateTime fetchedAt});
 }
 
 class CatalogLocalDataSourceImpl extends JsonCache<CatalogResponse>

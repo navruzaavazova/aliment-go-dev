@@ -291,6 +291,12 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 - **Статус строки документа `pending`** — ⏳ Q23.
 - **Проверки `phase` и `submission_template_id` в `TurnValidator`** — описаны в architecture
   §7.7, кода валидатора ещё нет; на живой модели поля не проверены (нужен харнесс, ⏳ Q1).
+- **Кэш справочников по `/meta`.** Сейчас каталог и банк вопросов живут 24 часа (D54). Когда
+  `/meta` поднимется в `proposed`: сверять `catalog_version` / `question_bank_version` и
+  перезапрашивать только при расхождении.
+- **Одни часы на всех.** `AppClock` в `core_contracts` (AG-0015) и свои `Clock` в `auth`
+  (с `ticks`) и `intake` — свести к одному интерфейсу, тики — расширением или отдельным сервисом.
+  Этим же закрыть пункт «`Clock` в `core_contracts`» из §10.
 
 **Где.** `modules/alimony_core`, `modules/plan`, `docs/open-questions.md` (Q12, Q23, Q41).
 

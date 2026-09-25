@@ -5,10 +5,10 @@ import 'package:reference/data/storage/reference_storage_key.dart';
 
 /// Кэш банка вопросов.
 abstract interface class QuestionBankLocalDataSource {
-  /// Закэшированный банк; нет или битый — `null`.
-  Future<QuestionBankResponse?> read();
+  /// Закэшированный банк и время получения; нет или битый — `null`.
+  Future<CacheEntry<QuestionBankResponse>?> read();
 
-  Future<void> write(QuestionBankResponse bank);
+  Future<void> write(QuestionBankResponse value, {required DateTime fetchedAt});
 }
 
 class QuestionBankLocalDataSourceImpl extends JsonCache<QuestionBankResponse>
