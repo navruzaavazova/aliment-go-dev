@@ -298,50 +298,57 @@ class PasswordResetRouteArgs {
 }
 
 /// generated route for
-/// [PlanStubScreenWrapper]
-class PlanStubRoute extends PageRouteInfo<PlanStubRouteArgs> {
-  PlanStubRoute({
+/// [PlanScreenWrapper]
+class PlanRoute extends PageRouteInfo<PlanRouteArgs> {
+  PlanRoute({
     required String caseId,
+    required String turnId,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         PlanStubRoute.name,
-         args: PlanStubRouteArgs(caseId: caseId, key: key),
+         PlanRoute.name,
+         args: PlanRouteArgs(caseId: caseId, turnId: turnId, key: key),
          initialChildren: children,
        );
 
-  static const String name = 'PlanStubRoute';
+  static const String name = 'PlanRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<PlanStubRouteArgs>();
-      return PlanStubScreenWrapper(caseId: args.caseId, key: args.key);
+      final args = data.argsAs<PlanRouteArgs>();
+      return PlanScreenWrapper(
+        caseId: args.caseId,
+        turnId: args.turnId,
+        key: args.key,
+      );
     },
   );
 }
 
-class PlanStubRouteArgs {
-  const PlanStubRouteArgs({required this.caseId, this.key});
+class PlanRouteArgs {
+  const PlanRouteArgs({required this.caseId, required this.turnId, this.key});
 
   final String caseId;
+
+  final String turnId;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'PlanStubRouteArgs{caseId: $caseId, key: $key}';
+    return 'PlanRouteArgs{caseId: $caseId, turnId: $turnId, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    if (other is! PlanStubRouteArgs) return false;
-    return caseId == other.caseId && key == other.key;
+    if (other is! PlanRouteArgs) return false;
+    return caseId == other.caseId && turnId == other.turnId && key == other.key;
   }
 
   @override
-  int get hashCode => caseId.hashCode ^ key.hashCode;
+  int get hashCode => caseId.hashCode ^ turnId.hashCode ^ key.hashCode;
 }
 
 /// generated route for

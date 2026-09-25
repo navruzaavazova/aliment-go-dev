@@ -720,12 +720,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stubCaseHubText => 'Экран дела появится вместе со списком дел';
 
   @override
-  String get stubPlanTitle => 'План готов';
-
-  @override
-  String get stubPlanText => 'Экран плана появится в отдельной задаче';
-
-  @override
   String get stubBackToCases => 'К списку дел';
 
   @override

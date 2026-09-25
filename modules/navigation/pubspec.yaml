@@ -47,6 +47,10 @@ dependencies:
   case_data:
     path: ../case_data
 
+  # План S8: экран, PlanTarget и интерфейс роутера.
+  plan:
+    path: ../plan
+
   # Ожидание разбора S6: экран, TurnTarget и интерфейс роутера.
   turn:
     path: ../turn

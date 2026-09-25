@@ -1318,18 +1318,6 @@ abstract class AppLocalizations {
   /// **'Экран дела появится вместе со списком дел'**
   String get stubCaseHubText;
 
-  /// Заглушка плана S8 — куда ведут итоги ready и stop. Черновик. TODO: удалить вместе с экраном плана.
-  ///
-  /// In ru, this message translates to:
-  /// **'План готов'**
-  String get stubPlanTitle;
-
-  /// Заглушка S8 — пояснение. Черновик. TODO: удалить вместе с экраном плана.
-  ///
-  /// In ru, this message translates to:
-  /// **'Экран плана появится в отдельной задаче'**
-  String get stubPlanText;
-
   /// Выход заглушек S3, S7 и S8 — на список дел: пустое состояние без выхода — дефект. Черновик.
   ///
   /// In ru, this message translates to:
