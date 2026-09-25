@@ -1,0 +1,35 @@
+/// Каталог в форме ответа `/catalog`: названия — наши заглушки, не каталог
+/// клиента. Поля, которые клиент не маппит, — как в контракте.
+Map<String, dynamic> catalogItemJson(
+  String id,
+  String title, {
+  bool hasTemplate = true,
+}) => {
+  'id': id,
+  'title': title,
+  'category': 'base_petitions',
+  'addressee': 'bailiff',
+  'addressee_variants': null,
+  'applicable_when': 'always',
+  'not_applicable_when': null,
+  'required_fields': ['creditor.full_name'],
+  'optional_blocks': <String>[],
+  'has_template': hasTemplate,
+  'version': 1,
+};
+
+final catalogJson = <String, dynamic>{
+  'version': 'v1',
+  'items': [
+    catalogItemJson(
+      'req_ip_status_info',
+      'Запрос о ходе исполнительного производства',
+    ),
+    catalogItemJson('pet_travel_ban', 'Ходатайство о запрете выезда'),
+    catalogItemJson(
+      'complaint_osp_head',
+      'Жалоба начальнику ОСП',
+      hasTemplate: false,
+    ),
+  ],
+};

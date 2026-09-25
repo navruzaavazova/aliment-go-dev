@@ -1,14 +1,9 @@
-import 'dart:convert';
-
 import 'package:common_base/storage.dart';
-import 'package:core_contracts/core_contracts.dart';
 import 'package:reference/data/dto/question_bank_response.dart';
+import 'package:reference/data/storage/json_cache.dart';
 import 'package:reference/data/storage/reference_storage_key.dart';
 
-/// Кэш банка вопросов — одной JSON-строкой в `LocalStorage`: ПДн в банке нет.
-///
-/// Кэш — удобство: битый читается как «кэша нет» и стирается, сбой записи
-/// уходит в лог, а не наверх.
+/// Кэш банка вопросов.
 abstract interface class QuestionBankLocalDataSource {
   /// Закэшированный банк; нет или битый — `null`.
   Future<QuestionBankResponse?> read();
@@ -16,56 +11,23 @@ abstract interface class QuestionBankLocalDataSource {
   Future<void> write(QuestionBankResponse bank);
 }
 
-class QuestionBankLocalDataSourceImpl implements QuestionBankLocalDataSource {
+class QuestionBankLocalDataSourceImpl extends JsonCache<QuestionBankResponse>
+    implements QuestionBankLocalDataSource {
   const QuestionBankLocalDataSourceImpl({
-    required this._localStorage,
-    required this._logger,
+    required super.localStorage,
+    required super.logger,
   });
 
-  final LocalStorage _localStorage;
-  final Logger _logger;
-
-  static const _key = ReferenceStorageKey.questionBank;
+  @override
+  StorageKey get key => ReferenceStorageKey.questionBank;
 
   @override
-  Future<QuestionBankResponse?> read() async {
-    final raw = _localStorage.getString(_key);
-    if (raw == null) return null;
-
-    try {
-      return QuestionBankResponse.fromJson(
-        jsonDecode(raw) as Map<String, dynamic>,
-      );
-    } on Object catch (error, stackTrace) {
-      _logger.error(
-        error,
-        stackTrace,
-        message: 'Кэш банка вопросов не разобран — стираем',
-      );
-      await _remove();
-
-      return null;
-    }
-  }
+  String get name => 'банка вопросов';
 
   @override
-  Future<void> write(QuestionBankResponse bank) async {
-    try {
-      await _localStorage.setString(_key, jsonEncode(bank.toJson()));
-    } on Object catch (error, stackTrace) {
-      _logger.error(
-        error,
-        stackTrace,
-        message: 'Кэш банка вопросов не записан',
-      );
-    }
-  }
+  QuestionBankResponse decode(Map<String, dynamic> json) =>
+      QuestionBankResponse.fromJson(json);
 
-  Future<void> _remove() async {
-    try {
-      await _localStorage.remove(_key);
-    } on Object catch (error, stackTrace) {
-      _logger.error(error, stackTrace, message: 'Кэш банка вопросов не стёрт');
-    }
-  }
+  @override
+  Map<String, dynamic> encode(QuestionBankResponse value) => value.toJson();
 }

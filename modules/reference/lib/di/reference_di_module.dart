@@ -2,9 +2,13 @@ import 'package:common_base/di.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:network/network.dart';
+import 'package:reference/data/data_source/catalog_local_data_source.dart';
+import 'package:reference/data/data_source/catalog_remote_data_source.dart';
 import 'package:reference/data/data_source/question_bank_local_data_source.dart';
 import 'package:reference/data/data_source/question_bank_remote_data_source.dart';
+import 'package:reference/data/repository/catalog_repository_impl.dart';
 import 'package:reference/data/repository/question_bank_repository_impl.dart';
+import 'package:reference/domain/repository_interfaces/catalog_repository.dart';
 import 'package:reference/domain/repository_interfaces/question_bank_repository.dart';
 
 /// DI справочников. Своего скоупа нет: модуль подключается в `dependencies`
@@ -35,6 +39,22 @@ class ReferenceDiModule extends BaseDiModule {
         () => QuestionBankRepositoryImpl(
           remoteDataSource: getIt<QuestionBankRemoteDataSource>(),
           localDataSource: getIt<QuestionBankLocalDataSource>(),
+        ),
+      )
+      ..registerFactory<CatalogRemoteDataSource>(
+        () =>
+            CatalogRemoteDataSourceImpl(restClient: getIt<RestClientService>()),
+      )
+      ..registerFactory<CatalogLocalDataSource>(
+        () => CatalogLocalDataSourceImpl(
+          localStorage: getIt<LocalStorage>(),
+          logger: getIt<Logger>(),
+        ),
+      )
+      ..registerFactory<CatalogRepository>(
+        () => CatalogRepositoryImpl(
+          remoteDataSource: getIt<CatalogRemoteDataSource>(),
+          localDataSource: getIt<CatalogLocalDataSource>(),
         ),
       );
   }
