@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/badges/wait_badge.dart';
 import 'package:ui_kit/cards/plan_skeleton.dart';
 import 'package:ui_kit/cards/question_card.dart';
 import 'package:ui_kit/cards/requirements_card.dart';
+import 'package:ui_kit/cards/step_card.dart';
 import 'package:ui_kit/chips/rule_chips.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
+import 'package:ui_kit/lists/condition_row.dart';
 import 'package:ui_kit/lists/doc_row.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 
 /// Секция «Доменные паттерны» (design.md §5.2): паттерны экранов, которые
 /// попали в кит вместе с фичей: вход (AG-0006), ожидание S6 (AG-0013),
-/// вопросы S7 (AG-0014).
+/// вопросы S7 (AG-0014), план S8 (AG-0015).
 class PatternsSection extends StatelessWidget {
   const PatternsSection({super.key});
 
@@ -165,6 +168,62 @@ class PatternsSection extends StatelessWidget {
           onOptionTap: _noopOption,
           onUnknownTap: _noop,
           onChooseTap: _noop,
+        ),
+      ),
+      GallerySpecimen(
+        label: 'StepCard — шаг с документами: готов, нужны данные, без шаблона',
+        child: StepCard(
+          number: 1,
+          title: 'Подайте базовые ходатайства — все сразу',
+          caption: '5 документов · одним визитом · штамп на каждом',
+          documents: <Widget>[
+            DocRow.ready(
+              title: 'Заявление о ходе производства',
+              onTap: _noop,
+              onDownload: _noop,
+            ),
+            DocRow.missing(
+              title: 'Арест счетов и имущества',
+              statusLabel: 'Нужны данные',
+              onTap: _noop,
+            ),
+            DocRow(icon: AlgIcons.description, title: 'Жалоба начальнику ОСП'),
+          ],
+        ),
+      ),
+      GallerySpecimen(
+        label: 'StepCard — ожидание: бейдж срока ответа',
+        child: StepCard(
+          number: 1,
+          title: 'Дождитесь ответа пристава',
+          caption: '16 раб. дней с вручения',
+          badge: WaitBadge(label: 'Ответ до 12 октября'),
+        ),
+      ),
+      GallerySpecimen(
+        label: 'StepCard — «потом»: нейтральный номер',
+        child: StepCard(
+          number: 4,
+          title: 'Проверьте должника в сервисе «Розыск» ФССП',
+          caption: 'Раз в неделю · без документов · 5 минут',
+          isMuted: true,
+        ),
+      ),
+      GallerySpecimen(
+        label: 'ConditionRow — на стекле и на neutralTintFill',
+        child: Column(
+          children: <Widget>[
+            ConditionRow(
+              condition: 'Пришла отписка или срок истёк',
+              outcome: 'жалоба начальнику ОСП, 3 документа',
+            ),
+            SizedBox(height: 12),
+            ConditionRow(
+              condition: 'Пришла отписка или срок истёк',
+              outcome: 'жалоба начальнику ОСП, 3 документа',
+              onTint: true,
+            ),
+          ],
         ),
       ),
     ],

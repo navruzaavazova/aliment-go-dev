@@ -16,7 +16,7 @@ void main() {
           tester,
           const PatternsSection(),
           brightness: brightness,
-          surfaceSize: const Size(390, 2500),
+          surfaceSize: const Size(390, 3400),
           // В секции живёт шиммер PlanSkeleton — снимок после одного кадра.
           settle: false,
         );
@@ -33,7 +33,7 @@ void main() {
         tester,
         const PatternsSection(),
         textScale: 1.3,
-        surfaceSize: const Size(390, 3300),
+        surfaceSize: const Size(390, 4500),
         settle: false,
       );
 
@@ -55,6 +55,66 @@ void main() {
       await expectLater(
         find.byType(PlanSkeleton),
         matchesGoldenFile('goldens/plan_skeleton.png'),
+      );
+    });
+  });
+
+  group('План S8', () {
+    testWidgets('StepCard и ConditionRow — светлая тема (D48)', (tester) async {
+      await pumpKit(
+        tester,
+        Column(
+          key: const Key('plan-step-cards'),
+          children: <Widget>[
+            StepCard(
+              number: 1,
+              title: 'Подайте базовые ходатайства — все сразу',
+              caption: '5 документов · одним визитом · штамп на каждом',
+              documents: <Widget>[
+                DocRow.ready(
+                  title: 'Заявление о ходе производства',
+                  onTap: () {},
+                  onDownload: () {},
+                ),
+                DocRow.missing(
+                  title: 'Арест счетов и имущества',
+                  statusLabel: 'Нужны данные',
+                  onTap: () {},
+                ),
+                const DocRow(
+                  icon: AlgIcons.description,
+                  title: 'Жалоба начальнику ОСП',
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const StepCard(
+              number: 2,
+              title: 'Дождитесь ответа пристава',
+              caption: '16 раб. дней с вручения',
+              badge: WaitBadge(label: 'Ответ до 12 октября'),
+            ),
+            const SizedBox(height: 12),
+            const StepCard(number: 3, title: 'Потом', isMuted: true),
+            const SizedBox(height: 12),
+            const ConditionRow(
+              condition: 'Пришла отписка или срок истёк',
+              outcome: 'жалоба начальнику ОСП, 3 документа',
+            ),
+            const SizedBox(height: 12),
+            const ConditionRow(
+              condition: 'Пришла отписка или срок истёк',
+              outcome: 'жалоба начальнику ОСП, 3 документа',
+              onTint: true,
+            ),
+          ],
+        ),
+        surfaceSize: const Size(390, 760),
+      );
+
+      await expectLater(
+        find.byKey(const Key('plan-step-cards')),
+        matchesGoldenFile('goldens/plan_step_cards.png'),
       );
     });
   });

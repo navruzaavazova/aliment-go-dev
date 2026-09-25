@@ -184,6 +184,18 @@ abstract class AppLocalizations {
   /// **'Выбрать'**
   String get kitUnknownChoose;
 
+  /// DocRow.ready (S8): подпись действия download для скринридера — скачать один документ, минуя S9. Черновик — в макете текста нет (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать «{title}»'**
+  String kitDocDownload(String title);
+
+  /// ConditionRow (S8, группа «ЕСЛИ»): хвост строки после жирного условия — «**{условие}** → {что делаем}, N документов» (SPEC AG-0015 §3).
+  ///
+  /// In ru, this message translates to:
+  /// **' → {outcome}'**
+  String kitConditionOutcome(String outcome);
+
   /// QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).
   ///
   /// In ru, this message translates to:

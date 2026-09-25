@@ -153,6 +153,200 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getSize(find.byType(DocRow)).height, greaterThan(40));
     });
+
+    testWidgets(
+      'ready: залитая check_circle success, тап по строке и download',
+      (tester) async {
+        var opened = 0;
+        var downloaded = 0;
+        await pumpKit(
+          tester,
+          DocRow.ready(
+            title: 'Заявление о ходе производства',
+            onTap: () => opened++,
+            onDownload: () => downloaded++,
+          ),
+        );
+
+        final icon = tester.widget<Icon>(find.byIcon(AlgIcons.checkCircle));
+        expect(icon.color, AlgColors.light.success);
+        expect(icon.fill, 1);
+        expect(find.byType(StatusPill), findsNothing);
+
+        await tester.tap(find.text('Заявление о ходе производства'));
+        await tester.tap(find.byIcon(AlgIcons.download));
+
+        expect(opened, 1);
+        expect(downloaded, 1);
+        expect(
+          find.bySemanticsLabel('Скачать «Заявление о ходе производства»'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'missing: edit_note accentText и пилюля needsUser, без download',
+      (tester) async {
+        var opened = 0;
+        await pumpKit(
+          tester,
+          DocRow.missing(
+            title: 'Арест счетов и имущества',
+            statusLabel: 'Нужны данные',
+            onTap: () => opened++,
+          ),
+        );
+
+        final icon = tester.widget<Icon>(find.byIcon(AlgIcons.editNote));
+        final pill = tester.widget<StatusPill>(find.byType(StatusPill));
+
+        expect(icon.color, AlgColors.light.accentText);
+        expect(pill.tone, AlgStatusTone.needsUser);
+        expect(find.text('НУЖНЫ ДАННЫЕ'), findsOneWidget);
+        expect(find.byIcon(AlgIcons.download), findsNothing);
+
+        await tester.tap(find.byType(DocRow));
+        expect(opened, 1);
+      },
+    );
+
+    testWidgets('нажимается — тач-зона не меньше 48; без onTap — 40', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        Column(
+          children: <Widget>[
+            DocRow(
+              icon: AlgIcons.description,
+              title: 'Жалоба начальнику ОСП',
+              onTap: () {},
+            ),
+            const DocRow(icon: AlgIcons.description, title: 'Без перехода'),
+          ],
+        ),
+      );
+
+      final rows = find.byType(DocRow);
+      expect(
+        tester.getSize(rows.first).height,
+        greaterThanOrEqualTo(AlgShapes.minTouch),
+      );
+      expect(tester.getSize(rows.last).height, 40);
+    });
+  });
+
+  group('StepCard', () {
+    testWidgets('номер, заголовок rowStrong, подпись caption', (tester) async {
+      await pumpKit(
+        tester,
+        const StepCard(
+          number: 2,
+          title: 'Проверьте должника',
+          caption: 'Раз в неделю',
+        ),
+      );
+
+      expect(find.text('2'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('Проверьте должника')).style?.fontWeight,
+        AlgTypography.rowStrong.fontWeight,
+      );
+      expect(
+        tester.widget<Text>(find.text('Раз в неделю')).style?.color,
+        AlgColors.light.onSurfaceMuted,
+      );
+    });
+
+    testWidgets('бейдж и строки документов под карточкой шага', (tester) async {
+      await pumpKit(
+        tester,
+        const StepCard(
+          number: 1,
+          title: 'Подайте ходатайства',
+          badge: WaitBadge(label: 'Ответ до 12 октября'),
+          documents: <Widget>[
+            DocRow(icon: AlgIcons.description, title: 'Первый'),
+            DocRow(icon: AlgIcons.description, title: 'Второй'),
+          ],
+        ),
+      );
+
+      expect(find.text('ОТВЕТ ДО 12 ОКТЯБРЯ'), findsOneWidget);
+      expect(find.byType(DocRow), findsNWidgets(2));
+      expect(
+        tester.getTopLeft(find.text('Первый')).dy,
+        lessThan(tester.getTopLeft(find.text('Второй')).dy),
+      );
+    });
+
+    testWidgets('номер «потом» — на нейтральной заливке', (tester) async {
+      await pumpKit(
+        tester,
+        const StepCard(number: 4, title: 'Потом', isMuted: true),
+      );
+
+      expect(
+        tester.widget<Text>(find.text('4')).style?.color,
+        AlgColors.light.onSurfaceVariant,
+      );
+    });
+
+    testWidgets('узкий экран и крупный шрифт — без overflow', (tester) async {
+      await pumpKit(
+        tester,
+        StepCard(
+          number: 10,
+          title: 'Подайте базовые ходатайства — все сразу, ' * 2,
+          caption: '5 документов · одним визитом · штамп на каждом ' * 2,
+          documents: <Widget>[
+            DocRow.missing(
+              title: 'Ходатайство об аресте счетов и имущества должника ' * 2,
+              statusLabel: 'Нужны данные',
+            ),
+          ],
+        ),
+        surfaceSize: const Size(360, 640),
+        textScale: 1.3,
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('ConditionRow', () {
+    testWidgets('условие жирным, затем «→ что делаем»', (tester) async {
+      await pumpKit(
+        tester,
+        const ConditionRow(
+          condition: 'Пришла отписка',
+          outcome: 'жалоба начальнику ОСП, 3 документа',
+        ),
+      );
+
+      expect(
+        find.text(
+          'Пришла отписка → жалоба начальнику ОСП, 3 документа',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(GlassPanel), findsOneWidget);
+    });
+
+    testWidgets('onTint — без стекла', (tester) async {
+      await pumpKit(
+        tester,
+        const ConditionRow(
+          condition: 'Пришла отписка',
+          outcome: 'жалоба',
+          onTint: true,
+        ),
+      );
+
+      expect(find.byType(GlassPanel), findsNothing);
+    });
   });
 
   group('RequirementsCard', () {

@@ -70,6 +70,20 @@
   "@kitUnknownChoose": {
     "description": "QuestionCard (S7): ссылка, которая снимает «Не знаю» с вопроса и возвращает выбор варианта — пара к «Ввести» у UnknownAnswerField. Черновик — ⏳ дизайнер (AG-0014)."
   },
+  "kitDocDownload": "Скачать «{title}»",
+  "@kitDocDownload": {
+    "description": "DocRow.ready (S8): подпись действия download для скринридера — скачать один документ, минуя S9. Черновик — в макете текста нет (AG-0015).",
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "kitConditionOutcome": " → {outcome}",
+  "@kitConditionOutcome": {
+    "description": "ConditionRow (S8, группа «ЕСЛИ»): хвост строки после жирного условия — «**{условие}** → {что делаем}, N документов» (SPEC AG-0015 §3).",
+    "placeholders": {
+      "outcome": {"type": "String"}
+    }
+  },
   "kitQuestionTitle": "{number} · {question}",
   "@kitQuestionTitle": {
     "description": "QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).",

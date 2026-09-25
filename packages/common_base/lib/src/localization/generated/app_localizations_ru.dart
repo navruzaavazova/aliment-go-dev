@@ -58,6 +58,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kitUnknownChoose => 'Выбрать';
 
   @override
+  String kitDocDownload(String title) {
+    return 'Скачать «$title»';
+  }
+
+  @override
+  String kitConditionOutcome(String outcome) {
+    return ' → $outcome';
+  }
+
+  @override
   String kitQuestionTitle(int number, String question) {
     return '$number · $question';
   }
