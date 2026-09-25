@@ -443,10 +443,17 @@ paths:
     parameters:
       - $ref: '#/components/parameters/CaseId'
     get:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      x-status: proposed # AG-0015; ждёт подтверждения бэкенда
       operationId: getCase
       tags: [cases]
-      summary: Дело с фактами (S3, S4)
+      summary: Дело с фактами (S3, S4, S8)
+      description: >
+        Дело целиком — та же схема `Case`, что в ответе `createCase`. S8 берёт отсюда
+        `title` (подзаголовок «{должник} · …»), `facts.submissions[].delivered_at`
+        (даты сроков по `Deadline.submission_template_id`) и `facts.situation.text`
+        («Изменить ответ» → S5 с прошлым текстом) (AG-0015). Через роуты дело не передаётся:
+        не переживает перезапуск. В ответе ПДн — клиент держит его в памяти экрана,
+        на устройстве не кэширует и в логи prod-сборки не пишет (D7, D39).
       responses:
         '200':
           description: Дело целиком
@@ -867,7 +874,7 @@ paths:
 
   /api/v1/catalog:
     get:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      x-status: proposed # AG-0015; ждёт подтверждения бэкенда
       operationId: getCatalog
       tags: [reference]
       summary: Каталог документов текущей версии
@@ -875,6 +882,12 @@ paths:
         Для отображения: название, адресат и наличие шаблона по `template_id` из плана
         (documents-spec §1). Содержание каталога — клиента 🔒. Версия — та же, что
         `catalog_version` в `/meta`.
+        Каталог целиком, без фильтра и пагинации. Клиент запрашивает его при первом
+        входе на S8 и кэширует на устройстве; ключ кэша — `version` из тела ответа,
+        `/meta` для этого не нужен (AG-0015). Кэш перечитывается, когда в плане
+        встретился `template_id`, которого в кэше нет. `has_template: false` — строка
+        документа на S8 без статуса и без перехода на S9 (D21).
+        Персональных данных в каталоге нет.
       responses:
         '200':
           description: Каталог
@@ -1629,7 +1642,7 @@ components:
           type: string
     PlanStep:
       type: object
-      required: [n, kind, title, body, documents, condition, deadline]
+      required: [n, kind, phase, title, body, documents, condition, deadline]
       properties:
         n:
           type: integer
@@ -1637,6 +1650,15 @@ components:
         kind:
           type: string
           enum: [action, document, wait, check]
+        phase:
+          type: string
+          enum: [now, later, if]
+          x-pii: false
+          description: >
+            Группа шага на S8: `now` — «СЕЙЧАС», `later` — «ПОТОМ», `if` — «ЕСЛИ».
+            Ставит модель по правилам клиента (⏳ Q37); клиент своего деления не выводит
+            (запрет 9). `if` ⇔ `condition` не `null` — проверяет валидатор (architecture §7.7).
+            Добавлено в AG-0015 (D54).
         title:
           type: string
         body:
@@ -1683,6 +1705,17 @@ components:
           description: >
             `delivery` — штамп ОСП или вручение почтой; `refusal` — дата отказа
             (architecture §6).
+        submission_template_id:
+          oneOf:
+            - $ref: '#/components/schemas/TemplateId'
+            - type: 'null'
+          x-pii: false
+          description: >
+            Подача, от которой идёт отсчёт (`facts.submissions[].template_id`, из каталога —
+            проверяет валидатор). По её `delivered_at` (или `response_at` при `from: refusal`)
+            клиент считает дату (architecture §6). `null` — подачи ещё нет, срок на экране
+            относительный. Поле необязательное: нет ключа — то же, что `null`. Дат модель
+            не видит (D13). Добавлено в AG-0015 (D54).
     PlanDocument:
       type: object
       required: [template_id, required, condition]
