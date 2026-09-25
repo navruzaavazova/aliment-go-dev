@@ -18,6 +18,7 @@ class TurnResponse {
     required this.status,
     required this.input,
     required this.createdAt,
+    this.completedAt,
     this.stage,
     this.failure,
     this.result,
@@ -39,6 +40,9 @@ class TurnResponse {
   final Map<String, dynamic> input;
 
   final DateTime createdAt;
+
+  /// Когда ход закончился; у идущего — `null`.
+  final DateTime? completedAt;
 
   @JsonKey(unknownEnumValue: TurnStage.unknown)
   final TurnStage? stage;

@@ -5,9 +5,11 @@ import 'package:case_data/data/repository/case_repository_impl.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
+import 'package:case_data/domain/failures/case_not_found_failure.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:network/network.dart';
 
 class _MockRemoteDataSource extends Mock implements CasesRemoteDataSource {}
 
@@ -29,6 +31,15 @@ void main() {
       'children': [
         {'full_name': 'Иванов Пётр', 'birth_date': '2018-05-01'},
       ],
+      'submissions': [
+        {
+          'template_id': 'req_ip_status_info',
+          'submitted_at': '2026-09-01',
+          'channel': 'in_person',
+          'delivered_at': '2026-09-03',
+        },
+      ],
+      'situation': {'text': 'Пристав бездействует'},
     },
   });
 
@@ -112,4 +123,45 @@ void main() {
       );
     },
   );
+
+  group('getCase', () {
+    test('дело с подачами и текстом ситуации', () async {
+      when(() => remote.getCase(caseId: any(named: 'caseId')))
+          .thenAnswer((_) async => response);
+
+      final result = await repository.getCase(caseId: caseId);
+
+      expect(result.title, 'Дело о взыскании алиментов');
+      expect(
+        result.facts.submissions.single.deliveredAt,
+        DateTime.parse('2026-09-03'),
+      );
+      expect(result.facts.situation?.text, 'Пристав бездействует');
+      verify(() => remote.getCase(caseId: caseId)).called(1);
+    });
+
+    test('404 case_not_found — CaseNotFoundFailure', () async {
+      when(() => remote.getCase(caseId: any(named: 'caseId'))).thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 404,
+          model: ServerError(code: 'case_not_found', message: 'Case not found'),
+        ),
+      );
+
+      await expectLater(
+        repository.getCase(caseId: caseId),
+        throwsA(isA<CaseNotFoundFailure>()),
+      );
+    });
+
+    test('прочие ошибки — как пришли', () async {
+      when(() => remote.getCase(caseId: any(named: 'caseId')))
+          .thenThrow(const NoConnectionFailure());
+
+      await expectLater(
+        repository.getCase(caseId: caseId),
+        throwsA(isA<NoConnectionFailure>()),
+      );
+    });
+  });
 }

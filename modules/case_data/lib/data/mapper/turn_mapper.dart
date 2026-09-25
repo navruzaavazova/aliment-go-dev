@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/dto/turn_response.dart';
 import 'package:case_data/domain/entities/question_answer.dart';
 import 'package:case_data/domain/entities/turn.dart';
@@ -12,6 +13,7 @@ extension TurnMapper on TurnResponse {
     status: status,
     input: _input(),
     createdAt: createdAt,
+    completedAt: completedAt,
     stage: stage,
     failureCode: failure?.code,
     result: _result(),
@@ -56,15 +58,22 @@ extension TurnMapper on TurnResponse {
     _ => null,
   };
 
-  /// `TurnResult` — `oneOf` с дискриминатором `status`. Разобран только
-  /// `need_info`; `ready`, `stop`, незнакомый вариант и `need_info`
-  /// не по схеме — [UnsupportedTurnResult]: экран ведёт к делу, а не падает.
+  /// `TurnResult` — `oneOf` с дискриминатором `status`: `need_info`, `ready`
+  /// и `stop`. Незнакомый вариант и вариант не по схеме —
+  /// [UnsupportedTurnResult]: экран ведёт к делу, а не падает.
   TurnResult? _result() {
     final result = this.result;
     if (result == null) return null;
 
-    if (result['status'] != _needInfo) return const UnsupportedTurnResult();
+    return switch (result['status']) {
+      _needInfo => _needInfoResult(result),
+      _ready => _readyResult(result),
+      _stop => _stopResult(result),
+      _ => const UnsupportedTurnResult(),
+    };
+  }
 
+  static TurnResult _needInfoResult(Map<String, dynamic> result) {
     final round = result['round'];
     final questions = result['questions'];
     final reason = result['reason'];
@@ -85,5 +94,29 @@ extension TurnMapper on TurnResponse {
     );
   }
 
+  /// План разбирает модель ядра; не по схеме — [UnsupportedTurnResult].
+  /// Неизвестные значения enum плана — `unknown`, это не поломка (D15).
+  static TurnResult _readyResult(Map<String, dynamic> result) {
+    final plan = result['plan'];
+    if (plan is! Map<String, dynamic>) return const UnsupportedTurnResult();
+
+    try {
+      return ReadyTurnResult(Plan.fromJson(plan));
+    } on Object {
+      // Битый план от бэкенда: json_serializable бросает TypeError
+      // или CheckedFromJsonException — для экрана это одно и то же.
+      return const UnsupportedTurnResult();
+    }
+  }
+
+  static TurnResult _stopResult(Map<String, dynamic> result) {
+    final reasonCode = result['reason_code'];
+    if (reasonCode is! String) return const UnsupportedTurnResult();
+
+    return StopTurnResult(StopReason.fromWire(reasonCode));
+  }
+
   static const _needInfo = 'need_info';
+  static const _ready = 'ready';
+  static const _stop = 'stop';
 }

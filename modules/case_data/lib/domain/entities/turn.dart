@@ -13,6 +13,7 @@ class Turn extends Equatable {
     required this.status,
     required this.input,
     required this.createdAt,
+    this.completedAt,
     this.stage,
     this.failureCode,
     this.result,
@@ -28,6 +29,10 @@ class Turn extends Equatable {
   /// Серверное время создания хода: от него считается порог «дольше
   /// обычного» на S6.
   final DateTime createdAt;
+
+  /// Серверное время окончания хода: дата в подзаголовке S8-stop.
+  /// У идущего хода — `null`.
+  final DateTime? completedAt;
 
   /// Этап — только при [TurnStatus.processing]; на экран не выводится (⏳ Q33).
   final TurnStage? stage;
@@ -49,6 +54,7 @@ class Turn extends Equatable {
     status,
     input,
     createdAt,
+    completedAt,
     stage,
     failureCode,
     result,
