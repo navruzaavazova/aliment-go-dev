@@ -853,7 +853,7 @@
     {
       "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20a001",
       "type": "http",
-      "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress, «invalid» — 422. Сценарии S6 (AG-0013) выбираются словом в `message`: need_info, stop, failed, slow, gone, race; без слова — mock-ready. turn_id сценария ведёт на свой роут GET ниже.",
+      "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress, «invalid» — 422. Сценарии S6 (AG-0013) выбираются словом в `message`: need_info, stop, failed, slow, gone, race; без слова — mock-ready. turn_id сценария ведёт на свой роут GET ниже. Ход с answers (AG-0014): ответы на раунд 1 — mock-need-info-2, на раунд 2 — «Ход принят» (mock-ready).",
       "method": "post",
       "endpoint": "api/v1/cases/:case_id/turns",
       "responses": [
@@ -1074,6 +1074,33 @@
           "callbacks": []
         },
         {
+          "uuid": "7eba48ab-a4d2-41c5-97b8-9d57d71fb9c6",
+          "body": "{\n  \"turn_id\": \"mock-need-info-2\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Сценарий S7: ответы на раунд 1 (первый — q5_1) — второй раунд вопросов",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "answers.0.question_id",
+              "value": "q5_1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20b003",
           "body": "{\n  \"turn_id\": \"mock-ready\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
@@ -1226,22 +1253,30 @@
     {
       "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20a002",
       "type": "http",
-      "documentation": "S6 (AG-0013): три раза processing, затем need_info — уходим на вопросы S7.",
+      "documentation": "S6 → S7 (AG-0013, AG-0014): запросы 1–3 — processing по стадиям, с 4-го и дальше — need_info раунда 1. По номеру запроса, а не по кругу (SEQUENTIAL): S7 перечитывает тот же ход и должен получить need_info, а не processing. Стадии заново — перезапуск окружения Mockoon.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id/turns/mock-need-info",
       "responses": [
         {
-          "uuid": "31ceed49-3acb-4bcf-9543-ee4377d3cf36",
+          "uuid": "f9a19c09-8b22-473d-83d0-d65cdbe6e21c",
           "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "processing · stage received",
+          "label": "processing · stage received — запрос 1",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [],
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
@@ -1250,17 +1285,25 @@
           "callbacks": []
         },
         {
-          "uuid": "42b78bf9-1477-4494-82b1-21ac1f7bd261",
+          "uuid": "0b8671d2-c653-41d8-963d-7081f84b49b0",
           "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "processing · stage analyzing",
+          "label": "processing · stage analyzing — запрос 2",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [],
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
@@ -1269,17 +1312,25 @@
           "callbacks": []
         },
         {
-          "uuid": "5ab9566d-d00d-4121-ab04-4143e84ccff0",
+          "uuid": "344a0c37-1d07-47a1-9569-c03375204fdd",
           "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "processing · stage validating",
+          "label": "processing · stage validating — запрос 3",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
           "sendFileAsBody": false,
-          "rules": [],
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
@@ -1288,11 +1339,11 @@
           "callbacks": []
         },
         {
-          "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20e004",
-          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"need_info\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"need_info\",\n    \"round\": 1,\n    \"questions\": [\n      \"q5_1\",\n      \"q7_2\",\n      \"q8_1\"\n    ],\n    \"reason\": \"нужно понять занятость должника\"\n  }\n}",
+          "uuid": "6ecc91fe-cfdf-4de9-815b-9a50774cf835",
+          "body": "{\n  \"id\": \"mock-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"need_info\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"need_info\",\n    \"round\": 1,\n    \"questions\": [\n      \"q5_1\",\n      \"q7_2\",\n      \"q7_3\"\n    ],\n    \"reason\": \"нужно понять занятость должника\"\n  }\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "need_info — нужны уточнения",
+          "label": "need_info — нужны уточнения (с 4-го запроса и дальше)",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -1302,12 +1353,12 @@
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
-          "default": false,
+          "default": true,
           "crudKey": "id",
           "callbacks": []
         }
       ],
-      "responseMode": "SEQUENTIAL",
+      "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
     },
@@ -1664,6 +1715,187 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "7378a7a8-32c3-47ae-92b6-dce25441c9b0",
+      "type": "http",
+      "documentation": "Раунд 2 (AG-0014): ход с ответами на раунд 1. Запросы 1–3 — processing, дальше need_info раунда 2: один single и три типа без поля (number, region, text) — на S7 у них только «Не знаю». Ответы на раунд 2 ведут на mock-ready.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-need-info-2",
+      "responses": [
+        {
+          "uuid": "d26b4adc-33c6-4a8b-8ac0-7cb12c6485d8",
+          "body": "{\n  \"id\": \"mock-need-info-2\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"answers\": [\n      {\n        \"question_id\": \"q5_1\",\n        \"value\": \"unknown\"\n      },\n      {\n        \"question_id\": \"q7_2\",\n        \"value\": [\n          \"inaction\"\n        ]\n      },\n      {\n        \"question_id\": \"q7_3\",\n        \"value\": null\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "08897fbf-ad76-4107-a837-f38eb67e736c",
+          "body": "{\n  \"id\": \"mock-need-info-2\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"answers\": [\n      {\n        \"question_id\": \"q5_1\",\n        \"value\": \"unknown\"\n      },\n      {\n        \"question_id\": \"q7_2\",\n        \"value\": [\n          \"inaction\"\n        ]\n      },\n      {\n        \"question_id\": \"q7_3\",\n        \"value\": null\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "1dac512a-624f-4aa7-9301-7b6125b7bda4",
+          "body": "{\n  \"id\": \"mock-need-info-2\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"answers\": [\n      {\n        \"question_id\": \"q5_1\",\n        \"value\": \"unknown\"\n      },\n      {\n        \"question_id\": \"q7_2\",\n        \"value\": [\n          \"inaction\"\n        ]\n      },\n      {\n        \"question_id\": \"q7_3\",\n        \"value\": null\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "2cc890e1-c056-4dbc-b9a9-84e625b9a65b",
+          "body": "{\n  \"id\": \"mock-need-info-2\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"answers\": [\n      {\n        \"question_id\": \"q5_1\",\n        \"value\": \"unknown\"\n      },\n      {\n        \"question_id\": \"q7_2\",\n        \"value\": [\n          \"inaction\"\n        ]\n      },\n      {\n        \"question_id\": \"q7_3\",\n        \"value\": null\n      }\n    ]\n  },\n  \"status\": \"need_info\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"need_info\",\n    \"round\": 2,\n    \"questions\": [\n      \"q9_1\",\n      \"q3_1\",\n      \"q3_3\",\n      \"q7_1\"\n    ],\n    \"reason\": \"нужно понять доходы и долг\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "need_info — нужны уточнения (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "3b20024c-03f4-49fa-93c7-8386e6815faf",
+      "type": "http",
+      "documentation": "Банк вопросов (AG-0014, proposed): блоки architecture §7.4, все семь типов. Формулировки — наши заглушки, не банк клиента 🔒. Экран «не удалось показать вопросы» на S7 — флажок «по умолчанию» на запасном 500; после первой загрузки банк в кэше приложения — ошибка видна после очистки данных или при новом id в ответе хода.",
+      "method": "get",
+      "endpoint": "api/v1/question-bank",
+      "responses": [
+        {
+          "uuid": "3858190e-390e-45f9-a2b9-cd95b9cacb87",
+          "body": "{\n  \"version\": \"mock-1\",\n  \"questions\": [\n    {\n      \"id\": \"q3_1\",\n      \"block\": \"debt\",\n      \"text\": \"Какой сейчас долг по алиментам?\",\n      \"type\": \"number\",\n      \"options\": [],\n      \"field\": \"debt.amount\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q3_2\",\n      \"block\": \"debt\",\n      \"text\": \"Когда возбудили производство?\",\n      \"type\": \"date\",\n      \"options\": [],\n      \"field\": \"enforcement.opened_at\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q3_3\",\n      \"block\": \"debt\",\n      \"text\": \"В каком регионе ведётся производство?\",\n      \"type\": \"region\",\n      \"options\": [],\n      \"field\": \"enforcement.region\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q3_5\",\n      \"block\": \"debt\",\n      \"text\": \"За какой период накопился долг?\",\n      \"type\": \"period\",\n      \"options\": [],\n      \"field\": \"debt.period\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q5_1\",\n      \"block\": \"debtor\",\n      \"text\": \"Чем занимается должник?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"official\",\n          \"label\": \"Работает официально\"\n        },\n        {\n          \"value\": \"unofficial\",\n          \"label\": \"Работает неофициально\"\n        },\n        {\n          \"value\": \"pension\",\n          \"label\": \"Получает пенсию\"\n        },\n        {\n          \"value\": \"disabled\",\n          \"label\": \"Получает пособие по инвалидности\"\n        },\n        {\n          \"value\": \"unemployed\",\n          \"label\": \"Не работает\"\n        },\n        {\n          \"value\": \"hidden_income\",\n          \"label\": \"Скрывает доходы\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"field\": \"debtor_profile.employment\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q5_6\",\n      \"block\": \"debtor\",\n      \"text\": \"Ездит ли должник на автомобиле?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"yes\",\n          \"label\": \"Да\"\n        },\n        {\n          \"value\": \"no\",\n          \"label\": \"Нет\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"field\": \"debtor_profile.drives_car\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q7_1\",\n      \"block\": \"bailiff\",\n      \"text\": \"Что пристав делал в последний раз?\",\n      \"type\": \"text\",\n      \"options\": [],\n      \"field\": \"bailiff_work.last_actions\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q7_2\",\n      \"block\": \"bailiff\",\n      \"text\": \"Что мешает взысканию?\",\n      \"type\": \"multi\",\n      \"options\": [\n        {\n          \"value\": \"inaction\",\n          \"label\": \"Пристав ничего не делает\"\n        },\n        {\n          \"value\": \"formal_replies\",\n          \"label\": \"Отвечает отписками\"\n        },\n        {\n          \"value\": \"unlawful_orders\",\n          \"label\": \"Выносит незаконные постановления\"\n        },\n        {\n          \"value\": \"no_response\",\n          \"label\": \"Не отвечает на обращения\"\n        },\n        {\n          \"value\": \"other\",\n          \"label\": \"Другое\"\n        }\n      ],\n      \"field\": \"bailiff_work.problems\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q7_3\",\n      \"block\": \"bailiff\",\n      \"text\": \"Какие документы у вас на руках?\",\n      \"type\": \"multi\",\n      \"options\": [\n        {\n          \"value\": \"opening_order\",\n          \"label\": \"Постановление о возбуждении\"\n        },\n        {\n          \"value\": \"debt_calc\",\n          \"label\": \"Расчёт задолженности\"\n        },\n        {\n          \"value\": \"refusals\",\n          \"label\": \"Отказы пристава\"\n        },\n        {\n          \"value\": \"complaints_and_replies\",\n          \"label\": \"Жалобы и ответы на них\"\n        },\n        {\n          \"value\": \"other\",\n          \"label\": \"Другое\"\n        }\n      ],\n      \"field\": \"bailiff_work.documents_on_hand\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q9_1\",\n      \"block\": \"business\",\n      \"text\": \"Должник — ИП или директор фирмы?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"ip\",\n          \"label\": \"ИП\"\n        },\n        {\n          \"value\": \"llc_director\",\n          \"label\": \"Директор фирмы\"\n        },\n        {\n          \"value\": \"no\",\n          \"label\": \"Нет\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"field\": \"debtor_profile.is_entrepreneur\",\n      \"ask_when\": \"always\"\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Банк вопросов",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "90b2a73d-1d84-43d4-b94c-766c16d9c275",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "1c8b6682-8638-4f00-be23-d72ad55978ee",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -1713,6 +1945,10 @@
     },
     {
       "type": "route",
+      "uuid": "7378a7a8-32c3-47ae-92b6-dce25441c9b0"
+    },
+    {
+      "type": "route",
       "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20a003"
     },
     {
@@ -1734,6 +1970,10 @@
     {
       "type": "route",
       "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20a008"
+    },
+    {
+      "type": "route",
+      "uuid": "3b20024c-03f4-49fa-93c7-8386e6815faf"
     }
   ],
   "proxyMode": false,
