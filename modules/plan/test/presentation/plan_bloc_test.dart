@@ -30,6 +30,7 @@ void main() {
     facts: PlanFixture.caseEntity().facts,
     catalog: PlanFixture.catalog,
     resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+    today: PlanFixture.today,
   );
   const stop = PlanStopped(
     reason: StopReason.abroad,

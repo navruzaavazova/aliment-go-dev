@@ -192,6 +192,22 @@ void main() {
       );
     });
 
+    testWidgets('срок прошёл — ни бейджа, ни даты: относительный срок, «—»', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.ready(PlanFixture.waiting(), today: DateTime(2026, 11, 2)),
+      );
+
+      await harness.pump(tester, surfaceSize: const Size(402, 1400));
+
+      expect(find.byType(WaitBadge), findsNothing);
+      expect(find.textContaining('16 раб. дней с вручения'), findsOneWidget);
+      final strip = tester.widget<MetricStrip>(find.byType(MetricStrip));
+      expect(strip.items.last.value, '—');
+      expect(strip.items.last.isMuted, isTrue);
+    });
+
     testWidgets('одна кнопка и подпись «Скачивать нечего…»', (tester) async {
       await harness.pump(tester);
 

@@ -9,8 +9,9 @@ import 'package:reference/reference.dart';
 ///   пропускает) — «сейчас», чтобы шаг не потерялся.
 /// - Статус строки: нет шаблона — `noTemplate`; `missing_fields` не пуст —
 ///   `missing`; иначе `ready`. `template_id`, которого нет в каталоге, скрыт.
-/// - Дата срока — [DeadlineResolver]; бейдж «ОТВЕТ ДО» — только у `wait`
-///   с датой; «ближайший срок» — минимальная посчитанная дата.
+/// - Дата срока — [DeadlineResolver]. Дата раньше сегодняшней — как
+///   непосчитанная: бейджа нет, срок относительный (⏳ Q42). Бейдж «ОТВЕТ ДО» —
+///   только у `wait` с датой; «ближайший срок» — минимальная из оставшихся.
 abstract final class PlanGrouping {
   static PlanScreenData build({
     required Plan plan,
@@ -18,6 +19,7 @@ abstract final class PlanGrouping {
     required Facts facts,
     required Catalog catalog,
     required DeadlineResolver resolver,
+    required DateTime today,
   }) {
     final items = [
       for (final step in plan.steps)
@@ -27,6 +29,7 @@ abstract final class PlanGrouping {
           facts: facts,
           catalog: catalog,
           resolver: resolver,
+          today: today,
         ),
     ];
     final dates = [for (final item in items) ?item.dueDate]..sort();
@@ -79,9 +82,15 @@ abstract final class PlanGrouping {
     required Facts facts,
     required Catalog catalog,
     required DeadlineResolver resolver,
+    required DateTime today,
   }) {
     final deadline = step.deadline;
-    final dueDate = deadline == null ? null : resolver.resolve(deadline, facts);
+    final resolved = deadline == null
+        ? null
+        : resolver.resolve(deadline, facts);
+    final dueDate = resolved == null || resolved.isBefore(today)
+        ? null
+        : resolved;
 
     return PlanStepItem(
       number: step.n,

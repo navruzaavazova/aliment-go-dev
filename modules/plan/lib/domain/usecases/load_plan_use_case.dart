@@ -24,12 +24,16 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
     required this._caseRepository,
     required this._catalogRepository,
     required this._resolver,
+    required this._clock,
   });
 
   final TurnRepository _turnRepository;
   final CaseRepository _caseRepository;
   final CatalogRepository _catalogRepository;
   final DeadlineResolver _resolver;
+
+  /// «Сегодня» — прошедшие сроки не показываются как будущие (⏳ Q42).
+  final AppClock _clock;
 
   Turn? _turn;
   Case? _case;
@@ -54,6 +58,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
             facts: caseEntity.facts,
             catalog: catalog,
             resolver: _resolver,
+            today: _clock.today(),
           ),
         );
       case StopTurnResult(:final reason):

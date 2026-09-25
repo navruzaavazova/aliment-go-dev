@@ -88,13 +88,14 @@ class PlanHarness {
   late final PlanTestDiModule module = PlanTestDiModule(loadPlan, logger);
 
   /// План из фикстуры через настоящую группировку.
-  static PlanReady ready(Plan plan) => PlanReady(
+  static PlanReady ready(Plan plan, {DateTime? today}) => PlanReady(
     PlanGrouping.build(
       plan: plan,
       caseTitle: PlanFixture.caseTitle,
       facts: PlanFixture.caseEntity().facts,
       catalog: PlanFixture.catalog,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      today: today ?? PlanFixture.today,
     ),
   );
 

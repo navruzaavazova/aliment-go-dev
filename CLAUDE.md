@@ -190,6 +190,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 | Q29 | `mixed_variant` против «чипы + сумма» в дизайне S4.3 | анкета поле не заполняет, оно остаётся `null` — модель спросит на S7 |
 | Q37 | Делит ли правило клиента шаги на «сейчас» и «потом» | `PlanStep.phase` ставит модель; незнакомое — «сейчас» (D54) |
 | Q41 | Правило даты срока: день 0, перенос суток, от чего `refusal` | день вручения — день 0, сутки без переноса, `refusal` — от `response_at` (`DeadlineResolver`, D54) |
+| Q42 | Прошедший срок на S8 | как непосчитанный: без бейджа, срок относительный (`PlanGrouping`) |
 
 ## Документация (читать перед задачей — относящееся к ней)
 
@@ -201,7 +202,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 - [docs/design.md](docs/design.md) — дизайн-система: токены `Alg*`, статусы, каркас экрана, правила компонентов, чек-лист экрана
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — набросок HTTP API основного проекта (AG-0001): каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`); `Remote` и моки — только по `proposed` и `confirmed`
 - [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D54) с обоснованиями; не пересматривать молча
-- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q41) и риски
+- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q43) и риски
 - [docs/followups.md](docs/followups.md) — отложенные задачи
 - [docs/client/](docs/client/) — материалы клиента как есть, только чтение
 

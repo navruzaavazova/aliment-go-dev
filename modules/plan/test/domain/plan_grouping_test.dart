@@ -8,13 +8,15 @@ import '../support/plan_fixture.dart';
 void main() {
   final resolver = DeadlineResolver(WorkingDayCalendar.ru());
 
-  PlanScreenData build(Plan plan, {Facts? facts}) => PlanGrouping.build(
-    plan: plan,
-    caseTitle: PlanFixture.caseTitle,
-    facts: facts ?? PlanFixture.caseEntity().facts,
-    catalog: PlanFixture.catalog,
-    resolver: resolver,
-  );
+  PlanScreenData build(Plan plan, {Facts? facts, DateTime? today}) =>
+      PlanGrouping.build(
+        plan: plan,
+        caseTitle: PlanFixture.caseTitle,
+        facts: facts ?? PlanFixture.caseEntity().facts,
+        catalog: PlanFixture.catalog,
+        resolver: resolver,
+        today: today ?? PlanFixture.today,
+      );
 
   group('Группы', () {
     test('now → «сейчас», if с условием → «если», порядок шагов — модели', () {
@@ -171,6 +173,55 @@ void main() {
 
       expect(step.dueDate, DateTime(2026, 10, 12));
       expect(step.showsWaitBadge, isFalse);
+    });
+  });
+
+  group('Прошедший срок (⏳ Q42)', () {
+    test('дата раньше сегодня — как непосчитанная: без даты и бейджа', () {
+      final data = build(PlanFixture.waiting(), today: DateTime(2026, 10, 13));
+      final wait = data.groups.first.steps.first;
+
+      expect(wait.dueDate, isNull);
+      expect(wait.showsWaitBadge, isFalse);
+      expect(data.nearestDeadline, isNull);
+    });
+
+    test('срок сегодня — ещё не прошёл', () {
+      final data = build(PlanFixture.waiting(), today: DateTime(2026, 10, 12));
+
+      expect(data.groups.first.steps.first.showsWaitBadge, isTrue);
+      expect(data.nearestDeadline, DateTime(2026, 10, 12));
+    });
+
+    test('ближайший — из оставшихся, прошедшие не считаются', () {
+      final data = build(
+        PlanFixture.withDocuments(
+          steps: [
+            PlanFixture.step(
+              n: 1,
+              deadline: const Deadline(
+                kind: DeadlineKind.calendarDays,
+                value: 1,
+                from: DeadlineFrom.delivery,
+                submissionTemplateId: 'req_ip_status_info',
+              ),
+            ),
+            PlanFixture.step(
+              n: 2,
+              deadline: const Deadline(
+                kind: DeadlineKind.workingDays,
+                value: 16,
+                from: DeadlineFrom.delivery,
+                submissionTemplateId: 'req_ip_status_info',
+              ),
+            ),
+          ],
+        ),
+      );
+
+      // 18.09 + 1 сутки = 19.09 — прошло; 12.10 — впереди.
+      expect(data.groups.single.steps.first.dueDate, isNull);
+      expect(data.nearestDeadline, DateTime(2026, 10, 12));
     });
   });
 }

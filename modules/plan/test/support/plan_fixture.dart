@@ -12,6 +12,9 @@ abstract final class PlanFixture {
 
   static final DateTime createdAt = DateTime.utc(2026, 9, 19, 10);
 
+  /// «Сегодня» в тестах: до срока ответа 12 октября.
+  static final DateTime today = DateTime(2026, 9, 25);
+
   static final Catalog catalog = Catalog(
     version: 'v1',
     items: const [

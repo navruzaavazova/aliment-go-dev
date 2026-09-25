@@ -16,6 +16,11 @@ class _MockCases extends Mock implements CaseRepository {}
 
 class _MockCatalog extends Mock implements CatalogRepository {}
 
+class _FixedClock implements AppClock {
+  @override
+  DateTime now() => PlanFixture.today;
+}
+
 void main() {
   late _MockTurns turns;
   late _MockCases cases;
@@ -53,6 +58,7 @@ void main() {
       caseRepository: cases,
       catalogRepository: catalog,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      clock: _FixedClock(),
     );
     when(() => catalog.get(ensureIds: any(named: 'ensureIds')))
         .thenAnswer((_) async => PlanFixture.catalog);
@@ -110,6 +116,7 @@ void main() {
         caseRepository: cases,
         catalogRepository: catalog,
         resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+        clock: _FixedClock(),
       );
 
       expect(success(await useCase(target)), const PlanNotAvailable());
