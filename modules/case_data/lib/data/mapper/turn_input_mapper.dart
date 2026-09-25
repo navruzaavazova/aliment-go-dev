@@ -1,0 +1,30 @@
+import 'package:case_data/data/dto/answer_dto.dart';
+import 'package:case_data/data/dto/create_turn_request.dart';
+import 'package:case_data/domain/entities/question_answer.dart';
+import 'package:case_data/domain/entities/turn_input.dart';
+
+/// [TurnInput] → тело запуска хода.
+extension TurnInputMapper on TurnInput {
+  /// [UnsupportedTurnInput] отправить нельзя — это ошибка вызывающего:
+  /// экран с таким вводом «Повторить» не показывает.
+  CreateTurnRequest toRequest() => switch (this) {
+    MessageTurnInput(:final message) => CreateTurnRequest.message(message),
+    AnswersTurnInput(:final answers) => CreateTurnRequest.answers(
+      answers.map(_answer).toList(growable: false),
+    ),
+    UnsupportedTurnInput() => throw ArgumentError.value(
+      this,
+      'input',
+      'Ход с неподдерживаемым вводом не запускается',
+    ),
+  };
+
+  static AnswerDto _answer(QuestionAnswer answer) => AnswerDto(
+    questionId: answer.questionId,
+    value: switch (answer.value) {
+      StringAnswerValue(:final value) => value,
+      StringListAnswerValue(:final values) => values,
+      NullAnswerValue() => null,
+    },
+  );
+}

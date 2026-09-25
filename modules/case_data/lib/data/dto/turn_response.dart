@@ -8,8 +8,7 @@ part 'turn_response.g.dart';
 /// Ответ `GET /cases/{case_id}/turns/{turn_id}` и `POST …/cancel` — схема
 /// `Turn` контракта.
 ///
-/// `result` и `index` не маппятся: экранам ожидания и результата хватает
-/// статуса, разбор итога придёт с S7 и S8 (AG-0013). Enum'ы — доменные,
+/// `index` не маппится: экранам он не нужен. Enum'ы — доменные,
 /// как у `CaseResponse`.
 @JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
 class TurnResponse {
@@ -21,6 +20,7 @@ class TurnResponse {
     required this.createdAt,
     this.stage,
     this.failure,
+    this.result,
   });
 
   factory TurnResponse.fromJson(Map<String, dynamic> json) =>
@@ -44,6 +44,10 @@ class TurnResponse {
   final TurnStage? stage;
 
   final TurnFailureResponse? failure;
+
+  /// Сырой `TurnResult`: вариант — `oneOf` с дискриминатором `status` —
+  /// разбирает маппер, как и [input].
+  final Map<String, dynamic>? result;
 }
 
 /// Вложенный объект `failure` — почему ход упал.

@@ -1,9 +1,10 @@
+import 'package:case_data/domain/entities/question_answer.dart';
 import 'package:equatable/equatable.dart';
 
 /// Ввод хода (`Turn.input` контракта) — то, с чем ход был запущен.
 ///
-/// Нужен для повтора: черновик S5 стёрт после `202`, и «Повторить» берёт
-/// текст с сервера, а не из памяти экрана.
+/// Нужен для повтора: черновики S5 и S7 стёрты после `202`, и «Повторить»
+/// берёт ввод с сервера, а не из памяти экрана.
 sealed class TurnInput extends Equatable {
   const TurnInput();
 }
@@ -19,10 +20,20 @@ class MessageTurnInput extends TurnInput {
   List<Object?> get props => [message];
 }
 
-/// Ввод, который клиент этой версии повторить не может: ход с ответами
-/// на вопросы (`answers`) или незнакомый вариант от бэкенда. S6 в этом
-/// случае предлагает только «Вернуться к делу».
-// TODO(AG-0014): вариант `answers` — вместе с S7.
+/// Ответы на вопросы последнего `need_info` — ход с S7, не больше 4 (D8).
+class AnswersTurnInput extends TurnInput {
+  const AnswersTurnInput(this.answers);
+
+  final List<QuestionAnswer> answers;
+
+  @override
+  List<Object?> get props => [answers];
+}
+
+/// Ввод, который клиент этой версии повторить не может: незнакомый вариант
+/// от бэкенда или ответ формы, которой клиент не отправляет (число, период).
+/// S6 в этом случае предлагает только «Вернуться к делу»; запустить ход
+/// с ним нельзя.
 class UnsupportedTurnInput extends TurnInput {
   const UnsupportedTurnInput();
 

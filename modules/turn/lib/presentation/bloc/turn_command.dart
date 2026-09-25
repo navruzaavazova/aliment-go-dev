@@ -4,11 +4,12 @@ sealed class TurnCommand extends UiCommand {
   const TurnCommand();
 }
 
-/// Ход закончился — на экран результата по [status]: `ready` и `stop` — план
-/// S8, `need_info` — вопросы S7.
+/// Ход [turnId] закончился — на экран результата по [status]: `ready`
+/// и `stop` — план S8, `need_info` — вопросы S7.
 final class TurnOpenResultCommand extends TurnCommand {
-  const TurnOpenResultCommand(this.status);
+  const TurnOpenResultCommand({required this.turnId, required this.status});
 
+  final String turnId;
   final TurnStatus status;
 }
 

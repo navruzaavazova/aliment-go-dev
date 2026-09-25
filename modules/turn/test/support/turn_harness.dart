@@ -29,11 +29,20 @@ const Size turnSurfaceSize = Size(402, 874);
 /// Роутер-регистратор: запоминает выходы, никуда не ведёт.
 class FakeTurnRouter implements TurnRouter {
   final List<TurnStatus> results = <TurnStatus>[];
+
+  /// Ходы, по которым открывался результат, — парно с [results].
+  final List<String> resultTurnIds = <String>[];
   int caseCalls = 0;
 
   @override
-  void openResult(BuildContext context, {required TurnStatus status}) =>
-      results.add(status);
+  void openResult(
+    BuildContext context, {
+    required String turnId,
+    required TurnStatus status,
+  }) {
+    resultTurnIds.add(turnId);
+    results.add(status);
+  }
 
   @override
   void openCase(BuildContext context) => caseCalls++;

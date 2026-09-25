@@ -29,6 +29,7 @@ class ChecklistRow extends StatelessWidget {
     required this.checked,
     this.onChanged,
     this.variant = ChecklistVariant.checkbox,
+    this.isMuted = false,
     super.key,
   });
 
@@ -47,12 +48,17 @@ class ChecklistRow extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   final ChecklistVariant variant;
 
+  /// Приглушённая подпись: на вопрос уже ответили «Не знаю» (`QuestionCard`).
+  /// Строка нажимается как обычно — нажатие и есть новый ответ.
+  final bool isMuted;
+
   @override
   Widget build(BuildContext context) => switch (variant) {
     ChecklistVariant.checkbox => _CheckboxRow(
       title: title,
       checked: checked,
       onChanged: onChanged,
+      isMuted: isMuted,
     ),
     ChecklistVariant.fact => _FactRow(title: title),
   };
@@ -63,11 +69,13 @@ class _CheckboxRow extends StatelessWidget {
     required this.title,
     required this.checked,
     required this.onChanged,
+    required this.isMuted,
   });
 
   final String title;
   final bool checked;
   final ValueChanged<bool>? onChanged;
+  final bool isMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +100,11 @@ class _CheckboxRow extends StatelessWidget {
                 child: Text(
                   title,
                   style: AlgTypography.label.copyWith(
-                    color: checked ? colors.onSurface : colors.onSurfaceVariant,
+                    color: switch ((checked, isMuted)) {
+                      (true, _) => colors.onSurface,
+                      (false, true) => colors.onSurfaceDisabled,
+                      (false, false) => colors.onSurfaceVariant,
+                    },
                   ),
                 ),
               ),

@@ -55,6 +55,21 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get kitUnknownChoose => 'Выбрать';
+
+  @override
+  String kitQuestionTitle(int number, String question) {
+    return '$number · $question';
+  }
+
+  @override
+  String get kitQuestionMultiHint => 'Можно выбрать несколько';
+
+  @override
+  String get kitQuestionUnsupported =>
+      'Ответ на этот вопрос в приложении пока не ввести. Отметьте «Не знаю» — план учтёт это как допущение';
+
+  @override
   String get authWordmark => 'AlimentGo';
 
   @override
@@ -667,17 +682,32 @@ class AppLocalizationsRu extends AppLocalizations {
   String get turnBackToCase => 'Вернуться к делу';
 
   @override
+  String questionsTitle(int round) {
+    return 'Уточнение $round из 3';
+  }
+
+  @override
+  String get questionsSubtitle => 'Ответы уточняют план';
+
+  @override
+  String get questionsBanner =>
+      'Пара вопросов, которых не было в анкете. От ответов зависит набор документов.';
+
+  @override
+  String get questionsContinue => 'Продолжить';
+
+  @override
+  String get questionsErrorTitle => 'Не удалось показать вопросы';
+
+  @override
+  String get questionsErrorText =>
+      'Проверьте интернет и повторите — ответы, которые вы уже дали, сохранены.';
+
+  @override
   String get stubCaseHubTitle => 'Дело';
 
   @override
   String get stubCaseHubText => 'Экран дела появится вместе со списком дел';
-
-  @override
-  String get stubQuestionsTitle => 'Нужны уточнения';
-
-  @override
-  String get stubQuestionsText =>
-      'Экран уточняющих вопросов появится в следующей задаче';
 
   @override
   String get stubPlanTitle => 'План готов';

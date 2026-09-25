@@ -55,7 +55,7 @@ void main() {
 
     final response = await dataSource.createTurn(
       caseId: caseId,
-      request: const CreateTurnRequest(message: 'Пристав бездействует год'),
+      request: const CreateTurnRequest.message('Пристав бездействует год'),
       idempotencyKey: 'key-1',
     );
 
@@ -80,7 +80,7 @@ void main() {
     expect(
       () => dataSource.createTurn(
         caseId: caseId,
-        request: const CreateTurnRequest(message: 'текст'),
+        request: const CreateTurnRequest.message('текст'),
         idempotencyKey: 'key-1',
       ),
       throwsA(isA<NoConnectionFailure>()),

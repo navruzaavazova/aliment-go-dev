@@ -66,6 +66,32 @@
       }
     }
   },
+  "kitUnknownChoose": "Выбрать",
+  "@kitUnknownChoose": {
+    "description": "QuestionCard (S7): ссылка, которая снимает «Не знаю» с вопроса и возвращает выбор варианта — пара к «Ввести» у UnknownAnswerField. Черновик — ⏳ дизайнер (AG-0014)."
+  },
+  "kitQuestionTitle": "{number} · {question}",
+  "@kitQuestionTitle": {
+    "description": "QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      },
+      "question": {
+        "type": "String",
+        "example": "Чем занимается должник?"
+      }
+    }
+  },
+  "kitQuestionMultiHint": "Можно выбрать несколько",
+  "@kitQuestionMultiHint": {
+    "description": "QuestionCard (S7): подпись под заголовком вопроса с несколькими ответами (SPEC AG-0011 §6)."
+  },
+  "kitQuestionUnsupported": "Ответ на этот вопрос в приложении пока не ввести. Отметьте «Не знаю» — план учтёт это как допущение",
+  "@kitQuestionUnsupported": {
+    "description": "QuestionCard (S7): пояснение у вопроса типа, который приложение пока не показывает (текст, число, дата, период, регион) — единственный ответ «Не знаю». Черновик — ⏳ Q36, дизайнер (AG-0014)."
+  },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
     "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."
@@ -838,7 +864,37 @@
   },
   "turnBackToCase": "Вернуться к делу",
   "@turnBackToCase": {
-    "description": "S6-err (SPEC модуля 04 §5): второй выход с ошибки — на дело S3."
+    "description": "S6-err и экран ошибки S7 (SPEC модуля 04 §5): второй выход с ошибки — на дело S3."
+  },
+  "questionsTitle": "Уточнение {round} из 3",
+  "@questionsTitle": {
+    "description": "S7 (SPEC AG-0011 §6): заголовок шапки — номер раунда уточнений; раундов не больше трёх.",
+    "placeholders": {
+      "round": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "questionsSubtitle": "Ответы уточняют план",
+  "@questionsSubtitle": {
+    "description": "S7 (SPEC AG-0011 §6): подзаголовок шапки."
+  },
+  "questionsBanner": "Пара вопросов, которых не было в анкете. От ответов зависит набор документов.",
+  "@questionsBanner": {
+    "description": "S7 (SPEC AG-0011 §6): InfoBanner info над вопросами."
+  },
+  "questionsContinue": "Продолжить",
+  "@questionsContinue": {
+    "description": "S7 (SPEC AG-0011 §6): липкая кнопка — отправить ответы раунда; активна, когда у каждого вопроса есть ответ или «Не знаю»."
+  },
+  "questionsErrorTitle": "Не удалось показать вопросы",
+  "@questionsErrorTitle": {
+    "description": "S7: экран ошибки — банк вопросов не загрузился или ни одного вопроса раунда нет в банке. Черновик — ⏳ Q36, дизайнер (AG-0014)."
+  },
+  "questionsErrorText": "Проверьте интернет и повторите — ответы, которые вы уже дали, сохранены.",
+  "@questionsErrorText": {
+    "description": "S7: текст экрана ошибки вопросов. Черновик — ⏳ Q36, дизайнер (AG-0014)."
   },
   "stubCaseHubTitle": "Дело",
   "@stubCaseHubTitle": {
@@ -847,14 +903,6 @@
   "stubCaseHubText": "Экран дела появится вместе со списком дел",
   "@stubCaseHubText": {
     "description": "Заглушка S3 — пояснение. Черновик. TODO: удалить с приходом фичи дел."
-  },
-  "stubQuestionsTitle": "Нужны уточнения",
-  "@stubQuestionsTitle": {
-    "description": "Заглушка вопросов S7 — куда ведёт итог need_info. Черновик. TODO(AG-0014): удалить вместе с S7."
-  },
-  "stubQuestionsText": "Экран уточняющих вопросов появится в следующей задаче",
-  "@stubQuestionsText": {
-    "description": "Заглушка S7 — пояснение. Черновик. TODO(AG-0014): удалить вместе с S7."
   },
   "stubPlanTitle": "План готов",
   "@stubPlanTitle": {

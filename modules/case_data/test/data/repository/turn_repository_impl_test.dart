@@ -3,6 +3,7 @@ import 'package:case_data/data/dto/create_turn_request.dart';
 import 'package:case_data/data/dto/turn_accepted_response.dart';
 import 'package:case_data/data/dto/turn_response.dart';
 import 'package:case_data/data/repository/turn_repository_impl.dart';
+import 'package:case_data/domain/entities/question_answer.dart';
 import 'package:case_data/domain/entities/turn_failure_code.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_snapshot.dart';
@@ -47,7 +48,7 @@ void main() {
   final createdAt = DateTime.utc(2026, 9, 19, 10);
   const dateHeader = 'Sat, 19 Sep 2026 10:00:30 GMT';
 
-  setUpAll(() => registerFallbackValue(const CreateTurnRequest(message: '')));
+  setUpAll(() => registerFallbackValue(const CreateTurnRequest.message('')));
 
   setUp(() {
     remote = _MockRemoteDataSource();
@@ -77,9 +78,11 @@ void main() {
     ),
   );
 
-  Future<String> create() => repository.createTurn(
+  Future<String> create({
+    TurnInput input = const MessageTurnInput('Пристав бездействует'),
+  }) => repository.createTurn(
     caseId: caseId,
-    message: 'Пристав бездействует',
+    input: input,
     idempotencyKey: 'key-1',
   );
 
@@ -134,7 +137,64 @@ void main() {
                 ),
               ).captured.single
               as CreateTurnRequest;
-      expect(request.message, 'Пристав бездействует');
+      expect(request.toJson(), {'message': 'Пристав бездействует'});
+    });
+
+    test(
+      'ответы — answers в теле, «Не знаю» без unknown уходит null',
+      () async {
+        whenCreate().thenAnswer(
+          (_) async => const TurnAcceptedResponse(turnId: 'turn-1'),
+        );
+
+        await create(
+          input: const AnswersTurnInput([
+            QuestionAnswer(
+              questionId: 'q5_1',
+              value: StringAnswerValue('unknown'),
+            ),
+            QuestionAnswer(
+              questionId: 'q7_2',
+              value: StringListAnswerValue(['no_search', 'no_arrest']),
+            ),
+            QuestionAnswer(questionId: 'q8_1', value: NullAnswerValue()),
+          ]),
+        );
+
+        final request =
+            verify(
+                  () => remote.createTurn(
+                    caseId: caseId,
+                    request: captureAny(named: 'request'),
+                    idempotencyKey: 'key-1',
+                  ),
+                ).captured.single
+                as CreateTurnRequest;
+        expect(request.toJson(), {
+          'answers': [
+            {'question_id': 'q5_1', 'value': 'unknown'},
+            {
+              'question_id': 'q7_2',
+              'value': ['no_search', 'no_arrest'],
+            },
+            {'question_id': 'q8_1', 'value': null},
+          ],
+        });
+      },
+    );
+
+    test('UnsupportedTurnInput — ArgumentError, запроса нет', () {
+      expect(
+        () => create(input: const UnsupportedTurnInput()),
+        throwsArgumentError,
+      );
+      verifyNever(
+        () => remote.createTurn(
+          caseId: any(named: 'caseId'),
+          request: any(named: 'request'),
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      );
     });
 
     test('409 turn_in_progress — TurnInProgressFailure с turn_id', () {
@@ -219,13 +279,18 @@ void main() {
       expect(snapshot.turn.isProcessing, isFalse);
     });
 
-    test('ход с answers — UnsupportedTurnInput, повторить нельзя', () async {
+    test('ход с answers — AnswersTurnInput, его можно повторить', () async {
       whenGet().thenAnswer(
         (_) async => restResponse(
           turnResponse(
             input: const {
               'answers': [
                 {'question_id': 'q5_1', 'value': 'unemployed'},
+                {
+                  'question_id': 'q7_2',
+                  'value': ['no_search'],
+                },
+                {'question_id': 'q8_1', 'value': null},
               ],
             },
           ),
@@ -234,7 +299,20 @@ void main() {
 
       final snapshot = await getTurn();
 
-      expect(snapshot.turn.input, const UnsupportedTurnInput());
+      expect(
+        snapshot.turn.input,
+        const AnswersTurnInput([
+          QuestionAnswer(
+            questionId: 'q5_1',
+            value: StringAnswerValue('unemployed'),
+          ),
+          QuestionAnswer(
+            questionId: 'q7_2',
+            value: StringListAnswerValue(['no_search']),
+          ),
+          QuestionAnswer(questionId: 'q8_1', value: NullAnswerValue()),
+        ]),
+      );
     });
 
     test('нет заголовка Date — часы устройства и warning', () async {

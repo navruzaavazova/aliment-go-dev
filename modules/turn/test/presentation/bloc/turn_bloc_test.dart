@@ -26,6 +26,9 @@ void main() {
 
   const target = TurnTarget(caseId: 'case-1', turnId: 'turn-1');
   const message = MessageTurnInput('Пристав бездействует');
+  const answers = AnswersTurnInput([
+    QuestionAnswer(questionId: 'q5_1', value: StringAnswerValue('unknown')),
+  ]);
   final createdAt = DateTime.utc(2026, 9, 19, 10);
 
   setUpAll(() {
@@ -156,7 +159,9 @@ void main() {
         bloc.add(const TurnWatchRequested());
         await pumpEventQueue();
 
-        expect((commands.single as TurnOpenResultCommand).status, status);
+        final command = commands.single as TurnOpenResultCommand;
+        expect(command.status, status);
+        expect(command.turnId, 'turn-1');
         await bloc.close();
       });
     }
@@ -257,10 +262,10 @@ void main() {
       bloc.add(const TurnCancelTapped());
       await pumpEventQueue();
 
-      expect(
-        (commands.single as TurnOpenResultCommand).status,
-        TurnStatus.ready,
-      );
+      final command = commands.single as TurnOpenResultCommand;
+      expect(command.status, TurnStatus.ready);
+      // Результат того хода, за которым следил экран.
+      expect(command.turnId, 'turn-1');
       await bloc.close();
     });
 
@@ -328,7 +333,35 @@ void main() {
     );
 
     blocTest<TurnBloc, TurnState>(
-      'ход с ответами повторить нечем — остаётся только выход к делу',
+      'ход с ответами повторяется теми же ответами',
+      setUp: () {
+        whenWatchRuns([
+          [TurnFinished(turn(status: TurnStatus.failed, input: answers))],
+          [progress()],
+        ]);
+        whenRestart().thenAnswer(
+          (_) async => const Result<AppFailure, String>.success('turn-2'),
+        );
+      },
+      build: build,
+      act: (bloc) async {
+        bloc.add(const TurnWatchRequested());
+        await pumpEventQueue();
+        bloc.add(const TurnRetryTapped());
+        await pumpEventQueue();
+      },
+      verify: (bloc) {
+        expect(bloc.state.target.turnId, 'turn-2');
+        verify(
+          () => restartTurn(
+            const RestartTurnParams(caseId: 'case-1', input: answers),
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<TurnBloc, TurnState>(
+      'незнакомый ввод повторить нечем — остаётся только выход к делу',
       setUp: () => whenWatch([
         TurnFinished(
           turn(status: TurnStatus.failed, input: const UnsupportedTurnInput()),
@@ -391,10 +424,10 @@ void main() {
         ..add(const TurnRetryNowTapped());
       await pumpEventQueue();
 
-      expect(
-        (commands.single as TurnOpenResultCommand).status,
-        TurnStatus.needInfo,
-      );
+      final command = commands.single as TurnOpenResultCommand;
+      expect(command.status, TurnStatus.needInfo);
+      // Результат того хода, за которым следил экран.
+      expect(command.turnId, 'turn-1');
       verifyNever(() => restartTurn(any()));
       await bloc.close();
     });

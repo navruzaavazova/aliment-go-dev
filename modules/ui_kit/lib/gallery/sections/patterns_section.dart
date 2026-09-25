@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/cards/plan_skeleton.dart';
+import 'package:ui_kit/cards/question_card.dart';
 import 'package:ui_kit/cards/requirements_card.dart';
 import 'package:ui_kit/chips/rule_chips.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
@@ -7,13 +8,37 @@ import 'package:ui_kit/lists/doc_row.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 
 /// Секция «Доменные паттерны» (design.md §5.2): паттерны экранов, которые
-/// попали в кит вместе с фичей — сейчас вход (AG-0006).
+/// попали в кит вместе с фичей: вход (AG-0006), ожидание S6 (AG-0013),
+/// вопросы S7 (AG-0014).
 class PatternsSection extends StatelessWidget {
   const PatternsSection({super.key});
 
   static const String _length = 'От 8 символов';
   static const String _digit = 'Есть цифра';
   static const String _capital = 'Желательно — заглавная';
+
+  static const String _employment = 'Чем занимается должник?';
+  static const String _known = 'Что известно о должнике?';
+
+  static const List<QuestionCardOption> _employmentOptions =
+      <QuestionCardOption>[
+        QuestionCardOption(label: 'Работает официально', isSelected: false),
+        QuestionCardOption(label: 'Работает неофициально', isSelected: true),
+        QuestionCardOption(label: 'ИП или директор фирмы', isSelected: false),
+        QuestionCardOption(label: 'Не работает', isSelected: false),
+      ];
+
+  static const List<QuestionCardOption> _employmentUnanswered =
+      <QuestionCardOption>[
+        QuestionCardOption(label: 'Работает официально', isSelected: false),
+        QuestionCardOption(label: 'Работает неофициально', isSelected: false),
+        QuestionCardOption(label: 'ИП или директор фирмы', isSelected: false),
+        QuestionCardOption(label: 'Не работает', isSelected: false),
+      ];
+
+  static void _noop() {}
+
+  static void _noopOption(int _) {}
 
   @override
   Widget build(BuildContext context) => const GallerySection(
@@ -79,6 +104,68 @@ class PatternsSection extends StatelessWidget {
       GallerySpecimen(
         label: 'PlanSkeleton — ожидание разбора S6: три шага, третий приглушён',
         child: PlanSkeleton(),
+      ),
+      GallerySpecimen(
+        label: 'QuestionCard — один ответ: радио-строки и «Не знаю» ссылкой',
+        child: QuestionCard(
+          number: 1,
+          question: _employment,
+          kind: QuestionCardKind.single,
+          options: _employmentOptions,
+          isUnknown: false,
+          onOptionTap: _noopOption,
+          onUnknownTap: _noop,
+          onChooseTap: _noop,
+        ),
+      ),
+      GallerySpecimen(
+        label: 'QuestionCard — несколько ответов: чекбоксы и подпись',
+        child: QuestionCard(
+          number: 2,
+          question: _known,
+          kind: QuestionCardKind.multi,
+          options: <QuestionCardOption>[
+            QuestionCardOption(label: 'Ездит на автомобиле', isSelected: true),
+            QuestionCardOption(
+              label: 'Вступил в новый брак',
+              isSelected: false,
+            ),
+            QuestionCardOption(
+              label: 'Есть недвижимость или доля в фирме',
+              isSelected: false,
+            ),
+          ],
+          isUnknown: false,
+          onOptionTap: _noopOption,
+          onUnknownTap: _noop,
+          onChooseTap: _noop,
+        ),
+      ),
+      GallerySpecimen(
+        label: 'QuestionCard — отмечено «Не знаю»: варианты гаснут, «Выбрать»',
+        child: QuestionCard(
+          number: 1,
+          question: _employment,
+          kind: QuestionCardKind.single,
+          options: _employmentUnanswered,
+          isUnknown: true,
+          onOptionTap: _noopOption,
+          onUnknownTap: _noop,
+          onChooseTap: _noop,
+        ),
+      ),
+      GallerySpecimen(
+        label: 'QuestionCard — тип без поля: пояснение и только «Не знаю»',
+        child: QuestionCard(
+          number: 3,
+          question: 'Какой сейчас долг по алиментам?',
+          kind: QuestionCardKind.unsupported,
+          options: <QuestionCardOption>[],
+          isUnknown: false,
+          onOptionTap: _noopOption,
+          onUnknownTap: _noop,
+          onChooseTap: _noop,
+        ),
       ),
     ],
   );

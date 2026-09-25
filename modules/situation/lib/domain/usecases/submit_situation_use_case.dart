@@ -76,7 +76,7 @@ class SubmitSituationUseCase extends UseCase<SubmitOutcome, SituationInput> {
     try {
       final turnId = await _turnRepository.createTurn(
         caseId: caseId,
-        message: message,
+        input: MessageTurnInput(message),
         idempotencyKey: idempotencyKey,
       );
       await _draftRepository.remove(caseId);

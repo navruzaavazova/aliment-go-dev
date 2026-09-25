@@ -37,7 +37,7 @@ void main() {
   When<Future<String>> whenCreate() => when(
     () => turns.createTurn(
       caseId: any(named: 'caseId'),
-      message: any(named: 'message'),
+      input: any(named: 'input'),
       idempotencyKey: any(named: 'idempotencyKey'),
     ),
   );
@@ -45,10 +45,12 @@ void main() {
   List<String> sentKeys() => verify(
     () => turns.createTurn(
       caseId: caseId,
-      message: any(named: 'message'),
+      input: any(named: 'input'),
       idempotencyKey: captureAny(named: 'idempotencyKey'),
     ),
   ).captured.cast<String>();
+
+  setUpAll(() => registerFallbackValue(const MessageTurnInput(message)));
 
   setUp(() {
     SituationDraftRepositoryImpl.resetQueue();
@@ -101,7 +103,7 @@ void main() {
     verify(
       () => turns.createTurn(
         caseId: caseId,
-        message: message,
+        input: const MessageTurnInput(message),
         idempotencyKey: 'uuid-1',
       ),
     ).called(1);

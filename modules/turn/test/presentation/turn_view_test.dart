@@ -139,6 +139,7 @@ void main() {
     await harness.pump(tester);
 
     expect(harness.router.results, <TurnStatus>[TurnStatus.needInfo]);
+    expect(harness.router.resultTurnIds, <String>[TurnHarness.turnId]);
   });
 
   testWidgets('крупный шрифт: ничего не переполняется', (tester) async {

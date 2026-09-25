@@ -111,7 +111,9 @@ class TurnBloc extends BaseBloc<TurnEvent, TurnState>
       case TurnStatus.needInfo:
       case TurnStatus.processing:
       case TurnStatus.unknown:
-        addUiCommand(TurnOpenResultCommand(turn.status));
+        addUiCommand(
+          TurnOpenResultCommand(turnId: turn.id, status: turn.status),
+        );
     }
   }
 
@@ -161,7 +163,9 @@ class TurnBloc extends BaseBloc<TurnEvent, TurnState>
         addUiCommand(const TurnOpenCaseCommand());
       // Гонка отмены и готовности: план уже есть, и его надо показать.
       case TurnAlreadyFinished(:final status):
-        addUiCommand(TurnOpenResultCommand(status));
+        addUiCommand(
+          TurnOpenResultCommand(turnId: state.target.turnId, status: status),
+        );
     }
   }
 
@@ -213,16 +217,19 @@ class TurnBloc extends BaseBloc<TurnEvent, TurnState>
 
   /// Результат готов — уводим на него; повторять уже нечего.
   bool _openResult(TurnStatus status) {
-    addUiCommand(TurnOpenResultCommand(status));
+    addUiCommand(
+      TurnOpenResultCommand(turnId: state.target.turnId, status: status),
+    );
 
     return false;
   }
 
-  /// Новый ход с вводом прошлого. Ввода нет (первый ответ ещё не пришёл)
-  /// или это ход с ответами — повторять нечем, остаётся «Вернуться к делу».
+  /// Новый ход с вводом прошлого — ситуацией или ответами. Ввода нет (первый
+  /// ответ ещё не пришёл) или клиент его не знает — повторять нечем,
+  /// остаётся «Вернуться к делу».
   Future<void> _restart(Emitter<TurnState> emit) async {
     final input = state.input;
-    if (input is! MessageTurnInput) {
+    if (input == null || input is UnsupportedTurnInput) {
       emit(state.toError(TurnErrorKind.missing));
 
       return;

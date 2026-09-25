@@ -17,6 +17,9 @@ dependencies:
   case_data:
     path: ../case_data
 
+  # MapEquality: тот же выбор на S7 — тот же ключ идемпотентности.
+  collection: 1.19.1
+
   # DI-модуль, BaseBloc, словарь, UuidGenerator.
   common_base:
     path: ../../packages/common_base
@@ -25,12 +28,19 @@ dependencies:
   core_contracts:
     path: ../../packages/core_contracts
 
+  # RestClientService — банк вопросов.
+  network:
+    path: ../../packages/network
+
   # Компоненты и токены кита.
   ui_kit:
     path: ../ui_kit
 
   # Состояния, события и доменные модели — сравнимые объекты.
   equatable: 2.1.0
+
+  # Аннотации DTO банка вопросов; сами toJson/fromJson генерирует json_serializable.
+  json_annotation: 4.12.0
 
 dev_dependencies:
   flutter_test:
@@ -39,6 +49,10 @@ dev_dependencies:
   # Поллинг в тестах — без реальных таймеров.
   fake_async: 1.3.3
   mocktail: 1.0.5
+
+  # Кодогенерация — `fvm dart run melos run gen`.
+  build_runner: 2.16.1
+  json_serializable: 6.14.1
 
 flutter:
   # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки

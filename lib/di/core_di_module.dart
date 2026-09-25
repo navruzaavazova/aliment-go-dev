@@ -17,6 +17,7 @@ import 'package:network/network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:situation/situation.dart';
 import 'package:tokens/tokens.dart';
+import 'package:turn/turn.dart';
 
 /// Core-модуль приложения: инфраструктура, общая для всех фич.
 /// Регистрируется один раз в bootstrap через `BaseDiModule.initDi`.
@@ -143,6 +144,11 @@ class CoreDiModule extends BaseDiModule {
             secureStorage: getIt<SecureStorage>(),
             localStorage: getIt<LocalStorage>(),
             uuid: getIt<UuidGenerator>(),
+            logger: getIt<Logger>(),
+          ),
+          // Черновик ответов S7 (AG-0014).
+          TurnLocalReset(
+            localStorage: getIt<LocalStorage>(),
             logger: getIt<Logger>(),
           ),
         ],

@@ -9,7 +9,7 @@ import 'package:network/network.dart';
 /// ответ с `detail.code` — `ServerFailure<ServerError>` при любом статусе,
 /// кроме 401 (D42).
 abstract interface class TurnsRemoteDataSource {
-  /// `POST` [TurnUrls.turns] с ситуацией и `Idempotency-Key`.
+  /// `POST` [TurnUrls.turns] с ситуацией или ответами и `Idempotency-Key`.
   Future<TurnAcceptedResponse> createTurn({
     required String caseId,
     required CreateTurnRequest request,

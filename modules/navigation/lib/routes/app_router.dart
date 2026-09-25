@@ -18,7 +18,7 @@ import 'package:navigation/screen_wrappers/intake_writ_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/login_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/plan_stub_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/questions_stub_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/questions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/register_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/situation_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/start_screen_wrapper.dart';
@@ -121,9 +121,8 @@ class AppRouter extends RootStackRouter {
       path: '/case',
       guards: <AutoRouteGuard>[authGuard],
     ),
-    // TODO(AG-0014): заглушка вопросов S7 — до экрана уточнений.
     AutoRoute(
-      page: QuestionsStubRoute.page,
+      page: QuestionsRoute.page,
       path: '/questions',
       guards: <AutoRouteGuard>[authGuard],
     ),
