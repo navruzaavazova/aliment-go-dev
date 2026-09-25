@@ -345,50 +345,61 @@ class PlanStubRouteArgs {
 }
 
 /// generated route for
-/// [QuestionsStubScreenWrapper]
-class QuestionsStubRoute extends PageRouteInfo<QuestionsStubRouteArgs> {
-  QuestionsStubRoute({
+/// [QuestionsScreenWrapper]
+class QuestionsRoute extends PageRouteInfo<QuestionsRouteArgs> {
+  QuestionsRoute({
     required String caseId,
+    required String turnId,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         QuestionsStubRoute.name,
-         args: QuestionsStubRouteArgs(caseId: caseId, key: key),
+         QuestionsRoute.name,
+         args: QuestionsRouteArgs(caseId: caseId, turnId: turnId, key: key),
          initialChildren: children,
        );
 
-  static const String name = 'QuestionsStubRoute';
+  static const String name = 'QuestionsRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<QuestionsStubRouteArgs>();
-      return QuestionsStubScreenWrapper(caseId: args.caseId, key: args.key);
+      final args = data.argsAs<QuestionsRouteArgs>();
+      return QuestionsScreenWrapper(
+        caseId: args.caseId,
+        turnId: args.turnId,
+        key: args.key,
+      );
     },
   );
 }
 
-class QuestionsStubRouteArgs {
-  const QuestionsStubRouteArgs({required this.caseId, this.key});
+class QuestionsRouteArgs {
+  const QuestionsRouteArgs({
+    required this.caseId,
+    required this.turnId,
+    this.key,
+  });
 
   final String caseId;
+
+  final String turnId;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'QuestionsStubRouteArgs{caseId: $caseId, key: $key}';
+    return 'QuestionsRouteArgs{caseId: $caseId, turnId: $turnId, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    if (other is! QuestionsStubRouteArgs) return false;
-    return caseId == other.caseId && key == other.key;
+    if (other is! QuestionsRouteArgs) return false;
+    return caseId == other.caseId && turnId == other.turnId && key == other.key;
   }
 
   @override
-  int get hashCode => caseId.hashCode ^ key.hashCode;
+  int get hashCode => caseId.hashCode ^ turnId.hashCode ^ key.hashCode;
 }
 
 /// generated route for

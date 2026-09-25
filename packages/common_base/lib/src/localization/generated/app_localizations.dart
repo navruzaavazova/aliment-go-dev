@@ -1252,11 +1252,47 @@ abstract class AppLocalizations {
   /// **'Анкета и описание сохранены — заполнять заново не придётся'**
   String get turnErrorFooter;
 
-  /// S6-err (SPEC модуля 04 §5): второй выход с ошибки — на дело S3.
+  /// S6-err и экран ошибки S7 (SPEC модуля 04 §5): второй выход с ошибки — на дело S3.
   ///
   /// In ru, this message translates to:
   /// **'Вернуться к делу'**
   String get turnBackToCase;
+
+  /// S7 (SPEC AG-0011 §6): заголовок шапки — номер раунда уточнений; раундов не больше трёх.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уточнение {round} из 3'**
+  String questionsTitle(int round);
+
+  /// S7 (SPEC AG-0011 §6): подзаголовок шапки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответы уточняют план'**
+  String get questionsSubtitle;
+
+  /// S7 (SPEC AG-0011 §6): InfoBanner info над вопросами.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пара вопросов, которых не было в анкете. От ответов зависит набор документов.'**
+  String get questionsBanner;
+
+  /// S7 (SPEC AG-0011 §6): липкая кнопка — отправить ответы раунда; активна, когда у каждого вопроса есть ответ или «Не знаю».
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get questionsContinue;
+
+  /// S7: экран ошибки — банк вопросов не загрузился или ни одного вопроса раунда нет в банке. Черновик — ⏳ Q36, дизайнер (AG-0014).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось показать вопросы'**
+  String get questionsErrorTitle;
+
+  /// S7: текст экрана ошибки вопросов. Черновик — ⏳ Q36, дизайнер (AG-0014).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте интернет и повторите — ответы, которые вы уже дали, сохранены.'**
+  String get questionsErrorText;
 
   /// Заглушка хаба дела S3 — куда ведут выходы S6. Черновик. TODO: удалить с приходом фичи дел.
   ///
@@ -1269,18 +1305,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Экран дела появится вместе со списком дел'**
   String get stubCaseHubText;
-
-  /// Заглушка вопросов S7 — куда ведёт итог need_info. Черновик. TODO(AG-0014): удалить вместе с S7.
-  ///
-  /// In ru, this message translates to:
-  /// **'Нужны уточнения'**
-  String get stubQuestionsTitle;
-
-  /// Заглушка S7 — пояснение. Черновик. TODO(AG-0014): удалить вместе с S7.
-  ///
-  /// In ru, this message translates to:
-  /// **'Экран уточняющих вопросов появится в следующей задаче'**
-  String get stubQuestionsText;
 
   /// Заглушка плана S8 — куда ведут итоги ready и stop. Черновик. TODO: удалить вместе с экраном плана.
   ///

@@ -159,7 +159,9 @@ void main() {
         bloc.add(const TurnWatchRequested());
         await pumpEventQueue();
 
-        expect((commands.single as TurnOpenResultCommand).status, status);
+        final command = commands.single as TurnOpenResultCommand;
+        expect(command.status, status);
+        expect(command.turnId, 'turn-1');
         await bloc.close();
       });
     }
@@ -260,10 +262,10 @@ void main() {
       bloc.add(const TurnCancelTapped());
       await pumpEventQueue();
 
-      expect(
-        (commands.single as TurnOpenResultCommand).status,
-        TurnStatus.ready,
-      );
+      final command = commands.single as TurnOpenResultCommand;
+      expect(command.status, TurnStatus.ready);
+      // Результат того хода, за которым следил экран.
+      expect(command.turnId, 'turn-1');
       await bloc.close();
     });
 
@@ -422,10 +424,10 @@ void main() {
         ..add(const TurnRetryNowTapped());
       await pumpEventQueue();
 
-      expect(
-        (commands.single as TurnOpenResultCommand).status,
-        TurnStatus.needInfo,
-      );
+      final command = commands.single as TurnOpenResultCommand;
+      expect(command.status, TurnStatus.needInfo);
+      // Результат того хода, за которым следил экран.
+      expect(command.turnId, 'turn-1');
       verifyNever(() => restartTurn(any()));
       await bloc.close();
     });

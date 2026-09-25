@@ -54,8 +54,8 @@ class _TurnViewState extends State<TurnView>
     final router = widget.router;
 
     switch (command) {
-      case TurnOpenResultCommand(:final status):
-        router.openResult(context, status: status);
+      case TurnOpenResultCommand(:final turnId, :final status):
+        router.openResult(context, turnId: turnId, status: status);
       case TurnOpenCaseCommand():
         router.openCase(context);
       case TurnNoConnectionCommand():

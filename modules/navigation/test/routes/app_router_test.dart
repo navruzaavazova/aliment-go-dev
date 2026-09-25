@@ -78,7 +78,7 @@ void main() {
       const protected = <String>[
         TurnRoute.name,
         CaseHubStubRoute.name,
-        QuestionsStubRoute.name,
+        QuestionsRoute.name,
         PlanStubRoute.name,
       ];
 

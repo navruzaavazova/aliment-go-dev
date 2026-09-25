@@ -111,7 +111,9 @@ class TurnBloc extends BaseBloc<TurnEvent, TurnState>
       case TurnStatus.needInfo:
       case TurnStatus.processing:
       case TurnStatus.unknown:
-        addUiCommand(TurnOpenResultCommand(turn.status));
+        addUiCommand(
+          TurnOpenResultCommand(turnId: turn.id, status: turn.status),
+        );
     }
   }
 
@@ -161,7 +163,9 @@ class TurnBloc extends BaseBloc<TurnEvent, TurnState>
         addUiCommand(const TurnOpenCaseCommand());
       // Гонка отмены и готовности: план уже есть, и его надо показать.
       case TurnAlreadyFinished(:final status):
-        addUiCommand(TurnOpenResultCommand(status));
+        addUiCommand(
+          TurnOpenResultCommand(turnId: state.target.turnId, status: status),
+        );
     }
   }
 
@@ -213,7 +217,9 @@ class TurnBloc extends BaseBloc<TurnEvent, TurnState>
 
   /// Результат готов — уводим на него; повторять уже нечего.
   bool _openResult(TurnStatus status) {
-    addUiCommand(TurnOpenResultCommand(status));
+    addUiCommand(
+      TurnOpenResultCommand(turnId: state.target.turnId, status: status),
+    );
 
     return false;
   }
