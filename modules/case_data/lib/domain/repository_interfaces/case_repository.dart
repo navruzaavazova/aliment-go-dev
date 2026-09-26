@@ -1,7 +1,7 @@
 import 'package:case_data/domain/entities/case.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 
-/// Дело на сервере: создание и правка фактов.
+/// Дело на сервере: создание, правка фактов и чтение.
 ///
 /// Ошибки — `AppFailure` (`ServerFailure` с кодом при любом статусе,
 /// кроме 401, — D42); `Result` собирает use case, как и везде в проекте.
@@ -17,4 +17,11 @@ abstract interface class CaseRepository {
 
   /// `PATCH /api/v1/cases/{case_id}/facts` — merge-patch по фактам.
   Future<Case> patchFacts({required String caseId, required FactsPatch patch});
+
+  /// `GET /api/v1/cases/{case_id}` — дело целиком.
+  ///
+  /// В ответе ПДн: дело живёт в памяти экрана, на устройстве не кэшируется
+  /// (AG-0015). `404 case_not_found` — `CaseNotFoundFailure`: дело удалено,
+  /// повторять нечего.
+  Future<Case> getCase({required String caseId});
 }

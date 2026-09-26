@@ -3,10 +3,14 @@
 ///
 /// Чистый Dart, без Flutter и плагинов — намеренно (D16, D46): в основном
 /// проекте ядро переезжает на бэкенд или служит эталоном порта. Сюда же придут
-/// `Pseudonymizer`, `TurnValidator`, `WorkingDayCalendar` и `PromptBuilder`.
+/// `Pseudonymizer`, `TurnValidator` и `PromptBuilder`.
 library;
 
+export 'calendar/production_calendar_year.dart';
+export 'calendar/ru_production_calendar_2026.dart';
 export 'domain/child_age.dart';
+export 'domain/deadline_resolver.dart';
+export 'domain/working_day_calendar.dart';
 export 'json/date_only_json.dart';
 export 'models/alimony.dart';
 export 'models/child.dart';
@@ -15,12 +19,25 @@ export 'models/debt.dart';
 export 'models/debtor.dart';
 export 'models/enforcement.dart';
 export 'models/enums/alimony_kind.dart';
+export 'models/enums/deadline_from.dart';
+export 'models/enums/deadline_kind.dart';
 export 'models/enums/enforcement_status.dart';
+export 'models/enums/plan_algorithm.dart';
+export 'models/enums/plan_phase.dart';
+export 'models/enums/step_kind.dart';
+export 'models/enums/stop_reason.dart';
 export 'models/enums/submission_channel.dart';
 export 'models/enums/submission_response.dart';
 export 'models/enums/writ_type.dart';
 export 'models/enums/yes_no_unknown.dart';
 export 'models/facts.dart';
 export 'models/osp.dart';
+export 'models/plan/deadline.dart';
+export 'models/plan/plan.dart';
+export 'models/plan/plan_document.dart';
+export 'models/plan/plan_step.dart';
+export 'models/plan/plan_warning.dart';
+export 'models/plan/step_condition.dart';
+export 'models/situation.dart';
 export 'models/submission.dart';
 export 'models/writ.dart';

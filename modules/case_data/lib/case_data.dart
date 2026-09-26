@@ -20,6 +20,7 @@ export 'domain/entities/turn_result.dart';
 export 'domain/entities/turn_snapshot.dart';
 export 'domain/entities/turn_stage.dart';
 export 'domain/entities/turn_status.dart';
+export 'domain/failures/case_not_found_failure.dart';
 export 'domain/failures/turn_in_progress_failure.dart';
 export 'domain/failures/turn_not_cancellable_failure.dart';
 export 'domain/failures/turn_not_found_failure.dart';

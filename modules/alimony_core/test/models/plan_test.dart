@@ -1,0 +1,151 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:test/test.dart';
+
+Map<String, dynamic> _planJson({
+  Map<String, dynamic>? step,
+  String algorithm = 'base',
+}) => {
+  'id': 'plan-1',
+  'case_id': 'case-1',
+  'turn_id': 'turn-1',
+  'version': 2,
+  'stale': false,
+  'created_at': '2026-09-19T10:00:09Z',
+  'missing_fields': {
+    'req_open_enforcement': ['creditor.passport'],
+  },
+  'algorithm': algorithm,
+  'summary': 'Производство идёт, пристав бездействует.',
+  'assumptions': ['Должник не работает официально.'],
+  'warnings': [
+    {'code': 'no_gosuslugi', 'text': 'Подавайте лично.'},
+  ],
+  'steps': [
+    step ??
+        {
+          'n': 1,
+          'kind': 'wait',
+          'phase': 'now',
+          'title': 'Ждём ответа',
+          'body': '…',
+          'documents': <String>[],
+          'condition': null,
+          'deadline': {
+            'kind': 'working_days',
+            'value': 16,
+            'from': 'delivery',
+            'submission_template_id': 'req_ip_status_info',
+          },
+          'howto_id': null,
+        },
+  ],
+  'documents': [
+    {
+      'template_id': 'req_open_enforcement',
+      'required': true,
+      'condition': null,
+    },
+  ],
+};
+
+void main() {
+  group('Plan', () {
+    test('разбор плана из контракта', () {
+      final plan = Plan.fromJson(_planJson());
+
+      expect(plan.caseId, 'case-1');
+      expect(plan.version, 2);
+      expect(plan.createdAt, DateTime.utc(2026, 9, 19, 10, 0, 9));
+      expect(plan.algorithm, PlanAlgorithm.base);
+      expect(plan.missingFields, {
+        'req_open_enforcement': ['creditor.passport'],
+      });
+      expect(
+        plan.warnings.single,
+        const PlanWarning(code: 'no_gosuslugi', text: 'Подавайте лично.'),
+      );
+      expect(plan.documents.single.templateId, 'req_open_enforcement');
+
+      final step = plan.steps.single;
+      expect(step.kind, StepKind.wait);
+      expect(step.phase, PlanPhase.now);
+      expect(
+        step.deadline,
+        const Deadline(
+          kind: DeadlineKind.workingDays,
+          value: 16,
+          from: DeadlineFrom.delivery,
+          submissionTemplateId: 'req_ip_status_info',
+        ),
+      );
+    });
+
+    test('шаг с условием — группа if', () {
+      final plan = Plan.fromJson(
+        _planJson(
+          step: {
+            'n': 3,
+            'kind': 'document',
+            'phase': 'if',
+            'title': 'Жалоба',
+            'body': '…',
+            'documents': ['complaint_osp_head'],
+            'condition': {'text': 'нет ответа', 'depends_on_step': 2},
+            'deadline': null,
+          },
+        ),
+      );
+
+      final step = plan.steps.single;
+      expect(step.phase, PlanPhase.conditional);
+      expect(
+        step.condition,
+        const StepCondition(text: 'нет ответа', dependsOnStep: 2),
+      );
+      expect(step.deadline, isNull);
+    });
+
+    test('срок без submission_template_id — подачи нет', () {
+      final deadline = Deadline.fromJson(const {
+        'kind': 'calendar_days',
+        'value': 10,
+        'from': 'refusal',
+      });
+
+      expect(deadline.kind, DeadlineKind.calendarDays);
+      expect(deadline.from, DeadlineFrom.refusal);
+      expect(deadline.submissionTemplateId, isNull);
+    });
+
+    test('неизвестные значения enum → unknown, а не падение (D15)', () {
+      final plan = Plan.fromJson(
+        _planJson(
+          algorithm: 'teleport',
+          step: {
+            'n': 1,
+            'kind': 'pray',
+            'phase': 'someday',
+            'title': 'Шаг',
+            'body': '…',
+            'documents': <String>[],
+            'condition': null,
+            'deadline': {'kind': 'hours', 'value': 1, 'from': 'birthday'},
+          },
+        ),
+      );
+      final step = plan.steps.single;
+
+      expect(plan.algorithm, PlanAlgorithm.unknown);
+      expect(step.kind, StepKind.unknown);
+      expect(step.phase, PlanPhase.unknown);
+      expect(step.deadline!.kind, DeadlineKind.unknown);
+      expect(step.deadline!.from, DeadlineFrom.unknown);
+    });
+
+    test('round trip toJson → fromJson', () {
+      final plan = Plan.fromJson(_planJson());
+
+      expect(Plan.fromJson(plan.toJson()), plan);
+    });
+  });
+}

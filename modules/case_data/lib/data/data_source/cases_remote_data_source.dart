@@ -18,6 +18,9 @@ abstract interface class CasesRemoteDataSource {
     required String caseId,
     required Map<String, Object?> patch,
   });
+
+  /// `GET` [CaseUrls.caseById] — дело целиком.
+  Future<CaseResponse> getCase({required String caseId});
 }
 
 class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
@@ -56,4 +59,8 @@ class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
     options: _mergePatch,
     parser: _case,
   );
+
+  @override
+  Future<CaseResponse> getCase({required String caseId}) =>
+      _restClient.get(CaseUrls.caseById(caseId), parser: _case);
 }

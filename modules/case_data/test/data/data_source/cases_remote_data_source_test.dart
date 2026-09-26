@@ -207,4 +207,28 @@ void main() {
       );
     });
   });
+
+  group('getCase', () {
+    test('GET по адресу дела — дело разобрано', () async {
+      when(
+        () => restClient.get<CaseResponse>(any(), parser: any(named: 'parser')),
+      ).thenAnswer((invocation) async {
+        final parser =
+            invocation.namedArguments[#parser] as DataParser<CaseResponse>;
+
+        return parser.parse(caseJson);
+      });
+
+      final response = await dataSource.getCase(caseId: caseId);
+
+      expect(response.id, caseId);
+      verify(
+        () => restClient.get<CaseResponse>(
+          CaseUrls.caseById(caseId),
+          parser: any(named: 'parser'),
+        ),
+      ).called(1);
+      expect(CaseUrls.caseById(caseId), '/api/v1/cases/$caseId');
+    });
+  });
 }

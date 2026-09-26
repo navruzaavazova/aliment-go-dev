@@ -2,19 +2,16 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:turn/data/dto/question_bank_response.dart';
-import 'package:turn/data/mapper/question_bank_mapper.dart';
+import 'package:reference/reference.dart';
 import 'package:turn/data/repository/answers_draft_repository_impl.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/question_bank.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
-import 'package:turn/domain/repository_interfaces/question_bank_repository.dart';
 import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 
 import '../../support/memory_storage.dart';
-import '../../support/question_bank_fixture.dart';
+import '../../support/questions_fixture.dart';
 
 class _MockTurnRepository extends Mock implements TurnRepository {}
 
@@ -28,7 +25,7 @@ void main() {
   late LoadQuestionRoundUseCase useCase;
 
   const target = TurnTarget(caseId: 'case-1', turnId: 'turn-1');
-  final bank = QuestionBankResponse.fromJson(questionBankJson).toEntity();
+  final bank = fixtureBank;
   final emptyBank = QuestionBank(version: 'v0', questions: const []);
 
   setUp(() {

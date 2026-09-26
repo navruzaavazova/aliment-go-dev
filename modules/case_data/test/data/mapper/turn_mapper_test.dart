@@ -1,9 +1,14 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/dto/turn_response.dart';
 import 'package:case_data/data/mapper/turn_mapper.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_result.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockLogger extends Mock implements Logger {}
 
 void main() {
   TurnResponse response({
@@ -26,6 +31,38 @@ void main() {
     'reason': 'нужно понять занятость должника',
   };
 
+  final planJson = <String, dynamic>{
+    'id': 'plan-1',
+    'case_id': 'case-1',
+    'turn_id': 'turn-1',
+    'version': 1,
+    'stale': false,
+    'created_at': '2026-09-19T10:00:09Z',
+    'missing_fields': <String, dynamic>{},
+    'algorithm': 'base',
+    'summary': 'Пристав бездействует.',
+    'assumptions': <String>[],
+    'warnings': <Object>[],
+    'steps': [
+      {
+        'n': 1,
+        'kind': 'wait',
+        'phase': 'now',
+        'title': 'Ждём ответа',
+        'body': '…',
+        'documents': <String>[],
+        'condition': null,
+        'deadline': {
+          'kind': 'working_days',
+          'value': 16,
+          'from': 'delivery',
+          'submission_template_id': 'req_ip_status_info',
+        },
+      },
+    ],
+    'documents': <Object>[],
+  };
+
   group('result', () {
     test('need_info — раунд, вопросы в порядке модели и причина', () {
       expect(
@@ -42,25 +79,73 @@ void main() {
       expect(response(status: TurnStatus.processing).toEntity().result, isNull);
     });
 
-    test('ready — UnsupportedTurnResult до экрана плана', () {
+    test('ready — план разобран моделью ядра', () {
+      final result = response(
+        status: TurnStatus.ready,
+        result: {'status': 'ready', 'plan': planJson},
+      ).toEntity().result;
+
+      expect(result, isA<ReadyTurnResult>());
+      final plan = (result! as ReadyTurnResult).plan;
+      expect(plan.algorithm, PlanAlgorithm.base);
+      expect(plan.steps.single.phase, PlanPhase.now);
       expect(
-        response(
-          status: TurnStatus.ready,
-          result: const {'status': 'ready', 'plan': <String, dynamic>{}},
-        ).toEntity().result,
-        const UnsupportedTurnResult(),
+        plan.steps.single.deadline?.submissionTemplateId,
+        'req_ip_status_info',
       );
     });
 
-    test('stop — UnsupportedTurnResult', () {
+    test('ready с битым планом — UnsupportedTurnResult', () {
+      for (final plan in <Object?>[
+        null,
+        'plan',
+        const <String, dynamic>{},
+        {...planJson, 'steps': 'много'},
+      ]) {
+        expect(
+          response(
+            status: TurnStatus.ready,
+            result: {'status': 'ready', 'plan': plan},
+          ).toEntity().result,
+          const UnsupportedTurnResult(),
+          reason: '$plan',
+        );
+      }
+    });
+
+    test('stop — причина по reason_code, message не маппится', () {
       expect(
         response(
           status: TurnStatus.stop,
           result: const {
             'status': 'stop',
-            'reason_code': 'abroad',
+            'reason_code': 'appeal_cassation',
             'message': 'К юристу',
           },
+        ).toEntity().result,
+        const StopTurnResult(StopReason.appealCassation),
+      );
+    });
+
+    test('stop с незнакомым reason_code — StopReason.unknown', () {
+      expect(
+        response(
+          status: TurnStatus.stop,
+          result: const {
+            'status': 'stop',
+            'reason_code': 'moon',
+            'message': '',
+          },
+        ).toEntity().result,
+        const StopTurnResult(StopReason.unknown),
+      );
+    });
+
+    test('stop без reason_code — UnsupportedTurnResult', () {
+      expect(
+        response(
+          status: TurnStatus.stop,
+          result: const {'status': 'stop', 'message': ''},
         ).toEntity().result,
         const UnsupportedTurnResult(),
       );
@@ -172,5 +257,47 @@ void main() {
     }).toEntity();
 
     expect(turn.result, isA<NeedInfoTurnResult>());
+    expect(turn.completedAt, DateTime.utc(2026, 9, 19, 10, 0, 9));
+  });
+
+  test('completed_at у идущего хода — null', () {
+    expect(
+      response(status: TurnStatus.processing).toEntity().completedAt,
+      isNull,
+    );
+  });
+
+  group('лог битого итога', () {
+    test('битый план — warning с ошибкой разбора и итог хода', () {
+      final logger = _MockLogger();
+
+      final turn = response(
+        status: TurnStatus.ready,
+        result: {
+          'status': 'ready',
+          'plan': {...planJson, 'steps': 'много'},
+        },
+      ).toEntity(logger: logger);
+
+      expect(turn.result, const UnsupportedTurnResult());
+      verify(
+        () => logger.warning(
+          'План хода turn-1 не по схеме',
+          error: any(named: 'error'),
+          stackTrace: any(named: 'stackTrace'),
+        ),
+      ).called(1);
+      verify(
+        () => logger.warning(any(that: contains('turn-1 (ready) не разобран'))),
+      ).called(1);
+    });
+
+    test('разобранный итог — без лога', () {
+      final logger = _MockLogger();
+
+      response(result: needInfo).toEntity(logger: logger);
+
+      verifyZeroInteractions(logger);
+    });
   });
 }

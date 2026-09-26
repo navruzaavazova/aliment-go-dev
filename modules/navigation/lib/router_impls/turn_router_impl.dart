@@ -10,8 +10,8 @@ import 'package:turn/turn.dart';
 /// назад к ожиданию закончившегося хода не возвращаются, а под результатом
 /// лежит список дел — выход есть всегда.
 ///
-/// Экраны S3 и S8 пока заглушки, поэтому все выходы собраны здесь:
-/// когда экраны появятся, правится один файл.
+/// Экран S3 пока заглушка, поэтому все выходы собраны здесь: когда он
+/// появится, правится один файл.
 class TurnRouterImpl implements TurnRouter {
   const TurnRouterImpl({required this.caseId});
 
@@ -26,8 +26,9 @@ class TurnRouterImpl implements TurnRouter {
     final PageRouteInfo result = switch (status) {
       // Уточняющие вопросы — S7 по этому ходу.
       TurnStatus.needInfo => QuestionsRoute(caseId: caseId, turnId: turnId),
-      // План и «к юристу» — S8.
-      TurnStatus.ready || TurnStatus.stop => PlanStubRoute(caseId: caseId),
+      // План и «к юристу» — S8 по этому ходу.
+      TurnStatus.ready ||
+      TurnStatus.stop => PlanRoute(caseId: caseId, turnId: turnId),
       // Отменённый ход и всё незнакомое — дело: там видно, что с ним стало.
       TurnStatus.cancelled ||
       TurnStatus.failed ||

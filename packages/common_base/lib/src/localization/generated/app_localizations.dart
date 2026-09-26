@@ -184,6 +184,18 @@ abstract class AppLocalizations {
   /// **'Выбрать'**
   String get kitUnknownChoose;
 
+  /// DocRow.ready (S8): подпись действия download для скринридера — скачать один документ, минуя S9. Черновик — в макете текста нет (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать «{title}»'**
+  String kitDocDownload(String title);
+
+  /// ConditionRow (S8, группа «ЕСЛИ»): хвост строки после жирного условия — «**{условие}** → {что делаем}, N документов» (SPEC AG-0015 §3).
+  ///
+  /// In ru, this message translates to:
+  /// **' → {outcome}'**
+  String kitConditionOutcome(String outcome);
+
   /// QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).
   ///
   /// In ru, this message translates to:
@@ -1306,23 +1318,311 @@ abstract class AppLocalizations {
   /// **'Экран дела появится вместе со списком дел'**
   String get stubCaseHubText;
 
-  /// Заглушка плана S8 — куда ведут итоги ready и stop. Черновик. TODO: удалить вместе с экраном плана.
-  ///
-  /// In ru, this message translates to:
-  /// **'План готов'**
-  String get stubPlanTitle;
-
-  /// Заглушка S8 — пояснение. Черновик. TODO: удалить вместе с экраном плана.
-  ///
-  /// In ru, this message translates to:
-  /// **'Экран плана появится в отдельной задаче'**
-  String get stubPlanText;
-
   /// Выход заглушек S3, S7 и S8 — на список дел: пустое состояние без выхода — дефект. Черновик.
   ///
   /// In ru, this message translates to:
   /// **'К списку дел'**
   String get stubBackToCases;
+
+  /// S8: название алгоритма `base` в шапке. В макете — только это (SPEC AG-0015 §3); остальные пять — черновики, ⏳ Q39.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пристав бездействует'**
+  String get planAlgorithmBase;
+
+  /// S8: название алгоритма `not_opened`. Черновик — ⏳ Q39 (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'Производство не возбуждено'**
+  String get planAlgorithmNotOpened;
+
+  /// S8: название алгоритма `closed_with_debt`. Черновик — ⏳ Q39 (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'Производство окончено, а долг остался'**
+  String get planAlgorithmClosedWithDebt;
+
+  /// S8: название алгоритма `hidden_income`. Черновик — ⏳ Q39 (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'Должник скрывает доход'**
+  String get planAlgorithmHiddenIncome;
+
+  /// S8: название алгоритма `search`. Черновик — ⏳ Q39 (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'Должника нужно найти'**
+  String get planAlgorithmSearch;
+
+  /// S8: название алгоритма `reopen`. Черновик — ⏳ Q39 (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'Производство нужно возобновить'**
+  String get planAlgorithmReopen;
+
+  /// S8: подзаголовок шапки — название дела и дата плана «12 октября» (SPEC AG-0015 §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'{debtor} · план от {date}'**
+  String planSubtitle(String debtor, String date);
+
+  /// S8: подпись метрики резюме под числом шагов (SPEC AG-0015 §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{шаг} few{шага} many{шагов} other{шага}}'**
+  String planMetricSteps(int count);
+
+  /// S8: подпись метрики резюме под числом документов; на S8-wait число — «—» и подпись «документов» (count = 0).
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{документ} few{документа} many{документов} other{документа}}'**
+  String planMetricDocuments(int count);
+
+  /// S8: подпись третьей метрики резюме (SPEC AG-0015 §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'ближайший срок'**
+  String get planMetricNearestDeadline;
+
+  /// S8-wait: подпись третьей метрики резюме (SPEC AG-0015 §4).
+  ///
+  /// In ru, this message translates to:
+  /// **'срок ответа'**
+  String get planMetricResponseDeadline;
+
+  /// S8: значение метрики, когда числа нет — документов нет, срок не посчитан (SPEC AG-0015 §4, SPEC AG-0005 §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'—'**
+  String get planMetricNone;
+
+  /// S8: заголовок слоя предупреждений, капс поднимает виджет (SPEC AG-0015 §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Предупреждения'**
+  String get planWarningsTitle;
+
+  /// S8: заголовок слоя допущений, капс поднимает виджет (SPEC AG-0015 §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'Допущения'**
+  String get planAssumptionsTitle;
+
+  /// S8: действие у допущения. Поведение — AG-0017, пока заглушка.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это не так'**
+  String get planAssumptionWrong;
+
+  /// S8: заголовок группы шагов `now` со счётчиком (SPEC AG-0015 §3, чек-лист §8).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}'**
+  String planGroupNow(int count);
+
+  /// S8-wait: заголовок группы `now` (референс AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} без документов'**
+  String planGroupNowWait(int count);
+
+  /// S8: заголовок группы `later` со счётчиком. В референсе не нарисован — по образцу «Сейчас», ⏳ Q37.
+  ///
+  /// In ru, this message translates to:
+  /// **'Потом · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}'**
+  String planGroupLater(int count);
+
+  /// S8: заголовок группы `if` со счётчиком (SPEC AG-0015 §3, чек-лист §8).
+  ///
+  /// In ru, this message translates to:
+  /// **'Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}'**
+  String planGroupIf(int count);
+
+  /// S8-wait: заголовок группы `if` (SPEC AG-0015 §4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} наготове'**
+  String planGroupIfWait(int count);
+
+  /// S8: что делаем в строке-условии группы «ЕСЛИ» — «{что делаем}, N документов» (SPEC AG-0015 §3).
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{{title}} one{{title}, {count} документ} few{{title}, {count} документа} many{{title}, {count} документов} other{{title}, {count} документа}}'**
+  String planConditionOutcome(String title, int count);
+
+  /// S8: пилюля строки документа со статусом `missing`, капс поднимает виджет (SPEC AG-0015 §3.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужны данные'**
+  String get planDocMissing;
+
+  /// S8-wait: бейдж шага ожидания «ОТВЕТ ДО 12 ОКТЯБРЯ» — капс поднимает виджет (SPEC AG-0015 §4).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ до {date}'**
+  String planWaitBadge(String date);
+
+  /// S8: срок шага с посчитанной датой, строкой под телом шага. Черновик — в макете текста нет (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'до {date}'**
+  String planDeadlineDate(String date);
+
+  /// S8: относительный срок в рабочих днях — «16 раб. дней» (анализ AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{{days} раб. день} few{{days} раб. дня} many{{days} раб. дней} other{{days} раб. дня}}'**
+  String planDeadlineWorkingDays(int days);
+
+  /// S8: относительный срок в сутках — «10 суток» (architecture §6). Черновик (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{{days} сутки} few{{days} суток} many{{days} суток} other{{days} суток}}'**
+  String planDeadlineCalendarDays(int days);
+
+  /// S8: относительный срок от вручения — «16 раб. дней с вручения» (анализ AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} с вручения'**
+  String planDeadlineFromDelivery(String amount);
+
+  /// S8: относительный срок от отказа. Черновик — в макете текста нет (AG-0015).
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} с отказа'**
+  String planDeadlineFromRefusal(String amount);
+
+  /// S8: кнопка липкой панели. Поведение — AG-0017, пока заглушка.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ситуация изменилась'**
+  String get planSituationChanged;
+
+  /// S8: главная кнопка липкой панели. Поведение — AG-0016, пока заглушка.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать все'**
+  String get planDownloadAll;
+
+  /// S8-wait: подпись под кнопкой (SPEC AG-0015 §6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачивать нечего: документы появятся, когда придёт ответ'**
+  String get planNothingToDownload;
+
+  /// S8-stop: заголовок шапки (SPEC AG-0015 §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбор остановлен'**
+  String get planStopTitle;
+
+  /// S8-stop: подзаголовок шапки — название дела и дата окончания хода (SPEC AG-0015 §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'{debtor} · {date}'**
+  String planStopSubtitle(String debtor, String date);
+
+  /// S8-stop: заголовок AlertCard (SPEC AG-0015 §6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь нужен юрист'**
+  String get planStopAlertTitle;
+
+  /// S8-stop: действие AlertCard. Куда ведёт — ⏳ Q40, пока заглушка.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как найти юриста'**
+  String get planStopFindLawyer;
+
+  /// S8-stop: действие AlertCard — S5 с прошлым текстом ситуации (SPEC AG-0015 §2).
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить ответ'**
+  String get planStopEditAnswer;
+
+  /// S8-stop: заголовок карточки, капс поднимает виджет (SPEC AG-0015 §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Почему останавливаемся'**
+  String get planStopWhyTitle;
+
+  /// S8-stop: заголовок карточки, капс поднимает виджет (SPEC AG-0015 §5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Что можно сделать сейчас'**
+  String get planStopCanDoTitle;
+
+  /// S8-stop `abroad`: причина в AlertCard (SPEC AG-0015 §6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Должник за границей — приставы не помогут. Приложение не сможет собрать документы для этого случая.'**
+  String get planStopReasonAbroad;
+
+  /// S8-stop `abroad`: «Почему останавливаемся». ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы указали, что должник живёт или работает за границей. Для взыскания за рубежом нужны другие правила, в приложении их нет.'**
+  String get planStopWhyAbroad;
+
+  /// S8-stop `abroad`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраните исполнительный документ и копии поданных заявлений'**
+  String get planStopCanDoAbroad1;
+
+  /// S8-stop `abroad`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'Запишите, что известно о стране и работе должника'**
+  String get planStopCanDoAbroad2;
+
+  /// S8-stop `out_of_scope` и незнакомый `reason_code`: причина в AlertCard. ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'Ситуация не подходит под алгоритмы приложения. Собрать документы для неё мы не сможем.'**
+  String get planStopReasonOutOfScope;
+
+  /// S8-stop `out_of_scope`: «Почему останавливаемся». ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'То, что вы описали, не совпадает ни с одним сценарием приложения. Любой план здесь был бы догадкой.'**
+  String get planStopWhyOutOfScope;
+
+  /// S8-stop `out_of_scope`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте ответы: возможно, где-то закралась ошибка'**
+  String get planStopCanDoOutOfScope1;
+
+  /// S8-stop `out_of_scope`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраните исполнительный документ и переписку с приставом'**
+  String get planStopCanDoOutOfScope2;
+
+  /// S8-stop `appeal_cassation`: причина в AlertCard. ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно обжаловать решение суда — приложение с этим не работает.'**
+  String get planStopReasonAppealCassation;
+
+  /// S8-stop `appeal_cassation`: «Почему останавливаемся». ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы хотите оспорить решение суда. Это судебный процесс, а не работа с приставом.'**
+  String get planStopWhyAppealCassation;
+
+  /// S8-stop `appeal_cassation`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраните копию решения суда и отметьте, когда вы его получили'**
+  String get planStopCanDoAppealCassation1;
+
+  /// S8: подзаголовок шапки при незнакомом алгоритме — заголовком встаёт название дела (AG-0015). Черновик.
+  ///
+  /// In ru, this message translates to:
+  /// **'План от {date}'**
+  String planSubtitleNoAlgorithm(String date);
 }
 
 class _AppLocalizationsDelegate

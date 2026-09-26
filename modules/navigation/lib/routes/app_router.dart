@@ -17,7 +17,7 @@ import 'package:navigation/screen_wrappers/intake_submissions_screen_wrapper.dar
 import 'package:navigation/screen_wrappers/intake_writ_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/login_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/plan_stub_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/plan_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/questions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/register_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/situation_screen_wrapper.dart';
@@ -126,9 +126,8 @@ class AppRouter extends RootStackRouter {
       path: '/questions',
       guards: <AutoRouteGuard>[authGuard],
     ),
-    // TODO(Javoh): заглушка плана S8 — до экрана плана.
     AutoRoute(
-      page: PlanStubRoute.page,
+      page: PlanRoute.page,
       path: '/plan',
       guards: <AutoRouteGuard>[authGuard],
     ),

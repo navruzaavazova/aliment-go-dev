@@ -157,10 +157,12 @@ void main() {
 
   test('TurnLocalReset — черновик стёрт, кэш банка остался', () async {
     await repository().saveChoices('turn-1', choices);
-    storage.values[TurnStorageKey.questionBank.key] = '{}';
+    // Ключ кэша банка — `ReferenceStorageKey.questionBank` модуля `reference`.
+    const bankKey = 'turn_question_bank';
+    storage.values[bankKey] = '{}';
 
     await TurnLocalReset(localStorage: storage, logger: logger).clear();
 
-    expect(storage.values.keys, [TurnStorageKey.questionBank.key]);
+    expect(storage.values.keys, [bankKey]);
   });
 }

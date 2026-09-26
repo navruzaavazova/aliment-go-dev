@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:equatable/equatable.dart';
 
 /// Итог хода (`Turn.result` контракта) — есть только у законченного хода
@@ -31,10 +32,32 @@ class NeedInfoTurnResult extends TurnResult {
   List<Object?> get props => [round, questionIds, reason];
 }
 
-/// Итог, который клиент этой версии не показывает: план (`ready`) и стоп —
-/// до задачи S8, — незнакомый или битый вариант от бэкенда. Экран ведёт
-/// к делу, а не падает.
-// TODO(Javoh): `ready` и `stop` — вместе с экраном плана S8.
+/// План готов — экран S8 (AG-0015).
+class ReadyTurnResult extends TurnResult {
+  const ReadyTurnResult(this.plan);
+
+  final Plan plan;
+
+  @override
+  List<Object?> get props => [plan];
+}
+
+/// Модель остановила разбор — экран S8-stop.
+///
+/// `message` стопа — свободный текст модели вне разрешённых четырёх (D6):
+/// на экран он не идёт, тексты статичные по [reason] (⏳ Q38), поэтому
+/// не маппится.
+class StopTurnResult extends TurnResult {
+  const StopTurnResult(this.reason);
+
+  final StopReason reason;
+
+  @override
+  List<Object?> get props => [reason];
+}
+
+/// Итог, который клиент этой версии не показывает: незнакомый или битый
+/// вариант от бэкенда. Экран ведёт к делу, а не падает.
 class UnsupportedTurnResult extends TurnResult {
   const UnsupportedTurnResult();
 

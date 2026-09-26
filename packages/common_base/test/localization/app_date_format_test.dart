@@ -20,6 +20,13 @@ void main() {
       expect(AppDateFormat.dateTime(evening, ru), '04.09.2026, 18:30');
     });
 
+    test('день и месяц — словом и сокращённо, в родительном падеже', () {
+      final date = DateTime(2026, 10, 12);
+
+      expect(AppDateFormat.dayMonth(date, ru), '12 октября');
+      expect(AppDateFormat.dayMonthShort(date, ru), '12 окт.');
+    });
+
     test('неподдерживаемая локаль форматируется как ru, а не падает', () {
       expect(
         AppDateFormat.dateTime(evening, const Locale('en', 'US')),

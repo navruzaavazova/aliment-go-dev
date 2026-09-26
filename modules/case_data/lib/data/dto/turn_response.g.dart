@@ -12,6 +12,9 @@ TurnResponse _$TurnResponseFromJson(Map<String, dynamic> json) => TurnResponse(
   status: TurnStatus.fromWire(json['status']),
   input: json['input'] as Map<String, dynamic>,
   createdAt: DateTime.parse(json['created_at'] as String),
+  completedAt: json['completed_at'] == null
+      ? null
+      : DateTime.parse(json['completed_at'] as String),
   stage: $enumDecodeNullable(
     _$TurnStageEnumMap,
     json['stage'],

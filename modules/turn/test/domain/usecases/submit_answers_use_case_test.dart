@@ -3,17 +3,15 @@ import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:turn/data/dto/question_bank_response.dart';
-import 'package:turn/data/mapper/question_bank_mapper.dart';
+import 'package:reference/reference.dart';
 import 'package:turn/data/repository/answers_draft_repository_impl.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/answers_draft.dart';
-import 'package:turn/domain/entities/question.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/usecases/submit_answers_use_case.dart';
 
 import '../../support/memory_storage.dart';
-import '../../support/question_bank_fixture.dart';
+import '../../support/questions_fixture.dart';
 
 class _MockTurnRepository extends Mock implements TurnRepository {}
 
@@ -30,7 +28,7 @@ void main() {
   late SubmitAnswersUseCase useCase;
 
   const target = TurnTarget(caseId: 'case-1', turnId: 'turn-1');
-  final bank = QuestionBankResponse.fromJson(questionBankJson).toEntity();
+  final bank = fixtureBank;
   final questions = [bank['q5_1']!, bank['q7_2']!, bank['q9_1']!];
 
   const choices = {

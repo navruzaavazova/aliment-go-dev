@@ -1,0 +1,337 @@
+import 'dart:async';
+
+import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+import '../support/plan_fixture.dart';
+import '../support/plan_harness.dart';
+
+void main() {
+  late PlanHarness harness;
+
+  setUp(() async => harness = await PlanHarness.setUp());
+
+  group('S8 — план с документами', () {
+    setUp(
+      () => harness.whenOutcome(PlanHarness.ready(PlanFixture.withDocuments())),
+    );
+
+    testWidgets('шапка: алгоритм, «{должник} · план от {дата}»', (
+      tester,
+    ) async {
+      await harness.pump(tester);
+
+      expect(find.text('Пристав бездействует'), findsOneWidget);
+      expect(find.text('Иванов И. И. · план от 19 сентября'), findsOneWidget);
+    });
+
+    testWidgets('слои по порядку: резюме, предупреждения, допущения, шаги', (
+      tester,
+    ) async {
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      final summary = find.byType(SummaryCard);
+      final warnings = find.text('ПРЕДУПРЕЖДЕНИЯ');
+      final assumptions = find.text('ДОПУЩЕНИЯ');
+      final now = find.text('СЕЙЧАС · 2 ШАГА');
+      final conditional = find.text('ЕСЛИ · 1 ШАГ');
+
+      expect(top(summary), lessThan(top(warnings)));
+      expect(top(warnings), lessThan(top(assumptions)));
+      expect(top(assumptions), lessThan(top(now)));
+      expect(top(now), lessThan(top(conditional)));
+    });
+
+    testWidgets('метрики: шагов, документов, срока нет — «—»', (tester) async {
+      await harness.pump(tester);
+
+      final strip = tester.widget<MetricStrip>(find.byType(MetricStrip));
+      expect(strip.items.map((i) => i.value), ['3', '4', '—']);
+      expect(strip.items.map((i) => i.label), [
+        'шага',
+        'документа',
+        'ближайший срок',
+      ]);
+      expect(strip.items.last.isMuted, isTrue);
+    });
+
+    testWidgets('строки документов: ready, missing, без шаблона', (
+      tester,
+    ) async {
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      expect(find.byIcon(AlgIcons.checkCircle), findsNWidgets(2));
+      expect(find.text('НУЖНЫ ДАННЫЕ'), findsOneWidget);
+      expect(
+        find.text(
+          'Пришла отписка или срок истёк → жалоба начальнику ОСП, 1 документ',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('16 раб. дней с вручения', findRichText: true),
+        findsNothing,
+      );
+    });
+
+    testWidgets('тап по строке — S9, download — заглушка в лог', (
+      tester,
+    ) async {
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      await tester.tap(find.text('Арест счетов и имущества'));
+      await tester.tap(find.byIcon(AlgIcons.download).first);
+      await tester.pump();
+
+      expect(harness.router.documents, ['pet_arrest_accounts_property']);
+      verify(() => harness.logger.info(any(that: contains('AG-0016'))))
+          .called(1);
+    });
+
+    testWidgets('липкая панель: «Ситуация изменилась» и «Скачать все»', (
+      tester,
+    ) async {
+      await harness.pump(tester);
+
+      expect(find.text('Ситуация изменилась'), findsOneWidget);
+      expect(find.text('Скачать все'), findsOneWidget);
+
+      await tester.tap(find.text('Скачать все'));
+      await tester.tap(find.text('Ситуация изменилась'));
+      await tester.pump();
+
+      verify(() => harness.logger.info(any())).called(2);
+    });
+
+    testWidgets('«Назад» — к делу', (tester) async {
+      await harness.pump(tester);
+
+      await tester.tap(find.byIcon(AlgIcons.arrowBack));
+      await tester.pump();
+
+      expect(harness.router.caseCalls, 1);
+    });
+  });
+
+  group('S8 — пустые слои и незнакомое', () {
+    testWidgets('нет предупреждений и допущений — нет и заголовков', (
+      tester,
+    ) async {
+      final plan = PlanFixture.withDocuments();
+      harness.whenOutcome(
+        PlanHarness.ready(
+          Plan(
+            id: plan.id,
+            caseId: plan.caseId,
+            turnId: plan.turnId,
+            version: plan.version,
+            createdAt: plan.createdAt,
+            algorithm: plan.algorithm,
+            summary: plan.summary,
+            steps: plan.steps,
+            documents: plan.documents,
+          ),
+        ),
+      );
+
+      await harness.pump(tester);
+
+      expect(find.text('ПРЕДУПРЕЖДЕНИЯ'), findsNothing);
+      expect(find.text('ДОПУЩЕНИЯ'), findsNothing);
+    });
+
+    testWidgets('незнакомый алгоритм — подзаголовок вместо названия', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withDocuments(algorithm: PlanAlgorithm.unknown),
+        ),
+      );
+
+      await harness.pump(tester);
+
+      expect(find.text('Пристав бездействует'), findsNothing);
+      expect(find.text('Иванов И. И.'), findsOneWidget);
+      expect(find.text('План от 19 сентября'), findsOneWidget);
+    });
+  });
+
+  testWidgets('шаг без тела и срока — без подписи', (tester) async {
+    harness.whenOutcome(
+      PlanHarness.ready(
+        PlanFixture.withDocuments(
+          steps: [PlanFixture.step(n: 1, title: 'Только заголовок', body: '')],
+        ),
+      ),
+    );
+
+    await harness.pump(tester);
+
+    expect(tester.widget<StepCard>(find.byType(StepCard)).caption, isNull);
+  });
+
+  group('S8-wait — план без документов', () {
+    setUp(() => harness.whenOutcome(PlanHarness.ready(PlanFixture.waiting())));
+
+    testWidgets('бейдж срока ответа и метрика «срок ответа»', (tester) async {
+      await harness.pump(tester, surfaceSize: const Size(402, 1400));
+
+      expect(find.text('ОТВЕТ ДО 12 ОКТЯБРЯ'), findsOneWidget);
+      final strip = tester.widget<MetricStrip>(find.byType(MetricStrip));
+      expect(strip.items.map((i) => i.value), ['3', '—', '12 окт.']);
+      expect(strip.items[1].isMuted, isTrue);
+      expect(strip.items.last.isAccent, isTrue);
+      expect(strip.items.last.label, 'срок ответа');
+    });
+
+    testWidgets('группы «без документов» и «наготове», строка на тинте', (
+      tester,
+    ) async {
+      await harness.pump(tester, surfaceSize: const Size(402, 1400));
+
+      expect(find.text('СЕЙЧАС · 2 ШАГА БЕЗ ДОКУМЕНТОВ'), findsOneWidget);
+      expect(find.text('ЕСЛИ · 1 ШАГ НАГОТОВЕ'), findsOneWidget);
+      expect(
+        tester.widget<ConditionRow>(find.byType(ConditionRow)).onTint,
+        isTrue,
+      );
+    });
+
+    testWidgets('срок прошёл — ни бейджа, ни даты: относительный срок, «—»', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.ready(PlanFixture.waiting(), today: DateTime(2026, 11, 2)),
+      );
+
+      await harness.pump(tester, surfaceSize: const Size(402, 1400));
+
+      expect(find.byType(WaitBadge), findsNothing);
+      expect(find.textContaining('16 раб. дней с вручения'), findsOneWidget);
+      final strip = tester.widget<MetricStrip>(find.byType(MetricStrip));
+      expect(strip.items.last.value, '—');
+      expect(strip.items.last.isMuted, isTrue);
+    });
+
+    testWidgets('одна кнопка и подпись «Скачивать нечего…»', (tester) async {
+      await harness.pump(tester);
+
+      expect(find.text('Скачать все'), findsNothing);
+      expect(find.text('Ситуация изменилась'), findsOneWidget);
+      expect(
+        find.text('Скачивать нечего: документы появятся, когда придёт ответ'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('S8-stop', () {
+    for (final (reason, text) in <(StopReason, String)>[
+      (StopReason.abroad, 'Должник за границей — приставы не помогут.'),
+      (StopReason.appealCassation, 'Нужно обжаловать решение суда'),
+      (StopReason.outOfScope, 'Ситуация не подходит под алгоритмы'),
+      (StopReason.unknown, 'Ситуация не подходит под алгоритмы'),
+    ]) {
+      testWidgets('${reason.name} — тексты по причине, без липкой панели', (
+        tester,
+      ) async {
+        harness.whenOutcome(PlanHarness.stop(reason));
+
+        await harness.pump(tester);
+
+        expect(find.text('Разбор остановлен'), findsOneWidget);
+        expect(find.text('Иванов И. И. · 19 сентября'), findsOneWidget);
+        expect(find.textContaining(text), findsOneWidget);
+        expect(find.byType(StickyActionBar), findsNothing);
+        expect(find.byType(DocRow), findsWidgets);
+      });
+    }
+
+    testWidgets('два выхода: юрист и «Изменить ответ» с прошлым текстом', (
+      tester,
+    ) async {
+      harness.whenOutcome(PlanHarness.stop(StopReason.abroad));
+
+      await harness.pump(tester);
+      await tester.tap(find.text('Как найти юриста'));
+      await tester.tap(find.text('Изменить ответ'));
+      await tester.pump();
+
+      expect(harness.router.lawyerCalls, 1);
+      expect(harness.router.situations, [
+        (PlanFixture.caseTitle, PlanFixture.situationText),
+      ]);
+    });
+  });
+
+  group('Загрузка и ошибки', () {
+    testWidgets('пока грузится — скелет плана', (tester) async {
+      final pending = Completer<Result<AppFailure, PlanOutcome>>();
+      when(() => harness.loadPlan(any())).thenAnswer((_) => pending.future);
+
+      await harness.pump(tester, settle: false);
+
+      expect(find.byType(PlanSkeleton), findsOneWidget);
+      pending.complete(
+        Result.success(PlanHarness.ready(PlanFixture.withDocuments())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PlanSkeleton), findsNothing);
+    });
+
+    testWidgets('нет сети — «Повторить» перезапрашивает', (tester) async {
+      harness.whenFailure(const NoConnectionFailure());
+
+      await harness.pump(tester);
+      expect(find.text('Не удалось получить план'), findsOneWidget);
+
+      harness.whenOutcome(PlanHarness.ready(PlanFixture.withDocuments()));
+      await tester.tap(find.text('Повторить'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SummaryCard), findsOneWidget);
+    });
+
+    testWidgets('404 дела — без «Повторить», только к делу', (tester) async {
+      harness.whenFailure(const CaseNotFoundFailure());
+
+      await harness.pump(tester);
+
+      expect(find.text('Повторить'), findsNothing);
+      await tester.tap(find.text('Вернуться к делу'));
+      await tester.pump();
+      expect(harness.router.caseCalls, 1);
+    });
+
+    testWidgets('ход без плана и стопа — сразу к делу', (tester) async {
+      harness.whenOutcome(const PlanNotAvailable());
+
+      // Роутер-регистратор никуда не ведёт — экран остаётся со скелетом.
+      await harness.pump(tester, settle: false);
+      await tester.pump();
+
+      expect(harness.router.caseCalls, 1);
+    });
+  });
+
+  testWidgets('360 × 640 и крупный шрифт — без overflow', (tester) async {
+    harness.whenOutcome(PlanHarness.ready(PlanFixture.withDocuments()));
+
+    await harness.pump(
+      tester,
+      surfaceSize: const Size(360, 640),
+      textScale: 1.3,
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+}

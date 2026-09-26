@@ -1,0 +1,58 @@
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:network/network.dart';
+import 'package:reference/data/data_source/catalog_remote_data_source.dart';
+import 'package:reference/data/dto/catalog_response.dart';
+import 'package:reference/data/reference_urls.dart';
+
+import '../../support/catalog_fixture.dart';
+
+class _MockRestClient extends Mock implements RestClientService {}
+
+void main() {
+  late _MockRestClient restClient;
+  late CatalogRemoteDataSourceImpl dataSource;
+
+  setUp(() {
+    restClient = _MockRestClient();
+    dataSource = CatalogRemoteDataSourceImpl(restClient: restClient);
+  });
+
+  When<Future<CatalogResponse>> whenGet() => when(
+    () => restClient.get<CatalogResponse>(any(), parser: any(named: 'parser')),
+  );
+
+  test('GET /catalog — разобраны id, название и has_template', () async {
+    whenGet().thenAnswer((invocation) async {
+      final parser =
+          invocation.namedArguments[#parser] as DataParser<CatalogResponse>;
+
+      return parser.parse(catalogJson);
+    });
+
+    final catalog = await dataSource.get();
+
+    expect(catalog.version, 'v1');
+    expect(catalog.items.map((i) => i.id), [
+      'req_ip_status_info',
+      'pet_travel_ban',
+      'complaint_osp_head',
+    ]);
+    expect(catalog.items.last.hasTemplate, isFalse);
+    expect(catalog.items.first.toJson().keys, ['id', 'title', 'has_template']);
+    verify(
+      () => restClient.get<CatalogResponse>(
+        ReferenceUrls.catalog,
+        parser: any(named: 'parser'),
+      ),
+    ).called(1);
+    expect(ReferenceUrls.catalog, '/api/v1/catalog');
+  });
+
+  test('ошибка сети пробрасывается как есть', () {
+    whenGet().thenThrow(const NoConnectionFailure());
+
+    expect(dataSource.get, throwsA(isA<NoConnectionFailure>()));
+  });
+}

@@ -57,6 +57,8 @@ class MetricStrip extends StatelessWidget {
                         style: AlgTypography.metric.copyWith(
                           color: items[index].isAccent
                               ? colors.accentText
+                              : items[index].isMuted
+                              ? colors.onSurfaceMuted
                               : colors.onSurface,
                         ),
                       ),
@@ -86,6 +88,7 @@ class MetricItem {
     required this.value,
     required this.label,
     this.isAccent = false,
+    this.isMuted = false,
   });
 
   /// Готовая строка: «320 000 ₽», «5 из 16». Вместо нуля вызывающий
@@ -95,4 +98,7 @@ class MetricItem {
 
   /// Число цветом акцента. Не больше одного на полосу.
   final bool isAccent;
+
+  /// Числа нет — «—» `onSurfaceMuted` (SPEC AG-0015 §4).
+  final bool isMuted;
 }

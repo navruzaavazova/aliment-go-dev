@@ -1,0 +1,164 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_target.dart';
+import 'package:plan/domain/usecases/load_plan_use_case.dart';
+import 'package:reference/reference.dart';
+
+import '../support/plan_fixture.dart';
+
+class _MockTurns extends Mock implements TurnRepository {}
+
+class _MockCases extends Mock implements CaseRepository {}
+
+class _MockCatalog extends Mock implements CatalogRepository {}
+
+class _FixedClock implements AppClock {
+  @override
+  DateTime now() => PlanFixture.today;
+}
+
+void main() {
+  late _MockTurns turns;
+  late _MockCases cases;
+  late _MockCatalog catalog;
+  late LoadPlanUseCase useCase;
+
+  const target = PlanTarget(
+    caseId: PlanFixture.caseId,
+    turnId: PlanFixture.turnId,
+  );
+
+  void whenTurn(TurnResult? result, {TurnStatus status = TurnStatus.ready}) =>
+      when(
+        () => turns.getTurn(
+          caseId: any(named: 'caseId'),
+          turnId: any(named: 'turnId'),
+        ),
+      ).thenAnswer(
+        (_) async => TurnSnapshot(
+          turn: PlanFixture.turn(status: status, result: result),
+          serverNow: PlanFixture.createdAt,
+        ),
+      );
+
+  void whenCase() =>
+      when(() => cases.getCase(caseId: any(named: 'caseId')))
+          .thenAnswer((_) async => PlanFixture.caseEntity());
+
+  setUp(() {
+    turns = _MockTurns();
+    cases = _MockCases();
+    catalog = _MockCatalog();
+    useCase = LoadPlanUseCase(
+      turnRepository: turns,
+      caseRepository: cases,
+      catalogRepository: catalog,
+      resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      clock: _FixedClock(),
+    );
+    when(() => catalog.get(ensureIds: any(named: 'ensureIds')))
+        .thenAnswer((_) async => PlanFixture.catalog);
+    whenCase();
+  });
+
+  PlanOutcome success(Result<AppFailure, PlanOutcome> result) =>
+      result.fold(onSuccess: (o) => o, onFailure: (f) => fail('$f'));
+
+  AppFailure failure(Result<AppFailure, PlanOutcome> result) =>
+      result.fold(onSuccess: (o) => fail('$o'), onFailure: (f) => f);
+
+  test('ready — план собран, каталог — по документам плана и шагов', () async {
+    whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
+
+    final outcome = success(await useCase(target));
+
+    expect(outcome, isA<PlanReady>());
+    final data = (outcome as PlanReady).data;
+    expect(data.caseTitle, PlanFixture.caseTitle);
+    expect(data.groups, hasLength(2));
+    verify(
+      () => catalog.get(
+        ensureIds: {...PlanFixture.baseDocuments, 'complaint_osp_head'},
+      ),
+    ).called(1);
+  });
+
+  test('stop — причина, название дела, дата хода и текст ситуации', () async {
+    whenTurn(const StopTurnResult(StopReason.abroad), status: TurnStatus.stop);
+
+    final outcome = success(await useCase(target));
+
+    expect(
+      outcome,
+      PlanStopped(
+        reason: StopReason.abroad,
+        caseTitle: PlanFixture.caseTitle,
+        completedAt: DateTime.utc(2026, 9, 19, 10, 0, 9),
+        situationText: PlanFixture.situationText,
+      ),
+    );
+    verifyNever(() => catalog.get(ensureIds: any(named: 'ensureIds')));
+  });
+
+  test('ход не ready и не stop — PlanNotAvailable', () async {
+    for (final result in <TurnResult?>[
+      null,
+      const UnsupportedTurnResult(),
+      const NeedInfoTurnResult(round: 1, questionIds: ['q1_1'], reason: ''),
+    ]) {
+      whenTurn(result);
+      useCase = LoadPlanUseCase(
+        turnRepository: turns,
+        caseRepository: cases,
+        catalogRepository: catalog,
+        resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+        clock: _FixedClock(),
+      );
+
+      expect(success(await useCase(target)), const PlanNotAvailable());
+    }
+  });
+
+  test('404 дела важнее сетевой ошибки хода — без повтора', () async {
+    when(
+      () => turns.getTurn(
+        caseId: any(named: 'caseId'),
+        turnId: any(named: 'turnId'),
+      ),
+    ).thenThrow(const NoConnectionFailure());
+    when(() => cases.getCase(caseId: any(named: 'caseId')))
+        .thenThrow(const CaseNotFoundFailure());
+
+    expect(failure(await useCase(target)), isA<CaseNotFoundFailure>());
+  });
+
+  test('повтор добирает только то, что не пришло', () async {
+    whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
+    when(() => cases.getCase(caseId: any(named: 'caseId')))
+        .thenThrow(const NoConnectionFailure());
+
+    expect(failure(await useCase(target)), isA<NoConnectionFailure>());
+
+    whenCase();
+    expect(success(await useCase(target)), isA<PlanReady>());
+    verify(
+      () => turns.getTurn(
+        caseId: any(named: 'caseId'),
+        turnId: any(named: 'turnId'),
+      ),
+    ).called(1);
+    verify(() => cases.getCase(caseId: PlanFixture.caseId)).called(2);
+  });
+
+  test('каталог не загрузился — ошибка наверх', () async {
+    whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
+    when(() => catalog.get(ensureIds: any(named: 'ensureIds')))
+        .thenThrow(const NoConnectionFailure());
+
+    expect(failure(await useCase(target)), isA<NoConnectionFailure>());
+  });
+}

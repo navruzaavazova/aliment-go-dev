@@ -1,47 +1,103 @@
+import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
+import 'package:ui_kit/badges/alg_status_tone.dart';
+import 'package:ui_kit/badges/status_pill.dart';
+import 'package:ui_kit/buttons/icon_action.dart';
+import 'package:ui_kit/theme/alg_colors.dart';
+import 'package:ui_kit/theme/alg_icons.dart';
 import 'package:ui_kit/theme/alg_shapes.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
 
-/// Строка документа: иконка 18 и название, высота 40 (design.md §5.2).
+/// Строка документа: иконка 18 и название `row`, высота 40 (design.md §5.2).
 ///
-/// Минимальная форма из AG-0006 (`RequirementsCard` на S1.4): строка
-/// не нажимается. Статус или действие справа — никогда оба — и тач-зону 48
-/// добавит задача S8/S9, когда строка станет документом дела.
+/// - [DocRow.new] — иконка и название: «что понадобится» (`RequirementsCard`),
+///   документ без шаблона на S8 (D21);
+/// - [DocRow.ready] — документ готов: `check_circle` `success`, справа
+///   действие `download`;
+/// - [DocRow.missing] — не хватает данных: `edit_note` `accentText`, справа
+///   пилюля статуса.
+///
+/// Справа — действие **или** статус, никогда оба. С [onTap] строка нажимается
+/// целиком и растёт до тач-зоны 48. Название переносится и не обрезается
+/// (SPEC AG-0015 §3.1: «до трёх строк» — ожидание дизайна, а не лимит).
 class DocRow extends StatelessWidget {
   const DocRow({
     required this.icon,
     required this.title,
     this.iconColor,
     this.trailing,
+    this.onTap,
     super.key,
-  });
+  }) : _variant = _DocRowVariant.plain,
+       onDownload = null,
+       statusLabel = null;
+
+  /// Документ готов: тап по строке — [onTap], по иконке справа — [onDownload].
+  const DocRow.ready({
+    required this.title,
+    required this.onDownload,
+    this.onTap,
+    super.key,
+  }) : _variant = _DocRowVariant.ready,
+       icon = AlgIcons.checkCircle,
+       iconColor = null,
+       trailing = null,
+       statusLabel = null;
+
+  /// Не хватает данных: справа пилюля [statusLabel] — «Нужны данные».
+  const DocRow.missing({
+    required this.title,
+    required String this.statusLabel,
+    this.onTap,
+    super.key,
+  }) : _variant = _DocRowVariant.missing,
+       icon = AlgIcons.editNote,
+       iconColor = null,
+       trailing = null,
+       onDownload = null;
 
   static const double _minHeight = 40;
   static const double _gap = 10;
 
+  final _DocRowVariant _variant;
+
   final IconData icon;
   final String title;
 
-  /// Цвет иконки. `null` — `accentText`, как у списка «понадобится».
+  /// Цвет иконки. `null` — по варианту; у [DocRow.new] — `accentText`,
+  /// как у списка «понадобится».
   final Color? iconColor;
 
-  /// Что стоит справа от названия.
+  /// Что стоит справа от названия — только у [DocRow.new].
   final Widget? trailing;
+
+  /// Тап по строке целиком: переход к документу.
+  final VoidCallback? onTap;
+
+  /// Скачать документ, минуя экран документа, — у [DocRow.ready].
+  final VoidCallback? onDownload;
+
+  /// Подпись пилюли в sentence case — у [DocRow.missing].
+  final String? statusLabel;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.alg;
-    final end = trailing;
+    final end = _trailing(context);
+    final action = onTap;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: _minHeight),
+    final row = ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: action == null ? _minHeight : AlgShapes.minTouch,
+      ),
       child: Row(
         children: <Widget>[
           Icon(
             icon,
             size: AlgShapes.iconXs,
-            color: iconColor ?? colors.accentText,
+            fill: _variant == _DocRowVariant.ready ? 1 : 0,
+            color: iconColor ?? _iconColor(colors),
           ),
           const SizedBox(width: _gap),
           Expanded(
@@ -54,5 +110,36 @@ class DocRow extends StatelessWidget {
         ],
       ),
     );
+
+    if (action == null) return row;
+
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: action,
+        behavior: HitTestBehavior.opaque,
+        child: row,
+      ),
+    );
   }
+
+  Color _iconColor(AlgColors colors) => switch (_variant) {
+    _DocRowVariant.ready => colors.success,
+    _DocRowVariant.plain || _DocRowVariant.missing => colors.accentText,
+  };
+
+  Widget? _trailing(BuildContext context) => switch (_variant) {
+    _DocRowVariant.plain => trailing,
+    _DocRowVariant.ready => IconAction(
+      icon: AlgIcons.download,
+      onTap: onDownload,
+      semanticLabel: context.locale.kitDocDownload(title),
+    ),
+    _DocRowVariant.missing => StatusPill(
+      label: statusLabel ?? '',
+      tone: AlgStatusTone.needsUser,
+    ),
+  };
 }
+
+enum _DocRowVariant { plain, ready, missing }

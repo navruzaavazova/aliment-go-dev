@@ -3,14 +3,10 @@ import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
-import 'package:network/network.dart';
-import 'package:turn/data/data_source/question_bank_local_data_source.dart';
-import 'package:turn/data/data_source/question_bank_remote_data_source.dart';
+import 'package:reference/reference.dart';
 import 'package:turn/data/repository/answers_draft_repository_impl.dart';
-import 'package:turn/data/repository/question_bank_repository_impl.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/repository_interfaces/answers_draft_repository.dart';
-import 'package:turn/domain/repository_interfaces/question_bank_repository.dart';
 import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 import 'package:turn/domain/usecases/save_answers_draft_use_case.dart';
 import 'package:turn/domain/usecases/submit_answers_use_case.dart';
@@ -20,8 +16,8 @@ import 'package:turn/presentation/questions/bloc/questions_bloc.dart';
 ///
 /// Отдельный от `TurnDiModule`: скоуп заводится по типу модуля, и S6 с S7
 /// в одном типе делили бы его. Из корневого скоупа берутся
-/// `TurnRepository` (`CaseDiModule`), `RestClientService`, `LocalStorage`,
-/// `UuidGenerator` и `Logger`.
+/// `TurnRepository` (`CaseDiModule`), `QuestionBankRepository`
+/// (`ReferenceDiModule`), `LocalStorage`, `UuidGenerator` и `Logger`.
 class QuestionsDiModule extends BaseDiModule {
   const QuestionsDiModule();
 
@@ -30,23 +26,6 @@ class QuestionsDiModule extends BaseDiModule {
     getIt
       ///
       /// Data
-      ..registerFactory<QuestionBankRemoteDataSource>(
-        () => QuestionBankRemoteDataSourceImpl(
-          restClient: getIt<RestClientService>(),
-        ),
-      )
-      ..registerFactory<QuestionBankLocalDataSource>(
-        () => QuestionBankLocalDataSourceImpl(
-          localStorage: getIt<LocalStorage>(),
-          logger: getIt<Logger>(),
-        ),
-      )
-      ..registerFactory<QuestionBankRepository>(
-        () => QuestionBankRepositoryImpl(
-          remoteDataSource: getIt<QuestionBankRemoteDataSource>(),
-          localDataSource: getIt<QuestionBankLocalDataSource>(),
-        ),
-      )
       ..registerFactory<AnswersDraftRepository>(
         () => AnswersDraftRepositoryImpl(
           localStorage: getIt<LocalStorage>(),

@@ -70,6 +70,20 @@
   "@kitUnknownChoose": {
     "description": "QuestionCard (S7): ссылка, которая снимает «Не знаю» с вопроса и возвращает выбор варианта — пара к «Ввести» у UnknownAnswerField. Черновик — ⏳ дизайнер (AG-0014)."
   },
+  "kitDocDownload": "Скачать «{title}»",
+  "@kitDocDownload": {
+    "description": "DocRow.ready (S8): подпись действия download для скринридера — скачать один документ, минуя S9. Черновик — в макете текста нет (AG-0015).",
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "kitConditionOutcome": " → {outcome}",
+  "@kitConditionOutcome": {
+    "description": "ConditionRow (S8, группа «ЕСЛИ»): хвост строки после жирного условия — «**{условие}** → {что делаем}, N документов» (SPEC AG-0015 §3).",
+    "placeholders": {
+      "outcome": {"type": "String"}
+    }
+  },
   "kitQuestionTitle": "{number} · {question}",
   "@kitQuestionTitle": {
     "description": "QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).",
@@ -904,16 +918,260 @@
   "@stubCaseHubText": {
     "description": "Заглушка S3 — пояснение. Черновик. TODO: удалить с приходом фичи дел."
   },
-  "stubPlanTitle": "План готов",
-  "@stubPlanTitle": {
-    "description": "Заглушка плана S8 — куда ведут итоги ready и stop. Черновик. TODO: удалить вместе с экраном плана."
-  },
-  "stubPlanText": "Экран плана появится в отдельной задаче",
-  "@stubPlanText": {
-    "description": "Заглушка S8 — пояснение. Черновик. TODO: удалить вместе с экраном плана."
-  },
   "stubBackToCases": "К списку дел",
   "@stubBackToCases": {
     "description": "Выход заглушек S3, S7 и S8 — на список дел: пустое состояние без выхода — дефект. Черновик."
+  },
+  "planAlgorithmBase": "Пристав бездействует",
+  "@planAlgorithmBase": {
+    "description": "S8: название алгоритма `base` в шапке. В макете — только это (SPEC AG-0015 §3); остальные пять — черновики, ⏳ Q39."
+  },
+  "planAlgorithmNotOpened": "Производство не возбуждено",
+  "@planAlgorithmNotOpened": {
+    "description": "S8: название алгоритма `not_opened`. Черновик — ⏳ Q39 (AG-0015)."
+  },
+  "planAlgorithmClosedWithDebt": "Производство окончено, а долг остался",
+  "@planAlgorithmClosedWithDebt": {
+    "description": "S8: название алгоритма `closed_with_debt`. Черновик — ⏳ Q39 (AG-0015)."
+  },
+  "planAlgorithmHiddenIncome": "Должник скрывает доход",
+  "@planAlgorithmHiddenIncome": {
+    "description": "S8: название алгоритма `hidden_income`. Черновик — ⏳ Q39 (AG-0015)."
+  },
+  "planAlgorithmSearch": "Должника нужно найти",
+  "@planAlgorithmSearch": {
+    "description": "S8: название алгоритма `search`. Черновик — ⏳ Q39 (AG-0015)."
+  },
+  "planAlgorithmReopen": "Производство нужно возобновить",
+  "@planAlgorithmReopen": {
+    "description": "S8: название алгоритма `reopen`. Черновик — ⏳ Q39 (AG-0015)."
+  },
+  "planSubtitle": "{debtor} · план от {date}",
+  "@planSubtitle": {
+    "description": "S8: подзаголовок шапки — название дела и дата плана «12 октября» (SPEC AG-0015 §3).",
+    "placeholders": {
+      "debtor": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "planMetricSteps": "{count, plural, one{шаг} few{шага} many{шагов} other{шага}}",
+  "@planMetricSteps": {
+    "description": "S8: подпись метрики резюме под числом шагов (SPEC AG-0015 §3).",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "planMetricDocuments": "{count, plural, one{документ} few{документа} many{документов} other{документа}}",
+  "@planMetricDocuments": {
+    "description": "S8: подпись метрики резюме под числом документов; на S8-wait число — «—» и подпись «документов» (count = 0).",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "planMetricNearestDeadline": "ближайший срок",
+  "@planMetricNearestDeadline": {
+    "description": "S8: подпись третьей метрики резюме (SPEC AG-0015 §3)."
+  },
+  "planMetricResponseDeadline": "срок ответа",
+  "@planMetricResponseDeadline": {
+    "description": "S8-wait: подпись третьей метрики резюме (SPEC AG-0015 §4)."
+  },
+  "planMetricNone": "—",
+  "@planMetricNone": {
+    "description": "S8: значение метрики, когда числа нет — документов нет, срок не посчитан (SPEC AG-0015 §4, SPEC AG-0005 §5)."
+  },
+  "planWarningsTitle": "Предупреждения",
+  "@planWarningsTitle": {
+    "description": "S8: заголовок слоя предупреждений, капс поднимает виджет (SPEC AG-0015 §3)."
+  },
+  "planAssumptionsTitle": "Допущения",
+  "@planAssumptionsTitle": {
+    "description": "S8: заголовок слоя допущений, капс поднимает виджет (SPEC AG-0015 §3)."
+  },
+  "planAssumptionWrong": "Это не так",
+  "@planAssumptionWrong": {
+    "description": "S8: действие у допущения. Поведение — AG-0017, пока заглушка."
+  },
+  "planGroupNow": "Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
+  "@planGroupNow": {
+    "description": "S8: заголовок группы шагов `now` со счётчиком (SPEC AG-0015 §3, чек-лист §8).",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "planGroupNowWait": "Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} без документов",
+  "@planGroupNowWait": {
+    "description": "S8-wait: заголовок группы `now` (референс AG-0015).",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "planGroupLater": "Потом · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
+  "@planGroupLater": {
+    "description": "S8: заголовок группы `later` со счётчиком. В референсе не нарисован — по образцу «Сейчас», ⏳ Q37.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "planGroupIf": "Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
+  "@planGroupIf": {
+    "description": "S8: заголовок группы `if` со счётчиком (SPEC AG-0015 §3, чек-лист §8).",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "planGroupIfWait": "Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} наготове",
+  "@planGroupIfWait": {
+    "description": "S8-wait: заголовок группы `if` (SPEC AG-0015 §4).",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "planConditionOutcome": "{count, plural, =0{{title}} one{{title}, {count} документ} few{{title}, {count} документа} many{{title}, {count} документов} other{{title}, {count} документа}}",
+  "@planConditionOutcome": {
+    "description": "S8: что делаем в строке-условии группы «ЕСЛИ» — «{что делаем}, N документов» (SPEC AG-0015 §3).",
+    "placeholders": {
+      "title": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "planDocMissing": "Нужны данные",
+  "@planDocMissing": {
+    "description": "S8: пилюля строки документа со статусом `missing`, капс поднимает виджет (SPEC AG-0015 §3.1)."
+  },
+  "planWaitBadge": "Ответ до {date}",
+  "@planWaitBadge": {
+    "description": "S8-wait: бейдж шага ожидания «ОТВЕТ ДО 12 ОКТЯБРЯ» — капс поднимает виджет (SPEC AG-0015 §4).",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "planDeadlineDate": "до {date}",
+  "@planDeadlineDate": {
+    "description": "S8: срок шага с посчитанной датой, строкой под телом шага. Черновик — в макете текста нет (AG-0015).",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "planDeadlineWorkingDays": "{days, plural, one{{days} раб. день} few{{days} раб. дня} many{{days} раб. дней} other{{days} раб. дня}}",
+  "@planDeadlineWorkingDays": {
+    "description": "S8: относительный срок в рабочих днях — «16 раб. дней» (анализ AG-0015).",
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "planDeadlineCalendarDays": "{days, plural, one{{days} сутки} few{{days} суток} many{{days} суток} other{{days} суток}}",
+  "@planDeadlineCalendarDays": {
+    "description": "S8: относительный срок в сутках — «10 суток» (architecture §6). Черновик (AG-0015).",
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "planDeadlineFromDelivery": "{amount} с вручения",
+  "@planDeadlineFromDelivery": {
+    "description": "S8: относительный срок от вручения — «16 раб. дней с вручения» (анализ AG-0015).",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "planDeadlineFromRefusal": "{amount} с отказа",
+  "@planDeadlineFromRefusal": {
+    "description": "S8: относительный срок от отказа. Черновик — в макете текста нет (AG-0015).",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "planSituationChanged": "Ситуация изменилась",
+  "@planSituationChanged": {
+    "description": "S8: кнопка липкой панели. Поведение — AG-0017, пока заглушка."
+  },
+  "planDownloadAll": "Скачать все",
+  "@planDownloadAll": {
+    "description": "S8: главная кнопка липкой панели. Поведение — AG-0016, пока заглушка."
+  },
+  "planNothingToDownload": "Скачивать нечего: документы появятся, когда придёт ответ",
+  "@planNothingToDownload": {
+    "description": "S8-wait: подпись под кнопкой (SPEC AG-0015 §6)."
+  },
+  "planStopTitle": "Разбор остановлен",
+  "@planStopTitle": {
+    "description": "S8-stop: заголовок шапки (SPEC AG-0015 §5)."
+  },
+  "planStopSubtitle": "{debtor} · {date}",
+  "@planStopSubtitle": {
+    "description": "S8-stop: подзаголовок шапки — название дела и дата окончания хода (SPEC AG-0015 §5).",
+    "placeholders": {
+      "debtor": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "planStopAlertTitle": "Здесь нужен юрист",
+  "@planStopAlertTitle": {
+    "description": "S8-stop: заголовок AlertCard (SPEC AG-0015 §6)."
+  },
+  "planStopFindLawyer": "Как найти юриста",
+  "@planStopFindLawyer": {
+    "description": "S8-stop: действие AlertCard. Куда ведёт — ⏳ Q40, пока заглушка."
+  },
+  "planStopEditAnswer": "Изменить ответ",
+  "@planStopEditAnswer": {
+    "description": "S8-stop: действие AlertCard — S5 с прошлым текстом ситуации (SPEC AG-0015 §2)."
+  },
+  "planStopWhyTitle": "Почему останавливаемся",
+  "@planStopWhyTitle": {
+    "description": "S8-stop: заголовок карточки, капс поднимает виджет (SPEC AG-0015 §5)."
+  },
+  "planStopCanDoTitle": "Что можно сделать сейчас",
+  "@planStopCanDoTitle": {
+    "description": "S8-stop: заголовок карточки, капс поднимает виджет (SPEC AG-0015 §5)."
+  },
+  "planStopReasonAbroad": "Должник за границей — приставы не помогут. Приложение не сможет собрать документы для этого случая.",
+  "@planStopReasonAbroad": {
+    "description": "S8-stop `abroad`: причина в AlertCard (SPEC AG-0015 §6)."
+  },
+  "planStopWhyAbroad": "Вы указали, что должник живёт или работает за границей. Для взыскания за рубежом нужны другие правила, в приложении их нет.",
+  "@planStopWhyAbroad": {
+    "description": "S8-stop `abroad`: «Почему останавливаемся». ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planStopCanDoAbroad1": "Сохраните исполнительный документ и копии поданных заявлений",
+  "@planStopCanDoAbroad1": {
+    "description": "S8-stop `abroad`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planStopCanDoAbroad2": "Запишите, что известно о стране и работе должника",
+  "@planStopCanDoAbroad2": {
+    "description": "S8-stop `abroad`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planStopReasonOutOfScope": "Ситуация не подходит под алгоритмы приложения. Собрать документы для неё мы не сможем.",
+  "@planStopReasonOutOfScope": {
+    "description": "S8-stop `out_of_scope` и незнакомый `reason_code`: причина в AlertCard. ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planStopWhyOutOfScope": "То, что вы описали, не совпадает ни с одним сценарием приложения. Любой план здесь был бы догадкой.",
+  "@planStopWhyOutOfScope": {
+    "description": "S8-stop `out_of_scope`: «Почему останавливаемся». ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planStopCanDoOutOfScope1": "Проверьте ответы: возможно, где-то закралась ошибка",
+  "@planStopCanDoOutOfScope1": {
+    "description": "S8-stop `out_of_scope`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planStopCanDoOutOfScope2": "Сохраните исполнительный документ и переписку с приставом",
+  "@planStopCanDoOutOfScope2": {
+    "description": "S8-stop `out_of_scope`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planStopReasonAppealCassation": "Нужно обжаловать решение суда — приложение с этим не работает.",
+  "@planStopReasonAppealCassation": {
+    "description": "S8-stop `appeal_cassation`: причина в AlertCard. ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planStopWhyAppealCassation": "Вы хотите оспорить решение суда. Это судебный процесс, а не работа с приставом.",
+  "@planStopWhyAppealCassation": {
+    "description": "S8-stop `appeal_cassation`: «Почему останавливаемся». ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planStopCanDoAppealCassation1": "Сохраните копию решения суда и отметьте, когда вы его получили",
+  "@planStopCanDoAppealCassation1": {
+    "description": "S8-stop `appeal_cassation`: строка «Что можно сделать сейчас». ⏳ черновик — Q38 (AG-0015)"
+  },
+  "planSubtitleNoAlgorithm": "План от {date}",
+  "@planSubtitleNoAlgorithm": {
+    "description": "S8: подзаголовок шапки при незнакомом алгоритме — заголовком встаёт название дела (AG-0015). Черновик.",
+    "placeholders": {"date": {"type": "String"}}
   }
 }

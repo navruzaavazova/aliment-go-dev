@@ -1,0 +1,156 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:common_base/di.dart';
+import 'package:common_base/localization.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:plan/di/plan_di_module.dart';
+import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_target.dart';
+import 'package:plan/domain/plan_grouping.dart';
+import 'package:plan/domain/usecases/load_plan_use_case.dart';
+import 'package:plan/presentation/bloc/plan_bloc.dart';
+import 'package:plan/presentation/plan_screen.dart';
+import 'package:plan/router/plan_router.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+import 'plan_fixture.dart';
+
+class MockLoadPlanUseCase extends Mock implements LoadPlanUseCase {}
+
+class MockLogger extends Mock implements Logger {}
+
+/// Роутер-регистратор: запоминает выходы, никуда не ведёт.
+class FakePlanRouter implements PlanRouter {
+  int caseCalls = 0;
+  int lawyerCalls = 0;
+  final List<String> documents = <String>[];
+  final List<(String, String?)> situations = <(String, String?)>[];
+
+  @override
+  void openCase(BuildContext context) => caseCalls++;
+
+  @override
+  void editSituation(
+    BuildContext context, {
+    required String caseTitle,
+    String? previousText,
+  }) => situations.add((caseTitle, previousText));
+
+  @override
+  void openDocument(BuildContext context, {required String templateId}) =>
+      documents.add(templateId);
+
+  @override
+  void findLawyer(BuildContext context) => lawyerCalls++;
+}
+
+/// DI плана для тестов: use case — мок, блок настоящий.
+class PlanTestDiModule extends PlanDiModule {
+  const PlanTestDiModule(this.loadPlan, this.logger);
+
+  final MockLoadPlanUseCase loadPlan;
+  final MockLogger logger;
+
+  @override
+  void initModule(GetIt getIt) =>
+      getIt.registerFactoryParam<PlanBloc, PlanTarget, void>(
+        (target, _) =>
+            PlanBloc(target: target, loadPlan: loadPlan, logger: logger),
+      );
+}
+
+/// Корпус макета 402 × 874.
+const Size planSurfaceSize = Size(402, 874);
+
+/// Всё, что нужно виджет-тесту S8. Один экземпляр на тест.
+class PlanHarness {
+  PlanHarness._();
+
+  static Future<PlanHarness> setUp() async {
+    await GetIt.instance.reset();
+    BaseDiModule.resetLaunchedScopes();
+    registerFallbackValue(target);
+    await AppDateFormat.ensureInitialized();
+
+    return PlanHarness._();
+  }
+
+  static const target = PlanTarget(
+    caseId: PlanFixture.caseId,
+    turnId: PlanFixture.turnId,
+  );
+
+  final MockLoadPlanUseCase loadPlan = MockLoadPlanUseCase();
+  final MockLogger logger = MockLogger();
+  final FakePlanRouter router = FakePlanRouter();
+  late final PlanTestDiModule module = PlanTestDiModule(loadPlan, logger);
+
+  /// План из фикстуры через настоящую группировку.
+  static PlanReady ready(Plan plan, {DateTime? today}) => PlanReady(
+    PlanGrouping.build(
+      plan: plan,
+      caseTitle: PlanFixture.caseTitle,
+      facts: PlanFixture.caseEntity().facts,
+      catalog: PlanFixture.catalog,
+      resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      today: today ?? PlanFixture.today,
+    ),
+  );
+
+  static PlanStopped stop(StopReason reason) => PlanStopped(
+    reason: reason,
+    caseTitle: PlanFixture.caseTitle,
+    completedAt: DateTime(2026, 9, 19, 10),
+    situationText: PlanFixture.situationText,
+  );
+
+  /// Загрузка отвечает [outcome]. Ответ создаётся на вызове: `Future`
+  /// из `setUp` живёт вне fake-async зоны теста.
+  void whenOutcome(PlanOutcome outcome) =>
+      when(() => loadPlan(any()))
+          .thenAnswer((_) async => Result.success(outcome));
+
+  void whenFailure(AppFailure failure) =>
+      when(() => loadPlan(any()))
+          .thenAnswer((_) async => Result.failure(failure));
+
+  Future<void> pump(
+    WidgetTester tester, {
+    double textScale = 1,
+    Size surfaceSize = planSurfaceSize,
+    bool settle = true,
+  }) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = surfaceSize;
+    addTearDown(tester.view.reset);
+    const padding = EdgeInsets.only(top: 58, bottom: 34);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AlgTheme.light(),
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, navigator) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            padding: padding,
+            viewPadding: padding,
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: true,
+          ),
+          child: navigator ?? const SizedBox.shrink(),
+        ),
+        home: PlanScreen(target: target, router: router, module: module),
+      ),
+    );
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
+  }
+}

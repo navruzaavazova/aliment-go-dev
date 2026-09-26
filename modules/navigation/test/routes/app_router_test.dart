@@ -79,7 +79,7 @@ void main() {
         TurnRoute.name,
         CaseHubStubRoute.name,
         QuestionsRoute.name,
-        PlanStubRoute.name,
+        PlanRoute.name,
       ];
 
       for (final name in protected) {

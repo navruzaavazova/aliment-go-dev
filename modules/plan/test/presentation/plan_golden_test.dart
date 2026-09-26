@@ -1,0 +1,107 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:plan/presentation/plan_screen.dart';
+
+import '../support/plan_fixture.dart';
+import '../support/plan_harness.dart';
+
+/// Снимки S8 — только светлая тема (D48), корпус макета 402 × 874; план
+/// длиннее экрана снимается выше — видна вся лента до липкой панели.
+/// Тексты стопа и алгоритмов — черновики (⏳ Q38, Q39): принимать тексты
+/// по этим снимкам нельзя.
+void main() {
+  late PlanHarness harness;
+
+  setUp(() async => harness = await PlanHarness.setUp());
+
+  Future<void> expectGolden(String name) => expectLater(
+    find.byType(PlanScreen),
+    matchesGoldenFile('goldens/plan_$name.png'),
+  );
+
+  /// Удвоенная длина строк — проверка переносов (SPEC AG-0015, DoD).
+  Plan doubled() {
+    final plan = PlanFixture.withDocuments();
+    String twice(String text) => '$text $text';
+
+    return Plan(
+      id: plan.id,
+      caseId: plan.caseId,
+      turnId: plan.turnId,
+      version: plan.version,
+      createdAt: plan.createdAt,
+      algorithm: plan.algorithm,
+      summary: twice(plan.summary),
+      missingFields: plan.missingFields,
+      warnings: [
+        for (final warning in plan.warnings)
+          PlanWarning(code: warning.code, text: twice(warning.text)),
+      ],
+      assumptions: [for (final text in plan.assumptions) twice(text)],
+      steps: [
+        for (final step in plan.steps)
+          PlanStep(
+            n: step.n,
+            kind: step.kind,
+            phase: step.phase,
+            title: twice(step.title),
+            body: twice(step.body),
+            documents: step.documents,
+            condition: step.condition,
+            deadline: step.deadline,
+          ),
+      ],
+      documents: plan.documents,
+    );
+  }
+
+  testWidgets('S8 — план с документами', (tester) async {
+    harness.whenOutcome(PlanHarness.ready(PlanFixture.withDocuments()));
+
+    await harness.pump(tester, surfaceSize: const Size(402, 1500));
+
+    await expectGolden('ready');
+  });
+
+  testWidgets('S8-wait — план без документов', (tester) async {
+    harness.whenOutcome(PlanHarness.ready(PlanFixture.waiting()));
+
+    await harness.pump(tester);
+
+    await expectGolden('wait');
+  });
+
+  testWidgets('S8-stop — нужен юрист', (tester) async {
+    harness.whenOutcome(PlanHarness.stop(StopReason.abroad));
+
+    await harness.pump(tester);
+
+    await expectGolden('stop');
+  });
+
+  testWidgets('S8 — 360 × 640, удвоенные строки', (tester) async {
+    harness.whenOutcome(PlanHarness.ready(doubled()));
+
+    await harness.pump(tester, surfaceSize: const Size(360, 640));
+
+    await expectGolden('narrow_doubled');
+  });
+
+  testWidgets('S8-stop — 360 × 640', (tester) async {
+    harness.whenOutcome(PlanHarness.stop(StopReason.abroad));
+
+    await harness.pump(tester, surfaceSize: const Size(360, 640));
+
+    await expectGolden('stop_narrow');
+  });
+
+  testWidgets('ошибка загрузки', (tester) async {
+    harness.whenFailure(const NoConnectionFailure());
+
+    await harness.pump(tester);
+
+    await expectGolden('error');
+  });
+}

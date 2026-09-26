@@ -2,8 +2,8 @@ import 'package:common_base/storage.dart';
 
 /// Ключи хранилищ модуля turn. ПДн в них нет — только `LocalStorage`.
 enum TurnStorageKey implements StorageKey {
-  /// Кэш банка вопросов — ответ `/question-bank` одной JSON-строкой.
-  questionBank('turn_question_bank'),
+  // `turn_question_bank` — ключ кэша банка вопросов — с AG-0015 у
+  // `ReferenceStorageKey` модуля `reference`.
 
   /// Черновик ответов S7 — один, последнего хода с вопросами.
   answersDraft('turn_answers_draft');

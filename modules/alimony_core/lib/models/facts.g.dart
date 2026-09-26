@@ -37,6 +37,9 @@ Facts _$FactsFromJson(Map<String, dynamic> json) => Facts(
           ?.map((e) => Submission.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
+  situation: json['situation'] == null
+      ? null
+      : Situation.fromJson(json['situation'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$FactsToJson(Facts instance) => <String, dynamic>{
@@ -49,4 +52,5 @@ Map<String, dynamic> _$FactsToJson(Facts instance) => <String, dynamic>{
   'enforcement': instance.enforcement?.toJson(),
   'debt': instance.debt?.toJson(),
   'submissions': instance.submissions.map((e) => e.toJson()).toList(),
+  'situation': instance.situation?.toJson(),
 };

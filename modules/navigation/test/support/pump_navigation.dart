@@ -15,6 +15,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:network/network.dart';
+import 'package:reference/reference.dart';
 import 'package:tokens/tokens.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -93,9 +94,11 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
       ],
     );
 
-  // Как в корне приложения: домен дела и отправка анкеты — на весь процесс.
+  // Как в корне приложения: домен дела, отправка анкеты и справочники —
+  // на весь процесс.
   const CaseDiModule().init();
   const IntakeSharedDiModule().init();
+  const ReferenceDiModule().init();
 }
 
 /// Согласие с текущей версией S0 уже принято — повторный запуск: старт

@@ -2,15 +2,21 @@ import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/mapper/case_mapper.dart';
 import 'package:case_data/domain/entities/case.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
+import 'package:case_data/domain/failures/case_not_found_failure.dart';
 import 'package:case_data/domain/repository_interfaces/case_repository.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:network/network.dart';
 
 /// Репозиторий дела: DTO → домен. Ошибки приходят из `NetworkErrorHandler`
 /// готовыми `AppFailure` и пробрасываются как есть — своей иерархии у дела
-/// нет, коды разбирает тот, кто вызывает (D42).
+/// нет, коды разбирает тот, кто вызывает (D42). Исключение — `404` у
+/// [getCase]: `CaseNotFoundFailure`, как `TurnNotFoundFailure` у хода.
 class CaseRepositoryImpl implements CaseRepository {
   const CaseRepositoryImpl({required this._remoteDataSource});
 
   final CasesRemoteDataSource _remoteDataSource;
+
+  static const _notFound = 404;
 
   @override
   Future<Case> createCase(
@@ -36,5 +42,20 @@ class CaseRepositoryImpl implements CaseRepository {
     );
 
     return response.toEntity();
+  }
+
+  @override
+  Future<Case> getCase({required String caseId}) async {
+    try {
+      final response = await _remoteDataSource.getCase(caseId: caseId);
+
+      return response.toEntity();
+    } on ServerFailure<ServerError> catch (failure) {
+      if (failure.statusCode == _notFound) {
+        throw CaseNotFoundFailure(message: failure.model.message);
+      }
+
+      rethrow;
+    }
   }
 }
