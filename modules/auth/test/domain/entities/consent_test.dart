@@ -25,6 +25,13 @@ void main() {
       );
     });
 
+    test('согласие с черновиком описания (версия 1) — S0 снова', () {
+      expect(
+        Consent(version: 1, acceptedAt: acceptedAt).isCurrent,
+        isFalse,
+      );
+    });
+
     test('версия выше текущей (откат приложения) — тоже действует', () {
       expect(
         Consent(
