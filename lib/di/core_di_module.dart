@@ -139,6 +139,8 @@ class CoreDiModule extends BaseDiModule {
       ///
       /// Services
       ..registerLazySingleton<ShareService>(() => const SharePlusServiceImpl())
+      ..registerLazySingleton<FileSaveService>(FilePickerSaveService.new)
+      ..registerLazySingleton<ZipService>(() => const ZipService())
       ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
       ..registerLazySingleton<AppUrlLauncher>(() => const AppUrlLauncherImpl())
       ///
