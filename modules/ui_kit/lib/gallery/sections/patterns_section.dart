@@ -227,6 +227,29 @@ class PatternsSection extends StatelessWidget {
         ),
       ),
       GallerySpecimen(
+        label:
+            'StepCard — скачивание: спиннер в строке, остальные download '
+            'неактивны (AG-0017)',
+        child: StepCard(
+          number: 1,
+          title: 'Подайте базовые ходатайства — все сразу',
+          caption: '2 документа · одним визитом',
+          documents: <Widget>[
+            DocRow.ready(
+              title: 'Заявление о ходе производства',
+              onTap: _noop,
+              onDownload: null,
+              isDownloading: true,
+            ),
+            DocRow.ready(
+              title: 'Выявление имущества и доходов',
+              onTap: _noop,
+              onDownload: null,
+            ),
+          ],
+        ),
+      ),
+      GallerySpecimen(
         label: 'StepCard — ожидание: бейдж срока ответа',
         child: StepCard(
           number: 1,

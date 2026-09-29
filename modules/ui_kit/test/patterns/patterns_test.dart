@@ -186,6 +186,55 @@ void main() {
     );
 
     testWidgets(
+      'ready скачивается: спиннер вместо download той же ширины (AG-0017)',
+      (tester) async {
+        var downloaded = 0;
+        await pumpKit(
+          tester,
+          DocRow.ready(
+            title: 'Заявление о ходе производства',
+            onDownload: () => downloaded++,
+            isDownloading: true,
+          ),
+          settle: false,
+        );
+
+        expect(find.byIcon(AlgIcons.download), findsNothing);
+        expect(find.byType(Spinner), findsOneWidget);
+        expect(
+          tester.getSize(
+            find
+                .ancestor(
+                  of: find.byType(Spinner),
+                  matching: find.byType(SizedBox),
+                )
+                .first,
+          ),
+          const Size.square(AlgShapes.minTouch),
+        );
+        expect(
+          find.bySemanticsLabel('Скачивается «Заявление о ходе производства»'),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byType(Spinner));
+        expect(downloaded, 0);
+      },
+    );
+
+    testWidgets('ready без onDownload — download неактивна', (tester) async {
+      await pumpKit(
+        tester,
+        const DocRow.ready(title: 'Заявление', onDownload: null),
+      );
+
+      final action = tester.widget<IconAction>(find.byType(IconAction));
+      expect(action.onTap, isNull);
+      final icon = tester.widget<Icon>(find.byIcon(AlgIcons.download));
+      expect(icon.color, AlgColors.light.onSurfaceDisabled);
+    });
+
+    testWidgets(
       'missing: edit_note accentText и пилюля needsUser, без download',
       (tester) async {
         var opened = 0;

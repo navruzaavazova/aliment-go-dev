@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ui_kit/badges/alg_status_tone.dart';
 import 'package:ui_kit/badges/status_pill.dart';
 import 'package:ui_kit/buttons/icon_action.dart';
+import 'package:ui_kit/feedback/spinner.dart';
 import 'package:ui_kit/theme/alg_colors.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 import 'package:ui_kit/theme/alg_shapes.dart';
@@ -14,7 +15,8 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// - [DocRow.new] — иконка и название: «что понадобится» (`RequirementsCard`),
 ///   документ без шаблона на S8 (D21);
 /// - [DocRow.ready] — документ готов: `check_circle` `success`, справа
-///   действие `download`;
+///   действие `download`; пока документ скачивается ([isDownloading]) —
+///   спиннер размером с иконку (AG-0017, ⏳ макета нет);
 /// - [DocRow.missing] — не хватает данных: `edit_note` `accentText`, справа
 ///   пилюля статуса.
 ///
@@ -31,12 +33,15 @@ class DocRow extends StatelessWidget {
     super.key,
   }) : _variant = _DocRowVariant.plain,
        onDownload = null,
+       isDownloading = false,
        statusLabel = null;
 
   /// Документ готов: тап по строке — [onTap], по иконке справа — [onDownload].
+  /// `onDownload: null` — иконка неактивна: идёт другое скачивание.
   const DocRow.ready({
     required this.title,
     required this.onDownload,
+    this.isDownloading = false,
     this.onTap,
     super.key,
   }) : _variant = _DocRowVariant.ready,
@@ -55,7 +60,8 @@ class DocRow extends StatelessWidget {
        icon = AlgIcons.editNote,
        iconColor = null,
        trailing = null,
-       onDownload = null;
+       onDownload = null,
+       isDownloading = false;
 
   static const double _minHeight = 40;
   static const double _gap = 10;
@@ -77,6 +83,9 @@ class DocRow extends StatelessWidget {
 
   /// Скачать документ, минуя экран документа, — у [DocRow.ready].
   final VoidCallback? onDownload;
+
+  /// Документ скачивается — спиннер вместо `download`, нажать нечего.
+  final bool isDownloading;
 
   /// Подпись пилюли в sentence case — у [DocRow.missing].
   final String? statusLabel;
@@ -130,6 +139,20 @@ class DocRow extends StatelessWidget {
 
   Widget? _trailing(BuildContext context) => switch (_variant) {
     _DocRowVariant.plain => trailing,
+    _DocRowVariant.ready when isDownloading => Semantics(
+      label: context.locale.kitDocDownloading(title),
+      excludeSemantics: true,
+      // Та же тап-зона, что у иконки: строка не прыгает при смене.
+      child: SizedBox.square(
+        dimension: AlgShapes.minTouch,
+        child: Center(
+          child: Spinner(
+            color: context.alg.onSurfaceMuted,
+            size: AlgShapes.iconSm,
+          ),
+        ),
+      ),
+    ),
     _DocRowVariant.ready => IconAction(
       icon: AlgIcons.download,
       onTap: onDownload,
