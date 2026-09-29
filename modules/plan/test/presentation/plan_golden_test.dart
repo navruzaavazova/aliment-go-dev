@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:core_contracts/core_contracts.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/presentation/plan_screen.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../support/plan_fixture.dart';
 import '../support/plan_harness.dart';
@@ -63,6 +68,57 @@ void main() {
     await harness.pump(tester, surfaceSize: const Size(402, 1500));
 
     await expectGolden('ready');
+  });
+
+  testWidgets('S8 — скачивается документ: спиннер в строке (AG-0017)', (
+    tester,
+  ) async {
+    harness.whenOutcome(PlanHarness.ready(PlanFixture.withDocuments()));
+    final pending = Completer<Result<AppFailure, DocumentDownloadOutcome>>();
+    when(() => harness.downloadDocument(any()))
+        .thenAnswer((_) => pending.future);
+
+    await harness.pump(tester, surfaceSize: const Size(402, 1500));
+    await tester.tap(find.byIcon(AlgIcons.download).first);
+    await tester.pump();
+
+    await expectGolden('downloading_document');
+    pending.complete(const Result.success(DocumentDownloadOutcome.cancelled));
+    await tester.pump();
+  });
+
+  testWidgets('S8 — sheet «Готово N из M» (AG-0017)', (tester) async {
+    harness.whenOutcome(PlanHarness.ready(PlanFixture.withDocuments()));
+
+    await harness.pump(tester);
+    await tester.tap(find.text('Скачать все'));
+    await tester.pumpAndSettle();
+
+    // Sheet — в корневом Overlay, над экраном: снимается всё приложение.
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/plan_incomplete_sheet.png'),
+    );
+  });
+
+  testWidgets('S8 — собирается архив: «Скачать все» в loading (AG-0017)', (
+    tester,
+  ) async {
+    harness.whenOutcome(PlanHarness.ready(PlanFixture.withDocuments()));
+    final pending = Completer<Result<AppFailure, DownloadAllOutcome>>();
+    when(() => harness.downloadPlanDocuments(any()))
+        .thenAnswer((_) => pending.future);
+
+    await harness.pump(tester);
+    await tester.tap(find.text('Скачать все'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Скачать готовые'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await expectGolden('downloading_all');
+    pending.complete(const Result.success(DownloadAllCancelled()));
+    await tester.pump();
   });
 
   testWidgets('S8-wait — план без документов', (tester) async {

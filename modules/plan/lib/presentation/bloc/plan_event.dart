@@ -31,6 +31,29 @@ final class PlanFindLawyerTapped extends PlanEvent {
   const PlanFindLawyerTapped();
 }
 
+/// «Скачать все»: полный комплект — сразу скачивание, есть «НУЖНЫ ДАННЫЕ» —
+/// sheet «Готово N из M» (D56). Во время скачивания игнорируется.
+final class PlanDownloadAllTapped extends PlanEvent {
+  const PlanDownloadAllTapped({required this.archiveName});
+
+  /// `Документы по алиментам {дата}.zip` — из словаря, у блока его нет.
+  final String archiveName;
+}
+
+/// Запуск скачивания: «Скачать все» с полным комплектом, «Скачать готовые»
+/// в sheet, «Повторить» в тосте, иконка `download` в строке. Одно
+/// скачивание за раз — повторные нажатия отбрасываются (`droppable`).
+final class PlanDownloadRequested extends PlanEvent {
+  const PlanDownloadRequested(this.target);
+
+  final PlanDownloadTarget target;
+}
+
+/// «Дозаполнить» в sheet — S9 первого документа с «НУЖНЫ ДАННЫЕ».
+final class PlanFillMissingTapped extends PlanEvent {
+  const PlanFillMissingTapped();
+}
+
 /// Кнопка, поведение которой — в другой задаче.
 final class PlanStubTapped extends PlanEvent {
   const PlanStubTapped(this.action);
@@ -38,12 +61,10 @@ final class PlanStubTapped extends PlanEvent {
   final PlanStubAction action;
 }
 
-/// Заглушки S8 и задачи, где они оживут.
+/// Заглушки S8.
 enum PlanStubAction {
-  downloadDocument('AG-0016'),
-  downloadAll('AG-0016'),
-  situationChanged('AG-0017'),
-  assumptionWrong('AG-0017');
+  situationChanged('—'),
+  assumptionWrong('—');
 
   const PlanStubAction(this.task);
 

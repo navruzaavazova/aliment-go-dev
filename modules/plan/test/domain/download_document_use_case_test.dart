@@ -41,9 +41,8 @@ void main() {
   });
 
   void whenReady() {
-    when(
-      () => repository.render(caseId: caseId, templateId: templateId),
-    ).thenAnswer((_) async => RenderedDocumentReady(file));
+    when(() => repository.render(caseId: caseId, templateId: templateId))
+        .thenAnswer((_) async => RenderedDocumentReady(file));
     when(() => repository.download(file)).thenAnswer((_) async => bytes);
   }
 
@@ -78,16 +77,14 @@ void main() {
       () => saveService.save(
         bytes: bytes,
         fileName: 'Жалоба начальнику ОСП.docx',
-        mimeType:
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       ),
     ).called(1);
   });
 
   test('missing_fields — без скачивания и диалога', () async {
-    when(
-      () => repository.render(caseId: caseId, templateId: templateId),
-    ).thenAnswer((_) async => const RenderedDocumentMissingFields(['a.b']));
+    when(() => repository.render(caseId: caseId, templateId: templateId))
+        .thenAnswer((_) async => const RenderedDocumentMissingFields(['a.b']));
 
     expect(success(await run()), DocumentDownloadOutcome.missingFields);
     verifyNever(() => repository.download(any()));
@@ -103,14 +100,16 @@ void main() {
   test('экран закрыт до диалога — cancelled, диалога нет', () async {
     whenReady();
 
-    expect(success(await run(cancelled: true)), DocumentDownloadOutcome.cancelled);
+    expect(
+      success(await run(cancelled: true)),
+      DocumentDownloadOutcome.cancelled,
+    );
     verifyZeroInteractions(saveService);
   });
 
   test('сбой сети — AppFailure в Result', () async {
-    when(
-      () => repository.render(caseId: caseId, templateId: templateId),
-    ).thenAnswer((_) async => throw const NoConnectionFailure());
+    when(() => repository.render(caseId: caseId, templateId: templateId))
+        .thenAnswer((_) async => throw const NoConnectionFailure());
 
     final result = await run();
 

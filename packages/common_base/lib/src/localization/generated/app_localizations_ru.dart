@@ -63,6 +63,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String kitDocDownloading(String title) {
+    return 'Скачивается «$title»';
+  }
+
+  @override
   String kitConditionOutcome(String outcome) {
     return ' → $outcome';
   }
@@ -932,6 +937,73 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get planNothingToDownload =>
       'Скачивать нечего: документы появятся, когда придёт ответ';
+
+  @override
+  String planArchiveName(String date) {
+    return 'Документы по алиментам $date.zip';
+  }
+
+  @override
+  String planDownloadSheetTitle(int ready, int total) {
+    return 'Готово $ready из $total';
+  }
+
+  @override
+  String planDownloadSheetMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count документа не войдут в архив: для них не хватает данных.',
+      many: '$count документов не войдут в архив: для них не хватает данных.',
+      few: '$count документа не войдут в архив: для них не хватает данных.',
+      one: '$count документ не войдёт в архив: для него не хватает данных.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planDownloadSheetCaps => 'Не войдут в архив';
+
+  @override
+  String get planDownloadReady => 'Скачать готовые';
+
+  @override
+  String get planDownloadFillIn => 'Дозаполнить';
+
+  @override
+  String planDownloadDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Скачано $count документа',
+      many: 'Скачано $count документов',
+      few: 'Скачано $count документа',
+      one: 'Скачан $count документ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planDownloadPartial(int saved, int attempted, String title) {
+    return 'Скачано $saved из $attempted. «$title» не собрался — откройте его и повторите';
+  }
+
+  @override
+  String get planDownloadFailed =>
+      'Не удалось собрать документы. Проверьте интернет и повторите';
+
+  @override
+  String get planDownloadOpen => 'Открыть';
+
+  @override
+  String get planDocumentDownloaded => 'Документ скачан';
+
+  @override
+  String get planDocumentMissingFields => 'Для документа не хватает данных';
+
+  @override
+  String get planDocumentDownloadFailed =>
+      'Не удалось скачать документ. Проверьте интернет и повторите';
 
   @override
   String get planStopTitle => 'Разбор остановлен';

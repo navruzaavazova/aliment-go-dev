@@ -63,17 +63,15 @@ void main() {
   );
 
   void ready(PlanDocumentItem doc) {
-    when(
-      () => repository.render(caseId: caseId, templateId: doc.templateId),
-    ).thenAnswer((_) async => RenderedDocumentReady(link(doc.templateId)));
-    when(() => repository.download(link(doc.templateId))).thenAnswer(
-      (_) async => Uint8List.fromList(doc.templateId.codeUnits),
-    );
+    when(() => repository.render(caseId: caseId, templateId: doc.templateId))
+        .thenAnswer((_) async => RenderedDocumentReady(link(doc.templateId)));
+    when(() => repository.download(link(doc.templateId)))
+        .thenAnswer((_) async => Uint8List.fromList(doc.templateId.codeUnits));
   }
 
-  void renderFails(PlanDocumentItem doc, AppFailure failure) => when(
-    () => repository.render(caseId: caseId, templateId: doc.templateId),
-  ).thenAnswer((_) async => throw failure);
+  void renderFails(PlanDocumentItem doc, AppFailure failure) =>
+      when(() => repository.render(caseId: caseId, templateId: doc.templateId))
+          .thenAnswer((_) async => throw failure);
 
   Future<DownloadAllOutcome> run(
     List<PlanDocumentItem> documents, {
@@ -153,9 +151,8 @@ void main() {
   });
 
   test('missing_fields от рендера и сбой скачивания — не собрались', () async {
-    when(
-      () => repository.render(caseId: caseId, templateId: 'a'),
-    ).thenAnswer((_) async => const RenderedDocumentMissingFields(['x']));
+    when(() => repository.render(caseId: caseId, templateId: 'a'))
+        .thenAnswer((_) async => const RenderedDocumentMissingFields(['x']));
     ready(b);
     when(
       () => repository.download(link('b')),

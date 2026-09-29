@@ -5,16 +5,16 @@ import 'package:plan/domain/entities/plan_screen_data.dart';
 ///
 /// - [ready] — строки `ready`, без повторов по `templateId`, в порядке плана:
 ///   они и уходят в архив.
-/// - [total] — все документы этих групп с шаблоном (`ready` и «НУЖНЫ ДАННЫЕ»)
-///   без повторов — M в «Готово N из M».
+/// - [missing] — «НУЖНЫ ДАННЫЕ» тех же групп: в архив не войдут, их
+///   перечисляет sheet «Готово N из M».
 /// - «ЕСЛИ» и документы без шаблона не входят и не считаются.
 class DownloadBundle extends Equatable {
-  const DownloadBundle({required this.ready, required this.total});
+  const DownloadBundle({required this.ready, required this.missing});
 
   factory DownloadBundle.fromPlan(PlanScreenData data) {
     final seen = <String>{};
     final ready = <PlanDocumentItem>[];
-    var total = 0;
+    final missing = <PlanDocumentItem>[];
 
     for (final group in data.groups) {
       if (group.kind == PlanGroupKind.conditional) continue;
@@ -24,23 +24,35 @@ class DownloadBundle extends Equatable {
           if (document.status == PlanDocumentStatus.noTemplate) continue;
           if (!seen.add(document.templateId)) continue;
 
-          total++;
-          if (document.status == PlanDocumentStatus.ready) ready.add(document);
+          switch (document.status) {
+            case PlanDocumentStatus.ready:
+              ready.add(document);
+            case PlanDocumentStatus.missing:
+              missing.add(document);
+            case PlanDocumentStatus.noTemplate:
+              break;
+          }
         }
       }
     }
 
-    return DownloadBundle(ready: List.unmodifiable(ready), total: total);
+    return DownloadBundle(
+      ready: List.unmodifiable(ready),
+      missing: List.unmodifiable(missing),
+    );
   }
 
   final List<PlanDocumentItem> ready;
-  final int total;
+  final List<PlanDocumentItem> missing;
+
+  /// M в «Готово N из M»: все документы комплекта с шаблоном.
+  int get total => ready.length + missing.length;
 
   /// Есть что скачать — иначе «Скачать все» не показывается.
   bool get hasReady => ready.isNotEmpty;
 
   /// Все документы комплекта готовы — sheet «Готово N из M» не нужен.
-  bool get isComplete => ready.length == total;
+  bool get isComplete => missing.isEmpty;
 
   /// Имя файла в архиве: `{NN} {Название из каталога}.docx`, NN — номер
   /// в комплекте с ведущим нулём.
@@ -58,5 +70,5 @@ class DownloadBundle extends Equatable {
       .trim();
 
   @override
-  List<Object?> get props => [ready, total];
+  List<Object?> get props => [ready, missing];
 }

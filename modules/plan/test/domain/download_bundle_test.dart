@@ -59,6 +59,7 @@ void main() {
       );
 
       expect(bundle.ready.map((d) => d.templateId), ['a']);
+      expect(bundle.missing.map((d) => d.templateId), ['b']);
       expect(bundle.total, 2);
       expect(bundle.isComplete, isFalse);
       expect(bundle.hasReady, isTrue);

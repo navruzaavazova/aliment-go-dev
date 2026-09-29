@@ -6,7 +6,10 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_screen_data.dart';
+import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../support/plan_fixture.dart';
@@ -82,21 +85,16 @@ void main() {
       );
     });
 
-    testWidgets('тап по строке — S9, download — заглушка в лог', (
-      tester,
-    ) async {
+    testWidgets('тап по строке — S9', (tester) async {
       await harness.pump(tester, surfaceSize: const Size(402, 2000));
 
       await tester.tap(find.text('Арест счетов и имущества'));
-      await tester.tap(find.byIcon(AlgIcons.download).first);
       await tester.pump();
 
       expect(harness.router.documents, ['pet_arrest_accounts_property']);
-      verify(() => harness.logger.info(any(that: contains('AG-0016'))))
-          .called(1);
     });
 
-    testWidgets('липкая панель: «Ситуация изменилась» и «Скачать все»', (
+    testWidgets('липкая панель: «Ситуация изменилась» — заглушка в лог', (
       tester,
     ) async {
       await harness.pump(tester);
@@ -104,11 +102,10 @@ void main() {
       expect(find.text('Ситуация изменилась'), findsOneWidget);
       expect(find.text('Скачать все'), findsOneWidget);
 
-      await tester.tap(find.text('Скачать все'));
       await tester.tap(find.text('Ситуация изменилась'));
       await tester.pump();
 
-      verify(() => harness.logger.info(any())).called(2);
+      verify(() => harness.logger.info(any())).called(1);
     });
 
     testWidgets('«Назад» — к делу', (tester) async {
@@ -118,6 +115,212 @@ void main() {
       await tester.pump();
 
       expect(harness.router.caseCalls, 1);
+    });
+  });
+
+  group('S8 — скачивание (AG-0017)', () {
+    setUp(
+      () => harness.whenOutcome(PlanHarness.ready(PlanFixture.withDocuments())),
+    );
+
+    /// Sheet уезжает анимацией маршрута; скачивание к этому времени идёт.
+    Future<void> closeSheet(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    /// Тост висит 3 с — дожидаемся его ухода, чтобы не оставить таймер.
+    Future<void> dismissToast(WidgetTester tester) async {
+      await tester.pump(Toast.displayDuration);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('download в строке — спиннер, остальные неактивны, тост', (
+      tester,
+    ) async {
+      final pending = Completer<Result<AppFailure, DocumentDownloadOutcome>>();
+      when(() => harness.downloadDocument(any()))
+          .thenAnswer((_) => pending.future);
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      await tester.tap(find.byIcon(AlgIcons.download).first);
+      await tester.pump();
+
+      final rows = tester
+          .widgetList<DocRow>(find.byType(DocRow))
+          .where((row) => row.onDownload != null || row.isDownloading);
+      expect(rows.where((row) => row.isDownloading), hasLength(1));
+      expect(rows.where((row) => row.onDownload != null), isEmpty);
+      final downloadAll = tester.widget<AppButton>(
+        find.widgetWithText(AppButton, 'Скачать все'),
+      );
+      expect(downloadAll.isEnabled, isFalse);
+
+      pending.complete(const Result.success(DocumentDownloadOutcome.saved));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Документ скачан'), findsOneWidget);
+      expect(find.byType(Spinner), findsNothing);
+      await dismissToast(tester);
+    });
+
+    testWidgets('бэкенд: не хватает данных — тост с «Открыть» → S9', (
+      tester,
+    ) async {
+      when(() => harness.downloadDocument(any())).thenAnswer(
+        (_) async =>
+            const Result.success(DocumentDownloadOutcome.missingFields),
+      );
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      await tester.tap(find.byIcon(AlgIcons.download).first);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Для документа не хватает данных'), findsOneWidget);
+
+      await tester.tap(find.text('Открыть'));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.documents, ['req_ip_status_info']);
+    });
+
+    testWidgets('«Скачать все» при «нужны данные» — sheet «Готово 2 из 3»', (
+      tester,
+    ) async {
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Скачать все'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ActionSheet), findsOneWidget);
+      expect(find.text('Готово 2 из 3'), findsOneWidget);
+      expect(
+        find.text('1 документ не войдёт в архив: для него не хватает данных.'),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ActionSheet),
+          matching: find.text('Арест счетов и имущества'),
+        ),
+        findsOneWidget,
+      );
+      verifyNever(() => harness.downloadPlanDocuments(any()));
+    });
+
+    testWidgets('«Скачать готовые» — loading, затем тост «Скачано …»', (
+      tester,
+    ) async {
+      final pending = Completer<Result<AppFailure, DownloadAllOutcome>>();
+      when(() => harness.downloadPlanDocuments(any()))
+          .thenAnswer((_) => pending.future);
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Скачать все'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Скачать готовые'));
+      await closeSheet(tester);
+
+      expect(find.byType(ActionSheet), findsNothing);
+      expect(
+        tester
+            .widget<AppButton>(find.widgetWithText(AppButton, 'Скачать все'))
+            .isLoading,
+        isTrue,
+      );
+      final params =
+          verify(() => harness.downloadPlanDocuments(captureAny()))
+                  .captured
+                  .single
+              as DownloadPlanDocumentsParams;
+      expect(params.archiveName, 'Документы по алиментам 19.09.2026.zip');
+      expect(params.documents.map((d) => d.templateId), [
+        'req_ip_status_info',
+        'pet_property_financial_check',
+      ]);
+
+      pending.complete(const Result.success(DownloadAllDone(2)));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Скачано 2 документа'), findsOneWidget);
+      await dismissToast(tester);
+    });
+
+    testWidgets('«Дозаполнить» — S9 документа с «нужны данные»', (
+      tester,
+    ) async {
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Скачать все'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Дозаполнить'));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.documents, ['pet_arrest_accounts_property']);
+    });
+
+    testWidgets('часть не собралась — тост с названием и «Открыть»', (
+      tester,
+    ) async {
+      when(() => harness.downloadPlanDocuments(any())).thenAnswer(
+        (_) async => const Result.success(
+          DownloadAllPartial(
+            saved: 1,
+            attempted: 2,
+            firstFailed: PlanDocumentItem(
+              templateId: 'pet_property_financial_check',
+              title: 'Выявление имущества и доходов',
+              status: PlanDocumentStatus.ready,
+            ),
+          ),
+        ),
+      );
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Скачать все'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Скачать готовые'));
+      await closeSheet(tester);
+
+      expect(
+        find.text(
+          'Скачано 1 из 2. «Выявление имущества и доходов» не собрался — '
+          'откройте его и повторите',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Открыть'));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.documents, ['pet_property_financial_check']);
+    });
+
+    testWidgets('не собралось ничего — «Повторить» запускает снова', (
+      tester,
+    ) async {
+      when(() => harness.downloadPlanDocuments(any()))
+          .thenAnswer((_) async => const Result.success(DownloadAllFailed()));
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Скачать все'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Скачать готовые'));
+      await closeSheet(tester);
+
+      expect(
+        find.text(
+          'Не удалось собрать документы. Проверьте интернет и повторите',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Повторить'));
+      await tester.pump();
+      await tester.pump();
+
+      verify(() => harness.downloadPlanDocuments(any())).called(2);
+      await dismissToast(tester);
     });
   });
 

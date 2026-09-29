@@ -9,6 +9,8 @@ import 'package:plan/di/plan_di_module.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/plan_grouping.dart';
+import 'package:plan/domain/usecases/download_document_use_case.dart';
+import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/presentation/plan_screen.dart';
@@ -19,7 +21,19 @@ import 'plan_fixture.dart';
 
 class MockLoadPlanUseCase extends Mock implements LoadPlanUseCase {}
 
+class MockDownloadPlanDocumentsUseCase extends Mock
+    implements DownloadPlanDocumentsUseCase {}
+
+class MockDownloadDocumentUseCase extends Mock
+    implements DownloadDocumentUseCase {}
+
 class MockLogger extends Mock implements Logger {}
+
+class FakeDownloadPlanDocumentsParams extends Fake
+    implements DownloadPlanDocumentsParams {}
+
+class FakeDownloadDocumentParams extends Fake
+    implements DownloadDocumentParams {}
 
 /// Роутер-регистратор: запоминает выходы, никуда не ведёт.
 class FakePlanRouter implements PlanRouter {
@@ -46,18 +60,30 @@ class FakePlanRouter implements PlanRouter {
   void findLawyer(BuildContext context) => lawyerCalls++;
 }
 
-/// DI плана для тестов: use case — мок, блок настоящий.
+/// DI плана для тестов: use case'ы — моки, блок настоящий.
 class PlanTestDiModule extends PlanDiModule {
-  const PlanTestDiModule(this.loadPlan, this.logger);
+  const PlanTestDiModule({
+    required this.loadPlan,
+    required this.downloadPlanDocuments,
+    required this.downloadDocument,
+    required this.logger,
+  });
 
   final MockLoadPlanUseCase loadPlan;
+  final MockDownloadPlanDocumentsUseCase downloadPlanDocuments;
+  final MockDownloadDocumentUseCase downloadDocument;
   final MockLogger logger;
 
   @override
   void initModule(GetIt getIt) =>
       getIt.registerFactoryParam<PlanBloc, PlanTarget, void>(
-        (target, _) =>
-            PlanBloc(target: target, loadPlan: loadPlan, logger: logger),
+        (target, _) => PlanBloc(
+          target: target,
+          loadPlan: loadPlan,
+          downloadPlanDocuments: downloadPlanDocuments,
+          downloadDocument: downloadDocument,
+          logger: logger,
+        ),
       );
 }
 
@@ -72,6 +98,8 @@ class PlanHarness {
     await GetIt.instance.reset();
     BaseDiModule.resetLaunchedScopes();
     registerFallbackValue(target);
+    registerFallbackValue(FakeDownloadPlanDocumentsParams());
+    registerFallbackValue(FakeDownloadDocumentParams());
     await AppDateFormat.ensureInitialized();
 
     return PlanHarness._();
@@ -83,9 +111,18 @@ class PlanHarness {
   );
 
   final MockLoadPlanUseCase loadPlan = MockLoadPlanUseCase();
+  final MockDownloadPlanDocumentsUseCase downloadPlanDocuments =
+      MockDownloadPlanDocumentsUseCase();
+  final MockDownloadDocumentUseCase downloadDocument =
+      MockDownloadDocumentUseCase();
   final MockLogger logger = MockLogger();
   final FakePlanRouter router = FakePlanRouter();
-  late final PlanTestDiModule module = PlanTestDiModule(loadPlan, logger);
+  late final PlanTestDiModule module = PlanTestDiModule(
+    loadPlan: loadPlan,
+    downloadPlanDocuments: downloadPlanDocuments,
+    downloadDocument: downloadDocument,
+    logger: logger,
+  );
 
   /// План из фикстуры через настоящую группировку.
   static PlanReady ready(Plan plan, {DateTime? today}) => PlanReady(

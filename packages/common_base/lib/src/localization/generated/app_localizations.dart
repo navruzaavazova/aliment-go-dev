@@ -190,6 +190,12 @@ abstract class AppLocalizations {
   /// **'Скачать «{title}»'**
   String kitDocDownload(String title);
 
+  /// DocRow.ready (S8): спиннер вместо download, пока документ скачивается, — подпись для скринридера. Черновик — ⏳ дизайн, макета спиннера нет (AG-0017).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачивается «{title}»'**
+  String kitDocDownloading(String title);
+
   /// ConditionRow (S8, группа «ЕСЛИ»): хвост строки после жирного условия — «**{условие}** → {что делаем}, N документов» (SPEC AG-0015 §3).
   ///
   /// In ru, this message translates to:
@@ -1504,13 +1510,13 @@ abstract class AppLocalizations {
   /// **'{amount} с отказа'**
   String planDeadlineFromRefusal(String amount);
 
-  /// S8: кнопка липкой панели. Поведение — AG-0017, пока заглушка.
+  /// S8: кнопка липкой панели. Пока заглушка.
   ///
   /// In ru, this message translates to:
   /// **'Ситуация изменилась'**
   String get planSituationChanged;
 
-  /// S8: главная кнопка липкой панели. Поведение — AG-0016, пока заглушка.
+  /// S8: главная кнопка липкой панели — архив готовых документов «сейчас» и «потом» (AG-0017, D56).
   ///
   /// In ru, this message translates to:
   /// **'Скачать все'**
@@ -1521,6 +1527,84 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Скачивать нечего: документы появятся, когда придёт ответ'**
   String get planNothingToDownload;
+
+  /// S8 «Скачать все»: имя архива в системном «Сохранить», дата плана ДД.ММ.ГГГГ. ФИО нет — ПДн (AG-0017, D56).
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы по алиментам {date}.zip'**
+  String planArchiveName(String date);
+
+  /// S8: заголовок sheet неполного комплекта — сколько документов готово из всех «сейчас» и «потом» (макет AG-0017, кадр 2). ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово {ready} из {total}'**
+  String planDownloadSheetTitle(int ready, int total);
+
+  /// S8: пояснение sheet неполного комплекта (макет AG-0017, кадр 2; число цифрой). ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} документ не войдёт в архив: для него не хватает данных.} few{{count} документа не войдут в архив: для них не хватает данных.} many{{count} документов не войдут в архив: для них не хватает данных.} other{{count} документа не войдут в архив: для них не хватает данных.}}'**
+  String planDownloadSheetMessage(int count);
+
+  /// S8: капс-заголовок списка «НУЖНЫ ДАННЫЕ» в sheet неполного комплекта (макет AG-0017, кадр 2).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не войдут в архив'**
+  String get planDownloadSheetCaps;
+
+  /// S8: главная кнопка sheet неполного комплекта — архив без «нужны данные» (макет AG-0017, кадр 2).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать готовые'**
+  String get planDownloadReady;
+
+  /// S8: вторая кнопка sheet неполного комплекта — S9 первого документа с «нужны данные» (макет AG-0017, кадр 2).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дозаполнить'**
+  String get planDownloadFillIn;
+
+  /// S8: тост — архив сохранён, собрались все документы (SPEC AG-0017 §2). ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Скачан {count} документ} few{Скачано {count} документа} many{Скачано {count} документов} other{Скачано {count} документа}}'**
+  String planDownloadDone(int count);
+
+  /// S8: тост — архив сохранён, но часть документов не собралась; называет первый (SPEC AG-0017 §3). ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачано {saved} из {attempted}. «{title}» не собрался — откройте его и повторите'**
+  String planDownloadPartial(int saved, int attempted, String title);
+
+  /// S8: тост — не собрался ни один документ или архив не сохранился (SPEC AG-0017 §3). ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось собрать документы. Проверьте интернет и повторите'**
+  String get planDownloadFailed;
+
+  /// S8: действие тоста — к документу, который не собрался или которому не хватает данных (S9).
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get planDownloadOpen;
+
+  /// S8: тост — один документ сохранён (иконка download в строке). ⏳ продукт, макета нет (AG-0017).
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ скачан'**
+  String get planDocumentDownloaded;
+
+  /// S8: тост — бэкенд ответил missing_fields на документ, который S8 считал готовым. ⏳ продукт (AG-0017).
+  ///
+  /// In ru, this message translates to:
+  /// **'Для документа не хватает данных'**
+  String get planDocumentMissingFields;
+
+  /// S8: тост — один документ не скачался: сеть, сервер. ⏳ продукт (AG-0017).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось скачать документ. Проверьте интернет и повторите'**
+  String get planDocumentDownloadFailed;
 
   /// S8-stop: заголовок шапки (SPEC AG-0015 §5).
   ///
