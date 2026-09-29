@@ -988,17 +988,17 @@ abstract class AppLocalizations {
   /// **'Окончено'**
   String get intakeEnforcementClosedAtLabel;
 
-  /// S4.4: подпись над полем выбора ОСП из справочника (SPEC §7.1).
+  /// S4.4: подпись необязательного поля названия ОСП — ручной ввод, пока нет справочника (Q13, D55, AG-0016). Черновик — ⏳ дизайнер.
   ///
   /// In ru, this message translates to:
-  /// **'Отдел судебных приставов · из справочника'**
-  String get intakeEnforcementOspLabel;
+  /// **'Название отдела'**
+  String get intakeEnforcementOspNameLabel;
 
-  /// S4.4: приглушённый текст в пустом поле выбора ОСП. Справочника пока нет. ⏳ дизайнеру на сверку (AG-0010).
+  /// S4.4: подпись необязательного поля адреса ОСП — ручной ввод, пока нет справочника (Q13, D55, AG-0016). Черновик — ⏳ дизайнер.
   ///
   /// In ru, this message translates to:
-  /// **'Выберите отдел'**
-  String get intakeEnforcementOspHint;
+  /// **'Адрес отдела'**
+  String get intakeEnforcementOspAddressLabel;
 
   /// S4.4: подпись поля ФИО пристава-исполнителя.
   ///

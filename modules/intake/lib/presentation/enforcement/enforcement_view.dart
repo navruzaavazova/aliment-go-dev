@@ -19,7 +19,8 @@ import 'package:ui_kit/ui_kit.dart';
 ///
 /// Начальник ОСП с «Не знаю» стоит своей строкой, а не парой с приставом,
 /// как в макете: рядом со ссылкой поле из пары не помещается на 360
-/// (⏳ дизайнеру на сверку). ОСП — поле-заглушка до справочника.
+/// (⏳ дизайнеру на сверку). ОСП — два необязательных поля ручного ввода
+/// при любом статусе, пока нет справочника (⏳ Q13, D55).
 class EnforcementView extends StatefulWidget {
   const EnforcementView({required this.router, super.key});
 
@@ -68,12 +69,6 @@ class _EnforcementViewState extends State<EnforcementView>
   void _setOspHeadUnknown({required bool isUnknown}) {
     if (isUnknown) _controllers[EnforcementField.ospHeadName]?.clear();
     add(EnforcementOspHeadUnknownChangedEvent(isUnknown: isUnknown));
-  }
-
-  void _pickOsp() {
-    // TODO(AG-0010): справочник ОСП — источник данных не выбран (SPEC §7.1,
-    // docs/followups.md). До него нажатие ничего не делает, ОСП
-    // не собирается, и документы в ОСП уходят в `missingFields`.
   }
 
   @override
@@ -159,13 +154,19 @@ class _EnforcementViewState extends State<EnforcementView>
                   onChanged: (text) =>
                       _onChanged(EnforcementField.closedAt, text),
                 ),
-              PickerField(
-                label: locale.intakeEnforcementOspLabel,
-                icon: AlgIcons.location,
-                hint: locale.intakeEnforcementOspHint,
-                value: form.ospName,
-                caption: form.ospAddress,
-                onTap: _pickOsp,
+              IntakeTextField(
+                key: _keys.of(EnforcementField.ospName),
+                controller: _controllerOf(EnforcementField.ospName),
+                label: locale.intakeEnforcementOspNameLabel,
+                onChanged: (text) => _onChanged(EnforcementField.ospName, text),
+              ),
+              IntakeTextField(
+                key: _keys.of(EnforcementField.ospAddress),
+                controller: _controllerOf(EnforcementField.ospAddress),
+                label: locale.intakeEnforcementOspAddressLabel,
+                keyboardType: TextInputType.streetAddress,
+                onChanged: (text) =>
+                    _onChanged(EnforcementField.ospAddress, text),
               ),
               if (form.showsProceedings) ...<Widget>[
                 IntakeTextField(

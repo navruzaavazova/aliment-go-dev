@@ -686,13 +686,13 @@
   "@intakeEnforcementClosedAtLabel": {
     "description": "S4.4: подпись поля даты окончания производства — при статусе «Окончено». Поля нет в макете — подпись по образцу «Возбуждено», ⏳ дизайнеру на сверку (AG-0010)."
   },
-  "intakeEnforcementOspLabel": "Отдел судебных приставов · из справочника",
-  "@intakeEnforcementOspLabel": {
-    "description": "S4.4: подпись над полем выбора ОСП из справочника (SPEC §7.1)."
+  "intakeEnforcementOspNameLabel": "Название отдела",
+  "@intakeEnforcementOspNameLabel": {
+    "description": "S4.4: подпись необязательного поля названия ОСП — ручной ввод, пока нет справочника (Q13, D55, AG-0016). Черновик — ⏳ дизайнер."
   },
-  "intakeEnforcementOspHint": "Выберите отдел",
-  "@intakeEnforcementOspHint": {
-    "description": "S4.4: приглушённый текст в пустом поле выбора ОСП. Справочника пока нет. ⏳ дизайнеру на сверку (AG-0010)."
+  "intakeEnforcementOspAddressLabel": "Адрес отдела",
+  "@intakeEnforcementOspAddressLabel": {
+    "description": "S4.4: подпись необязательного поля адреса ОСП — ручной ввод, пока нет справочника (Q13, D55, AG-0016). Черновик — ⏳ дизайнер."
   },
   "intakeEnforcementBailiffLabel": "Пристав",
   "@intakeEnforcementBailiffLabel": {

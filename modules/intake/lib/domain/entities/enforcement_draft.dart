@@ -13,9 +13,8 @@ part 'enforcement_draft.g.dart';
 /// только ОСП и сумму долга как оценку взыскателя, «окончено» добавляет
 /// [closedAt] — постановление об окончании нужно для жалобы.
 ///
-/// ОСП анкета не собирает до справочника: его источник не выбран
-/// (`SPEC` §7.1), поле на экране — заглушка, [ospName] и [ospAddress]
-/// остаются пустыми (AG-0010).
+/// ОСП — ручной ввод названия и адреса, пока справочника нет (⏳ Q13, D55):
+/// [ospName] и [ospAddress] необязательны, пустое — `null`.
 @JsonSerializable(fieldRename: FieldRename.snake)
 class EnforcementDraft extends Equatable {
   const EnforcementDraft({

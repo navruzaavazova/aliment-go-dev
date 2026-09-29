@@ -1,6 +1,8 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/domain/entities/enforcement_draft.dart';
+import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/presentation/enforcement/enforcement_form.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -32,7 +34,8 @@ void main() {
     expect(find.text('Номер ИП'), findsOneWidget);
     expect(find.text('Пристав'), findsOneWidget);
     expect(find.text('Начальник ОСП'), findsOneWidget);
-    expect(find.text('Выберите отдел'), findsOneWidget);
+    expect(find.text('Название отдела'), findsOneWidget);
+    expect(find.text('Адрес отдела'), findsOneWidget);
   });
 
   testWidgets('«Не возбуждено» оставляет ОСП и долг', (tester) async {
@@ -43,7 +46,8 @@ void main() {
     expect(find.text('Номер ИП'), findsNothing);
     expect(find.text('Пристав'), findsNothing);
     expect(find.text('Начальник ОСП'), findsNothing);
-    expect(find.byType(PickerField), findsOneWidget);
+    expect(find.text('Название отдела'), findsOneWidget);
+    expect(find.text('Адрес отдела'), findsOneWidget);
     expect(find.text('Сумма, ₽'), findsOneWidget);
   });
 
@@ -55,14 +59,44 @@ void main() {
     expect(find.byType(DateField), findsNWidgets(2));
   });
 
-  testWidgets('ОСП — заглушка: нажатие ничего не открывает', (tester) async {
+  Finder fieldOf(String label) => find.descendant(
+    of: find.ancestor(
+      of: find.text(label),
+      matching: find.byType(AppTextField),
+    ),
+    matching: find.byType(EditableText),
+  );
+
+  testWidgets('ОСП вручную — в форму, переживает смену статуса', (
+    tester,
+  ) async {
     await harness.pumpEnforcement(tester);
 
-    await tester.tap(find.byType(PickerField));
-    await tester.pumpAndSettle();
+    await tester.enterText(fieldOf('Название отдела'), 'ОСП по ЦАО');
+    await tester.enterText(fieldOf('Адрес отдела'), 'Москва, ул. Садовая, 3');
+    await selectStatus(tester, 'Не возбуждено');
+    await selectStatus(tester, 'Окончено');
 
-    expect(find.text('Выберите отдел'), findsOneWidget);
-    expect(harness.router.nextCalls, 0);
+    final form = harness.session.formOf<EnforcementForm>();
+    expect(form?.ospName, 'ОСП по ЦАО');
+    expect(form?.ospAddress, 'Москва, ул. Садовая, 3');
+    expect(find.text('ОСП по ЦАО'), findsOneWidget);
+  });
+
+  testWidgets('ОСП из черновика — в полях', (tester) async {
+    await harness.pumpEnforcement(
+      tester,
+      draft: const IntakeDraft(
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.active,
+          ospName: 'ОСП по ЦАО',
+          ospAddress: 'Москва',
+        ),
+      ),
+    );
+
+    expect(find.text('ОСП по ЦАО'), findsOneWidget);
+    expect(find.text('Москва'), findsOneWidget);
   });
 
   testWidgets('«Не знаю» у начальника ОСП и тач-зона ссылки', (tester) async {

@@ -537,11 +537,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeEnforcementClosedAtLabel => 'Окончено';
 
   @override
-  String get intakeEnforcementOspLabel =>
-      'Отдел судебных приставов · из справочника';
+  String get intakeEnforcementOspNameLabel => 'Название отдела';
 
   @override
-  String get intakeEnforcementOspHint => 'Выберите отдел';
+  String get intakeEnforcementOspAddressLabel => 'Адрес отдела';
 
   @override
   String get intakeEnforcementBailiffLabel => 'Пристав';

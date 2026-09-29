@@ -44,6 +44,7 @@ void main() {
         enforcement: const EnforcementDraft(
           status: EnforcementStatus.active,
           ospName: 'ОСП по ЦАО',
+          ospAddress: 'Москва, ул. Садовая, 3',
           debtAmount: 450000,
           debtApproximate: true,
           hasCalcOrder: YesNoUnknown.no,
