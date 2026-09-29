@@ -764,18 +764,21 @@ paths:
       - $ref: '#/components/parameters/CaseId'
       - $ref: '#/components/parameters/TemplateIdPath'
     post:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      x-status: proposed # AG-0017; ждёт подтверждения бэкенда
       operationId: renderDocument
       tags: [documents]
-      summary: Собрать один документ (S9)
+      summary: Собрать один документ (S8 «скачать», «Скачать все»; S9)
       description: >
-        Рендер из `facts` и шаблона, без модели (D6, D20). Не хватает обязательных полей —
-        `status: missing_fields` со списком путей в `facts`, файла нет: клиент показывает
-        дозаполнение и повторяет запрос. Шаблона ещё нет (`has_template: false` в каталоге) —
-        `409 template_unavailable`; клиент в этом случае показывает «шаблон готовится»
-        и запрос не шлёт. `transient_facts` — поля только для этого рендера, в `facts`
-        не сохраняются: так работает вариант «не хранить реквизиты, вводить при рендере»
-        (⏳ Q9).
+        Рендер из `facts` и шаблона, без модели (D6, D20). Собран — `status: ready`
+        и сразу `file` со ссылкой на .docx: второй запрос за ссылкой не нужен. Не хватает
+        обязательных полей — `status: missing_fields` со списком путей в `facts`, `file: null`.
+        Шаблона ещё нет (`has_template: false` в каталоге) — `409 template_unavailable`;
+        клиент такие документы не запрашивает. «Скачать все» (AG-0017) архива на сервере
+        не просит: приложение вызывает этот эндпоинт по каждому документу последовательно
+        и собирает .zip на устройстве.
+        `transient_facts` — поля только для этого рендера, в `facts` не сохраняются: вариант
+        «не хранить реквизиты, вводить при рендере» (⏳ Q9). До ответа на Q9 приложение
+        тело не шлёт.
       requestBody:
         required: false
         content:
@@ -809,46 +812,18 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationError'
 
-  /api/v1/cases/{case_id}/documents:
-    parameters:
-      - $ref: '#/components/parameters/CaseId'
-    post:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
-      operationId: renderPlanDocuments
-      tags: [documents]
-      summary: Собрать все документы плана архивом («Скачать все», S8)
-      description: >
-        Рендерит документы текущего плана и складывает готовые в zip. Документы
-        с `missing_fields` и без шаблона в архив не попадают — они перечислены
-        в ответе со своим статусом. Файл архива — `GET /documents/{document_id}/file`
-        с `id` архива.
-      responses:
-        '200':
-          description: Архив и статус каждого документа
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DocumentArchive'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          description: "`case_not_found` или `plan_not_found`"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
   /api/v1/documents/{document_id}/file:
     parameters:
       - $ref: '#/components/parameters/DocumentId'
     get:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
+      x-status: proposed # AG-0017; ждёт подтверждения бэкенда
       operationId: getDocumentFile
       tags: [documents]
-      summary: Ссылка на файл документа или архива
+      summary: Новая ссылка на файл собранного документа
       description: >
         Подписанная ссылка с ограниченным сроком жизни (architecture §7.9): клиент
         скачивает файл сразу и ссылку не хранит — после `expires_at` просит новую.
+        Первую ссылку отдаёт `renderDocument`; этот эндпоинт — для повторного скачивания.
         У документа в статусе `missing_fields` файла нет — `409 document_not_ready`.
       responses:
         '200':
@@ -1767,7 +1742,7 @@ components:
     # --- Документы (architecture §7.1, documents-spec) ---------------------------
     Document:
       type: object
-      required: [id, case_id, plan_id, template_id, status, missing_fields, generated_at]
+      required: [id, case_id, plan_id, template_id, status, missing_fields, generated_at, file]
       properties:
         id:
           type: string
@@ -1791,21 +1766,11 @@ components:
         generated_at:
           type: [string, 'null']
           format: date-time
-    DocumentArchive:
-      type: object
-      required: [id, documents, created_at]
-      properties:
-        id:
-          type: string
-          format: uuid
-          description: Id архива для `GET /documents/{document_id}/file`.
-        documents:
-          type: array
-          items:
-            $ref: '#/components/schemas/Document'
-        created_at:
-          type: string
-          format: date-time
+        file:
+          description: Ссылка на .docx при `ready`; при `missing_fields` — `null`.
+          oneOf:
+            - $ref: '#/components/schemas/FileLink'
+            - type: 'null'
     FileLink:
       type: object
       required: [url, expires_at, file_name]
@@ -1818,7 +1783,7 @@ components:
           format: date-time
         file_name:
           type: string
-          description: Имя для «Поделиться»; без персональных данных.
+          description: Имя файла для системного «Сохранить» (AG-0017); без персональных данных.
           example: Жалоба начальнику ОСП.docx
 
     # --- Справочники (documents-spec §1, architecture §7.4; переезжают в contract/) --
@@ -1993,7 +1958,7 @@ components:
       name: document_id
       in: path
       required: true
-      description: Id документа или архива документов.
+      description: Id документа.
       schema:
         type: string
         format: uuid
