@@ -4,18 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:intake/di/intake_di_module.dart';
 import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 import 'package:intake/presentation/writ/writ_view.dart';
-import 'package:intake/router/intake_step_router.dart';
 
-/// Точка входа на S4.3 — единственное место экрана, где трогают
+/// Тело S4.3 в оболочке анкеты — единственное место шага, где трогают
 /// DI-контейнер. Скоуп общий с анкетой: его держит `IntakeFlowScreen`.
 class WritScreen extends StatelessWidget {
-  const WritScreen({
-    required this.router,
-    this.module = const IntakeDiModule(),
-    super.key,
-  });
+  const WritScreen({this.module = const IntakeDiModule(), super.key});
 
-  final IntakeStepRouter router;
   final IntakeDiModule module;
 
   @override
@@ -23,7 +17,7 @@ class WritScreen extends StatelessWidget {
     module: module,
     builder: (context, module) => BlocProvider<WritBloc>(
       create: (_) => module.get<WritBloc>(),
-      child: WritView(router: router),
+      child: const WritView(),
     ),
   );
 }

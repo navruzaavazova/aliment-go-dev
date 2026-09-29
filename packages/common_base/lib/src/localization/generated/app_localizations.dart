@@ -250,10 +250,10 @@ abstract class AppLocalizations {
   /// **'Прежде чем начать'**
   String get authDisclaimerTitle;
 
-  /// S0: текст дисклеймера. Текст дисклеймера — ⏳ Q25: в релиз только после утверждения клиентом.
+  /// S0: описание под заголовком. Текст клиента дословно, с его написанием «Приложение- помощник» и без точки в конце (Q25, AG-0016). Правка текста — поднять currentDisclaimerVersion.
   ///
   /// In ru, this message translates to:
-  /// **'Приложение собирает документы по правилам вашей ситуации, но не является юридической консультацией и не обещает результата. Подача документов и решения — за вами.'**
+  /// **'Приложение- помощник для взыскателей алиментов на стадии принудительного взыскания. Пошаговые алгоритмы, готовые документы, контроль пристава'**
   String get authDisclaimerText;
 
   /// S0: первая обязательная отметка. Текст дисклеймера — ⏳ Q25: в релиз только после утверждения клиентом.
@@ -988,17 +988,17 @@ abstract class AppLocalizations {
   /// **'Окончено'**
   String get intakeEnforcementClosedAtLabel;
 
-  /// S4.4: подпись над полем выбора ОСП из справочника (SPEC §7.1).
+  /// S4.4: подпись необязательного поля названия ОСП — ручной ввод, пока нет справочника (Q13, D55, AG-0016). Черновик — ⏳ дизайнер.
   ///
   /// In ru, this message translates to:
-  /// **'Отдел судебных приставов · из справочника'**
-  String get intakeEnforcementOspLabel;
+  /// **'Название отдела'**
+  String get intakeEnforcementOspNameLabel;
 
-  /// S4.4: приглушённый текст в пустом поле выбора ОСП. Справочника пока нет. ⏳ дизайнеру на сверку (AG-0010).
+  /// S4.4: подпись необязательного поля адреса ОСП — ручной ввод, пока нет справочника (Q13, D55, AG-0016). Черновик — ⏳ дизайнер.
   ///
   /// In ru, this message translates to:
-  /// **'Выберите отдел'**
-  String get intakeEnforcementOspHint;
+  /// **'Адрес отдела'**
+  String get intakeEnforcementOspAddressLabel;
 
   /// S4.4: подпись поля ФИО пристава-исполнителя.
   ///
@@ -1089,6 +1089,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ничего не подавали — к ситуации'**
   String get intakeSubmissionsSkip;
+
+  /// S4.5 с подачами: липкая кнопка — сохранить шаг и к ситуации S5 (AG-0016). Включится со списком подач; пустой S4.5 — intakeSubmissionsSkip.
+  ///
+  /// In ru, this message translates to:
+  /// **'К описанию ситуации'**
+  String get intakeSubmissionsToSituation;
 
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
@@ -1209,6 +1215,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Создать аккаунт'**
   String get situationWallCreateAccount;
+
+  /// S5-guest: подпись крестика стены для скринридера — закрыть без выбора, остаться на S5 (AG-0016). Черновик — ⏳ дизайнер.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get situationWallClose;
 
   /// S6 (SPEC модуля 04 §7): подпись под скелетом плана.
   ///

@@ -22,12 +22,12 @@ import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 
 /// DI анкеты.
 ///
-/// Скоуп открывает корень анкеты (`IntakeFlowScreen`), экраны шагов
+/// Скоуп открывает анкета (`IntakeFlowScreen`), тела шагов внутри неё
 /// делят его — скоупы считают ссылки. [IntakeSyncService] — из корня
 /// (`IntakeSharedDiModule`, D51): отправка переживает и анкету, и вход.
 /// Одиночка скоупа:
 /// - [IntakeSession] — последний сохранённый черновик и несохранённые формы
-///   шагов, общие для всех экранов анкеты.
+///   шагов, общие для всех шагов анкеты.
 ///
 /// Остальное — фабрики.
 class IntakeDiModule extends BaseDiModule {

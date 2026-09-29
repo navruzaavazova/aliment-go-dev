@@ -2,6 +2,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/writ_draft.dart';
 import 'package:intake/presentation/writ/writ_form.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -128,7 +129,7 @@ void main() {
 
     await tapNext(tester);
 
-    expect(harness.router.nextCalls, 1);
+    expect(harness.stepOf(tester), IntakeStep.enforcement);
     expect(harness.session.draft.writ.share, '1/4');
     expect(harness.session.draft.writ.alimonyKind, AlimonyKind.share);
   });

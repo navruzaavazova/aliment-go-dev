@@ -132,7 +132,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testIntake('указатель на S4.3: стек шагов 1–3, «назад» ×3 — список дел', (
+  testIntake('указатель на S4.3: открыт S4.3, «назад» ×3 — список дел', (
     tester,
   ) async {
     await drafts().save(
@@ -144,12 +144,8 @@ void main() {
 
     final router = await pumpToIntake(tester);
 
-    expect(intakeStackOf(router), <String?>[
-      IntakePartiesRoute.name,
-      IntakeChildrenRoute.name,
-      IntakeWritRoute.name,
-    ]);
-    expect(find.text('Анкета · шаг 3 из 5'), findsOneWidget);
+    expect(stackOf(router).last, IntakeFlowRoute.name);
+    expect(intakeStepOf(tester), IntakeStep.writ);
 
     await tapBack(tester);
     expect(find.text('Анкета · шаг 2 из 5'), findsOneWidget);
@@ -159,6 +155,55 @@ void main() {
     await tapBack(tester);
 
     expect(stackOf(router), <String?>[CasesStubRoute.name]);
+  });
+
+  testIntake('системная «назад» между шагами — анкета остаётся роутом', (
+    tester,
+  ) async {
+    await drafts().save(
+      const IntakeDraft(
+        step: IntakeStep.writ,
+        completedSteps: {IntakeStep.parties, IntakeStep.children},
+      ),
+    );
+    final router = await pumpToIntake(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router).last, IntakeFlowRoute.name);
+    expect(intakeStepOf(tester), IntakeStep.children);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(intakeStepOf(tester), IntakeStep.parties);
+
+    // С S4.1 системная «назад» снимает саму анкету.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+  });
+
+  testIntake('S4.4 «Дальше» — S4.5 в том же роуте', (tester) async {
+    await drafts().save(
+      const IntakeDraft(
+        step: IntakeStep.enforcement,
+        completedSteps: {
+          IntakeStep.parties,
+          IntakeStep.children,
+          IntakeStep.writ,
+        },
+      ),
+    );
+    final router = await pumpToIntake(tester);
+    final stack = stackOf(router);
+
+    await tester.tap(find.text('Дальше'));
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router), stack);
+    expect(intakeStepOf(tester), IntakeStep.submissions);
+    expect(find.text('Ничего не подавали — к ситуации'), findsOneWidget);
   });
 
   testIntake('S4.5 → ситуация → «назад» — снова S4.5', (tester) async {
@@ -191,8 +236,7 @@ void main() {
     await tapBack(tester);
 
     expect(stackOf(router).last, IntakeFlowRoute.name);
-    expect(intakeStackOf(router).last, IntakeSubmissionsRoute.name);
-    expect(find.text('Анкета · шаг 5 из 5'), findsOneWidget);
+    expect(intakeStepOf(tester), IntakeStep.submissions);
   });
 
   testIntake('S4.5 без сети — всё равно ситуация, «Новое дело» (D51)', (
@@ -262,8 +306,7 @@ void main() {
     await tester.pumpAndSettle();
     await openIntake(tester);
 
-    expect(intakeStackOf(router), hasLength(5));
-    expect(intakeStackOf(router).last, IntakeSubmissionsRoute.name);
+    expect(intakeStepOf(tester), IntakeStep.submissions);
     expect(
       (await drafts().read())?.isCompleted(IntakeStep.submissions),
       isTrue,

@@ -155,12 +155,46 @@ void main() {
       expect(draft.ospName, 'Тверской ОСП');
     });
 
+    test('ОСП вручную: текст — в черновик, пробелы обрезаются', () {
+      final draft = const EnforcementForm()
+          .withText(EnforcementField.ospName, '  ОСП по ЦАО ')
+          .withText(EnforcementField.ospAddress, 'Москва, ул. Садовая, 3')
+          .toDraft();
+
+      expect(draft.ospName, 'ОСП по ЦАО');
+      expect(draft.ospAddress, 'Москва, ул. Садовая, 3');
+    });
+
+    test('ОСП пустой или из пробелов — null, ошибок нет', () {
+      final form = const EnforcementForm().withText(
+        EnforcementField.ospName,
+        '   ',
+      );
+
+      expect(form.toDraft().ospName, isNull);
+      expect(form.toDraft().ospAddress, isNull);
+      expect(form.validate(today: DateTime(2026, 9, 29)), isEmpty);
+    });
+
+    test('ОСП переживает смену статуса в обе стороны', () {
+      final form = const EnforcementForm()
+          .withText(EnforcementField.ospName, 'ОСП по ЦАО')
+          .withText(EnforcementField.ospAddress, 'Москва')
+          .withStatus(EnforcementStatus.notOpened)
+          .withStatus(EnforcementStatus.closed);
+
+      expect(form.textOf(EnforcementField.ospName), 'ОСП по ЦАО');
+      expect(form.textOf(EnforcementField.ospAddress), 'Москва');
+    });
+
     test('из черновика и обратно — то же самое', () {
       final stored = EnforcementDraft(
         status: EnforcementStatus.closed,
         number: '12345/24/77001-ИП',
         openedAt: DateTime(2024, 6, 3),
         closedAt: DateTime(2025, 2, 11),
+        ospName: 'ОСП по ЦАО',
+        ospAddress: 'Москва, ул. Садовая, 3',
         bailiffName: 'Смирнова А. В.',
         ospHeadName: const FieldUnknown(),
         debtAmount: 320000,

@@ -99,7 +99,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authDisclaimerText =>
-      'Приложение собирает документы по правилам вашей ситуации, но не является юридической консультацией и не обещает результата. Подача документов и решения — за вами.';
+      'Приложение- помощник для взыскателей алиментов на стадии принудительного взыскания. Пошаговые алгоритмы, готовые документы, контроль пристава';
 
   @override
   String get authDisclaimerCheckLawyer =>
@@ -537,11 +537,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeEnforcementClosedAtLabel => 'Окончено';
 
   @override
-  String get intakeEnforcementOspLabel =>
-      'Отдел судебных приставов · из справочника';
+  String get intakeEnforcementOspNameLabel => 'Название отдела';
 
   @override
-  String get intakeEnforcementOspHint => 'Выберите отдел';
+  String get intakeEnforcementOspAddressLabel => 'Адрес отдела';
 
   @override
   String get intakeEnforcementBailiffLabel => 'Пристав';
@@ -589,6 +588,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get intakeSubmissionsSkip => 'Ничего не подавали — к ситуации';
+
+  @override
+  String get intakeSubmissionsToSituation => 'К описанию ситуации';
 
   @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
@@ -656,6 +658,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get situationWallCreateAccount => 'Создать аккаунт';
+
+  @override
+  String get situationWallClose => 'Закрыть';
 
   @override
   String get turnCaption =>

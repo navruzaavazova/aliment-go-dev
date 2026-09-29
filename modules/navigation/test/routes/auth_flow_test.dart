@@ -4,6 +4,7 @@ import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/intake.dart';
 import 'package:navigation/router_impls/account_created_router_impl.dart';
 import 'package:navigation/router_impls/login_router_impl.dart';
 import 'package:navigation/router_impls/password_reset_router_impl.dart';
@@ -40,7 +41,7 @@ void main() {
         CasesStubRoute.name,
         IntakeFlowRoute.name,
       ]);
-      expect(intakeStackOf(router), <String?>[IntakePartiesRoute.name]);
+      expect(intakeStepOf(tester), IntakeStep.parties);
     });
 
     testWidgets('ход без сессии — гвард разворачивает на вход', (tester) async {
@@ -277,7 +278,7 @@ void main() {
         IntakeFlowRoute.name,
       ]);
       // Черновика нет — анкета открылась на первом шаге.
-      expect(intakeStackOf(router), <String?>[IntakePartiesRoute.name]);
+      expect(intakeStepOf(tester), IntakeStep.parties);
     });
 
     testWidgets('«Назад» с S1.3 возвращает на регистрацию', (tester) async {

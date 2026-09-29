@@ -1,5 +1,6 @@
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -29,7 +30,7 @@ void main() {
     await tester.tap(find.text('Добавить подачу'));
     await tester.pumpAndSettle();
 
-    expect(harness.router.nextCalls, 0);
+    expect(harness.stepOf(tester), IntakeStep.submissions);
     expect(find.text('Ничего не подавали?'), findsOneWidget);
   });
 
@@ -42,7 +43,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.router.situationCalls, 1);
-    expect(harness.router.nextCalls, 0);
+    expect(harness.stepOf(tester), IntakeStep.submissions);
   });
 
   testWidgets('отправка не ушла — всё равно к ситуации, без тоста', (

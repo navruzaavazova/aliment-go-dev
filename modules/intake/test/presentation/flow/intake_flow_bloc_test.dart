@@ -45,50 +45,228 @@ void main() {
   void stubDraft(IntakeDraft? draft) => when(() => mocks.readDraft(any()))
       .thenAnswer((_) async => Result<AppFailure, IntakeDraft?>.success(draft));
 
+  /// Анкета, открытая на [step]: вход прочитал черновик с указателем.
+  Future<IntakeFlowBloc> openedOn(IntakeStep step) async {
+    stubDraft(stored.copyWith(step: step));
+    final bloc = build()..add(const IntakeFlowStartedEvent());
+    await pumpEventQueue();
+
+    return bloc;
+  }
+
   group('вход', () {
     blocTest<IntakeFlowBloc, IntakeFlowState>(
-      'черновик есть — сессия с ним, шаги до указателя, повтор отправки',
+      'черновик есть — сессия с ним, шаг указателя без анимации',
       setUp: () => stubDraft(stored),
       build: build,
       act: (bloc) => bloc.add(const IntakeFlowStartedEvent()),
-      expect: () => const <IntakeFlowState>[
-        IntakeFlowState(status: IntakeFlowStatus.opened),
+      expect: () => <IntakeFlowState>[
+        IntakeFlowState(
+          status: IntakeFlowStatus.opened,
+          step: IntakeStep.writ,
+          chrome: IntakeStepChrome.of(IntakeStep.writ),
+          visit: 1,
+        ),
       ],
-      verify: (_) => expect(session.draft, stored),
+      verify: (_) {
+        expect(session.draft, stored);
+        // Повтор отправки на входе и на выходе: `blocTest` закрывает блок
+        // до `verify`.
+        verify(() => mocks.syncDraft(any())).called(2);
+      },
     );
 
-    test('команда открыть шаги — до указателя черновика', () async {
-      stubDraft(stored);
-      final bloc = build();
-      final commands = recordCommands(bloc);
+    blocTest<IntakeFlowBloc, IntakeFlowState>(
+      'черновика нет — пустая сессия и S4.1',
+      setUp: () => stubDraft(null),
+      build: build,
+      act: (bloc) => bloc.add(const IntakeFlowStartedEvent()),
+      expect: () => const <IntakeFlowState>[
+        IntakeFlowState(status: IntakeFlowStatus.opened, visit: 1),
+      ],
+      verify: (_) => expect(session.draft, const IntakeDraft()),
+    );
 
-      bloc.add(const IntakeFlowStartedEvent());
+    blocTest<IntakeFlowBloc, IntakeFlowState>(
+      'на S4.5 кнопка — «к ситуации» ещё до отчёта тела',
+      setUp: () => stubDraft(stored.copyWith(step: IntakeStep.submissions)),
+      build: build,
+      act: (bloc) => bloc.add(const IntakeFlowStartedEvent()),
+      verify: (bloc) =>
+          expect(bloc.state.chrome.action, IntakeAction.toSituationEmpty),
+    );
+  });
+
+  group('шаги', () {
+    test('сохранён — следующий шаг вперёд, кнопка нового шага', () async {
+      final bloc = await openedOn(IntakeStep.children);
+      bloc.add(
+        const IntakeStepChromeChangedEvent(
+          IntakeStep.children,
+          IntakeStepChrome(isSaving: true),
+        ),
+      );
       await pumpEventQueue();
 
-      expect(commands, <Matcher>[
-        isA<IntakeOpenStepsCommand>().having(
-          (command) => command.upTo,
-          'upTo',
-          IntakeStep.writ,
-        ),
-      ]);
-      // Повтор отправки на входе — до выхода из анкеты.
-      verify(() => mocks.syncDraft(any())).called(1);
+      bloc.add(const IntakeStepSavedEvent(IntakeStep.children));
+      await pumpEventQueue();
+
+      expect(bloc.state.step, IntakeStep.writ);
+      expect(bloc.state.direction, IntakeStepDirection.forward);
+      expect(bloc.state.chrome, const IntakeStepChrome());
+      expect(bloc.state.visit, 2);
       await bloc.close();
     });
 
-    test('черновика нет — пустая сессия и S4.1', () async {
-      stubDraft(null);
+    test('сохранён чужой шаг — анкета стоит', () async {
+      final bloc = await openedOn(IntakeStep.writ);
+
+      bloc.add(const IntakeStepSavedEvent(IntakeStep.children));
+      await pumpEventQueue();
+
+      expect(bloc.state.step, IntakeStep.writ);
+      await bloc.close();
+    });
+
+    test('S4.4 → S4.5: кнопка «Ничего не подавали — к ситуации»', () async {
+      final bloc = await openedOn(IntakeStep.enforcement);
+
+      bloc.add(const IntakeStepSavedEvent(IntakeStep.enforcement));
+      await pumpEventQueue();
+
+      expect(bloc.state.step, IntakeStep.submissions);
+      expect(bloc.state.chrome.action, IntakeAction.toSituationEmpty);
+      await bloc.close();
+    });
+
+    test('«назад» — предыдущий шаг назад', () async {
+      final bloc = await openedOn(IntakeStep.writ);
+
+      bloc.add(const IntakeBackRequestedEvent());
+      await pumpEventQueue();
+
+      expect(bloc.state.step, IntakeStep.children);
+      expect(bloc.state.direction, IntakeStepDirection.backward);
+      await bloc.close();
+    });
+
+    test('«назад» с S4.1 — выход, шаг не меняется', () async {
+      final bloc = await openedOn(IntakeStep.parties);
+      final commands = recordCommands(bloc);
+
+      bloc.add(const IntakeBackRequestedEvent());
+      await pumpEventQueue();
+
+      expect(commands, <Matcher>[isA<IntakeLeaveCommand>()]);
+      expect(bloc.state.step, IntakeStep.parties);
+      await bloc.close();
+    });
+
+    test('анкета пройдена — к ситуации', () async {
+      final bloc = await openedOn(IntakeStep.submissions);
+      final commands = recordCommands(bloc);
+
+      bloc.add(const IntakeFinishedEvent());
+      await pumpEventQueue();
+
+      expect(commands, <Matcher>[isA<IntakeOpenSituationCommand>()]);
+      expect(bloc.state.step, IntakeStep.submissions);
+      await bloc.close();
+    });
+  });
+
+  group('кнопка оболочки', () {
+    test('нажатие — команда телу текущего шага', () async {
+      final bloc = await openedOn(IntakeStep.writ);
+      final commands = recordCommands(bloc);
+
+      bloc.add(const IntakeActionTappedEvent());
+      await pumpEventQueue();
+
+      expect(commands, <Matcher>[
+        isA<IntakeSubmitStepCommand>().having(
+          (command) => command.step,
+          'step',
+          IntakeStep.writ,
+        ),
+      ]);
+      await bloc.close();
+    });
+
+    test('во время сохранения — ни кнопка, ни «назад»', () async {
+      final bloc = await openedOn(IntakeStep.writ);
+      final commands = recordCommands(bloc);
+      bloc.add(
+        const IntakeStepChromeChangedEvent(
+          IntakeStep.writ,
+          IntakeStepChrome(isSaving: true),
+        ),
+      );
+      await pumpEventQueue();
+
+      bloc
+        ..add(const IntakeActionTappedEvent())
+        ..add(const IntakeBackRequestedEvent());
+      await pumpEventQueue();
+
+      expect(commands, isEmpty);
+      expect(bloc.state.step, IntakeStep.writ);
+      expect(bloc.state.chrome.isSaving, isTrue);
+      await bloc.close();
+    });
+
+    test('пока черновик читается — нажатие не уходит', () async {
+      final reading = Completer<Result<AppFailure, IntakeDraft?>>();
+      when(() => mocks.readDraft(any())).thenAnswer((_) => reading.future);
       final bloc = build();
       final commands = recordCommands(bloc);
 
-      bloc.add(const IntakeFlowStartedEvent());
+      bloc
+        ..add(const IntakeFlowStartedEvent())
+        ..add(const IntakeActionTappedEvent());
       await pumpEventQueue();
 
-      expect(session.draft, const IntakeDraft());
+      expect(commands, isEmpty);
+      reading.complete(const Result.success(null));
+      await bloc.close();
+    });
+
+    test('отчёт ушедшего шага кнопку не трогает', () async {
+      final bloc = await openedOn(IntakeStep.children);
+      bloc.add(const IntakeStepSavedEvent(IntakeStep.children));
+      await pumpEventQueue();
+
+      // Тело S4.2 ещё уезжает и сообщает, что сохранение кончилось.
+      bloc.add(
+        const IntakeStepChromeChangedEvent(
+          IntakeStep.children,
+          IntakeStepChrome(isSaving: true),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(bloc.state.step, IntakeStep.writ);
+      expect(bloc.state.chrome, const IntakeStepChrome());
+      await bloc.close();
+    });
+
+    test('отчёт текущего шага — в состояние', () async {
+      final bloc = await openedOn(IntakeStep.submissions);
+
+      bloc.add(
+        const IntakeStepChromeChangedEvent(
+          IntakeStep.submissions,
+          IntakeStepChrome(isSaving: true, action: IntakeAction.toSituation),
+        ),
+      );
+      await pumpEventQueue();
+
       expect(
-        commands.whereType<IntakeOpenStepsCommand>().single.upTo,
-        IntakeStep.parties,
+        bloc.state.chrome,
+        const IntakeStepChrome(
+          isSaving: true,
+          action: IntakeAction.toSituation,
+        ),
       );
       await bloc.close();
     });
@@ -166,25 +344,22 @@ void main() {
       await bloc.close();
     });
 
-    test(
-      'дело удалено, пока читался черновик, — шаги не открываются',
-      () async {
-        final reading = Completer<Result<AppFailure, IntakeDraft?>>();
-        when(() => mocks.readDraft(any())).thenAnswer((_) => reading.future);
-        final bloc = build();
-        final commands = recordCommands(bloc);
+    test('дело удалено, пока читался черновик, — шаг не открывается', () async {
+      final reading = Completer<Result<AppFailure, IntakeDraft?>>();
+      when(() => mocks.readDraft(any())).thenAnswer((_) => reading.future);
+      final bloc = build();
+      final commands = recordCommands(bloc);
 
-        bloc.add(const IntakeFlowStartedEvent());
-        await pumpEventQueue();
-        mocks.syncService.emit(const SyncCaseGone());
-        await pumpEventQueue();
-        reading.complete(const Result.success(stored));
-        await pumpEventQueue();
+      bloc.add(const IntakeFlowStartedEvent());
+      await pumpEventQueue();
+      mocks.syncService.emit(const SyncCaseGone());
+      await pumpEventQueue();
+      reading.complete(const Result.success(stored));
+      await pumpEventQueue();
 
-        expect(commands.whereType<IntakeOpenStepsCommand>(), isEmpty);
-        expect(commands.whereType<IntakeCaseGoneCommand>(), hasLength(1));
-        await bloc.close();
-      },
-    );
+      expect(bloc.state.status, IntakeFlowStatus.caseGone);
+      expect(commands.whereType<IntakeCaseGoneCommand>(), hasLength(1));
+      await bloc.close();
+    });
   });
 }

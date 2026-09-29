@@ -12,6 +12,8 @@ enum EnforcementField {
   number,
   openedAt,
   closedAt,
+  ospName,
+  ospAddress,
   bailiffName,
   ospHeadName,
   debtAmount,
@@ -26,8 +28,9 @@ enum EnforcementField {
 /// собирается через `EnforcementDraft.withStatus` (D47).
 ///
 /// Обязателен только статус; даты проверяются по формату и «не позже
-/// сегодняшней», сумма — «только цифры». ОСП форма не собирает: справочника
-/// нет, поле на экране — заглушка; что лежит в черновике, уходит как есть.
+/// сегодняшней», сумма — «только цифры». ОСП — два необязательных поля
+/// ручного ввода, название и адрес, при любом статусе; справочника нет
+/// (⏳ Q13, D55). Пустое уходит как `null`.
 class EnforcementForm extends Equatable
     implements IntakeStepForm<EnforcementField> {
   const EnforcementForm({
@@ -35,8 +38,8 @@ class EnforcementForm extends Equatable
     this.number = '',
     this.openedAt = '',
     this.closedAt = '',
-    this.ospName,
-    this.ospAddress,
+    this.ospName = '',
+    this.ospAddress = '',
     this.bailiffName = '',
     this.ospHeadName = '',
     this.isOspHeadNameUnknown = false,
@@ -53,8 +56,8 @@ class EnforcementForm extends Equatable
     number: draft.number ?? '',
     openedAt: _dateText(draft.openedAt),
     closedAt: _dateText(draft.closedAt),
-    ospName: draft.ospName,
-    ospAddress: draft.ospAddress,
+    ospName: draft.ospName ?? '',
+    ospAddress: draft.ospAddress ?? '',
     bailiffName: draft.bailiffName ?? '',
     ospHeadName: draft.ospHeadName.valueOrNull ?? '',
     isOspHeadNameUnknown: draft.ospHeadName.isUnknown,
@@ -83,9 +86,9 @@ class EnforcementForm extends Equatable
   final String openedAt;
   final String closedAt;
 
-  /// ОСП из черновика — форма его не меняет (справочника нет).
-  final String? ospName;
-  final String? ospAddress;
+  /// ОСП как введён — название и адрес отдела.
+  final String ospName;
+  final String ospAddress;
 
   final String bailiffName;
   final String ospHeadName;
@@ -111,6 +114,8 @@ class EnforcementForm extends Equatable
     EnforcementField.number => number,
     EnforcementField.openedAt => openedAt,
     EnforcementField.closedAt => closedAt,
+    EnforcementField.ospName => ospName,
+    EnforcementField.ospAddress => ospAddress,
     EnforcementField.bailiffName => bailiffName,
     EnforcementField.ospHeadName => ospHeadName,
     EnforcementField.debtAmount => debtAmount,
@@ -121,6 +126,8 @@ class EnforcementForm extends Equatable
         EnforcementField.number => copyWith(number: value),
         EnforcementField.openedAt => copyWith(openedAt: value),
         EnforcementField.closedAt => copyWith(closedAt: value),
+        EnforcementField.ospName => copyWith(ospName: value),
+        EnforcementField.ospAddress => copyWith(ospAddress: value),
         EnforcementField.bailiffName => copyWith(bailiffName: value),
         EnforcementField.ospHeadName => copyWith(ospHeadName: value),
         EnforcementField.debtAmount => copyWith(debtAmount: value),
@@ -185,8 +192,8 @@ class EnforcementForm extends Equatable
       number: IntakeInput.text(number),
       openedAt: IntakeInput.date(openedAt),
       closedAt: IntakeInput.date(closedAt),
-      ospName: ospName,
-      ospAddress: ospAddress,
+      ospName: IntakeInput.text(ospName),
+      ospAddress: IntakeInput.text(ospAddress),
       bailiffName: IntakeInput.text(bailiffName),
       ospHeadName: IntakeInput.textValue(
         ospHeadName,
@@ -209,6 +216,8 @@ class EnforcementForm extends Equatable
     String? number,
     String? openedAt,
     String? closedAt,
+    String? ospName,
+    String? ospAddress,
     String? bailiffName,
     String? ospHeadName,
     bool? isOspHeadNameUnknown,
@@ -220,8 +229,8 @@ class EnforcementForm extends Equatable
     number: number ?? this.number,
     openedAt: openedAt ?? this.openedAt,
     closedAt: closedAt ?? this.closedAt,
-    ospName: ospName,
-    ospAddress: ospAddress,
+    ospName: ospName ?? this.ospName,
+    ospAddress: ospAddress ?? this.ospAddress,
     bailiffName: bailiffName ?? this.bailiffName,
     ospHeadName: ospHeadName ?? this.ospHeadName,
     isOspHeadNameUnknown: isOspHeadNameUnknown ?? this.isOspHeadNameUnknown,

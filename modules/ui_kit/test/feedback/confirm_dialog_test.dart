@@ -338,4 +338,93 @@ void main() {
       expect(find.text('У меня уже есть аккаунт'), findsOneWidget);
     });
   });
+
+  group('ConfirmDialog · крестик', () {
+    const closable = ConfirmDialog(
+      tone: ConfirmDialogTone.account,
+      title: 'Нужен аккаунт',
+      message: 'Регистрация займёт минуту, анкета и описание сохранены.',
+      actionLabel: 'Создать аккаунт',
+      secondaryLabel: 'У меня уже есть аккаунт',
+      secondaryStyle: ConfirmSecondaryStyle.button,
+      backBehavior: ConfirmBackBehavior.dismiss,
+      showClose: true,
+      closeSemanticsLabel: 'Закрыть',
+    );
+
+    testWidgets('по умолчанию крестика нет', (tester) async {
+      await pumpHost(tester, sent);
+      await open(tester);
+
+      expect(find.byIcon(AlgIcons.close), findsNothing);
+    });
+
+    testWidgets('крестик закрывает без выбора — null', (tester) async {
+      final results = await pumpHost(tester, closable);
+      await open(tester);
+
+      await tester.tap(find.byIcon(AlgIcons.close));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ConfirmDialog), findsNothing);
+      expect(results, <ConfirmDialogAction?>[null]);
+    });
+
+    testWidgets('колбэк крестика зовётся, диалог всё равно закрывается', (
+      tester,
+    ) async {
+      var taps = 0;
+      final results = await pumpHost(
+        tester,
+        ConfirmDialog(
+          tone: ConfirmDialogTone.account,
+          title: 'Нужен аккаунт',
+          message: 'Регистрация займёт минуту.',
+          actionLabel: 'Создать аккаунт',
+          showClose: true,
+          onClose: () => taps++,
+          closeSemanticsLabel: 'Закрыть',
+        ),
+      );
+      await open(tester);
+
+      await tester.tap(find.byIcon(AlgIcons.close));
+      await tester.pumpAndSettle();
+
+      expect(taps, 1);
+      expect(results, <ConfirmDialogAction?>[null]);
+    });
+
+    testWidgets('в правом верхнем углу карточки, тап-зона 48', (tester) async {
+      await pumpHost(tester, closable);
+      await open(tester);
+
+      final card = tester.getRect(find.byType(ConfirmDialog));
+      final close = tester.getRect(find.byType(IconAction));
+
+      expect(close.topRight, card.topRight);
+      expect(close.size, const Size.square(AlgShapes.minTouch));
+    });
+
+    testWidgets('скрим с крестиком по-прежнему не закрывает', (tester) async {
+      final results = await pumpHost(tester, closable);
+      await open(tester);
+
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ConfirmDialog), findsOneWidget);
+      expect(results, isEmpty);
+    });
+
+    testWidgets('скринридер читает подпись крестика', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await pumpHost(tester, closable);
+      await open(tester);
+
+      expect(find.bySemanticsLabel('Закрыть'), findsOneWidget);
+      handle.dispose();
+    });
+  });
 }

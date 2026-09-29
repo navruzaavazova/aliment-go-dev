@@ -15,8 +15,9 @@ enum AccountWallChoice {
 /// (`docs/code_rules/navigation.md`, «Диалоги через роутер»).
 abstract final class SituationDialogs {
   /// S5-guest «Нужен аккаунт» (SPEC модуля 04 §4): модальный, скрим не
-  /// закрывает, системная «назад» закрывает без выбора — `null`, человек
-  /// остаётся на S5 с введённым.
+  /// закрывает, системная «назад» и крестик закрывают без выбора — `null`,
+  /// человек остаётся на S5 с введённым. Крестик — выход там, где системной
+  /// «назад» нет (iOS, AG-0016).
   static Future<AccountWallChoice?> showAccountWall(
     BuildContext context,
   ) async {
@@ -30,6 +31,8 @@ abstract final class SituationDialogs {
       secondaryLabel: locale.commonHaveAccount,
       secondaryStyle: ConfirmSecondaryStyle.button,
       backBehavior: ConfirmBackBehavior.dismiss,
+      showClose: true,
+      closeSemanticsLabel: locale.situationWallClose,
     ).show(context);
 
     return switch (action) {

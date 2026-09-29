@@ -130,9 +130,9 @@
   "@authDisclaimerTitle": {
     "description": "S0: заголовок шита дисклеймера."
   },
-  "authDisclaimerText": "Приложение собирает документы по правилам вашей ситуации, но не является юридической консультацией и не обещает результата. Подача документов и решения — за вами.",
+  "authDisclaimerText": "Приложение- помощник для взыскателей алиментов на стадии принудительного взыскания. Пошаговые алгоритмы, готовые документы, контроль пристава",
   "@authDisclaimerText": {
-    "description": "S0: текст дисклеймера. Текст дисклеймера — ⏳ Q25: в релиз только после утверждения клиентом."
+    "description": "S0: описание под заголовком. Текст клиента дословно, с его написанием «Приложение- помощник» и без точки в конце (Q25, AG-0016). Правка текста — поднять currentDisclaimerVersion."
   },
   "authDisclaimerCheckLawyer": "Понимаю, что приложение не заменяет юриста",
   "@authDisclaimerCheckLawyer": {
@@ -686,13 +686,13 @@
   "@intakeEnforcementClosedAtLabel": {
     "description": "S4.4: подпись поля даты окончания производства — при статусе «Окончено». Поля нет в макете — подпись по образцу «Возбуждено», ⏳ дизайнеру на сверку (AG-0010)."
   },
-  "intakeEnforcementOspLabel": "Отдел судебных приставов · из справочника",
-  "@intakeEnforcementOspLabel": {
-    "description": "S4.4: подпись над полем выбора ОСП из справочника (SPEC §7.1)."
+  "intakeEnforcementOspNameLabel": "Название отдела",
+  "@intakeEnforcementOspNameLabel": {
+    "description": "S4.4: подпись необязательного поля названия ОСП — ручной ввод, пока нет справочника (Q13, D55, AG-0016). Черновик — ⏳ дизайнер."
   },
-  "intakeEnforcementOspHint": "Выберите отдел",
-  "@intakeEnforcementOspHint": {
-    "description": "S4.4: приглушённый текст в пустом поле выбора ОСП. Справочника пока нет. ⏳ дизайнеру на сверку (AG-0010)."
+  "intakeEnforcementOspAddressLabel": "Адрес отдела",
+  "@intakeEnforcementOspAddressLabel": {
+    "description": "S4.4: подпись необязательного поля адреса ОСП — ручной ввод, пока нет справочника (Q13, D55, AG-0016). Черновик — ⏳ дизайнер."
   },
   "intakeEnforcementBailiffLabel": "Пристав",
   "@intakeEnforcementBailiffLabel": {
@@ -753,6 +753,10 @@
   "intakeSubmissionsSkip": "Ничего не подавали — к ситуации",
   "@intakeSubmissionsSkip": {
     "description": "S4.5 · пусто: главная кнопка — пройти шаг пустым и перейти к описанию ситуации (S5)."
+  },
+  "intakeSubmissionsToSituation": "К описанию ситуации",
+  "@intakeSubmissionsToSituation": {
+    "description": "S4.5 с подачами: липкая кнопка — сохранить шаг и к ситуации S5 (AG-0016). Включится со списком подач; пустой S4.5 — intakeSubmissionsSkip."
   },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
@@ -839,6 +843,10 @@
   "situationWallCreateAccount": "Создать аккаунт",
   "@situationWallCreateAccount": {
     "description": "S5-guest (SPEC модуля 04 §4): главная кнопка стены — на регистрацию S1.2."
+  },
+  "situationWallClose": "Закрыть",
+  "@situationWallClose": {
+    "description": "S5-guest: подпись крестика стены для скринридера — закрыть без выбора, остаться на S5 (AG-0016). Черновик — ⏳ дизайнер."
   },
   "turnCaption": "Обычно до 20 секунд. Можно закрыть экран — результат сохранится.",
   "@turnCaption": {

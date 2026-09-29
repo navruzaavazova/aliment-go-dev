@@ -87,6 +87,27 @@ void main() {
     ),
   );
 
+  blocTest<EnforcementBloc, EnforcementState>(
+    'ОСП вручную — в форму и в сессию',
+    build: build,
+    act: (bloc) => bloc
+      ..add(const EnforcementTextChangedEvent(EnforcementField.ospName, 'ОСП'))
+      ..add(
+        const EnforcementTextChangedEvent(
+          EnforcementField.ospAddress,
+          'Москва',
+        ),
+      ),
+    expect: () => const <EnforcementState>[
+      EnforcementState(form: EnforcementForm(ospName: 'ОСП')),
+      EnforcementState(
+        form: EnforcementForm(ospName: 'ОСП', ospAddress: 'Москва'),
+      ),
+    ],
+    verify: (_) =>
+        expect(session.formOf<EnforcementForm>()?.ospAddress, 'Москва'),
+  );
+
   test('пустой шаг проходит «Дальше» — статус по умолчанию', () async {
     when(() => mocks.saveStep(any()))
         .thenAnswer((_) async => const Result<AppFailure, void>.success(null));

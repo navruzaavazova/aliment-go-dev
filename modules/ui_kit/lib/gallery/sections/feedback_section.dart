@@ -123,6 +123,28 @@ class FeedbackSection extends StatelessWidget {
         ),
       ),
       const GallerySpecimen(
+        label:
+            'ConfirmDialog · account с крестиком — выход без выбора там, '
+            'где нет системной «назад» (iOS)',
+        child: ConfirmDialog(
+          tone: ConfirmDialogTone.account,
+          title: 'Нужен аккаунт',
+          message:
+              'Разбор занимает до 20 секунд, а план и документы останутся '
+              'в деле — к ним вы будете возвращаться месяцами. Регистрация '
+              'займёт минуту, анкета и описание сохранены.',
+          actionLabel: 'Создать аккаунт',
+          onAction: _noop,
+          secondaryLabel: 'У меня уже есть аккаунт',
+          onSecondary: _noop,
+          secondaryStyle: ConfirmSecondaryStyle.button,
+          backBehavior: ConfirmBackBehavior.dismiss,
+          showClose: true,
+          onClose: _noop,
+          closeSemanticsLabel: 'Закрыть',
+        ),
+      ),
+      const GallerySpecimen(
         label: 'EmptyKind.search',
         child: EmptyState(
           title: 'Дел пока нет',

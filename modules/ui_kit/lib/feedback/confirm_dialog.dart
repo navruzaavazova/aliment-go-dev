@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/buttons/app_button.dart';
+import 'package:ui_kit/buttons/icon_action.dart';
 import 'package:ui_kit/buttons/text_link.dart';
 import 'package:ui_kit/theme/alg_colors.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
@@ -75,8 +76,14 @@ class ConfirmDialog extends StatelessWidget {
     this.onSecondary,
     this.secondaryStyle = ConfirmSecondaryStyle.link,
     this.backBehavior = ConfirmBackBehavior.secondary,
+    this.showClose = false,
+    this.onClose,
+    this.closeSemanticsLabel,
     super.key,
-  });
+  }) : assert(
+         !showClose || closeSemanticsLabel != null,
+         'Крестику нужна подпись для скринридера',
+       );
 
   /// Появление: скрим — прозрачность, карточка — прозрачность и сдвиг снизу.
   static const Duration motion = Duration(milliseconds: 200);
@@ -128,12 +135,26 @@ class ConfirmDialog extends StatelessWidget {
   /// закрывает диалог с `null`.
   final ConfirmBackBehavior backBehavior;
 
+  /// Крестик в правом верхнем углу карточки — выход без выбора, как
+  /// системная «назад» при [ConfirmBackBehavior.dismiss]. Нужен там, где
+  /// системной «назад» нет (iOS), а диалог — стена: «Нужен аккаунт» на S5.
+  /// По умолчанию выключен: у итога действия выход — его кнопки.
+  final bool showClose;
+
+  /// Нажатие крестика; при показе через [show] диалог закрывается сам
+  /// с `null`.
+  final VoidCallback? onClose;
+
+  /// Что делает крестик — для скринридера: текста у него нет.
+  final String? closeSemanticsLabel;
+
   /// Показывает диалог поверх всего приложения и ждёт, чем его закроют.
   ///
   /// Правила SPEC держатся здесь, а не у вызывающего: модальный, тап
   /// по скриму не закрывает; системная «назад» — вторичное действие
   /// ([ConfirmDialogAction.secondary]), а без него или при
-  /// [ConfirmBackBehavior.dismiss] — закрытие: `null`.
+  /// [ConfirmBackBehavior.dismiss] — закрытие: `null`. Крестик
+  /// ([showClose]) — тоже `null`.
   /// Что значит `null` (закрыли «назад» или сняли диалог снаружи), решает
   /// вызывающий — роутер экрана.
   ///
@@ -173,7 +194,7 @@ class ConfirmDialog extends StatelessWidget {
 
   /// Та же карточка, но действия после себя снимают диалог с итогом.
   ConfirmDialog _closingOn(BuildContext dialogContext) {
-    void close(ConfirmDialogAction action, VoidCallback? callback) {
+    void close(ConfirmDialogAction? action, VoidCallback? callback) {
       callback?.call();
       Navigator.of(dialogContext).pop(action);
     }
@@ -188,6 +209,9 @@ class ConfirmDialog extends StatelessWidget {
       onSecondary: () => close(ConfirmDialogAction.secondary, onSecondary),
       secondaryStyle: secondaryStyle,
       backBehavior: backBehavior,
+      showClose: showClose,
+      onClose: () => close(null, onClose),
+      closeSemanticsLabel: closeSemanticsLabel,
     );
   }
 
@@ -195,6 +219,72 @@ class ConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.alg;
     final secondary = secondaryLabel;
+    final closeLabel = closeSemanticsLabel;
+
+    final card = DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.containerLow,
+        borderRadius: BorderRadius.circular(AlgShapes.radiusCard),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: colors.sheetShadow,
+            blurRadius: _shadowBlur,
+            offset: _shadowOffset,
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: _padding,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Center(child: _ToneCircle(tone: tone)),
+            const SizedBox(height: _titleGap),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AlgTypography.h1.copyWith(color: colors.onSurface),
+            ),
+            const SizedBox(height: _messageGap),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AlgTypography.secondary.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: _actionsGap),
+            AppButton(
+              label: actionLabel,
+              onTap: onAction,
+              variant: ButtonVariant.primaryGlow,
+            ),
+            if (secondary != null)
+              ...switch (secondaryStyle) {
+                ConfirmSecondaryStyle.link => <Widget>[
+                  const SizedBox(height: _secondaryGap),
+                  Center(
+                    child: TextLink(
+                      label: secondary,
+                      onTap: onSecondary,
+                      size: TextLinkSize.caption,
+                    ),
+                  ),
+                ],
+                ConfirmSecondaryStyle.button => <Widget>[
+                  const SizedBox(height: _secondaryButtonGap),
+                  AppButton(
+                    label: secondary,
+                    onTap: onSecondary,
+                    variant: ButtonVariant.secondary,
+                  ),
+                ],
+              },
+          ],
+        ),
+      ),
+    );
 
     // Диалог — отдельный маршрут: скринридер объявляет его по заголовку.
     return Semantics(
@@ -202,70 +292,24 @@ class ConfirmDialog extends StatelessWidget {
       namesRoute: true,
       explicitChildNodes: true,
       label: title,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.containerLow,
-          borderRadius: BorderRadius.circular(AlgShapes.radiusCard),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: colors.sheetShadow,
-              blurRadius: _shadowBlur,
-              offset: _shadowOffset,
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: _padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Center(child: _ToneCircle(tone: tone)),
-              const SizedBox(height: _titleGap),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: AlgTypography.h1.copyWith(color: colors.onSurface),
-              ),
-              const SizedBox(height: _messageGap),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: AlgTypography.secondary.copyWith(
-                  color: colors.onSurfaceVariant,
+      child: showClose && closeLabel != null
+          // Крестик — в углу поверх полей карточки: круг тона по центру
+          // до угла не достаёт, а тап-зона остаётся 48.
+          ? Stack(
+              children: <Widget>[
+                card,
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: IconAction(
+                    icon: AlgIcons.close,
+                    onTap: onClose,
+                    semanticLabel: closeLabel,
+                  ),
                 ),
-              ),
-              const SizedBox(height: _actionsGap),
-              AppButton(
-                label: actionLabel,
-                onTap: onAction,
-                variant: ButtonVariant.primaryGlow,
-              ),
-              if (secondary != null)
-                ...switch (secondaryStyle) {
-                  ConfirmSecondaryStyle.link => <Widget>[
-                    const SizedBox(height: _secondaryGap),
-                    Center(
-                      child: TextLink(
-                        label: secondary,
-                        onTap: onSecondary,
-                        size: TextLinkSize.caption,
-                      ),
-                    ),
-                  ],
-                  ConfirmSecondaryStyle.button => <Widget>[
-                    const SizedBox(height: _secondaryButtonGap),
-                    AppButton(
-                      label: secondary,
-                      onTap: onSecondary,
-                      variant: ButtonVariant.secondary,
-                    ),
-                  ],
-                },
-            ],
-          ),
-        ),
-      ),
+              ],
+            )
+          : card,
     );
   }
 }

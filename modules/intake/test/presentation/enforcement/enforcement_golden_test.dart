@@ -19,6 +19,8 @@ void main() {
     number: '12345/24/77001-ИП',
     openedAt: DateTime(2024, 6, 3),
     closedAt: DateTime(2025, 2, 11),
+    // Название введено, адрес пуст — оба вида поля ОСП на одном снимке.
+    ospName: 'ОСП по Центральному АО',
     bailiffName: 'Смирнова А. В.',
     ospHeadName: const FieldUnknown(),
     debtAmount: 320000,

@@ -193,11 +193,15 @@ Future<void> acceptDisclaimer(WidgetTester tester) async {
 List<String?> stackOf(RootStackRouter router) =>
     router.stack.map((route) => route.name).toList(growable: false);
 
-/// Имена шагов во вложенном стеке анкеты; анкеты нет — пусто.
-List<String?> intakeStackOf(RootStackRouter router) =>
-    router
-        .innerRouterOf<StackRouter>(IntakeFlowRoute.name)
-        ?.stack
-        .map((route) => route.name)
-        .toList(growable: false) ??
-    const <String?>[];
+/// Шаг анкеты на экране — по подзаголовку «Анкета · шаг N из 5»: анкета
+/// одним экраном (D55), шаг живёт в ней, а не в стеке роутов. Анкеты
+/// на экране нет — `null`.
+IntakeStep? intakeStepOf(WidgetTester tester) {
+  final subtitle = find.textContaining(RegExp(r'^Анкета · шаг \d из \d$'));
+  if (subtitle.evaluate().isEmpty) return null;
+
+  final text = tester.widget<Text>(subtitle.first).data ?? '';
+  final number = int.parse(RegExp(r'шаг (\d)').firstMatch(text)!.group(1)!);
+
+  return IntakeStep.values[number - 1];
+}
