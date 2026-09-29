@@ -8,11 +8,11 @@ import 'package:intake/presentation/enforcement/enforcement_form.dart';
 import 'package:intake/presentation/shared/intake_choice_chips.dart';
 import 'package:intake/presentation/shared/intake_error_text.dart';
 import 'package:intake/presentation/shared/intake_field_keys.dart';
+import 'package:intake/presentation/shared/intake_step_body.dart';
+import 'package:intake/presentation/shared/intake_step_chrome_reporter.dart';
 import 'package:intake/presentation/shared/intake_step_command.dart';
 import 'package:intake/presentation/shared/intake_step_command_handler.dart';
-import 'package:intake/presentation/shared/intake_step_scaffold.dart';
 import 'package:intake/presentation/shared/intake_text_field.dart';
-import 'package:intake/router/intake_step_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S4.4 — производство и долг (SPEC §3). Состав полей следует статусу.
@@ -22,9 +22,7 @@ import 'package:ui_kit/ui_kit.dart';
 /// (⏳ дизайнеру на сверку). ОСП — два необязательных поля ручного ввода
 /// при любом статусе, пока нет справочника (⏳ Q13, D55).
 class EnforcementView extends StatefulWidget {
-  const EnforcementView({required this.router, super.key});
-
-  final IntakeStepRouter router;
+  const EnforcementView({super.key});
 
   @override
   State<EnforcementView> createState() => _EnforcementViewState();
@@ -74,7 +72,6 @@ class _EnforcementViewState extends State<EnforcementView>
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
-    final router = widget.router;
     final statusLabels = <String>[
       locale.intakeEnforcementStatusActive,
       locale.intakeEnforcementStatusNotOpened,
@@ -90,172 +87,172 @@ class _EnforcementViewState extends State<EnforcementView>
       listener: (context, command) => handleIntakeStepCommand(
         context,
         command,
-        router: router,
+        step: IntakeStep.enforcement,
         keys: _keys,
       ),
       child: BlocBuilder<EnforcementBloc, EnforcementState>(
         builder: (context, state) {
           final form = state.form;
 
-          return IntakeStepScaffold(
+          return IntakeStepChromeReporter(
             step: IntakeStep.enforcement,
-            title: locale.intakeEnforcementTitle,
-            onBack: () => router.goBack(context),
-            actionLabel: locale.intakeNext,
-            onAction: () => add(const EnforcementSubmittedEvent()),
             isSaving: state.isSaving,
-            children: <Widget>[
-              SegmentedTabs(
-                items: statusLabels,
-                selectedIndex: EnforcementForm.statuses.indexOf(form.status),
-                onChanged: (index) =>
-                    _selectStatus(EnforcementForm.statuses[index]),
-              ),
-              if (form.showsProceedings)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      flex: AlgLayout.numberFieldFlex,
-                      child: IntakeTextField(
-                        key: _keys.of(EnforcementField.number),
-                        controller: _controllerOf(EnforcementField.number),
-                        label: locale.intakeEnforcementNumberLabel,
-                        onChanged: (text) =>
-                            _onChanged(EnforcementField.number, text),
-                      ),
-                    ),
-                    const SizedBox(width: AlgLayout.twoUpGap),
-                    Expanded(
-                      flex: AlgLayout.dateFieldFlex,
-                      child: DateField(
-                        key: _keys.of(EnforcementField.openedAt),
-                        controller: _controllerOf(EnforcementField.openedAt),
-                        label: locale.intakeEnforcementOpenedAtLabel,
-                        textInputAction: TextInputAction.next,
-                        errorText: state
-                            .errorOf(EnforcementField.openedAt)
-                            ?.textOf(locale),
-                        onChanged: (text) =>
-                            _onChanged(EnforcementField.openedAt, text),
-                      ),
-                    ),
-                  ],
+            onSubmit: () => add(const EnforcementSubmittedEvent()),
+            child: IntakeStepBody(
+              children: <Widget>[
+                SegmentedTabs(
+                  items: statusLabels,
+                  selectedIndex: EnforcementForm.statuses.indexOf(form.status),
+                  onChanged: (index) =>
+                      _selectStatus(EnforcementForm.statuses[index]),
                 ),
-              if (form.showsClosedAt)
-                DateField(
-                  key: _keys.of(EnforcementField.closedAt),
-                  controller: _controllerOf(EnforcementField.closedAt),
-                  label: locale.intakeEnforcementClosedAtLabel,
-                  textInputAction: TextInputAction.next,
-                  errorText: state
-                      .errorOf(EnforcementField.closedAt)
-                      ?.textOf(locale),
-                  onChanged: (text) =>
-                      _onChanged(EnforcementField.closedAt, text),
-                ),
-              IntakeTextField(
-                key: _keys.of(EnforcementField.ospName),
-                controller: _controllerOf(EnforcementField.ospName),
-                label: locale.intakeEnforcementOspNameLabel,
-                onChanged: (text) => _onChanged(EnforcementField.ospName, text),
-              ),
-              IntakeTextField(
-                key: _keys.of(EnforcementField.ospAddress),
-                controller: _controllerOf(EnforcementField.ospAddress),
-                label: locale.intakeEnforcementOspAddressLabel,
-                keyboardType: TextInputType.streetAddress,
-                onChanged: (text) =>
-                    _onChanged(EnforcementField.ospAddress, text),
-              ),
-              if (form.showsProceedings) ...<Widget>[
-                IntakeTextField(
-                  key: _keys.of(EnforcementField.bailiffName),
-                  controller: _controllerOf(EnforcementField.bailiffName),
-                  label: locale.intakeEnforcementBailiffLabel,
-                  keyboardType: TextInputType.name,
-                  onChanged: (text) =>
-                      _onChanged(EnforcementField.bailiffName, text),
-                ),
-                UnknownAnswerField(
-                  key: _keys.of(EnforcementField.ospHeadName),
-                  label: locale.intakeEnforcementOspHeadLabel,
-                  isUnknown: form.isOspHeadNameUnknown,
-                  onUnknownTap: () => _setOspHeadUnknown(isUnknown: true),
-                  onEnterTap: () => _setOspHeadUnknown(isUnknown: false),
-                  field: IntakeTextField(
-                    controller: _controllerOf(EnforcementField.ospHeadName),
-                    keyboardType: TextInputType.name,
-                    onChanged: (text) =>
-                        _onChanged(EnforcementField.ospHeadName, text),
-                  ),
-                ),
-              ],
-              SectionCaps(title: locale.intakeEnforcementDebtCaps),
-              Column(
-                key: _keys.of(EnforcementField.debtAmount),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  FieldLabel(locale.intakeEnforcementDebtAmountLabel),
+                if (form.showsProceedings)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Expanded(
-                        child: AmountField(
-                          controller: _controllerOf(
-                            EnforcementField.debtAmount,
-                          ),
-                          textInputAction: TextInputAction.done,
-                          errorText: state
-                              .errorOf(EnforcementField.debtAmount)
-                              ?.textOf(locale),
+                        flex: AlgLayout.numberFieldFlex,
+                        child: IntakeTextField(
+                          key: _keys.of(EnforcementField.number),
+                          controller: _controllerOf(EnforcementField.number),
+                          label: locale.intakeEnforcementNumberLabel,
                           onChanged: (text) =>
-                              _onChanged(EnforcementField.debtAmount, text),
+                              _onChanged(EnforcementField.number, text),
                         ),
                       ),
                       const SizedBox(width: AlgLayout.twoUpGap),
-                      // По центру коробки поля, а не всей колонки: ошибка
-                      // под суммой вкладки не сдвигает.
-                      SizedBox(
-                        height: AppTextField.defaultHeight,
-                        child: Center(
-                          child: SegmentedTabs(
-                            items: <String>[
-                              locale.intakeEnforcementDebtExact,
-                              locale.intakeEnforcementDebtApproximate,
-                            ],
-                            selectedIndex: form.isDebtApproximate ? 1 : 0,
-                            onChanged: (index) => add(
-                              EnforcementDebtApproximateChangedEvent(
-                                isApproximate: index == 1,
-                              ),
-                            ),
-                          ),
+                      Expanded(
+                        flex: AlgLayout.dateFieldFlex,
+                        child: DateField(
+                          key: _keys.of(EnforcementField.openedAt),
+                          controller: _controllerOf(EnforcementField.openedAt),
+                          label: locale.intakeEnforcementOpenedAtLabel,
+                          textInputAction: TextInputAction.next,
+                          errorText: state
+                              .errorOf(EnforcementField.openedAt)
+                              ?.textOf(locale),
+                          onChanged: (text) =>
+                              _onChanged(EnforcementField.openedAt, text),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    locale.intakeEnforcementCalcOrderQuestion,
-                    style: AlgTypography.label.copyWith(
-                      color: context.alg.onSurface,
+                if (form.showsClosedAt)
+                  DateField(
+                    key: _keys.of(EnforcementField.closedAt),
+                    controller: _controllerOf(EnforcementField.closedAt),
+                    label: locale.intakeEnforcementClosedAtLabel,
+                    textInputAction: TextInputAction.next,
+                    errorText: state
+                        .errorOf(EnforcementField.closedAt)
+                        ?.textOf(locale),
+                    onChanged: (text) =>
+                        _onChanged(EnforcementField.closedAt, text),
+                  ),
+                IntakeTextField(
+                  key: _keys.of(EnforcementField.ospName),
+                  controller: _controllerOf(EnforcementField.ospName),
+                  label: locale.intakeEnforcementOspNameLabel,
+                  onChanged: (text) =>
+                      _onChanged(EnforcementField.ospName, text),
+                ),
+                IntakeTextField(
+                  key: _keys.of(EnforcementField.ospAddress),
+                  controller: _controllerOf(EnforcementField.ospAddress),
+                  label: locale.intakeEnforcementOspAddressLabel,
+                  keyboardType: TextInputType.streetAddress,
+                  onChanged: (text) =>
+                      _onChanged(EnforcementField.ospAddress, text),
+                ),
+                if (form.showsProceedings) ...<Widget>[
+                  IntakeTextField(
+                    key: _keys.of(EnforcementField.bailiffName),
+                    controller: _controllerOf(EnforcementField.bailiffName),
+                    label: locale.intakeEnforcementBailiffLabel,
+                    keyboardType: TextInputType.name,
+                    onChanged: (text) =>
+                        _onChanged(EnforcementField.bailiffName, text),
+                  ),
+                  UnknownAnswerField(
+                    key: _keys.of(EnforcementField.ospHeadName),
+                    label: locale.intakeEnforcementOspHeadLabel,
+                    isUnknown: form.isOspHeadNameUnknown,
+                    onUnknownTap: () => _setOspHeadUnknown(isUnknown: true),
+                    onEnterTap: () => _setOspHeadUnknown(isUnknown: false),
+                    field: IntakeTextField(
+                      controller: _controllerOf(EnforcementField.ospHeadName),
+                      keyboardType: TextInputType.name,
+                      onChanged: (text) =>
+                          _onChanged(EnforcementField.ospHeadName, text),
                     ),
                   ),
-                  const SizedBox(height: FieldLabel.gap),
-                  IntakeChoiceChips<YesNoUnknown>(
-                    options: answers,
-                    selected: form.hasCalcOrder,
-                    onSelected: (answer) =>
-                        add(EnforcementCalcOrderChangedEvent(answer)),
-                  ),
                 ],
-              ),
-            ],
+                SectionCaps(title: locale.intakeEnforcementDebtCaps),
+                Column(
+                  key: _keys.of(EnforcementField.debtAmount),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    FieldLabel(locale.intakeEnforcementDebtAmountLabel),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: AmountField(
+                            controller: _controllerOf(
+                              EnforcementField.debtAmount,
+                            ),
+                            textInputAction: TextInputAction.done,
+                            errorText: state
+                                .errorOf(EnforcementField.debtAmount)
+                                ?.textOf(locale),
+                            onChanged: (text) =>
+                                _onChanged(EnforcementField.debtAmount, text),
+                          ),
+                        ),
+                        const SizedBox(width: AlgLayout.twoUpGap),
+                        // По центру коробки поля, а не всей колонки: ошибка
+                        // под суммой вкладки не сдвигает.
+                        SizedBox(
+                          height: AppTextField.defaultHeight,
+                          child: Center(
+                            child: SegmentedTabs(
+                              items: <String>[
+                                locale.intakeEnforcementDebtExact,
+                                locale.intakeEnforcementDebtApproximate,
+                              ],
+                              selectedIndex: form.isDebtApproximate ? 1 : 0,
+                              onChanged: (index) => add(
+                                EnforcementDebtApproximateChangedEvent(
+                                  isApproximate: index == 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      locale.intakeEnforcementCalcOrderQuestion,
+                      style: AlgTypography.label.copyWith(
+                        color: context.alg.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: FieldLabel.gap),
+                    IntakeChoiceChips<YesNoUnknown>(
+                      options: answers,
+                      selected: form.hasCalcOrder,
+                      onSelected: (answer) =>
+                          add(EnforcementCalcOrderChangedEvent(answer)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           );
         },
       ),

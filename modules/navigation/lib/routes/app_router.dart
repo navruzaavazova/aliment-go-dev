@@ -9,12 +9,7 @@ import 'package:navigation/screen_wrappers/account_created_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/case_hub_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/cases_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/disclaimer_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/intake_children_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/intake_enforcement_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/intake_flow_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/intake_parties_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/intake_submissions_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/intake_writ_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/login_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/plan_screen_wrapper.dart';
@@ -31,7 +26,7 @@ part 'app_router.gr.dart';
 /// Граф маршрутов приложения — единственная композиция навигации.
 ///
 /// Пути заданы осмысленно (`/`, `/disclaimer`, `/auth/...`, `/cases`,
-/// `/intake/...`, `/situation`, `/turn`): дип-линки не проектируются, но корни для
+/// `/intake`, `/situation`, `/turn`): дип-линки не проектируются, но корни для
 /// них заложены. Экраны дебага в граф не входят — они живут на своём
 /// `Navigator` через общий [navigatorKey] (D39).
 ///
@@ -42,10 +37,10 @@ part 'app_router.gr.dart';
 /// `/turn`, а с приходом фич — S3, S8–S11. Аккаунт на S5 спрашивает стена
 /// аккаунта, а не гвард: после входа человек возвращается на S5 с текстом.
 ///
-/// Анкета — вложенный флоу (`docs/code_rules/navigation.md`): шаги — дети
-/// корня `/intake`, и мимо корня к ним не попасть. Начального ребёнка нет
-/// намеренно: какой шаг открыть, решает корень анкеты по черновику. Переходы между шагами — платформенные: своих
-/// в `NavigationMotion` нет (⏳ Q24).
+/// Анкета `/intake` — один роут без детей (D55): шаги меняются внутри
+/// экрана анкеты, шапка и кнопка стоят. Какой шаг открыть, решает сама
+/// анкета по черновику; движение шага — её (`IntakeMotion`), а не
+/// `NavigationMotion` (⏳ Q24).
 @AutoRouterConfig(replaceInRouteName: 'ScreenWrapper,Route')
 class AppRouter extends RootStackRouter {
   AppRouter({required this.authGuard, super.navigatorKey});
@@ -101,13 +96,6 @@ class AppRouter extends RootStackRouter {
       page: IntakeFlowRoute.page,
       path: '/intake',
       customRouteBuilder: RootTransitions.fadeIn,
-      children: <AutoRoute>[
-        AutoRoute(page: IntakePartiesRoute.page, path: 'parties'),
-        AutoRoute(page: IntakeChildrenRoute.page, path: 'children'),
-        AutoRoute(page: IntakeWritRoute.page, path: 'writ'),
-        AutoRoute(page: IntakeEnforcementRoute.page, path: 'enforcement'),
-        AutoRoute(page: IntakeSubmissionsRoute.page, path: 'submissions'),
-      ],
     ),
     AutoRoute(page: SituationRoute.page, path: '/situation'),
     AutoRoute(

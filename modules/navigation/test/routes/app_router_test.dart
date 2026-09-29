@@ -2,6 +2,7 @@ import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:common_base/localization.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/intake.dart';
 import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/app_router.dart';
 
@@ -38,36 +39,8 @@ void main() {
       expect(router.routes.first.name, StartRoute.name);
     });
 
-    test('вложенный флоу один — анкета, остальной граф плоский', () {
-      final nested = router.routes.where((route) => route.children != null);
-
-      expect(nested.map((route) => route.name), <String?>[
-        IntakeFlowRoute.name,
-      ]);
-    });
-
-    test('шаги анкеты — дети /intake по порядку, без начального', () {
-      final intake = router.routes.singleWhere(
-        (route) => route.name == IntakeFlowRoute.name,
-      );
-      final steps = intake.children ?? const <AutoRoute>[];
-
-      expect(steps.map((route) => route.name), <String>[
-        IntakePartiesRoute.name,
-        IntakeChildrenRoute.name,
-        IntakeWritRoute.name,
-        IntakeEnforcementRoute.name,
-        IntakeSubmissionsRoute.name,
-      ]);
-      expect(steps.map((route) => route.path), <String>[
-        'parties',
-        'children',
-        'writ',
-        'enforcement',
-        'submissions',
-      ]);
-      // Какой шаг открыть, решает корень анкеты по черновику.
-      expect(steps.where((route) => route.initial), isEmpty);
+    test('граф плоский: анкета — один роут без детей (D55)', () {
+      expect(router.routes.where((route) => route.children != null), isEmpty);
     });
 
     test('гвард — на ходе и экранах после него: анкета и ситуация открыты гостю (D51)', () {
@@ -135,7 +108,7 @@ void main() {
         CasesStubRoute.name,
         IntakeFlowRoute.name,
       ]);
-      expect(intakeStackOf(router), <String?>[IntakePartiesRoute.name]);
+      expect(intakeStepOf(tester), IntakeStep.parties);
     });
 
     testWidgets('повторный запуск — список дел, вход не спрашивается', (

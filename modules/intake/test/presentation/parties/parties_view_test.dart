@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/field_value.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:intake/domain/failures/intake_failure.dart';
 import 'package:intake/presentation/parties/parties_form.dart';
@@ -46,7 +47,7 @@ void main() {
     expect(find.text('Без ФИО документ не примут'), findsNWidgets(2));
     expect(find.text('Сюда придёт ответ пристава'), findsOneWidget);
     expect(find.text('Нужен для шапки заявления'), findsOneWidget);
-    expect(harness.router.nextCalls, 0);
+    expect(harness.stepOf(tester), IntakeStep.parties);
   });
 
   testWidgets('правка поля снимает его ошибку', (tester) async {
@@ -138,7 +139,7 @@ void main() {
 
     await tapNext(tester);
 
-    expect(harness.router.nextCalls, 1);
+    expect(harness.stepOf(tester), IntakeStep.children);
     expect(
       harness.session.draft.parties.debtorFullName,
       'Иванов Павел Андреевич',
@@ -172,18 +173,19 @@ void main() {
       find.text('Не удалось сохранить черновик. Проверьте подключение'),
       findsOneWidget,
     );
-    expect(harness.router.nextCalls, 0);
+    expect(harness.stepOf(tester), IntakeStep.parties);
     // Тост уходит сам — дожидаемся, чтобы не оставить таймер.
     await tester.pump(Toast.displayDuration);
     await tester.pumpAndSettle();
   });
 
-  testWidgets('«назад» в шапке — роутер шага', (tester) async {
+  testWidgets('«назад» в шапке с S4.1 — выход из анкеты', (tester) async {
     await harness.pumpParties(tester);
 
     await tester.tap(find.byType(IconCircleButton));
+    await tester.pump();
 
-    expect(harness.router.backCalls, 1);
+    expect(harness.router.closeCalls, 1);
   });
 
   testWidgets('введённое остаётся в сессии анкеты — не в черновике', (

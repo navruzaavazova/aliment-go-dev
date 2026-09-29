@@ -1,18 +1,20 @@
 import 'package:flutter/widgets.dart';
-import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/presentation/shared/intake_dialogs.dart';
 import 'package:intake/router/intake_flow_router.dart';
-import 'package:intake/router/intake_step_router.dart';
 
-/// Роутеры-регистраторы: запоминают вызовы, никуда не ведут. Диалог
+/// Роутер-регистратор: запоминает вызовы, никуда не ведёт. Диалог
 /// показывается по-настоящему — как в реализации навигации.
 class FakeIntakeFlowRouter implements IntakeFlowRouter {
-  final List<IntakeStep> openedUpTo = <IntakeStep>[];
+  int situationCalls = 0;
+  int closeCalls = 0;
   int caseGoneShown = 0;
   int leaveCalls = 0;
 
   @override
-  void openSteps(BuildContext context, IntakeStep upTo) => openedUpTo.add(upTo);
+  void openSituation(BuildContext context) => situationCalls++;
+
+  @override
+  void close(BuildContext context) => closeCalls++;
 
   @override
   Future<void> showCaseGone(BuildContext context) async {
@@ -21,20 +23,5 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
   }
 
   @override
-  void leaveIntake(BuildContext context) => leaveCalls++;
-}
-
-class FakeIntakeStepRouter implements IntakeStepRouter {
-  int nextCalls = 0;
-  int backCalls = 0;
-  int situationCalls = 0;
-
-  @override
-  void goNext(BuildContext context) => nextCalls++;
-
-  @override
-  void openSituation(BuildContext context) => situationCalls++;
-
-  @override
-  void goBack(BuildContext context) => backCalls++;
+  void leaveToCases(BuildContext context) => leaveCalls++;
 }

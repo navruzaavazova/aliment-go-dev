@@ -1090,6 +1090,12 @@ abstract class AppLocalizations {
   /// **'Ничего не подавали — к ситуации'**
   String get intakeSubmissionsSkip;
 
+  /// S4.5 с подачами: липкая кнопка — сохранить шаг и к ситуации S5 (AG-0016). Включится со списком подач; пустой S4.5 — intakeSubmissionsSkip.
+  ///
+  /// In ru, this message translates to:
+  /// **'К описанию ситуации'**
+  String get intakeSubmissionsToSituation;
+
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:

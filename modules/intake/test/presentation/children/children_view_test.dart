@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/child_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_step.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../support/intake_harness.dart';
@@ -174,6 +175,6 @@ void main() {
 
     await tapNext(tester);
 
-    expect(harness.router.nextCalls, 1);
+    expect(harness.stepOf(tester), IntakeStep.writ);
   });
 }

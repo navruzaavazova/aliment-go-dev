@@ -15,10 +15,15 @@ part 'intake_flow_command.dart';
 part 'intake_flow_event.dart';
 part 'intake_flow_state.dart';
 
-/// Анкета целиком — от входа до выхода (S4.1–S4.5).
+/// Анкета целиком — от входа до выхода (S4.1–S4.5), одним экраном
+/// (D55): шаг, направление перехода и кнопка оболочки живут здесь.
 ///
-/// - Вход: черновик из хранилища → [IntakeSession], команда открыть шаги
-///   до того, где человек остановился. Черновика нет — S4.1.
+/// - Вход: черновик из хранилища → [IntakeSession], шаг — тот, где человек
+///   остановился, без анимации. Черновика нет — S4.1.
+/// - Кнопка оболочки → команда телу шага; сохранённый шаг → следующий,
+///   S4.5 → ситуация. «Назад» — предыдущий шаг, с S4.1 — выход.
+/// - Пока шаг сохраняется, кнопка и «назад» не работают: двойное нажатие
+///   не проскочит шаг, а «назад» не бросит сохранение на полпути.
 /// - Повтор отправки — на входе и на выходе (D45): больше его никто
 ///   не зовёт, на старте приложения скоупа анкеты нет.
 /// - Исходы отправки экран не показывает, кроме одного: дело удалено
@@ -52,6 +57,16 @@ class IntakeFlowBloc extends BaseBloc<IntakeFlowEvent, IntakeFlowState>
     switch (event) {
       case IntakeFlowStartedEvent():
         await _onStarted(emit);
+      case IntakeActionTappedEvent():
+        _onActionTapped();
+      case IntakeBackRequestedEvent():
+        _onBackRequested(emit);
+      case IntakeStepSavedEvent(:final step):
+        _onStepSaved(emit, step);
+      case IntakeFinishedEvent():
+        addUiCommand(const IntakeOpenSituationCommand());
+      case IntakeStepChromeChangedEvent(:final step, :final chrome):
+        if (step == state.step) emit(state.copyWith(chrome: chrome));
       case _IntakeFlowCaseGoneEvent():
         _onCaseGone(emit);
     }
@@ -70,9 +85,41 @@ class IntakeFlowBloc extends BaseBloc<IntakeFlowEvent, IntakeFlowState>
     if (state.status == IntakeFlowStatus.caseGone) return;
 
     _session.restore(draft ?? const IntakeDraft());
-    emit(state.copyWith(status: IntakeFlowStatus.opened));
-    addUiCommand(IntakeOpenStepsCommand(draft?.step ?? IntakeStep.parties));
+    emit(
+      state
+          .moveTo(draft?.step ?? IntakeStep.parties, IntakeStepDirection.none)
+          .copyWith(status: IntakeFlowStatus.opened),
+    );
     _retrySync();
+  }
+
+  bool get _isIdle =>
+      state.status == IntakeFlowStatus.opened && !state.chrome.isSaving;
+
+  void _onActionTapped() {
+    if (!_isIdle) return;
+
+    addUiCommand(IntakeSubmitStepCommand(state.step));
+  }
+
+  void _onBackRequested(Emitter<IntakeFlowState> emit) {
+    if (state.chrome.isSaving) return;
+
+    final previous = state.step.previous;
+    if (previous == null || state.status != IntakeFlowStatus.opened) {
+      addUiCommand(const IntakeLeaveCommand());
+
+      return;
+    }
+
+    emit(state.moveTo(previous, IntakeStepDirection.backward));
+  }
+
+  void _onStepSaved(Emitter<IntakeFlowState> emit, IntakeStep step) {
+    final next = step.next;
+    if (step != state.step || next == null) return;
+
+    emit(state.moveTo(next, IntakeStepDirection.forward));
   }
 
   /// Диалог — один раз: исходы приходят от каждой отправки, а их может

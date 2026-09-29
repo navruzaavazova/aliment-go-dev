@@ -590,6 +590,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionsSkip => 'Ничего не подавали — к ситуации';
 
   @override
+  String get intakeSubmissionsToSituation => 'К описанию ситуации';
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override

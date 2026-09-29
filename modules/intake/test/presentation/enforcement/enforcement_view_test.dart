@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/presentation/enforcement/enforcement_form.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -165,6 +166,6 @@ void main() {
     await tester.tap(find.text('Дальше'));
     await tester.pumpAndSettle();
 
-    expect(harness.router.nextCalls, 1);
+    expect(harness.stepOf(tester), IntakeStep.submissions);
   });
 }

@@ -1,3 +1,4 @@
+import 'package:common_base/bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/widgets.dart';
@@ -6,12 +7,10 @@ import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
-import 'package:intake/presentation/children/children_screen.dart';
-import 'package:intake/presentation/enforcement/enforcement_screen.dart';
+import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
+import 'package:intake/presentation/flow/intake_flow_screen.dart';
+import 'package:intake/presentation/flow/intake_flow_view.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
-import 'package:intake/presentation/parties/parties_screen.dart';
-import 'package:intake/presentation/submissions/submissions_screen.dart';
-import 'package:intake/presentation/writ/writ_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'fake_routers.dart';
@@ -19,14 +18,17 @@ import 'intake_mocks.dart';
 import 'intake_test_module.dart';
 import 'pump_intake.dart';
 
-/// Всё, что нужно виджет-тесту шага анкеты: моки, роутер, DI-модуль
-/// и готовые пампы экранов.
+/// Всё, что нужно виджет-тесту анкеты: моки, роутер, DI-модуль
+/// и готовые пампы шагов — в оболочке анкеты, как в приложении.
 ///
 /// Один экземпляр на тест: `setUp(() async => harness = await IntakeHarness.setUp())`.
 class IntakeHarness {
   IntakeHarness._() {
-    // Сохранение шага по умолчанию проходит, отправка на выходе из анкеты
-    // уходит в дело [caseId]; сбой тест стабит сам.
+    // Черновика нет, сохранение шага проходит, отправка на входе и выходе
+    // уходит в дело [caseId]; иное тест стабит сам.
+    when(() => mocks.readDraft(any())).thenAnswer(
+      (_) async => const Result<AppFailure, IntakeDraft?>.success(null),
+    );
     when(() => mocks.saveStep(any()))
         .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
     when(() => mocks.syncDraft(any())).thenAnswer(
@@ -57,35 +59,48 @@ class IntakeHarness {
   static const caseTitle = 'Дело о взыскании алиментов';
 
   final IntakeMocks mocks = IntakeMocks();
-  final FakeIntakeStepRouter router = FakeIntakeStepRouter();
+  final FakeIntakeFlowRouter router = FakeIntakeFlowRouter();
 
   late final IntakeTestDiModule module = IntakeTestDiModule(mocks);
 
-  /// Сессия анкеты из скоупа экрана — живёт, пока открыт шаг.
+  /// Сессия анкеты из скоупа экрана — живёт, пока открыта анкета.
   IntakeSession get session => module.get<IntakeSession>();
 
   void dispose() => mocks.syncService.dispose();
 
-  /// Шаг, как его открывает анкета: скоуп уже поднят корнем анкеты,
-  /// в сессии — черновик [draft].
+  /// Анкета, открытая на шаге [step] — как после перезапуска посреди
+  /// анкеты: черновик [draft] читается из хранилища, шаг встаёт без
+  /// анимации. Шапка, прогресс и кнопка — оболочки.
   Future<void> pumpStep(
     WidgetTester tester,
-    Widget screen, {
+    IntakeStep step, {
     IntakeDraft draft = const IntakeDraft(),
     double textScale = 1,
     Size surfaceSize = intakeSurfaceSize,
+    bool disableAnimations = true,
   }) async {
-    module.pushScope();
-    addTearDown(module.popScope);
-    session.restore(draft);
+    when(() => mocks.readDraft(any())).thenAnswer(
+      (_) async =>
+          Result<AppFailure, IntakeDraft?>.success(draft.copyWith(step: step)),
+    );
 
     await pumpIntake(
       tester,
-      screen,
+      IntakeFlowScreen(router: router, module: module),
       textScale: textScale,
       surfaceSize: surfaceSize,
+      disableAnimations: disableAnimations,
     );
+    // Черновик читается асинхронно — ещё кадр, и шаг открыт.
+    await tester.pump();
   }
+
+  /// Шаг, на котором сейчас анкета.
+  IntakeStep stepOf(WidgetTester tester) => tester
+      .element(find.byType(IntakeFlowView))
+      .read<IntakeFlowBloc>()
+      .state
+      .step;
 
   Future<void> pumpParties(
     WidgetTester tester, {
@@ -94,7 +109,7 @@ class IntakeHarness {
     Size surfaceSize = intakeSurfaceSize,
   }) => pumpStep(
     tester,
-    PartiesScreen(router: router, module: module),
+    IntakeStep.parties,
     draft: draft,
     textScale: textScale,
     surfaceSize: surfaceSize,
@@ -107,7 +122,7 @@ class IntakeHarness {
     Size surfaceSize = intakeSurfaceSize,
   }) => pumpStep(
     tester,
-    ChildrenScreen(router: router, module: module),
+    IntakeStep.children,
     draft: draft,
     textScale: textScale,
     surfaceSize: surfaceSize,
@@ -120,7 +135,7 @@ class IntakeHarness {
     Size surfaceSize = intakeSurfaceSize,
   }) => pumpStep(
     tester,
-    WritScreen(router: router, module: module),
+    IntakeStep.writ,
     draft: draft,
     textScale: textScale,
     surfaceSize: surfaceSize,
@@ -133,7 +148,7 @@ class IntakeHarness {
     Size surfaceSize = intakeSurfaceSize,
   }) => pumpStep(
     tester,
-    EnforcementScreen(router: router, module: module),
+    IntakeStep.enforcement,
     draft: draft,
     textScale: textScale,
     surfaceSize: surfaceSize,
@@ -146,7 +161,7 @@ class IntakeHarness {
     Size surfaceSize = intakeSurfaceSize,
   }) => pumpStep(
     tester,
-    SubmissionsScreen(router: router, module: module),
+    IntakeStep.submissions,
     draft: draft,
     textScale: textScale,
     surfaceSize: surfaceSize,

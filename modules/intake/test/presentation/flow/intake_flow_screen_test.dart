@@ -1,89 +1,299 @@
-import 'package:common_base/di.dart';
+import 'dart:async';
+
 import 'package:core_contracts/core_contracts.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
-import 'package:intake/presentation/flow/intake_flow_screen.dart';
+import 'package:intake/presentation/enforcement/enforcement_view.dart';
+import 'package:intake/presentation/flow/intake_motion.dart';
+import 'package:intake/presentation/submissions/submissions_view.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:ui_kit/ui_kit.dart';
 
-import '../../support/fake_routers.dart';
-import '../../support/intake_mocks.dart';
-import '../../support/intake_test_module.dart';
-import '../../support/pump_intake.dart';
+import '../../support/intake_harness.dart';
 
+/// Анкета одним экраном (D55): шапка и кнопка стоят, меняется тело шага.
+///
+/// Опорный шаг — S4.4: он проходит «Дальше» пустым, и следующий — S4.5.
 void main() {
-  late IntakeMocks mocks;
-  late FakeIntakeFlowRouter router;
+  late IntakeHarness harness;
 
-  setUpAll(() => registerFallbackValue(const EmptyUseCaseParams()));
+  setUp(() async => harness = await IntakeHarness.setUp());
+  tearDown(() => harness.dispose());
 
-  setUp(() async {
-    await GetIt.instance.reset();
-    BaseDiModule.resetLaunchedScopes();
-    mocks = IntakeMocks();
-    router = FakeIntakeFlowRouter();
-    when(() => mocks.readDraft(any())).thenAnswer(
-      (_) async => const Result<AppFailure, IntakeDraft?>.success(
-        IntakeDraft(step: IntakeStep.enforcement),
-      ),
-    );
-    when(() => mocks.syncDraft(any()))
-        .thenAnswer((_) async => const Result.success(SyncDeferred()));
-  });
+  double progress(WidgetTester tester) =>
+      tester.widget<StepProgress>(find.byType(StepProgress)).value;
 
-  Future<void> pumpFlow(WidgetTester tester) => pumpIntake(
-    tester,
-    IntakeFlowScreen(
-      router: router,
-      module: IntakeTestDiModule(mocks),
-      child: const SizedBox.expand(),
+  Finder ospName() => find.descendant(
+    of: find.ancestor(
+      of: find.text('Название отдела'),
+      matching: find.byType(AppTextField),
     ),
+    matching: find.byType(EditableText),
   );
 
-  testWidgets('вход открывает шаги до того, где человек остановился', (
-    tester,
-  ) async {
-    await pumpFlow(tester);
-    await tester.pump();
+  Future<void> tapAction(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
 
-    expect(router.openedUpTo, <IntakeStep>[IntakeStep.enforcement]);
+  group('оболочка', () {
+    testWidgets('«Дальше»: шапка и панель те же, тело и заголовок — новые', (
+      tester,
+    ) async {
+      await harness.pumpEnforcement(tester);
+      final header = tester.element(find.byType(ScreenHeader));
+      final bar = tester.element(find.byType(StickyActionBar));
+      expect(progress(tester), IntakeStep.enforcement.progress);
+
+      await tapAction(tester, 'Дальше');
+
+      expect(harness.stepOf(tester), IntakeStep.submissions);
+      expect(tester.element(find.byType(ScreenHeader)), same(header));
+      expect(tester.element(find.byType(StickyActionBar)), same(bar));
+      expect(find.byType(EnforcementView), findsNothing);
+      expect(find.byType(SubmissionsView), findsOneWidget);
+      expect(find.text('Что уже подавалось'), findsOneWidget);
+      expect(find.text('Анкета · шаг 5 из 5'), findsOneWidget);
+      expect(progress(tester), 1);
+    });
+
+    testWidgets('S4.5 — подпись кнопки «Ничего не подавали — к ситуации»', (
+      tester,
+    ) async {
+      await harness.pumpEnforcement(tester);
+
+      await tapAction(tester, 'Дальше');
+
+      expect(find.text('Ничего не подавали — к ситуации'), findsOneWidget);
+      expect(find.text('Дальше'), findsNothing);
+    });
+
+    testWidgets('S4.5 → ситуация, анкета остаётся на S4.5', (tester) async {
+      await harness.pumpSubmissions(tester);
+
+      await tapAction(tester, 'Ничего не подавали — к ситуации');
+
+      expect(harness.router.situationCalls, 1);
+      expect(harness.stepOf(tester), IntakeStep.submissions);
+    });
+
+    testWidgets('невалидный шаг: ни шаг, ни прогресс не двигаются', (
+      tester,
+    ) async {
+      await harness.pumpParties(tester);
+
+      await tapAction(tester, 'Дальше');
+
+      expect(harness.stepOf(tester), IntakeStep.parties);
+      expect(progress(tester), IntakeStep.parties.progress);
+      expect(find.text('Без ФИО документ не примут'), findsWidgets);
+    });
+
+    testWidgets('перезапуск посреди анкеты — сразу на шаге, без сдвига', (
+      tester,
+    ) async {
+      await harness.pumpStep(tester, IntakeStep.writ, disableAnimations: false);
+
+      expect(find.text('Исполнительный документ'), findsOneWidget);
+      expect(find.text('Анкета · шаг 3 из 5'), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
   });
 
-  testWidgets('дело удалено: диалог, «Понятно» — выход из анкеты', (
-    tester,
-  ) async {
-    await pumpFlow(tester);
-    await tester.pump();
+  group('«назад»', () {
+    testWidgets('стрелка — предыдущий шаг с введённым', (tester) async {
+      await harness.pumpEnforcement(tester);
+      await tester.enterText(ospName(), 'ОСП по ЦАО');
+      await tapAction(tester, 'Дальше');
 
-    mocks.syncService.emit(const SyncCaseGone());
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(IconCircleButton));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Дело удалено'), findsOneWidget);
-    expect(
-      find.text(
-        'Его удалили на другом устройстве. '
-        'Заполненные данные анкеты не сохранились.',
-      ),
-      findsOneWidget,
-    );
-    expect(router.leaveCalls, 0);
+      expect(harness.stepOf(tester), IntakeStep.enforcement);
+      expect(find.text('ОСП по ЦАО'), findsOneWidget);
+      expect(progress(tester), IntakeStep.enforcement.progress);
+      expect(find.text('Дальше'), findsOneWidget);
+    });
 
-    await tester.tap(find.text('Понятно'));
-    await tester.pumpAndSettle();
+    testWidgets('системная «назад» — тоже шаг назад, анкета остаётся', (
+      tester,
+    ) async {
+      await harness.pumpEnforcement(tester);
+      await tester.enterText(ospName(), 'ОСП по ЦАО');
+      await tapAction(tester, 'Дальше');
 
-    expect(router.caseGoneShown, 1);
-    expect(router.leaveCalls, 1);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(harness.stepOf(tester), IntakeStep.enforcement);
+      expect(find.text('ОСП по ЦАО'), findsOneWidget);
+      expect(harness.router.closeCalls, 0);
+    });
+
+    testWidgets('с S4.1 — выход из анкеты, шаг не меняется', (tester) async {
+      await harness.pumpParties(tester);
+
+      await tester.tap(find.byType(IconCircleButton));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.closeCalls, 1);
+      expect(harness.stepOf(tester), IntakeStep.parties);
+    });
   });
 
-  testWidgets('уход с экрана — повтор отправки на выходе', (tester) async {
-    await pumpFlow(tester);
-    await tester.pump();
+  group('сохранение в полёте', () {
+    testWidgets('двойное «Дальше» — один переход, кнопка крутится', (
+      tester,
+    ) async {
+      final saving = Completer<Result<AppFailure, void>>();
+      when(() => harness.mocks.saveStep(any()))
+          .thenAnswer((_) => saving.future);
+      await harness.pumpEnforcement(tester);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+      await tester.tap(find.text('Дальше'));
+      await tester.pump();
+      await tester.tap(find.byType(AppButton).last, warnIfMissed: false);
+      await tester.pump();
 
-    verify(() => mocks.syncDraft(any())).called(2);
+      expect(
+        tester.widget<AppButton>(find.byType(AppButton).last).isLoading,
+        isTrue,
+      );
+      verify(() => harness.mocks.saveStep(any())).called(1);
+
+      saving.complete(const Result.success(null));
+      await tester.pumpAndSettle();
+
+      expect(harness.stepOf(tester), IntakeStep.submissions);
+      expect(
+        tester.widget<AppButton>(find.byType(AppButton).last).isLoading,
+        isFalse,
+      );
+    });
+
+    testWidgets('«назад» во время сохранения ждёт', (tester) async {
+      final saving = Completer<Result<AppFailure, void>>();
+      when(() => harness.mocks.saveStep(any()))
+          .thenAnswer((_) => saving.future);
+      await harness.pumpEnforcement(tester);
+
+      await tester.tap(find.text('Дальше'));
+      await tester.pump();
+      await tester.tap(find.byType(IconCircleButton));
+      await tester.pump();
+
+      expect(harness.stepOf(tester), IntakeStep.enforcement);
+
+      saving.complete(const Result.success(null));
+      await tester.pumpAndSettle();
+      expect(harness.stepOf(tester), IntakeStep.submissions);
+    });
+  });
+
+  group('движение', () {
+    testWidgets('вперёд: старое тело уходит влево, новое приходит справа', (
+      tester,
+    ) async {
+      await harness.pumpStep(
+        tester,
+        IntakeStep.enforcement,
+        disableAnimations: false,
+      );
+      final width = tester.getSize(find.byType(EnforcementView)).width;
+
+      await tester.tap(find.text('Дальше'));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(IntakeMotion.step ~/ 2);
+
+      final leaving = tester.getTopLeft(find.byType(EnforcementView)).dx;
+      final coming = tester.getTopLeft(find.byType(SubmissionsView)).dx;
+      expect(leaving, inExclusiveRange(-width, 0));
+      expect(coming, inExclusiveRange(0, width));
+
+      await tester.pumpAndSettle();
+      expect(find.byType(EnforcementView), findsNothing);
+      expect(tester.getTopLeft(find.byType(SubmissionsView)).dx, 0);
+    });
+
+    testWidgets('назад: зеркально', (tester) async {
+      await harness.pumpStep(
+        tester,
+        IntakeStep.submissions,
+        disableAnimations: false,
+      );
+
+      await tester.tap(find.byType(IconCircleButton));
+      await tester.pump();
+      await tester.pump(IntakeMotion.step ~/ 2);
+
+      expect(
+        tester.getTopLeft(find.byType(SubmissionsView)).dx,
+        greaterThan(0),
+      );
+      expect(tester.getTopLeft(find.byType(EnforcementView)).dx, lessThan(0));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('«назад» и сразу «Дальше» — кнопка не залипает', (
+      tester,
+    ) async {
+      await harness.pumpStep(
+        tester,
+        IntakeStep.submissions,
+        disableAnimations: false,
+      );
+
+      await tester.tap(find.byType(IconCircleButton));
+      await tester.pump();
+      await tester.pump(IntakeMotion.step ~/ 4);
+      await tester.tap(find.text('Дальше'));
+      await tester.pumpAndSettle();
+
+      expect(harness.stepOf(tester), IntakeStep.submissions);
+      expect(
+        tester.widget<AppButton>(find.byType(AppButton).last).isLoading,
+        isFalse,
+      );
+      expect(find.byType(EnforcementView), findsNothing);
+    });
+  });
+
+  group('отправка', () {
+    testWidgets('дело удалено: диалог, «Понятно» — выход из анкеты', (
+      tester,
+    ) async {
+      await harness.pumpEnforcement(tester);
+
+      harness.mocks.syncService.emit(const SyncCaseGone());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Дело удалено'), findsOneWidget);
+      expect(
+        find.text(
+          'Его удалили на другом устройстве. '
+          'Заполненные данные анкеты не сохранились.',
+        ),
+        findsOneWidget,
+      );
+      expect(harness.router.leaveCalls, 0);
+
+      await tester.tap(find.text('Понятно'));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.caseGoneShown, 1);
+      expect(harness.router.leaveCalls, 1);
+    });
+
+    testWidgets('уход с экрана — повтор отправки на выходе', (tester) async {
+      await harness.pumpEnforcement(tester);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+
+      verify(() => harness.mocks.syncDraft(any())).called(2);
+    });
   });
 }
