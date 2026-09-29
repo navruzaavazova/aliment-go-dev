@@ -648,6 +648,44 @@ void main() {
 
       expect(tester.getSemantics(find.byType(StepProgress)).value, '100%');
     });
+
+    testWidgets('прогресс дорастает до нового значения за motion', (
+      tester,
+    ) async {
+      await pumpKit(tester, const StepProgress(value: 0.2));
+      double fill() => tester
+          .widget<FractionallySizedBox>(find.byType(FractionallySizedBox))
+          .widthFactor!;
+
+      // Первое значение — сразу, без анимации с нуля.
+      expect(fill(), 0.2);
+
+      await pumpKit(tester, const StepProgress(value: 0.4), settle: false);
+      await tester.pump(StepProgress.motion ~/ 2);
+      expect(fill(), inExclusiveRange(0.2, 0.4));
+
+      await tester.pump(StepProgress.motion);
+      expect(fill(), 0.4);
+    });
+
+    testWidgets('«уменьшить движение»: новое значение сразу', (tester) async {
+      Widget progress(double value) => Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: StepProgress(value: value),
+        ),
+      );
+
+      await pumpKit(tester, progress(0.2));
+      await pumpKit(tester, progress(0.6), settle: false);
+
+      expect(
+        tester
+            .widget<FractionallySizedBox>(find.byType(FractionallySizedBox))
+            .widthFactor,
+        0.6,
+      );
+    });
   });
 
   group('ChipVariant.form', () {
