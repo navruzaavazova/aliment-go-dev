@@ -108,6 +108,18 @@ class CoreDiModule extends BaseDiModule {
       ..registerLazySingleton<NetworkErrorHandler>(
         () => NetworkErrorHandlerImpl(getIt<Logger>()),
       )
+      // Файлы по подписанным ссылкам (D56): свой Dio без `AuthInterceptor`
+      // и base URL — токен на хост хранилища не уходит; тела в лог не льём.
+      ..registerLazySingleton<FileDownloader>(
+        () => FileDownloader(
+          createDio(
+            NetworkConfig(baseUrl: '', isDebug: _isDebugAvailable),
+            interceptors: [?getIt<HttpInspector>().dioInterceptor],
+            logBodies: false,
+          ),
+          errorHandler: getIt<NetworkErrorHandler>(),
+        ),
+      )
       ..registerLazySingleton<RestClientService>(
         () => RestClientService(
           getIt<Dio>(),
