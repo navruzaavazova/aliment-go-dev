@@ -1,5 +1,5 @@
-/// Домен дела: состояние дела (`facts`) на сервере и его ходы — эндпоинты
-/// `cases` и `turns` в `proposed`.
+/// Домен дела: состояние дела (`facts`) на сервере, его ходы и документы —
+/// эндпоинты `cases`, `turns` и `documents` в `proposed`.
 ///
 /// Доменный модуль, а не фича (D46): от него зависят анкета, список дел,
 /// ситуация и план, а друг от друга фичи зависеть не могут. Образец —
@@ -13,6 +13,7 @@ export 'domain/entities/case_status.dart';
 export 'domain/entities/facts_patch.dart';
 export 'domain/entities/plan_status.dart';
 export 'domain/entities/question_answer.dart';
+export 'domain/entities/rendered_document.dart';
 export 'domain/entities/turn.dart';
 export 'domain/entities/turn_failure_code.dart';
 export 'domain/entities/turn_input.dart';
@@ -21,9 +22,12 @@ export 'domain/entities/turn_snapshot.dart';
 export 'domain/entities/turn_stage.dart';
 export 'domain/entities/turn_status.dart';
 export 'domain/failures/case_not_found_failure.dart';
+export 'domain/failures/template_not_found_failure.dart';
+export 'domain/failures/template_unavailable_failure.dart';
 export 'domain/failures/turn_in_progress_failure.dart';
 export 'domain/failures/turn_not_cancellable_failure.dart';
 export 'domain/failures/turn_not_found_failure.dart';
 export 'domain/repository_interfaces/case_repository.dart';
+export 'domain/repository_interfaces/document_repository.dart';
 export 'domain/repository_interfaces/turn_repository.dart';
 export 'domain/services/pending_case_service.dart';
