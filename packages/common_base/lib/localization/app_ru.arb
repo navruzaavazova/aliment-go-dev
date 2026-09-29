@@ -840,6 +840,10 @@
   "@situationWallCreateAccount": {
     "description": "S5-guest (SPEC модуля 04 §4): главная кнопка стены — на регистрацию S1.2."
   },
+  "situationWallClose": "Закрыть",
+  "@situationWallClose": {
+    "description": "S5-guest: подпись крестика стены для скринридера — закрыть без выбора, остаться на S5 (AG-0016). Черновик — ⏳ дизайнер."
+  },
   "turnCaption": "Обычно до 20 секунд. Можно закрыть экран — результат сохранится.",
   "@turnCaption": {
     "description": "S6 (SPEC модуля 04 §7): подпись под скелетом плана."

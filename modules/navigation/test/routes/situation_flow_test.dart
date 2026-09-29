@@ -251,6 +251,21 @@ void main() {
       expect(stackOf(router).last, SituationRoute.name);
       expect(find.text(situationText), findsOneWidget);
     });
+
+    testWidgets('крестик закрывает стену, S5 с текстом, входа нет', (
+      tester,
+    ) async {
+      final router = await openWall(tester);
+
+      await tester.tap(find.byIcon(AlgIcons.close));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ConfirmDialog), findsNothing);
+      expect(stackOf(router).last, SituationRoute.name);
+      expect(stackOf(router), isNot(contains(LoginRoute.name)));
+      expect(stackOf(router), isNot(contains(RegisterRoute.name)));
+      expect(find.text(situationText), findsOneWidget);
+    });
   });
 
   group('После анкеты без дела (D51)', () {

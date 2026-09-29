@@ -1210,6 +1210,12 @@ abstract class AppLocalizations {
   /// **'Создать аккаунт'**
   String get situationWallCreateAccount;
 
+  /// S5-guest: подпись крестика стены для скринридера — закрыть без выбора, остаться на S5 (AG-0016). Черновик — ⏳ дизайнер.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get situationWallClose;
+
   /// S6 (SPEC модуля 04 §7): подпись под скелетом плана.
   ///
   /// In ru, this message translates to:

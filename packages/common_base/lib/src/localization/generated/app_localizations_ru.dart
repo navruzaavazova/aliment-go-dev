@@ -658,6 +658,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get situationWallCreateAccount => 'Создать аккаунт';
 
   @override
+  String get situationWallClose => 'Закрыть';
+
+  @override
   String get turnCaption =>
       'Обычно до 20 секунд. Можно закрыть экран — результат сохранится.';
 

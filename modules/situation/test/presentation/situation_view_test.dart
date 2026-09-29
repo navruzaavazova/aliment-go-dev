@@ -245,6 +245,21 @@ void main() {
         situation,
       );
     });
+
+    testWidgets('крестик закрывает без выбора — S5 с текстом', (tester) async {
+      await openWall(tester);
+
+      await tester.tap(find.bySemanticsLabel('Закрыть'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Нужен аккаунт'), findsNothing);
+      expect(harness.router.wallChoices, <AccountWallChoice?>[null]);
+      expect(harness.router.backCalls, 0);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        situation,
+      );
+    });
   });
 
   testWidgets('строку приватности клавиатура не закрывает', (tester) async {
