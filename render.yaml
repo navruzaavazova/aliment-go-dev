@@ -1,0 +1,17 @@
+# Render Blueprint: Mockoon для QA-сборки (D57). Ветка — та, что выбрана при подключении Blueprint.
+services:
+  - type: web
+    name: alimentgo-mock
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./mockoon/Dockerfile
+    dockerContext: ./mockoon
+    healthCheckPath: /api/v1/catalog
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - mockoon/**
+    envVars:
+      - key: PORT
+        value: "10000"
