@@ -1,5 +1,5 @@
 /// Утилиты: flavor, extensions, `Debouncer`, `printWarning`, разбор ручного
-/// ввода даты и суммы.
+/// ввода даты и суммы, `FileNames` — безопасные имена файлов.
 library;
 
 export 'src/extensions/build_context_extension.dart';
@@ -9,4 +9,5 @@ export 'src/flavor_config.dart';
 export 'src/utils/amount_input.dart';
 export 'src/utils/date_input.dart';
 export 'src/utils/debouncer.dart';
+export 'src/utils/file_names.dart';
 export 'src/utils/print_warning.dart';

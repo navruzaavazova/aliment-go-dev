@@ -1,3 +1,4 @@
+import 'package:common_base/utils.dart';
 import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 
@@ -55,19 +56,13 @@ class DownloadBundle extends Equatable {
   bool get isComplete => missing.isEmpty;
 
   /// Имя файла в архиве: `{NN} {Название из каталога}.docx`, NN — номер
-  /// в комплекте с ведущим нулём.
+  /// в комплекте с ведущим нулём. Название — через `FileNames.sanitize`:
+  /// в zip оно становится путём записи.
   static String entryName(int index, String title) {
     final number = '${index + 1}'.padLeft(2, '0');
 
-    return '$number ${sanitizeFileName(title)}.docx';
+    return '$number ${FileNames.sanitize(title)}.docx';
   }
-
-  /// Символы, запрещённые в именах файлов на Windows, macOS и Android, —
-  /// в пробел, пробелы схлопываются.
-  static String sanitizeFileName(String name) => name
-      .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
 
   @override
   List<Object?> get props => [ready, missing];

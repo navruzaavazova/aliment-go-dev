@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:common_base/src/utils/file_names.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -16,7 +17,9 @@ enum FileSaveResult {
 /// Системный «Сохранить»: папку выбирает пользователь (D56). Байты — из
 /// памяти; на диск приложение само ничего не пишет.
 abstract interface class FileSaveService {
-  /// Ошибка платформы — [FileSaveFailure].
+  /// [fileName] приходит извне (`FileLink.file_name` от бэкенда) и перед
+  /// сохранением санируется `FileNames.sanitize`: без пути, `..`
+  /// и управляющих символов. Ошибка платформы — [FileSaveFailure].
   Future<FileSaveResult> save({
     required Uint8List bytes,
     required String fileName,
@@ -66,9 +69,13 @@ class FilePickerSaveService implements FileSaveService {
     required String fileName,
     required String mimeType,
   }) async {
+    // Имя уходит в нативный путь `tmp/<name>` на iOS и в наше удаление копии:
+    // `/` и `..` вывели бы его за пределы каталога.
+    final safeName = FileNames.sanitize(fileName);
+
     try {
       final uri = await _saveFile(
-        fileName: fileName,
+        fileName: safeName,
         bytes: bytes,
         mimeType: mimeType,
       );
@@ -77,14 +84,19 @@ class FilePickerSaveService implements FileSaveService {
     } on PlatformException catch (e) {
       throw FileSaveFailure(message: 'File save failed: ${e.code}');
     } finally {
-      await _removeExportCopy(fileName);
+      await _removeExportCopy(safeName);
     }
   }
 
   Future<void> _removeExportCopy(String fileName) async {
     if (!_removesExportCopy) return;
 
-    final copy = File('${_exportDirectory().path}/$fileName');
+    final directory = _exportDirectory().path;
+    final copy = File('$directory/$fileName');
+    // Имя уже без разделителей; проверка — последний рубеж: вне каталога
+    // экспорта не удаляем ничего.
+    if (copy.parent.path != directory) return;
+
     try {
       if (copy.existsSync()) await copy.delete();
     } on FileSystemException {

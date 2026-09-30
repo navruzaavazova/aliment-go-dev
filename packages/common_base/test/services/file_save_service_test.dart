@@ -64,4 +64,59 @@ void main() {
 
     expect(exportCopy().existsSync(), isTrue);
   });
+
+  group('имя от бэкенда санируется', () {
+    /// Сохранение с [name]: какое имя ушло в `file_picker`, и копия
+    /// для экспорта — под этим именем, как делает iOS-реализация пакета.
+    Future<String> saveAs(String name) async {
+      late String sentName;
+      final service = FilePickerSaveService(
+        saveFile:
+            ({
+              required String fileName,
+              required Uint8List bytes,
+              required String mimeType,
+            }) async {
+              sentName = fileName;
+              File('${exportDir.path}/$fileName').writeAsBytesSync(bytes);
+
+              return Uri.file('/Files/$fileName');
+            },
+        removesExportCopy: true,
+        exportDirectory: () => exportDir,
+      );
+
+      await service.save(
+        bytes: bytes,
+        fileName: name,
+        mimeType: 'application/zip',
+      );
+
+      return sentName;
+    }
+
+    test('слэш — имя без пути, копия внутри каталога удалена', () async {
+      final sent = await saveAs('Жалоба/ОСП.docx');
+
+      expect(sent, 'Жалоба ОСП.docx');
+      expect(exportDir.listSync(), isEmpty);
+    });
+
+    test('«../» — файл вне каталога экспорта не тронут', () async {
+      // Туда указывало бы сырое имя: `<exportDir>/../victim.docx`.
+      final outside = Directory.systemTemp.createTempSync('outside');
+      addTearDown(() => outside.deleteSync(recursive: true));
+      final victim = File('${outside.path}/victim.docx')
+        ..writeAsBytesSync(bytes);
+      final relative =
+          '../${outside.uri.pathSegments.lastWhere((s) => s.isNotEmpty)}/victim.docx';
+
+      final sent = await saveAs(relative);
+
+      expect(sent, isNot(contains('/')));
+      expect(sent, isNot(startsWith('.')));
+      expect(victim.existsSync(), isTrue);
+      expect(exportDir.listSync(), isEmpty);
+    });
+  });
 }
