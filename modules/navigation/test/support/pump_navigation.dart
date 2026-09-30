@@ -27,6 +27,10 @@ class MockAppUrlLauncher extends Mock implements AppUrlLauncher {}
 
 class MockLogger extends Mock implements Logger {}
 
+class MockFileDownloader extends Mock implements FileDownloader {}
+
+class MockFileSaveService extends Mock implements FileSaveService {}
+
 /// Хранилища в памяти: согласие S0 и черновик регистрации переживают переходы
 /// внутри теста, платформенных каналов при этом нет.
 class _InMemoryLocalStorage implements LocalStorage {
@@ -65,6 +69,7 @@ class _InMemorySecureStorage implements SecureStorage {
 }
 
 /// Регистрирует то, что экраны графа берут из корневого скоупа: сеть, ссылки,
+/// скачивание и сохранение файлов,
 /// конфиг, лог, хранилища, генератор id, сессию, домен дела с отправкой
 /// анкеты и слушателей входа (D51). Всё моками и памятью — тесты навигации
 /// проверяют переходы, а не запросы.
@@ -76,6 +81,10 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
     ..registerLazySingleton<TokensService>(() => tokensService)
     ..registerLazySingleton<RestClientService>(MockRestClientService.new)
     ..registerLazySingleton<AppUrlLauncher>(MockAppUrlLauncher.new)
+    // Скачивание документов с S8 (AG-0017): переходы его не вызывают.
+    ..registerLazySingleton<FileDownloader>(MockFileDownloader.new)
+    ..registerLazySingleton<FileSaveService>(MockFileSaveService.new)
+    ..registerLazySingleton<ZipService>(() => const ZipService())
     ..registerLazySingleton<Logger>(MockLogger.new)
     ..registerLazySingleton<LocalStorage>(_InMemoryLocalStorage.new)
     ..registerLazySingleton<SecureStorage>(_InMemorySecureStorage.new)

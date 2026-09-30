@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/cards/glass_panel.dart';
 import 'package:ui_kit/feedback/alert_card.dart';
 import 'package:ui_kit/feedback/confirm_dialog.dart';
 import 'package:ui_kit/feedback/empty_state.dart';
@@ -7,6 +8,9 @@ import 'package:ui_kit/feedback/spinner.dart';
 import 'package:ui_kit/feedback/step_progress.dart';
 import 'package:ui_kit/feedback/toast.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
+import 'package:ui_kit/lists/doc_row.dart';
+import 'package:ui_kit/lists/section_caps.dart';
+import 'package:ui_kit/sheets/action_sheet.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 
@@ -142,6 +146,44 @@ class FeedbackSection extends StatelessWidget {
           showClose: true,
           onClose: _noop,
           closeSemanticsLabel: 'Закрыть',
+        ),
+      ),
+      const GallerySpecimen(
+        label:
+            'ActionSheet — выбор из двух путей: «Готово N из M» на S8 '
+            '(AG-0017)',
+        child: ActionSheet(
+          title: 'Готово 9 из 11',
+          message: '2 документа не войдут в архив: для них не хватает данных.',
+          primaryLabel: 'Скачать готовые',
+          primaryIcon: AlgIcons.download,
+          onPrimary: _noop,
+          secondaryLabel: 'Дозаполнить',
+          onSecondary: _noop,
+          onClose: _noop,
+          closeSemanticsLabel: 'Закрыть',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SectionCaps(title: 'Не войдут в архив'),
+              SizedBox(height: 6),
+              GlassPanel(
+                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                child: Column(
+                  children: <Widget>[
+                    DocRow.missing(
+                      title: 'Арест счетов и имущества',
+                      statusLabel: 'Нужны данные',
+                    ),
+                    DocRow.missing(
+                      title: 'Заявление по ст. 5.35.1 КоАП',
+                      statusLabel: 'Нужны данные',
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       const GallerySpecimen(

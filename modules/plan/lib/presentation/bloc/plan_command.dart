@@ -31,3 +31,72 @@ final class PlanEditSituationCommand extends PlanCommand {
 final class PlanFindLawyerCommand extends PlanCommand {
   const PlanFindLawyerCommand();
 }
+
+/// Sheet «Готово N из M»: в комплекте есть «НУЖНЫ ДАННЫЕ» (D56).
+final class PlanShowIncompleteSheetCommand extends PlanCommand {
+  const PlanShowIncompleteSheetCommand({
+    required this.ready,
+    required this.missing,
+    required this.archiveName,
+  });
+
+  final int ready;
+
+  /// Не войдут в архив — строки sheet.
+  final List<PlanDocumentItem> missing;
+
+  /// Для «Скачать готовые».
+  final String archiveName;
+}
+
+/// Итог скачивания — тост над липкой панелью (D56). Отмена «Сохранить»
+/// и уход с экрана тоста не дают.
+sealed class PlanDownloadToastCommand extends PlanCommand {
+  const PlanDownloadToastCommand();
+}
+
+/// Архив сохранён, собрались все.
+final class PlanDownloadDoneToast extends PlanDownloadToastCommand {
+  const PlanDownloadDoneToast(this.count);
+
+  final int count;
+}
+
+/// Архив сохранён, [failed] — первый не собравшийся: «Открыть» ведёт к нему.
+final class PlanDownloadPartialToast extends PlanDownloadToastCommand {
+  const PlanDownloadPartialToast({
+    required this.saved,
+    required this.attempted,
+    required this.failed,
+  });
+
+  final int saved;
+  final int attempted;
+  final PlanDocumentItem failed;
+}
+
+/// Не собралось ничего — «Повторить» запускает архив заново.
+final class PlanDownloadFailedToast extends PlanDownloadToastCommand {
+  const PlanDownloadFailedToast({required this.archiveName});
+
+  final String archiveName;
+}
+
+/// Один документ сохранён.
+final class PlanDocumentDownloadedToast extends PlanDownloadToastCommand {
+  const PlanDocumentDownloadedToast();
+}
+
+/// Бэкенд ответил `missing_fields` — «Открыть» ведёт на S9 документа.
+final class PlanDocumentMissingFieldsToast extends PlanDownloadToastCommand {
+  const PlanDocumentMissingFieldsToast(this.templateId);
+
+  final String templateId;
+}
+
+/// Один документ не скачался — «Повторить» качает его снова.
+final class PlanDocumentDownloadFailedToast extends PlanDownloadToastCommand {
+  const PlanDocumentDownloadFailedToast(this.templateId);
+
+  final String templateId;
+}

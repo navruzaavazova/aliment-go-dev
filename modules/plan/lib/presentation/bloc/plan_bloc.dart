@@ -2,10 +2,17 @@ import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
+import 'package:plan/domain/entities/download_all_outcome.dart';
+import 'package:plan/domain/entities/download_bundle.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
+import 'package:plan/domain/usecases/download_document_use_case.dart';
+import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
+import 'package:plan/presentation/bloc/plan_download_target.dart';
+
+export 'package:plan/presentation/bloc/plan_download_target.dart';
 
 part 'plan_command.dart';
 part 'plan_event.dart';
@@ -17,13 +24,19 @@ part 'plan_state.dart';
 /// - Загрузка — [LoadPlanUseCase]: пока не пришли ход, дело и каталог —
 ///   скелет плана. Нет сети или сервер — ошибка с «Повторить», `404` —
 ///   без повтора, ход не `ready`/`stop` — к делу.
-/// - Кнопки, поведение которых в других задачах (AG-0016, AG-0017), —
-///   заглушки: нажатие пишется в лог и больше ничего не делает.
+/// - Скачивание (AG-0017, D56): «Скачать все» — архив готовых документов
+///   «сейчас» и «потом», неполный комплект — сначала sheet «Готово N из M»;
+///   иконка в строке — один документ. Одно скачивание за раз, итог — тост.
+///   Экран закрыт — сборка брошена, тоста нет.
+/// - Кнопки, поведение которых в других задачах, — заглушки: нажатие
+///   пишется в лог и больше ничего не делает.
 class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     with UiCommands<PlanCommand> {
   PlanBloc({
     required PlanTarget target,
     required this._loadPlan,
+    required this._downloadPlanDocuments,
+    required this._downloadDocument,
     required this._logger,
   }) : super(PlanState(target: target)) {
     on<PlanRequested>(_onRequested, transformer: droppable());
@@ -31,10 +44,15 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanDocumentTapped>(_onDocumentTapped);
     on<PlanEditAnswerTapped>(_onEditAnswerTapped);
     on<PlanFindLawyerTapped>(_onFindLawyerTapped);
+    on<PlanDownloadAllTapped>(_onDownloadAllTapped);
+    on<PlanDownloadRequested>(_onDownloadRequested, transformer: droppable());
+    on<PlanFillMissingTapped>(_onFillMissingTapped);
     on<PlanStubTapped>(_onStubTapped);
   }
 
   final LoadPlanUseCase _loadPlan;
+  final DownloadPlanDocumentsUseCase _downloadPlanDocuments;
+  final DownloadDocumentUseCase _downloadDocument;
   final Logger _logger;
 
   Future<void> _onRequested(
@@ -95,6 +113,121 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     PlanFindLawyerTapped event,
     Emitter<PlanState> emit,
   ) => addUiCommand(const PlanFindLawyerCommand());
+
+  void _onDownloadAllTapped(
+    PlanDownloadAllTapped event,
+    Emitter<PlanState> emit,
+  ) {
+    final bundle = state.bundle;
+    if (state.download != null || bundle == null || !bundle.hasReady) return;
+
+    if (bundle.isComplete) {
+      add(
+        PlanDownloadRequested(PlanDownloadAll(archiveName: event.archiveName)),
+      );
+    } else {
+      addUiCommand(
+        PlanShowIncompleteSheetCommand(
+          ready: bundle.ready.length,
+          missing: bundle.missing,
+          archiveName: event.archiveName,
+        ),
+      );
+    }
+  }
+
+  void _onFillMissingTapped(
+    PlanFillMissingTapped event,
+    Emitter<PlanState> emit,
+  ) {
+    final first = state.bundle?.missing.firstOrNull;
+    if (first != null) addUiCommand(PlanOpenDocumentCommand(first.templateId));
+  }
+
+  Future<void> _onDownloadRequested(
+    PlanDownloadRequested event,
+    Emitter<PlanState> emit,
+  ) async {
+    if (state.download != null) return;
+
+    emit(state.withDownload(event.target));
+    final toast = switch (event.target) {
+      final PlanDownloadAll target => await _downloadAll(target),
+      PlanDownloadDocument(:final templateId) => await _downloadOne(templateId),
+    };
+    // Экран закрыт — сборка брошена, тоста нет (D56).
+    if (isClosed) return;
+
+    emit(state.withDownload(null));
+    if (toast != null) addUiCommand(toast);
+  }
+
+  Future<PlanDownloadToastCommand?> _downloadAll(PlanDownloadAll target) async {
+    final documents = state.bundle?.ready ?? const <PlanDocumentItem>[];
+    if (documents.isEmpty) return null;
+
+    final result = await _downloadPlanDocuments(
+      DownloadPlanDocumentsParams(
+        caseId: state.target.caseId,
+        documents: documents,
+        archiveName: target.archiveName,
+        entryName: DownloadBundle.entryName,
+        isCancelled: () => isClosed,
+      ),
+    );
+
+    return result.fold(
+      onSuccess: (outcome) => switch (outcome) {
+        DownloadAllDone(:final count) => PlanDownloadDoneToast(count),
+        DownloadAllPartial(
+          :final saved,
+          :final attempted,
+          :final firstFailed,
+        ) =>
+          PlanDownloadPartialToast(
+            saved: saved,
+            attempted: attempted,
+            failed: firstFailed,
+          ),
+        DownloadAllFailed() => PlanDownloadFailedToast(
+          archiveName: target.archiveName,
+        ),
+        DownloadAllCancelled() => null,
+      },
+      // Use case глотает сбои документов; сюда доходит только непредвиденное.
+      onFailure: (_) =>
+          PlanDownloadFailedToast(archiveName: target.archiveName),
+    );
+  }
+
+  Future<PlanDownloadToastCommand?> _downloadOne(String templateId) async {
+    final result = await _downloadDocument(
+      DownloadDocumentParams(
+        caseId: state.target.caseId,
+        templateId: templateId,
+        isCancelled: () => isClosed,
+      ),
+    );
+
+    return result.fold(
+      onSuccess: (outcome) => switch (outcome) {
+        DocumentDownloadOutcome.saved => const PlanDocumentDownloadedToast(),
+        DocumentDownloadOutcome.missingFields => PlanDocumentMissingFieldsToast(
+          templateId,
+        ),
+        DocumentDownloadOutcome.cancelled => null,
+      },
+      onFailure: (failure) {
+        _logger.info('S8: $templateId не скачался — ${failure.runtimeType}');
+
+        return switch (failure) {
+          // 401 рендера разбирает сессия: экран уйдёт на вход.
+          UnauthorizedFailure(statusCode: 401) => null,
+          _ => PlanDocumentDownloadFailedToast(templateId),
+        };
+      },
+    );
+  }
 
   void _onStubTapped(PlanStubTapped event, Emitter<PlanState> emit) => _logger
       .info('S8: «${event.action.name}» — заглушка, ${event.action.task}');

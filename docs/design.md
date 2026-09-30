@@ -159,6 +159,7 @@
 | Блок | Состав |
 |---|---|
 | `StickyActionBar` | L3: `containerLow` 94 %, грань сверху, blur. Одна кнопка `primaryGlow lg54`, под ней подсказка `caption` по центру; сопровождение — `companion` слева |
+| `ActionSheet` | Модальный лист снизу: `containerLow`, верхние углы `radiusSheet` 26, тень `sheetShadow`; заголовок `h1`, пояснение `secondary`, крестик `IconAction close`; слот под содержимое; главная `primaryGlow lg54` (с иконкой) и вторая `secondary lg54`. Выбор пути, когда действие нельзя выполнить как есть («Готово N из M» на S8). Крестик, скрим и «назад» — `null`. Показ — `ActionSheet(…).show(context)`. ✅ AG-0017, по кадру макета; спеки `BottomSheetScaffold` DS в репо нет |
 | `SectionCaps` | `caps` + трекинг, отступ слева 4. Группы: «Сейчас · Потом · Если», счётчик через точку |
 | `LinkRow` | h 48, поля 0 · 14, `rowTitle accentText` + мета `caption` + `chevron_right` 20. Неактуальный раздел — `muted`: подпись в `onSurfaceVariant` |
 | `KeyValueList` | паспорт документа: ключ `row` приглушённый слева, значение `rowTitle` справа не шире 62 %, линии с отступом 14. Срок — `KeyValueEntry.widget(…, WaitBadge(…))` |
@@ -185,7 +186,7 @@
 | `WarningCard` | предупреждения на стекле: на строку — `gavel` 18 `accentText` + текст `rowTitle` | S8. ✅ AG-0015 |
 | `ExplanationCard` | капс-заголовок внутри карточки + текст `row` `onSurfaceVariant` | S8-stop «Почему останавливаемся». ✅ AG-0015 |
 | `ConditionRow` | условный шаг свёрнутой строкой: «**{условие}** → {что делаем}, N документов», `row`, условие — `onSurface` 600. На стекле; `onTint` — `neutralTintFill` + `outlineVariant` (план без документов). Не нажимается | S8. ✅ AG-0015 |
-| `DocRow` | h 40 (с `onTap` — 48, нажимается целиком), иконка 18 по статусу, название `row` без обрезки. Справа — действие (`download`) **или** статус, никогда оба. `DocRow.ready` — залитая `check_circle` `success` + `IconAction download`; `DocRow.missing` — `edit_note` `accentText` + `StatusPill needsUser`; `DocRow` — иконка и название (без шаблона, «понадобится»). `pending` — ⏳ Q23 | S8, S9. ✅ AG-0006, варианты — AG-0015 |
+| `DocRow` | h 40 (с `onTap` — 48, нажимается целиком), иконка 18 по статусу, название `row` без обрезки. Справа — действие (`download`) **или** статус, никогда оба. `DocRow.ready` — залитая `check_circle` `success` + `IconAction download`; `DocRow.missing` — `edit_note` `accentText` + `StatusPill needsUser`; `DocRow` — иконка и название (без шаблона, «понадобится»). `DocRow.ready(isDownloading: true)` — `Spinner` 20 `onSurfaceMuted` в той же тап-зоне 48 вместо `download`; `onDownload: null` — иконка неактивна (идёт другое скачивание), ⏳ макета спиннера нет. `pending` — ⏳ Q23 | S8, S9. ✅ AG-0006, варианты — AG-0015, скачивание — AG-0017 |
 | `DocPreviewCard` | шиммер-строки + название по центру `rowStrong` + подзаголовок `caption`, справа вверху пилюля «.DOCX · 2 стр.». Шиммер декоративный, статичный | S9 |
 | `SubmissionCard` | документ, канал и дата, статус ответа, прогресс рабочих дней. Экран «Мои подачи» — ⏳ Q23 | Мои подачи |
 | `RequirementsCard` | капс-заголовок + три `DocRow` с иконками `accentText` | S1.4, S2 пусто. ✅ AG-0006 |

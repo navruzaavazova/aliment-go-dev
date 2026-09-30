@@ -77,6 +77,13 @@
       "title": {"type": "String"}
     }
   },
+  "kitDocDownloading": "Скачивается «{title}»",
+  "@kitDocDownloading": {
+    "description": "DocRow.ready (S8): спиннер вместо download, пока документ скачивается, — подпись для скринридера. Черновик — ⏳ дизайн, макета спиннера нет (AG-0017).",
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
   "kitConditionOutcome": " → {outcome}",
   "@kitConditionOutcome": {
     "description": "ConditionRow (S8, группа «ЕСЛИ»): хвост строки после жирного условия — «**{условие}** → {что делаем}, N документов» (SPEC AG-0015 §3).",
@@ -1091,15 +1098,85 @@
   },
   "planSituationChanged": "Ситуация изменилась",
   "@planSituationChanged": {
-    "description": "S8: кнопка липкой панели. Поведение — AG-0017, пока заглушка."
+    "description": "S8: кнопка липкой панели. Пока заглушка."
   },
   "planDownloadAll": "Скачать все",
   "@planDownloadAll": {
-    "description": "S8: главная кнопка липкой панели. Поведение — AG-0016, пока заглушка."
+    "description": "S8: главная кнопка липкой панели — архив готовых документов «сейчас» и «потом» (AG-0017, D56)."
   },
   "planNothingToDownload": "Скачивать нечего: документы появятся, когда придёт ответ",
   "@planNothingToDownload": {
     "description": "S8-wait: подпись под кнопкой (SPEC AG-0015 §6)."
+  },
+  "planArchiveName": "Документы по алиментам {date}.zip",
+  "@planArchiveName": {
+    "description": "S8 «Скачать все»: имя архива в системном «Сохранить», дата плана ДД.ММ.ГГГГ. ФИО нет — ПДн (AG-0017, D56).",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "planDownloadSheetTitle": "Готово {ready} из {total}",
+  "@planDownloadSheetTitle": {
+    "description": "S8: заголовок sheet неполного комплекта — сколько документов готово из всех «сейчас» и «потом» (макет AG-0017, кадр 2). ⏳ продукт.",
+    "placeholders": {
+      "ready": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "planDownloadSheetMessage": "{count, plural, one{{count} документ не войдёт в архив: для него не хватает данных.} few{{count} документа не войдут в архив: для них не хватает данных.} many{{count} документов не войдут в архив: для них не хватает данных.} other{{count} документа не войдут в архив: для них не хватает данных.}}",
+  "@planDownloadSheetMessage": {
+    "description": "S8: пояснение sheet неполного комплекта (макет AG-0017, кадр 2; число цифрой). ⏳ продукт.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "planDownloadSheetCaps": "Не войдут в архив",
+  "@planDownloadSheetCaps": {
+    "description": "S8: капс-заголовок списка «НУЖНЫ ДАННЫЕ» в sheet неполного комплекта (макет AG-0017, кадр 2)."
+  },
+  "planDownloadReady": "Скачать готовые",
+  "@planDownloadReady": {
+    "description": "S8: главная кнопка sheet неполного комплекта — архив без «нужны данные» (макет AG-0017, кадр 2)."
+  },
+  "planDownloadFillIn": "Дозаполнить",
+  "@planDownloadFillIn": {
+    "description": "S8: вторая кнопка sheet неполного комплекта — S9 первого документа с «нужны данные» (макет AG-0017, кадр 2)."
+  },
+  "planDownloadDone": "{count, plural, one{Скачан {count} документ} few{Скачано {count} документа} many{Скачано {count} документов} other{Скачано {count} документа}}",
+  "@planDownloadDone": {
+    "description": "S8: тост — архив сохранён, собрались все документы (SPEC AG-0017 §2). ⏳ продукт.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "planDownloadPartial": "Скачано {saved} из {attempted}. «{title}» не собрался — откройте его и повторите",
+  "@planDownloadPartial": {
+    "description": "S8: тост — архив сохранён, но часть документов не собралась; называет первый (SPEC AG-0017 §3). ⏳ продукт.",
+    "placeholders": {
+      "saved": {"type": "int"},
+      "attempted": {"type": "int"},
+      "title": {"type": "String"}
+    }
+  },
+  "planDownloadFailed": "Не удалось собрать документы. Проверьте интернет и повторите",
+  "@planDownloadFailed": {
+    "description": "S8: тост — не собрался ни один документ или архив не сохранился (SPEC AG-0017 §3). ⏳ продукт."
+  },
+  "planDownloadOpen": "Открыть",
+  "@planDownloadOpen": {
+    "description": "S8: действие тоста — к документу, который не собрался или которому не хватает данных (S9)."
+  },
+  "planDocumentDownloaded": "Документ скачан",
+  "@planDocumentDownloaded": {
+    "description": "S8: тост — один документ сохранён (иконка download в строке). ⏳ продукт, макета нет (AG-0017)."
+  },
+  "planDocumentMissingFields": "Для документа не хватает данных",
+  "@planDocumentMissingFields": {
+    "description": "S8: тост — бэкенд ответил missing_fields на документ, который S8 считал готовым. ⏳ продукт (AG-0017)."
+  },
+  "planDocumentDownloadFailed": "Не удалось скачать документ. Проверьте интернет и повторите",
+  "@planDocumentDownloadFailed": {
+    "description": "S8: тост — один документ не скачался: сеть, сервер. ⏳ продукт (AG-0017)."
   },
   "planStopTitle": "Разбор остановлен",
   "@planStopTitle": {

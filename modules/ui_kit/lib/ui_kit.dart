@@ -53,6 +53,7 @@ export 'lists/link_row.dart';
 export 'lists/section_caps.dart';
 export 'lists/sheet_option_row.dart';
 export 'navigation/screen_header.dart';
+export 'sheets/action_sheet.dart';
 export 'sheets/sticky_action_bar.dart';
 export 'theme/alg_colors.dart';
 export 'theme/alg_icons.dart';

@@ -1,23 +1,41 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/plan_grouping.dart';
+import 'package:plan/domain/usecases/download_document_use_case.dart';
+import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 
+import '../support/download_fixture.dart';
 import '../support/plan_fixture.dart';
 
 class _MockLoadPlan extends Mock implements LoadPlanUseCase {}
+
+class _MockDownloadAll extends Mock implements DownloadPlanDocumentsUseCase {}
+
+class _MockDownloadOne extends Mock implements DownloadDocumentUseCase {}
+
+class _FakeDownloadAllParams extends Fake
+    implements DownloadPlanDocumentsParams {}
+
+class _FakeDownloadOneParams extends Fake implements DownloadDocumentParams {}
 
 class _MockLogger extends Mock implements Logger {}
 
 void main() {
   late _MockLoadPlan loadPlan;
+  late _MockDownloadAll downloadAll;
+  late _MockDownloadOne downloadOne;
   late _MockLogger logger;
 
   const target = PlanTarget(
@@ -38,15 +56,26 @@ void main() {
     situationText: PlanFixture.situationText,
   );
 
-  setUpAll(() => registerFallbackValue(target));
+  setUpAll(() {
+    registerFallbackValue(target);
+    registerFallbackValue(_FakeDownloadAllParams());
+    registerFallbackValue(_FakeDownloadOneParams());
+  });
 
   setUp(() {
     loadPlan = _MockLoadPlan();
+    downloadAll = _MockDownloadAll();
+    downloadOne = _MockDownloadOne();
     logger = _MockLogger();
   });
 
-  PlanBloc build() =>
-      PlanBloc(target: target, loadPlan: loadPlan, logger: logger);
+  PlanBloc build() => PlanBloc(
+    target: target,
+    loadPlan: loadPlan,
+    downloadPlanDocuments: downloadAll,
+    downloadDocument: downloadOne,
+    logger: logger,
+  );
 
   void whenLoad(Result<AppFailure, PlanOutcome> result) =>
       when(() => loadPlan(any())).thenAnswer((_) async => result);
@@ -173,11 +202,250 @@ void main() {
     final bloc = build();
     final commands = bloc.uiCommandsStream.toList();
 
-    bloc.add(const PlanStubTapped(PlanStubAction.downloadAll));
+    bloc.add(const PlanStubTapped(PlanStubAction.situationChanged));
     await Future<void>.delayed(Duration.zero);
     await bloc.close();
 
     expect(await commands, isEmpty);
-    verify(() => logger.info(any(that: contains('AG-0016')))).called(1);
+    verify(() => logger.info(any(that: contains('заглушка')))).called(1);
+  });
+
+  group('скачивание (AG-0017)', () {
+    const archiveName = 'Документы по алиментам 19.09.2026.zip';
+    const all = PlanDownloadAll(archiveName: archiveName);
+    final a = DownloadFixture.doc('a', title: 'Жалоба');
+    final b = DownloadFixture.doc('b', title: 'Иск');
+    final complete = DownloadFixture.data([
+      DownloadFixture.group(PlanGroupKind.now, [
+        [a, b],
+      ]),
+    ]);
+
+    /// Блок с загруженным планом и собранными командами.
+    Future<(PlanBloc, Future<List<PlanCommand>>)> loaded(
+      PlanScreenData plan,
+    ) async {
+      whenLoad(Result.success(PlanReady(plan)));
+      final bloc = build();
+      final commands = bloc.uiCommandsStream.toList();
+      bloc.add(const PlanRequested());
+      await Future<void>.delayed(Duration.zero);
+
+      return (bloc, commands);
+    }
+
+    Future<List<PlanCommand>> finish(
+      PlanBloc bloc,
+      Future<List<PlanCommand>> commands,
+    ) async {
+      await Future<void>.delayed(Duration.zero);
+      await bloc.close();
+
+      return commands;
+    }
+
+    void whenAll(DownloadAllOutcome outcome) =>
+        when(() => downloadAll(any()))
+            .thenAnswer((_) async => Result.success(outcome));
+
+    void whenOne(Result<AppFailure, DocumentDownloadOutcome> result) =>
+        when(() => downloadOne(any())).thenAnswer((_) async => result);
+
+    test('полный комплект — архив готовых в порядке плана, тост', () async {
+      whenAll(const DownloadAllDone(2));
+      final (bloc, commands) = await loaded(complete);
+      final states = <PlanState>[];
+      final sub = bloc.stream.listen(states.add);
+
+      bloc.add(const PlanDownloadAllTapped(archiveName: archiveName));
+      final result = await finish(bloc, commands);
+      await sub.cancel();
+
+      expect(states.map((s) => s.download), [all, null]);
+      expect(result.single, isA<PlanDownloadDoneToast>());
+      final params =
+          verify(() => downloadAll(captureAny())).captured.single
+              as DownloadPlanDocumentsParams;
+      expect(params.caseId, PlanFixture.caseId);
+      expect(params.documents, [a, b]);
+      expect(params.archiveName, archiveName);
+    });
+
+    test(
+      'есть «нужны данные» — sheet «Готово N из M», без скачивания',
+      () async {
+        final (bloc, commands) = await loaded(data);
+
+        bloc.add(const PlanDownloadAllTapped(archiveName: archiveName));
+        final sheet =
+            (await finish(bloc, commands)).single
+                as PlanShowIncompleteSheetCommand;
+
+        expect(sheet.ready, 2);
+        expect(sheet.missing.map((d) => d.templateId), [
+          'pet_arrest_accounts_property',
+        ]);
+        expect(sheet.archiveName, archiveName);
+        verifyNever(() => downloadAll(any()));
+      },
+    );
+
+    test('«Дозаполнить» — S9 первого документа с «нужны данные»', () async {
+      final (bloc, commands) = await loaded(data);
+
+      bloc.add(const PlanFillMissingTapped());
+      final command =
+          (await finish(bloc, commands)).single as PlanOpenDocumentCommand;
+
+      expect(command.templateId, 'pet_arrest_accounts_property');
+    });
+
+    test('готовых нет — «Скачать все» ничего не делает', () async {
+      final (bloc, commands) = await loaded(
+        DownloadFixture.data([
+          DownloadFixture.group(PlanGroupKind.now, [
+            [DownloadFixture.doc('x', status: PlanDocumentStatus.missing)],
+          ]),
+        ]),
+      );
+
+      bloc.add(const PlanDownloadAllTapped(archiveName: archiveName));
+
+      expect(await finish(bloc, commands), isEmpty);
+    });
+
+    test('часть не собралась — тост с первым упавшим', () async {
+      whenAll(DownloadAllPartial(saved: 1, attempted: 2, firstFailed: b));
+      final (bloc, commands) = await loaded(complete);
+
+      bloc.add(const PlanDownloadRequested(all));
+      final toast =
+          (await finish(bloc, commands)).single as PlanDownloadPartialToast;
+
+      expect((toast.saved, toast.attempted, toast.failed), (1, 2, b));
+    });
+
+    test('не собралось ничего — тост с «Повторить» того же архива', () async {
+      whenAll(const DownloadAllFailed());
+      final (bloc, commands) = await loaded(complete);
+
+      bloc.add(const PlanDownloadRequested(all));
+      final toast =
+          (await finish(bloc, commands)).single as PlanDownloadFailedToast;
+
+      expect(toast.archiveName, archiveName);
+    });
+
+    test('«Сохранить» закрыт — без тоста, скачивание снято', () async {
+      whenAll(const DownloadAllCancelled());
+      final (bloc, commands) = await loaded(complete);
+
+      bloc.add(const PlanDownloadRequested(all));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.download, isNull);
+      expect(await finish(bloc, commands), isEmpty);
+    });
+
+    test('повторное нажатие во время скачивания — отброшено', () async {
+      final pending = Completer<Result<AppFailure, DownloadAllOutcome>>();
+      when(() => downloadAll(any())).thenAnswer((_) => pending.future);
+      whenOne(const Result.success(DocumentDownloadOutcome.saved));
+      final (bloc, commands) = await loaded(complete);
+
+      bloc
+        ..add(const PlanDownloadRequested(all))
+        ..add(const PlanDownloadRequested(all))
+        ..add(const PlanDownloadRequested(PlanDownloadDocument('a')))
+        ..add(const PlanDownloadAllTapped(archiveName: archiveName));
+      await Future<void>.delayed(Duration.zero);
+      pending.complete(const Result.success(DownloadAllDone(2)));
+
+      expect(await finish(bloc, commands), [isA<PlanDownloadDoneToast>()]);
+      verify(() => downloadAll(any())).called(1);
+      verifyNever(() => downloadOne(any()));
+    });
+
+    test('ушли с экрана во время сборки — ни тоста, ни состояния', () async {
+      final pending = Completer<Result<AppFailure, DownloadAllOutcome>>();
+      when(() => downloadAll(any())).thenAnswer((_) => pending.future);
+      final (bloc, commands) = await loaded(complete);
+
+      bloc.add(const PlanDownloadRequested(all));
+      await Future<void>.delayed(Duration.zero);
+      final closing = bloc.close();
+      final params =
+          verify(() => downloadAll(captureAny())).captured.single
+              as DownloadPlanDocumentsParams;
+      pending.complete(const Result.success(DownloadAllDone(2)));
+      await closing;
+
+      expect(params.isCancelled(), isTrue);
+      expect(await commands, isEmpty);
+    });
+
+    group('один документ', () {
+      const one = PlanDownloadDocument('a');
+
+      test('сохранён — спиннер в строке, затем тост', () async {
+        whenOne(const Result.success(DocumentDownloadOutcome.saved));
+        final (bloc, commands) = await loaded(complete);
+        final states = <PlanState>[];
+        final sub = bloc.stream.listen(states.add);
+
+        bloc.add(const PlanDownloadRequested(one));
+        final result = await finish(bloc, commands);
+        await sub.cancel();
+
+        expect(states.map((s) => s.download), [one, null]);
+        expect(result.single, isA<PlanDocumentDownloadedToast>());
+        final params =
+            verify(() => downloadOne(captureAny())).captured.single
+                as DownloadDocumentParams;
+        expect((params.caseId, params.templateId), (PlanFixture.caseId, 'a'));
+      });
+
+      test('missing_fields — тост с «Открыть» этого документа', () async {
+        whenOne(const Result.success(DocumentDownloadOutcome.missingFields));
+        final (bloc, commands) = await loaded(complete);
+
+        bloc.add(const PlanDownloadRequested(one));
+        final toast =
+            (await finish(bloc, commands)).single
+                as PlanDocumentMissingFieldsToast;
+
+        expect(toast.templateId, 'a');
+      });
+
+      test('нет сети — тост «Не удалось скачать» с повтором', () async {
+        whenOne(const Result.failure(NoConnectionFailure()));
+        final (bloc, commands) = await loaded(complete);
+
+        bloc.add(const PlanDownloadRequested(one));
+        final toast =
+            (await finish(bloc, commands)).single
+                as PlanDocumentDownloadFailedToast;
+
+        expect(toast.templateId, 'a');
+      });
+
+      test('401 — без тоста: разбирает сессия', () async {
+        whenOne(const Result.failure(UnauthorizedFailure(statusCode: 401)));
+        final (bloc, commands) = await loaded(complete);
+
+        bloc.add(const PlanDownloadRequested(one));
+
+        expect(await finish(bloc, commands), isEmpty);
+      });
+
+      test('«Сохранить» закрыт — без тоста', () async {
+        whenOne(const Result.success(DocumentDownloadOutcome.cancelled));
+        final (bloc, commands) = await loaded(complete);
+
+        bloc.add(const PlanDownloadRequested(one));
+
+        expect(await finish(bloc, commands), isEmpty);
+      });
+    });
   });
 }

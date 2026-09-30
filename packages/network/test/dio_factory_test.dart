@@ -37,5 +37,16 @@ void main() {
         containsAllInOrder(<Object>[marker, isA<LogInterceptor>()]),
       );
     });
+
+    test('logBodies: false — логгер без тел запроса и ответа', () {
+      final dio = createDio(
+        const NetworkConfig(baseUrl: '', isDebug: true),
+        logBodies: false,
+      );
+
+      final logger = dio.interceptors.whereType<LogInterceptor>().single;
+      expect(logger.requestBody, isFalse);
+      expect(logger.responseBody, isFalse);
+    });
   });
 }

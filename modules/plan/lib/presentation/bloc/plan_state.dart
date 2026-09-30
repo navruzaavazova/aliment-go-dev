@@ -23,6 +23,7 @@ class PlanState extends Equatable {
     this.data,
     this.stop,
     this.canRetry = true,
+    this.download,
   });
 
   final PlanTarget target;
@@ -37,6 +38,17 @@ class PlanState extends Equatable {
   /// Ошибку можно повторить: не `404` хода или дела.
   final bool canRetry;
 
+  /// Идёт скачивание: «Скачать все» в loading или спиннер в строке;
+  /// остальные кнопки скачивания неактивны. `null` — ничего не качается.
+  final PlanDownloadTarget? download;
+
+  /// Готовые документы комплекта — «Скачать все» показывается, если они есть.
+  DownloadBundle? get bundle {
+    final plan = data;
+
+    return plan == null ? null : DownloadBundle.fromPlan(plan);
+  }
+
   PlanState copyWith({
     PlanScreenPhase? phase,
     PlanScreenData? data,
@@ -48,8 +60,19 @@ class PlanState extends Equatable {
     data: data ?? this.data,
     stop: stop ?? this.stop,
     canRetry: canRetry ?? this.canRetry,
+    download: download,
+  );
+
+  /// То же состояние с другим скачиванием; `null` — скачивание кончилось.
+  PlanState withDownload(PlanDownloadTarget? download) => PlanState(
+    target: target,
+    phase: phase,
+    data: data,
+    stop: stop,
+    canRetry: canRetry,
+    download: download,
   );
 
   @override
-  List<Object?> get props => [target, phase, data, stop, canRetry];
+  List<Object?> get props => [target, phase, data, stop, canRetry, download];
 }

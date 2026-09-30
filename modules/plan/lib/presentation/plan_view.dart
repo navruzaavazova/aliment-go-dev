@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
@@ -26,6 +28,9 @@ class PlanView extends StatefulWidget {
 
 class _PlanViewState extends State<PlanView>
     with AddEventStateful<PlanView, PlanBloc, PlanEvent> {
+  /// Липкая панель: тосты скачивания встают над ней.
+  final GlobalKey _actionsKey = GlobalKey();
+
   void _onCommand(BuildContext context, PlanCommand command) {
     final router = widget.router;
 
@@ -42,7 +47,119 @@ class _PlanViewState extends State<PlanView>
         );
       case PlanFindLawyerCommand():
         router.findLawyer(context);
+      case final PlanShowIncompleteSheetCommand sheet:
+        unawaited(_showIncompleteSheet(context, sheet));
+      case final PlanDownloadToastCommand toast:
+        _toastOf(context, toast).show(
+          context,
+          position: ToastPosition.bottom,
+          bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
+        );
     }
+  }
+
+  /// Sheet «Готово N из M» (макет AG-0017, кадр 2): закрыли — ничего.
+  Future<void> _showIncompleteSheet(
+    BuildContext context,
+    PlanShowIncompleteSheetCommand sheet,
+  ) async {
+    final locale = context.locale;
+    final missing = sheet.missing;
+
+    final action = await ActionSheet(
+      title: locale.planDownloadSheetTitle(
+        sheet.ready,
+        sheet.ready + missing.length,
+      ),
+      message: locale.planDownloadSheetMessage(missing.length),
+      primaryLabel: locale.planDownloadReady,
+      primaryIcon: AlgIcons.download,
+      secondaryLabel: locale.planDownloadFillIn,
+      closeSemanticsLabel: locale.kitA11yClose,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SectionCaps(title: locale.planDownloadSheetCaps),
+          const SizedBox(height: _sheetCapsGap),
+          GlassPanel(
+            padding: _sheetListPadding,
+            child: Column(
+              children: <Widget>[
+                for (final document in missing)
+                  DocRow.missing(
+                    title: document.title,
+                    statusLabel: locale.planDocMissing,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ).show(context);
+    if (!mounted) return;
+
+    switch (action) {
+      case ActionSheetAction.primary:
+        add(
+          PlanDownloadRequested(
+            PlanDownloadAll(archiveName: sheet.archiveName),
+          ),
+        );
+      case ActionSheetAction.secondary:
+        add(const PlanFillMissingTapped());
+      case null:
+        break;
+    }
+  }
+
+  static const double _sheetCapsGap = 6;
+  static const EdgeInsets _sheetListPadding = EdgeInsets.symmetric(
+    horizontal: 14,
+    vertical: 2,
+  );
+
+  /// Тосты скачивания — `neutral` (кит SPEC §4), иконки из макета AG-0017.
+  Toast _toastOf(BuildContext context, PlanDownloadToastCommand toast) {
+    final locale = context.locale;
+
+    return switch (toast) {
+      PlanDownloadDoneToast(:final count) => Toast(
+        icon: AlgIcons.checkCircle,
+        text: locale.planDownloadDone(count),
+      ),
+      PlanDownloadPartialToast(:final saved, :final attempted, :final failed) =>
+        Toast(
+          icon: AlgIcons.error,
+          text: locale.planDownloadPartial(saved, attempted, failed.title),
+          actionLabel: locale.planDownloadOpen,
+          onAction: () => add(PlanDocumentTapped(failed.templateId)),
+        ),
+      PlanDownloadFailedToast(:final archiveName) => Toast(
+        icon: AlgIcons.cloudOff,
+        text: locale.planDownloadFailed,
+        actionLabel: locale.commonRetry,
+        onAction: () => add(
+          PlanDownloadRequested(PlanDownloadAll(archiveName: archiveName)),
+        ),
+      ),
+      PlanDocumentDownloadedToast() => Toast(
+        icon: AlgIcons.checkCircle,
+        text: locale.planDocumentDownloaded,
+      ),
+      PlanDocumentMissingFieldsToast(:final templateId) => Toast(
+        icon: AlgIcons.editNote,
+        text: locale.planDocumentMissingFields,
+        actionLabel: locale.planDownloadOpen,
+        onAction: () => add(PlanDocumentTapped(templateId)),
+      ),
+      PlanDocumentDownloadFailedToast(:final templateId) => Toast(
+        icon: AlgIcons.cloudOff,
+        text: locale.planDocumentDownloadFailed,
+        actionLabel: locale.commonRetry,
+        onAction: () =>
+            add(PlanDownloadRequested(PlanDownloadDocument(templateId))),
+      ),
+    };
   }
 
   @override
@@ -59,6 +176,9 @@ class _PlanViewState extends State<PlanView>
               body: switch ((state.phase, state.data, state.stop)) {
                 (PlanScreenPhase.plan, final data?, _) => _PlanContent(
                   data: data,
+                  download: state.download,
+                  hasReady: state.bundle?.hasReady ?? false,
+                  actionsKey: _actionsKey,
                   onEvent: add,
                 ),
                 (PlanScreenPhase.stop, _, final stop?) => _StopContent(
@@ -125,9 +245,22 @@ class _PlanError extends StatelessWidget {
 
 /// S8 и S8-wait: одни компоненты, разное наполнение и липкая панель.
 class _PlanContent extends StatelessWidget {
-  const _PlanContent({required this.data, required this.onEvent});
+  const _PlanContent({
+    required this.data,
+    required this.download,
+    required this.hasReady,
+    required this.actionsKey,
+    required this.onEvent,
+  });
 
   final PlanScreenData data;
+
+  /// Что сейчас скачивается; `null` — ничего.
+  final PlanDownloadTarget? download;
+
+  /// В комплекте «сейчас» и «потом» есть готовые — «Скачать все» видна.
+  final bool hasReady;
+  final GlobalKey actionsKey;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
@@ -188,6 +321,7 @@ class _PlanContent extends StatelessWidget {
                       step: step,
                       group: group.kind,
                       hasDocuments: data.hasDocuments,
+                      download: download,
                       onEvent: onEvent,
                     ),
                 ],
@@ -195,7 +329,21 @@ class _PlanContent extends StatelessWidget {
             ),
           ),
         ),
-        _PlanActions(hasDocuments: data.hasDocuments, onEvent: onEvent),
+        KeyedSubtree(
+          key: actionsKey,
+          child: _PlanActions(
+            hasDocuments: data.hasDocuments,
+            hasReady: hasReady,
+            download: download,
+            archiveName: locale.planArchiveName(
+              AppDateFormat.date(
+                data.createdAt,
+                Localizations.localeOf(context),
+              ),
+            ),
+            onEvent: onEvent,
+          ),
+        ),
       ],
     );
   }
@@ -287,12 +435,14 @@ class _Step extends StatelessWidget {
     required this.step,
     required this.group,
     required this.hasDocuments,
+    required this.download,
     required this.onEvent,
   });
 
   final PlanStepItem step;
   final PlanGroupKind group;
   final bool hasDocuments;
+  final PlanDownloadTarget? download;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
@@ -331,7 +481,7 @@ class _Step extends StatelessWidget {
       isMuted: group == PlanGroupKind.later,
       documents: <Widget>[
         for (final document in step.documents)
-          _Document(document: document, onEvent: onEvent),
+          _Document(document: document, download: download, onEvent: onEvent),
       ],
     );
   }
@@ -370,21 +520,32 @@ class _Step extends StatelessWidget {
 
 /// Строка документа по статусу (SPEC AG-0015 §3.1).
 class _Document extends StatelessWidget {
-  const _Document({required this.document, required this.onEvent});
+  const _Document({
+    required this.document,
+    required this.download,
+    required this.onEvent,
+  });
 
   final PlanDocumentItem document;
+  final PlanDownloadTarget? download;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
   Widget build(BuildContext context) {
-    void open() => onEvent(PlanDocumentTapped(document.templateId));
+    final templateId = document.templateId;
+    void open() => onEvent(PlanDocumentTapped(templateId));
 
     return switch (document.status) {
+      // Идёт любое скачивание — download неактивна; у этой строки — спиннер.
       PlanDocumentStatus.ready => DocRow.ready(
         title: document.title,
         onTap: open,
-        onDownload: () =>
-            onEvent(const PlanStubTapped(PlanStubAction.downloadDocument)),
+        isDownloading: download == PlanDownloadDocument(templateId),
+        onDownload: download == null
+            ? () => onEvent(
+                PlanDownloadRequested(PlanDownloadDocument(templateId)),
+              )
+            : null,
       ),
       PlanDocumentStatus.missing => DocRow.missing(
         title: document.title,
@@ -402,12 +563,22 @@ class _Document extends StatelessWidget {
 }
 
 /// Липкая панель: S8 — «Ситуация изменилась» и «Скачать все»; S8-wait —
-/// одна «Ситуация изменилась» и подпись «Скачивать нечего…». Обе кнопки —
-/// заглушки до AG-0016 и AG-0017.
+/// одна «Ситуация изменилась» и подпись «Скачивать нечего…». Готовых
+/// в комплекте нет — «Скачать все» не показывается (D56). «Ситуация
+/// изменилась» — заглушка.
 class _PlanActions extends StatelessWidget {
-  const _PlanActions({required this.hasDocuments, required this.onEvent});
+  const _PlanActions({
+    required this.hasDocuments,
+    required this.hasReady,
+    required this.download,
+    required this.archiveName,
+    required this.onEvent,
+  });
 
   final bool hasDocuments;
+  final bool hasReady;
+  final PlanDownloadTarget? download;
+  final String archiveName;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
@@ -416,7 +587,7 @@ class _PlanActions extends StatelessWidget {
     void situationChanged() =>
         onEvent(const PlanStubTapped(PlanStubAction.situationChanged));
 
-    if (!hasDocuments) {
+    if (!hasDocuments || !hasReady) {
       return StickyActionBar(
         action: AppButton(
           label: locale.planSituationChanged,
@@ -424,9 +595,12 @@ class _PlanActions extends StatelessWidget {
           variant: ButtonVariant.primaryGlow,
           leading: AlgIcons.edit,
         ),
-        caption: locale.planNothingToDownload,
+        caption: hasDocuments ? null : locale.planNothingToDownload,
       );
     }
+
+    // Архив собирается — loading; качается строка — кнопка неактивна.
+    final current = download;
 
     return StickyActionBar(
       companion: AppButton(
@@ -436,9 +610,11 @@ class _PlanActions extends StatelessWidget {
       ),
       action: AppButton(
         label: locale.planDownloadAll,
-        onTap: () => onEvent(const PlanStubTapped(PlanStubAction.downloadAll)),
+        onTap: () => onEvent(PlanDownloadAllTapped(archiveName: archiveName)),
         variant: ButtonVariant.primaryGlow,
         leading: AlgIcons.download,
+        isLoading: current is PlanDownloadAll,
+        isEnabled: current is! PlanDownloadDocument,
       ),
     );
   }

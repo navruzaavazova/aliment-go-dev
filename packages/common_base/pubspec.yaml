@@ -35,6 +35,10 @@ dependencies:
   shared_preferences: 2.5.5
 
   # Services
+  # Zip комплекта документов на устройстве (D56); чистый Dart.
+  archive: 4.3.0
+  # Системный «Сохранить»: Android — SAF, iOS — document picker (D56).
+  file_picker: 13.1.0
   share_plus: 13.3.0
   url_launcher: 6.3.2
   uuid: 4.6.0
