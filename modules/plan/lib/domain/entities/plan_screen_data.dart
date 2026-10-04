@@ -17,6 +17,7 @@ class PlanScreenData extends Equatable {
     required this.assumptions,
     required this.groups,
     required this.hasDocuments,
+    required this.situationText,
   });
 
   /// `unknown` — шапка без названия алгоритма.
@@ -48,6 +49,10 @@ class PlanScreenData extends Equatable {
   /// В `plan.documents` есть документ из каталога: S8, иначе S8-wait.
   final bool hasDocuments;
 
+  /// `facts.situation.text` дела — «Ситуация изменилась» и «Это не так»
+  /// открывают S5 с ним (D58); `null` — поле пустое.
+  final String? situationText;
+
   @override
   List<Object?> get props => [
     algorithm,
@@ -61,6 +66,7 @@ class PlanScreenData extends Equatable {
     assumptions,
     groups,
     hasDocuments,
+    situationText,
   ];
 }
 

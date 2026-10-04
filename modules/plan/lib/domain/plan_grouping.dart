@@ -51,6 +51,7 @@ abstract final class PlanGrouping {
       // По каталогу, а не по сырому списку: документы, которых в каталоге
       // нет, не показываются — план из одних таких — S8-wait, а не «0 документов».
       hasDocuments: documentCount > 0,
+      situationText: facts.situation?.text,
     );
   }
 
