@@ -21,6 +21,20 @@ final class PlanDocumentTapped extends PlanEvent {
   final String templateId;
 }
 
+/// «Ситуация изменилась» в липкой панели S8 и S8-wait — S5 с прошлым
+/// текстом (D58).
+final class PlanSituationChangedTapped extends PlanEvent {
+  const PlanSituationChangedTapped();
+}
+
+/// «Это не так» у допущения — S5 с прошлым текстом и строкой
+/// «Неверно: {допущение}» (D58).
+final class PlanAssumptionWrongTapped extends PlanEvent {
+  const PlanAssumptionWrongTapped(this.assumption);
+
+  final String assumption;
+}
+
 /// «Изменить ответ» на S8-stop — S5 с прошлым текстом.
 final class PlanEditAnswerTapped extends PlanEvent {
   const PlanEditAnswerTapped();
@@ -52,21 +66,4 @@ final class PlanDownloadRequested extends PlanEvent {
 /// «Дозаполнить» в sheet — S9 первого документа с «НУЖНЫ ДАННЫЕ».
 final class PlanFillMissingTapped extends PlanEvent {
   const PlanFillMissingTapped();
-}
-
-/// Кнопка, поведение которой — в другой задаче.
-final class PlanStubTapped extends PlanEvent {
-  const PlanStubTapped(this.action);
-
-  final PlanStubAction action;
-}
-
-/// Заглушки S8.
-enum PlanStubAction {
-  situationChanged('—'),
-  assumptionWrong('—');
-
-  const PlanStubAction(this.task);
-
-  final String task;
 }

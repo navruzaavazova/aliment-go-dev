@@ -40,7 +40,10 @@ class FakePlanRouter implements PlanRouter {
   int caseCalls = 0;
   int lawyerCalls = 0;
   final List<String> documents = <String>[];
-  final List<(String, String?)> situations = <(String, String?)>[];
+
+  /// `editSituation`: название дела, прошлый текст, допущение.
+  final List<(String, String?, String?)> situations =
+      <(String, String?, String?)>[];
 
   @override
   void openCase(BuildContext context) => caseCalls++;
@@ -50,7 +53,8 @@ class FakePlanRouter implements PlanRouter {
     BuildContext context, {
     required String caseTitle,
     String? previousText,
-  }) => situations.add((caseTitle, previousText));
+    String? disputedAssumption,
+  }) => situations.add((caseTitle, previousText, disputedAssumption));
 
   @override
   void openDocument(BuildContext context, {required String templateId}) =>

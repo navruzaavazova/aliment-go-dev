@@ -16,15 +16,20 @@ final class PlanOpenDocumentCommand extends PlanCommand {
   final String templateId;
 }
 
-/// «Изменить ответ» — S5 по делу с прошлым текстом ситуации.
+/// S5 поверх S8 по делу с прошлым текстом ситуации (D58): «Ситуация
+/// изменилась», «Это не так» ([disputedAssumption]), «Изменить ответ».
 final class PlanEditSituationCommand extends PlanCommand {
   const PlanEditSituationCommand({
     required this.caseTitle,
     required this.previousText,
+    this.disputedAssumption,
   });
 
   final String caseTitle;
   final String? previousText;
+
+  /// Допущение, которое опровергают, — `null` для остальных входов.
+  final String? disputedAssumption;
 }
 
 /// «Как найти юриста» (⏳ Q40).

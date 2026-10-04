@@ -160,20 +160,65 @@ void main() {
     );
   }
 
-  test('«Изменить ответ» — S5 с названием дела и прошлым текстом', () async {
-    whenLoad(const Result.success(stop));
-    final bloc = build();
-    final commands = bloc.uiCommandsStream.toList();
+  group('S5 с прошлым текстом (D58)', () {
+    const assumption = 'Исходим из того, что должник не работает официально.';
 
-    bloc.add(const PlanRequested());
-    await Future<void>.delayed(Duration.zero);
-    bloc.add(const PlanEditAnswerTapped());
-    await Future<void>.delayed(Duration.zero);
-    await bloc.close();
+    Future<List<PlanCommand>> commandsAfter(
+      PlanOutcome? outcome,
+      PlanEvent event,
+    ) async {
+      if (outcome != null) whenLoad(Result.success(outcome));
+      final bloc = build();
+      final commands = bloc.uiCommandsStream.toList();
 
-    final command = (await commands).single as PlanEditSituationCommand;
-    expect(command.caseTitle, PlanFixture.caseTitle);
-    expect(command.previousText, PlanFixture.situationText);
+      if (outcome != null) bloc.add(const PlanRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(event);
+      await Future<void>.delayed(Duration.zero);
+      await bloc.close();
+
+      return commands;
+    }
+
+    Matcher edit({String? disputed}) => isA<PlanEditSituationCommand>()
+        .having((c) => c.caseTitle, 'caseTitle', PlanFixture.caseTitle)
+        .having(
+          (c) => c.previousText,
+          'previousText',
+          PlanFixture.situationText,
+        )
+        .having((c) => c.disputedAssumption, 'disputedAssumption', disputed);
+
+    test('«Ситуация изменилась» — дело и текст из плана', () async {
+      expect(
+        await commandsAfter(
+          PlanReady(data),
+          const PlanSituationChangedTapped(),
+        ),
+        [edit()],
+      );
+    });
+
+    test('«Это не так» — ещё и допущение', () async {
+      expect(
+        await commandsAfter(
+          PlanReady(data),
+          const PlanAssumptionWrongTapped(assumption),
+        ),
+        [edit(disputed: assumption)],
+      );
+    });
+
+    test('«Изменить ответ» — дело и текст из стопа', () async {
+      expect(await commandsAfter(stop, const PlanEditAnswerTapped()), [edit()]);
+    });
+
+    test('ни плана, ни стопа — ничего', () async {
+      expect(
+        await commandsAfter(null, const PlanSituationChangedTapped()),
+        isEmpty,
+      );
+    });
   });
 
   test('документ, юрист, назад — команды роутеру', () async {
@@ -196,18 +241,6 @@ void main() {
       isA<PlanFindLawyerCommand>(),
       isA<PlanOpenCaseCommand>(),
     ]);
-  });
-
-  test('заглушка — только запись в лог', () async {
-    final bloc = build();
-    final commands = bloc.uiCommandsStream.toList();
-
-    bloc.add(const PlanStubTapped(PlanStubAction.situationChanged));
-    await Future<void>.delayed(Duration.zero);
-    await bloc.close();
-
-    expect(await commands, isEmpty);
-    verify(() => logger.info(any(that: contains('заглушка')))).called(1);
   });
 
   group('скачивание (AG-0017)', () {

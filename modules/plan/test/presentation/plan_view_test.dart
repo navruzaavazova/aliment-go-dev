@@ -94,7 +94,7 @@ void main() {
       expect(harness.router.documents, ['pet_arrest_accounts_property']);
     });
 
-    testWidgets('липкая панель: «Ситуация изменилась» — заглушка в лог', (
+    testWidgets('липкая панель: «Ситуация изменилась» — S5 (D58)', (
       tester,
     ) async {
       await harness.pump(tester);
@@ -105,7 +105,24 @@ void main() {
       await tester.tap(find.text('Ситуация изменилась'));
       await tester.pump();
 
-      verify(() => harness.logger.info(any())).called(1);
+      expect(harness.router.situations, [
+        (PlanFixture.caseTitle, PlanFixture.situationText, null),
+      ]);
+    });
+
+    testWidgets('«Это не так» — S5 с этим допущением (D58)', (tester) async {
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      await tester.tap(find.text('Это не так'));
+      await tester.pump();
+
+      expect(harness.router.situations, [
+        (
+          PlanFixture.caseTitle,
+          PlanFixture.situationText,
+          'Исходим из того, что должник не работает официально.',
+        ),
+      ]);
     });
 
     testWidgets('«Назад» — к делу', (tester) async {
@@ -435,6 +452,17 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('«Ситуация изменилась» — S5 (D58)', (tester) async {
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Ситуация изменилась'));
+      await tester.pump();
+
+      expect(harness.router.situations, [
+        (PlanFixture.caseTitle, PlanFixture.situationText, null),
+      ]);
+    });
   });
 
   group('S8-stop', () {
@@ -471,7 +499,7 @@ void main() {
 
       expect(harness.router.lawyerCalls, 1);
       expect(harness.router.situations, [
-        (PlanFixture.caseTitle, PlanFixture.situationText),
+        (PlanFixture.caseTitle, PlanFixture.situationText, null),
       ]);
     });
   });
