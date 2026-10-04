@@ -71,7 +71,7 @@ alimentgo/
 ├── contract/                # JSON Schema + VERSION
 ├── rules/  catalog/  question_bank/    # материалы клиента по версиям
 ├── harness/                 # Dart CLI: golden-кейсы → модель → валидатор → диф с ожиданием
-├── mockoon/                 # окружение Mockoon: моки эндпоинтов proposed/confirmed (D41), docs/install.md
+├── mockoon/                 # окружение Mockoon: моки эндпоинтов proposed/confirmed (D41), Dockerfile для Render (D57), docs/install.md
 ├── tool/                    # скрипты разработчика (проверка кита — вместе с китом)
 ├── test/                    # тесты приложения; тесты пакетов — в packages/*/test и modules/*/test
 ├── android/ ios/
@@ -203,7 +203,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 - [docs/design-documentation.md](docs/design-documentation.md) — карта экранов и состояний
 - [docs/design.md](docs/design.md) — дизайн-система: токены `Alg*`, статусы, каркас экрана, правила компонентов, чек-лист экрана
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — набросок HTTP API основного проекта (AG-0001): каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`); `Remote` и моки — только по `proposed` и `confirmed`
-- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D56) с обоснованиями; не пересматривать молча
+- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D57) с обоснованиями; не пересматривать молча
 - [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q44) и риски
 - [docs/followups.md](docs/followups.md) — отложенные задачи
 - [docs/client/](docs/client/) — материалы клиента как есть, только чтение

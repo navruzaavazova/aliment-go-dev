@@ -271,7 +271,8 @@ fvm flutter build apk --release                              # сборка дл
 
 HTTP без TLS Android пускает только в debug- и profile-сборках
 (`android/app/src/{debug,profile}/res/xml/network_security_config.xml`). Release, в том числе
-QA-сборка `dev`, к Mockoon по HTTP не ходит — это осознанно: Mockoon для разработчиков.
+QA-сборка `dev`, к локальному Mockoon по HTTP не ходит — это осознанно; для неё то же окружение
+поднято на Render по HTTPS (ниже, D57).
 iOS: запрос на IP в локальной сети без исключений ATS на устройстве не проверен; не пройдёт —
 `NSAllowsLocalNetworking` в `ios/Runner/Info.plist`.
 
@@ -326,6 +327,44 @@ curl -s -X PATCH http://localhost:5054/api/v1/cases/0aa00009-0000-4000-8000-0000
 Слова комбинируются: `unverified.mailfail@mail.ru` — вход в неподтверждённый аккаунт, которому
 не ушло письмо. На входе `mailfail` без `unverified` ничего не ломает: письмо там уходит только
 неподтверждённому аккаунту.
+
+### Mockoon на Render: APK для тестеров и заказчика
+
+То же окружение `mockoon/alimentgo_mock.json` крутится на Render (free) по HTTPS, чтобы QA-сборка
+`dev` работала у кого угодно без мака и локальной сети (D57). Сборка — `mockoon/Dockerfile`,
+сервис — `render.yaml` в корне. Правка json и push в ветку сервиса — мок обновляется сам
+(пересобирается только при изменениях в `mockoon/`).
+
+Подключение (один раз):
+
+1. render.com → вход через GitHub → New → Blueprint → репозиторий `aliment-go-private`,
+   ветка — `staging` (до мержа — ветка задачи) → Apply.
+2. Сборка ~3–5 минут. Проверка: `https://<сервис>.onrender.com/api/v1/catalog` отдаёт JSON.
+3. Пинг, чтобы сервис не засыпал: cron-job.org или UptimeRobot, GET на тот же
+   `/api/v1/catalog` каждые 10 минут. Без пинга free-сервис засыпает после ~15 минут
+   без запросов, первый запрос ждёт ~30–50 секунд — S6 успеет показать «дольше обычного».
+
+APK:
+
+```bash
+fvm flutter build apk --release --dart-define=FLAVOR=dev
+# → build/app/outputs/flutter-apk/app-release.apk
+```
+
+Адрес Render — пресет `dev` в `lib/config/server_presets.dart`; другой сервер — в дебаг-меню,
+оно в QA-сборке есть (D39).
+
+Что отличается от локального Mockoon:
+
+- **Окружение одно на всех.** Счётчик последовательных ответов у ходов `mock-*` общий: стадии S6
+  видны только первому, кто прогнал сценарий после деплоя; сбросить — Manual Deploy → Restart
+  в Render. Флажки «по умолчанию» на Render не переключить — сценарии ошибок проверяются локально.
+- **Ссылка на .docx** берёт схему из `X-Forwarded-Proto` (на Render — `https`, локально — `http`).
+- **Данные.** В QA-сборке дебаг-меню показывает запросы целиком (D39), мок видит всё, что
+  прислали: реальные паспортные данные и реквизиты не вводить.
+- **Доступ из РФ.** Домены `*.onrender.com` из РФ открываются не всегда стабильно — перед показом
+  проверить с мобильного интернета без VPN. Не открывается — тот же `Dockerfile` на Yandex
+  Serverless Containers.
 
 ### Целевое состояние: `APP_MODE`
 
