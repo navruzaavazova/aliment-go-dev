@@ -827,10 +827,6 @@
   "@situationHintProceedingsClosed": {
     "description": "S5 (SPEC модуля 04 §3): подпись чипсы. Совпадает с формулировкой для модели `SituationHint.proceedingsClosed.phrase` — расхождение ловит тест."
   },
-  "situationPrevious": "Прошлая ситуация",
-  "@situationPrevious": {
-    "description": "S5 (SPEC модуля 04): кнопка под пустым полем — подставляет текст прошлого хода. Рабочая подпись — в макетах её нет, ⏳ Q30."
-  },
   "situationSubmit": "Разобрать ситуацию",
   "@situationSubmit": {
     "description": "S5 (SPEC модуля 04 §3): главная кнопка липкой панели."

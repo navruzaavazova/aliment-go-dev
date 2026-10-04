@@ -97,33 +97,70 @@ void main() {
     );
   });
 
-  testWidgets('тач-зона чипсы и кнопок ≥ 48', (tester) async {
-    await harness.pump(tester, previousText: situation);
+  testWidgets('тач-зона чипсы и кнопки ≥ 48', (tester) async {
+    await harness.pump(tester);
 
     expect(
       tester.getSize(find.byType(FilterPill).first).height,
       greaterThanOrEqualTo(48),
     );
     expect(
-      tester.getSize(find.widgetWithText(AppButton, 'Прошлая ситуация')).height,
+      tester
+          .getSize(find.widgetWithText(AppButton, 'Разобрать ситуацию'))
+          .height,
       greaterThanOrEqualTo(48),
     );
   });
 
-  testWidgets('«Прошлая ситуация» подставляет текст в пустое поле', (
-    tester,
-  ) async {
-    await harness.pump(tester, previousText: situation);
+  group('Вход с S8 (D58)', () {
+    const assumption = 'Исходим из того, что должник не работает официально.';
 
-    await tester.tap(find.text('Прошлая ситуация'));
-    await tester.pumpAndSettle();
+    TextEditingController? field(WidgetTester tester) =>
+        tester.widget<TextField>(find.byType(TextField)).controller;
 
-    expect(
-      tester.widget<TextField>(find.byType(TextField)).controller?.text,
-      situation,
-    );
-    expect(find.text('Прошлая ситуация'), findsNothing);
-    expect(submitButton(tester).isEnabled, isTrue);
+    testWidgets('прошлый текст в поле, курсор в конце, без кнопки', (
+      tester,
+    ) async {
+      await harness.pump(tester, previousText: situation);
+
+      expect(field(tester)?.text, situation);
+      expect(
+        field(tester)?.selection,
+        const TextSelection.collapsed(offset: situation.length),
+      );
+      expect(find.text('Дело · Иванов П. А.'), findsOneWidget);
+      expect(find.text('Прошлая ситуация'), findsNothing);
+      expect(submitButton(tester).isEnabled, isTrue);
+    });
+
+    testWidgets('«Это не так» — строка «Неверно» в конце, курсор за ней', (
+      tester,
+    ) async {
+      await harness.pump(
+        tester,
+        previousText: situation,
+        disputedAssumption: assumption,
+      );
+
+      const expected = '$situation\n\nНеверно: $assumption';
+      expect(field(tester)?.text, expected);
+      expect(
+        field(tester)?.selection,
+        const TextSelection.collapsed(offset: expected.length),
+      );
+      expect(find.text('Прошлая ситуация'), findsNothing);
+    });
+
+    testWidgets('прошлый текст длиннее 2000 — кнопка выключена', (
+      tester,
+    ) async {
+      final long = List<String>.filled(2050, 'а').join();
+      await harness.pump(tester, previousText: long);
+
+      expect(field(tester)?.text, long);
+      expect(submitButton(tester).isEnabled, isFalse);
+      expect(find.text('2050 / 2000'), findsOneWidget);
+    });
   });
 
   testWidgets('черновик на входе — в поле', (tester) async {

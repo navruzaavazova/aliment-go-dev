@@ -90,10 +90,17 @@ void main() {
     await expectGolden('over_limit');
   });
 
-  testWidgets('с «Прошлой ситуацией»', (tester) async {
-    await harness.pump(tester, previousText: situation);
+  testWidgets('«Это не так» — прошлый текст и строка «Неверно» (D58)', (
+    tester,
+  ) async {
+    await harness.pump(
+      tester,
+      previousText: situation,
+      disputedAssumption:
+          'Исходим из того, что должник не работает официально.',
+    );
 
-    await expectGolden('previous');
+    await expectGolden('correction');
   });
 
   testWidgets('отправка в полёте', (tester) async {

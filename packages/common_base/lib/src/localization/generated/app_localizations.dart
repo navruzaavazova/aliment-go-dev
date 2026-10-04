@@ -1186,12 +1186,6 @@ abstract class AppLocalizations {
   /// **'Производство окончено'**
   String get situationHintProceedingsClosed;
 
-  /// S5 (SPEC модуля 04): кнопка под пустым полем — подставляет текст прошлого хода. Рабочая подпись — в макетах её нет, ⏳ Q30.
-  ///
-  /// In ru, this message translates to:
-  /// **'Прошлая ситуация'**
-  String get situationPrevious;
-
   /// S5 (SPEC модуля 04 §3): главная кнопка липкой панели.
   ///
   /// In ru, this message translates to:
