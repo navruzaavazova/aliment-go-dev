@@ -27,6 +27,11 @@ Submission _$SubmissionFromJson(Map<String, dynamic> json) => Submission(
   responseAt: const DateOnlyNullableJson().fromJson(
     json['response_at'] as String?,
   ),
+  refusalKind: $enumDecodeNullable(
+    _$RefusalKindEnumMap,
+    json['refusal_kind'],
+    unknownValue: RefusalKind.unknown,
+  ),
 );
 
 Map<String, dynamic> _$SubmissionToJson(Submission instance) =>
@@ -37,6 +42,7 @@ Map<String, dynamic> _$SubmissionToJson(Submission instance) =>
       'delivered_at': const DateOnlyNullableJson().toJson(instance.deliveredAt),
       'response': _$SubmissionResponseEnumMap[instance.response]!,
       'response_at': const DateOnlyNullableJson().toJson(instance.responseAt),
+      'refusal_kind': _$RefusalKindEnumMap[instance.refusalKind],
     };
 
 const _$SubmissionChannelEnumMap = {
@@ -52,4 +58,10 @@ const _$SubmissionResponseEnumMap = {
   SubmissionResponse.formalReply: 'formal_reply',
   SubmissionResponse.fulfilled: 'fulfilled',
   SubmissionResponse.unknown: 'unknown',
+};
+
+const _$RefusalKindEnumMap = {
+  RefusalKind.unmotivated: 'unmotivated',
+  RefusalKind.motivated: 'motivated',
+  RefusalKind.unknown: 'unknown',
 };

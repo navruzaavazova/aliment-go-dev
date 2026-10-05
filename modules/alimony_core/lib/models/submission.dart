@@ -1,4 +1,5 @@
 import 'package:alimony_core/json/date_only_json.dart';
+import 'package:alimony_core/models/enums/refusal_kind.dart';
 import 'package:alimony_core/models/enums/submission_channel.dart';
 import 'package:alimony_core/models/enums/submission_response.dart';
 import 'package:equatable/equatable.dart';
@@ -20,6 +21,7 @@ class Submission extends Equatable {
     this.deliveredAt,
     this.response = SubmissionResponse.none,
     this.responseAt,
+    this.refusalKind,
   });
 
   factory Submission.fromJson(Map<String, dynamic> json) =>
@@ -44,6 +46,11 @@ class Submission extends Equatable {
   @DateOnlyNullableJson()
   final DateTime? responseAt;
 
+  /// Вид отказа — только при [response] `refusal` у документов по 5.35.1 КоАП
+  /// и 157 УК, иначе `null` (D59).
+  @JsonKey(unknownEnumValue: RefusalKind.unknown)
+  final RefusalKind? refusalKind;
+
   Map<String, dynamic> toJson() => _$SubmissionToJson(this);
 
   @override
@@ -54,5 +61,6 @@ class Submission extends Equatable {
     deliveredAt,
     response,
     responseAt,
+    refusalKind,
   ];
 }
