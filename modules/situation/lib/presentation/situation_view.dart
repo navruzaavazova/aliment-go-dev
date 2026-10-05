@@ -11,8 +11,9 @@ import 'package:situation/router/situation_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S5 (SPEC модуля 04 §3): шапка «Опишите ситуацию» · «Дело · …»,
-/// подсказка, поле со счётчиком, «Прошлая ситуация» под пустым полем, чипсы
-/// с переносом и липкая панель «Разобрать ситуацию» со строкой приватности.
+/// подсказка, поле со счётчиком, чипсы с переносом и липкая панель
+/// «Разобрать ситуацию» со строкой приватности. Поле может прийти
+/// предзаполненным — курсор в конце (D58).
 ///
 /// Панель — последним элементом `Column`: едет над клавиатурой, строка
 /// приватности клавиатурой не закрывается (design.md §3). Контроллер поля
@@ -108,19 +109,6 @@ class _SituationViewState extends State<SituationView>
                         onChanged: (text) =>
                             add(SituationTextChangedEvent(text)),
                       ),
-                      if (state.showsPrevious)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: AppButton(
-                            label: locale.situationPrevious,
-                            onTap: () =>
-                                add(const SituationPreviousInsertedEvent()),
-                            variant: ButtonVariant.secondary,
-                            size: ButtonSize.md50,
-                            leading: AlgIcons.history,
-                            expanded: false,
-                          ),
-                        ),
                       _Hints(
                         selected: state.hints,
                         onToggle: state.isSubmitting

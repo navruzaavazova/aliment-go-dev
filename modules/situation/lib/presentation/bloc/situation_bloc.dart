@@ -8,6 +8,7 @@ import 'package:equatable/equatable.dart';
 import 'package:situation/domain/entities/situation_hint.dart';
 import 'package:situation/domain/entities/situation_limits.dart';
 import 'package:situation/domain/entities/submit_outcome.dart';
+import 'package:situation/domain/situation_message.dart';
 import 'package:situation/domain/usecases/attach_situation_draft_use_case.dart';
 import 'package:situation/domain/usecases/read_situation_draft_use_case.dart';
 import 'package:situation/domain/usecases/save_situation_draft_use_case.dart';
@@ -23,6 +24,9 @@ part 'situation_state.dart';
 /// - Черновик дела — на входе из хранилища, дальше пишется с задержкой
 ///   [draftDelay] после ввода и чипс; незаписанное дописывается при закрытии
 ///   экрана и перед отправкой. Системная «назад» черновик сохраняет.
+/// - Вход с S8 (D58): поле предзаполнено — черновик, иначе прошлый текст
+///   без чипс; на «Это не так» к нему дописывается «Неверно: …». Само
+///   предзаполнение черновиком не пишется — только ввод после него.
 /// - «Разобрать ситуацию» — [SubmitSituationUseCase]: стена аккаунта, ход
 ///   принят или уже идёт — к ожиданию S6; сеть — тост, текст на месте.
 /// - После анкеты ([SituationArgs.pending]) дела может не быть: шапка
@@ -40,14 +44,10 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
     required this._pendingCase,
     Duration draftDelay = SituationBloc.draftDelay,
   }) : _isPending = args.isPending,
+       _previousText = args.previousText,
+       _disputedAssumption = args.disputedAssumption,
        _debouncer = Debouncer(delay: draftDelay),
-       super(
-         SituationState(
-           caseId: args.caseId,
-           caseTitle: args.caseTitle,
-           previousText: args.previousText,
-         ),
-       ) {
+       super(SituationState(caseId: args.caseId, caseTitle: args.caseTitle)) {
     on<SituationEvent>(_onEvent);
 
     if (_isPending) {
@@ -61,6 +61,13 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
   static const Duration draftDelay = Duration(milliseconds: 500);
 
   final bool _isPending;
+
+  /// `facts.situation.text` прошлого хода — поле без черновика.
+  final String? _previousText;
+
+  /// Опровергаемое допущение — строка «Неверно: …» в конце поля.
+  final String? _disputedAssumption;
+
   final ReadSituationDraftUseCase _readDraft;
   final SaveSituationDraftUseCase _saveDraft;
   final AttachSituationDraftUseCase _attachDraft;
@@ -86,8 +93,6 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
         final hints = {...state.hints};
         if (!hints.remove(hint)) hints.add(hint);
         _onInput(emit, state.copyWith(hints: hints));
-      case SituationPreviousInsertedEvent():
-        _onPreviousInserted(emit);
       case SituationSubmittedEvent():
         await _onSubmitted(emit);
       case SituationCaseCreatedEvent(:final caseRef):
@@ -112,20 +117,30 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
     );
 
     // Пока читали, человек мог начать печатать — его ввод важнее черновика.
-    if (draft == null || draft.isEmpty || state.text.isNotEmpty) {
+    if (state.text.isNotEmpty) {
       emit(state.copyWith(status: SituationStatus.editing));
 
       return;
     }
 
+    // Черновик новее прошлого текста и уже его содержит. Чипсы прошлого
+    // хода не отмечаются: их строки уже в тексте.
+    final hasDraft = draft != null && !draft.isEmpty;
+    final base = hasDraft ? draft.text : _previousText ?? '';
+    final disputed = _disputedAssumption;
+    final text = disputed == null
+        ? base
+        : appendAssumptionCorrection(base, disputed);
+
+    // Без `_onInput`: предзаполнение — не ввод, черновик не пишется (D58).
     emit(
       state.copyWith(
         status: SituationStatus.editing,
-        text: draft.text,
-        hints: draft.hints,
+        text: text,
+        hints: hasDraft ? draft.hints : null,
       ),
     );
-    addUiCommand(SituationSetTextCommand(draft.text));
+    if (text.isNotEmpty) addUiCommand(SituationSetTextCommand(text));
   }
 
   /// Дело из анкеты появилось. Сначала шапка и ключ черновика — запись
@@ -147,14 +162,6 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
     emit(next);
     _isDraftDirty = true;
     _debouncer.run(_flushDraft);
-  }
-
-  void _onPreviousInserted(Emitter<SituationState> emit) {
-    final previous = state.previousText;
-    if (previous == null || !state.showsPrevious) return;
-
-    _onInput(emit, state.copyWith(text: previous));
-    addUiCommand(SituationSetTextCommand(previous));
   }
 
   Future<void> _onSubmitted(Emitter<SituationState> emit) async {

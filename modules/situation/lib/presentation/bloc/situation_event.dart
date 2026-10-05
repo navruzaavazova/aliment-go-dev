@@ -4,7 +4,7 @@ sealed class SituationEvent extends BaseEvent {
   const SituationEvent();
 }
 
-/// Экран открыт — прочитать черновик дела.
+/// Экран открыт — прочитать черновик дела и предзаполнить поле.
 final class SituationStartedEvent extends SituationEvent {
   const SituationStartedEvent();
 }
@@ -21,11 +21,6 @@ final class SituationHintToggledEvent extends SituationEvent {
   const SituationHintToggledEvent(this.hint);
 
   final SituationHint hint;
-}
-
-/// «Прошлая ситуация» — подставить текст прошлого хода в пустое поле.
-final class SituationPreviousInsertedEvent extends SituationEvent {
-  const SituationPreviousInsertedEvent();
 }
 
 /// «Разобрать ситуацию».

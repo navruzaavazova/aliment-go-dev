@@ -39,11 +39,16 @@ class _PlanViewState extends State<PlanView>
         router.openCase(context);
       case PlanOpenDocumentCommand(:final templateId):
         router.openDocument(context, templateId: templateId);
-      case PlanEditSituationCommand(:final caseTitle, :final previousText):
+      case PlanEditSituationCommand(
+        :final caseTitle,
+        :final previousText,
+        :final disputedAssumption,
+      ):
         router.editSituation(
           context,
           caseTitle: caseTitle,
           previousText: previousText,
+          disputedAssumption: disputedAssumption,
         );
       case PlanFindLawyerCommand():
         router.findLawyer(context);
@@ -307,9 +312,8 @@ class _PlanContent extends StatelessWidget {
                       text: assumption,
                       tone: BannerTone.surface,
                       actionLabel: locale.planAssumptionWrong,
-                      onAction: () => onEvent(
-                        const PlanStubTapped(PlanStubAction.assumptionWrong),
-                      ),
+                      onAction: () =>
+                          onEvent(PlanAssumptionWrongTapped(assumption)),
                     ),
                 ],
                 for (final group in data.groups) ...<Widget>[
@@ -565,7 +569,7 @@ class _Document extends StatelessWidget {
 /// Липкая панель: S8 — «Ситуация изменилась» и «Скачать все»; S8-wait —
 /// одна «Ситуация изменилась» и подпись «Скачивать нечего…». Готовых
 /// в комплекте нет — «Скачать все» не показывается (D56). «Ситуация
-/// изменилась» — заглушка.
+/// изменилась» — S5 с прошлым текстом (D58).
 class _PlanActions extends StatelessWidget {
   const _PlanActions({
     required this.hasDocuments,
@@ -584,8 +588,7 @@ class _PlanActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
-    void situationChanged() =>
-        onEvent(const PlanStubTapped(PlanStubAction.situationChanged));
+    void situationChanged() => onEvent(const PlanSituationChangedTapped());
 
     if (!hasDocuments || !hasReady) {
       return StickyActionBar(

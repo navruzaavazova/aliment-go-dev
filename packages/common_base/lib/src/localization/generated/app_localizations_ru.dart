@@ -645,9 +645,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get situationHintProceedingsClosed => 'Производство окончено';
 
   @override
-  String get situationPrevious => 'Прошлая ситуация';
-
-  @override
   String get situationSubmit => 'Разобрать ситуацию';
 
   @override

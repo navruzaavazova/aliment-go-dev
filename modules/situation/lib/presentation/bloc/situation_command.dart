@@ -4,7 +4,7 @@ sealed class SituationCommand extends UiCommand {
   const SituationCommand();
 }
 
-/// Поставить текст в поле: черновик на входе, «Прошлая ситуация».
+/// Поставить текст в поле на входе: черновик или прошлый текст (D58).
 /// Контроллер поля живёт во view — блок только говорит, что в нём должно быть.
 final class SituationSetTextCommand extends SituationCommand {
   const SituationSetTextCommand(this.text);

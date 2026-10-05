@@ -23,3 +23,27 @@ String composeSituationMessage(String text, Set<SituationHint> hints) {
 
   return '$body\n\n${lines.join('\n')}';
 }
+
+/// Начало строки «Это не так» на S8 (D58). Как формулировки чипсов
+/// [SituationHint.phrase] (D49), это данные хода для модели, а не текст
+/// экрана: в ARB его нет, `message` от локали не зависит. Формулировка —
+/// ⏳ Q45.
+const String assumptionCorrectionPrefix = 'Неверно: ';
+
+/// Текст поля S5 после «Это не так» у допущения [assumption] (D58):
+/// пустая строка и «Неверно: {допущение}» в конце, курсор встанет за ней.
+///
+/// Такая строка в тексте уже есть (вернулись «назад» и снова нажали) —
+/// текст не меняется. Строка сравнивается целиком, без пробелов по краям:
+/// «Неверно: X» внутри «Неверно: X и Y» — не дубль.
+String appendAssumptionCorrection(String text, String assumption) {
+  final disputed = assumption.trim();
+  if (disputed.isEmpty) return text;
+
+  final line = '$assumptionCorrectionPrefix$disputed';
+  if (text.split('\n').any((existing) => existing.trim() == line)) return text;
+
+  final body = text.trimRight();
+
+  return body.isEmpty ? line : '$body\n\n$line';
+}

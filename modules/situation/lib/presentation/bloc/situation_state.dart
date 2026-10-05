@@ -19,7 +19,6 @@ class SituationState extends Equatable {
     this.hints = const {},
     this.caseId,
     this.caseTitle,
-    this.previousText,
   });
 
   final SituationStatus status;
@@ -36,9 +35,6 @@ class SituationState extends Equatable {
   /// Отмеченные чипсы — текст поля они не меняют (SPEC модуля 04 §3).
   final Set<SituationHint> hints;
 
-  /// Текст прошлого хода — «Прошлая ситуация».
-  final String? previousText;
-
   bool get isSubmitting => status == SituationStatus.submitting;
 
   /// «Разобрать ситуацию» активна: текста хватает и он в пределе поля.
@@ -52,11 +48,6 @@ class SituationState extends Equatable {
   bool get showsShortHint =>
       text.trim().isNotEmpty && !SituationLimits.isLongEnough(text);
 
-  /// «Прошлая ситуация» — только под пустым полем: тогда вопроса «заменить
-  /// или дописать» не возникает.
-  bool get showsPrevious =>
-      previousText != null && text.isEmpty && !isSubmitting;
-
   SituationState copyWith({
     SituationStatus? status,
     String? text,
@@ -69,16 +60,8 @@ class SituationState extends Equatable {
     hints: hints ?? this.hints,
     caseId: caseId ?? this.caseId,
     caseTitle: caseTitle ?? this.caseTitle,
-    previousText: previousText,
   );
 
   @override
-  List<Object?> get props => <Object?>[
-    status,
-    text,
-    hints,
-    caseId,
-    caseTitle,
-    previousText,
-  ];
+  List<Object?> get props => <Object?>[status, text, hints, caseId, caseTitle];
 }

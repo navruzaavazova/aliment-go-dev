@@ -6,8 +6,9 @@ import 'package:navigation/routes/app_router.dart';
 import 'package:plan/plan.dart';
 import 'package:situation/situation.dart';
 
-/// Выходы с S8. Стек заменяется на `[список дел, дело, …]`: на S6 и S7
-/// закончившегося хода не возвращаются (AG-0015).
+/// Выходы с S8. К делу — со сменой стека на `[список дел, дело]`: на S6
+/// и S7 закончившегося хода не возвращаются (AG-0015). S5 — поверх S8:
+/// «назад» с S5 возвращает на план, а ход с S5 сам схлопывает стек (D58).
 ///
 /// S9 и «Как найти юриста» пока заглушки: экрана документа ещё нет
 /// (AG-0016), куда вести к юристу — ⏳ Q40.
@@ -24,24 +25,24 @@ class PlanRouterImpl implements PlanRouter {
     ]),
   );
 
-  /// S5 поверх дела: «назад» с S5 — к делу, а не на стоп.
+  /// S5 поверх S8 — со всех трёх входов, в том числе со стопа (D58).
   @override
   void editSituation(
     BuildContext context, {
     required String caseTitle,
     String? previousText,
+    String? disputedAssumption,
   }) => unawaited(
-    context.router.root.replaceAll(<PageRouteInfo>[
-      const CasesStubRoute(),
-      CaseHubStubRoute(caseId: caseId),
+    context.router.root.push(
       SituationRoute(
         args: SituationArgs.existing(
           caseId: caseId,
           caseTitle: caseTitle,
           previousText: previousText,
+          disputedAssumption: disputedAssumption,
         ),
       ),
-    ]),
+    ),
   );
 
   @override

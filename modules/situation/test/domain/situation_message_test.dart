@@ -45,6 +45,67 @@ void main() {
     });
   });
 
+  group('appendAssumptionCorrection', () {
+    const assumption = 'Исходим из того, что должник не работает официально.';
+    const line = 'Неверно: $assumption';
+
+    test('к тексту — пустая строка и «Неверно: …»', () {
+      expect(appendAssumptionCorrection(text, assumption), '$text\n\n$line');
+    });
+
+    test('хвостовые пробелы и переводы строк текста срезаются', () {
+      expect(
+        appendAssumptionCorrection('$text \n\n\n', assumption),
+        '$text\n\n$line',
+      );
+    });
+
+    test('пустое поле — только строка', () {
+      expect(appendAssumptionCorrection('', assumption), line);
+      expect(appendAssumptionCorrection(' \n ', assumption), line);
+    });
+
+    test('допущение без пробелов по краям', () {
+      expect(
+        appendAssumptionCorrection(text, '  $assumption\n'),
+        '$text\n\n$line',
+      );
+    });
+
+    test('такая строка уже есть — текст как был', () {
+      final once = '$text\n\n$line\nНа самом деле работает на заводе.';
+
+      expect(appendAssumptionCorrection(once, assumption), once);
+      expect(
+        appendAssumptionCorrection('$text\n\n  $line ', assumption),
+        '$text\n\n  $line ',
+      );
+    });
+
+    test('строка внутри другой — не дубль', () {
+      final longer = '$text\n\nНеверно: $assumption И ещё.';
+
+      expect(
+        appendAssumptionCorrection(longer, assumption),
+        '$longer\n\n$line',
+      );
+    });
+
+    test('разные допущения подряд — обе строки', () {
+      const other = 'Исходим из того, что производство не окончено.';
+      final both = appendAssumptionCorrection(
+        appendAssumptionCorrection(text, assumption),
+        other,
+      );
+
+      expect(both, '$text\n\n$line\n\nНеверно: $other');
+    });
+
+    test('пустое допущение — текст как был', () {
+      expect(appendAssumptionCorrection(text, '  '), text);
+    });
+  });
+
   group('SituationLimits', () {
     String text(int length) => List<String>.filled(length, 'а').join();
 

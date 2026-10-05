@@ -28,8 +28,8 @@ part 'plan_state.dart';
 ///   «сейчас» и «потом», неполный комплект — сначала sheet «Готово N из M»;
 ///   иконка в строке — один документ. Одно скачивание за раз, итог — тост.
 ///   Экран закрыт — сборка брошена, тоста нет.
-/// - Кнопки, поведение которых в других задачах, — заглушки: нажатие
-///   пишется в лог и больше ничего не делает.
+/// - «Ситуация изменилась», «Это не так» и «Изменить ответ» — S5 поверх S8
+///   с прошлым текстом ситуации; «Это не так» передаёт допущение (D58).
 class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     with UiCommands<PlanCommand> {
   PlanBloc({
@@ -42,12 +42,13 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanRequested>(_onRequested, transformer: droppable());
     on<PlanBackTapped>(_onBackTapped);
     on<PlanDocumentTapped>(_onDocumentTapped);
+    on<PlanSituationChangedTapped>(_onSituationChangedTapped);
+    on<PlanAssumptionWrongTapped>(_onAssumptionWrongTapped);
     on<PlanEditAnswerTapped>(_onEditAnswerTapped);
     on<PlanFindLawyerTapped>(_onFindLawyerTapped);
     on<PlanDownloadAllTapped>(_onDownloadAllTapped);
     on<PlanDownloadRequested>(_onDownloadRequested, transformer: droppable());
     on<PlanFillMissingTapped>(_onFillMissingTapped);
-    on<PlanStubTapped>(_onStubTapped);
   }
 
   final LoadPlanUseCase _loadPlan;
@@ -94,17 +95,36 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
   void _onDocumentTapped(PlanDocumentTapped event, Emitter<PlanState> emit) =>
       addUiCommand(PlanOpenDocumentCommand(event.templateId));
 
+  void _onSituationChangedTapped(
+    PlanSituationChangedTapped event,
+    Emitter<PlanState> emit,
+  ) => _editSituation();
+
+  void _onAssumptionWrongTapped(
+    PlanAssumptionWrongTapped event,
+    Emitter<PlanState> emit,
+  ) => _editSituation(disputedAssumption: event.assumption);
+
   void _onEditAnswerTapped(
     PlanEditAnswerTapped event,
     Emitter<PlanState> emit,
-  ) {
-    final stop = state.stop;
-    if (stop == null) return;
+  ) => _editSituation();
+
+  /// S5 по делу: дело и прошлый текст — из плана или стопа. Ни того
+  /// ни другого (скелет, ошибка) — кнопок нет, нажатию неоткуда взяться.
+  void _editSituation({String? disputedAssumption}) {
+    final (caseTitle, previousText) = switch ((state.data, state.stop)) {
+      (final PlanScreenData data, _) => (data.caseTitle, data.situationText),
+      (_, final PlanStopped stop) => (stop.caseTitle, stop.situationText),
+      _ => (null, null),
+    };
+    if (caseTitle == null) return;
 
     addUiCommand(
       PlanEditSituationCommand(
-        caseTitle: stop.caseTitle,
-        previousText: stop.situationText,
+        caseTitle: caseTitle,
+        previousText: previousText,
+        disputedAssumption: disputedAssumption,
       ),
     );
   }
@@ -228,7 +248,4 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
       },
     );
   }
-
-  void _onStubTapped(PlanStubTapped event, Emitter<PlanState> emit) => _logger
-      .info('S8: «${event.action.name}» — заглушка, ${event.action.task}');
 }
