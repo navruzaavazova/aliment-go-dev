@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intake/domain/entities/child_draft.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
@@ -27,6 +28,7 @@ class IntakeDraft extends Equatable {
     this.children = const [],
     this.writ = const WritDraft(),
     this.enforcement = const EnforcementDraft(),
+    this.submissions = const [],
   });
 
   factory IntakeDraft.fromJson(Map<String, dynamic> json) =>
@@ -49,10 +51,13 @@ class IntakeDraft extends Equatable {
   final WritDraft writ;
   final EnforcementDraft enforcement;
 
+  /// Подачи шага 5 в порядке добавления — сразу модель фактов: форма
+  /// S4.5b отдаёт только проверенную подачу, «не знаю» в ней нет.
+  /// Черновик до AG-0019 ключа не знает — читается пустым списком.
+  final List<Submission> submissions;
+
   bool isCompleted(IntakeStep step) => completedSteps.contains(step);
 
-  /// Шаг 5 в этой задаче проходится пустым: список подач и форма подачи —
-  /// отдельная задача, до неё в черновике подач нет.
   IntakeDraft copyWith({
     IntakeStep? step,
     Set<IntakeStep>? completedSteps,
@@ -60,6 +65,7 @@ class IntakeDraft extends Equatable {
     List<ChildDraft>? children,
     WritDraft? writ,
     EnforcementDraft? enforcement,
+    List<Submission>? submissions,
   }) => IntakeDraft(
     step: step ?? this.step,
     completedSteps: completedSteps ?? this.completedSteps,
@@ -67,6 +73,7 @@ class IntakeDraft extends Equatable {
     children: children ?? this.children,
     writ: writ ?? this.writ,
     enforcement: enforcement ?? this.enforcement,
+    submissions: submissions ?? this.submissions,
   );
 
   Map<String, dynamic> toJson() => _$IntakeDraftToJson(this);
@@ -79,5 +86,6 @@ class IntakeDraft extends Equatable {
     children,
     writ,
     enforcement,
+    submissions,
   ];
 }

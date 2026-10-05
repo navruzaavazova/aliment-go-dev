@@ -10,6 +10,7 @@ import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:intake/domain/usecases/clear_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
+import 'package:intake/domain/usecases/save_submissions_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
 import 'package:intake/presentation/children/bloc/children_bloc.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
@@ -58,6 +59,11 @@ class IntakeDiModule extends BaseDiModule {
         () => SaveIntakeStepUseCase(
           draftRepository: getIt<IntakeDraftRepository>(),
           syncService: getIt<IntakeSyncService>(),
+        ),
+      )
+      ..registerFactory(
+        () => SaveSubmissionsUseCase(
+          draftRepository: getIt<IntakeDraftRepository>(),
         ),
       )
       ..registerFactory(

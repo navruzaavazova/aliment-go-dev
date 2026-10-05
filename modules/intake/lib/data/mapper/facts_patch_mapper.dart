@@ -16,8 +16,9 @@ import 'package:intake/domain/entities/writ_draft.dart';
 /// стереть то, что человек убрал сам.
 ///
 /// Пустая или пробельная строка — не заполнено. Массивы merge-patch заменяет
-/// целиком, поэтому `children` пройденного шага уходит списком всегда —
-/// пустой список тоже, — и только из дозаполненных карточек.
+/// целиком, поэтому `children` и `submissions` пройденного шага уходят
+/// списком всегда — пустой список тоже; дети — только из дозаполненных
+/// карточек.
 class FactsPatchMapper {
   const FactsPatchMapper();
 
@@ -37,8 +38,7 @@ class FactsPatchMapper {
         IntakeStep.children => _children(draft.children),
         IntakeStep.writ => _writ(draft.writ),
         IntakeStep.enforcement => _enforcement(draft.enforcement),
-        // Подач в черновике пока нет: форма подачи — отдельная задача.
-        IntakeStep.submissions => const {},
+        IntakeStep.submissions => _submissions(draft.submissions),
       };
 
   Map<String, Object?> _parties(PartiesDraft parties) => {
@@ -61,6 +61,13 @@ class FactsPatchMapper {
         .map((child) => child.toChild())
         .nonNulls
         .map((child) => child.toJson())
+        .toList(),
+  };
+
+  /// Подачи в черновике уже проверены формой S4.5b — уходят как есть.
+  Map<String, Object?> _submissions(List<Submission> submissions) => {
+    'submissions': submissions
+        .map((submission) => submission.toJson())
         .toList(),
   };
 

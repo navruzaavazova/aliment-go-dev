@@ -49,6 +49,17 @@ void main() {
           debtApproximate: true,
           hasCalcOrder: YesNoUnknown.no,
         ),
+        submissions: [
+          Submission(
+            templateId: 'req_uk_157',
+            submittedAt: DateTime.parse('2024-08-10'),
+            deliveredAt: DateTime.parse('2024-08-14'),
+            channel: SubmissionChannel.post,
+            response: SubmissionResponse.refusal,
+            responseAt: DateTime.parse('2024-09-02'),
+            refusalKind: RefusalKind.unmotivated,
+          ),
+        ],
       );
 
       final restored = IntakeDraft.fromJson(draft.toJson());
@@ -62,6 +73,17 @@ void main() {
       expect(restored.children.last.birthDate, isNull);
       expect(restored.isCompleted(IntakeStep.writ), isTrue);
       expect(restored.isCompleted(IntakeStep.enforcement), isFalse);
+      expect(restored.submissions.single.refusalKind, RefusalKind.unmotivated);
+    });
+
+    test('черновик до AG-0019 без подач — пустой список, а не падение', () {
+      final restored = IntakeDraft.fromJson(const {
+        'step': 'submissions',
+        'completed_steps': ['parties', 'children', 'writ', 'enforcement'],
+      });
+
+      expect(restored.step, IntakeStep.submissions);
+      expect(restored.submissions, isEmpty);
     });
 
     test('пустой черновик: первый шаг, ничего не пройдено', () {

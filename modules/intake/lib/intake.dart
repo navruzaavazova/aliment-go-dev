@@ -25,6 +25,7 @@ export 'domain/services/intake_sync_service.dart';
 export 'domain/usecases/clear_intake_draft_use_case.dart';
 export 'domain/usecases/read_intake_draft_use_case.dart';
 export 'domain/usecases/save_intake_step_use_case.dart';
+export 'domain/usecases/save_submissions_use_case.dart';
 export 'domain/usecases/sync_intake_draft_use_case.dart';
 export 'presentation/flow/intake_flow_screen.dart';
 export 'presentation/shared/intake_dialogs.dart';

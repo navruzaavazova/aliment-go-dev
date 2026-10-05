@@ -275,4 +275,72 @@ void main() {
       expect(branch(snapshot(draft), 'enforcement')['status'], 'unknown');
     });
   });
+
+  group('Подачи (D59)', () {
+    test('уходят массивом целиком, с датами и видом отказа', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.submissions},
+        submissions: [
+          Submission(
+            templateId: 'req_ip_status_info',
+            submittedAt: DateTime.parse('2024-06-01'),
+            deliveredAt: DateTime.parse('2024-06-01'),
+            channel: SubmissionChannel.inPerson,
+          ),
+          Submission(
+            templateId: 'req_koap_5_35_1',
+            submittedAt: DateTime.parse('2024-08-10'),
+            deliveredAt: DateTime.parse('2024-08-14'),
+            channel: SubmissionChannel.post,
+            response: SubmissionResponse.refusal,
+            responseAt: DateTime.parse('2024-09-02'),
+            refusalKind: RefusalKind.motivated,
+          ),
+        ],
+      );
+
+      expect(snapshot(draft)['submissions'], [
+        {
+          'template_id': 'req_ip_status_info',
+          'submitted_at': '2024-06-01',
+          'channel': 'in_person',
+          'delivered_at': '2024-06-01',
+          'response': 'none',
+          'response_at': null,
+          'refusal_kind': null,
+        },
+        {
+          'template_id': 'req_koap_5_35_1',
+          'submitted_at': '2024-08-10',
+          'channel': 'post',
+          'delivered_at': '2024-08-14',
+          'response': 'refusal',
+          'response_at': '2024-09-02',
+          'refusal_kind': 'motivated',
+        },
+      ]);
+    });
+
+    test('пройденный шаг без подач — [], удалённые стираются на сервере', () {
+      const draft = IntakeDraft(completedSteps: {IntakeStep.submissions});
+
+      expect(snapshot(draft).containsKey('submissions'), isTrue);
+      expect(snapshot(draft)['submissions'], isEmpty);
+    });
+
+    test('непройденный шаг подач не трогает, даже если подачи есть', () {
+      final draft = IntakeDraft(
+        submissions: [
+          Submission(
+            templateId: 'req_ip_status_info',
+            submittedAt: DateTime.parse('2024-06-01'),
+            deliveredAt: DateTime.parse('2024-06-01'),
+            channel: SubmissionChannel.inPerson,
+          ),
+        ],
+      );
+
+      expect(snapshot(draft).containsKey('submissions'), isFalse);
+    });
+  });
 }
