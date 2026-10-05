@@ -23,32 +23,41 @@ void main() {
     () => restClient.get<CatalogResponse>(any(), parser: any(named: 'parser')),
   );
 
-  test('GET /catalog — разобраны id, название и has_template', () async {
-    whenGet().thenAnswer((invocation) async {
-      final parser =
-          invocation.namedArguments[#parser] as DataParser<CatalogResponse>;
+  test(
+    'GET /catalog — разобраны id, название, has_template и category',
+    () async {
+      whenGet().thenAnswer((invocation) async {
+        final parser =
+            invocation.namedArguments[#parser] as DataParser<CatalogResponse>;
 
-      return parser.parse(catalogJson);
-    });
+        return parser.parse(catalogJson);
+      });
 
-    final catalog = await dataSource.get();
+      final catalog = await dataSource.get();
 
-    expect(catalog.version, 'v1');
-    expect(catalog.items.map((i) => i.id), [
-      'req_ip_status_info',
-      'pet_travel_ban',
-      'complaint_osp_head',
-    ]);
-    expect(catalog.items.last.hasTemplate, isFalse);
-    expect(catalog.items.first.toJson().keys, ['id', 'title', 'has_template']);
-    verify(
-      () => restClient.get<CatalogResponse>(
-        ReferenceUrls.catalog,
-        parser: any(named: 'parser'),
-      ),
-    ).called(1);
-    expect(ReferenceUrls.catalog, '/api/v1/catalog');
-  });
+      expect(catalog.version, 'v1');
+      expect(catalog.items.map((i) => i.id), [
+        'req_ip_status_info',
+        'pet_travel_ban',
+        'complaint_osp_head',
+      ]);
+      expect(catalog.items.last.hasTemplate, isFalse);
+      expect(catalog.items.last.category, 'complaints');
+      expect(catalog.items.first.toJson().keys, [
+        'id',
+        'title',
+        'has_template',
+        'category',
+      ]);
+      verify(
+        () => restClient.get<CatalogResponse>(
+          ReferenceUrls.catalog,
+          parser: any(named: 'parser'),
+        ),
+      ).called(1);
+      expect(ReferenceUrls.catalog, '/api/v1/catalog');
+    },
+  );
 
   test('ошибка сети пробрасывается как есть', () {
     whenGet().thenThrow(const NoConnectionFailure());

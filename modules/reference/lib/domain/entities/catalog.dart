@@ -29,12 +29,14 @@ class Catalog extends Equatable {
   List<Object?> get props => [version, items];
 }
 
-/// Документ каталога — то, что нужно строке документа на S8.
+/// Документ каталога — то, что нужно строке документа на S8 и выбору
+/// документа подачи на S4.5.
 class CatalogItem extends Equatable {
   const CatalogItem({
     required this.id,
     required this.title,
     required this.hasTemplate,
+    this.category,
   });
 
   /// `template_id` — `req_`, `pet_`, `complaint_`, `claim_`, `notice_` (D18).
@@ -45,6 +47,11 @@ class CatalogItem extends Equatable {
   /// `false` — шаблона ещё нет: строка без статуса и без перехода на S9 (D21).
   final bool hasTemplate;
 
+  /// Группа каталога (`base_petitions`, `koap_5_35_1`…) — формат каталога,
+  /// не юридическое содержание. По ней форма подачи решает, делить ли отказ
+  /// на два вида (D59). `null` — кэш до AG-0019 или каталог без кода.
+  final String? category;
+
   @override
-  List<Object?> get props => [id, title, hasTemplate];
+  List<Object?> get props => [id, title, hasTemplate, category];
 }

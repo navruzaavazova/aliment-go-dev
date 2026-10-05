@@ -78,6 +78,7 @@ void main() {
         id: 'complaint_osp_head',
         title: 'Жалоба начальнику ОСП',
         hasTemplate: false,
+        category: 'complaints',
       ),
     );
     expect(catalog['req_unknown'], isNull);
@@ -120,6 +121,26 @@ void main() {
 
     expect(catalog.version, 'v0');
     verifyNever(remote.get);
+  });
+
+  test('кэш до AG-0019 без category — читается, а не стирается', () async {
+    storage.values[cacheKey] = cachedCatalog();
+
+    final catalog = await repository().get();
+
+    expect(catalog['req_ip_status_info']?.category, isNull);
+    expect(storage.values[cacheKey], cachedCatalog());
+    verifyNever(remote.get);
+  });
+
+  test('category из ответа сервера — в кэше и в документе', () async {
+    when(remote.get).thenAnswer((_) async => serverCatalog);
+
+    final catalog = await repository().get();
+    final cachedItems = (stored()['value'] as Map<String, dynamic>)['items'];
+
+    expect(catalog['pet_travel_ban']?.category, 'base_petitions');
+    expect(cachedItems, contains(containsPair('category', 'complaints')));
   });
 
   test('в кэше нет нужного id — с сервера, кэш перезаписан', () async {
