@@ -19,5 +19,13 @@ extension IntakeErrorText on IntakeError {
     IntakeError.noChildren => locale.intakeErrorNoChildren,
     IntakeError.sizeMissing => locale.intakeErrorSizeMissing,
     IntakeError.amountNotNumber => locale.intakeErrorAmountNotNumber,
+    IntakeError.submittedAtMissing => locale.intakeErrorSubmittedAtMissing,
+    IntakeError.deliveredAtMissing => locale.intakeErrorDeliveredAtMissing,
+    IntakeError.deliveredBeforeSent => locale.intakeErrorDeliveredBeforeSent,
+    IntakeError.responseBeforeDelivered =>
+      locale.intakeErrorResponseBeforeDelivered,
+    IntakeError.responseAtMissing => locale.intakeErrorResponseAtMissing,
+    IntakeError.responseMissing => locale.intakeErrorResponseMissing,
+    IntakeError.refusalKindMissing => locale.intakeErrorRefusalKindMissing,
   };
 }

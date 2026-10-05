@@ -7,12 +7,17 @@ import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
+import 'package:intake/presentation/document_picker/document_picker_screen.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_flow_screen.dart';
 import 'package:intake/presentation/flow/intake_flow_view.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
+import 'package:intake/presentation/submission_form/submission_form_args.dart';
+import 'package:intake/presentation/submission_form/submission_form_screen.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:reference/reference.dart';
 
+import 'catalog_fixture.dart';
 import 'fake_routers.dart';
 import 'intake_mocks.dart';
 import 'intake_test_module.dart';
@@ -36,6 +41,9 @@ class IntakeHarness {
         SyncSynced(caseId, caseTitle: caseTitle),
       ),
     );
+    when(() => mocks.loadCatalog(any())).thenAnswer(
+      (_) async => Result<AppFailure, Catalog>.success(CatalogFixture.catalog),
+    );
   }
 
   /// Сброс DI — асинхронный: не дождаться его значит получить сброс
@@ -44,6 +52,7 @@ class IntakeHarness {
     await GetIt.instance.reset();
     BaseDiModule.resetLaunchedScopes();
     registerFallbackValue(const EmptyUseCaseParams());
+    registerFallbackValue(<String>{});
     registerFallbackValue(
       const SaveIntakeStepParams(
         draft: IntakeDraft(),
@@ -60,6 +69,8 @@ class IntakeHarness {
 
   final IntakeMocks mocks = IntakeMocks();
   final FakeIntakeFlowRouter router = FakeIntakeFlowRouter();
+  final FakeSubmissionFormRouter formRouter = FakeSubmissionFormRouter();
+  final FakeDocumentPickerRouter pickerRouter = FakeDocumentPickerRouter();
 
   late final IntakeTestDiModule module = IntakeTestDiModule(mocks);
 
@@ -166,4 +177,34 @@ class IntakeHarness {
     textScale: textScale,
     surfaceSize: surfaceSize,
   );
+
+  /// Форма подачи S4.5b — отдельный роут поверх анкеты, без оболочки.
+  Future<void> pumpSubmissionForm(
+    WidgetTester tester,
+    SubmissionFormArgs args, {
+    double textScale = 1,
+  }) async {
+    await pumpIntake(
+      tester,
+      SubmissionFormScreen(args: args, router: formRouter, module: module),
+      textScale: textScale,
+    );
+  }
+
+  /// Временный выбор документа; [currentId] — из «Изменить» в форме.
+  Future<void> pumpDocumentPicker(
+    WidgetTester tester, {
+    String? currentId,
+  }) async {
+    await pumpIntake(
+      tester,
+      DocumentPickerScreen(
+        router: pickerRouter,
+        currentId: currentId,
+        module: module,
+      ),
+    );
+    // Каталог грузится асинхронно — ещё кадр, и список на месте.
+    await tester.pump();
+  }
 }

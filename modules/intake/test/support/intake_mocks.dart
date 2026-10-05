@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/services/clock.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
+import 'package:intake/domain/usecases/load_catalog_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
@@ -15,6 +16,8 @@ class MockSaveIntakeStepUseCase extends Mock implements SaveIntakeStepUseCase {}
 
 class MockSyncIntakeDraftUseCase extends Mock
     implements SyncIntakeDraftUseCase {}
+
+class MockLoadCatalogUseCase extends Mock implements LoadCatalogUseCase {}
 
 /// Сервис отправки с управляемым стримом исходов: тест сам шлёт
 /// `SyncCaseGone` и прочее через [emit].
@@ -56,6 +59,7 @@ class IntakeMocks {
   final MockReadIntakeDraftUseCase readDraft = MockReadIntakeDraftUseCase();
   final MockSaveIntakeStepUseCase saveStep = MockSaveIntakeStepUseCase();
   final MockSyncIntakeDraftUseCase syncDraft = MockSyncIntakeDraftUseCase();
+  final MockLoadCatalogUseCase loadCatalog = MockLoadCatalogUseCase();
   final FakeIntakeSyncService syncService = FakeIntakeSyncService();
   final FixedClock clock = FixedClock();
 }

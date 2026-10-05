@@ -598,6 +598,125 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionsToSituation => 'К описанию ситуации';
 
   @override
+  String get intakeErrorSubmittedAtMissing =>
+      'Без даты не посчитать, сколько ждать ответа';
+
+  @override
+  String get intakeErrorDeliveredAtMissing =>
+      'От даты вручения считается срок ответа';
+
+  @override
+  String get intakeErrorDeliveredBeforeSent =>
+      'Дата вручения не может быть раньше отправки';
+
+  @override
+  String get intakeErrorResponseBeforeDelivered =>
+      'Ответ не может прийти раньше, чем документ вручили';
+
+  @override
+  String get intakeErrorResponseAtMissing =>
+      'Без даты ответа не посчитать срок жалобы';
+
+  @override
+  String get intakeErrorResponseMissing => 'Выберите, что получили в ответ';
+
+  @override
+  String get intakeErrorRefusalKindMissing =>
+      'Выберите вид отказа — от него зависит, куда жаловаться';
+
+  @override
+  String get intakeSubmissionFormTitle => 'Подача';
+
+  @override
+  String get intakeSubmissionDocumentCaps => 'Документ';
+
+  @override
+  String get intakeSubmissionChannelCaps => 'Как подавали';
+
+  @override
+  String get intakeSubmissionResponseCaps => 'Что получили в ответ';
+
+  @override
+  String get intakeSubmissionChangeDocument => 'Изменить';
+
+  @override
+  String get intakeSubmissionChannelInPerson => 'Лично под штамп';
+
+  @override
+  String get intakeSubmissionChannelPost => 'Почтой';
+
+  @override
+  String get intakeSubmissionSubmittedAtLabel => 'Дата подачи';
+
+  @override
+  String get intakeSubmissionSentAtLabel => 'Дата отправки';
+
+  @override
+  String get intakeSubmissionDeliveredAtLabel => 'Дата вручения';
+
+  @override
+  String get intakeSubmissionResponseAtLabel => 'Дата ответа';
+
+  @override
+  String get intakeSubmissionChannelBanner =>
+      'Госуслуги как канал не учитываем: подтверждением считается штамп о приёме или почтовое уведомление.';
+
+  @override
+  String get intakeSubmissionResponseNone => 'Ответа пока нет';
+
+  @override
+  String get intakeSubmissionResponseFormalReply =>
+      'Отписка — ответили не по существу';
+
+  @override
+  String get intakeSubmissionResponseRefusal => 'Отказ';
+
+  @override
+  String get intakeSubmissionResponseUnmotivated => 'Немотивированный отказ';
+
+  @override
+  String get intakeSubmissionResponseMotivated => 'Мотивированное определение';
+
+  @override
+  String get intakeSubmissionResponseFulfilled => 'Требование выполнено';
+
+  @override
+  String get intakeSubmissionRefusalCaption =>
+      'От вида отказа зависит, куда жаловаться: на немотивированный — по линии ФССП, на определение — в районный суд, срок 10 суток.';
+
+  @override
+  String get intakeSubmissionSave => 'Сохранить подачу';
+
+  @override
+  String get intakeSubmissionDelete => 'Удалить подачу';
+
+  @override
+  String get intakeSubmissionDeleteTitle => 'Удалить подачу?';
+
+  @override
+  String intakeSubmissionDeleteText(String title) {
+    return '«$title» пропадёт из списка. Если план уже построен, его нужно будет обновить.';
+  }
+
+  @override
+  String get intakeSubmissionDeleteAction => 'Удалить';
+
+  @override
+  String get intakeSubmissionDeleteCancel => 'Отмена';
+
+  @override
+  String intakeSubmissionNotInCatalog(String templateId) {
+    return '$templateId — документа нет в каталоге';
+  }
+
+  @override
+  String get intakeDocumentPickerTitle => 'Какой документ';
+
+  @override
+  String get intakeDocumentPickerErrorTitle =>
+      'Список документов не загрузился';
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override

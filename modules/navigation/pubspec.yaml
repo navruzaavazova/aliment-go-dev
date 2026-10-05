@@ -55,6 +55,11 @@ dependencies:
   turn:
     path: ../turn
 
+  # Документ каталога — результат выбора документа подачи (AG-0019);
+  # в тестах графа — справочники корневого скоупа.
+  reference:
+    path: ../reference
+
   # EmptyState и тема заглушек до появления реальных экранов.
   ui_kit:
     path: ../ui_kit
@@ -66,13 +71,13 @@ dev_dependencies:
   build_runner: 2.16.1
   mocktail: 1.0.5
 
+  # Подача (`Submission`) — итог формы подачи в тестах графа (AG-0019).
+  alimony_core:
+    path: ../alimony_core
+
   # Моки корневого скоупа для экранов входа в тестах графа.
   network:
     path: ../../packages/network
-
-  # Справочники корневого скоупа (банк вопросов S7) в тестах графа.
-  reference:
-    path: ../reference
 
 flutter:
   # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки Material;

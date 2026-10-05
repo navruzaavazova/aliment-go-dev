@@ -33,6 +33,10 @@ dependencies:
   network:
     path: ../../packages/network
 
+  # Каталог документов: выбор документа подачи и названия в списке S4.5.
+  reference:
+    path: ../reference
+
   # Есть ли сессия: гость не отправляет анкету (D51).
   tokens:
     path: ../tokens

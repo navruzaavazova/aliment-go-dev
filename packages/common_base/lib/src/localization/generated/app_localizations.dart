@@ -1084,7 +1084,7 @@ abstract class AppLocalizations {
   /// **'Если вы уже писали приставу — добавьте подачи. Мы не предложим повторить то же самое, а по отпискам сразу пойдём в жалобу.'**
   String get intakeSubmissionsEmptyText;
 
-  /// S4.5 · пусто: действие пустого состояния. Формы подачи пока нет (SPEC §7.4).
+  /// S4.5: «Добавить подачу» — выбор документа и форма подачи S4.5b (AG-0019); в пустом состоянии и под списком.
   ///
   /// In ru, this message translates to:
   /// **'Добавить подачу'**
@@ -1101,6 +1101,216 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'К описанию ситуации'**
   String get intakeSubmissionsToSituation;
+
+  /// Форма подачи S4.5b: пустая дата подачи (лично) или отправки (почтой). SPEC AG-0019 §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без даты не посчитать, сколько ждать ответа'**
+  String get intakeErrorSubmittedAtMissing;
+
+  /// Форма подачи S4.5b: пустая дата вручения (почтой). SPEC AG-0019 §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'От даты вручения считается срок ответа'**
+  String get intakeErrorDeliveredAtMissing;
+
+  /// Форма подачи S4.5b: дата вручения раньше даты отправки. SPEC AG-0019 §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата вручения не может быть раньше отправки'**
+  String get intakeErrorDeliveredBeforeSent;
+
+  /// Форма подачи S4.5b: дата ответа раньше вручения (лично — раньше подачи). SPEC AG-0019 §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ не может прийти раньше, чем документ вручили'**
+  String get intakeErrorResponseBeforeDelivered;
+
+  /// Форма подачи S4.5b: пустая «Дата ответа» при выбранном ответе. Черновик — в SPEC текста нет, ⏳ Q24 (AG-0019).
+  ///
+  /// In ru, this message translates to:
+  /// **'Без даты ответа не посчитать срок жалобы'**
+  String get intakeErrorResponseAtMissing;
+
+  /// Форма подачи S4.5b: ответ не выбран. Черновик — ⏳ Q24 (AG-0019).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите, что получили в ответ'**
+  String get intakeErrorResponseMissing;
+
+  /// Форма подачи S4.5b: у документа по 5.35.1 КоАП или 157 УК отказ без вида (после смены документа). Черновик — ⏳ Q24 (AG-0019).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите вид отказа — от него зависит, куда жаловаться'**
+  String get intakeErrorRefusalKindMissing;
+
+  /// Форма подачи S4.5b: заголовок шапки; подзаголовок — intakeSubmissionsTitle. SPEC AG-0019 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подача'**
+  String get intakeSubmissionFormTitle;
+
+  /// Форма подачи S4.5b: заголовок блока (капс делает SectionCaps). SPEC AG-0019 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ'**
+  String get intakeSubmissionDocumentCaps;
+
+  /// Форма подачи S4.5b: заголовок блока канала. SPEC AG-0019 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как подавали'**
+  String get intakeSubmissionChannelCaps;
+
+  /// Форма подачи S4.5b: заголовок блока ответа. SPEC AG-0019 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что получили в ответ'**
+  String get intakeSubmissionResponseCaps;
+
+  /// Форма подачи S4.5b: ссылка у документа — выбрать другой документ. SPEC AG-0019 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить'**
+  String get intakeSubmissionChangeDocument;
+
+  /// Форма подачи S4.5b: вкладка канала — лично, одна дата.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лично под штамп'**
+  String get intakeSubmissionChannelInPerson;
+
+  /// Форма подачи S4.5b: вкладка канала — почтой, две даты.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почтой'**
+  String get intakeSubmissionChannelPost;
+
+  /// Форма подачи S4.5b, лично: дата подачи — она же дата вручения.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата подачи'**
+  String get intakeSubmissionSubmittedAtLabel;
+
+  /// Форма подачи S4.5b, почтой: дата отправки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата отправки'**
+  String get intakeSubmissionSentAtLabel;
+
+  /// Форма подачи S4.5b, почтой: дата вручения — от неё считаются сроки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата вручения'**
+  String get intakeSubmissionDeliveredAtLabel;
+
+  /// Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет».
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата ответа'**
+  String get intakeSubmissionResponseAtLabel;
+
+  /// Форма подачи S4.5b: баннер под датами, почему Госуслуг нет в каналах. SPEC AG-0019 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Госуслуги как канал не учитываем: подтверждением считается штамп о приёме или почтовое уведомление.'**
+  String get intakeSubmissionChannelBanner;
+
+  /// Форма подачи S4.5b: ответ none.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответа пока нет'**
+  String get intakeSubmissionResponseNone;
+
+  /// Форма подачи S4.5b: ответ formal_reply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отписка — ответили не по существу'**
+  String get intakeSubmissionResponseFormalReply;
+
+  /// Форма подачи S4.5b: ответ refusal у документов, кроме 5.35.1 КоАП и 157 УК.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ'**
+  String get intakeSubmissionResponseRefusal;
+
+  /// Форма подачи S4.5b: refusal + refusal_kind unmotivated — только 5.35.1 КоАП и 157 УК (D59).
+  ///
+  /// In ru, this message translates to:
+  /// **'Немотивированный отказ'**
+  String get intakeSubmissionResponseUnmotivated;
+
+  /// Форма подачи S4.5b: refusal + refusal_kind motivated — только 5.35.1 КоАП и 157 УК (D59).
+  ///
+  /// In ru, this message translates to:
+  /// **'Мотивированное определение'**
+  String get intakeSubmissionResponseMotivated;
+
+  /// Форма подачи S4.5b: ответ fulfilled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требование выполнено'**
+  String get intakeSubmissionResponseFulfilled;
+
+  /// Форма подачи S4.5b-koap: подпись под ответами у документов 5.35.1 КоАП и 157 УК.
+  ///
+  /// In ru, this message translates to:
+  /// **'От вида отказа зависит, куда жаловаться: на немотивированный — по линии ФССП, на определение — в районный суд, срок 10 суток.'**
+  String get intakeSubmissionRefusalCaption;
+
+  /// Форма подачи S4.5b: главная кнопка. SPEC AG-0019 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить подачу'**
+  String get intakeSubmissionSave;
+
+  /// Форма подачи S4.5b-edit: ссылка под кнопкой — удалить подачу после подтверждения.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить подачу'**
+  String get intakeSubmissionDelete;
+
+  /// Форма подачи S4.5b-edit: заголовок подтверждения удаления.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить подачу?'**
+  String get intakeSubmissionDeleteTitle;
+
+  /// Форма подачи S4.5b-edit: текст подтверждения удаления, title — название документа.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{title}» пропадёт из списка. Если план уже построен, его нужно будет обновить.'**
+  String intakeSubmissionDeleteText(String title);
+
+  /// Форма подачи S4.5b-edit: главная кнопка подтверждения удаления.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get intakeSubmissionDeleteAction;
+
+  /// Форма подачи S4.5b-edit: ссылка подтверждения удаления — не удалять.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get intakeSubmissionDeleteCancel;
+
+  /// Подача, документа которой нет в текущей версии каталога: вместо названия — id. Черновик — ⏳ Q24 (AG-0019).
+  ///
+  /// In ru, this message translates to:
+  /// **'{templateId} — документа нет в каталоге'**
+  String intakeSubmissionNotInCatalog(String templateId);
+
+  /// Временный выбор документа подачи (вместо S4.5a до AG-0020): заголовок шапки — как у каталога S4.5a в макете.
+  ///
+  /// In ru, this message translates to:
+  /// **'Какой документ'**
+  String get intakeDocumentPickerTitle;
+
+  /// Выбор документа подачи: заголовок ошибки загрузки каталога; текст — commonNoConnection или commonSomethingWentWrong. Черновик — ⏳ Q24 (AG-0019).
+  ///
+  /// In ru, this message translates to:
+  /// **'Список документов не загрузился'**
+  String get intakeDocumentPickerErrorTitle;
 
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///

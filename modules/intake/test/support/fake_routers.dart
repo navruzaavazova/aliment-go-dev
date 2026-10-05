@@ -1,6 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:intake/presentation/shared/intake_dialogs.dart';
+import 'package:intake/presentation/submission_form/submission_form_args.dart';
+import 'package:intake/router/document_picker_router.dart';
 import 'package:intake/router/intake_flow_router.dart';
+import 'package:intake/router/submission_form_router.dart';
+import 'package:reference/reference.dart';
 
 /// Роутер-регистратор: запоминает вызовы, никуда не ведёт. Диалог
 /// показывается по-настоящему — как в реализации навигации.
@@ -24,4 +28,49 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
 
   @override
   void leaveToCases(BuildContext context) => leaveCalls++;
+}
+
+/// Роутер формы подачи: запоминает итоги, «Изменить» отдаёт
+/// [nextDocument]. Подтверждение удаления — настоящий диалог.
+class FakeSubmissionFormRouter implements SubmissionFormRouter {
+  final List<SubmissionFormResult> results = <SubmissionFormResult>[];
+  final List<String> changeRequests = <String>[];
+  int closeCalls = 0;
+
+  /// Документ, который «выберут» в «Изменить»; `null` — ушли «назад».
+  CatalogItem? nextDocument;
+
+  @override
+  Future<CatalogItem?> changeDocument(
+    BuildContext context, {
+    required String currentId,
+  }) async {
+    changeRequests.add(currentId);
+
+    return nextDocument;
+  }
+
+  @override
+  Future<bool> confirmDelete(BuildContext context, {required String title}) =>
+      IntakeDialogs.confirmSubmissionDelete(context, title: title);
+
+  @override
+  void finish(BuildContext context, SubmissionFormResult result) =>
+      results.add(result);
+
+  @override
+  void close(BuildContext context) => closeCalls++;
+}
+
+/// Роутер выбора документа: запоминает выбранное.
+class FakeDocumentPickerRouter implements DocumentPickerRouter {
+  final List<CatalogItem> picked = <CatalogItem>[];
+  int closeCalls = 0;
+
+  @override
+  Future<void> pick(BuildContext context, CatalogItem item) async =>
+      picked.add(item);
+
+  @override
+  void close(BuildContext context) => closeCalls++;
 }

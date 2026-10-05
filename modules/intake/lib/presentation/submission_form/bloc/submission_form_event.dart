@@ -1,0 +1,60 @@
+part of 'submission_form_bloc.dart';
+
+sealed class SubmissionFormEvent extends BaseEvent {
+  const SubmissionFormEvent();
+}
+
+/// «Лично под штамп · Почтой».
+final class SubmissionFormChannelChangedEvent extends SubmissionFormEvent {
+  const SubmissionFormChannelChangedEvent(this.channel);
+
+  final SubmissionChannel channel;
+
+  @override
+  List<Object?> get props => <Object?>[channel];
+}
+
+final class SubmissionFormDateChangedEvent extends SubmissionFormEvent {
+  const SubmissionFormDateChangedEvent(this.field, this.text);
+
+  final SubmissionField field;
+  final String text;
+
+  @override
+  List<Object?> get props => <Object?>[field, text];
+}
+
+/// Строка «ЧТО ПОЛУЧИЛИ В ОТВЕТ».
+final class SubmissionFormAnswerSelectedEvent extends SubmissionFormEvent {
+  const SubmissionFormAnswerSelectedEvent(this.answer);
+
+  final SubmissionAnswer answer;
+
+  @override
+  List<Object?> get props => <Object?>[answer];
+}
+
+/// Документ выбран заново через «Изменить».
+final class SubmissionFormDocumentChangedEvent extends SubmissionFormEvent {
+  const SubmissionFormDocumentChangedEvent(this.item);
+
+  final CatalogItem item;
+
+  @override
+  List<Object?> get props => <Object?>[item];
+}
+
+/// «Сохранить подачу».
+final class SubmissionFormSaveTappedEvent extends SubmissionFormEvent {
+  const SubmissionFormSaveTappedEvent();
+}
+
+/// «Удалить подачу» — сначала подтверждение.
+final class SubmissionFormDeleteTappedEvent extends SubmissionFormEvent {
+  const SubmissionFormDeleteTappedEvent();
+}
+
+/// «Удалить» в диалоге подтверждения.
+final class SubmissionFormDeleteConfirmedEvent extends SubmissionFormEvent {
+  const SubmissionFormDeleteConfirmedEvent();
+}

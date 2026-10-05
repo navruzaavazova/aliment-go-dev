@@ -1,0 +1,262 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/presentation/shared/intake_error.dart';
+import 'package:intake/presentation/submission_form/submission_form.dart';
+import 'package:intake/presentation/submission_form/submission_form_args.dart';
+
+import '../../support/catalog_fixture.dart';
+
+void main() {
+  final today = DateTime(2026, 9, 20);
+
+  /// Новая подача [CatalogFixture.calc] — «Лично», «Ответа пока нет».
+  SubmissionForm fresh() =>
+      SubmissionForm.fromArgs(SubmissionFormArgs.create(CatalogFixture.calc));
+
+  SubmissionForm post({
+    String sent = '14.08.2024',
+    String delivered = '19.08.2024',
+  }) => fresh()
+      .withChannel(SubmissionChannel.post)
+      .withDate(SubmissionField.submittedAt, sent)
+      .withDate(SubmissionField.deliveredAt, delivered);
+
+  const formalReply = (
+    response: SubmissionResponse.formalReply,
+    refusalKind: null,
+  );
+
+  group('новая подача', () {
+    test('«Лично» и «Ответа пока нет», даты ответа нет', () {
+      final form = fresh();
+
+      expect(form.channel, SubmissionChannel.inPerson);
+      expect(form.response, SubmissionResponse.none);
+      expect(form.showsResponseAt, isFalse);
+    });
+
+    test('ответы без «Ответили по существу» — в порядке SPEC §4', () {
+      expect(fresh().answers.map((answer) => answer.response), [
+        SubmissionResponse.none,
+        SubmissionResponse.formalReply,
+        SubmissionResponse.refusal,
+        SubmissionResponse.fulfilled,
+      ]);
+    });
+
+    test('5.35.1 КоАП — вместо «Отказ» два вида отказа', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.create(CatalogFixture.koap),
+      );
+
+      expect(form.isRefusalSplit, isTrue);
+      expect(form.answers.map((answer) => answer.refusalKind), [
+        null,
+        null,
+        RefusalKind.unmotivated,
+        RefusalKind.motivated,
+        null,
+      ]);
+    });
+  });
+
+  group('validate (SPEC §5)', () {
+    test('лично — одна дата, пустая: «без даты не посчитать»', () {
+      expect(fresh().validate(today: today), {
+        SubmissionField.submittedAt: IntakeError.submittedAtMissing,
+      });
+    });
+
+    test('почтой — обе даты обязательны', () {
+      final form = fresh().withChannel(SubmissionChannel.post);
+
+      expect(form.validate(today: today), {
+        SubmissionField.submittedAt: IntakeError.submittedAtMissing,
+        SubmissionField.deliveredAt: IntakeError.deliveredAtMissing,
+      });
+    });
+
+    test('вручение раньше отправки', () {
+      expect(post(delivered: '10.08.2024').validate(today: today), {
+        SubmissionField.deliveredAt: IntakeError.deliveredBeforeSent,
+      });
+    });
+
+    test('ответ раньше вручения; лично — раньше подачи', () {
+      final byPost = post()
+          .withAnswer(formalReply)
+          .withDate(SubmissionField.responseAt, '18.08.2024');
+      final inPerson = fresh()
+          .withDate(SubmissionField.submittedAt, '01.06.2024')
+          .withAnswer(formalReply)
+          .withDate(SubmissionField.responseAt, '31.05.2024');
+
+      expect(byPost.validate(today: today), {
+        SubmissionField.responseAt: IntakeError.responseBeforeDelivered,
+      });
+      expect(inPerson.validate(today: today), {
+        SubmissionField.responseAt: IntakeError.responseBeforeDelivered,
+      });
+    });
+
+    test('ответ в день вручения — можно', () {
+      final form = post()
+          .withAnswer(formalReply)
+          .withDate(SubmissionField.responseAt, '19.08.2024');
+
+      expect(form.validate(today: today), isEmpty);
+    });
+
+    test('дата позже сегодняшней и несуществующая дата', () {
+      final form = post(sent: '21.09.2026', delivered: '31.02.2024');
+
+      expect(form.validate(today: today), {
+        SubmissionField.submittedAt: IntakeError.dateInFuture,
+        SubmissionField.deliveredAt: IntakeError.dateInvalid,
+      });
+    });
+
+    test('ответ выбран, «Дата ответа» пустая', () {
+      final form = fresh()
+          .withDate(SubmissionField.submittedAt, '01.06.2024')
+          .withAnswer(formalReply);
+
+      expect(form.validate(today: today), {
+        SubmissionField.responseAt: IntakeError.responseAtMissing,
+      });
+    });
+
+    test('«Ответа пока нет» — дату ответа не проверяем, даже введённую', () {
+      final form = fresh()
+          .withDate(SubmissionField.submittedAt, '01.06.2024')
+          .withDate(SubmissionField.responseAt, '31.02.2024');
+
+      expect(form.validate(today: today), isEmpty);
+    });
+
+    test('лично — дата вручения не проверяется, даже введённая', () {
+      final form = post(delivered: '01.01.2000')
+          .withChannel(SubmissionChannel.inPerson);
+
+      expect(form.validate(today: today), isEmpty);
+    });
+  });
+
+  group('смена документа', () {
+    final refusal = fresh()
+        .withDate(SubmissionField.submittedAt, '01.06.2024')
+        .withAnswer((response: SubmissionResponse.refusal, refusalKind: null));
+
+    test('обычный → КоАП: «Отказ» снят, ошибка «выберите вид отказа»', () {
+      final form = refusal.withDocument(CatalogFixture.koap);
+
+      expect(form.response, isNull);
+      expect(form.templateId, CatalogFixture.koap.id);
+      expect(form.submittedAt, '01.06.2024');
+      expect(form.validate(today: today), {
+        SubmissionField.response: IntakeError.refusalKindMissing,
+      });
+    });
+
+    test('КоАП → обычный: вид отказа стёрт, «Отказ» остался', () {
+      final form = refusal
+          .withDocument(CatalogFixture.koap)
+          .withAnswer((
+            response: SubmissionResponse.refusal,
+            refusalKind: RefusalKind.motivated,
+          ))
+          .withDocument(CatalogFixture.complaint);
+
+      expect(form.answer, (
+        response: SubmissionResponse.refusal,
+        refusalKind: null,
+      ));
+    });
+  });
+
+  group('toSubmission', () {
+    test('лично: delivered_at = submitted_at, ответа нет — без даты', () {
+      final submission = fresh()
+          .withDate(SubmissionField.submittedAt, '01.06.2024')
+          .withDate(SubmissionField.responseAt, '05.06.2024')
+          .toSubmission();
+
+      expect(
+        submission,
+        Submission(
+          templateId: CatalogFixture.calc.id,
+          submittedAt: DateTime(2024, 6),
+          deliveredAt: DateTime(2024, 6),
+          channel: SubmissionChannel.inPerson,
+        ),
+      );
+    });
+
+    test('почтой, мотивированное определение по 157 УК', () {
+      final submission =
+          SubmissionForm.fromArgs(SubmissionFormArgs.create(CatalogFixture.uk))
+              .withChannel(SubmissionChannel.post)
+              .withDate(SubmissionField.submittedAt, '14.08.2024')
+              .withDate(SubmissionField.deliveredAt, '19.08.2024')
+              .withAnswer((
+                response: SubmissionResponse.refusal,
+                refusalKind: RefusalKind.motivated,
+              ))
+              .withDate(SubmissionField.responseAt, '02.09.2024')
+              .toSubmission();
+
+      expect(submission.channel, SubmissionChannel.post);
+      expect(submission.deliveredAt, DateTime(2024, 8, 19));
+      expect(submission.response, SubmissionResponse.refusal);
+      expect(submission.refusalKind, RefusalKind.motivated);
+      expect(submission.responseAt, DateTime(2024, 9, 2));
+    });
+  });
+
+  group('правка', () {
+    test('поля подачи на месте; лично — без даты вручения в форме', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(
+          submission: Submission(
+            templateId: CatalogFixture.koap.id,
+            submittedAt: DateTime(2024, 7, 3),
+            deliveredAt: DateTime(2024, 7, 3),
+            channel: SubmissionChannel.inPerson,
+            response: SubmissionResponse.refusal,
+            responseAt: DateTime(2024, 7, 17),
+            refusalKind: RefusalKind.motivated,
+          ),
+          item: CatalogFixture.koap,
+        ),
+      );
+
+      expect(form.submittedAt, '03.07.2024');
+      expect(form.deliveredAt, isEmpty);
+      expect(form.answer, (
+        response: SubmissionResponse.refusal,
+        refusalKind: RefusalKind.motivated,
+      ));
+      expect(form.responseAt, '17.07.2024');
+    });
+
+    test('«ответили по существу» — в форме ответа нет, ответ не выбран', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(
+          submission: Submission(
+            templateId: CatalogFixture.calc.id,
+            submittedAt: DateTime(2024, 6),
+            deliveredAt: DateTime(2024, 6),
+            channel: SubmissionChannel.inPerson,
+            response: SubmissionResponse.reply,
+          ),
+          item: CatalogFixture.calc,
+        ),
+      );
+
+      expect(form.response, isNull);
+      expect(form.validate(today: today), {
+        SubmissionField.response: IntakeError.responseMissing,
+      });
+    });
+  });
+}

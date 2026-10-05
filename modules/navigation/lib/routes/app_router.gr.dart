@@ -442,6 +442,109 @@ class StartRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [SubmissionDocumentPickerScreenWrapper]
+class SubmissionDocumentPickerRoute
+    extends PageRouteInfo<SubmissionDocumentPickerRouteArgs> {
+  SubmissionDocumentPickerRoute({
+    String? currentId,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         SubmissionDocumentPickerRoute.name,
+         args: SubmissionDocumentPickerRouteArgs(
+           currentId: currentId,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'SubmissionDocumentPickerRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<SubmissionDocumentPickerRouteArgs>(
+        orElse: () => const SubmissionDocumentPickerRouteArgs(),
+      );
+      return SubmissionDocumentPickerScreenWrapper(
+        currentId: args.currentId,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class SubmissionDocumentPickerRouteArgs {
+  const SubmissionDocumentPickerRouteArgs({this.currentId, this.key});
+
+  final String? currentId;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'SubmissionDocumentPickerRouteArgs{currentId: $currentId, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SubmissionDocumentPickerRouteArgs) return false;
+    return currentId == other.currentId && key == other.key;
+  }
+
+  @override
+  int get hashCode => currentId.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [SubmissionFormScreenWrapper]
+class SubmissionFormRoute extends PageRouteInfo<SubmissionFormRouteArgs> {
+  SubmissionFormRoute({
+    required SubmissionFormArgs args,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         SubmissionFormRoute.name,
+         args: SubmissionFormRouteArgs(args: args, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'SubmissionFormRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<SubmissionFormRouteArgs>();
+      return SubmissionFormScreenWrapper(args: args.args, key: args.key);
+    },
+  );
+}
+
+class SubmissionFormRouteArgs {
+  const SubmissionFormRouteArgs({required this.args, this.key});
+
+  final SubmissionFormArgs args;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'SubmissionFormRouteArgs{args: $args, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SubmissionFormRouteArgs) return false;
+    return args == other.args && key == other.key;
+  }
+
+  @override
+  int get hashCode => args.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [TurnScreenWrapper]
 class TurnRoute extends PageRouteInfo<TurnRouteArgs> {
   TurnRoute({

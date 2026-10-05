@@ -2,11 +2,14 @@ import 'package:common_base/di.dart';
 import 'package:intake/di/intake_di_module.dart';
 import 'package:intake/domain/services/clock.dart';
 import 'package:intake/presentation/children/bloc/children_bloc.dart';
+import 'package:intake/presentation/document_picker/bloc/document_picker_bloc.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
+import 'package:intake/presentation/submission_form/bloc/submission_form_bloc.dart';
+import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:intake/presentation/submissions/bloc/submissions_bloc.dart';
 import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 
@@ -67,6 +70,12 @@ class IntakeTestDiModule extends IntakeDiModule {
           clock: mocks.clock,
         ),
       )
-      ..registerFactory(() => SubmissionsBloc(saver: getIt<IntakeStepSaver>()));
+      ..registerFactory(() => SubmissionsBloc(saver: getIt<IntakeStepSaver>()))
+      ..registerFactoryParam<SubmissionFormBloc, SubmissionFormArgs, void>(
+        (args, _) => SubmissionFormBloc(args: args, clock: mocks.clock),
+      )
+      ..registerFactory(
+        () => DocumentPickerBloc(loadCatalog: mocks.loadCatalog),
+      );
   }
 }
