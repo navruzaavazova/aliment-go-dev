@@ -763,7 +763,7 @@
   },
   "intakeSubmissionsToSituation": "К описанию ситуации",
   "@intakeSubmissionsToSituation": {
-    "description": "S4.5 с подачами: липкая кнопка — сохранить шаг и к ситуации S5 (AG-0016). Включится со списком подач; пустой S4.5 — intakeSubmissionsSkip."
+    "description": "S4.5 · список: липкая кнопка — сохранить шаг и к ситуации S5 (AG-0016, AG-0019); пустой S4.5 — intakeSubmissionsSkip."
   },
   "intakeErrorSubmittedAtMissing": "Без даты не посчитать, сколько ждать ответа",
   "@intakeErrorSubmittedAtMissing": {
@@ -914,6 +914,63 @@
   "intakeDocumentPickerErrorTitle": "Список документов не загрузился",
   "@intakeDocumentPickerErrorTitle": {
     "description": "Выбор документа подачи: заголовок ошибки загрузки каталога; текст — commonNoConnection или commonSomethingWentWrong. Черновик — ⏳ Q24 (AG-0019)."
+  },
+  "intakeSubmissionsListSubtitle": "Что уже подавали приставу. Мы не предложим подать то же самое повторно, а по отпискам сразу пойдём в жалобу.",
+  "@intakeSubmissionsListSubtitle": {
+    "description": "S4.5 · список: подзаголовок над карточкой подач. s45-list-spec §3."
+  },
+  "intakeSubmissionRowInPerson": "Подано лично {date}",
+  "@intakeSubmissionRowInPerson": {
+    "description": "S4.5 · список: канал и дата подачи в строке. s45-list-spec §3.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "01.06.2024"
+      }
+    }
+  },
+  "intakeSubmissionRowPost": "Почтой {date}",
+  "@intakeSubmissionRowPost": {
+    "description": "S4.5 · список: канал и дата отправки в строке. s45-list-spec §3.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "14.08.2024"
+      }
+    }
+  },
+  "intakeSubmissionPillNone": "Ответа нет",
+  "@intakeSubmissionPillNone": {
+    "description": "S4.5 · пилюля ответа none, тон inProgress; капс делает StatusPill."
+  },
+  "intakeSubmissionPillFormalReply": "Отписка",
+  "@intakeSubmissionPillFormalReply": {
+    "description": "S4.5 · пилюля ответа formal_reply, тон deadEnd."
+  },
+  "intakeSubmissionPillRefusal": "Отказ",
+  "@intakeSubmissionPillRefusal": {
+    "description": "S4.5 · пилюля ответа refusal (и немотивированный отказ), тон deadEnd. Нет в словаре статусов — ⏳ Q23."
+  },
+  "intakeSubmissionPillMotivated": "Определение",
+  "@intakeSubmissionPillMotivated": {
+    "description": "S4.5 · пилюля refusal + refusal_kind motivated, тон deadEnd. Нет в словаре статусов — ⏳ Q23."
+  },
+  "intakeSubmissionPillFulfilled": "Выполнено",
+  "@intakeSubmissionPillFulfilled": {
+    "description": "S4.5 · пилюля ответа fulfilled, тон done. Нет в словаре статусов — ⏳ Q23."
+  },
+  "intakeSubmissionPillWithDate": "{label} · {date}",
+  "@intakeSubmissionPillWithDate": {
+    "description": "S4.5 · пилюля с датой ответа: «Отписка · 20.06.2024».",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String",
+        "example": "20.06.2024"
+      }
+    }
   },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {

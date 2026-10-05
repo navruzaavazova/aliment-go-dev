@@ -1096,7 +1096,7 @@ abstract class AppLocalizations {
   /// **'Ничего не подавали — к ситуации'**
   String get intakeSubmissionsSkip;
 
-  /// S4.5 с подачами: липкая кнопка — сохранить шаг и к ситуации S5 (AG-0016). Включится со списком подач; пустой S4.5 — intakeSubmissionsSkip.
+  /// S4.5 · список: липкая кнопка — сохранить шаг и к ситуации S5 (AG-0016, AG-0019); пустой S4.5 — intakeSubmissionsSkip.
   ///
   /// In ru, this message translates to:
   /// **'К описанию ситуации'**
@@ -1311,6 +1311,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Список документов не загрузился'**
   String get intakeDocumentPickerErrorTitle;
+
+  /// S4.5 · список: подзаголовок над карточкой подач. s45-list-spec §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что уже подавали приставу. Мы не предложим подать то же самое повторно, а по отпискам сразу пойдём в жалобу.'**
+  String get intakeSubmissionsListSubtitle;
+
+  /// S4.5 · список: канал и дата подачи в строке. s45-list-spec §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подано лично {date}'**
+  String intakeSubmissionRowInPerson(String date);
+
+  /// S4.5 · список: канал и дата отправки в строке. s45-list-spec §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почтой {date}'**
+  String intakeSubmissionRowPost(String date);
+
+  /// S4.5 · пилюля ответа none, тон inProgress; капс делает StatusPill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответа нет'**
+  String get intakeSubmissionPillNone;
+
+  /// S4.5 · пилюля ответа formal_reply, тон deadEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отписка'**
+  String get intakeSubmissionPillFormalReply;
+
+  /// S4.5 · пилюля ответа refusal (и немотивированный отказ), тон deadEnd. Нет в словаре статусов — ⏳ Q23.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ'**
+  String get intakeSubmissionPillRefusal;
+
+  /// S4.5 · пилюля refusal + refusal_kind motivated, тон deadEnd. Нет в словаре статусов — ⏳ Q23.
+  ///
+  /// In ru, this message translates to:
+  /// **'Определение'**
+  String get intakeSubmissionPillMotivated;
+
+  /// S4.5 · пилюля ответа fulfilled, тон done. Нет в словаре статусов — ⏳ Q23.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнено'**
+  String get intakeSubmissionPillFulfilled;
+
+  /// S4.5 · пилюля с датой ответа: «Отписка · 20.06.2024».
+  ///
+  /// In ru, this message translates to:
+  /// **'{label} · {date}'**
+  String intakeSubmissionPillWithDate(String label, String date);
 
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///

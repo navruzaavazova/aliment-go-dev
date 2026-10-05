@@ -71,7 +71,11 @@ class IntakeFlowView extends StatelessWidget {
               ? const Scaffold()
               : _Shell(
                   state: state,
-                  body: _StepBody(step: state.step, module: module),
+                  body: _StepBody(
+                    step: state.step,
+                    module: module,
+                    router: router,
+                  ),
                 ),
         ),
       );
@@ -207,10 +211,17 @@ class _StepSwitcher extends StatelessWidget {
 
 /// Экран шага — тело в оболочке, со своим блоком в скоупе анкеты.
 class _StepBody extends StatelessWidget {
-  const _StepBody({required this.step, required this.module});
+  const _StepBody({
+    required this.step,
+    required this.module,
+    required this.router,
+  });
 
   final IntakeStep step;
   final IntakeDiModule module;
+
+  /// Подачи шага 5 открываются поверх анкеты — роутером анкеты.
+  final IntakeFlowRouter router;
 
   @override
   Widget build(BuildContext context) => switch (step) {
@@ -218,6 +229,6 @@ class _StepBody extends StatelessWidget {
     IntakeStep.children => ChildrenScreen(module: module),
     IntakeStep.writ => WritScreen(module: module),
     IntakeStep.enforcement => EnforcementScreen(module: module),
-    IntakeStep.submissions => SubmissionsScreen(module: module),
+    IntakeStep.submissions => SubmissionsScreen(router: router, module: module),
   };
 }

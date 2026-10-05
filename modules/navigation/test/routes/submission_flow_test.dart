@@ -1,35 +1,14 @@
 import 'dart:async';
 
 import 'package:alimony_core/alimony_core.dart';
-import 'package:common_base/di.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/intake.dart';
 import 'package:navigation/routes/app_router.dart';
-import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import '../support/fake_catalog.dart';
 import '../support/pump_navigation.dart';
-
-/// Каталог без сети: два документа, второй — по 5.35.1 КоАП.
-class _FakeCatalogRepository implements CatalogRepository {
-  static const calc = CatalogItem(
-    id: 'pet_debt_calc',
-    title: 'Ходатайство о расчёте задолженности',
-    hasTemplate: true,
-    category: 'base_petitions',
-  );
-  static const koap = CatalogItem(
-    id: 'req_koap_5_35_1',
-    title: 'Заявление по 5.35.1 КоАП',
-    hasTemplate: true,
-    category: 'koap_5_35_1',
-  );
-
-  @override
-  Future<Catalog> get({Set<String> ensureIds = const {}}) async =>
-      Catalog(version: 'v-test', items: const [calc, koap]);
-}
 
 /// Выбор документа и форма подачи S4.5b поверх списка дел — на настоящем
 /// графе роутов (AG-0019).
@@ -40,9 +19,7 @@ void main() {
     tokensService = MockTokensService();
     await setUpNavigationDi(tokensService);
     stubSession(tokensService, isLive: false);
-    GetIt.instance
-      ..unregister<CatalogRepository>()
-      ..registerFactory<CatalogRepository>(_FakeCatalogRepository.new);
+    useFakeCatalog();
   });
 
   Future<void> tapText(WidgetTester tester, String text) async {
@@ -62,7 +39,7 @@ void main() {
     final result = openPicker(router);
     await tester.pumpAndSettle();
 
-    await tapText(tester, _FakeCatalogRepository.calc.title);
+    await tapText(tester, FakeCatalogRepository.calc.title);
     expect(stackOf(router).last, SubmissionFormRoute.name);
 
     await tester.enterText(find.byType(EditableText).first, '01062024');
@@ -73,7 +50,7 @@ void main() {
       await result,
       SubmissionSaved(
         Submission(
-          templateId: _FakeCatalogRepository.calc.id,
+          templateId: FakeCatalogRepository.calc.id,
           submittedAt: DateTime(2024, 6),
           deliveredAt: DateTime(2024, 6),
           channel: SubmissionChannel.inPerson,
@@ -89,7 +66,7 @@ void main() {
     unawaited(openPicker(router));
     await tester.pumpAndSettle();
 
-    await tapText(tester, _FakeCatalogRepository.calc.title);
+    await tapText(tester, FakeCatalogRepository.calc.title);
     await tester.tap(find.byIcon(AlgIcons.arrowBack));
     await tester.pumpAndSettle();
 
@@ -105,7 +82,7 @@ void main() {
     final router = await pumpToCases(tester);
     unawaited(openPicker(router));
     await tester.pumpAndSettle();
-    await tapText(tester, _FakeCatalogRepository.calc.title);
+    await tapText(tester, FakeCatalogRepository.calc.title);
 
     await tapText(tester, 'Изменить');
     expect(stackOf(router).last, SubmissionDocumentPickerRoute.name);
@@ -115,21 +92,21 @@ void main() {
           .widget<SheetOptionRow>(
             find.widgetWithText(
               SheetOptionRow,
-              _FakeCatalogRepository.calc.title,
+              FakeCatalogRepository.calc.title,
             ),
           )
           .selected,
       isTrue,
     );
 
-    await tapText(tester, _FakeCatalogRepository.koap.title);
+    await tapText(tester, FakeCatalogRepository.koap.title);
 
     expect(stackOf(router), <String?>[
       CasesStubRoute.name,
       SubmissionDocumentPickerRoute.name,
       SubmissionFormRoute.name,
     ]);
-    expect(find.text(_FakeCatalogRepository.koap.title), findsOneWidget);
+    expect(find.text(FakeCatalogRepository.koap.title), findsOneWidget);
     expect(find.text('Немотивированный отказ'), findsOneWidget);
   });
 
@@ -141,12 +118,12 @@ void main() {
       SubmissionFormRoute(
         args: SubmissionFormArgs.edit(
           submission: Submission(
-            templateId: _FakeCatalogRepository.calc.id,
+            templateId: FakeCatalogRepository.calc.id,
             submittedAt: DateTime(2024, 6),
             deliveredAt: DateTime(2024, 6),
             channel: SubmissionChannel.inPerson,
           ),
-          item: _FakeCatalogRepository.calc,
+          item: FakeCatalogRepository.calc,
         ),
       ),
     );

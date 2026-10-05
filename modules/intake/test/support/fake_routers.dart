@@ -28,6 +28,29 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
 
   @override
   void leaveToCases(BuildContext context) => leaveCalls++;
+
+  /// Итог следующей формы подачи; `null` — «назад».
+  SubmissionFormResult? nextFormResult;
+
+  int addCalls = 0;
+  final List<SubmissionFormArgs> editRequests = <SubmissionFormArgs>[];
+
+  @override
+  Future<SubmissionFormResult?> addSubmission(BuildContext context) async {
+    addCalls++;
+
+    return nextFormResult;
+  }
+
+  @override
+  Future<SubmissionFormResult?> editSubmission(
+    BuildContext context,
+    SubmissionFormArgs args,
+  ) async {
+    editRequests.add(args);
+
+    return nextFormResult;
+  }
 }
 
 /// Роутер формы подачи: запоминает итоги, «Изменить» отдаёт

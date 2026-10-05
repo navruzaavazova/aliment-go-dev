@@ -717,6 +717,40 @@ class AppLocalizationsRu extends AppLocalizations {
       'Список документов не загрузился';
 
   @override
+  String get intakeSubmissionsListSubtitle =>
+      'Что уже подавали приставу. Мы не предложим подать то же самое повторно, а по отпискам сразу пойдём в жалобу.';
+
+  @override
+  String intakeSubmissionRowInPerson(String date) {
+    return 'Подано лично $date';
+  }
+
+  @override
+  String intakeSubmissionRowPost(String date) {
+    return 'Почтой $date';
+  }
+
+  @override
+  String get intakeSubmissionPillNone => 'Ответа нет';
+
+  @override
+  String get intakeSubmissionPillFormalReply => 'Отписка';
+
+  @override
+  String get intakeSubmissionPillRefusal => 'Отказ';
+
+  @override
+  String get intakeSubmissionPillMotivated => 'Определение';
+
+  @override
+  String get intakeSubmissionPillFulfilled => 'Выполнено';
+
+  @override
+  String intakeSubmissionPillWithDate(String label, String date) {
+    return '$label · $date';
+  }
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override

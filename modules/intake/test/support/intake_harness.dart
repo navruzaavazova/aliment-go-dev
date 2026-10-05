@@ -41,6 +41,8 @@ class IntakeHarness {
         SyncSynced(caseId, caseTitle: caseTitle),
       ),
     );
+    when(() => mocks.saveSubmissions(any()))
+        .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
     when(() => mocks.loadCatalog(any())).thenAnswer(
       (_) async => Result<AppFailure, Catalog>.success(CatalogFixture.catalog),
     );
@@ -53,6 +55,7 @@ class IntakeHarness {
     BaseDiModule.resetLaunchedScopes();
     registerFallbackValue(const EmptyUseCaseParams());
     registerFallbackValue(<String>{});
+    registerFallbackValue(const IntakeDraft());
     registerFallbackValue(
       const SaveIntakeStepParams(
         draft: IntakeDraft(),

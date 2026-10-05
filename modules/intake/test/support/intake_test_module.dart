@@ -70,7 +70,14 @@ class IntakeTestDiModule extends IntakeDiModule {
           clock: mocks.clock,
         ),
       )
-      ..registerFactory(() => SubmissionsBloc(saver: getIt<IntakeStepSaver>()))
+      ..registerFactory(
+        () => SubmissionsBloc(
+          session: getIt<IntakeSession>(),
+          saver: getIt<IntakeStepSaver>(),
+          saveSubmissions: mocks.saveSubmissions,
+          loadCatalog: mocks.loadCatalog,
+        ),
+      )
       ..registerFactoryParam<SubmissionFormBloc, SubmissionFormArgs, void>(
         (args, _) => SubmissionFormBloc(args: args, clock: mocks.clock),
       )

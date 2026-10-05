@@ -130,7 +130,14 @@ class IntakeDiModule extends BaseDiModule {
           clock: getIt<Clock>(),
         ),
       )
-      ..registerFactory(() => SubmissionsBloc(saver: getIt<IntakeStepSaver>()))
+      ..registerFactory(
+        () => SubmissionsBloc(
+          session: getIt<IntakeSession>(),
+          saver: getIt<IntakeStepSaver>(),
+          saveSubmissions: getIt<SaveSubmissionsUseCase>(),
+          loadCatalog: getIt<LoadCatalogUseCase>(),
+        ),
+      )
       ..registerFactoryParam<SubmissionFormBloc, SubmissionFormArgs, void>(
         (args, _) => SubmissionFormBloc(args: args, clock: getIt<Clock>()),
       )
