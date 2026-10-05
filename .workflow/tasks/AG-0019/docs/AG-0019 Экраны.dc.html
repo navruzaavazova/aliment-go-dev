@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 34px;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:4px var(--olz-screen-padding) 12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding);display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-error{background:var(--olz-tint-error);border:1px solid var(--olz-border-error);color:var(--olz-error)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.hair{height:1px;margin-left:46px;background:var(--olz-outline-variant)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.sub{margin:4px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fpill{display:inline-flex;align-items:center;height:48px;padding:0 18px;border-radius:var(--olz-radius-pill);background:var(--olz-container-high);border:1px solid var(--olz-outline-variant);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-muted)}
+.pill-success{background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)}
+.h2{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.dlg-scrim{position:absolute;inset:0;background:var(--olz-scrim);display:flex;align-items:center;justify-content:center;padding:0 24px}
+.dlg{width:100%;box-sizing:border-box;background:var(--olz-container-low);border-radius:var(--olz-radius-card);padding:22px 20px 18px;box-shadow:0 16px 44px var(--olz-sheet-shadow-color);text-align:center}
+.dlg-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto}
+.fpill-on{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary);font:var(--olz-text-chip)}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0019 · Форма подачи S4.5b</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Форма подачи на шаге 5 анкеты: документ, канал, даты и ответ пристава. Каталог S4.5a, из которого выбирается документ, — задача AG-0020.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#s44">S4.5</a> — откуда открывается форма · <a href="#s45a">S4.5b</a> — исходные кадры формы · <a href="#s45new">S4.5b · дорисовано</a> — недостающие состояния. Спецификация: SPEC.md.</p>
+
+<section class="sec" id="s44">
+<h2 class="sec-h"><a class="oid" href="#s44">S4.5</a>Что уже подавалось</h2>
+<p class="sec-d">Шаг 5 из 5 анкеты: откуда открывается форма и куда она возвращает. Сам экран — задача AG-0009.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr5 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr100 }}" hint-size="100%,4px"></x-import></div></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 var(--olz-screen-padding) 80px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.EmptyState" dc-props="{{ emptySubs }}" hint-size="100%,240px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSkip }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5 · пусто</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr5 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr100 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="scroll">
+<p class="sub" style="margin:2px 0 0">Что уже подавали приставу. Мы не предложим подать то же самое повторно, а по отпискам сразу пойдём в жалобу.</p>
+<div class="glass" style="overflow:hidden">
+<div class="kv" style="align-items:flex-start"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted);margin-top:2px">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство о расчёте задолженности</p><p style="margin:3px 0 6px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Подано лично 01.06.2024</p><span class="pill pill-error">ОТПИСКА · 20.06.2024</span></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+<div class="hair"></div>
+<div class="kv" style="align-items:flex-start"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted);margin-top:2px">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Заявление о ходе производства</p><p style="margin:3px 0 6px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Почтой 14.08.2024</p><span class="pill pill-neutral">ОТВЕТА НЕТ</span></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnAddSub }}" hint-size="100%,50px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnToSituation }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5 · список подач</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s45a">
+<h2 class="sec-h"><a class="oid" href="#s45a">S4.5b</a>Подача: форма</h2>
+<p class="sec-d">Подача — это факт: какой документ уже ушёл приставу, когда и что пришло в ответ. Поля по модели: <b>template_id</b>, <b>submitted_at</b>, <b>channel</b> (лично или почтой), <b>delivered_at</b> для почты, <b>response</b> и <b>response_at</b>. Канал определяет, какую дату спрашивать. Госуслуги каналом не предлагаются.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSub }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass">
+<div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство о расчёте задолженности</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Базовые ходатайства</p></div><span style="font:var(--olz-text-chip);color:var(--olz-accent-text)">Изменить</span></div>
+</div>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChan }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата подачи" value="01.06.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibChannel }}" hint-size="100%,72px"></x-import>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5b · лично, ответа нет</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSub }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass">
+<div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Жалоба начальнику ОСП</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Жалобы</p></div><span style="font:var(--olz-text-chip);color:var(--olz-accent-text)">Изменить</span></div>
+</div>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChanPost }}" hint-size="100%,36px"></x-import>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата отправки" value="14.08.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата вручения" value="19.08.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата ответа" value="05.09.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5b · почтой, отписка</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s45new">
+<h2 class="sec-h"><a class="oid" href="#s45new">S4.5b · дорисовано</a>Форма подачи: недостающие состояния</h2>
+<p class="sec-d">Шесть кадров по SPEC.md: два вида отказа для 5.35.1 и 157 УК, правка и удаление подачи, документ своими словами, ошибка даты и список S4.5 со всеми пилюлями ответа. Каркас, компоненты и тексты — те же, что в кадрах выше.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSub }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass">
+<div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Заявление о привлечении к административной ответственности (5.35.1 КоАП)</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">5.35.1 КоАП РФ</p></div><span style="font:var(--olz-text-chip);color:var(--olz-accent-text)">Изменить</span></div>
+</div>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChan }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата подачи" value="03.07.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Немотивированный отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Мотивированное определение" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+<p class="sub" style="margin:-2px 4px 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">От вида отказа зависит, куда жаловаться: на немотивированный — по линии ФССП, на определение — в районный суд, срок 10 суток.</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата ответа" value="17.07.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5b-koap · 5.35.1, мотивированное определение</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSub }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass">
+<div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство о расчёте задолженности</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Расчёт задолженности и неустойка</p></div><span style="font:var(--olz-text-chip);color:var(--olz-accent-text)">Изменить</span></div>
+</div>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChan }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата подачи" value="01.06.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата ответа" value="20.06.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="sticky" style="padding-bottom:30px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import>
+<a href="#s45new" style="display:flex;align-items:center;justify-content:center;min-height:var(--olz-min-touch);margin-top:2px;font:var(--olz-text-chip);color:var(--olz-error)">Удалить подачу</a>
+</div>
+</div>
+</x-import>
+<div class="mono">S4.5b-edit · правка сохранённой подачи</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSub }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass">
+<div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство о расчёте задолженности</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Расчёт задолженности и неустойка</p></div><span style="font:var(--olz-text-chip);color:var(--olz-accent-text)">Изменить</span></div>
+</div>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChan }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата подачи" value="01.06.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+</div>
+<div class="sticky" style="padding-bottom:30px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import>
+<a href="#s45new" style="display:flex;align-items:center;justify-content:center;min-height:var(--olz-min-touch);margin-top:2px;font:var(--olz-text-chip);color:var(--olz-error)">Удалить подачу</a>
+</div>
+<div class="dlg-scrim">
+<div class="dlg">
+<span class="dlg-ic" style="background:var(--olz-tint-error);border:1px solid var(--olz-border-error)"><span class="msr" style="font-size:26px;color:var(--olz-error)">delete</span></span>
+<p class="h2" style="margin-top:14px">Удалить подачу?</p>
+<p class="sub">«Ходатайство о расчёте задолженности» пропадёт из списка. Если план уже построен, его нужно будет обновить.</p>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDelete }}" hint-size="100%,54px"></x-import>
+<a href="#s45new" style="text-align:center;font:var(--olz-text-caption);min-height:var(--olz-min-touch);display:flex;align-items:center;justify-content:center">Отмена</a>
+</div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono">S4.5b-edit · подтверждение удаления</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSub }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Что подавали" value="Заявление об ознакомлении с материалами ИП" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="sub" style="margin:-4px 4px 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Без шаблона: подачу учтём в разборе, но собрать такой документ приложение не сможет. <a href="#s45a">Выбрать из каталога</a></p>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChanPost }}" hint-size="100%,36px"></x-import>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата отправки" value="02.09.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата вручения" value="06.09.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibChannel }}" hint-size="100%,72px"></x-import>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5b-free · документ своими словами, почтой</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSub }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass">
+<div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Жалоба начальнику ОСП</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Базовый алгоритм — жалобы</p></div><span style="font:var(--olz-text-chip);color:var(--olz-accent-text)">Изменить</span></div>
+</div>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChanPost }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата отправки" value="14.08.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата вручения" value="10.08.2024" state="error" error-text="Дата вручения не может быть раньше отправки" on-change="{{ noop }}" hint-size="100%,100px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibChannel }}" hint-size="100%,72px"></x-import>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5b-error · дата вручения раньше отправки</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdr5 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr100 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="scroll">
+<p class="sub" style="margin:2px 0 0">Что уже подавали приставу. Мы не предложим подать то же самое повторно, а по отпискам сразу пойдём в жалобу.</p>
+<div class="glass" style="overflow:hidden">
+<div class="kv" style="align-items:flex-start"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted);margin-top:2px">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство о расчёте задолженности</p><p style="margin:3px 0 6px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Подано лично 01.06.2024</p><span class="pill pill-error">ОТПИСКА · 20.06.2024</span></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+<div class="hair"></div>
+<div class="kv" style="align-items:flex-start"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted);margin-top:2px">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Заявление о привлечении к административной ответственности (5.35.1 КоАП)</p><p style="margin:3px 0 6px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Подано лично 03.07.2024</p><span class="pill pill-error">ОПРЕДЕЛЕНИЕ · 17.07.2024</span></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+<div class="hair"></div>
+<div class="kv" style="align-items:flex-start"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted);margin-top:2px">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Заявление о розыске</p><p style="margin:3px 0 6px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Почтой 19.08.2024</p><span class="pill pill-error">ОТКАЗ · 02.09.2024</span></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+<div class="hair"></div>
+<div class="kv" style="align-items:flex-start"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted);margin-top:2px">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство об ограничении выезда</p><p style="margin:3px 0 6px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Подано лично 05.09.2024</p><span class="pill pill-success">ВЫПОЛНЕНО · 19.09.2024</span></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+<div class="hair"></div>
+<div class="kv" style="align-items:flex-start"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted);margin-top:2px">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Заявление о ходе исполнительного производства</p><p style="margin:3px 0 6px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Почтой 23.09.2024</p><span class="pill pill-neutral">ОТВЕТА НЕТ</span></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnAddSub }}" hint-size="100%,50px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnToSituation }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S4.5 · список, все виды ответа</div>
+</div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    return {
+      t: true, f: false, noop,
+      hdr1: back('Стороны', 'Анкета · шаг 1 из 5'),
+      hdr2: back('Дети', 'Анкета · шаг 2 из 5'),
+      hdr3: back('Исполнительный документ', 'Анкета · шаг 3 из 5'),
+      hdr4: back('Производство и долг', 'Анкета · шаг 4 из 5'),
+      hdr5: back('Что уже подавалось', 'Анкета · шаг 5 из 5'),
+      tabsWrit: { items: ['Исполнительный лист', 'Судебный приказ'], selectedIndex: 0, onChanged: noop },
+      tabsEnf: { items: ['Возбуждено', 'Не возбуждено', 'Окончено'], selectedIndex: 0, onChanged: noop },
+      tabsDebt: { items: ['Точная', 'Примерная'], selectedIndex: 0, onChanged: noop },
+      btnNext: btn('Дальше', { variant: 'primary' }),
+      btnAddChild: btn('Добавить ребёнка', { variant: 'secondary', size: 'md50', leading: 'add' }),
+      btnAddSub: btn('Добавить подачу', { variant: 'secondary', size: 'md50', leading: 'add' }),
+      btnSkip: btn('Ничего не подавали — к ситуации', { variant: 'primary' }),
+      btnToSituation: btn('К описанию ситуации', { variant: 'primary' }),
+      hdrCat: back('Какой документ', 'Каталог · 76 документов'),
+      hdrSub: back('Подача', 'Что уже подавалось'),
+      btnSaveSub: btn('Сохранить подачу', { variant: 'primary' }),
+      btnDelete: btn('Удалить', { variant: 'primary' }),
+      tabsChan: { items: ['Лично под штамп', 'Почтой'], selectedIndex: 0, onChanged: noop },
+      tabsChanPost: { items: ['Лично под штамп', 'Почтой'], selectedIndex: 1, onChanged: noop },
+      ibChannel: { icon: 'info', tone: 'info', text: 'Госуслуги как канал не учитываем: подтверждением считается штамп о приёме или почтовое уведомление.' },
+      emptySubs: { illustration: 'search', title: 'Ничего не подавали?', text: 'Если вы уже писали приставу — добавьте подачи. Мы не предложим повторить то же самое, а по отпискам сразу пойдём в жалобу.', actionLabel: 'Добавить подачу', onAction: noop },
+      pr20: { value: 0.2 }, pr40: { value: 0.4 }, pr60: { value: 0.6 }, pr80: { value: 0.8 }, pr100: { value: 1 },
+    };
+  }
+}
+</script>
+</body>
+</html>
