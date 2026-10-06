@@ -11,7 +11,8 @@ import 'package:reference/domain/repository_interfaces/catalog_repository.dart';
 /// Кэш живёт `CacheEntry.ttl`, пока не сверяется с `/meta` (D54): протух —
 /// перезапрос, иначе переименование или появившийся шаблон не дошли бы
 /// до устройства. Сервер не ответил — старый кэш, если в нём есть все
-/// `ensureIds`; нет какого-то id — ошибка наверх: без него строку не собрать.
+/// `ensureIds` (и группы, если они нужны — D60); иначе ошибка наверх:
+/// без id строку не собрать, без групп — каталог S4.5a.
 class CatalogRepositoryImpl implements CatalogRepository {
   const CatalogRepositoryImpl({
     required this._remoteDataSource,
@@ -24,11 +25,17 @@ class CatalogRepositoryImpl implements CatalogRepository {
   final AppClock _clock;
 
   @override
-  Future<Catalog> get({Set<String> ensureIds = const {}}) async {
+  Future<Catalog> get({
+    Set<String> ensureIds = const {},
+    bool requireGroups = false,
+  }) async {
     final now = _clock.now();
     final entry = await _localDataSource.read();
     final cached = entry?.value.toEntity();
-    final isComplete = cached != null && cached.containsAll(ensureIds);
+    final isComplete =
+        cached != null &&
+        cached.containsAll(ensureIds) &&
+        (!requireGroups || cached.groups != null);
     if (isComplete && (entry?.isFreshAt(now) ?? false)) return cached;
 
     try {

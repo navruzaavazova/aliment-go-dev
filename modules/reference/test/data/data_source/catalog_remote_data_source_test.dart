@@ -49,6 +49,14 @@ void main() {
         'has_template',
         'category',
       ]);
+      expect(catalog.groups?.map((g) => g.code), [
+        'base_petitions',
+        'complaints',
+      ]);
+      expect(catalog.groups?.last.templateIds, [
+        'complaint_osp_head',
+        'pet_travel_ban',
+      ]);
       verify(
         () => restClient.get<CatalogResponse>(
           ReferenceUrls.catalog,
@@ -58,6 +66,20 @@ void main() {
       expect(ReferenceUrls.catalog, '/api/v1/catalog');
     },
   );
+
+  test('ответ без groups — разобран, groups null', () async {
+    whenGet().thenAnswer((invocation) async {
+      final parser =
+          invocation.namedArguments[#parser] as DataParser<CatalogResponse>;
+
+      return parser.parse({...catalogJson}..remove('groups'));
+    });
+
+    final catalog = await dataSource.get();
+
+    expect(catalog.items, hasLength(3));
+    expect(catalog.groups, isNull);
+  });
 
   test('ошибка сети пробрасывается как есть', () {
     whenGet().thenThrow(const NoConnectionFailure());

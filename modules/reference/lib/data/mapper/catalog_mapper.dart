@@ -14,5 +14,14 @@ extension CatalogMapper on CatalogResponse {
           category: item.category,
         ),
     ],
+    groups: groups
+        ?.map(
+          (group) => CatalogGroup(
+            code: group.code,
+            title: group.title,
+            templateIds: group.templateIds,
+          ),
+        )
+        .toList(),
   );
 }
