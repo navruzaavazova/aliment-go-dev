@@ -6,7 +6,7 @@ import 'package:intake/presentation/document_picker/bloc/document_picker_bloc.da
 import 'package:intake/presentation/document_picker/document_picker_view.dart';
 import 'package:intake/router/document_picker_router.dart';
 
-/// Временный выбор документа подачи — единственное место экрана, где
+/// Каталог документов подачи S4.5a — единственное место экрана, где
 /// трогают DI. Роут поверх анкеты, скоуп анкеты под ним жив.
 class DocumentPickerScreen extends StatelessWidget {
   const DocumentPickerScreen({

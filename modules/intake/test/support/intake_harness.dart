@@ -3,6 +3,7 @@ import 'package:common_base/di.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/domain/catalog_sections.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
@@ -45,6 +46,10 @@ class IntakeHarness {
         .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
     when(() => mocks.loadCatalog(any())).thenAnswer(
       (_) async => Result<AppFailure, Catalog>.success(CatalogFixture.catalog),
+    );
+    when(() => mocks.loadDocumentCatalog(any())).thenAnswer(
+      (_) async =>
+          Result<AppFailure, CatalogSections>.success(CatalogFixture.sections),
     );
   }
 
@@ -194,10 +199,12 @@ class IntakeHarness {
     );
   }
 
-  /// Временный выбор документа; [currentId] — из «Изменить» в форме.
+  /// Каталог S4.5a; [currentId] — из «Изменить» в форме.
   Future<void> pumpDocumentPicker(
     WidgetTester tester, {
     String? currentId,
+    double textScale = 1,
+    Size surfaceSize = intakeSurfaceSize,
   }) async {
     await pumpIntake(
       tester,
@@ -206,8 +213,13 @@ class IntakeHarness {
         currentId: currentId,
         module: module,
       ),
+      textScale: textScale,
+      surfaceSize: surfaceSize,
     );
-    // Каталог грузится асинхронно — ещё кадр, и список на месте.
-    await tester.pump();
+    // Каталог грузится асинхронно — ещё кадр, и список на месте; ещё
+    // один — прокрутка к документу формы после первого кадра.
+    for (var frame = 0; frame < 2; frame++) {
+      await tester.pump();
+    }
   }
 }

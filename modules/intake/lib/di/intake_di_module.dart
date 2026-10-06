@@ -148,7 +148,9 @@ class IntakeDiModule extends BaseDiModule {
         (args, _) => SubmissionFormBloc(args: args, clock: getIt<Clock>()),
       )
       ..registerFactory(
-        () => DocumentPickerBloc(loadCatalog: getIt<LoadCatalogUseCase>()),
+        () => DocumentPickerBloc(
+          loadCatalog: getIt<LoadDocumentCatalogUseCase>(),
+        ),
       );
   }
 }
