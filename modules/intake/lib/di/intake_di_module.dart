@@ -9,6 +9,7 @@ import 'package:intake/domain/services/clock.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:intake/domain/usecases/clear_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/load_catalog_use_case.dart';
+import 'package:intake/domain/usecases/load_document_catalog_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/save_submissions_use_case.dart';
@@ -76,6 +77,11 @@ class IntakeDiModule extends BaseDiModule {
       )
       ..registerFactory(
         () => LoadCatalogUseCase(catalogRepository: getIt<CatalogRepository>()),
+      )
+      ..registerFactory(
+        () => LoadDocumentCatalogUseCase(
+          catalogRepository: getIt<CatalogRepository>(),
+        ),
       )
       ..registerFactory(
         () => SyncIntakeDraftUseCase(syncService: getIt<IntakeSyncService>()),
