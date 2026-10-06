@@ -849,7 +849,7 @@ paths:
 
   /api/v1/catalog:
     get:
-      x-status: proposed # AG-0015; ждёт подтверждения бэкенда
+      x-status: proposed # AG-0015, groups — AG-0020; ждёт подтверждения бэкенда
       operationId: getCatalog
       tags: [reference]
       summary: Каталог документов текущей версии
@@ -862,6 +862,10 @@ paths:
         `/meta` для этого не нужен (AG-0015). Кэш перечитывается, когда в плане
         встретился `template_id`, которого в кэше нет. `has_template: false` — строка
         документа на S8 без статуса и без перехода на S9 (D21).
+        `groups` — разделы каталога клиента для выбора документа подачи S4.5a (AG-0020):
+        порядок групп и позиций в них — клиентский, один `template_id` может стоять
+        в нескольких группах; документ вне групп на S4.5a не показывается. Кэш без
+        `groups` (формат до AG-0020) для S4.5a непригоден — перезапрос.
         Персональных данных в каталоге нет.
       responses:
         '200':
@@ -1838,7 +1842,7 @@ components:
           type: integer
     Catalog:
       type: object
-      required: [version, items]
+      required: [version, items, groups]
       properties:
         version:
           type: string
@@ -1847,6 +1851,32 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CatalogItem'
+        groups:
+          type: array
+          description: >
+            Разделы каталога клиента 🔒 в его порядке (AG-0020). Для S4.5a: заголовок
+            группы и её документы. Капс заголовка — стиль экрана, не данные.
+          items:
+            $ref: '#/components/schemas/CatalogGroup'
+    CatalogGroup:
+      type: object
+      required: [code, title, template_ids]
+      properties:
+        code:
+          type: string
+          description: Код группы — формат, латиница `snake_case`.
+          example: base_petitions
+        title:
+          type: string
+          description: Название раздела каталога клиента, как у клиента.
+          example: Базовый алгоритм — ходатайства
+        template_ids:
+          type: array
+          description: >
+            Документы группы в порядке клиента; каждый id есть в `items`.
+            Один id может входить в несколько групп (дубли каталога).
+          items:
+            $ref: '#/components/schemas/TemplateId'
     Question:
       type: object
       required: [id, block, text, type, options, field, ask_when]

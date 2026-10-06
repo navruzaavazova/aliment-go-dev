@@ -34,4 +34,16 @@ final catalogJson = <String, dynamic>{
       category: 'complaints',
     ),
   ],
+  'groups': [
+    {
+      'code': 'base_petitions',
+      'title': 'Базовый алгоритм — ходатайства',
+      'template_ids': ['pet_travel_ban', 'req_ip_status_info'],
+    },
+    {
+      'code': 'complaints',
+      'title': 'Базовый алгоритм — жалобы',
+      'template_ids': ['complaint_osp_head', 'pet_travel_ban'],
+    },
+  ],
 };

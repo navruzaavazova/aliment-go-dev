@@ -4,13 +4,22 @@ import 'package:equatable/equatable.dart';
 /// `template_id` (D8), название строки документа на S8 берётся отсюда.
 /// Содержание — клиента 🔒, ПДн нет.
 class Catalog extends Equatable {
-  Catalog({required this.version, required List<CatalogItem> items})
-    : items = List.unmodifiable(items);
+  Catalog({
+    required this.version,
+    required List<CatalogItem> items,
+    List<CatalogGroup>? groups,
+  }) : items = List.unmodifiable(items),
+       groups = groups == null ? null : List.unmodifiable(groups);
 
   /// Версия каталога на сервере — ключ кэша на устройстве.
   final String version;
 
   final List<CatalogItem> items;
+
+  /// Разделы каталога клиента для выбора документа подачи S4.5a (D60):
+  /// порядок клиента, один документ может стоять в нескольких группах.
+  /// `null` — кэш до AG-0020: для S4.5a непригоден, S8 он не мешает.
+  final List<CatalogGroup>? groups;
 
   /// Документ по `template_id`; `null` — в этой версии каталога его нет.
   /// Перебор, а не индекс: документов — десятки.
@@ -26,7 +35,28 @@ class Catalog extends Equatable {
   bool containsAll(Iterable<String> ids) => ids.every((id) => this[id] != null);
 
   @override
-  List<Object?> get props => [version, items];
+  List<Object?> get props => [version, items, groups];
+}
+
+/// Раздел каталога клиента 🔒 (`CatalogGroup`, D60): заголовок и документы
+/// в порядке клиента. Название — данные клиента, не ARB.
+class CatalogGroup extends Equatable {
+  CatalogGroup({
+    required this.code,
+    required this.title,
+    required List<String> templateIds,
+  }) : templateIds = List.unmodifiable(templateIds);
+
+  /// Код группы — формат, латиница `snake_case`.
+  final String code;
+
+  final String title;
+
+  /// `template_id` группы в порядке клиента.
+  final List<String> templateIds;
+
+  @override
+  List<Object?> get props => [code, title, templateIds];
 }
 
 /// Документ каталога — то, что нужно строке документа на S8 и выбору

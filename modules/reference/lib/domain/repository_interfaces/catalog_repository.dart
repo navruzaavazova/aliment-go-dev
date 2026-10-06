@@ -9,5 +9,12 @@ abstract interface class CatalogRepository {
   ///
   /// Id, которого нет и в свежем каталоге, — не ошибка: строку документа
   /// решает скрыть экран.
-  Future<Catalog> get({Set<String> ensureIds = const {}});
+  ///
+  /// [requireGroups] — нужны группы каталога (S4.5a, D60): кэш без них
+  /// (до AG-0020) неполный, как без нужного id. Сервер без групп — не
+  /// ошибка репозитория: `groups == null` разбирает вызывающий.
+  Future<Catalog> get({
+    Set<String> ensureIds = const {},
+    bool requireGroups = false,
+  });
 }

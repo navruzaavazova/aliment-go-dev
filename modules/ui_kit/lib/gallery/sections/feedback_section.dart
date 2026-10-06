@@ -196,6 +196,10 @@ class FeedbackSection extends StatelessWidget {
         ),
       ),
       const GallerySpecimen(
+        label: 'EmptyKind.search: пустой поиск — только заголовок (D60)',
+        child: EmptyState(title: 'Ничего не нашли'),
+      ),
+      const GallerySpecimen(
         label: 'EmptyKind.offline: второе действие',
         child: EmptyState(
           illustration: EmptyKind.offline,

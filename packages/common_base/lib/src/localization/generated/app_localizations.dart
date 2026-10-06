@@ -1300,13 +1300,37 @@ abstract class AppLocalizations {
   /// **'{templateId} — документа нет в каталоге'**
   String intakeSubmissionNotInCatalog(String templateId);
 
-  /// Временный выбор документа подачи (вместо S4.5a до AG-0020): заголовок шапки — как у каталога S4.5a в макете.
+  /// S4.5a · каталог документов: заголовок шапки. AG-0020 SPEC §5.
   ///
   /// In ru, this message translates to:
   /// **'Какой документ'**
   String get intakeDocumentPickerTitle;
 
-  /// Выбор документа подачи: заголовок ошибки загрузки каталога; текст — commonNoConnection или commonSomethingWentWrong. Черновик — ⏳ Q24 (AG-0019).
+  /// S4.5a · каталог документов: подзаголовок шапки — число уникальных документов в группах каталога. AG-0020 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каталог · {count, plural, one{{count} документ} few{{count} документа} many{{count} документов} other{{count} документа}}'**
+  String intakeDocumentPickerSubtitle(int count);
+
+  /// S4.5a · каталог документов: подсказка поля поиска. AG-0020 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название документа'**
+  String get intakeDocumentPickerSearchHint;
+
+  /// S4.5a · каталог документов: подпись крестика поля поиска для скринридера. В макете текста нет — ⏳ Q24 (AG-0020).
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить поиск'**
+  String get intakeDocumentPickerSearchClear;
+
+  /// S4.5a · каталог документов: пустой поиск — только заголовок, без «своими словами» (Q48, D60). AG-0020 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не нашли'**
+  String get intakeDocumentPickerSearchEmpty;
+
+  /// S4.5a · каталог документов: заголовок ошибки загрузки каталога; текст — commonNoConnection или commonSomethingWentWrong. Черновик — ⏳ Q24 (AG-0019).
   ///
   /// In ru, this message translates to:
   /// **'Список документов не загрузился'**

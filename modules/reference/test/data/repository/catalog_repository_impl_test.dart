@@ -133,6 +133,68 @@ void main() {
     verifyNever(remote.get);
   });
 
+  group('requireGroups — каталог S4.5a (D60)', () {
+    test('кэш до AG-0020 без groups — с сервера, кэш перезаписан', () async {
+      storage.values[cacheKey] = cachedCatalog();
+      when(remote.get).thenAnswer((_) async => serverCatalog);
+
+      final catalog = await repository().get(requireGroups: true);
+
+      expect(catalog.version, 'v1');
+      expect(catalog.groups, hasLength(2));
+      expect(
+        catalog.groups?.first,
+        CatalogGroup(
+          code: 'base_petitions',
+          title: 'Базовый алгоритм — ходатайства',
+          templateIds: const ['pet_travel_ban', 'req_ip_status_info'],
+        ),
+      );
+      expect(stored()['value'], contains('groups'));
+    });
+
+    test('кэш без groups, сети нет — ошибка наверх', () async {
+      storage.values[cacheKey] = cachedCatalog();
+      when(remote.get).thenThrow(const NoConnectionFailure());
+
+      await expectLater(
+        repository().get(requireGroups: true),
+        throwsA(isA<NoConnectionFailure>()),
+      );
+    });
+
+    test('кэш с groups протух, сети нет — кэш', () async {
+      storage.values[cacheKey] = cacheEnvelope(
+        catalogJson,
+        fetchedAt: now.subtract(const Duration(days: 3)),
+      );
+      when(remote.get).thenThrow(const NoConnectionFailure());
+
+      final catalog = await repository().get(requireGroups: true);
+
+      expect(catalog.version, 'v1');
+      expect(catalog.groups, hasLength(2));
+    });
+
+    test('свежий кэш с groups — сервер не трогаем', () async {
+      storage.values[cacheKey] = cacheEnvelope(catalogJson, fetchedAt: now);
+
+      final catalog = await repository().get(requireGroups: true);
+
+      expect(catalog.groups, isNotNull);
+      verifyNever(remote.get);
+    });
+
+    test('без requireGroups кэш без groups годится — S8 как раньше', () async {
+      storage.values[cacheKey] = cachedCatalog();
+
+      final catalog = await repository().get();
+
+      expect(catalog.groups, isNull);
+      verifyNever(remote.get);
+    });
+  });
+
   test('category из ответа сервера — в кэше и в документе', () async {
     when(remote.get).thenAnswer((_) async => serverCatalog);
 

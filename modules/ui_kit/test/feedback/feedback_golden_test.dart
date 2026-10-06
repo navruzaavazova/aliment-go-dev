@@ -12,7 +12,7 @@ void main() {
       await pumpKit(
         tester,
         const FeedbackSection(),
-        surfaceSize: const Size(390, 3440),
+        surfaceSize: const Size(390, 3660),
         settle: false,
       );
 
@@ -27,7 +27,7 @@ void main() {
         tester,
         const FeedbackSection(),
         textScale: 1.3,
-        surfaceSize: const Size(390, 4330),
+        surfaceSize: const Size(390, 4560),
         settle: false,
       );
 

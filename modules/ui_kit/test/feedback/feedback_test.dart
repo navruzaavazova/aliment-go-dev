@@ -459,6 +459,15 @@ void main() {
 
       expect(taps, 1);
     });
+
+    testWidgets('пустой поиск — только заголовок, без кнопки (D60)', (
+      tester,
+    ) async {
+      await pumpKit(tester, const EmptyState(title: 'Ничего не нашли'));
+
+      expect(find.text('Ничего не нашли'), findsOneWidget);
+      expect(find.byType(AppButton), findsNothing);
+    });
   });
 
   group('Кнопка без обработчика', () {

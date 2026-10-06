@@ -6,7 +6,11 @@ part 'catalog_response.g.dart';
 /// поэтому с `toJson`.
 @JsonSerializable(explicitToJson: true)
 class CatalogResponse {
-  const CatalogResponse({required this.version, required this.items});
+  const CatalogResponse({
+    required this.version,
+    required this.items,
+    this.groups,
+  });
 
   factory CatalogResponse.fromJson(Map<String, dynamic> json) =>
       _$CatalogResponseFromJson(json);
@@ -14,7 +18,31 @@ class CatalogResponse {
   final String version;
   final List<CatalogItemDto> items;
 
+  /// В схеме обязательное, здесь nullable: кэш каталога, записанный до
+  /// AG-0020, групп не знает и должен читаться, а не стираться — S8 на нём
+  /// работает, S4.5a перезапрашивает (D60).
+  final List<CatalogGroupDto>? groups;
+
   Map<String, dynamic> toJson() => _$CatalogResponseToJson(this);
+}
+
+/// Схема `CatalogGroup` — раздел каталога клиента для S4.5a.
+@JsonSerializable(fieldRename: FieldRename.snake)
+class CatalogGroupDto {
+  const CatalogGroupDto({
+    required this.code,
+    required this.title,
+    required this.templateIds,
+  });
+
+  factory CatalogGroupDto.fromJson(Map<String, dynamic> json) =>
+      _$CatalogGroupDtoFromJson(json);
+
+  final String code;
+  final String title;
+  final List<String> templateIds;
+
+  Map<String, dynamic> toJson() => _$CatalogGroupDtoToJson(this);
 }
 
 /// Схема `CatalogItem` — только то, что показывают S8 и выбор документа

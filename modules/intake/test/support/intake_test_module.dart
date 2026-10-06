@@ -82,7 +82,7 @@ class IntakeTestDiModule extends IntakeDiModule {
         (args, _) => SubmissionFormBloc(args: args, clock: mocks.clock),
       )
       ..registerFactory(
-        () => DocumentPickerBloc(loadCatalog: mocks.loadCatalog),
+        () => DocumentPickerBloc(loadCatalog: mocks.loadDocumentCatalog),
       );
   }
 }

@@ -713,6 +713,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeDocumentPickerTitle => 'Какой документ';
 
   @override
+  String intakeDocumentPickerSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count документа',
+      many: '$count документов',
+      few: '$count документа',
+      one: '$count документ',
+    );
+    return 'Каталог · $_temp0';
+  }
+
+  @override
+  String get intakeDocumentPickerSearchHint => 'Название документа';
+
+  @override
+  String get intakeDocumentPickerSearchClear => 'Очистить поиск';
+
+  @override
+  String get intakeDocumentPickerSearchEmpty => 'Ничего не нашли';
+
+  @override
   String get intakeDocumentPickerErrorTitle =>
       'Список документов не загрузился';
 

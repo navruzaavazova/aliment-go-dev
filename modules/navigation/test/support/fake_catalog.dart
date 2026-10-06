@@ -18,8 +18,25 @@ class FakeCatalogRepository implements CatalogRepository {
   );
 
   @override
-  Future<Catalog> get({Set<String> ensureIds = const {}}) async =>
-      Catalog(version: 'v-test', items: const [calc, koap]);
+  Future<Catalog> get({
+    Set<String> ensureIds = const {},
+    bool requireGroups = false,
+  }) async => Catalog(
+    version: 'v-test',
+    items: const [calc, koap],
+    groups: [
+      CatalogGroup(
+        code: 'base_petitions',
+        title: 'Базовый алгоритм — ходатайства',
+        templateIds: [calc.id],
+      ),
+      CatalogGroup(
+        code: 'koap_5_35_1',
+        title: '5.35.1 КоАП РФ',
+        templateIds: [koap.id],
+      ),
+    ],
+  );
 }
 
 /// Подменить каталог корневого скоупа — после `setUpNavigationDi`.

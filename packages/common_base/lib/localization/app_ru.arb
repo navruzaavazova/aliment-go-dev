@@ -909,11 +909,32 @@
   },
   "intakeDocumentPickerTitle": "Какой документ",
   "@intakeDocumentPickerTitle": {
-    "description": "Временный выбор документа подачи (вместо S4.5a до AG-0020): заголовок шапки — как у каталога S4.5a в макете."
+    "description": "S4.5a · каталог документов: заголовок шапки. AG-0020 SPEC §5."
+  },
+  "intakeDocumentPickerSubtitle": "Каталог · {count, plural, one{{count} документ} few{{count} документа} many{{count} документов} other{{count} документа}}",
+  "@intakeDocumentPickerSubtitle": {
+    "description": "S4.5a · каталог документов: подзаголовок шапки — число уникальных документов в группах каталога. AG-0020 SPEC §5.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intakeDocumentPickerSearchHint": "Название документа",
+  "@intakeDocumentPickerSearchHint": {
+    "description": "S4.5a · каталог документов: подсказка поля поиска. AG-0020 SPEC §5."
+  },
+  "intakeDocumentPickerSearchClear": "Очистить поиск",
+  "@intakeDocumentPickerSearchClear": {
+    "description": "S4.5a · каталог документов: подпись крестика поля поиска для скринридера. В макете текста нет — ⏳ Q24 (AG-0020)."
+  },
+  "intakeDocumentPickerSearchEmpty": "Ничего не нашли",
+  "@intakeDocumentPickerSearchEmpty": {
+    "description": "S4.5a · каталог документов: пустой поиск — только заголовок, без «своими словами» (Q48, D60). AG-0020 SPEC §5."
   },
   "intakeDocumentPickerErrorTitle": "Список документов не загрузился",
   "@intakeDocumentPickerErrorTitle": {
-    "description": "Выбор документа подачи: заголовок ошибки загрузки каталога; текст — commonNoConnection или commonSomethingWentWrong. Черновик — ⏳ Q24 (AG-0019)."
+    "description": "S4.5a · каталог документов: заголовок ошибки загрузки каталога; текст — commonNoConnection или commonSomethingWentWrong. Черновик — ⏳ Q24 (AG-0019)."
   },
   "intakeSubmissionsListSubtitle": "Что уже подавали приставу. Мы не предложим подать то же самое повторно, а по отпискам сразу пойдём в жалобу.",
   "@intakeSubmissionsListSubtitle": {
