@@ -895,4 +895,75 @@ void main() {
       expect(focus.hasFocus, isTrue);
     });
   });
+
+  group('SearchField', () {
+    testWidgets('пусто — без крестика; ввод — крестик и обработчик', (
+      tester,
+    ) async {
+      final entered = <String>[];
+
+      await pumpKit(
+        tester,
+        SearchField(
+          hint: 'Название документа',
+          clearLabel: 'Очистить поиск',
+          onChanged: entered.add,
+        ),
+      );
+
+      expect(find.byIcon(AlgIcons.search), findsOneWidget);
+      expect(find.byIcon(AlgIcons.close), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'розыск');
+      await tester.pump();
+
+      expect(entered, <String>['розыск']);
+      expect(find.byIcon(AlgIcons.close), findsOneWidget);
+    });
+
+    testWidgets('крестик очищает поле и зовёт обработчик с пустой строкой', (
+      tester,
+    ) async {
+      final entered = <String>[];
+      final controller = TextEditingController(text: 'розыск');
+      addTearDown(controller.dispose);
+
+      await pumpKit(
+        tester,
+        SearchField(
+          hint: 'Название документа',
+          clearLabel: 'Очистить поиск',
+          controller: controller,
+          onChanged: entered.add,
+        ),
+      );
+
+      await tester.tap(find.bySemanticsLabel('Очистить поиск'));
+      await tester.pump();
+
+      expect(controller.text, isEmpty);
+      expect(entered, <String>['']);
+      expect(find.byIcon(AlgIcons.close), findsNothing);
+    });
+
+    testWidgets('высота 48, тач-зона крестика ≥ 48', (tester) async {
+      await pumpKit(
+        tester,
+        SearchField(
+          hint: 'Название документа',
+          clearLabel: 'Очистить поиск',
+          controller: TextEditingController(text: 'розыск'),
+        ),
+      );
+
+      expect(
+        tester.getSize(find.byType(AppTextField)).height,
+        SearchField.height,
+      );
+      expect(
+        tester.getSize(find.byType(IconAction)),
+        const Size.square(AlgShapes.minTouch),
+      );
+    });
+  });
 }

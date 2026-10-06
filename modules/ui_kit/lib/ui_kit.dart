@@ -44,6 +44,7 @@ export 'inputs/date_field.dart';
 export 'inputs/field_label.dart';
 export 'inputs/otp_field.dart';
 export 'inputs/picker_field.dart';
+export 'inputs/search_field.dart';
 export 'inputs/unknown_answer_field.dart';
 export 'lists/checklist_row.dart';
 export 'lists/condition_row.dart';

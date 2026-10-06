@@ -21,18 +21,26 @@ enum EmptyKind {
 /// Пустое состояние списка: что случилось и что с этим делать.
 ///
 /// Действие обязательно: пустое состояние без выхода — дефект
-/// (SPEC §7, правило 14).
+/// (SPEC §7, правило 14). Исключение (D60) — пустой поиск при видимом поле
+/// поиска: выход — само поле, там [text] и действие можно не задавать.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     required this.title,
-    required this.text,
-    required this.actionLabel,
-    required this.onAction,
+    this.text,
+    this.actionLabel,
+    this.onAction,
     this.illustration = EmptyKind.search,
     this.secondaryLabel,
     this.onSecondary,
     super.key,
-  });
+  }) : assert(
+         (actionLabel == null) == (onAction == null),
+         'actionLabel и onAction задаются вместе',
+       ),
+       assert(
+         secondaryLabel == null || actionLabel != null,
+         'второе действие — только при основном',
+       );
 
   static const double _circleSize = 76;
   static const double _iconSize = 32;
@@ -45,10 +53,13 @@ class EmptyState extends StatelessWidget {
 
   final EmptyKind illustration;
   final String title;
-  final String text;
 
-  final String actionLabel;
-  final VoidCallback onAction;
+  /// Пояснение под заголовком; `null` — только заголовок (пустой поиск).
+  final String? text;
+
+  /// Основное действие; `null` — только у пустого поиска (D60).
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   /// Второй, необязательный выход: у офлайна — «Открыть сохранённые».
   /// Текстовая кнопка — чтобы не спорить с основной.
@@ -58,6 +69,8 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.alg;
+    final text = this.text;
+    final action = actionLabel;
     final secondary = secondaryLabel;
 
     return Padding(
@@ -85,22 +98,26 @@ class EmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AlgTypography.emptyTitle.copyWith(color: colors.onSurface),
           ),
-          const SizedBox(height: _gap),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: AlgTypography.emptyText.copyWith(
-              color: colors.onSurfaceVariant,
+          if (text != null) ...<Widget>[
+            const SizedBox(height: _gap),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: AlgTypography.emptyText.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
-          ),
-          const SizedBox(height: _gap + 4),
-          AppButton(
-            label: actionLabel,
-            onTap: onAction,
-            variant: ButtonVariant.primaryGlow,
-            size: ButtonSize.md50,
-            expanded: false,
-          ),
+          ],
+          if (action != null) ...<Widget>[
+            const SizedBox(height: _gap + 4),
+            AppButton(
+              label: action,
+              onTap: onAction,
+              variant: ButtonVariant.primaryGlow,
+              size: ButtonSize.md50,
+              expanded: false,
+            ),
+          ],
           if (secondary != null) ...<Widget>[
             const SizedBox(height: 2),
             AppButton(

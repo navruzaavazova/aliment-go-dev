@@ -7,6 +7,7 @@ import 'package:ui_kit/gallery/gallery_section.dart';
 import 'package:ui_kit/inputs/app_text_area.dart';
 import 'package:ui_kit/inputs/app_text_field.dart';
 import 'package:ui_kit/inputs/otp_field.dart';
+import 'package:ui_kit/inputs/search_field.dart';
 
 /// Секция «Поля, чипы, контролы» — варианты и состояния из SPEC §4.
 class InputsSection extends StatelessWidget {
@@ -62,6 +63,30 @@ class InputsSection extends StatelessWidget {
           label: 'Пароль',
           obscureText: true,
           controller: TextEditingController(text: 'Пароль2026'),
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'SearchField: пусто',
+        child: SearchField(
+          hint: 'Название документа',
+          clearLabel: 'Очистить поиск',
+        ),
+      ),
+      GallerySpecimen(
+        label: 'SearchField: с текстом — крестик «очистить»',
+        child: SearchField(
+          hint: 'Название документа',
+          clearLabel: 'Очистить поиск',
+          controller: TextEditingController(text: 'розыск'),
+        ),
+      ),
+      GallerySpecimen(
+        label: 'SearchField: focused',
+        child: SearchField(
+          hint: 'Название документа',
+          clearLabel: 'Очистить поиск',
+          state: FieldState.focused,
+          controller: TextEditingController(text: 'ознакомление'),
         ),
       ),
       const GallerySpecimen(
