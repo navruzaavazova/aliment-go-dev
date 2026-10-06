@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/presentation/shared/intake_error.dart';
 import 'package:intake/presentation/submission_form/submission_form.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
+import 'package:reference/reference.dart';
 
 import '../../support/catalog_fixture.dart';
 
@@ -257,6 +258,74 @@ void main() {
       expect(form.validate(today: today), {
         SubmissionField.response: IntakeError.responseMissing,
       });
+    });
+  });
+
+  group('Ревью, итерация 1: правка без категории документа', () {
+    final motivated = Submission(
+      templateId: CatalogFixture.koap.id,
+      submittedAt: DateTime(2024, 7, 3),
+      deliveredAt: DateTime(2024, 7, 3),
+      channel: SubmissionChannel.inPerson,
+      response: SubmissionResponse.refusal,
+      responseAt: DateTime(2024, 7, 17),
+      refusalKind: RefusalKind.motivated,
+    );
+    const motivatedAnswer = (
+      response: SubmissionResponse.refusal,
+      refusalKind: RefusalKind.motivated,
+    );
+
+    test('документа нет в каталоге — вид отказа отмечен и сохраняется', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(submission: motivated, item: null),
+      );
+
+      expect(form.isRefusalSplit, isTrue);
+      expect(form.answers, contains(motivatedAnswer));
+      expect(form.answer, motivatedAnswer);
+      expect(form.validate(today: today), isEmpty);
+      expect(form.toSubmission(), motivated);
+    });
+
+    test('кэш до AG-0019: документ без category — так же', () {
+      const withoutCategory = CatalogItem(
+        id: 'req_koap_5_35_1',
+        title: 'Заявление по 5.35.1 КоАП',
+        hasTemplate: true,
+      );
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(submission: motivated, item: withoutCategory),
+      );
+
+      expect(form.toSubmission().refusalKind, RefusalKind.motivated);
+    });
+
+    test('смена ответа не переставляет варианты', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(submission: motivated, item: null),
+      ).withAnswer(formalReply);
+
+      expect(form.isRefusalSplit, isTrue);
+      expect(form.answers, contains(motivatedAnswer));
+    });
+
+    test('без вида отказа у подачи и без категории — отказ один', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(
+          submission: Submission(
+            templateId: 'req_removed',
+            submittedAt: DateTime(2024, 6),
+            channel: SubmissionChannel.inPerson,
+            response: SubmissionResponse.refusal,
+            responseAt: DateTime(2024, 6, 20),
+          ),
+          item: null,
+        ),
+      );
+
+      expect(form.isRefusalSplit, isFalse);
+      expect(form.validate(today: today), isEmpty);
     });
   });
 }

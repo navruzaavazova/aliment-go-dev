@@ -34,7 +34,13 @@ class SubmissionsBloc extends BaseBloc<SubmissionsEvent, SubmissionsState>
     required this._saver,
     required this._saveSubmissions,
     required this._loadCatalog,
-  }) : super(SubmissionsState(submissions: _session.draft.submissions)) {
+  }) : super(
+         SubmissionsState(
+           submissions: _session.draft.submissions,
+           // Без подач названия не нужны — пустой шаг не ждёт каталог.
+           isLoadingCatalog: _session.draft.submissions.isNotEmpty,
+         ),
+       ) {
     on<SubmissionsEvent>(_onEvent);
   }
 
@@ -50,6 +56,7 @@ class SubmissionsBloc extends BaseBloc<SubmissionsEvent, SubmissionsState>
     switch (event) {
       case SubmissionsStartedEvent():
         await _loadTitles(emit);
+        if (!isClosed) emit(state.copyWith(isLoadingCatalog: false));
       case SubmissionsFormFinishedEvent(:final index, :final result):
         await _onFormFinished(emit, index: index, result: result);
       case SubmissionsSubmittedEvent():

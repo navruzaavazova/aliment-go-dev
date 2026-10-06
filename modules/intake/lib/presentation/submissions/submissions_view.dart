@@ -73,39 +73,43 @@ class _SubmissionsViewState extends State<SubmissionsView>
               ? IntakeAction.toSituation
               : IntakeAction.toSituationEmpty,
           onSubmit: () => add(const SubmissionsSubmittedEvent()),
-          child: state.hasSubmissions
-              ? IntakeStepBody(
-                  children: <Widget>[
-                    Text(
-                      locale.intakeSubmissionsListSubtitle,
-                      style: AlgTypography.secondary.copyWith(
-                        color: context.alg.onSurfaceVariant,
-                      ),
-                    ),
-                    _SubmissionList(
-                      state: state,
-                      onTap: (index) => unawaited(_edit(index)),
-                    ),
-                    AppButton(
-                      label: locale.intakeSubmissionsAdd,
-                      onTap: () => unawaited(_add()),
-                      variant: ButtonVariant.secondary,
-                      size: ButtonSize.md50,
-                      leading: AlgIcons.add,
-                    ),
-                  ],
-                )
-              : IntakeStepBody(
-                  isCentered: true,
-                  children: <Widget>[
-                    EmptyState(
-                      title: locale.intakeSubmissionsEmptyTitle,
-                      text: locale.intakeSubmissionsEmptyText,
-                      actionLabel: locale.intakeSubmissionsAdd,
-                      onAction: () => unawaited(_add()),
-                    ),
-                  ],
+          child: switch (state) {
+            SubmissionsState(isLoadingCatalog: true) => Center(
+              child: Spinner(color: context.alg.primary),
+            ),
+            SubmissionsState(hasSubmissions: true) => IntakeStepBody(
+              children: <Widget>[
+                Text(
+                  locale.intakeSubmissionsListSubtitle,
+                  style: AlgTypography.secondary.copyWith(
+                    color: context.alg.onSurfaceVariant,
+                  ),
                 ),
+                _SubmissionList(
+                  state: state,
+                  onTap: (index) => unawaited(_edit(index)),
+                ),
+                AppButton(
+                  label: locale.intakeSubmissionsAdd,
+                  onTap: () => unawaited(_add()),
+                  variant: ButtonVariant.secondary,
+                  size: ButtonSize.md50,
+                  leading: AlgIcons.add,
+                ),
+              ],
+            ),
+            _ => IntakeStepBody(
+              isCentered: true,
+              children: <Widget>[
+                EmptyState(
+                  title: locale.intakeSubmissionsEmptyTitle,
+                  text: locale.intakeSubmissionsEmptyText,
+                  actionLabel: locale.intakeSubmissionsAdd,
+                  onAction: () => unawaited(_add()),
+                ),
+              ],
+            ),
+          },
         ),
       ),
     );

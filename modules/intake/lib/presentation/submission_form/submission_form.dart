@@ -31,6 +31,7 @@ class SubmissionForm extends Equatable {
     this.response = SubmissionResponse.none,
     this.refusalKind,
     this.responseAt = '',
+    this.isSplitWithoutCategory = false,
   });
 
   /// Новая — «Лично» и «Ответа пока нет» (SPEC §3); правка — поля подачи.
@@ -58,6 +59,10 @@ class SubmissionForm extends Equatable {
         RefusalKind.unknown => null,
         final kind => kind,
       },
+      // Документа нет в каталоге или у него нет категории (кэш до AG-0019):
+      // вид отказа у подачи есть — значит, документ делит отказ. Иначе
+      // форма не отметила бы ни один ответ, а сохранение стёрло бы вид.
+      isSplitWithoutCategory: submission.refusalKind != null,
       responseAt: _dateText(submission.responseAt),
     );
   }
@@ -87,8 +92,20 @@ class SubmissionForm extends Equatable {
 
   bool get isPost => channel == SubmissionChannel.post;
 
-  /// Отказ делится на немотивированный и мотивированное определение.
-  bool get isRefusalSplit => SubmissionRules.isRefusalSplit(item?.category);
+  /// Делит ли отказ документ без категории — документа нет в каталоге или
+  /// кэш каталога до AG-0019. Решается при открытии формы по виду отказа
+  /// подачи и дальше не меняется: выбор ответа не переставляет варианты.
+  final bool isSplitWithoutCategory;
+
+  /// Отказ делится на немотивированный и мотивированное определение:
+  /// по категории документа, а без неё — [isSplitWithoutCategory].
+  bool get isRefusalSplit {
+    final category = item?.category;
+
+    return category == null
+        ? isSplitWithoutCategory
+        : SubmissionRules.isRefusalSplit(category);
+  }
 
   SubmissionAnswer get answer => (response: response, refusalKind: refusalKind);
 
@@ -265,6 +282,7 @@ class SubmissionForm extends Equatable {
     response: response == null ? this.response : response(),
     refusalKind: refusalKind == null ? this.refusalKind : refusalKind(),
     responseAt: responseAt ?? this.responseAt,
+    isSplitWithoutCategory: isSplitWithoutCategory,
   );
 
   @override
@@ -277,5 +295,6 @@ class SubmissionForm extends Equatable {
     response,
     refusalKind,
     responseAt,
+    isSplitWithoutCategory,
   ];
 }

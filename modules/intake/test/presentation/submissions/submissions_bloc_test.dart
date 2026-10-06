@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -233,6 +235,52 @@ void main() {
         SubmissionFormArgs.edit(submission: koap, item: CatalogFixture.koap),
       );
       await bloc.close();
+    });
+  });
+
+  group('Ревью, итерация 1: загрузка каталога', () {
+    test('подачи есть — до каталога «грузим», после — список', () async {
+      session.restore(
+        saved.copyWith(submissions: [submission(CatalogFixture.koap)]),
+      );
+      final catalog = Completer<Result<AppFailure, Catalog>>();
+      when(() => mocks.loadCatalog(any())).thenAnswer((_) => catalog.future);
+      final bloc = build()..add(const SubmissionsStartedEvent());
+      await pumpEventQueue();
+
+      expect(bloc.state.isLoadingCatalog, isTrue);
+
+      catalog.complete(
+        Result<AppFailure, Catalog>.success(CatalogFixture.catalog),
+      );
+      await pumpEventQueue();
+
+      expect(bloc.state.isLoadingCatalog, isFalse);
+      expect(bloc.state.catalog, CatalogFixture.catalog);
+      await bloc.close();
+    });
+
+    test(
+      'каталог не загрузился — «грузим» снят, строки без названий',
+      () async {
+        session.restore(
+          saved.copyWith(submissions: [submission(CatalogFixture.koap)]),
+        );
+        when(() => mocks.loadCatalog(any())).thenAnswer(
+          (_) async =>
+              const Result<AppFailure, Catalog>.failure(NoConnectionFailure()),
+        );
+        final bloc = build()..add(const SubmissionsStartedEvent());
+        await pumpEventQueue();
+
+        expect(bloc.state.isLoadingCatalog, isFalse);
+        expect(bloc.state.catalog, isNull);
+        await bloc.close();
+      },
+    );
+
+    test('подач нет — каталог не ждём', () {
+      expect(build().state.isLoadingCatalog, isFalse);
     });
   });
 }

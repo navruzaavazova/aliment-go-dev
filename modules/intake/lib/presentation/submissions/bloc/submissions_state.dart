@@ -5,6 +5,7 @@ class SubmissionsState extends Equatable {
   const SubmissionsState({
     this.submissions = const [],
     this.catalog,
+    this.isLoadingCatalog = false,
     this.isSaving = false,
   });
 
@@ -12,6 +13,11 @@ class SubmissionsState extends Equatable {
 
   /// `null` — каталог ещё не загружен или не загрузился.
   final Catalog? catalog;
+
+  /// Первая загрузка каталога на входе в шаг. Пока она идёт, строк нет:
+  /// иначе «ещё грузим» выглядело бы как «нет в каталоге», а правка
+  /// открылась бы без документа.
+  final bool isLoadingCatalog;
 
   /// Липкая кнопка нажата, шаг пишется.
   final bool isSaving;
@@ -34,13 +40,20 @@ class SubmissionsState extends Equatable {
   SubmissionsState copyWith({
     List<Submission>? submissions,
     Catalog? Function()? catalog,
+    bool? isLoadingCatalog,
     bool? isSaving,
   }) => SubmissionsState(
     submissions: submissions ?? this.submissions,
     catalog: catalog == null ? this.catalog : catalog(),
+    isLoadingCatalog: isLoadingCatalog ?? this.isLoadingCatalog,
     isSaving: isSaving ?? this.isSaving,
   );
 
   @override
-  List<Object?> get props => <Object?>[submissions, catalog, isSaving];
+  List<Object?> get props => <Object?>[
+    submissions,
+    catalog,
+    isLoadingCatalog,
+    isSaving,
+  ];
 }

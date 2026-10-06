@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/failures/intake_failure.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../support/catalog_fixture.dart';
@@ -183,5 +186,26 @@ void main() {
 
     expect(harness.router.situationCalls, 1);
     expect(find.text('Нет сети. Проверьте подключение'), findsNothing);
+  });
+
+  testWidgets('Ревью, итерация 1: пока грузится каталог — спиннер, строк нет', (
+    tester,
+  ) async {
+    final catalog = Completer<Result<AppFailure, Catalog>>();
+    when(() => harness.mocks.loadCatalog(any()))
+        .thenAnswer((_) => catalog.future);
+    await harness.pumpSubmissions(tester, draft: withSubmissions);
+    await tester.pump();
+
+    expect(find.byType(Spinner), findsOneWidget);
+    expect(find.textContaining('документа нет в каталоге'), findsNothing);
+
+    catalog.complete(
+      Result<AppFailure, Catalog>.success(CatalogFixture.catalog),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Spinner), findsNothing);
+    expect(find.text(CatalogFixture.calc.title), findsOneWidget);
   });
 }
