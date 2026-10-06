@@ -17,14 +17,16 @@ class CatalogResponse {
   Map<String, dynamic> toJson() => _$CatalogResponseToJson(this);
 }
 
-/// Схема `CatalogItem` — только то, что показывает S8: название и есть ли
-/// шаблон. Адресаты, условия и поля шаблона — для рендера на бэкенде.
+/// Схема `CatalogItem` — только то, что показывают S8 и выбор документа
+/// подачи S4.5: название, категория и есть ли шаблон. Адресаты, условия
+/// и поля шаблона — для рендера на бэкенде.
 @JsonSerializable(fieldRename: FieldRename.snake)
 class CatalogItemDto {
   const CatalogItemDto({
     required this.id,
     required this.title,
     required this.hasTemplate,
+    this.category,
   });
 
   factory CatalogItemDto.fromJson(Map<String, dynamic> json) =>
@@ -33,6 +35,11 @@ class CatalogItemDto {
   final String id;
   final String title;
   final bool hasTemplate;
+
+  /// В схеме обязательное, здесь nullable: кэш каталога, записанный до
+  /// AG-0019, поля не знает и должен читаться, а не стираться — иначе
+  /// офлайн без кэша выбор документа подачи не откроется.
+  final String? category;
 
   Map<String, dynamic> toJson() => _$CatalogItemDtoToJson(this);
 }

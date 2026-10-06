@@ -13,6 +13,7 @@ void main() {
         'submitted_at': '2024-06-01',
         'channel': 'courier',
         'response': 'partially',
+        'refusal_kind': 'silent',
       });
 
       expect(writ.type, WritType.unknown);
@@ -21,6 +22,7 @@ void main() {
       expect(debt.hasCalcOrder, YesNoUnknown.unknown);
       expect(submission.channel, SubmissionChannel.unknown);
       expect(submission.response, SubmissionResponse.unknown);
+      expect(submission.refusalKind, RefusalKind.unknown);
     });
 
     test(
@@ -28,9 +30,17 @@ void main() {
       () {
         final writ = Writ.fromJson(const {'type': null});
         final debt = Debt.fromJson(const {'has_calc_order': null});
+        final submission = Submission.fromJson(const {
+          'template_id': 'req_koap_5_35_1',
+          'submitted_at': '2024-06-01',
+          'channel': 'post',
+          'response': 'refusal',
+          'refusal_kind': null,
+        });
 
         expect(writ.type, isNull);
         expect(debt.hasCalcOrder, isNull);
+        expect(submission.refusalKind, isNull);
       },
     );
 
@@ -54,6 +64,21 @@ void main() {
       expect(submission.channel, SubmissionChannel.inPerson);
       // `response` по контракту имеет default `none` — без ключа это он.
       expect(submission.response, SubmissionResponse.none);
+      // Поле добавлено D59: подача без ключа — вида отказа нет.
+      expect(submission.refusalKind, isNull);
+    });
+
+    test('вид отказа round trip', () {
+      final submission = Submission.fromJson(const {
+        'template_id': 'req_uk_157',
+        'submitted_at': '2024-06-01',
+        'channel': 'in_person',
+        'response': 'refusal',
+        'refusal_kind': 'motivated',
+      });
+
+      expect(submission.refusalKind, RefusalKind.motivated);
+      expect(submission.toJson()['refusal_kind'], 'motivated');
     });
   });
 
@@ -63,12 +88,14 @@ void main() {
       expect(AlimonyKind.mixed.wireValue, 'mixed');
       expect(EnforcementStatus.notOpened.wireValue, 'not_opened');
       expect(SubmissionResponse.formalReply.wireValue, 'formal_reply');
+      expect(RefusalKind.unmotivated.wireValue, 'unmotivated');
     });
 
     test('«unknown» вне контракта наружу не уходит', () {
       expect(WritType.unknown.wireValue, isNull);
       expect(AlimonyKind.unknown.wireValue, isNull);
       expect(SubmissionChannel.unknown.wireValue, isNull);
+      expect(RefusalKind.unknown.wireValue, isNull);
     });
 
     test('«unknown» из контракта уходит как есть', () {

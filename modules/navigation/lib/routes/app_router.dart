@@ -1,8 +1,10 @@
 // Импорты нужны и сгенерированной части (`VerifyEmailArgs`, `SituationArgs`,
-// `Key` в аргументах роутов): part-файл своих импортов не имеет.
+// `SubmissionFormArgs`, `Key` в аргументах роутов): part-файл своих импортов
+// не имеет.
 import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intake/intake.dart';
 import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/transitions/root_transitions.dart';
 import 'package:navigation/screen_wrappers/account_created_screen_wrapper.dart';
@@ -17,6 +19,8 @@ import 'package:navigation/screen_wrappers/questions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/register_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/situation_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/start_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/submission_document_picker_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/submission_form_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/turn_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/verify_email_screen_wrapper.dart';
 import 'package:situation/situation.dart';
@@ -40,7 +44,9 @@ part 'app_router.gr.dart';
 /// Анкета `/intake` — один роут без детей (D55): шаги меняются внутри
 /// экрана анкеты, шапка и кнопка стоят. Какой шаг открыть, решает сама
 /// анкета по черновику; движение шага — её (`IntakeMotion`), а не
-/// `NavigationMotion` (⏳ Q24).
+/// `NavigationMotion` (⏳ Q24). Выбор документа и форма подачи шага 5 —
+/// отдельные роуты поверх анкеты, без гарда (AG-0019): у них своя шапка
+/// без прогресса и своя липкая кнопка.
 @AutoRouterConfig(replaceInRouteName: 'ScreenWrapper,Route')
 class AppRouter extends RootStackRouter {
   AppRouter({required this.authGuard, super.navigatorKey});
@@ -97,6 +103,11 @@ class AppRouter extends RootStackRouter {
       path: '/intake',
       customRouteBuilder: RootTransitions.fadeIn,
     ),
+    AutoRoute(
+      page: SubmissionDocumentPickerRoute.page,
+      path: '/intake/submission/document',
+    ),
+    AutoRoute(page: SubmissionFormRoute.page, path: '/intake/submission'),
     AutoRoute(page: SituationRoute.page, path: '/situation'),
     AutoRoute(
       page: TurnRoute.page,

@@ -4,10 +4,11 @@ Map<String, dynamic> catalogItemJson(
   String id,
   String title, {
   bool hasTemplate = true,
+  String category = 'base_petitions',
 }) => {
   'id': id,
   'title': title,
-  'category': 'base_petitions',
+  'category': category,
   'addressee': 'bailiff',
   'addressee_variants': null,
   'applicable_when': 'always',
@@ -30,6 +31,7 @@ final catalogJson = <String, dynamic>{
       'complaint_osp_head',
       'Жалоба начальнику ОСП',
       hasTemplate: false,
+      category: 'complaints',
     ),
   ],
 };

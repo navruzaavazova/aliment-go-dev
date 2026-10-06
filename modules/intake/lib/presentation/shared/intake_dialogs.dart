@@ -18,4 +18,26 @@ abstract final class IntakeDialogs {
       actionLabel: locale.intakeCaseGoneAction,
     ).show(context);
   }
+
+  /// «Удалить подачу?» (S4.5b-edit). `true` — «Удалить»; «Отмена»
+  /// и системная «назад» — `false`.
+  ///
+  /// Тон `error` и `primaryGlow` — из кита: в макете иконка `delete`
+  /// и кнопка без свечения (⏳ дизайнеру, AG-0019).
+  static Future<bool> confirmSubmissionDelete(
+    BuildContext context, {
+    required String title,
+  }) async {
+    final locale = context.locale;
+
+    final action = await ConfirmDialog(
+      tone: ConfirmDialogTone.error,
+      title: locale.intakeSubmissionDeleteTitle,
+      message: locale.intakeSubmissionDeleteText(title),
+      actionLabel: locale.intakeSubmissionDeleteAction,
+      secondaryLabel: locale.intakeSubmissionDeleteCancel,
+    ).show(context);
+
+    return action == ConfirmDialogAction.primary;
+  }
 }

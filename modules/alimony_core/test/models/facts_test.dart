@@ -59,6 +59,15 @@ void main() {
             response: SubmissionResponse.formalReply,
             responseAt: DateTime.parse('2024-07-01'),
           ),
+          Submission(
+            templateId: 'req_koap_5_35_1',
+            submittedAt: DateTime.parse('2024-07-10'),
+            channel: SubmissionChannel.post,
+            deliveredAt: DateTime.parse('2024-07-15'),
+            response: SubmissionResponse.refusal,
+            responseAt: DateTime.parse('2024-08-01'),
+            refusalKind: RefusalKind.unmotivated,
+          ),
         ],
         situation: const Situation(text: 'Пристав не отвечает полгода.'),
       );

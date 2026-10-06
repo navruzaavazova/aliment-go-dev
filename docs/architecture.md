@@ -253,7 +253,8 @@ D44, D47), и это сигнал модели, что здесь можно с�
       "delivered_at": "2024-06-01",
       "channel": "in_person|post",
       "response": "none|reply|refusal|formal_reply|fulfilled",
-      "response_at": null
+      "response_at": null,
+      "refusal_kind": "unmotivated|motivated|null"
     }
   ],
 
@@ -263,6 +264,8 @@ D44, D47), и это сигнал модели, что здесь можно с�
   }
 }
 ```
+
+`submissions[].refusal_kind` — вид отказа у документов по 5.35.1 КоАП и 157 УК (`CatalogItem.category`), только при `response = refusal`, иначе `null`. `bailiff_work.refusals[]` пишет вопрос q8_1 через ход, анкета его не трогает (D59).
 
 ### 7.3. Псевдонимизация ✅
 
@@ -276,7 +279,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
 | количество детей, возраст, все ли несовершеннолетние | номер ИП, номер дела, название суда |
 | `employer_known: bool`, `known_addresses_count: int` | название ОСП, ФИО пристава и начальников |
 | вид имущества и год | марка, госномер, адрес имущества |
-| `submissions[]` с `template_id`, `elapsed_working_days`, `response` | — |
+| `submissions[]` с `template_id`, `elapsed_working_days`, `response`, `refusal_kind` | — |
 
 Реализация: `Pseudonymizer.compact(facts) → CompactFacts`, обратного преобразования нет — модель никогда не возвращает персональных данных, она возвращает id.
 

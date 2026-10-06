@@ -1361,6 +1361,14 @@ components:
                 default: none
                 x-pii: false
               response_at: { type: [string, 'null'], format: date, x-pii: false }
+              refusal_kind:
+                type: [string, 'null']
+                enum: [unmotivated, motivated, null]
+                x-pii: false
+                description: >
+                  Вид отказа у документов по 5.35.1 КоАП и 157 УК (`CatalogItem.category`
+                  `koap_5_35_1`, `uk_157`): немотивированный — жалоба по линии ФССП, мотивированное
+                  определение — районный суд. Только при `response = refusal`, иначе `null` (D59).
         situation:
           type: object
           properties:

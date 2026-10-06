@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
+import 'package:intake/presentation/submission_form/submission_form_args.dart';
 
 /// Переходы анкеты. Шаги анкета меняет сама, внутри одного экрана (D55);
-/// наружу — ситуация и выход. Реализация — в модуле навигации.
+/// наружу — ситуация, выход, выбор документа и форма подачи шага 5.
+/// Реализация — в модуле навигации.
 abstract interface class IntakeFlowRouter {
   /// Анкета пройдена: ситуация (S5) поверх анкеты — «назад» с неё вернёт
   /// на S4.5. Дело из анкеты S5 найдёт или создаст сама (D51).
@@ -17,4 +19,14 @@ abstract interface class IntakeFlowRouter {
 
   /// Выйти из анкеты на список дел — после «Дело удалено».
   void leaveToCases(BuildContext context);
+
+  /// «Добавить подачу» на S4.5: выбор документа, поверх него — форма.
+  /// `null` — ушли «назад», ничего не сохранено.
+  Future<SubmissionFormResult?> addSubmission(BuildContext context);
+
+  /// Строка подачи на S4.5 — форма в режиме правки.
+  Future<SubmissionFormResult?> editSubmission(
+    BuildContext context,
+    SubmissionFormArgs args,
+  );
 }

@@ -25,6 +25,7 @@ CatalogItemDto _$CatalogItemDtoFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String,
       title: json['title'] as String,
       hasTemplate: json['has_template'] as bool,
+      category: json['category'] as String?,
     );
 
 Map<String, dynamic> _$CatalogItemDtoToJson(CatalogItemDto instance) =>
@@ -32,4 +33,5 @@ Map<String, dynamic> _$CatalogItemDtoToJson(CatalogItemDto instance) =>
       'id': instance.id,
       'title': instance.title,
       'has_template': instance.hasTemplate,
+      'category': instance.category,
     };

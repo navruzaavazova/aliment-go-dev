@@ -1,8 +1,10 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/intake.dart';
@@ -10,6 +12,7 @@ import 'package:navigation/routes/app_router.dart';
 import 'package:network/network.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import '../support/fake_catalog.dart';
 import '../support/pump_navigation.dart';
 
 /// Сервер дел: каждый запрос отвечает ошибкой [failure] — по умолчанию
@@ -80,6 +83,7 @@ void main() {
     GetIt.instance
       ..unregister<RestClientService>()
       ..registerLazySingleton<RestClientService>(() => server);
+    useFakeCatalog();
   });
 
   /// `testWidgets` с новой очередью записей черновика: у каждого теста
@@ -238,6 +242,39 @@ void main() {
     expect(stackOf(router).last, IntakeFlowRoute.name);
     expect(intakeStepOf(tester), IntakeStep.submissions);
   });
+
+  testIntake(
+    'S4.5: «Добавить подачу» → выбор → форма → строка; после перезапуска на месте',
+    (tester) async {
+      await saveUpToSubmissions();
+      final router = await pumpToIntake(tester);
+
+      await tester.tap(find.text('Добавить подачу'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(FakeCatalogRepository.koap.title));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText).first, '03072024');
+      // Строка ответа — ниже экрана теста, под липкой кнопкой.
+      await tester.ensureVisible(find.text('Немотивированный отказ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Немотивированный отказ'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText).last, '17072024');
+      await tester.tap(find.text('Сохранить подачу'));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router).last, IntakeFlowRoute.name);
+      expect(find.text(FakeCatalogRepository.koap.title), findsOneWidget);
+      expect(find.text('ОТКАЗ · 17.07.2024'), findsOneWidget);
+      expect(find.text('К описанию ситуации'), findsOneWidget);
+
+      final saved = await drafts().read();
+      expect(saved?.submissions.single.refusalKind, RefusalKind.unmotivated);
+      // Шаг пройден только липкой кнопкой (D45).
+      expect(saved?.isCompleted(IntakeStep.submissions), isFalse);
+      expect(saved?.step, IntakeStep.submissions);
+    },
+  );
 
   testIntake('S4.5 без сети — всё равно ситуация, «Новое дело» (D51)', (
     tester,

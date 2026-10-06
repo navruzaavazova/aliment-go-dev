@@ -755,7 +755,7 @@
   },
   "intakeSubmissionsAdd": "Добавить подачу",
   "@intakeSubmissionsAdd": {
-    "description": "S4.5 · пусто: действие пустого состояния. Формы подачи пока нет (SPEC §7.4)."
+    "description": "S4.5: «Добавить подачу» — выбор документа и форма подачи S4.5b (AG-0019); в пустом состоянии и под списком."
   },
   "intakeSubmissionsSkip": "Ничего не подавали — к ситуации",
   "@intakeSubmissionsSkip": {
@@ -763,7 +763,214 @@
   },
   "intakeSubmissionsToSituation": "К описанию ситуации",
   "@intakeSubmissionsToSituation": {
-    "description": "S4.5 с подачами: липкая кнопка — сохранить шаг и к ситуации S5 (AG-0016). Включится со списком подач; пустой S4.5 — intakeSubmissionsSkip."
+    "description": "S4.5 · список: липкая кнопка — сохранить шаг и к ситуации S5 (AG-0016, AG-0019); пустой S4.5 — intakeSubmissionsSkip."
+  },
+  "intakeErrorSubmittedAtMissing": "Без даты не посчитать, сколько ждать ответа",
+  "@intakeErrorSubmittedAtMissing": {
+    "description": "Форма подачи S4.5b: пустая дата подачи (лично) или отправки (почтой). SPEC AG-0019 §5."
+  },
+  "intakeErrorDeliveredAtMissing": "От даты вручения считается срок ответа",
+  "@intakeErrorDeliveredAtMissing": {
+    "description": "Форма подачи S4.5b: пустая дата вручения (почтой). SPEC AG-0019 §5."
+  },
+  "intakeErrorDeliveredBeforeSent": "Дата вручения не может быть раньше отправки",
+  "@intakeErrorDeliveredBeforeSent": {
+    "description": "Форма подачи S4.5b: дата вручения раньше даты отправки. SPEC AG-0019 §5."
+  },
+  "intakeErrorResponseBeforeDelivered": "Ответ не может прийти раньше, чем документ вручили",
+  "@intakeErrorResponseBeforeDelivered": {
+    "description": "Форма подачи S4.5b: дата ответа раньше вручения (лично — раньше подачи). SPEC AG-0019 §5."
+  },
+  "intakeErrorResponseAtMissing": "Без даты ответа не посчитать срок жалобы",
+  "@intakeErrorResponseAtMissing": {
+    "description": "Форма подачи S4.5b: пустая «Дата ответа» при выбранном ответе. Черновик — в SPEC текста нет, ⏳ Q24 (AG-0019)."
+  },
+  "intakeErrorResponseMissing": "Выберите, что получили в ответ",
+  "@intakeErrorResponseMissing": {
+    "description": "Форма подачи S4.5b: ответ не выбран. Черновик — ⏳ Q24 (AG-0019)."
+  },
+  "intakeErrorRefusalKindMissing": "Выберите вид отказа — от него зависит, куда жаловаться",
+  "@intakeErrorRefusalKindMissing": {
+    "description": "Форма подачи S4.5b: у документа по 5.35.1 КоАП или 157 УК отказ без вида (после смены документа). Черновик — ⏳ Q24 (AG-0019)."
+  },
+  "intakeSubmissionFormTitle": "Подача",
+  "@intakeSubmissionFormTitle": {
+    "description": "Форма подачи S4.5b: заголовок шапки; подзаголовок — intakeSubmissionsTitle. SPEC AG-0019 §6."
+  },
+  "intakeSubmissionDocumentCaps": "Документ",
+  "@intakeSubmissionDocumentCaps": {
+    "description": "Форма подачи S4.5b: заголовок блока (капс делает SectionCaps). SPEC AG-0019 §6."
+  },
+  "intakeSubmissionChannelCaps": "Как подавали",
+  "@intakeSubmissionChannelCaps": {
+    "description": "Форма подачи S4.5b: заголовок блока канала. SPEC AG-0019 §6."
+  },
+  "intakeSubmissionResponseCaps": "Что получили в ответ",
+  "@intakeSubmissionResponseCaps": {
+    "description": "Форма подачи S4.5b: заголовок блока ответа. SPEC AG-0019 §6."
+  },
+  "intakeSubmissionChangeDocument": "Изменить",
+  "@intakeSubmissionChangeDocument": {
+    "description": "Форма подачи S4.5b: ссылка у документа — выбрать другой документ. SPEC AG-0019 §6."
+  },
+  "intakeSubmissionChannelInPerson": "Лично под штамп",
+  "@intakeSubmissionChannelInPerson": {
+    "description": "Форма подачи S4.5b: вкладка канала — лично, одна дата."
+  },
+  "intakeSubmissionChannelPost": "Почтой",
+  "@intakeSubmissionChannelPost": {
+    "description": "Форма подачи S4.5b: вкладка канала — почтой, две даты."
+  },
+  "intakeSubmissionSubmittedAtLabel": "Дата подачи",
+  "@intakeSubmissionSubmittedAtLabel": {
+    "description": "Форма подачи S4.5b, лично: дата подачи — она же дата вручения."
+  },
+  "intakeSubmissionSentAtLabel": "Дата отправки",
+  "@intakeSubmissionSentAtLabel": {
+    "description": "Форма подачи S4.5b, почтой: дата отправки."
+  },
+  "intakeSubmissionDeliveredAtLabel": "Дата вручения",
+  "@intakeSubmissionDeliveredAtLabel": {
+    "description": "Форма подачи S4.5b, почтой: дата вручения — от неё считаются сроки."
+  },
+  "intakeSubmissionResponseAtLabel": "Дата ответа",
+  "@intakeSubmissionResponseAtLabel": {
+    "description": "Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет»."
+  },
+  "intakeSubmissionChannelBanner": "Госуслуги как канал не учитываем: подтверждением считается штамп о приёме или почтовое уведомление.",
+  "@intakeSubmissionChannelBanner": {
+    "description": "Форма подачи S4.5b: баннер под датами, почему Госуслуг нет в каналах. SPEC AG-0019 §6."
+  },
+  "intakeSubmissionResponseNone": "Ответа пока нет",
+  "@intakeSubmissionResponseNone": {
+    "description": "Форма подачи S4.5b: ответ none."
+  },
+  "intakeSubmissionResponseFormalReply": "Отписка — ответили не по существу",
+  "@intakeSubmissionResponseFormalReply": {
+    "description": "Форма подачи S4.5b: ответ formal_reply."
+  },
+  "intakeSubmissionResponseRefusal": "Отказ",
+  "@intakeSubmissionResponseRefusal": {
+    "description": "Форма подачи S4.5b: ответ refusal у документов, кроме 5.35.1 КоАП и 157 УК."
+  },
+  "intakeSubmissionResponseUnmotivated": "Немотивированный отказ",
+  "@intakeSubmissionResponseUnmotivated": {
+    "description": "Форма подачи S4.5b: refusal + refusal_kind unmotivated — только 5.35.1 КоАП и 157 УК (D59)."
+  },
+  "intakeSubmissionResponseMotivated": "Мотивированное определение",
+  "@intakeSubmissionResponseMotivated": {
+    "description": "Форма подачи S4.5b: refusal + refusal_kind motivated — только 5.35.1 КоАП и 157 УК (D59)."
+  },
+  "intakeSubmissionResponseFulfilled": "Требование выполнено",
+  "@intakeSubmissionResponseFulfilled": {
+    "description": "Форма подачи S4.5b: ответ fulfilled."
+  },
+  "intakeSubmissionRefusalCaption": "От вида отказа зависит, куда жаловаться: на немотивированный — по линии ФССП, на определение — в районный суд, срок 10 суток.",
+  "@intakeSubmissionRefusalCaption": {
+    "description": "Форма подачи S4.5b-koap: подпись под ответами у документов 5.35.1 КоАП и 157 УК."
+  },
+  "intakeSubmissionSave": "Сохранить подачу",
+  "@intakeSubmissionSave": {
+    "description": "Форма подачи S4.5b: главная кнопка. SPEC AG-0019 §6."
+  },
+  "intakeSubmissionDelete": "Удалить подачу",
+  "@intakeSubmissionDelete": {
+    "description": "Форма подачи S4.5b-edit: ссылка под кнопкой — удалить подачу после подтверждения."
+  },
+  "intakeSubmissionDeleteTitle": "Удалить подачу?",
+  "@intakeSubmissionDeleteTitle": {
+    "description": "Форма подачи S4.5b-edit: заголовок подтверждения удаления."
+  },
+  "intakeSubmissionDeleteText": "«{title}» пропадёт из списка. Если план уже построен, его нужно будет обновить.",
+  "@intakeSubmissionDeleteText": {
+    "description": "Форма подачи S4.5b-edit: текст подтверждения удаления, title — название документа.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "intakeSubmissionDeleteAction": "Удалить",
+  "@intakeSubmissionDeleteAction": {
+    "description": "Форма подачи S4.5b-edit: главная кнопка подтверждения удаления."
+  },
+  "intakeSubmissionDeleteCancel": "Отмена",
+  "@intakeSubmissionDeleteCancel": {
+    "description": "Форма подачи S4.5b-edit: ссылка подтверждения удаления — не удалять."
+  },
+  "intakeSubmissionNotInCatalog": "{templateId} — документа нет в каталоге",
+  "@intakeSubmissionNotInCatalog": {
+    "description": "Подача, документа которой нет в текущей версии каталога: вместо названия — id. Черновик — ⏳ Q24 (AG-0019).",
+    "placeholders": {
+      "templateId": {
+        "type": "String"
+      }
+    }
+  },
+  "intakeDocumentPickerTitle": "Какой документ",
+  "@intakeDocumentPickerTitle": {
+    "description": "Временный выбор документа подачи (вместо S4.5a до AG-0020): заголовок шапки — как у каталога S4.5a в макете."
+  },
+  "intakeDocumentPickerErrorTitle": "Список документов не загрузился",
+  "@intakeDocumentPickerErrorTitle": {
+    "description": "Выбор документа подачи: заголовок ошибки загрузки каталога; текст — commonNoConnection или commonSomethingWentWrong. Черновик — ⏳ Q24 (AG-0019)."
+  },
+  "intakeSubmissionsListSubtitle": "Что уже подавали приставу. Мы не предложим подать то же самое повторно, а по отпискам сразу пойдём в жалобу.",
+  "@intakeSubmissionsListSubtitle": {
+    "description": "S4.5 · список: подзаголовок над карточкой подач. s45-list-spec §3."
+  },
+  "intakeSubmissionRowInPerson": "Подано лично {date}",
+  "@intakeSubmissionRowInPerson": {
+    "description": "S4.5 · список: канал и дата подачи в строке. s45-list-spec §3.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "01.06.2024"
+      }
+    }
+  },
+  "intakeSubmissionRowPost": "Почтой {date}",
+  "@intakeSubmissionRowPost": {
+    "description": "S4.5 · список: канал и дата отправки в строке. s45-list-spec §3.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "14.08.2024"
+      }
+    }
+  },
+  "intakeSubmissionPillNone": "Ответа нет",
+  "@intakeSubmissionPillNone": {
+    "description": "S4.5 · пилюля ответа none, тон inProgress; капс делает StatusPill."
+  },
+  "intakeSubmissionPillFormalReply": "Отписка",
+  "@intakeSubmissionPillFormalReply": {
+    "description": "S4.5 · пилюля ответа formal_reply, тон deadEnd."
+  },
+  "intakeSubmissionPillRefusal": "Отказ",
+  "@intakeSubmissionPillRefusal": {
+    "description": "S4.5 · пилюля ответа refusal (и немотивированный отказ), тон deadEnd. Нет в словаре статусов — ⏳ Q23."
+  },
+  "intakeSubmissionPillMotivated": "Определение",
+  "@intakeSubmissionPillMotivated": {
+    "description": "S4.5 · пилюля refusal + refusal_kind motivated, тон deadEnd. Нет в словаре статусов — ⏳ Q23."
+  },
+  "intakeSubmissionPillFulfilled": "Выполнено",
+  "@intakeSubmissionPillFulfilled": {
+    "description": "S4.5 · пилюля ответа fulfilled, тон done. Нет в словаре статусов — ⏳ Q23."
+  },
+  "intakeSubmissionPillWithDate": "{label} · {date}",
+  "@intakeSubmissionPillWithDate": {
+    "description": "S4.5 · пилюля с датой ответа: «Отписка · 20.06.2024».",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String",
+        "example": "20.06.2024"
+      }
+    }
   },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {

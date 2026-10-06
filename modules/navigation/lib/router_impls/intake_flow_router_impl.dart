@@ -6,7 +6,8 @@ import 'package:intake/intake.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:situation/situation.dart';
 
-/// Переходы анкеты. Шаги анкета меняет сама (D55) — здесь только выходы.
+/// Переходы анкеты. Шаги анкета меняет сама (D55) — здесь выходы и подачи
+/// шага 5 (AG-0019).
 class IntakeFlowRouterImpl implements IntakeFlowRouter {
   const IntakeFlowRouterImpl();
 
@@ -28,4 +29,20 @@ class IntakeFlowRouterImpl implements IntakeFlowRouter {
   @override
   void leaveToCases(BuildContext context) =>
       unawaited(context.router.root.navigate(const CasesStubRoute()));
+
+  /// Выбор документа без текущего: он сам откроет форму и закроется с её
+  /// итогом.
+  @override
+  Future<SubmissionFormResult?> addSubmission(BuildContext context) =>
+      context.router.push<SubmissionFormResult>(
+        SubmissionDocumentPickerRoute(),
+      );
+
+  @override
+  Future<SubmissionFormResult?> editSubmission(
+    BuildContext context,
+    SubmissionFormArgs args,
+  ) => context.router.push<SubmissionFormResult>(
+    SubmissionFormRoute(args: args),
+  );
 }

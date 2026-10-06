@@ -11,6 +11,7 @@ extension CatalogMapper on CatalogResponse {
           id: item.id,
           title: item.title,
           hasTemplate: item.hasTemplate,
+          category: item.category,
         ),
     ],
   );

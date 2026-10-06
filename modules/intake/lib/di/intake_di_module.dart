@@ -8,23 +8,32 @@ import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart
 import 'package:intake/domain/services/clock.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:intake/domain/usecases/clear_intake_draft_use_case.dart';
+import 'package:intake/domain/usecases/load_catalog_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
+import 'package:intake/domain/usecases/save_submissions_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
 import 'package:intake/presentation/children/bloc/children_bloc.dart';
+import 'package:intake/presentation/document_picker/bloc/document_picker_bloc.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
+import 'package:intake/presentation/submission_form/bloc/submission_form_bloc.dart';
+import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:intake/presentation/submissions/bloc/submissions_bloc.dart';
 import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
+import 'package:reference/reference.dart';
 
 /// DI анкеты.
 ///
 /// Скоуп открывает анкета (`IntakeFlowScreen`), тела шагов внутри неё
 /// делят его — скоупы считают ссылки. [IntakeSyncService] — из корня
-/// (`IntakeSharedDiModule`, D51): отправка переживает и анкету, и вход.
+/// (`IntakeSharedDiModule`, D51): отправка переживает и анкету, и вход;
+/// [CatalogRepository] — тоже из корня (`ReferenceDiModule`). Форма подачи
+/// и выбор документа — роуты поверх анкеты: открывают тот же скоуп, пока
+/// анкета под ними жива.
 /// Одиночка скоупа:
 /// - [IntakeSession] — последний сохранённый черновик и несохранённые формы
 ///   шагов, общие для всех шагов анкеты.
@@ -59,6 +68,14 @@ class IntakeDiModule extends BaseDiModule {
           draftRepository: getIt<IntakeDraftRepository>(),
           syncService: getIt<IntakeSyncService>(),
         ),
+      )
+      ..registerFactory(
+        () => SaveSubmissionsUseCase(
+          draftRepository: getIt<IntakeDraftRepository>(),
+        ),
+      )
+      ..registerFactory(
+        () => LoadCatalogUseCase(catalogRepository: getIt<CatalogRepository>()),
       )
       ..registerFactory(
         () => SyncIntakeDraftUseCase(syncService: getIt<IntakeSyncService>()),
@@ -113,6 +130,19 @@ class IntakeDiModule extends BaseDiModule {
           clock: getIt<Clock>(),
         ),
       )
-      ..registerFactory(() => SubmissionsBloc(saver: getIt<IntakeStepSaver>()));
+      ..registerFactory(
+        () => SubmissionsBloc(
+          session: getIt<IntakeSession>(),
+          saver: getIt<IntakeStepSaver>(),
+          saveSubmissions: getIt<SaveSubmissionsUseCase>(),
+          loadCatalog: getIt<LoadCatalogUseCase>(),
+        ),
+      )
+      ..registerFactoryParam<SubmissionFormBloc, SubmissionFormArgs, void>(
+        (args, _) => SubmissionFormBloc(args: args, clock: getIt<Clock>()),
+      )
+      ..registerFactory(
+        () => DocumentPickerBloc(loadCatalog: getIt<LoadCatalogUseCase>()),
+      );
   }
 }
