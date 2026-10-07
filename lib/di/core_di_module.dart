@@ -139,6 +139,10 @@ class CoreDiModule extends BaseDiModule {
       ///
       /// Services
       ..registerLazySingleton<ShareService>(() => const SharePlusServiceImpl())
+      // Фабрика: сервис помнит файл последнего «Поделиться» — свой у экрана.
+      ..registerFactory<ShareFileService>(
+        () => TempShareFileService(shareService: getIt<ShareService>()),
+      )
       ..registerLazySingleton<FileSaveService>(FilePickerSaveService.new)
       ..registerLazySingleton<ZipService>(() => const ZipService())
       ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
