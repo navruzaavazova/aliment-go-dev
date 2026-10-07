@@ -147,7 +147,7 @@ enum PlanDocumentStatus {
   /// `plan.missing_fields[template_id]` не пуст — «НУЖНЫ ДАННЫЕ».
   missing,
 
-  /// `has_template: false` — строка без статуса и без перехода на S9 (D21).
+  /// `has_template: false` — строка без статуса, ведёт на S9-wait (D21, D61).
   noTemplate,
 }
 

@@ -221,6 +221,83 @@ void main() {
     });
   });
 
+  group('тихая перезагрузка после S9 (D61)', () {
+    final refreshed = PlanGrouping.build(
+      plan: PlanFixture.withDocuments(),
+      caseTitle: 'Иванов И. И. (после S9)',
+      facts: PlanFixture.caseEntity().facts,
+      catalog: PlanFixture.catalog,
+      resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      today: PlanFixture.today,
+    );
+
+    blocTest<PlanBloc, PlanState>(
+      'успех — новый план без скелета, ход и дело перечитаны',
+      setUp: () => whenLoad(Result.success(PlanReady(data))),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const PlanRequested());
+        await Future<void>.delayed(Duration.zero);
+        whenLoad(Result.success(PlanReady(refreshed)));
+        bloc.add(const PlanRefreshRequested());
+      },
+      skip: 2,
+      expect: () => [
+        PlanState(target: target, phase: PlanScreenPhase.plan, data: refreshed),
+      ],
+      verify: (_) => verify(() => loadPlan.forget()).called(1),
+    );
+
+    blocTest<PlanBloc, PlanState>(
+      'ошибка — показанный план остаётся',
+      setUp: () => whenLoad(Result.success(PlanReady(data))),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const PlanRequested());
+        await Future<void>.delayed(Duration.zero);
+        whenLoad(const Result.failure(NoConnectionFailure()));
+        bloc.add(const PlanRefreshRequested());
+      },
+      skip: 2,
+      expect: () => <PlanState>[],
+    );
+
+    blocTest<PlanBloc, PlanState>(
+      'не план на экране — не перечитываем',
+      build: build,
+      act: (bloc) => bloc.add(const PlanRefreshRequested()),
+      expect: () => <PlanState>[],
+      verify: (_) => verifyNever(() => loadPlan(any())),
+    );
+  });
+
+  test('документ — с шагом, где он стоит первым', () async {
+    whenLoad(Result.success(PlanReady(data)));
+    final bloc = build();
+    final commands = bloc.uiCommandsStream.toList();
+
+    bloc.add(const PlanRequested());
+    await Future<void>.delayed(Duration.zero);
+    bloc
+      ..add(const PlanDocumentTapped('req_ip_status_info'))
+      ..add(const PlanDocumentTapped('complaint_osp_head'))
+      ..add(const PlanDocumentTapped('not_in_steps'));
+    await Future<void>.delayed(Duration.zero);
+    await bloc.close();
+
+    Matcher open(String id, int? number, String? title) =>
+        isA<PlanOpenDocumentCommand>()
+            .having((c) => c.templateId, 'templateId', id)
+            .having((c) => c.stepNumber, 'stepNumber', number)
+            .having((c) => c.stepTitle, 'stepTitle', title);
+
+    expect(await commands, [
+      open('req_ip_status_info', 1, 'Подайте базовые ходатайства — все сразу'),
+      open('complaint_osp_head', 3, 'жалоба начальнику ОСП'),
+      open('not_in_steps', null, null),
+    ]);
+  });
+
   test('документ, юрист, назад — команды роутеру', () async {
     final bloc = build();
     final commands = bloc.uiCommandsStream.toList();

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:auth/auth.dart';
 import 'package:auth/data/repository/consent_repository_impl.dart';
 import 'package:auth/domain/entities/consent.dart';
@@ -30,6 +32,22 @@ class MockLogger extends Mock implements Logger {}
 class MockFileDownloader extends Mock implements FileDownloader {}
 
 class MockFileSaveService extends Mock implements FileSaveService {}
+
+/// «Поделиться» S9: переходы его не вызывают, удаление файлов — тишина.
+class _NoopShareFileService implements ShareFileService {
+  @override
+  Future<void> share({
+    required Uint8List bytes,
+    required String fileName,
+    Rect? origin,
+  }) async {}
+
+  @override
+  Future<void> delete() async {}
+
+  @override
+  Future<void> purge() async {}
+}
 
 /// Хранилища в памяти: согласие S0 и черновик регистрации переживают переходы
 /// внутри теста, платформенных каналов при этом нет.
@@ -85,6 +103,7 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
     ..registerLazySingleton<FileDownloader>(MockFileDownloader.new)
     ..registerLazySingleton<FileSaveService>(MockFileSaveService.new)
     ..registerLazySingleton<ZipService>(() => const ZipService())
+    ..registerFactory<ShareFileService>(_NoopShareFileService.new)
     ..registerLazySingleton<Logger>(MockLogger.new)
     ..registerLazySingleton<LocalStorage>(_InMemoryLocalStorage.new)
     ..registerLazySingleton<SecureStorage>(_InMemorySecureStorage.new)

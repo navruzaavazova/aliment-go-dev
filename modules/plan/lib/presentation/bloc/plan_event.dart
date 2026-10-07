@@ -9,6 +9,12 @@ final class PlanRequested extends PlanEvent {
   const PlanRequested();
 }
 
+/// С S9 вернулись с изменениями (D61): перечитать ход и дело без скелета.
+/// Не вышло — остаётся показанный план, без тоста.
+final class PlanRefreshRequested extends PlanEvent {
+  const PlanRefreshRequested();
+}
+
 /// «Назад» в шапке, системная «назад», «Вернуться к делу» на ошибке.
 final class PlanBackTapped extends PlanEvent {
   const PlanBackTapped();

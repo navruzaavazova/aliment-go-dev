@@ -51,6 +51,10 @@ dependencies:
   plan:
     path: ../plan
 
+  # Документ S9 — поверх плана.
+  documents:
+    path: ../documents
+
   # Ожидание разбора S6: экран, TurnTarget и интерфейс роутера.
   turn:
     path: ../turn

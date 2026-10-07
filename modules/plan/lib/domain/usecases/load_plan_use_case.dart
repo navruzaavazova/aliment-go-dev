@@ -38,6 +38,13 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   Turn? _turn;
   Case? _case;
 
+  /// Забыть загруженные ход и дело: следующий вызов перечитает их —
+  /// возврат с S9 с изменениями (D61).
+  void forget() {
+    _turn = null;
+    _case = null;
+  }
+
   @override
   Future<PlanOutcome> makeRequest(PlanTarget params) async {
     final (turn, caseEntity) = await _load(params);

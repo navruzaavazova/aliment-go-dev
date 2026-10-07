@@ -15,8 +15,42 @@ const _assumption = 'Исходим из того, что должник не р
 /// Сервер итога хода: `turn-ready` — план, `turn-wait` — план без
 /// документов, `turn-v2` — новая версия плана, остальное — стоп. Дело
 /// и каталог — по адресу запроса. `POST …/turns` — ход `turn-v2` (D58).
+/// Рендер документа (D61): до `PATCH facts` — `missing_fields`, после — `ready`.
 class _ResultServer extends Fake implements RestClientService {
   final List<Object?> bodies = <Object?>[];
+  final List<Object?> patches = <Object?>[];
+  int turnRequests = 0;
+
+  static const _missingField = <String, dynamic>{
+    'field': 'debtor_profile.known_property',
+    'label': 'Известное имущество должника',
+    'hint': null,
+    'required': true,
+    'kind': 'text',
+    'group': null,
+    'affects_paragraph': null,
+    'transient': false,
+  };
+
+  Map<String, dynamic> _document() => <String, dynamic>{
+    'id': 'doc-1',
+    'case_id': 'case-1',
+    'plan_id': null,
+    'template_id': 'req_ip_status_info',
+    if (patches.isEmpty) ...{
+      'status': 'missing_fields',
+      'missing_fields': [_missingField],
+      'file': null,
+    } else ...{
+      'status': 'ready',
+      'missing_fields': <Object>[],
+      'file': {
+        'url': 'https://files.test/a.docx?sig=1',
+        'expires_at': '2099-01-01T00:00:00Z',
+        'file_name': 'Заявление о ходе производства.docx',
+      },
+    },
+  };
 
   static Map<String, dynamic> _plan(String turnId) => <String, dynamic>{
     'id': 'plan-$turnId',
@@ -109,12 +143,16 @@ class _ResultServer extends Fake implements RestClientService {
     Options? options,
     CancelToken? cancelToken,
     DataParser<T>? parser,
-  }) async => RestResponse<T>(
-    data: parser!.parse(_turn(url.split('/').last)),
-    headers: const {
-      'date': ['Sat, 19 Sep 2026 10:00:10 GMT'],
-    },
-  );
+  }) async {
+    turnRequests++;
+
+    return RestResponse<T>(
+      data: parser!.parse(_turn(url.split('/').last)),
+      headers: const {
+        'date': ['Sat, 19 Sep 2026 10:00:10 GMT'],
+      },
+    );
+  }
 
   @override
   Future<T> get<T>(
@@ -135,12 +173,28 @@ class _ResultServer extends Fake implements RestClientService {
     ProgressCallback? onSendProgress,
     DataParser<T>? parser,
   }) async {
+    if (url.contains('/documents/')) return parser!.parse(_document());
     bodies.add(body);
 
     return parser!.parse(<String, dynamic>{
       'turn_id': 'turn-v2',
       'status': 'processing',
     });
+  }
+
+  @override
+  Future<T> patch<T>(
+    String url, {
+    Object? body,
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    DataParser<T>? parser,
+  }) async {
+    patches.add(body);
+
+    return parser!.parse(_case);
   }
 }
 
@@ -203,6 +257,59 @@ void main() {
       CasesStubRoute.name,
       CaseHubStubRoute.name,
     ]);
+  });
+
+  testWidgets('S8 → S9 → «Сформировать» → назад: план перечитан (D61)', (
+    tester,
+  ) async {
+    final router = await pumpPlan(tester, 'turn-ready');
+
+    await tester.tap(find.text('Заявление о ходе производства'));
+    await frames(tester);
+
+    expect(stackOf(router), <String?>[
+      CasesStubRoute.name,
+      PlanRoute.name,
+      DocumentRoute.name,
+    ]);
+    expect(find.text('Шаг 1 · Подайте запрос'), findsOneWidget);
+    expect(find.text('НУЖНЫ ДАННЫЕ · 1 ПОЛЕ'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Автомобиль');
+    await tester.pump();
+    await tester.tap(find.text('Сформировать документ'));
+    await frames(tester);
+
+    expect(server.patches, [
+      {
+        'debtor_profile': {'known_property': 'Автомобиль'},
+      },
+    ]);
+    expect(find.text('ГОТОВ К ПОДАЧЕ'), findsOneWidget);
+
+    final turnRequests = server.turnRequests;
+    await tester.binding.handlePopRoute();
+    await frames(tester);
+
+    expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+    expect(server.turnRequests, turnRequests + 1);
+    expect(find.text('Пристав бездействует.'), findsOneWidget);
+  });
+
+  testWidgets('S9 без изменений — назад на S8 без перечитывания', (
+    tester,
+  ) async {
+    final router = await pumpPlan(tester, 'turn-ready');
+
+    await tester.tap(find.text('Заявление о ходе производства'));
+    await frames(tester);
+    final turnRequests = server.turnRequests;
+
+    await tester.binding.handlePopRoute();
+    await frames(tester);
+
+    expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+    expect(server.turnRequests, turnRequests);
   });
 
   group('S5 поверх S8 (D58)', () {

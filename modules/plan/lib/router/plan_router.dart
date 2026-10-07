@@ -17,8 +17,16 @@ abstract interface class PlanRouter {
     String? disputedAssumption,
   });
 
-  /// S9 — документ [templateId] плана.
-  void openDocument(BuildContext context, {required String templateId});
+  /// S9 — документ [templateId] плана поверх S8; шаг — для подзаголовка
+  /// «Шаг N · {название}», `null` — документа нет ни в одном шаге.
+  /// `true` — на S9 сохранили факты или собрали документ: план перечитать
+  /// (D61).
+  Future<bool> openDocument(
+    BuildContext context, {
+    required String templateId,
+    int? stepNumber,
+    String? stepTitle,
+  });
 
   /// «Как найти юриста» (⏳ Q40).
   void findLawyer(BuildContext context);
