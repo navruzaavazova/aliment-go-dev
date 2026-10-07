@@ -1,0 +1,163 @@
+import 'dart:typed_data';
+
+import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
+import 'package:documents/domain/entities/document_outcome.dart';
+import 'package:documents/domain/entities/document_passport.dart';
+import 'package:documents/domain/entities/document_target.dart';
+import 'package:reference/reference.dart';
+
+/// Данные S9 для тестов: тексты — наши заглушки по кадрам макета, не
+/// тексты клиента.
+abstract final class DocumentFixture {
+  static const caseId = '0aa00021-0000-4000-8000-000000000001';
+  static const documentId = 'doc-1';
+
+  static const arrestTarget = DocumentTarget(
+    caseId: caseId,
+    templateId: 'pet_arrest_accounts_property',
+    stepNumber: 2,
+    stepTitle: 'базовые ходатайства',
+  );
+
+  static const piiTarget = DocumentTarget(
+    caseId: caseId,
+    templateId: 'req_open_enforcement',
+    stepNumber: 1,
+    stepTitle: 'возбуждение производства',
+  );
+
+  static const passport = DocumentPassport(
+    title: 'Ходатайство об аресте счетов и имущества',
+    purpose: 'Арестовать счета и имущество должника в счёт долга',
+    addressee: DocumentAddressee(
+      bailiffName: 'Смирнова А. В.',
+      ospName: 'Тверской ОСП',
+    ),
+    howToSubmit: 'Лично под штамп или почтой с описью',
+    responseTerm: '16 рабочих дней',
+  );
+
+  static const waitPassport = DocumentPassport(
+    title: 'Ходатайство об ограничении выезда должника',
+    purpose: 'Запретить должнику выезд из России до погашения долга',
+    addressee: DocumentAddressee(
+      bailiffName: 'Смирнова А. В.',
+      ospName: 'Тверской ОСП',
+    ),
+    howToSubmit: 'Лично под штамп или почтой с описью',
+    whenToSubmit: 'Вместе с базовым комплексом, шаг 2',
+  );
+
+  static const property = MissingField(
+    field: 'debtor_profile.known_property',
+    label: 'Известное имущество должника',
+    hint: 'Автомобиль, квартира, доля',
+    isRequired: true,
+    kind: MissingFieldKind.text,
+    isTransient: false,
+  );
+
+  static const employer = MissingField(
+    field: 'debtor_profile.employer_name',
+    label: 'Место работы должника',
+    hint: 'ООО «Ромашка», Москва',
+    isRequired: false,
+    kind: MissingFieldKind.text,
+    affectsParagraph: 'об аресте зарплаты',
+    isTransient: false,
+  );
+
+  static const arrestFields = [property, employer];
+
+  static const passportNumber = MissingField(
+    field: 'creditor.passport_number',
+    label: 'Серия и номер',
+    hint: '45 12 345678',
+    isRequired: true,
+    kind: MissingFieldKind.text,
+    group: 'Паспорт взыскателя',
+    isTransient: true,
+  );
+
+  static const passportIssuedAt = MissingField(
+    field: 'creditor.passport_issued_at',
+    label: 'Дата выдачи',
+    isRequired: true,
+    kind: MissingFieldKind.date,
+    group: 'Паспорт взыскателя',
+    isTransient: true,
+  );
+
+  static const snils = MissingField(
+    field: 'creditor.snils',
+    label: 'СНИЛС',
+    hint: '123-456-789 01',
+    isRequired: true,
+    kind: MissingFieldKind.text,
+    group: 'Паспорт взыскателя',
+    isTransient: true,
+  );
+
+  static const bankAccount = MissingField(
+    field: 'creditor.bank_account',
+    label: 'Счёт и банк',
+    hint: '40817… · БИК 044525225',
+    isRequired: true,
+    kind: MissingFieldKind.text,
+    group: 'Куда перечислять алименты',
+    isTransient: true,
+  );
+
+  static const piiFields = [
+    passportNumber,
+    passportIssuedAt,
+    snils,
+    bankAccount,
+  ];
+
+  static final link = FileLink(
+    url: 'https://files.test/a.docx?sig=1',
+    expiresAt: DateTime.utc(2026, 10, 7, 12),
+    fileName: 'Арест счетов и имущества.docx',
+  );
+
+  static final file = DocumentFile(documentId: documentId, link: link);
+
+  static final bytes = Uint8List.fromList([80, 75, 3, 4]);
+
+  static CatalogItem catalogItem({
+    String id = 'pet_arrest_accounts_property',
+    bool hasTemplate = true,
+  }) => CatalogItem(
+    id: id,
+    title: passport.title,
+    hasTemplate: hasTemplate,
+    purpose: passport.purpose,
+    howToSubmit: passport.howToSubmit,
+    responseTerm: passport.responseTerm,
+    whenToSubmit: '  ',
+  );
+
+  static Catalog catalog({bool hasTemplate = true}) => Catalog(
+    version: 'v4',
+    items: [catalogItem(hasTemplate: hasTemplate)],
+  );
+
+  static Case caseEntity({Enforcement? enforcement}) => Case(
+    id: caseId,
+    title: 'Иванов И. И.',
+    status: CaseStatus.active,
+    planStatus: PlanStatus.actual,
+    createdAt: DateTime.utc(2026, 9),
+    updatedAt: DateTime.utc(2026, 10),
+    facts: Facts(
+      enforcement:
+          enforcement ??
+          const Enforcement(
+            osp: Osp(name: 'Тверской ОСП', address: 'Москва'),
+            bailiffName: 'Смирнова А. В.',
+          ),
+    ),
+  );
+}

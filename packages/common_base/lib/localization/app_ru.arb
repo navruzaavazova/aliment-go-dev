@@ -1482,5 +1482,139 @@
   "@planSubtitleNoAlgorithm": {
     "description": "S8: подзаголовок шапки при незнакомом алгоритме — заголовком встаёт название дела (AG-0015). Черновик.",
     "placeholders": {"date": {"type": "String"}}
+  },
+  "documentTitle": "Документ",
+  "@documentTitle": {
+    "description": "S9 (SPEC AG-0021 §2): заголовок шапки."
+  },
+  "documentSubtitle": "Шаг {number} · {title}",
+  "@documentSubtitle": {
+    "description": "S9 (SPEC AG-0021 §2): подзаголовок шапки — номер и название шага плана.",
+    "placeholders": {"number": {"type": "int"}, "title": {"type": "String"}}
+  },
+  "documentSubtitleNoStep": "Документ плана",
+  "@documentSubtitleNoStep": {
+    "description": "S9 (SPEC AG-0021): подзаголовок шапки, если документа нет ни в одном шаге плана. ⏳ продукт."
+  },
+  "documentPillMissing": "{count, plural, one{Нужны данные · {count} поле} few{Нужны данные · {count} поля} many{Нужны данные · {count} полей} other{Нужны данные · {count} поля}}",
+  "@documentPillMissing": {
+    "description": "S9 (SPEC AG-0021 §1): пилюля — N обязательных полей, которых не хватило шаблону.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "documentPillReady": "Готов к подаче",
+  "@documentPillReady": {
+    "description": "S9 (SPEC AG-0021 §1): пилюля собранного документа."
+  },
+  "documentPillWait": "Шаблон готовится",
+  "@documentPillWait": {
+    "description": "S9 (SPEC AG-0021 §1): пилюля документа без шаблона."
+  },
+  "documentPassportPurpose": "Зачем",
+  "@documentPassportPurpose": {
+    "description": "S9 (SPEC AG-0021 §3): строка паспорта."
+  },
+  "documentPassportAddressee": "Адресат",
+  "@documentPassportAddressee": {
+    "description": "S9 (SPEC AG-0021 §3): строка паспорта."
+  },
+  "documentPassportHowToSubmit": "Как подать",
+  "@documentPassportHowToSubmit": {
+    "description": "S9 (SPEC AG-0021 §3): строка паспорта."
+  },
+  "documentPassportResponseTerm": "Срок ответа",
+  "@documentPassportResponseTerm": {
+    "description": "S9 (SPEC AG-0021 §3): строка паспорта, значение — бейдж срока."
+  },
+  "documentPassportWhenToSubmit": "Когда подавать",
+  "@documentPassportWhenToSubmit": {
+    "description": "S9 (SPEC AG-0021 §3): строка паспорта на S9-wait вместо срока ответа."
+  },
+  "documentAddresseeBailiff": "Пристав {name}, {osp}",
+  "@documentAddresseeBailiff": {
+    "description": "S9 (SPEC AG-0021 §3): адресат — пристав и ОСП из фактов дела.",
+    "placeholders": {"name": {"type": "String"}, "osp": {"type": "String"}}
+  },
+  "documentAddresseeBailiffOnly": "Пристав {name}",
+  "@documentAddresseeBailiffOnly": {
+    "description": "S9 (SPEC AG-0021 §3): адресат — пристав без ОСП.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "documentFillCaps": "Дозаполните",
+  "@documentFillCaps": {
+    "description": "S9 (SPEC AG-0021): заголовок полей без группы шаблона."
+  },
+  "documentFieldOptional": "{label} · необязательно",
+  "@documentFieldOptional": {
+    "description": "S9 (SPEC AG-0021 §5): подпись необязательного поля; label — подпись из шаблона.",
+    "placeholders": {"label": {"type": "String"}}
+  },
+  "documentFieldParagraph": "Если оставить пустым, абзац {paragraph} не войдёт в документ.",
+  "@documentFieldParagraph": {
+    "description": "S9 (SPEC AG-0021 §5): подпись под необязательным полем с условным абзацем; paragraph — из шаблона.",
+    "placeholders": {"paragraph": {"type": "String"}}
+  },
+  "documentFieldEmpty": "Без этого поля документ не сформировать",
+  "@documentFieldEmpty": {
+    "description": "S9 (SPEC AG-0021 §5): пустое обязательное поле."
+  },
+  "documentFieldBadDate": "Проверьте дату: такой нет",
+  "@documentFieldBadDate": {
+    "description": "S9 (SPEC AG-0021): дата не по маске или несуществующая — как в анкете."
+  },
+  "documentFieldBadNumber": "Введите только цифры",
+  "@documentFieldBadNumber": {
+    "description": "S9 (SPEC AG-0021): число с буквами или знаками. ⏳ продукт."
+  },
+  "documentFieldRejected": "Проверьте это поле",
+  "@documentFieldRejected": {
+    "description": "S9 (SPEC AG-0021 §6): 422 без текста от бэкенда. ⏳ продукт."
+  },
+  "documentPiiBanner": "Данные попадут только в этот документ и не сохраняются в приложении.",
+  "@documentPiiBanner": {
+    "description": "S9 (SPEC AG-0021 §7): плашка реквизитов взыскателя (S9-pii). ⏳ ответ клиента 15."
+  },
+  "documentWaitTitle": "Шаблона пока нет",
+  "@documentWaitTitle": {
+    "description": "S9 (SPEC AG-0021 §7): S9-wait."
+  },
+  "documentWaitText": "Документ входит в план, но его шаблон ещё проверяет юрист.",
+  "@documentWaitText": {
+    "description": "S9 (SPEC AG-0021 §7): S9-wait — без числа документов. ⏳ продукт."
+  },
+  "documentBuild": "Сформировать документ",
+  "@documentBuild": {
+    "description": "S9 (SPEC AG-0021 §4): главная кнопка дозаполнения."
+  },
+  "documentShare": "Поделиться",
+  "@documentShare": {
+    "description": "S9 (SPEC AG-0021 §4): S9-ready."
+  },
+  "documentDownload": "Скачать .docx",
+  "@documentDownload": {
+    "description": "S9 (SPEC AG-0021 §4): S9-ready."
+  },
+  "documentBuildFailed": "Не удалось собрать документ. Проверьте интернет и повторите",
+  "@documentBuildFailed": {
+    "description": "S9 (SPEC AG-0021 §6): тост сборки."
+  },
+  "documentFileFailed": "Файл не сохранился. Повторите или выберите «Поделиться»",
+  "@documentFileFailed": {
+    "description": "S9 (SPEC AG-0021 §6): тост скачивания и «Поделиться»."
+  },
+  "documentLoadErrorTitle": "Не удалось открыть документ",
+  "@documentLoadErrorTitle": {
+    "description": "S9 (SPEC AG-0021): ошибка открытия. ⏳ продукт."
+  },
+  "documentLoadErrorText": "Проверьте интернет и повторите",
+  "@documentLoadErrorText": {
+    "description": "S9 (SPEC AG-0021): ошибка открытия с повтором. ⏳ продукт."
+  },
+  "documentLoadErrorGoneText": "Документ больше недоступен",
+  "@documentLoadErrorGoneText": {
+    "description": "S9 (SPEC AG-0021): дела или шаблона нет (404), повтора нет. ⏳ продукт."
+  },
+  "documentBackToPlan": "Вернуться к плану",
+  "@documentBackToPlan": {
+    "description": "S9 (SPEC AG-0021): кнопка на ошибке открытия. ⏳ продукт."
   }
 }

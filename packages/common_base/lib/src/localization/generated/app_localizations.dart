@@ -2001,6 +2001,198 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'План от {date}'**
   String planSubtitleNoAlgorithm(String date);
+
+  /// S9 (SPEC AG-0021 §2): заголовок шапки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ'**
+  String get documentTitle;
+
+  /// S9 (SPEC AG-0021 §2): подзаголовок шапки — номер и название шага плана.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {number} · {title}'**
+  String documentSubtitle(int number, String title);
+
+  /// S9 (SPEC AG-0021): подзаголовок шапки, если документа нет ни в одном шаге плана. ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ плана'**
+  String get documentSubtitleNoStep;
+
+  /// S9 (SPEC AG-0021 §1): пилюля — N обязательных полей, которых не хватило шаблону.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Нужны данные · {count} поле} few{Нужны данные · {count} поля} many{Нужны данные · {count} полей} other{Нужны данные · {count} поля}}'**
+  String documentPillMissing(int count);
+
+  /// S9 (SPEC AG-0021 §1): пилюля собранного документа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готов к подаче'**
+  String get documentPillReady;
+
+  /// S9 (SPEC AG-0021 §1): пилюля документа без шаблона.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон готовится'**
+  String get documentPillWait;
+
+  /// S9 (SPEC AG-0021 §3): строка паспорта.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зачем'**
+  String get documentPassportPurpose;
+
+  /// S9 (SPEC AG-0021 §3): строка паспорта.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адресат'**
+  String get documentPassportAddressee;
+
+  /// S9 (SPEC AG-0021 §3): строка паспорта.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как подать'**
+  String get documentPassportHowToSubmit;
+
+  /// S9 (SPEC AG-0021 §3): строка паспорта, значение — бейдж срока.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок ответа'**
+  String get documentPassportResponseTerm;
+
+  /// S9 (SPEC AG-0021 §3): строка паспорта на S9-wait вместо срока ответа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда подавать'**
+  String get documentPassportWhenToSubmit;
+
+  /// S9 (SPEC AG-0021 §3): адресат — пристав и ОСП из фактов дела.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пристав {name}, {osp}'**
+  String documentAddresseeBailiff(String name, String osp);
+
+  /// S9 (SPEC AG-0021 §3): адресат — пристав без ОСП.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пристав {name}'**
+  String documentAddresseeBailiffOnly(String name);
+
+  /// S9 (SPEC AG-0021): заголовок полей без группы шаблона.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дозаполните'**
+  String get documentFillCaps;
+
+  /// S9 (SPEC AG-0021 §5): подпись необязательного поля; label — подпись из шаблона.
+  ///
+  /// In ru, this message translates to:
+  /// **'{label} · необязательно'**
+  String documentFieldOptional(String label);
+
+  /// S9 (SPEC AG-0021 §5): подпись под необязательным полем с условным абзацем; paragraph — из шаблона.
+  ///
+  /// In ru, this message translates to:
+  /// **'Если оставить пустым, абзац {paragraph} не войдёт в документ.'**
+  String documentFieldParagraph(String paragraph);
+
+  /// S9 (SPEC AG-0021 §5): пустое обязательное поле.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без этого поля документ не сформировать'**
+  String get documentFieldEmpty;
+
+  /// S9 (SPEC AG-0021): дата не по маске или несуществующая — как в анкете.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте дату: такой нет'**
+  String get documentFieldBadDate;
+
+  /// S9 (SPEC AG-0021): число с буквами или знаками. ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите только цифры'**
+  String get documentFieldBadNumber;
+
+  /// S9 (SPEC AG-0021 §6): 422 без текста от бэкенда. ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте это поле'**
+  String get documentFieldRejected;
+
+  /// S9 (SPEC AG-0021 §7): плашка реквизитов взыскателя (S9-pii). ⏳ ответ клиента 15.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные попадут только в этот документ и не сохраняются в приложении.'**
+  String get documentPiiBanner;
+
+  /// S9 (SPEC AG-0021 §7): S9-wait.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблона пока нет'**
+  String get documentWaitTitle;
+
+  /// S9 (SPEC AG-0021 §7): S9-wait — без числа документов. ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ входит в план, но его шаблон ещё проверяет юрист.'**
+  String get documentWaitText;
+
+  /// S9 (SPEC AG-0021 §4): главная кнопка дозаполнения.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сформировать документ'**
+  String get documentBuild;
+
+  /// S9 (SPEC AG-0021 §4): S9-ready.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться'**
+  String get documentShare;
+
+  /// S9 (SPEC AG-0021 §4): S9-ready.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать .docx'**
+  String get documentDownload;
+
+  /// S9 (SPEC AG-0021 §6): тост сборки.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось собрать документ. Проверьте интернет и повторите'**
+  String get documentBuildFailed;
+
+  /// S9 (SPEC AG-0021 §6): тост скачивания и «Поделиться».
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл не сохранился. Повторите или выберите «Поделиться»'**
+  String get documentFileFailed;
+
+  /// S9 (SPEC AG-0021): ошибка открытия. ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть документ'**
+  String get documentLoadErrorTitle;
+
+  /// S9 (SPEC AG-0021): ошибка открытия с повтором. ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте интернет и повторите'**
+  String get documentLoadErrorText;
+
+  /// S9 (SPEC AG-0021): дела или шаблона нет (404), повтора нет. ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ больше недоступен'**
+  String get documentLoadErrorGoneText;
+
+  /// S9 (SPEC AG-0021): кнопка на ошибке открытия. ⏳ продукт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к плану'**
+  String get documentBackToPlan;
 }
 
 class _AppLocalizationsDelegate
