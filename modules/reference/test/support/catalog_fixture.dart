@@ -5,6 +5,8 @@ Map<String, dynamic> catalogItemJson(
   String title, {
   bool hasTemplate = true,
   String category = 'base_petitions',
+  String? responseTerm = '16 рабочих дней',
+  String? whenToSubmit,
 }) => {
   'id': id,
   'title': title,
@@ -17,6 +19,10 @@ Map<String, dynamic> catalogItemJson(
   'optional_blocks': <String>[],
   'has_template': hasTemplate,
   'version': 1,
+  'purpose': 'Зачем: $title',
+  'how_to_submit': 'Лично или почтой',
+  'response_term': responseTerm,
+  'when_to_submit': whenToSubmit,
 };
 
 final catalogJson = <String, dynamic>{
@@ -32,6 +38,8 @@ final catalogJson = <String, dynamic>{
       'Жалоба начальнику ОСП',
       hasTemplate: false,
       category: 'complaints',
+      responseTerm: null,
+      whenToSubmit: 'Если на ходатайства нет ответа',
     ),
   ],
   'groups': [

@@ -195,6 +195,16 @@ class IntakeSyncServiceImpl implements IntakeSyncService, PendingCaseService {
       return SyncSynced(result.id, caseTitle: result.title);
     } on ServerFailure<ServerError> catch (failure, stackTrace) {
       return _onServerFailure(failure, stackTrace, state);
+    } on FieldValidationFailure catch (failure, stackTrace) {
+      // `422 validation_error` репозиторий отдаёт с путями полей (D61);
+      // для анкеты это всё тот же наш баг — как 422 в [_onServerFailure].
+      _logger.error(
+        failure,
+        stackTrace,
+        message: 'Сервер не принял факты анкеты: ${failure.fields}',
+      );
+
+      return _deferred(state, SyncDeferReason.server);
     } on AppFailure catch (failure, stackTrace) {
       // Нет сети, таймаут, 5xx — обычное состояние анкеты: человек
       // продолжает заполнять, следующий шаг повторит отправку.

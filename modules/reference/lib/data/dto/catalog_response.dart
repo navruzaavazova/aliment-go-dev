@@ -45,9 +45,10 @@ class CatalogGroupDto {
   Map<String, dynamic> toJson() => _$CatalogGroupDtoToJson(this);
 }
 
-/// Схема `CatalogItem` — только то, что показывают S8 и выбор документа
-/// подачи S4.5: название, категория и есть ли шаблон. Адресаты, условия
-/// и поля шаблона — для рендера на бэкенде.
+/// Схема `CatalogItem` — только то, что показывают S8, выбор документа
+/// подачи S4.5 и паспорт документа S9: название, категория, есть ли шаблон
+/// и тексты паспорта. Адресаты, условия и поля шаблона — для рендера
+/// на бэкенде.
 @JsonSerializable(fieldRename: FieldRename.snake)
 class CatalogItemDto {
   const CatalogItemDto({
@@ -55,6 +56,10 @@ class CatalogItemDto {
     required this.title,
     required this.hasTemplate,
     this.category,
+    this.purpose,
+    this.howToSubmit,
+    this.responseTerm,
+    this.whenToSubmit,
   });
 
   factory CatalogItemDto.fromJson(Map<String, dynamic> json) =>
@@ -68,6 +73,13 @@ class CatalogItemDto {
   /// AG-0019, поля не знает и должен читаться, а не стираться — иначе
   /// офлайн без кэша выбор документа подачи не откроется.
   final String? category;
+
+  /// Паспорт S9 (D61). `purpose` и `how_to_submit` в схеме обязательные,
+  /// здесь nullable, как [category]: кэш до AG-0021 их не знает.
+  final String? purpose;
+  final String? howToSubmit;
+  final String? responseTerm;
+  final String? whenToSubmit;
 
   Map<String, dynamic> toJson() => _$CatalogItemDtoToJson(this);
 }

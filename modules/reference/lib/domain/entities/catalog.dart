@@ -59,14 +59,18 @@ class CatalogGroup extends Equatable {
   List<Object?> get props => [code, title, templateIds];
 }
 
-/// Документ каталога — то, что нужно строке документа на S8 и выбору
-/// документа подачи на S4.5.
+/// Документ каталога — то, что нужно строке документа на S8, выбору
+/// документа подачи на S4.5 и паспорту документа на S9.
 class CatalogItem extends Equatable {
   const CatalogItem({
     required this.id,
     required this.title,
     required this.hasTemplate,
     this.category,
+    this.purpose,
+    this.howToSubmit,
+    this.responseTerm,
+    this.whenToSubmit,
   });
 
   /// `template_id` — `req_`, `pet_`, `complaint_`, `claim_`, `notice_` (D18).
@@ -74,7 +78,8 @@ class CatalogItem extends Equatable {
 
   final String title;
 
-  /// `false` — шаблона ещё нет: строка без статуса и без перехода на S9 (D21).
+  /// `false` — шаблона ещё нет: строка без статуса, S9 — «шаблон готовится»
+  /// без рендера (D21, D61).
   final bool hasTemplate;
 
   /// Группа каталога (`base_petitions`, `koap_5_35_1`…) — формат каталога,
@@ -82,6 +87,30 @@ class CatalogItem extends Equatable {
   /// на два вида (D59). `null` — кэш до AG-0019 или каталог без кода.
   final String? category;
 
+  /// Паспорт документа на S9 (D61) — тексты клиента 🔒, не ARB. `null` —
+  /// строки паспорта нет: кэш до AG-0021 или у документа строки нет.
+  ///
+  /// «Зачем».
+  final String? purpose;
+
+  /// «Как подать» — только лично и почтой.
+  final String? howToSubmit;
+
+  /// «Срок ответа» — готовый текст бейджа («16 рабочих дней»).
+  final String? responseTerm;
+
+  /// «Когда подавать» — вместо срока ответа на S9-wait.
+  final String? whenToSubmit;
+
   @override
-  List<Object?> get props => [id, title, hasTemplate, category];
+  List<Object?> get props => [
+    id,
+    title,
+    hasTemplate,
+    category,
+    purpose,
+    howToSubmit,
+    responseTerm,
+    whenToSubmit,
+  ];
 }

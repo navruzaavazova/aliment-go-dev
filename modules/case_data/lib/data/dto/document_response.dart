@@ -12,10 +12,11 @@ enum DocumentStatusDto {
 }
 
 /// Ответ `renderDocument` — схема `Document`. Поля, которые клиенту не нужны
-/// (`id`, `plan_id`, `generated_at`), не разбираются.
+/// (`plan_id`, `generated_at`), не разбираются.
 @JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
 class DocumentResponse {
   const DocumentResponse({
+    required this.id,
     required this.templateId,
     required this.status,
     required this.missingFields,
@@ -25,15 +26,63 @@ class DocumentResponse {
   factory DocumentResponse.fromJson(Map<String, dynamic> json) =>
       _$DocumentResponseFromJson(json);
 
+  /// Для новой ссылки на файл — `getDocumentFile` (D61).
+  final String id;
+
   final String templateId;
 
   @JsonKey(unknownEnumValue: DocumentStatusDto.unknown)
   final DocumentStatusDto status;
 
-  final List<String> missingFields;
+  final List<MissingFieldDto> missingFields;
 
   /// При `ready` — ссылка на .docx, при `missing_fields` — `null`.
   final FileLinkDto? file;
+}
+
+/// Вид ввода — `MissingField.kind`.
+enum MissingFieldKindDto {
+  @JsonValue('text')
+  text,
+  @JsonValue('date')
+  date,
+  @JsonValue('number')
+  number,
+  unknown,
+}
+
+/// Поле дозаполнения S9 — схема `MissingField` (D61).
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class MissingFieldDto {
+  const MissingFieldDto({
+    required this.field,
+    required this.label,
+    required this.isRequired,
+    required this.kind,
+    required this.isTransient,
+    this.hint,
+    this.group,
+    this.affectsParagraph,
+  });
+
+  factory MissingFieldDto.fromJson(Map<String, dynamic> json) =>
+      _$MissingFieldDtoFromJson(json);
+
+  final String field;
+  final String label;
+  final String? hint;
+
+  @JsonKey(name: 'required')
+  final bool isRequired;
+
+  @JsonKey(unknownEnumValue: MissingFieldKindDto.unknown)
+  final MissingFieldKindDto kind;
+
+  final String? group;
+  final String? affectsParagraph;
+
+  @JsonKey(name: 'transient')
+  final bool isTransient;
 }
 
 /// Подписанная ссылка — схема `FileLink`.

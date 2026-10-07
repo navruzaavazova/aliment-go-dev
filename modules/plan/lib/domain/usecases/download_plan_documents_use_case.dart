@@ -2,10 +2,10 @@ import 'dart:typed_data';
 
 import 'package:case_data/case_data.dart';
 import 'package:common_base/services.dart';
+import 'package:common_base/utils.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
-import 'package:plan/domain/mime_types.dart';
 
 /// «Скачать все» (D56): документы рендерятся на бэкенде по одному,
 /// последовательно, скачиваются в память и складываются в .zip, который

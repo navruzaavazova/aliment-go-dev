@@ -16,6 +16,9 @@ abstract interface class CaseRepository {
   Future<Case> createCase(FactsPatch facts, {required String idempotencyKey});
 
   /// `PATCH /api/v1/cases/{case_id}/facts` — merge-patch по фактам.
+  ///
+  /// `422 validation_error` — `FieldValidationFailure` с путями полей
+  /// и текстами у них (D61).
   Future<Case> patchFacts({required String caseId, required FactsPatch patch});
 
   /// `GET /api/v1/cases/{case_id}` — дело целиком.

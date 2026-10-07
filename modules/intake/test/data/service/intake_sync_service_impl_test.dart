@@ -425,6 +425,29 @@ void main() {
       verify(() => logger.error(any(), any(), message: any(named: 'message')))
           .called(1);
     });
+
+    test('422 с путями полей (D61) — так же: не блокирует, в ленте', () async {
+      await saveWithCase();
+      whenPatch().thenThrow(
+        FieldValidationFailure(
+          fields: const ['alimony.share'],
+          fieldMessages: const {},
+        ),
+      );
+
+      expect(
+        await service.sync(),
+        const SyncDeferred(
+          reason: SyncDeferReason.server,
+          caseId: caseId,
+          caseTitle: caseTitle,
+        ),
+      );
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.hasPendingChanges, isTrue);
+      verify(() => logger.error(any(), any(), message: any(named: 'message')))
+          .called(1);
+    });
   });
 
   group('Имя дела (D50)', () {

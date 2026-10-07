@@ -46,6 +46,10 @@ CatalogItemDto _$CatalogItemDtoFromJson(Map<String, dynamic> json) =>
       title: json['title'] as String,
       hasTemplate: json['has_template'] as bool,
       category: json['category'] as String?,
+      purpose: json['purpose'] as String?,
+      howToSubmit: json['how_to_submit'] as String?,
+      responseTerm: json['response_term'] as String?,
+      whenToSubmit: json['when_to_submit'] as String?,
     );
 
 Map<String, dynamic> _$CatalogItemDtoToJson(CatalogItemDto instance) =>
@@ -54,4 +58,8 @@ Map<String, dynamic> _$CatalogItemDtoToJson(CatalogItemDto instance) =>
       'title': instance.title,
       'has_template': instance.hasTemplate,
       'category': instance.category,
+      'purpose': instance.purpose,
+      'how_to_submit': instance.howToSubmit,
+      'response_term': instance.responseTerm,
+      'when_to_submit': instance.whenToSubmit,
     };
