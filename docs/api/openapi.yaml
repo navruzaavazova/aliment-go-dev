@@ -764,7 +764,7 @@ paths:
       - $ref: '#/components/parameters/CaseId'
       - $ref: '#/components/parameters/TemplateIdPath'
     post:
-      x-status: proposed # AG-0017; ждёт подтверждения бэкенда
+      x-status: proposed # AG-0017, missing_fields объектами и transient_facts — AG-0021; ждёт подтверждения бэкенда
       operationId: renderDocument
       tags: [documents]
       summary: Собрать один документ (S8 «скачать», «Скачать все»; S9)
@@ -777,8 +777,12 @@ paths:
         не просит: приложение вызывает этот эндпоинт по каждому документу последовательно
         и собирает .zip на устройстве.
         `transient_facts` — поля только для этого рендера, в `facts` не сохраняются: вариант
-        «не хранить реквизиты, вводить при рендере» (⏳ Q9). До ответа на Q9 приложение
-        тело не шлёт.
+        «не хранить реквизиты, вводить при рендере» (⏳ Q9). Приложение шлёт в нём только
+        поля с `transient: true` из `missing_fields` — реквизиты взыскателя для
+        `req_open_enforcement` (S9, AG-0021); обычные поля S9 пишет в `facts` через
+        `patchCaseFacts` до рендера. Бэкенд `transient_facts` не сохраняет и не логирует.
+        `422` — значение не прошло смысловую проверку (контрольная сумма, дата):
+        `detail.fields` — пути, `detail.field_messages` — текст ошибки у поля (S9).
       requestBody:
         required: false
         content:
@@ -849,7 +853,7 @@ paths:
 
   /api/v1/catalog:
     get:
-      x-status: proposed # AG-0015, groups — AG-0020; ждёт подтверждения бэкенда
+      x-status: proposed # AG-0015, groups — AG-0020, паспорт S9 — AG-0021; ждёт подтверждения бэкенда
       operationId: getCatalog
       tags: [reference]
       summary: Каталог документов текущей версии
@@ -1772,9 +1776,13 @@ components:
           enum: [missing_fields, ready]
         missing_fields:
           type: array
-          description: Пути в `facts`, без которых документ не собрать; при `ready` — пусто.
+          description: >
+            Незаполненные поля шаблона для дозаполнения на S9 (AG-0021): обязательные
+            и необязательные с условным абзацем, в порядке шаблона. `status: missing_fields` —
+            есть хотя бы одно обязательное; при `ready` — пусто. Состав и тексты — из шаблона
+            клиента 🔒, не модели.
           items:
-            type: string
+            $ref: '#/components/schemas/MissingField'
         generated_at:
           type: [string, 'null']
           format: date-time
@@ -1783,6 +1791,39 @@ components:
           oneOf:
             - $ref: '#/components/schemas/FileLink'
             - type: 'null'
+    MissingField:
+      type: object
+      description: Поле дозаполнения на S9 (AG-0021). Подписи и подсказки — данные шаблона, не ARB.
+      required: [field, label, hint, required, kind, group, affects_paragraph, transient]
+      properties:
+        field:
+          type: string
+          description: Путь в `facts` (точечная нотация).
+          example: debtor_profile.employer_name
+        label:
+          type: string
+          example: Место работы должника
+        hint:
+          type: [string, 'null']
+        required:
+          type: boolean
+        kind:
+          type: string
+          description: Тип ввода. Неизвестное значение клиент читает как `unknown` и показывает текстовым полем.
+          enum: [text, date, number]
+        group:
+          type: [string, 'null']
+          description: Заголовок группы полей на экране (например «Паспорт взыскателя»); `null` — без группы.
+        affects_paragraph:
+          type: [string, 'null']
+          description: >
+            Только у необязательного поля: какой абзац выпадет, если оставить пустым
+            («об аресте зарплаты»). `null` — абзаца нет.
+        transient:
+          type: boolean
+          description: >
+            `true` — реквизиты взыскателя (`x-pii`): не пишутся в `facts`, уходят только
+            в `transient_facts` рендера (⏳ Q9).
     FileLink:
       type: object
       required: [url, expires_at, file_name]
@@ -1804,7 +1845,7 @@ components:
       enum: [osp, ufssp, fssp, prosecutor, court, fns, other]
     CatalogItem:
       type: object
-      required: [id, title, category, addressee, addressee_variants, applicable_when, not_applicable_when, required_fields, optional_blocks, has_template, version]
+      required: [id, title, category, addressee, addressee_variants, applicable_when, not_applicable_when, required_fields, optional_blocks, has_template, version, purpose, how_to_submit, response_term, when_to_submit]
       properties:
         id:
           $ref: '#/components/schemas/TemplateId'
@@ -1837,9 +1878,27 @@ components:
             type: string
         has_template:
           type: boolean
-          description: "`false` — документ в каталоге есть, шаблона пока нет: «шаблон готовится» (D21)."
+          description: "`false` — документ в каталоге есть, шаблона пока нет: «шаблон готовится», S9-wait (D21, D61)."
         version:
           type: integer
+        purpose:
+          type: string
+          description: Паспорт документа на S9, строка «Зачем» (AG-0021). Текст клиента 🔒.
+        how_to_submit:
+          type: string
+          description: >
+            Строка «Как подать» на S9 (AG-0021). Текст клиента 🔒: только лично и почтой,
+            без Госуслуг (правила клиента §4.5).
+        response_term:
+          type: [string, 'null']
+          description: >
+            Строка «Срок ответа» на S9 — готовый текст бейджа («16 рабочих дней», «сутки»),
+            не число (AG-0021). Текст клиента 🔒; `null` — строки нет.
+        when_to_submit:
+          type: [string, 'null']
+          description: >
+            Строка «Когда подавать» на S9-wait вместо срока ответа (AG-0021). Текст клиента 🔒;
+            `null` — строки нет.
     Catalog:
       type: object
       required: [version, items, groups]
@@ -1940,7 +1999,8 @@ components:
             $ref: '#/components/schemas/Error'
     ValidationError:
       description: >
-        `validation_error` — тело или параметры не прошли валидацию; `fields` — пути полей.
+        `validation_error` — тело или параметры не прошли валидацию; `fields` — пути полей;
+        необязательный `field_messages` — `{путь: текст}` для показа у поля (S9, AG-0021).
       content:
         application/json:
           schema:
