@@ -305,6 +305,15 @@ iOS: запрос на IP в локальной сети без исключен
 | `POST cases/{case_id}/turns` (S5) | текст содержит `Неверно:` — «Это не так» на S8 (D58) | ход `mock-ready-v2` → S8 новой версии: `version: 2`, другое резюме, допущения «должник не работает официально» нет. Слова сценариев выше (`wait`, `stop`…) важнее — в тексте их быть не должно |
 | `GET cases/{case_id}` (S8) | — | дело «Иванов И. И.» с подачей `req_ip_status_info`, врученной 18.09.2026, и текстом ситуации; 404 `case_not_found` — `case_id` = `gone` или флажок «по умолчанию» на этом ответе |
 | `GET catalog` (S8) | — | каталог-заглушка; `complaint_osp_head` без шаблона; ошибка S8 — флажок «по умолчанию» на запасном 500 и очистка данных приложения (каталог в кэше) |
+| `GET catalog` (S9) | — | каталог `v4`: паспорт документа (`purpose`, `how_to_submit`, `response_term`, `when_to_submit`) — заглушки вместо текстов клиента; `req_open_enforcement` с шаблоном |
+| `POST cases/{case_id}/documents/{template_id}` (S8, S9) | — | `ready` со ссылкой на заглушку .docx |
+| `POST …/documents/pet_arrest_accounts_property` (S9) | — | `missing_fields`: обязательное «Известное имущество» и необязательное «Место работы» с условным абзацем; после `PATCH facts` с `debtor_profile.known_property` по этому делу — `ready`, и план `mock-ready` снимает с него «Нужны данные». Сброс — перезапуск Mockoon |
+| `POST …/documents/req_open_enforcement` (S9-pii) | без `transient_facts` / с ними | `missing_fields` — 4 реквизита в двух группах / `ready`; СНИЛС `000-000-000 00` — 422 с `field_messages` |
+| `POST …/documents/complaint_osp_head` | — | 409 `template_unavailable` (на S9 не вызывается: в каталоге без шаблона) |
+| `PATCH cases/{case_id}/facts` (S9) | `debtor_profile.known_property` / `debtor_profile.income_sources` = `0000` | 422 с `field_messages` / без него |
+| `GET documents/{document_id}/file` (S9) | `document_id` = `gone` / `not-ready` | новая ссылка; 404 `document_not_found` / 409 `document_not_ready` |
+| `GET files/{name}` | — | заглушка .docx; 403 протухшей ссылки — флажок «по умолчанию» |
+| `POST …/documents/…` | — | частичный сбой «Скачать все» (`pet_property_financial_check` — `missing_fields`) и 500 — флажок «по умолчанию» |
 | `GET question-bank` (S7) | — | банк-заглушка по architecture §7.4; «не удалось показать вопросы» — флажок «по умолчанию» на запасном 500 и очистка данных приложения (банк в кэше) |
 | `POST cases`, `PATCH …/facts`, `POST …/turns` | — | 401 `unauthorized` — флажок «по умолчанию» на этом ответе |
 | любой | — | 500 — флажок «по умолчанию» на запасном ответе роута; нет сети — остановить Mockoon |
