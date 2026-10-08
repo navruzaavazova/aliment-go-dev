@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:equatable/equatable.dart';
 
@@ -7,14 +8,18 @@ sealed class MarkSubmissionOutcome extends Equatable {
   const MarkSubmissionOutcome();
 }
 
-/// Подача записана: [caseEntity] — дело уже с ней.
+/// Подача [submission] записана: [caseEntity] — дело уже с ней.
 final class SubmissionMarked extends MarkSubmissionOutcome {
-  const SubmissionMarked(this.caseEntity);
+  const SubmissionMarked(this.caseEntity, {required this.submission});
 
   final Case caseEntity;
 
+  /// Что отправлено: по ней тост «Ответ ждём до D». Состояние S9 — по
+  /// подачам дела (D62): последняя может быть другой.
+  final Submission submission;
+
   @override
-  List<Object?> get props => [caseEntity];
+  List<Object?> get props => [caseEntity, submission];
 }
 
 /// Дела больше нет (`404`).

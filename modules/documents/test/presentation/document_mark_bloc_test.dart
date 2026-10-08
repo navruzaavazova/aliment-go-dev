@@ -125,6 +125,7 @@ void main() {
             DocumentFixture.caseEntity(
               submissions: [DocumentFixture.submission],
             ),
+            submission: DocumentFixture.submission,
           ),
         ),
       );
@@ -158,6 +159,7 @@ void main() {
             DocumentFixture.caseEntity(
               submissions: [DocumentFixture.submission, again],
             ),
+            submission: again,
           ),
         ),
       );
@@ -167,6 +169,42 @@ void main() {
       // Срок — от вручения 12.10: 16-й рабочий день — 03.11.
       expect(bloc.state.submissionDue, DateTime(2026, 11, 3));
     });
+
+    test(
+      'ещё раз датой раньше прошлой — тост по отправленной, S9 — по делу',
+      () async {
+        final (bloc, commands) = await opened(
+          rendered(submission: DocumentFixture.submission),
+        );
+        final earlier = Submission(
+          templateId: DocumentFixture.item.id,
+          submittedAt: DateTime(2026, 10, 2),
+          deliveredAt: DateTime(2026, 10, 2),
+          channel: SubmissionChannel.inPerson,
+        );
+
+        bloc.add(
+          DocumentMarkFinished(
+            SubmissionMarked(
+              DocumentFixture.caseEntity(
+                submissions: [DocumentFixture.submission, earlier],
+              ),
+              submission: earlier,
+            ),
+          ),
+        );
+        await settle();
+
+        // Последняя в деле — прошлая отметка от 06.10, как покажет и S8.
+        expect(bloc.state.submission, DocumentFixture.submission);
+        expect(bloc.state.submissionDue, DocumentFixture.submissionDue);
+        // Тост — по отправленной 02.10: 16-й рабочий день — 26.10.
+        expect(
+          (commands.single as DocumentMarkedToast).dueDate,
+          DateTime(2026, 10, 26),
+        );
+      },
+    );
 
     test('срок не считается — тост без даты', () async {
       final (bloc, commands) = await opened(
@@ -180,6 +218,7 @@ void main() {
             DocumentFixture.caseEntity(
               submissions: [DocumentFixture.submission],
             ),
+            submission: DocumentFixture.submission,
           ),
         ),
       );

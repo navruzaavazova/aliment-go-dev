@@ -26,13 +26,17 @@ class DocumentRouterImpl implements DocumentRouter {
             stepNumber: target.stepNumber,
             stepTitle: target.stepTitle,
             deadline: target.deadline,
+            planCreatedAt: target.planCreatedAt,
           ),
         ),
       ),
     );
 
     return switch (result) {
-      SubmissionAdded(:final caseEntity) => SubmissionMarked(caseEntity),
+      SubmissionAdded(:final caseEntity, :final submission) => SubmissionMarked(
+        caseEntity,
+        submission: submission,
+      ),
       SubmissionCaseGone() => const SubmissionMarkCaseGone(),
       // Из плана форма отдаёт только эти два итога; «назад» — `null`.
       SubmissionSaved() || SubmissionDeleted() || null => null,

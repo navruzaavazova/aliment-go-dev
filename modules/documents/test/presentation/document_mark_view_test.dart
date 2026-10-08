@@ -50,6 +50,7 @@ void main() {
     harness.mocks.whenLoaded(rendered());
     harness.router.nextMark = SubmissionMarked(
       DocumentFixture.caseEntity(submissions: [DocumentFixture.submission]),
+      submission: DocumentFixture.submission,
     );
     await harness.pump(tester, target: DocumentFixture.markTarget);
 

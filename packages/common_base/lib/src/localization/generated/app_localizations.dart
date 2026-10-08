@@ -1150,6 +1150,12 @@ abstract class AppLocalizations {
   /// **'Проверьте это поле'**
   String get intakeErrorRejected;
 
+  /// Форма подачи S4.5b из плана: дата подачи или отправки раньше дня плана — такая подача не отметится по этому плану (D62). Черновик — ⏳ Q24 (AG-0022, ревью).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата раньше, чем построен план: отметьте подачу по нему'**
+  String get intakeErrorSubmittedBeforePlan;
+
   /// Форма подачи S4.5b: заголовок шапки; подзаголовок — intakeSubmissionsTitle. SPEC AG-0019 §6.
   ///
   /// In ru, this message translates to:

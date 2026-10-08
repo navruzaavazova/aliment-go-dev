@@ -111,4 +111,19 @@ void main() {
       expect(PlanSubmissions.latest([submission], _templateId), submission);
     });
   });
+  group('PlanSubmissions.planDay', () {
+    test('местная дата без времени', () {
+      final createdAt = DateTime.utc(2026, 10, 8, 23, 30);
+      final local = createdAt.toLocal();
+
+      expect(
+        PlanSubmissions.planDay(createdAt),
+        DateTime(local.year, local.month, local.day),
+      );
+      expect(
+        PlanSubmissions.planDay(DateTime(2026, 10, 8, 18, 45)),
+        DateTime(2026, 10, 8),
+      );
+    });
+  });
 }

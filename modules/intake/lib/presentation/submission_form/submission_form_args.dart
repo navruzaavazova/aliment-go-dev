@@ -55,21 +55,31 @@ class SubmissionFormArgs extends Equatable {
 /// Документ плана, подачу которого отмечают: дело, шаг — для шапки
 /// «Шаг N · {название}» и подписи «Из плана · шаг N», срок шага — для
 /// подписи «Ответ ждём до D». Шага нет — документа нет ни в одном шаге.
+/// [planCreatedAt] — когда построен план: дата подачи не раньше его дня,
+/// иначе S9 и S8 подачу не увидят (D62); `null` — без этой проверки.
 class SubmissionPlanContext extends Equatable {
   const SubmissionPlanContext({
     required this.caseId,
     this.stepNumber,
     this.stepTitle,
     this.deadline,
+    this.planCreatedAt,
   });
 
   final String caseId;
   final int? stepNumber;
   final String? stepTitle;
   final Deadline? deadline;
+  final DateTime? planCreatedAt;
 
   @override
-  List<Object?> get props => [caseId, stepNumber, stepTitle, deadline];
+  List<Object?> get props => [
+    caseId,
+    stepNumber,
+    stepTitle,
+    deadline,
+    planCreatedAt,
+  ];
 }
 
 /// Чем закончилась форма. «Назад» — без результата: ничего не сохранено.
@@ -95,14 +105,17 @@ final class SubmissionDeleted extends SubmissionFormResult {
   List<Object?> get props => const [];
 }
 
-/// Из плана: подача записана в дело — [caseEntity] уже с ней.
+/// Из плана: подача [submission] записана в дело — [caseEntity] уже с ней.
 final class SubmissionAdded extends SubmissionFormResult {
-  const SubmissionAdded(this.caseEntity);
+  const SubmissionAdded(this.caseEntity, {required this.submission});
 
   final Case caseEntity;
 
+  /// Что отправлено — по ней тост «Ответ ждём до D».
+  final Submission submission;
+
   @override
-  List<Object?> get props => [caseEntity];
+  List<Object?> get props => [caseEntity, submission];
 }
 
 /// Из плана: дела больше нет (`404`) — отмечать некуда.

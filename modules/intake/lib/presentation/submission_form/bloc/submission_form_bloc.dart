@@ -143,7 +143,11 @@ class SubmissionFormBloc
     result.fold(
       onSuccess: (caseEntity) {
         emit(state.copyWith(isSaving: false));
-        addUiCommand(SubmissionFormFinishCommand(SubmissionAdded(caseEntity)));
+        addUiCommand(
+          SubmissionFormFinishCommand(
+            SubmissionAdded(caseEntity, submission: submission),
+          ),
+        );
       },
       onFailure: (failure) => _onSaveFailure(failure, emit),
     );

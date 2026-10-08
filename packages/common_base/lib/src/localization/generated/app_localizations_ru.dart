@@ -628,6 +628,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeErrorRejected => 'Проверьте это поле';
 
   @override
+  String get intakeErrorSubmittedBeforePlan =>
+      'Дата раньше, чем построен план: отметьте подачу по нему';
+
+  @override
   String get intakeSubmissionFormTitle => 'Подача';
 
   @override

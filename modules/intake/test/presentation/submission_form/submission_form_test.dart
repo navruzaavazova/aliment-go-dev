@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:common_base/utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/presentation/shared/intake_error.dart';
 import 'package:intake/presentation/submission_form/submission_form.dart';
@@ -370,6 +371,73 @@ void main() {
       expect(form.validate(today: today), {
         SubmissionField.deliveredAt: IntakeError.deliveredAtMissing,
       });
+    });
+
+    test('дата подачи раньше дня плана — ошибка у поля (ревью)', () {
+      final form = fromPlan().withDate(
+        SubmissionField.submittedAt,
+        '14.09.2026',
+      );
+
+      expect(form.validate(today: today), {
+        SubmissionField.submittedAt: IntakeError.submittedBeforePlan,
+      });
+    });
+
+    test('почтой: дата отправки раньше дня плана — ошибка у неё', () {
+      final form = fromPlan()
+          .withChannel(SubmissionChannel.post)
+          .withDate(SubmissionField.submittedAt, '14.09.2026')
+          .withDate(SubmissionField.deliveredAt, '16.09.2026');
+
+      expect(form.validate(today: today), {
+        SubmissionField.submittedAt: IntakeError.submittedBeforePlan,
+      });
+    });
+
+    test('в день плана — проходит', () {
+      final form = fromPlan().withDate(
+        SubmissionField.submittedAt,
+        '15.09.2026',
+      );
+
+      expect(form.validate(today: today), isEmpty);
+    });
+
+    test('created_at в UTC — граница по местному дню плана', () {
+      final createdAt = DateTime.utc(2026, 9, 15, 22, 30);
+      final planDay = PlanSubmissions.planDay(createdAt);
+      final dayBefore = planDay.subtract(const Duration(days: 1));
+      String text(DateTime date) => DateInput.format(date);
+      final form = SubmissionForm.fromArgs(
+        PlanFormFixture.args(planCreatedAt: createdAt),
+        today: today,
+      );
+
+      expect(
+        form
+            .withDate(SubmissionField.submittedAt, text(planDay))
+            .validate(today: today),
+        isEmpty,
+      );
+      expect(
+        form
+            .withDate(SubmissionField.submittedAt, text(dayBefore))
+            .validate(today: today),
+        {SubmissionField.submittedAt: IntakeError.submittedBeforePlan},
+      );
+    });
+
+    test('без дня плана — ограничения нет', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.fromPlan(
+          item: CatalogFixture.calc,
+          plan: const SubmissionPlanContext(caseId: PlanFormFixture.caseId),
+        ),
+        today: today,
+      ).withDate(SubmissionField.submittedAt, '01.01.2026');
+
+      expect(form.validate(today: today), isEmpty);
     });
 
     test('дата отсчёта: лично — подача, почтой — вручение', () {

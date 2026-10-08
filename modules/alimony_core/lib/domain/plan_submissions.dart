@@ -33,16 +33,20 @@ abstract final class PlanSubmissions {
   }
 
   /// Подача документа [templateId] по плану, созданному в [planCreatedAt]:
-  /// последняя, сделанная не раньше дня плана.
-  ///
-  /// `submitted_at` — дата без времени, `created_at` — момент: сравниваются
-  /// дни, день плана — по местному времени. Иначе подача «сегодня»
-  /// оказалась бы раньше сегодняшнего плана.
+  /// последняя, сделанная не раньше [planDay].
   static Submission? latestSince(
     List<Submission> submissions,
     String templateId,
     DateTime planCreatedAt,
-  ) => latest(submissions, templateId, since: planCreatedAt.toLocal());
+  ) => latest(submissions, templateId, since: planDay(planCreatedAt));
+
+  /// День плана — местная дата [planCreatedAt] без времени. Раньше него
+  /// подача — не по этому плану: ПОДАНО не даёт, отметить её с S9 нельзя.
+  ///
+  /// `submitted_at` — дата без времени, `created_at` — момент: сравниваются
+  /// дни, иначе подача «сегодня» оказалась бы раньше сегодняшнего плана.
+  static DateTime planDay(DateTime planCreatedAt) =>
+      _dateOnly(planCreatedAt.toLocal());
 
   static DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);

@@ -19,10 +19,14 @@ abstract final class PlanFormFixture {
 
   static final dueFromToday = DateTime(2026, 10, 12);
 
+  /// План построен 15.09.2026 (местное время).
+  static final planCreatedAt = DateTime(2026, 9, 15, 10);
+
   static SubmissionFormArgs args({
     Deadline? deadline = deadline,
     int? stepNumber = 2,
     String? stepTitle = 'Базовые ходатайства',
+    DateTime? planCreatedAt,
   }) => SubmissionFormArgs.fromPlan(
     item: CatalogFixture.calc,
     plan: SubmissionPlanContext(
@@ -30,8 +34,12 @@ abstract final class PlanFormFixture {
       stepNumber: stepNumber,
       stepTitle: stepTitle,
       deadline: deadline,
+      planCreatedAt: planCreatedAt ?? PlanFormFixture.planCreatedAt,
     ),
   );
+
+  /// Подача, которую форма отправляет по умолчанию: лично, сегодня.
+  static Submission get sent => caseEntity.facts.submissions.single;
 
   static final caseEntity = Case(
     id: caseId,

@@ -139,6 +139,31 @@ void main() {
       await bloc.close();
     });
 
+    test('дата раньше дня плана — запроса нет, прокрутка к полю', () async {
+      final bloc = build();
+      final commands = recordCommands(bloc);
+
+      bloc
+        ..add(
+          const SubmissionFormDateChangedEvent(
+            SubmissionField.submittedAt,
+            '14.09.2026',
+          ),
+        )
+        ..add(const SubmissionFormSaveTappedEvent());
+      await settle();
+
+      expect(bloc.state.errors, {
+        SubmissionField.submittedAt: IntakeError.submittedBeforePlan,
+      });
+      expect(
+        (commands.single as SubmissionFormScrollToFieldCommand).field,
+        SubmissionField.submittedAt,
+      );
+      verifyNever(() => addSubmission(any()));
+      await bloc.close();
+    });
+
     test('успех — подача в дело, итог с делом', () async {
       stubAdd(Result.success(PlanFormFixture.caseEntity));
       final bloc = build();
@@ -152,7 +177,10 @@ void main() {
       expect(states.map((state) => state.isSaving), [true, false]);
       expect(
         (commands.single as SubmissionFormFinishCommand).result,
-        SubmissionAdded(PlanFormFixture.caseEntity),
+        SubmissionAdded(
+          PlanFormFixture.caseEntity,
+          submission: PlanFormFixture.sent,
+        ),
       );
       final params =
           verify(() => addSubmission(captureAny())).captured.single

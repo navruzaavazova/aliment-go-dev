@@ -34,21 +34,28 @@ class SubmissionForm extends Equatable {
     this.responseAt = '',
     this.isSplitWithoutCategory = false,
     this.asksResponse = true,
+    this.notBefore,
   });
 
   /// Новая — «Лично» и «Ответа пока нет» (SPEC §3); правка — поля подачи.
   /// Из плана — «Лично», дата подачи [today], без ответа (SPEC AG-0022 §1);
-  /// почтой дата вручения пустая.
+  /// почтой дата вручения пустая; дата подачи — не раньше дня плана.
   factory SubmissionForm.fromArgs(
     SubmissionFormArgs args, {
     required DateTime today,
   }) {
-    if (args.isFromPlan) {
+    final plan = args.plan;
+    if (plan != null) {
+      final planCreatedAt = plan.planCreatedAt;
+
       return SubmissionForm(
         templateId: args.templateId,
         item: args.item,
         submittedAt: DateInput.format(today),
         asksResponse: false,
+        notBefore: planCreatedAt == null
+            ? null
+            : PlanSubmissions.planDay(planCreatedAt),
       );
     }
 
@@ -108,6 +115,10 @@ class SubmissionForm extends Equatable {
 
   /// Блок «Что получили в ответ» есть; из плана — нет, ответ `none`.
   final bool asksResponse;
+
+  /// Из плана — день плана: дата подачи раньше него — ошибка, такую подачу
+  /// S9 и S8 не покажут (D62). `null` — без ограничения.
+  final DateTime? notBefore;
 
   bool get isPost => channel == SubmissionChannel.post;
 
@@ -196,17 +207,20 @@ class SubmissionForm extends Equatable {
       refusalKind: normalized.refusalKind,
       responseAt: responseAt,
       asksResponse: asksResponse,
+      notBefore: notBefore,
     );
   }
 
   /// Ошибки по «Сохранить подачу» в порядке полей (SPEC §5). Скрытые поля
   /// не проверяются: дата вручения лично, дата ответа без ответа.
   Map<SubmissionField, IntakeError> validate({required DateTime today}) {
-    final submittedAtError = IntakeInput.dateError(
-      submittedAt,
-      today: today,
-      whenEmpty: IntakeError.submittedAtMissing,
-    );
+    final submittedAtError =
+        IntakeInput.dateError(
+          submittedAt,
+          today: today,
+          whenEmpty: IntakeError.submittedAtMissing,
+        ) ??
+        _beforePlanError();
     final deliveredAtError = isPost
         ? IntakeInput.dateError(
                 deliveredAt,
@@ -259,6 +273,14 @@ class SubmissionForm extends Equatable {
     );
   }
 
+  IntakeError? _beforePlanError() {
+    final planDay = notBefore;
+    final sent = IntakeInput.date(submittedAt);
+    if (planDay == null || sent == null) return null;
+
+    return sent.isBefore(planDay) ? IntakeError.submittedBeforePlan : null;
+  }
+
   IntakeError? _answerError() {
     if (response == null) {
       return isRefusalSplit
@@ -309,6 +331,7 @@ class SubmissionForm extends Equatable {
     responseAt: responseAt ?? this.responseAt,
     isSplitWithoutCategory: isSplitWithoutCategory,
     asksResponse: asksResponse,
+    notBefore: notBefore,
   );
 
   @override
@@ -323,5 +346,6 @@ class SubmissionForm extends Equatable {
     responseAt,
     isSplitWithoutCategory,
     asksResponse,
+    notBefore,
   ];
 }

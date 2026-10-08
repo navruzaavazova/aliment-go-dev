@@ -114,7 +114,10 @@ void main() {
     pending.complete(Result.success(PlanFormFixture.caseEntity));
     await tester.pumpAndSettle();
     expect(harness.formRouter.results, [
-      SubmissionAdded(PlanFormFixture.caseEntity),
+      SubmissionAdded(
+        PlanFormFixture.caseEntity,
+        submission: PlanFormFixture.sent,
+      ),
     ]);
   });
 

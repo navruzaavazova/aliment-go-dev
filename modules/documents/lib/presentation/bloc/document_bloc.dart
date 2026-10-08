@@ -350,13 +350,16 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     Emitter<DocumentState> emit,
   ) {
     switch (event.outcome) {
-      case SubmissionMarked(:final caseEntity):
-        final submission = _markedSubmission(caseEntity);
-        final due = _dueOf(submission);
+      case SubmissionMarked(:final caseEntity, :final submission):
+        // S9 — по правилу из дела, как S8 после перечитывания (D62).
+        final shown = _markedSubmission(caseEntity);
         emit(
-          state.copyWith(changed: true).withSubmission(submission, due: due),
+          state
+              .copyWith(changed: true)
+              .withSubmission(shown, due: _dueOf(shown)),
         );
-        addUiCommand(DocumentMarkedToast(dueDate: due));
+        // Тост — про то, что отметили сейчас, а не про последнюю в деле.
+        addUiCommand(DocumentMarkedToast(dueDate: _dueOf(submission)));
       case SubmissionMarkCaseGone():
         _logger.info('S9: ${state.target.templateId} — дела нет при отметке');
         emit(state.copyWith(phase: DocumentPhase.loadError, canRetry: false));

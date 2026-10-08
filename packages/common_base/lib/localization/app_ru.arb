@@ -797,6 +797,10 @@
   "@intakeErrorRejected": {
     "description": "Форма подачи S4.5b из плана: поле отклонено сервером (422) без текста в field_messages. Черновик — ⏳ Q24 (AG-0022)."
   },
+  "intakeErrorSubmittedBeforePlan": "Дата раньше, чем построен план: отметьте подачу по нему",
+  "@intakeErrorSubmittedBeforePlan": {
+    "description": "Форма подачи S4.5b из плана: дата подачи или отправки раньше дня плана — такая подача не отметится по этому плану (D62). Черновик — ⏳ Q24 (AG-0022, ревью)."
+  },
   "intakeSubmissionFormTitle": "Подача",
   "@intakeSubmissionFormTitle": {
     "description": "Форма подачи S4.5b: заголовок шапки; подзаголовок — intakeSubmissionsTitle. SPEC AG-0019 §6."
