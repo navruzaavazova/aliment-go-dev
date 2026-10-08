@@ -116,15 +116,10 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
         ? Toast(
             icon: AlgIcons.cloudOff,
             text: locale.intakeSubmissionSaveFailed,
-            tone: ToastTone.neutral,
             actionLabel: locale.commonRetry,
             onAction: () => add(const SubmissionFormSaveTappedEvent()),
           )
-        : Toast(
-            icon: AlgIcons.error,
-            text: locale.intakeSubmissionRejected,
-            tone: ToastTone.neutral,
-          );
+        : Toast(icon: AlgIcons.error, text: locale.intakeSubmissionRejected);
   }
 
   @override
