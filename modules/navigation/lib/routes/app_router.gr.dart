@@ -113,6 +113,8 @@ class DocumentRoute extends PageRouteInfo<DocumentRouteArgs> {
     required String templateId,
     int? stepNumber,
     String? stepTitle,
+    Deadline? deadline,
+    DateTime? planCreatedAt,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -122,6 +124,8 @@ class DocumentRoute extends PageRouteInfo<DocumentRouteArgs> {
            templateId: templateId,
            stepNumber: stepNumber,
            stepTitle: stepTitle,
+           deadline: deadline,
+           planCreatedAt: planCreatedAt,
            key: key,
          ),
          initialChildren: children,
@@ -138,6 +142,8 @@ class DocumentRoute extends PageRouteInfo<DocumentRouteArgs> {
         templateId: args.templateId,
         stepNumber: args.stepNumber,
         stepTitle: args.stepTitle,
+        deadline: args.deadline,
+        planCreatedAt: args.planCreatedAt,
         key: args.key,
       );
     },
@@ -150,6 +156,8 @@ class DocumentRouteArgs {
     required this.templateId,
     this.stepNumber,
     this.stepTitle,
+    this.deadline,
+    this.planCreatedAt,
     this.key,
   });
 
@@ -161,11 +169,15 @@ class DocumentRouteArgs {
 
   final String? stepTitle;
 
+  final Deadline? deadline;
+
+  final DateTime? planCreatedAt;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'DocumentRouteArgs{caseId: $caseId, templateId: $templateId, stepNumber: $stepNumber, stepTitle: $stepTitle, key: $key}';
+    return 'DocumentRouteArgs{caseId: $caseId, templateId: $templateId, stepNumber: $stepNumber, stepTitle: $stepTitle, deadline: $deadline, planCreatedAt: $planCreatedAt, key: $key}';
   }
 
   @override
@@ -176,6 +188,8 @@ class DocumentRouteArgs {
         templateId == other.templateId &&
         stepNumber == other.stepNumber &&
         stepTitle == other.stepTitle &&
+        deadline == other.deadline &&
+        planCreatedAt == other.planCreatedAt &&
         key == other.key;
   }
 
@@ -185,6 +199,8 @@ class DocumentRouteArgs {
       templateId.hashCode ^
       stepNumber.hashCode ^
       stepTitle.hashCode ^
+      deadline.hashCode ^
+      planCreatedAt.hashCode ^
       key.hashCode;
 }
 

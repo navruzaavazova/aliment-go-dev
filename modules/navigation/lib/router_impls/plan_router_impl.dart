@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:navigation/routes/app_router.dart';
@@ -51,6 +52,8 @@ class PlanRouterImpl implements PlanRouter {
     required String templateId,
     int? stepNumber,
     String? stepTitle,
+    Deadline? deadline,
+    DateTime? planCreatedAt,
   }) async =>
       await context.router.push<bool>(
         DocumentRoute(
@@ -58,6 +61,8 @@ class PlanRouterImpl implements PlanRouter {
           templateId: templateId,
           stepNumber: stepNumber,
           stepTitle: stepTitle,
+          deadline: deadline,
+          planCreatedAt: planCreatedAt,
         ),
       ) ??
       false;

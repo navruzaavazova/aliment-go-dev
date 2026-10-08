@@ -1,11 +1,43 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:documents/documents.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intake/intake.dart';
+import 'package:navigation/routes/app_router.dart';
+import 'package:reference/reference.dart';
 
 /// Выходы с S9: назад на S8 с флагом изменений — по нему S8 перечитывает
-/// план (D61).
+/// план (D61); отметка подачи — форма S4.5b из плана поверх S9 (AG-0022).
 class DocumentRouterImpl implements DocumentRouter {
   const DocumentRouterImpl();
+
+  /// Итог формы — в тип S9: типы `intake` в `documents` не попадают.
+  @override
+  Future<MarkSubmissionOutcome?> markSubmission(
+    BuildContext context, {
+    required DocumentTarget target,
+    required CatalogItem item,
+  }) async {
+    final result = await context.router.push<SubmissionFormResult>(
+      SubmissionFormRoute(
+        args: SubmissionFormArgs.fromPlan(
+          item: item,
+          plan: SubmissionPlanContext(
+            caseId: target.caseId,
+            stepNumber: target.stepNumber,
+            stepTitle: target.stepTitle,
+            deadline: target.deadline,
+          ),
+        ),
+      ),
+    );
+
+    return switch (result) {
+      SubmissionAdded(:final caseEntity) => SubmissionMarked(caseEntity),
+      SubmissionCaseGone() => const SubmissionMarkCaseGone(),
+      // Из плана форма отдаёт только эти два итога; «назад» — `null`.
+      SubmissionSaved() || SubmissionDeleted() || null => null,
+    };
+  }
 
   /// `pop`, а не `maybePop`: у S9 `PopScope(canPop: false)`, и `maybePop`
   /// снова спросил бы экран — «назад» по кругу. Решение о выходе уже
