@@ -223,7 +223,7 @@ void main() {
       bloc
         ..add(
           const DocumentFieldChanged(
-            field: 'creditor.passport_number',
+            field: 'creditor.passport',
             text: '45 12 345678',
           ),
         )
@@ -241,7 +241,7 @@ void main() {
         )
         ..add(
           const DocumentFieldChanged(
-            field: 'creditor.bank_account',
+            field: 'creditor.bank.account',
             text: '40817810000000000001',
           ),
         )
@@ -255,10 +255,10 @@ void main() {
             caseId: DocumentFixture.caseId,
             templateId: 'req_open_enforcement',
             transientValues: {
-              'creditor.passport_number': '45 12 345678',
+              'creditor.passport': '45 12 345678',
               'creditor.passport_issued_at': '2020-03-12',
               'creditor.snils': '123-456-789 01',
-              'creditor.bank_account': '40817810000000000001',
+              'creditor.bank.account': '40817810000000000001',
             },
           ),
         ),

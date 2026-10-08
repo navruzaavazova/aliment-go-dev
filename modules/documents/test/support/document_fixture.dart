@@ -71,7 +71,7 @@ abstract final class DocumentFixture {
   static const arrestFields = [property, employer];
 
   static const passportNumber = MissingField(
-    field: 'creditor.passport_number',
+    field: 'creditor.passport',
     label: 'Серия и номер',
     hint: '45 12 345678',
     isRequired: true,
@@ -100,7 +100,7 @@ abstract final class DocumentFixture {
   );
 
   static const bankAccount = MissingField(
-    field: 'creditor.bank_account',
+    field: 'creditor.bank.account',
     label: 'Счёт и банк',
     hint: '40817… · БИК 044525225',
     isRequired: true,
