@@ -1100,6 +1100,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planDocMissing => 'Нужны данные';
 
   @override
+  String get planDocSubmitted => 'Подано';
+
+  @override
   String planWaitBadge(String date) {
     return 'Ответ до $date';
   }

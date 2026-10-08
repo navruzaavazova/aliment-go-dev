@@ -1816,6 +1816,12 @@ abstract class AppLocalizations {
   /// **'Нужны данные'**
   String get planDocMissing;
 
+  /// S8 (SPEC AG-0022 §4): пилюля строки документа, поданного по этому плану, тон done; капс делает StatusPill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подано'**
+  String get planDocSubmitted;
+
   /// S8-wait: бейдж шага ожидания «ОТВЕТ ДО 12 ОКТЯБРЯ» — капс поднимает виджет (SPEC AG-0015 §4).
   ///
   /// In ru, this message translates to:

@@ -37,12 +37,8 @@ class _PlanViewState extends State<PlanView>
     switch (command) {
       case PlanOpenCaseCommand():
         router.openCase(context);
-      case PlanOpenDocumentCommand(
-        :final templateId,
-        :final stepNumber,
-        :final stepTitle,
-      ):
-        unawaited(_openDocument(context, templateId, stepNumber, stepTitle));
+      case final PlanOpenDocumentCommand open:
+        unawaited(_openDocument(context, open));
       case PlanEditSituationCommand(
         :final caseTitle,
         :final previousText,
@@ -71,15 +67,15 @@ class _PlanViewState extends State<PlanView>
   /// с изменениями — план перечитывается без скелета (D61).
   Future<void> _openDocument(
     BuildContext context,
-    String templateId,
-    int? stepNumber,
-    String? stepTitle,
+    PlanOpenDocumentCommand open,
   ) async {
     final changed = await widget.router.openDocument(
       context,
-      templateId: templateId,
-      stepNumber: stepNumber,
-      stepTitle: stepTitle,
+      templateId: open.templateId,
+      stepNumber: open.stepNumber,
+      stepTitle: open.stepTitle,
+      deadline: open.deadline,
+      planCreatedAt: open.planCreatedAt,
     );
     if (mounted && changed) add(const PlanRefreshRequested());
   }
@@ -575,6 +571,12 @@ class _Document extends StatelessWidget {
       PlanDocumentStatus.missing => DocRow.missing(
         title: document.title,
         statusLabel: context.locale.planDocMissing,
+        onTap: open,
+      ),
+      // Подан — пилюля вместо скачивания; скачать — с S9 (AG-0022).
+      PlanDocumentStatus.submitted => DocRow.submitted(
+        title: document.title,
+        statusLabel: context.locale.planDocSubmitted,
         onTap: open,
       ),
       // Шаблона нет — статуса нет, S9 «шаблон готовится» с паспортом (D61).

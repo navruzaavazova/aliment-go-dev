@@ -261,4 +261,60 @@ void main() {
       expect(data.nearestDeadline, DateTime(2026, 10, 12));
     });
   });
+  group('ПОДАНО (AG-0022)', () {
+    Submission submitted(String templateId, DateTime submittedAt) => Submission(
+      templateId: templateId,
+      submittedAt: submittedAt,
+      deliveredAt: submittedAt,
+      channel: SubmissionChannel.inPerson,
+    );
+
+    List<PlanDocumentStatus> baseStatuses(List<Submission> submissions) =>
+        build(
+          PlanFixture.withDocuments(),
+          facts: Facts(submissions: submissions),
+        ).groups.first.steps.first.documents.map((d) => d.status).toList();
+
+    test('подача в день плана — submitted, важнее missing', () {
+      final planDay = PlanFixture.createdAt.toLocal();
+      final day = DateTime(planDay.year, planDay.month, planDay.day);
+
+      expect(
+        baseStatuses([
+          submitted('req_ip_status_info', day),
+          submitted('pet_arrest_accounts_property', day),
+        ]),
+        [
+          PlanDocumentStatus.submitted,
+          PlanDocumentStatus.ready,
+          PlanDocumentStatus.submitted,
+        ],
+      );
+    });
+
+    test('подача до плана (из анкеты) — как была', () {
+      expect(
+        baseStatuses([submitted('req_ip_status_info', DateTime(2026, 9, 10))]),
+        [
+          PlanDocumentStatus.ready,
+          PlanDocumentStatus.ready,
+          PlanDocumentStatus.missing,
+        ],
+      );
+    });
+
+    test('без шаблона — noTemplate, даже если подан', () {
+      final data = build(
+        PlanFixture.withDocuments(),
+        facts: Facts(
+          submissions: [submitted('complaint_osp_head', DateTime(2026, 9, 24))],
+        ),
+      );
+
+      expect(
+        data.groups.last.steps.single.documents.single.status,
+        PlanDocumentStatus.noTemplate,
+      );
+    });
+  });
 }

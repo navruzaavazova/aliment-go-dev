@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/widgets.dart';
 
 /// Выходы с S8.
@@ -19,6 +20,8 @@ abstract interface class PlanRouter {
 
   /// S9 — документ [templateId] плана поверх S8; шаг — для подзаголовка
   /// «Шаг N · {название}», `null` — документа нет ни в одном шаге.
+  /// [deadline] — срок шага, [planCreatedAt] — день плана: отметка подачи
+  /// и ПОДАНО на S9 (AG-0022).
   /// `true` — на S9 сохранили факты или собрали документ: план перечитать
   /// (D61).
   Future<bool> openDocument(
@@ -26,6 +29,8 @@ abstract interface class PlanRouter {
     required String templateId,
     int? stepNumber,
     String? stepTitle,
+    Deadline? deadline,
+    DateTime? planCreatedAt,
   });
 
   /// «Как найти юриста» (⏳ Q40).

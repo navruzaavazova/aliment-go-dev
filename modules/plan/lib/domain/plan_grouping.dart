@@ -7,8 +7,11 @@ import 'package:reference/reference.dart';
 /// - Группа — по `phase`: `now` и незнакомая — «сейчас», `later` — «потом»,
 ///   `if` с условием — «если»; `if` без условия (валидатор такого не
 ///   пропускает) — «сейчас», чтобы шаг не потерялся.
-/// - Статус строки: нет шаблона — `noTemplate`; `missing_fields` не пуст —
-///   `missing`; иначе `ready`. `template_id`, которого нет в каталоге, скрыт.
+/// - Статус строки: нет шаблона — `noTemplate`; подан не раньше дня плана
+///   (`PlanSubmissions.latestSince`, D62) — `submitted`; `missing_fields`
+///   не пуст — `missing`; иначе `ready`. `submitted` важнее `missing`:
+///   отметить можно только собранный документ, а `missing_fields` плана
+///   мог устареть. `template_id`, которого нет в каталоге, скрыт.
 /// - Дата срока — [DeadlineResolver]. Дата раньше сегодняшней — как
 ///   непосчитанная: бейджа нет, срок относительный (⏳ Q42). Бейдж «ОТВЕТ ДО» —
 ///   только у `wait` с датой; «ближайший срок» — минимальная из оставшихся.
@@ -102,7 +105,7 @@ abstract final class PlanGrouping {
       body: step.body,
       documents: [
         for (final id in step.documents)
-          if (catalog[id] case final item?) _document(item, plan),
+          if (catalog[id] case final item?) _document(item, plan, facts),
       ],
       condition: _kind(step) == PlanGroupKind.conditional
           ? step.condition?.text
@@ -113,14 +116,24 @@ abstract final class PlanGrouping {
     );
   }
 
-  static PlanDocumentItem _document(CatalogItem item, Plan plan) =>
+  static PlanDocumentItem _document(CatalogItem item, Plan plan, Facts facts) =>
       PlanDocumentItem(
         templateId: item.id,
         title: item.title,
         status: !item.hasTemplate
             ? PlanDocumentStatus.noTemplate
+            : _isSubmitted(item.id, plan, facts)
+            ? PlanDocumentStatus.submitted
             : (plan.missingFields[item.id]?.isNotEmpty ?? false)
             ? PlanDocumentStatus.missing
             : PlanDocumentStatus.ready,
       );
+
+  static bool _isSubmitted(String templateId, Plan plan, Facts facts) =>
+      PlanSubmissions.latestSince(
+        facts.submissions,
+        templateId,
+        plan.createdAt,
+      ) !=
+      null;
 }
