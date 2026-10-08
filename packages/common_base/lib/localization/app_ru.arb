@@ -1588,6 +1588,79 @@
   "@documentPassportResponseTerm": {
     "description": "S9 (SPEC AG-0021 §3): строка паспорта, значение — бейдж срока."
   },
+  "documentPillSubmitted": "Подано {date}",
+  "@documentPillSubmitted": {
+    "description": "S9-submitted (макет AG-0022 #mkafter): пилюля над названием, дата подачи ДД.ММ.ГГГГ; капс делает StatusPill.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "06.10.2026"
+      }
+    }
+  },
+  "documentPassportSubmitted": "Подано",
+  "@documentPassportSubmitted": {
+    "description": "S9-submitted (макет AG-0022 #mkafter): строка паспорта — канал и дата подачи."
+  },
+  "documentSubmittedInPerson": "Лично, {date}",
+  "@documentSubmittedInPerson": {
+    "description": "S9-submitted: значение строки «Подано» — лично под штамп.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "06.10.2026"
+      }
+    }
+  },
+  "documentSubmittedPost": "Почтой, {date}",
+  "@documentSubmittedPost": {
+    "description": "S9-submitted: значение строки «Подано» — почтой, дата отправки. Формулировка не из макета — ⏳ Q24 (AG-0022).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "06.10.2026"
+      }
+    }
+  },
+  "documentPassportResponseDue": "Ответ до",
+  "@documentPassportResponseDue": {
+    "description": "S9-submitted (макет AG-0022 #mkafter): строка паспорта, значение — бейдж даты; вместо «Срок ответа»."
+  },
+  "documentMarkBanner": "{days, plural, one{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочего дня.} few{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочих дней.} many{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочих дней.} other{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочего дня.}}",
+  "@documentMarkBanner": {
+    "description": "S9-ready (SPEC AG-0021 §5): плашка с действием «Отметить»; число — срок шага working_days от вручения.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "documentMarkBannerNoDays": "После подачи отметьте дату — с неё пойдёт отсчёт срока ответа.",
+  "@documentMarkBannerNoDays": {
+    "description": "S9-ready: плашка «Отметить», когда у шага нет срока в рабочих днях от вручения. Черновик — ⏳ Q24 (AG-0022)."
+  },
+  "documentMark": "Отметить",
+  "@documentMark": {
+    "description": "S9-ready (SPEC AG-0021 §5): действие плашки — форма отметки подачи."
+  },
+  "documentMarkAgain": "Отметить ещё раз",
+  "@documentMarkAgain": {
+    "description": "S9-submitted (макет AG-0022 #mkafter): ссылка — новая подача того же документа."
+  },
+  "documentMarkedToast": "Подача отмечена. Ответ ждём до {date}",
+  "@documentMarkedToast": {
+    "description": "S9 после отметки подачи (SPEC AG-0022 §5): тост, дата — «28 октября».",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "28 октября"
+      }
+    }
+  },
+  "documentMarkedToastNoDate": "Подача отмечена.",
+  "@documentMarkedToastNoDate": {
+    "description": "S9 после отметки подачи, срок не посчитан (нет срока шага, сутки, от отказа). Черновик — ⏳ Q24 (AG-0022)."
+  },
   "documentPassportWhenToSubmit": "Когда подавать",
   "@documentPassportWhenToSubmit": {
     "description": "S9 (SPEC AG-0021 §3): строка паспорта на S9-wait вместо срока ответа."

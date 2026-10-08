@@ -2122,6 +2122,72 @@ abstract class AppLocalizations {
   /// **'Срок ответа'**
   String get documentPassportResponseTerm;
 
+  /// S9-submitted (макет AG-0022 #mkafter): пилюля над названием, дата подачи ДД.ММ.ГГГГ; капс делает StatusPill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подано {date}'**
+  String documentPillSubmitted(String date);
+
+  /// S9-submitted (макет AG-0022 #mkafter): строка паспорта — канал и дата подачи.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подано'**
+  String get documentPassportSubmitted;
+
+  /// S9-submitted: значение строки «Подано» — лично под штамп.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лично, {date}'**
+  String documentSubmittedInPerson(String date);
+
+  /// S9-submitted: значение строки «Подано» — почтой, дата отправки. Формулировка не из макета — ⏳ Q24 (AG-0022).
+  ///
+  /// In ru, this message translates to:
+  /// **'Почтой, {date}'**
+  String documentSubmittedPost(String date);
+
+  /// S9-submitted (макет AG-0022 #mkafter): строка паспорта, значение — бейдж даты; вместо «Срок ответа».
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ до'**
+  String get documentPassportResponseDue;
+
+  /// S9-ready (SPEC AG-0021 §5): плашка с действием «Отметить»; число — срок шага working_days от вручения.
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочего дня.} few{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочих дней.} many{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочих дней.} other{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочего дня.}}'**
+  String documentMarkBanner(int days);
+
+  /// S9-ready: плашка «Отметить», когда у шага нет срока в рабочих днях от вручения. Черновик — ⏳ Q24 (AG-0022).
+  ///
+  /// In ru, this message translates to:
+  /// **'После подачи отметьте дату — с неё пойдёт отсчёт срока ответа.'**
+  String get documentMarkBannerNoDays;
+
+  /// S9-ready (SPEC AG-0021 §5): действие плашки — форма отметки подачи.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить'**
+  String get documentMark;
+
+  /// S9-submitted (макет AG-0022 #mkafter): ссылка — новая подача того же документа.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить ещё раз'**
+  String get documentMarkAgain;
+
+  /// S9 после отметки подачи (SPEC AG-0022 §5): тост, дата — «28 октября».
+  ///
+  /// In ru, this message translates to:
+  /// **'Подача отмечена. Ответ ждём до {date}'**
+  String documentMarkedToast(String date);
+
+  /// S9 после отметки подачи, срок не посчитан (нет срока шага, сутки, от отказа). Черновик — ⏳ Q24 (AG-0022).
+  ///
+  /// In ru, this message translates to:
+  /// **'Подача отмечена.'**
+  String get documentMarkedToastNoDate;
+
   /// S9 (SPEC AG-0021 §3): строка паспорта на S9-wait вместо срока ответа.
   ///
   /// In ru, this message translates to:

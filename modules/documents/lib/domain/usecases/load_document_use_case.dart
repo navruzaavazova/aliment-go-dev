@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:documents/domain/entities/document_outcome.dart';
@@ -14,6 +15,8 @@ import 'package:reference/reference.dart';
 ///   каталог устарел.
 /// - Иначе — что ответил рендер: поля дозаполнения или собранный файл.
 ///   `Plan.missing_fields` не смотрим: он мог устареть.
+/// - У собранного — подача по плану (`PlanSubmissions.latestSince`, D62):
+///   не раньше дня плана; без `planCreatedAt` подачи нет.
 /// - Документа нет в каталоге — `TemplateNotFoundFailure`: повторять нечего.
 /// - Упали и дело, и рендер — наверх ошибка дела: `404` дела важнее.
 class LoadDocumentUseCase extends UseCase<DocumentOutcome, DocumentTarget> {
@@ -39,23 +42,37 @@ class LoadDocumentUseCase extends UseCase<DocumentOutcome, DocumentTarget> {
     if (!item.hasTemplate) {
       final caseEntity = await _caseRepository.getCase(caseId: params.caseId);
 
-      return DocumentWaiting(_passport(item, caseEntity));
+      return DocumentWaiting(_passport(item, caseEntity), item: item);
     }
 
     final (caseEntity, rendered) = await _loadCaseAndRender(params);
     final passport = _passport(item, caseEntity);
 
     return switch (rendered) {
-      null => DocumentWaiting(passport),
+      null => DocumentWaiting(passport, item: item),
       RenderedDocumentMissingFields(:final fields) => DocumentNeedsFields(
         passport,
+        item: item,
         fields: fields,
       ),
       RenderedDocumentReady(:final documentId, :final file) => DocumentRendered(
         passport,
+        item: item,
         file: DocumentFile(documentId: documentId, link: file),
+        submission: _planSubmission(params, caseEntity),
       ),
     };
+  }
+
+  static Submission? _planSubmission(DocumentTarget target, Case caseEntity) {
+    final planCreatedAt = target.planCreatedAt;
+    if (planCreatedAt == null) return null;
+
+    return PlanSubmissions.latestSince(
+      caseEntity.facts.submissions,
+      target.templateId,
+      planCreatedAt,
+    );
   }
 
   /// Дело и рендер параллельно; рендер `null` — `409 template_unavailable`.

@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
@@ -65,6 +66,7 @@ class DocumentDiModule extends BaseDiModule {
           saveDocument: getIt<SaveDocumentUseCase>(),
           shareDocument: ShareDocumentUseCase(shareFileService: shareFiles),
           shareFiles: shareFiles,
+          resolver: DeadlineResolver(WorkingDayCalendar.ru()),
           logger: getIt<Logger>(),
         );
       });

@@ -26,6 +26,7 @@ void main() {
       const DocumentNeedsFields(
         DocumentFixture.passport,
         fields: DocumentFixture.arrestFields,
+        item: DocumentFixture.item,
       ),
     );
     await harness.pump(tester);
@@ -43,6 +44,7 @@ void main() {
           responseTerm: '3 рабочих дня',
         ),
         fields: DocumentFixture.piiFields,
+        item: DocumentFixture.item,
       ),
     );
     await harness.pump(
@@ -56,7 +58,11 @@ void main() {
 
   testWidgets('S9-ready', (tester) async {
     harness.mocks.whenLoaded(
-      DocumentRendered(DocumentFixture.passport, file: DocumentFixture.file),
+      DocumentRendered(
+        DocumentFixture.passport,
+        file: DocumentFixture.file,
+        item: DocumentFixture.item,
+      ),
     );
     await harness.pump(tester);
 
@@ -65,7 +71,10 @@ void main() {
 
   testWidgets('S9-wait', (tester) async {
     harness.mocks.whenLoaded(
-      const DocumentWaiting(DocumentFixture.waitPassport),
+      const DocumentWaiting(
+        DocumentFixture.waitPassport,
+        item: DocumentFixture.item,
+      ),
     );
     await harness.pump(tester);
 
@@ -85,12 +94,44 @@ void main() {
       responseTerm: passport.responseTerm,
     );
     harness.mocks.whenLoaded(
-      DocumentNeedsFields(doubled, fields: DocumentFixture.arrestFields),
+      DocumentNeedsFields(
+        doubled,
+        fields: DocumentFixture.arrestFields,
+        item: DocumentFixture.item,
+      ),
     );
     await harness.pump(tester, surfaceSize: const Size(360, 640));
 
     expect(tester.takeException(), isNull);
     expect(find.byType(StickyActionBar), findsOneWidget);
     await expectGolden('narrow_doubled');
+  });
+  testWidgets('S9-ready — плашка «Отметить» с числом дней (AG-0022)', (
+    tester,
+  ) async {
+    harness.mocks.whenLoaded(
+      DocumentRendered(
+        DocumentFixture.passport,
+        item: DocumentFixture.item,
+        file: DocumentFixture.file,
+      ),
+    );
+    await harness.pump(tester, target: DocumentFixture.markTarget);
+
+    await expectGolden('ready_mark');
+  });
+
+  testWidgets('S9-submitted — подача отмечена (AG-0022)', (tester) async {
+    harness.mocks.whenLoaded(
+      DocumentRendered(
+        DocumentFixture.passport,
+        item: DocumentFixture.item,
+        file: DocumentFixture.file,
+        submission: DocumentFixture.submission,
+      ),
+    );
+    await harness.pump(tester, target: DocumentFixture.markTarget);
+
+    await expectGolden('submitted');
   });
 }

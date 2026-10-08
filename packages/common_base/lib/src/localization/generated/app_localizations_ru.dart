@@ -1337,6 +1337,62 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentPassportResponseTerm => 'Срок ответа';
 
   @override
+  String documentPillSubmitted(String date) {
+    return 'Подано $date';
+  }
+
+  @override
+  String get documentPassportSubmitted => 'Подано';
+
+  @override
+  String documentSubmittedInPerson(String date) {
+    return 'Лично, $date';
+  }
+
+  @override
+  String documentSubmittedPost(String date) {
+    return 'Почтой, $date';
+  }
+
+  @override
+  String get documentPassportResponseDue => 'Ответ до';
+
+  @override
+  String documentMarkBanner(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'После подачи отметьте дату — с неё пойдёт отсчёт $days рабочего дня.',
+      many:
+          'После подачи отметьте дату — с неё пойдёт отсчёт $days рабочих дней.',
+      few:
+          'После подачи отметьте дату — с неё пойдёт отсчёт $days рабочих дней.',
+      one:
+          'После подачи отметьте дату — с неё пойдёт отсчёт $days рабочего дня.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMarkBannerNoDays =>
+      'После подачи отметьте дату — с неё пойдёт отсчёт срока ответа.';
+
+  @override
+  String get documentMark => 'Отметить';
+
+  @override
+  String get documentMarkAgain => 'Отметить ещё раз';
+
+  @override
+  String documentMarkedToast(String date) {
+    return 'Подача отмечена. Ответ ждём до $date';
+  }
+
+  @override
+  String get documentMarkedToastNoDate => 'Подача отмечена.';
+
+  @override
   String get documentPassportWhenToSubmit => 'Когда подавать';
 
   @override
