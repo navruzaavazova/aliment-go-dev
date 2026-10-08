@@ -16,9 +16,11 @@ const _assumption = 'Исходим из того, что должник не р
 /// документов, `turn-v2` — новая версия плана, остальное — стоп. Дело
 /// и каталог — по адресу запроса. `POST …/turns` — ход `turn-v2` (D58).
 /// Рендер документа (D61): до `PATCH facts` — `missing_fields`, после — `ready`.
+/// `POST …/submissions` дописывает подачу в дело (AG-0022).
 class _ResultServer extends Fake implements RestClientService {
   final List<Object?> bodies = <Object?>[];
   final List<Object?> patches = <Object?>[];
+  final List<Object?> submissions = <Object?>[];
   int turnRequests = 0;
 
   static const _missingField = <String, dynamic>{
@@ -112,7 +114,7 @@ class _ResultServer extends Fake implements RestClientService {
     },
   };
 
-  static const _case = <String, dynamic>{
+  Map<String, dynamic> _case() => <String, dynamic>{
     'id': 'case-1',
     'title': 'Иванов И. И.',
     'status': 'active',
@@ -122,6 +124,7 @@ class _ResultServer extends Fake implements RestClientService {
     'facts': {
       'schema_version': 1,
       'situation': {'text': 'Пристав не отвечает полгода.'},
+      'submissions': submissions,
     },
   };
 
@@ -161,7 +164,7 @@ class _ResultServer extends Fake implements RestClientService {
     Options? options,
     CancelToken? cancelToken,
     DataParser<T>? parser,
-  }) async => parser!.parse(url.endsWith('/catalog') ? _catalog : _case);
+  }) async => parser!.parse(url.endsWith('/catalog') ? _catalog : _case());
 
   @override
   Future<T> post<T>(
@@ -174,6 +177,11 @@ class _ResultServer extends Fake implements RestClientService {
     DataParser<T>? parser,
   }) async {
     if (url.contains('/documents/')) return parser!.parse(_document());
+    if (url.endsWith('/submissions')) {
+      submissions.add(body);
+
+      return parser!.parse(_case());
+    }
     bodies.add(body);
 
     return parser!.parse(<String, dynamic>{
@@ -194,7 +202,7 @@ class _ResultServer extends Fake implements RestClientService {
   }) async {
     patches.add(body);
 
-    return parser!.parse(_case);
+    return parser!.parse(_case());
   }
 }
 
@@ -295,6 +303,54 @@ void main() {
     expect(server.turnRequests, turnRequests + 1);
     expect(find.text('Пристав бездействует.'), findsOneWidget);
   });
+
+  testWidgets(
+    'S9 → «Отметить» → форма → S9-submitted → S8 с ПОДАНО (AG-0022)',
+    (tester) async {
+      final router = await pumpPlan(tester, 'turn-ready');
+      await tester.tap(find.text('Заявление о ходе производства'));
+      await frames(tester);
+      await tester.enterText(find.byType(TextField), 'Автомобиль');
+      await tester.pump();
+      await tester.tap(find.text('Сформировать документ'));
+      await frames(tester);
+
+      await tester.tap(find.text('Отметить'));
+      await frames(tester);
+
+      expect(stackOf(router), <String?>[
+        CasesStubRoute.name,
+        PlanRoute.name,
+        DocumentRoute.name,
+        SubmissionFormRoute.name,
+      ]);
+      expect(find.text('Отметить подачу'), findsOneWidget);
+      expect(find.text('Из плана · шаг 1'), findsOneWidget);
+
+      await tester.tap(find.text('Сохранить подачу'));
+      await frames(tester);
+
+      expect(stackOf(router), <String?>[
+        CasesStubRoute.name,
+        PlanRoute.name,
+        DocumentRoute.name,
+      ]);
+      expect(server.submissions, hasLength(1));
+      expect(
+        (server.submissions.single! as Map<String, dynamic>)['template_id'],
+        'req_ip_status_info',
+      );
+      expect(find.textContaining('ПОДАНО'), findsOneWidget);
+      expect(find.text('Отметить ещё раз'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await frames(tester);
+
+      expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+      expect(find.text('ПОДАНО'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 4));
+    },
+  );
 
   testWidgets('S9 без изменений — назад на S8 без перечитывания', (
     tester,

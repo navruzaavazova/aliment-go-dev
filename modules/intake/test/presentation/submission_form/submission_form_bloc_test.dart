@@ -1,6 +1,7 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/domain/services/clock.dart';
 import 'package:intake/presentation/shared/intake_error.dart';
 import 'package:intake/presentation/submission_form/bloc/submission_form_bloc.dart';
 import 'package:intake/presentation/submission_form/submission_form.dart';
@@ -13,10 +14,17 @@ import '../../support/intake_mocks.dart';
 void main() {
   final clock = FixedClock();
   final newArgs = SubmissionFormArgs.create(CatalogFixture.calc);
-  final newForm = SubmissionForm.fromArgs(newArgs);
+  final newForm = SubmissionForm.fromArgs(newArgs, today: clock.today());
 
-  SubmissionFormBloc build([SubmissionFormArgs? args]) =>
-      SubmissionFormBloc(args: args ?? newArgs, clock: clock);
+  final addSubmission = MockAddSubmissionUseCase();
+  final resolver = DeadlineResolver(WorkingDayCalendar.ru());
+
+  SubmissionFormBloc build([SubmissionFormArgs? args]) => SubmissionFormBloc(
+    args: args ?? newArgs,
+    clock: clock,
+    resolver: resolver,
+    addSubmission: addSubmission,
+  );
 
   const formalReply = (
     response: SubmissionResponse.formalReply,

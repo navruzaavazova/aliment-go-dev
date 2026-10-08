@@ -12,9 +12,25 @@ final class DocumentCloseCommand extends DocumentCommand {
   final bool changed;
 }
 
-/// Тост над липкой панелью с «Повторить» — введённое не сбрасывается.
+/// Открыть форму отметки подачи документа [item] (AG-0022).
+final class DocumentOpenMarkCommand extends DocumentCommand {
+  const DocumentOpenMarkCommand({required this.target, required this.item});
+
+  final DocumentTarget target;
+  final CatalogItem item;
+}
+
+/// Тост над липкой панелью: сбой — с «Повторить», введённое
+/// не сбрасывается; отметка подачи — итог.
 sealed class DocumentToastCommand extends DocumentCommand {
   const DocumentToastCommand();
+}
+
+/// Подача отмечена; [dueDate] — «Ответ ждём до D», `null` — без срока.
+final class DocumentMarkedToast extends DocumentToastCommand {
+  const DocumentMarkedToast({this.dueDate});
+
+  final DateTime? dueDate;
 }
 
 /// Сборка не удалась: нет сети, 5xx.

@@ -55,6 +55,11 @@ dependencies:
   documents:
     path: ../documents
 
+  # Срок шага (`Deadline`) в аргументах S9 (AG-0022); подача (`Submission`)
+  # — итог формы подачи в тестах графа (AG-0019).
+  alimony_core:
+    path: ../alimony_core
+
   # Ожидание разбора S6: экран, TurnTarget и интерфейс роутера.
   turn:
     path: ../turn
@@ -74,10 +79,6 @@ dev_dependencies:
   auto_route_generator: 10.6.0
   build_runner: 2.16.1
   mocktail: 1.0.5
-
-  # Подача (`Submission`) — итог формы подачи в тестах графа (AG-0019).
-  alimony_core:
-    path: ../alimony_core
 
   # Моки корневого скоупа для экранов входа в тестах графа.
   network:

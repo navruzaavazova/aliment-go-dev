@@ -255,4 +255,121 @@ void main() {
       );
     });
   });
+  group('addSubmission (D62)', () {
+    final submission = Submission(
+      templateId: 'req_ip_status_info',
+      submittedAt: DateTime(2026, 10, 8),
+      channel: SubmissionChannel.post,
+      deliveredAt: DateTime(2026, 10, 12),
+    );
+
+    When<Future<CaseResponse>> whenAdd() => when(
+      () => remote.addSubmission(
+        caseId: any(named: 'caseId'),
+        submission: any(named: 'submission'),
+      ),
+    );
+
+    Future<void> add() =>
+        repository.addSubmission(caseId: caseId, submission: submission);
+
+    test('подача уходит JSON-ом контракта, ответ — дело', () async {
+      whenAdd().thenAnswer((_) async => response);
+
+      final result = await repository.addSubmission(
+        caseId: caseId,
+        submission: submission,
+      );
+
+      expect(result.id, caseId);
+      verify(
+        () => remote.addSubmission(
+          caseId: caseId,
+          submission: const {
+            'template_id': 'req_ip_status_info',
+            'submitted_at': '2026-10-08',
+            'channel': 'post',
+            'delivered_at': '2026-10-12',
+            'response': 'none',
+            'response_at': null,
+            'refusal_kind': null,
+          },
+        ),
+      ).called(1);
+    });
+
+    test('404 — CaseNotFoundFailure', () async {
+      whenAdd().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 404,
+          model: ServerError(code: 'case_not_found', message: 'Case not found'),
+        ),
+      );
+
+      await expectLater(add(), throwsA(isA<CaseNotFoundFailure>()));
+    });
+
+    test('422 — FieldValidationFailure с текстами у полей', () async {
+      whenAdd().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 422,
+          model: ServerError(
+            message: 'invalid',
+            code: 'validation_error',
+            details: {
+              'fields': ['delivered_at'],
+              'field_messages': {'delivered_at': 'Дата позже сегодняшней'},
+            },
+          ),
+        ),
+      );
+
+      await expectLater(
+        add(),
+        throwsA(
+          FieldValidationFailure(
+            message: 'invalid',
+            fields: const ['delivered_at'],
+            fieldMessages: const {'delivered_at': 'Дата позже сегодняшней'},
+          ),
+        ),
+      );
+    });
+
+    test('422 без field_messages — пустые тексты', () async {
+      whenAdd().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 422,
+          model: ServerError(
+            message: 'invalid',
+            code: 'validation_error',
+            details: {
+              'fields': ['template_id'],
+            },
+          ),
+        ),
+      );
+
+      await expectLater(
+        add(),
+        throwsA(
+          isA<FieldValidationFailure>()
+              .having((f) => f.fields, 'fields', ['template_id'])
+              .having((f) => f.fieldMessages, 'fieldMessages', isEmpty),
+        ),
+      );
+    });
+
+    test('прочие ошибки — как пришли', () async {
+      const server = ServerFailure<ServerError>(
+        statusCode: 500,
+        model: ServerError(message: 'boom'),
+      );
+      whenAdd().thenThrow(server);
+      await expectLater(add(), throwsA(server));
+
+      whenAdd().thenThrow(const NoConnectionFailure());
+      await expectLater(add(), throwsA(isA<NoConnectionFailure>()));
+    });
+  });
 }

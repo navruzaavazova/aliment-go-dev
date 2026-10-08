@@ -33,10 +33,9 @@ class IntakeFlowRouterImpl implements IntakeFlowRouter {
   /// Выбор документа без текущего: он сам откроет форму и закроется с её
   /// итогом.
   @override
-  Future<SubmissionFormResult?> addSubmission(BuildContext context) =>
-      context.router.push<SubmissionFormResult>(
-        SubmissionDocumentPickerRoute(),
-      );
+  Future<SubmissionFormResult?> addSubmission(BuildContext context) => context
+      .router
+      .push<SubmissionFormResult>(SubmissionDocumentPickerRoute());
 
   @override
   Future<SubmissionFormResult?> editSubmission(

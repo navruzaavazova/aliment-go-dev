@@ -46,6 +46,21 @@ final class DocumentShareTapped extends DocumentEvent {
   List<Object?> get props => [origin];
 }
 
+/// «Отметить» в плашке S9-ready и «Отметить ещё раз» на S9-submitted.
+final class DocumentMarkTapped extends DocumentEvent {
+  const DocumentMarkTapped();
+}
+
+/// Форма отметки закрылась: [outcome] — что с подачей; `null` — «назад».
+final class DocumentMarkFinished extends DocumentEvent {
+  const DocumentMarkFinished(this.outcome);
+
+  final MarkSubmissionOutcome? outcome;
+
+  @override
+  List<Object?> get props => [outcome];
+}
+
 /// «Назад» в шапке и системная «назад».
 final class DocumentBackTapped extends DocumentEvent {
   const DocumentBackTapped();

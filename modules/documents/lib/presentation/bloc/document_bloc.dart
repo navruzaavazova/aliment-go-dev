@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/services.dart';
@@ -11,6 +12,7 @@ import 'package:documents/domain/entities/document_outcome.dart';
 import 'package:documents/domain/entities/document_passport.dart';
 import 'package:documents/domain/entities/document_target.dart';
 import 'package:documents/domain/entities/field_problem.dart';
+import 'package:documents/domain/entities/mark_submission_outcome.dart';
 import 'package:documents/domain/usecases/fetch_document_file_use_case.dart';
 import 'package:documents/domain/usecases/load_document_use_case.dart';
 import 'package:documents/domain/usecases/render_document_use_case.dart';
@@ -18,6 +20,7 @@ import 'package:documents/domain/usecases/save_document_use_case.dart';
 import 'package:documents/domain/usecases/save_fields_use_case.dart';
 import 'package:documents/domain/usecases/share_document_use_case.dart';
 import 'package:equatable/equatable.dart';
+import 'package:reference/reference.dart';
 
 part 'document_command.dart';
 part 'document_event.dart';
@@ -34,6 +37,9 @@ part 'document_state.dart';
 ///   шаблона, сеть — тост с «Повторить»; введённое не сбрасывается.
 /// - «Скачать» и «Поделиться» — одни байты: качаются один раз, документ
 ///   не пересобирается. Правка поля после сборки — снова дозаполнение.
+/// - «Отметить» (S9-ready и S9-submitted, AG-0022) — форма отметки
+///   поверх S9; записанная подача — S9-submitted без перерендера, тост
+///   «Подача отмечена», S8 перечитает план. Дела нет — ошибка без повтора.
 /// - Уход с экрана: результат запросов отбрасывается, временный файл
 ///   «Поделиться» удаляется; при открытии чистится оставшийся с прошлого раза.
 class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
@@ -47,6 +53,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     required this._saveDocument,
     required this._shareDocument,
     required this._shareFiles,
+    required this._resolver,
     required this._logger,
   }) : super(DocumentState(target: target)) {
     on<DocumentRequested>(_onRequested, transformer: droppable());
@@ -54,6 +61,8 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     on<DocumentBuildTapped>(_onBuildTapped, transformer: droppable());
     on<DocumentDownloadTapped>(_onDownloadTapped, transformer: droppable());
     on<DocumentShareTapped>(_onShareTapped, transformer: droppable());
+    on<DocumentMarkTapped>(_onMarkTapped);
+    on<DocumentMarkFinished>(_onMarkFinished);
     on<DocumentBackTapped>(_onBackTapped);
   }
 
@@ -66,6 +75,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
 
   /// Тот же сервис, что у [_shareDocument]: удаляет его временный файл.
   final ShareFileService _shareFiles;
+  final DeadlineResolver _resolver;
   final Logger _logger;
 
   Future<void> _onRequested(
@@ -80,19 +90,34 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
 
     result.fold(
       onSuccess: (outcome) => switch (outcome) {
-        DocumentWaiting(:final passport) => emit(
-          state.copyWith(phase: DocumentPhase.wait, passport: passport),
-        ),
-        DocumentNeedsFields(:final passport, :final fields) => emit(
+        DocumentWaiting(:final passport, :final item) => emit(
           state.copyWith(
-            phase: DocumentPhase.fill,
+            phase: DocumentPhase.wait,
             passport: passport,
-            fields: fields,
+            item: item,
           ),
         ),
-        DocumentRendered(:final passport, :final file) => emit(
-          state.copyWith(passport: passport).withFile(file),
-        ),
+        DocumentNeedsFields(:final passport, :final item, :final fields) =>
+          emit(
+            state.copyWith(
+              phase: DocumentPhase.fill,
+              passport: passport,
+              item: item,
+              fields: fields,
+            ),
+          ),
+        DocumentRendered(
+          :final passport,
+          :final item,
+          :final file,
+          :final submission,
+        ) =>
+          emit(
+            state
+                .copyWith(passport: passport, item: item)
+                .withFile(file)
+                .withSubmission(submission, due: _dueOf(submission)),
+          ),
       },
       onFailure: (failure) {
         _logger.info(
@@ -310,6 +335,62 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     if (failure case UnauthorizedFailure(statusCode: 401)) return;
 
     addUiCommand(DocumentFileFailedToast(kind));
+  }
+
+  void _onMarkTapped(DocumentMarkTapped event, Emitter<DocumentState> emit) {
+    final item = state.item;
+    // Отметить можно только собранный документ (AG-0021 SPEC §5).
+    if (state.phase != DocumentPhase.ready || item == null) return;
+
+    addUiCommand(DocumentOpenMarkCommand(target: state.target, item: item));
+  }
+
+  void _onMarkFinished(
+    DocumentMarkFinished event,
+    Emitter<DocumentState> emit,
+  ) {
+    switch (event.outcome) {
+      case SubmissionMarked(:final caseEntity, :final submission):
+        // S9 — по правилу из дела, как S8 после перечитывания (D62).
+        final shown = _markedSubmission(caseEntity);
+        emit(
+          state
+              .copyWith(changed: true)
+              .withSubmission(shown, due: _dueOf(shown)),
+        );
+        // Тост — про то, что отметили сейчас, а не про последнюю в деле.
+        addUiCommand(DocumentMarkedToast(dueDate: _dueOf(submission)));
+      case SubmissionMarkCaseGone():
+        _logger.info('S9: ${state.target.templateId} — дела нет при отметке');
+        emit(state.copyWith(phase: DocumentPhase.loadError, canRetry: false));
+      case null:
+        break;
+    }
+  }
+
+  /// Подача по плану из дела после отметки. Без дня плана — последняя
+  /// подача документа: она только что записана.
+  Submission? _markedSubmission(Case caseEntity) {
+    final target = state.target;
+    final submissions = caseEntity.facts.submissions;
+    final planCreatedAt = target.planCreatedAt;
+
+    return planCreatedAt == null
+        ? PlanSubmissions.latest(submissions, target.templateId)
+        : PlanSubmissions.latestSince(
+            submissions,
+            target.templateId,
+            planCreatedAt,
+          );
+  }
+
+  /// «Ответ до» по подаче: срок шага от вручения (D62).
+  DateTime? _dueOf(Submission? submission) {
+    final deadline = state.target.deadline;
+    final deliveredAt = submission?.deliveredAt;
+    if (deadline == null || deliveredAt == null) return null;
+
+    return _resolver.dueAfterDelivery(deadline, deliveredAt);
   }
 
   void _onBackTapped(DocumentBackTapped event, Emitter<DocumentState> emit) {

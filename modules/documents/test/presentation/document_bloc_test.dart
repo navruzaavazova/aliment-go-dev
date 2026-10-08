@@ -56,6 +56,7 @@ void main() {
     const DocumentNeedsFields(
       DocumentFixture.passport,
       fields: DocumentFixture.arrestFields,
+      item: DocumentFixture.item,
     ),
   );
 
@@ -76,7 +77,10 @@ void main() {
       'шаблона нет — S9-wait; временные файлы прошлого раза стёрты',
       () async {
         final bloc = await opened(
-          const DocumentWaiting(DocumentFixture.waitPassport),
+          const DocumentWaiting(
+            DocumentFixture.waitPassport,
+            item: DocumentFixture.item,
+          ),
         );
 
         expect(bloc.state.phase, DocumentPhase.wait);
@@ -97,7 +101,11 @@ void main() {
 
     test('собран — S9-ready с файлом', () async {
       final bloc = await opened(
-        DocumentRendered(DocumentFixture.passport, file: DocumentFixture.file),
+        DocumentRendered(
+          DocumentFixture.passport,
+          file: DocumentFixture.file,
+          item: DocumentFixture.item,
+        ),
       );
 
       expect(bloc.state.phase, DocumentPhase.ready);
@@ -113,7 +121,12 @@ void main() {
       expect(bloc.state.phase, DocumentPhase.loadError);
       expect(bloc.state.canRetry, isTrue);
 
-      mocks.whenLoaded(const DocumentWaiting(DocumentFixture.waitPassport));
+      mocks.whenLoaded(
+        const DocumentWaiting(
+          DocumentFixture.waitPassport,
+          item: DocumentFixture.item,
+        ),
+      );
       bloc.add(const DocumentRequested());
       await settle();
 
@@ -214,6 +227,7 @@ void main() {
         const DocumentNeedsFields(
           DocumentFixture.passport,
           fields: DocumentFixture.piiFields,
+          item: DocumentFixture.item,
         ),
         kind: DocumentTargetKind.pii,
       );
@@ -375,6 +389,7 @@ void main() {
         const DocumentNeedsFields(
           DocumentFixture.passport,
           fields: DocumentFixture.piiFields,
+          item: DocumentFixture.item,
         ),
         kind: DocumentTargetKind.pii,
       );
@@ -406,7 +421,11 @@ void main() {
     );
 
     Future<DocumentBloc> readyBloc() => opened(
-      DocumentRendered(DocumentFixture.passport, file: DocumentFixture.file),
+      DocumentRendered(
+        DocumentFixture.passport,
+        file: DocumentFixture.file,
+        item: DocumentFixture.item,
+      ),
     );
 
     void whenFetched() =>
@@ -535,6 +554,7 @@ void main() {
       const DocumentNeedsFields(
         DocumentFixture.passport,
         fields: DocumentFixture.piiFields,
+        item: DocumentFixture.item,
       ),
       kind: DocumentTargetKind.pii,
     );

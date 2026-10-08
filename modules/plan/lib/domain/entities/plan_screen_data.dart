@@ -149,6 +149,10 @@ enum PlanDocumentStatus {
 
   /// `has_template: false` — строка без статуса, ведёт на S9-wait (D21, D61).
   noTemplate,
+
+  /// Подан по этому плану (D62) — пилюля «ПОДАНО» вместо `download`;
+  /// в «Скачать все» — как готовый.
+  submitted,
 }
 
 class PlanDocumentItem extends Equatable {

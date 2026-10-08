@@ -22,3 +22,16 @@ final class SubmissionFormFinishCommand extends SubmissionFormCommand {
 
   final SubmissionFormResult result;
 }
+
+/// «Назад» — закрыть без итога: ничего не сохранено.
+final class SubmissionFormCloseCommand extends SubmissionFormCommand {
+  const SubmissionFormCloseCommand();
+}
+
+/// Отметка из плана не записалась. [canRetry] — сеть или `5xx`: тост
+/// с «Повторить»; `false` — `422` не по полям формы, повторять нечего.
+final class SubmissionFormSaveFailedToast extends SubmissionFormCommand {
+  const SubmissionFormSaveFailedToast({required this.canRetry});
+
+  final bool canRetry;
+}

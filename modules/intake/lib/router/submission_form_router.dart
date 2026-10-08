@@ -15,11 +15,12 @@ abstract interface class SubmissionFormRouter {
   /// `true` — удалить.
   Future<bool> confirmDelete(BuildContext context, {required String title});
 
-  /// Форма закончена — закрыть её с [result]. Новую подачу выбор
-  /// документа под формой отдаёт дальше и закрывается сам.
+  /// Форма закончена — закрыть её с [result] тому, кто её открыл. Новую
+  /// подачу из анкеты выбор документа под формой отдаёт дальше
+  /// и закрывается сам; отметку из плана получает S9.
   void finish(BuildContext context, SubmissionFormResult result);
 
-  /// «Назад» — без сохранения (SPEC §2): новая — в выбор документа,
-  /// правка — в S4.5.
+  /// «Назад» — без сохранения (SPEC §2) туда, откуда открыли: новая из
+  /// анкеты — в выбор документа, правка — в S4.5, из плана — на S9.
   void close(BuildContext context);
 }

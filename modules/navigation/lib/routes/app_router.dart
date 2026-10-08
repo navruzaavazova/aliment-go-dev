@@ -1,6 +1,7 @@
 // Импорты нужны и сгенерированной части (`VerifyEmailArgs`, `SituationArgs`,
-// `SubmissionFormArgs`, `Key` в аргументах роутов): part-файл своих импортов
-// не имеет.
+// `SubmissionFormArgs`, `Deadline`, `Key` в аргументах роутов): part-файл
+// своих импортов не имеет.
+import 'package:alimony_core/alimony_core.dart';
 import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';

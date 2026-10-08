@@ -49,6 +49,11 @@ final class SubmissionFormSaveTappedEvent extends SubmissionFormEvent {
   const SubmissionFormSaveTappedEvent();
 }
 
+/// «Назад» в шапке — без сохранения; пока подача пишется, не действует.
+final class SubmissionFormBackTappedEvent extends SubmissionFormEvent {
+  const SubmissionFormBackTappedEvent();
+}
+
 /// «Удалить подачу» — сначала подтверждение.
 final class SubmissionFormDeleteTappedEvent extends SubmissionFormEvent {
   const SubmissionFormDeleteTappedEvent();

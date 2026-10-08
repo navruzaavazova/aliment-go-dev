@@ -89,6 +89,14 @@ class PatternsSection extends StatelessWidget {
         ),
       ),
       GallerySpecimen(
+        label: 'DocRow — с подписью под названием (AG-0022)',
+        child: DocRow(
+          icon: AlgIcons.description,
+          title: 'Заявление о ходе исполнительного производства',
+          caption: 'Из плана · шаг 2',
+        ),
+      ),
+      GallerySpecimen(
         label: 'RequirementsCard — капс и три DocRow на стекле',
         child: RequirementsCard(
           title: 'Понадобится под рукой',
@@ -206,7 +214,9 @@ class PatternsSection extends StatelessWidget {
         ),
       ),
       GallerySpecimen(
-        label: 'StepCard — шаг с документами: готов, нужны данные, без шаблона',
+        label:
+            'StepCard — шаг с документами: готов, нужны данные, без шаблона, '
+            'подан (AG-0022)',
         child: StepCard(
           number: 1,
           title: 'Подайте базовые ходатайства — все сразу',
@@ -216,6 +226,11 @@ class PatternsSection extends StatelessWidget {
               title: 'Заявление о ходе производства',
               onTap: _noop,
               onDownload: _noop,
+            ),
+            DocRow.submitted(
+              title: 'Выявление имущества и доходов',
+              statusLabel: 'Подано',
+              onTap: _noop,
             ),
             DocRow.missing(
               title: 'Арест счетов и имущества',

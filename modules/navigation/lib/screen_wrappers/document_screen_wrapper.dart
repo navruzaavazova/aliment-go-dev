@@ -1,11 +1,13 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:documents/documents.dart';
 import 'package:flutter/widgets.dart';
 import 'package:navigation/router_impls/document_router_impl.dart';
 
 /// Враппер S9 «Документ» поверх S8. Документ, его паспорт и поля экран
-/// перечитывает с сервера, шаг — только для подзаголовка. Закрывается
-/// с `true`, если на S9 сохранили факты или собрали документ (D61).
+/// перечитывает с сервера, шаг — только для подзаголовка; срок шага и день
+/// плана — для отметки подачи и ПОДАНО (AG-0022). Закрывается с `true`,
+/// если на S9 сохранили факты, собрали документ или отметили подачу (D61).
 @RoutePage()
 class DocumentScreenWrapper extends StatelessWidget {
   const DocumentScreenWrapper({
@@ -13,6 +15,8 @@ class DocumentScreenWrapper extends StatelessWidget {
     required this.templateId,
     this.stepNumber,
     this.stepTitle,
+    this.deadline,
+    this.planCreatedAt,
     super.key,
   });
 
@@ -20,6 +24,8 @@ class DocumentScreenWrapper extends StatelessWidget {
   final String templateId;
   final int? stepNumber;
   final String? stepTitle;
+  final Deadline? deadline;
+  final DateTime? planCreatedAt;
 
   @override
   Widget build(BuildContext context) => DocumentScreen(
@@ -28,6 +34,8 @@ class DocumentScreenWrapper extends StatelessWidget {
       templateId: templateId,
       stepNumber: stepNumber,
       stepTitle: stepTitle,
+      deadline: deadline,
+      planCreatedAt: planCreatedAt,
     ),
     router: const DocumentRouterImpl(),
   );

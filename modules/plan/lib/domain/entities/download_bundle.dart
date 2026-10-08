@@ -26,7 +26,8 @@ class DownloadBundle extends Equatable {
           if (!seen.add(document.templateId)) continue;
 
           switch (document.status) {
-            case PlanDocumentStatus.ready:
+            // Поданный документ собран — в архив, как готовый.
+            case PlanDocumentStatus.ready || PlanDocumentStatus.submitted:
               ready.add(document);
             case PlanDocumentStatus.missing:
               missing.add(document);

@@ -260,6 +260,50 @@ void main() {
       },
     );
 
+    testWidgets('submitted: check_circle success и пилюля done, без download', (
+      tester,
+    ) async {
+      var opened = 0;
+      await pumpKit(
+        tester,
+        DocRow.submitted(
+          title: 'Заявление о ходе производства',
+          statusLabel: 'Подано',
+          onTap: () => opened++,
+        ),
+      );
+
+      final pill = tester.widget<StatusPill>(find.byType(StatusPill));
+      final icons = tester.widgetList<Icon>(find.byIcon(AlgIcons.checkCircle));
+
+      expect(icons.first.color, AlgColors.light.success);
+      expect(pill.tone, AlgStatusTone.done);
+      expect(pill.icon, AlgIcons.checkCircle);
+      expect(find.text('ПОДАНО'), findsOneWidget);
+      expect(find.byIcon(AlgIcons.download), findsNothing);
+      expect(
+        tester.getSize(find.byType(DocRow)).height,
+        greaterThanOrEqualTo(AlgShapes.minTouch),
+      );
+
+      await tester.tap(find.byType(DocRow));
+      expect(opened, 1);
+    });
+
+    testWidgets('caption — подпись под названием', (tester) async {
+      await pumpKit(
+        tester,
+        const DocRow(
+          icon: AlgIcons.description,
+          title: 'Заявление',
+          caption: 'Из плана · шаг 2',
+        ),
+      );
+
+      expect(find.text('Заявление'), findsOneWidget);
+      expect(find.text('Из плана · шаг 2'), findsOneWidget);
+    });
+
     testWidgets('нажимается — тач-зона не меньше 48; без onTap — 40', (
       tester,
     ) async {

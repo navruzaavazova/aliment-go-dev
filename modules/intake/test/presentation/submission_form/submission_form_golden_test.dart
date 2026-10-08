@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
@@ -6,11 +7,13 @@ import 'package:reference/reference.dart';
 
 import '../../support/catalog_fixture.dart';
 import '../../support/intake_harness.dart';
+import '../../support/plan_form_fixture.dart';
 
 /// Снимки формы подачи S4.5b — только светлая тема, 402 × 874 (D48).
 void main() {
   late IntakeHarness harness;
 
+  setUpAll(AppDateFormat.ensureInitialized);
   setUp(() async => harness = await IntakeHarness.setUp());
   tearDown(() => harness.dispose());
 
@@ -117,5 +120,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await expectGolden('delete_confirm');
+  });
+  testWidgets('из плана — лично, сегодня, срок ответа (AG-0022)', (
+    tester,
+  ) async {
+    await harness.pumpSubmissionForm(tester, PlanFormFixture.args());
+
+    await expectGolden('from_plan');
   });
 }

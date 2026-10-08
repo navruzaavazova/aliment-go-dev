@@ -31,6 +31,7 @@ void main() {
       const DocumentNeedsFields(
         DocumentFixture.passport,
         fields: DocumentFixture.arrestFields,
+        item: DocumentFixture.item,
       ),
     );
     await harness.pump(tester);
@@ -79,6 +80,7 @@ void main() {
       const DocumentNeedsFields(
         DocumentFixture.passport,
         fields: DocumentFixture.piiFields,
+        item: DocumentFixture.item,
       ),
     );
     await harness.pump(tester, target: DocumentFixture.piiTarget);
@@ -138,7 +140,11 @@ void main() {
     tester,
   ) async {
     harness.mocks.whenLoaded(
-      DocumentRendered(DocumentFixture.passport, file: DocumentFixture.file),
+      DocumentRendered(
+        DocumentFixture.passport,
+        file: DocumentFixture.file,
+        item: DocumentFixture.item,
+      ),
     );
     when(() => harness.mocks.fetchFile(any()))
         .thenAnswer((_) async => Result.success(DocumentFixture.bytes));
@@ -183,7 +189,11 @@ void main() {
 
   testWidgets('S9-dl-error — тост «Файл не сохранился»', (tester) async {
     harness.mocks.whenLoaded(
-      DocumentRendered(DocumentFixture.passport, file: DocumentFixture.file),
+      DocumentRendered(
+        DocumentFixture.passport,
+        file: DocumentFixture.file,
+        item: DocumentFixture.item,
+      ),
     );
     when(() => harness.mocks.fetchFile(any()))
         .thenAnswer((_) async => const Result.failure(NoConnectionFailure()));
@@ -204,7 +214,10 @@ void main() {
     tester,
   ) async {
     harness.mocks.whenLoaded(
-      const DocumentWaiting(DocumentFixture.waitPassport),
+      const DocumentWaiting(
+        DocumentFixture.waitPassport,
+        item: DocumentFixture.item,
+      ),
     );
     await harness.pump(tester);
 
@@ -251,7 +264,10 @@ void main() {
 
   testWidgets('системная «назад» — на S8', (tester) async {
     harness.mocks.whenLoaded(
-      const DocumentWaiting(DocumentFixture.waitPassport),
+      const DocumentWaiting(
+        DocumentFixture.waitPassport,
+        item: DocumentFixture.item,
+      ),
     );
     await harness.pump(tester);
 

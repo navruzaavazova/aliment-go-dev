@@ -917,7 +917,7 @@
     {
       "uuid": "52f327c2-ee3d-433b-ac6a-d7050ea20670",
       "type": "http",
-      "documentation": "Дело целиком (AG-0015, proposed) — S8 берёт `title`, `facts.submissions[].delivered_at` и `facts.situation.text`. Подача `req_ip_status_info` вручена 18.09.2026 — от неё S8-wait считает «ОТВЕТ ДО». 404 `case_not_found` — case_id «gone» или флажок «по умолчанию» на этом ответе.",
+      "documentation": "Дело целиком (AG-0015, proposed) — S8 берёт `title`, `facts.submissions[].delivered_at` и `facts.situation.text`. Подача `req_ip_status_info` вручена 18.09.2026 — от неё S8-wait считает «ОТВЕТ ДО». 404 `case_not_found` — case_id «gone» или флажок «по умолчанию» на этом ответе. AG-0022: подача, отмеченная `POST …/submissions`, дописывается в `submissions` — хранится только последняя по делу.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id",
       "responses": [
@@ -950,10 +950,10 @@
         },
         {
           "uuid": "90167930-7c69-4a07-a06c-8489f2897eea",
-          "body": "{\n  \"id\": \"{{urlParam 'case_id'}}\",\n  \"title\": \"Иванов И. И.\",\n  \"status\": \"active\",\n  \"plan_status\": \"actual\",\n  \"created_at\": \"2026-09-01T09:00:00+03:00\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {\n    \"schema_version\": 1,\n    \"enforcement\": {\n      \"status\": \"opened\",\n      \"number\": \"12345/24/77001-ИП\",\n      \"opened_at\": \"2026-03-01\",\n      \"closed_at\": null,\n      \"osp\": {\n        \"name\": \"Тверской ОСП\",\n        \"address\": \"Москва, ул. Тверская, 1\"\n      },\n      \"bailiff_name\": \"Смирнова А. В.\",\n      \"osp_head_name\": null\n    },\n    \"submissions\": [\n      {\n        \"template_id\": \"req_ip_status_info\",\n        \"submitted_at\": \"2026-09-18\",\n        \"channel\": \"in_person\",\n        \"delivered_at\": \"2026-09-18\",\n        \"response\": \"none\",\n        \"response_at\": null\n      }\n    ],\n    \"situation\": {\n      \"text\": \"Пристав полгода ничего не делает, на звонки не отвечает.\",\n      \"clarifications\": []\n    }\n  }\n}",
+          "body": "{\n  \"id\": \"{{urlParam 'case_id'}}\",\n  \"title\": \"Иванов И. И.\",\n  \"status\": \"active\",\n  \"plan_status\": \"actual\",\n  \"created_at\": \"2026-09-01T09:00:00+03:00\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {\n    \"schema_version\": 1,\n    \"enforcement\": {\n      \"status\": \"opened\",\n      \"number\": \"12345/24/77001-ИП\",\n      \"opened_at\": \"2026-03-01\",\n      \"closed_at\": null,\n      \"osp\": {\n        \"name\": \"Тверской ОСП\",\n        \"address\": \"Москва, ул. Тверская, 1\"\n      },\n      \"bailiff_name\": \"Смирнова А. В.\",\n      \"osp_head_name\": null\n    },\n    \"submissions\": [\n      {\n        \"template_id\": \"req_ip_status_info\",\n        \"submitted_at\": \"2026-09-18\",\n        \"channel\": \"in_person\",\n        \"delivered_at\": \"2026-09-18\",\n        \"response\": \"none\",\n        \"response_at\": null\n      }{{#if (getGlobalVar (concat 'marked_submission_' (urlParam 'case_id')))}},\n      {{{stringify (getGlobalVar (concat 'marked_submission_' (urlParam 'case_id')))}}}{{/if}}\n    ],\n    \"situation\": {\n      \"text\": \"Пристав полгода ничего не делает, на звонки не отвечает.\",\n      \"clarifications\": []\n    }\n  }\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "Дело с подачей и текстом ситуации",
+          "label": "Дело с подачей и текстом ситуации; отмеченная с S9 подача — следом (AG-0022)",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -993,6 +993,186 @@
           "statusCode": 500,
           "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить «сервер не ответил»",
           "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "bb5a95a0-913a-4a0f-b511-c68fb68a2836",
+      "type": "http",
+      "documentation": "Отметить подачу с S9 (AG-0022, proposed): одна подача в конец `facts.submissions`, ответ 201 — дело целиком. Мок запоминает последнюю подачу по `case_id` (глобальная переменная) и отдаёт её и здесь, и в `GET /cases/:case_id`; «Отметить ещё раз» перезаписывает прошлую. `case_id` «gone» — 404; `delivered_at` = 2000-01-01 — 422 с `field_messages` (почтой, дата отправки — тоже 01.01.2000: вручение раньше отправки форма не пустит); `submitted_at` = 2000-01-01 — 422 без них; 401 и 500 — флажком «по умолчанию».",
+      "method": "post",
+      "endpoint": "api/v1/cases/:case_id/submissions",
+      "responses": [
+        {
+          "uuid": "85c244ad-2bae-4163-bc4c-403230494b34",
+          "body": "{\n  \"detail\": {\n    \"code\": \"case_not_found\",\n    \"message\": \"Case not found\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "case_not_found — case_id «gone»",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "gone",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a8062bd6-7aa4-4b9d-bb66-07209a050baf",
+          "body": "{\n  \"detail\": {\n    \"code\": \"validation_error\",\n    \"message\": \"Request validation failed\",\n    \"fields\": [\"delivered_at\"],\n    \"field_messages\": {\n      \"delivered_at\": \"Проверьте дату вручения (мок, текст бэкенда)\"\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 422,
+          "label": "validation_error с field_messages — delivered_at «2000-01-01»",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "delivered_at",
+              "value": "2000-01-01",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "c638f878-1c9d-46c1-bb9d-fcce4753ccc4",
+          "body": "{\n  \"detail\": {\n    \"code\": \"validation_error\",\n    \"message\": \"Request validation failed\",\n    \"fields\": [\"submitted_at\"]\n  }\n}",
+          "latency": 0,
+          "statusCode": 422,
+          "label": "validation_error без field_messages — submitted_at «2000-01-01»",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "submitted_at",
+              "value": "2000-01-01",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "8194c8da-7b7f-408b-9ed5-a678f6f2e2ca",
+          "body": "{{setGlobalVar (concat 'marked_submission_' (urlParam 'case_id')) (bodyRaw)}}{\n  \"id\": \"{{urlParam 'case_id'}}\",\n  \"title\": \"Иванов И. И.\",\n  \"status\": \"active\",\n  \"plan_status\": \"actual\",\n  \"created_at\": \"2026-09-01T09:00:00+03:00\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {\n    \"schema_version\": 1,\n    \"enforcement\": {\n      \"status\": \"opened\",\n      \"number\": \"12345/24/77001-ИП\",\n      \"opened_at\": \"2026-03-01\",\n      \"closed_at\": null,\n      \"osp\": {\n        \"name\": \"Тверской ОСП\",\n        \"address\": \"Москва, ул. Тверская, 1\"\n      },\n      \"bailiff_name\": \"Смирнова А. В.\",\n      \"osp_head_name\": null\n    },\n    \"submissions\": [\n      {\n        \"template_id\": \"req_ip_status_info\",\n        \"submitted_at\": \"2026-09-18\",\n        \"channel\": \"in_person\",\n        \"delivered_at\": \"2026-09-18\",\n        \"response\": \"none\",\n        \"response_at\": null\n      }{{#if (getGlobalVar (concat 'marked_submission_' (urlParam 'case_id')))}},\n      {{{stringify (getGlobalVar (concat 'marked_submission_' (urlParam 'case_id')))}}}{{/if}}\n    ],\n    \"situation\": {\n      \"text\": \"Пристав полгода ничего не делает, на звонки не отвечает.\",\n      \"clarifications\": []\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 201,
+          "label": "Подача добавлена — дело с ней",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "9edb6182-3431-47ee-be2a-6089d2d579d6",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "ec21a1f8-6e0d-4630-a0cc-827a1d5a8c0e",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить тост «Не удалось сохранить подачу»",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
           "bodyType": "INLINE",
           "filePath": "",
           "databucketID": "",
@@ -3223,6 +3403,10 @@
     {
       "type": "route",
       "uuid": "52f327c2-ee3d-433b-ac6a-d7050ea20670"
+    },
+    {
+      "type": "route",
+      "uuid": "bb5a95a0-913a-4a0f-b511-c68fb68a2836"
     },
     {
       "type": "route",

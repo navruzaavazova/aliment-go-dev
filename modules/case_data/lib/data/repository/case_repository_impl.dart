@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/mapper/case_mapper.dart';
 import 'package:case_data/data/mapper/field_validation_mapper.dart';
@@ -11,8 +12,9 @@ import 'package:network/network.dart';
 /// Репозиторий дела: DTO → домен. Ошибки приходят из `NetworkErrorHandler`
 /// готовыми `AppFailure` и пробрасываются как есть — своей иерархии у дела
 /// нет, коды разбирает тот, кто вызывает (D42). Исключения — `404` у
-/// [getCase]: `CaseNotFoundFailure`, как `TurnNotFoundFailure` у хода;
-/// `422 validation_error` у [patchFacts]: `FieldValidationFailure` (D61).
+/// [getCase] и [addSubmission]: `CaseNotFoundFailure`, как
+/// `TurnNotFoundFailure` у хода; `422 validation_error` у [patchFacts]
+/// и [addSubmission]: `FieldValidationFailure` (D61, D62).
 class CaseRepositoryImpl implements CaseRepository {
   const CaseRepositoryImpl({required this._remoteDataSource});
 
@@ -62,6 +64,27 @@ class CaseRepositoryImpl implements CaseRepository {
       }
 
       rethrow;
+    }
+  }
+
+  @override
+  Future<Case> addSubmission({
+    required String caseId,
+    required Submission submission,
+  }) async {
+    try {
+      final response = await _remoteDataSource.addSubmission(
+        caseId: caseId,
+        submission: submission.toJson(),
+      );
+
+      return response.toEntity();
+    } on ServerFailure<ServerError> catch (failure) {
+      if (failure.statusCode == _notFound) {
+        throw CaseNotFoundFailure(message: failure.model.message);
+      }
+
+      throw failure.toFieldValidationFailure() ?? failure;
     }
   }
 }

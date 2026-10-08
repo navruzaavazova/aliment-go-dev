@@ -793,6 +793,14 @@
   "@intakeErrorRefusalKindMissing": {
     "description": "Форма подачи S4.5b: у документа по 5.35.1 КоАП или 157 УК отказ без вида (после смены документа). Черновик — ⏳ Q24 (AG-0019)."
   },
+  "intakeErrorRejected": "Проверьте это поле",
+  "@intakeErrorRejected": {
+    "description": "Форма подачи S4.5b из плана: поле отклонено сервером (422) без текста в field_messages. Черновик — ⏳ Q24 (AG-0022)."
+  },
+  "intakeErrorSubmittedBeforePlan": "Дата раньше, чем построен план: отметьте подачу по нему",
+  "@intakeErrorSubmittedBeforePlan": {
+    "description": "Форма подачи S4.5b из плана: дата подачи или отправки раньше дня плана — такая подача не отметится по этому плану (D62). Черновик — ⏳ Q24 (AG-0022, ревью)."
+  },
   "intakeSubmissionFormTitle": "Подача",
   "@intakeSubmissionFormTitle": {
     "description": "Форма подачи S4.5b: заголовок шапки; подзаголовок — intakeSubmissionsTitle. SPEC AG-0019 §6."
@@ -992,6 +1000,65 @@
         "example": "20.06.2024"
       }
     }
+  },
+  "intakeSubmissionMarkTitle": "Отметить подачу",
+  "@intakeSubmissionMarkTitle": {
+    "description": "S4.5b из S9: заголовок шапки (SPEC AG-0022 §1)."
+  },
+  "intakeSubmissionMarkSubtitle": "Шаг {number} · {title}",
+  "@intakeSubmissionMarkSubtitle": {
+    "description": "S4.5b из S9: подзаголовок шапки — шаг плана (SPEC AG-0022 §1). Документа нет ни в одном шаге — подзаголовка нет.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String",
+        "example": "базовые ходатайства"
+      }
+    }
+  },
+  "intakeSubmissionMarkSubtitleNoStep": "Документ плана",
+  "@intakeSubmissionMarkSubtitleNoStep": {
+    "description": "S4.5b из S9: подзаголовок шапки, если документа нет ни в одном шаге плана — как у S9. Черновик — ⏳ Q24 (AG-0022)."
+  },
+  "intakeSubmissionMarkChannelCaps": "Как подали",
+  "@intakeSubmissionMarkChannelCaps": {
+    "description": "S4.5b из S9: заголовок секции канала (макет AG-0022, кадр mark-s9); капс делает SectionCaps."
+  },
+  "intakeSubmissionFromPlanStep": "Из плана · шаг {number}",
+  "@intakeSubmissionFromPlanStep": {
+    "description": "S4.5b из S9: подпись под названием документа (SPEC AG-0022 §1).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "intakeSubmissionFromPlan": "Из плана",
+  "@intakeSubmissionFromPlan": {
+    "description": "S4.5b из S9: подпись под названием документа, когда документа нет ни в одном шаге. Черновик — ⏳ Q24 (AG-0022)."
+  },
+  "intakeSubmissionDueCaption": "{days, plural, one{Ответ ждём до {date} — {days} рабочий день.} few{Ответ ждём до {date} — {days} рабочих дня.} many{Ответ ждём до {date} — {days} рабочих дней.} other{Ответ ждём до {date} — {days} рабочих дня.}}",
+  "@intakeSubmissionDueCaption": {
+    "description": "S4.5b из S9: подпись срока под датой, от которой он считается, — только working_days от вручения (SPEC AG-0022 §5, D62). Для суток и срока от отказа подписи нет — ⏳ Q24.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String",
+        "example": "28 октября"
+      }
+    }
+  },
+  "intakeSubmissionSaveFailed": "Не удалось сохранить подачу. Проверьте интернет и повторите",
+  "@intakeSubmissionSaveFailed": {
+    "description": "S4.5b из S9: тост — сеть или 5xx, с «Повторить». Черновик — ⏳ Q24 (AG-0022)."
+  },
+  "intakeSubmissionRejected": "Не удалось сохранить подачу",
+  "@intakeSubmissionRejected": {
+    "description": "S4.5b из S9: тост — 422 не по полям формы, без «Повторить». Черновик — ⏳ Q24 (AG-0022)."
   },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
@@ -1278,6 +1345,10 @@
   "@planDocMissing": {
     "description": "S8: пилюля строки документа со статусом `missing`, капс поднимает виджет (SPEC AG-0015 §3.1)."
   },
+  "planDocSubmitted": "Подано",
+  "@planDocSubmitted": {
+    "description": "S8 (SPEC AG-0022 §4): пилюля строки документа, поданного по этому плану, тон done; капс делает StatusPill."
+  },
   "planWaitBadge": "Ответ до {date}",
   "@planWaitBadge": {
     "description": "S8-wait: бейдж шага ожидания «ОТВЕТ ДО 12 ОКТЯБРЯ» — капс поднимает виджет (SPEC AG-0015 §4).",
@@ -1524,6 +1595,79 @@
   "documentPassportResponseTerm": "Срок ответа",
   "@documentPassportResponseTerm": {
     "description": "S9 (SPEC AG-0021 §3): строка паспорта, значение — бейдж срока."
+  },
+  "documentPillSubmitted": "Подано {date}",
+  "@documentPillSubmitted": {
+    "description": "S9-submitted (макет AG-0022 #mkafter): пилюля над названием, дата подачи ДД.ММ.ГГГГ; капс делает StatusPill.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "06.10.2026"
+      }
+    }
+  },
+  "documentPassportSubmitted": "Подано",
+  "@documentPassportSubmitted": {
+    "description": "S9-submitted (макет AG-0022 #mkafter): строка паспорта — канал и дата подачи."
+  },
+  "documentSubmittedInPerson": "Лично, {date}",
+  "@documentSubmittedInPerson": {
+    "description": "S9-submitted: значение строки «Подано» — лично под штамп.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "06.10.2026"
+      }
+    }
+  },
+  "documentSubmittedPost": "Почтой, {date}",
+  "@documentSubmittedPost": {
+    "description": "S9-submitted: значение строки «Подано» — почтой, дата отправки. Формулировка не из макета — ⏳ Q24 (AG-0022).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "06.10.2026"
+      }
+    }
+  },
+  "documentPassportResponseDue": "Ответ до",
+  "@documentPassportResponseDue": {
+    "description": "S9-submitted (макет AG-0022 #mkafter): строка паспорта, значение — бейдж даты; вместо «Срок ответа»."
+  },
+  "documentMarkBanner": "{days, plural, one{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочего дня.} few{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочих дней.} many{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочих дней.} other{После подачи отметьте дату — с неё пойдёт отсчёт {days} рабочего дня.}}",
+  "@documentMarkBanner": {
+    "description": "S9-ready (SPEC AG-0021 §5): плашка с действием «Отметить»; число — срок шага working_days от вручения.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "documentMarkBannerNoDays": "После подачи отметьте дату — с неё пойдёт отсчёт срока ответа.",
+  "@documentMarkBannerNoDays": {
+    "description": "S9-ready: плашка «Отметить», когда у шага нет срока в рабочих днях от вручения. Черновик — ⏳ Q24 (AG-0022)."
+  },
+  "documentMark": "Отметить",
+  "@documentMark": {
+    "description": "S9-ready (SPEC AG-0021 §5): действие плашки — форма отметки подачи."
+  },
+  "documentMarkAgain": "Отметить ещё раз",
+  "@documentMarkAgain": {
+    "description": "S9-submitted (макет AG-0022 #mkafter): ссылка — новая подача того же документа."
+  },
+  "documentMarkedToast": "Подача отмечена. Ответ ждём до {date}",
+  "@documentMarkedToast": {
+    "description": "S9 после отметки подачи (SPEC AG-0022 §5): тост, дата — «28 октября».",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "28 октября"
+      }
+    }
+  },
+  "documentMarkedToastNoDate": "Подача отмечена.",
+  "@documentMarkedToastNoDate": {
+    "description": "S9 после отметки подачи, срок не посчитан (нет срока шага, сутки, от отказа). Черновик — ⏳ Q24 (AG-0022)."
   },
   "documentPassportWhenToSubmit": "Когда подавать",
   "@documentPassportWhenToSubmit": {

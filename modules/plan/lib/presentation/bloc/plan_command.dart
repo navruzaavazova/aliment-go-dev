@@ -16,11 +16,17 @@ final class PlanOpenDocumentCommand extends PlanCommand {
     this.templateId, {
     this.stepNumber,
     this.stepTitle,
+    this.deadline,
+    this.planCreatedAt,
   });
 
   final String templateId;
   final int? stepNumber;
   final String? stepTitle;
+
+  /// Срок шага и день плана — отметка подачи на S9 (AG-0022).
+  final Deadline? deadline;
+  final DateTime? planCreatedAt;
 }
 
 /// S5 поверх S8 по делу с прошлым текстом ситуации (D58): «Ситуация

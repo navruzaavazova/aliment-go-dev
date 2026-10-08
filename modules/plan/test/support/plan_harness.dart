@@ -62,15 +62,21 @@ class FakePlanRouter implements PlanRouter {
     String? disputedAssumption,
   }) => situations.add((caseTitle, previousText, disputedAssumption));
 
+  /// Срок шага и день плана каждого открытия S9 (AG-0022).
+  final List<(Deadline?, DateTime?)> documentPlans = <(Deadline?, DateTime?)>[];
+
   @override
   Future<bool> openDocument(
     BuildContext context, {
     required String templateId,
     int? stepNumber,
     String? stepTitle,
+    Deadline? deadline,
+    DateTime? planCreatedAt,
   }) async {
     documents.add(templateId);
     documentSteps.add((stepNumber, stepTitle));
+    documentPlans.add((deadline, planCreatedAt));
 
     return documentChanged;
   }
@@ -144,16 +150,17 @@ class PlanHarness {
   );
 
   /// План из фикстуры через настоящую группировку.
-  static PlanReady ready(Plan plan, {DateTime? today}) => PlanReady(
-    PlanGrouping.build(
-      plan: plan,
-      caseTitle: PlanFixture.caseTitle,
-      facts: PlanFixture.caseEntity().facts,
-      catalog: PlanFixture.catalog,
-      resolver: DeadlineResolver(WorkingDayCalendar.ru()),
-      today: today ?? PlanFixture.today,
-    ),
-  );
+  static PlanReady ready(Plan plan, {DateTime? today, Facts? facts}) =>
+      PlanReady(
+        PlanGrouping.build(
+          plan: plan,
+          caseTitle: PlanFixture.caseTitle,
+          facts: facts ?? PlanFixture.caseEntity().facts,
+          catalog: PlanFixture.catalog,
+          resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+          today: today ?? PlanFixture.today,
+        ),
+      );
 
   static PlanStopped stop(StopReason reason) => PlanStopped(
     reason: reason,

@@ -187,6 +187,51 @@ void main() {
     });
   });
 
+  group('S8 — ПОДАНО (AG-0022)', () {
+    final deadline = PlanFixture.withDocuments().steps.first.deadline;
+
+    setUp(
+      () => harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withDocuments(),
+          facts: Facts(
+            submissions: [
+              Submission(
+                templateId: 'req_ip_status_info',
+                submittedAt: DateTime(2026, 9, 22),
+                deliveredAt: DateTime(2026, 9, 22),
+                channel: SubmissionChannel.inPerson,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('поданный — пилюля ПОДАНО вместо скачивания', (tester) async {
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      expect(find.text('ПОДАНО'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(DocRow, 'Заявление о ходе производства'),
+          matching: find.byIcon(AlgIcons.download),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('тап — S9 со сроком шага и днём плана', (tester) async {
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      await tester.tap(find.text('Заявление о ходе производства'));
+      await tester.pump();
+
+      expect(harness.router.documents, ['req_ip_status_info']);
+      expect(harness.router.documentPlans, [(deadline, PlanFixture.createdAt)]);
+    });
+  });
+
   group('S8 — скачивание (AG-0017)', () {
     setUp(
       () => harness.whenOutcome(PlanHarness.ready(PlanFixture.withDocuments())),

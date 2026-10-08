@@ -105,4 +105,16 @@ void main() {
       );
     });
   });
+  test('поданный — в архиве, как готовый (AG-0022)', () {
+    final bundle = DownloadBundle.fromPlan(
+      DownloadFixture.data([
+        DownloadFixture.group(PlanGroupKind.now, [
+          [f('a', status: PlanDocumentStatus.submitted), f('b')],
+        ]),
+      ]),
+    );
+
+    expect(bundle.ready.map((d) => d.templateId), ['a', 'b']);
+    expect(bundle.isComplete, isTrue);
+  });
 }

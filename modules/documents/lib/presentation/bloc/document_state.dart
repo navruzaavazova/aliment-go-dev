@@ -40,6 +40,9 @@ class DocumentState extends Equatable {
     this.fileAction,
     this.canRetry = true,
     this.changed = false,
+    this.item,
+    this.submission,
+    this.submissionDue,
   }) : fields = List.unmodifiable(fields),
        texts = Map.unmodifiable(texts),
        problems = Map.unmodifiable(problems),
@@ -75,8 +78,33 @@ class DocumentState extends Equatable {
   /// Ошибку открытия можно повторить: не `404`.
   final bool canRetry;
 
-  /// Факты сохранены или документ собран — S8 перечитает план.
+  /// Факты сохранены, документ собран или подача отмечена — S8 перечитает
+  /// план.
   final bool changed;
+
+  /// Документ каталога — для формы отметки подачи (AG-0022).
+  final CatalogItem? item;
+
+  /// Подача по плану (D62); есть и документ собран — S9-submitted.
+  final Submission? submission;
+
+  /// «Ответ до» по [submission]: срок шага `working_days` от вручения.
+  final DateTime? submissionDue;
+
+  /// S9-submitted: документ собран и подан по этому плану.
+  bool get isSubmitted => phase == DocumentPhase.ready && submission != null;
+
+  /// Сколько рабочих дней ждать ответа — число в плашке «Отметить».
+  /// Только `working_days` от вручения (D62), иначе `null`: плашка без числа.
+  int? get markDays {
+    final deadline = target.deadline;
+
+    return deadline != null &&
+            deadline.kind == DeadlineKind.workingDays &&
+            deadline.from == DeadlineFrom.delivery
+        ? deadline.value
+        : null;
+  }
 
   /// «НУЖНЫ ДАННЫЕ · N ПОЛЕЙ»: обязательные поля, которых бэкенду не
   /// хватило. Число не убывает по мере ввода — документ ещё не собран.
@@ -97,6 +125,7 @@ class DocumentState extends Equatable {
     Map<String, Object>? sent,
     bool? canRetry,
     bool? changed,
+    CatalogItem? item,
   }) => DocumentState(
     target: target,
     phase: phase ?? this.phase,
@@ -110,6 +139,9 @@ class DocumentState extends Equatable {
     fileAction: fileAction,
     canRetry: canRetry ?? this.canRetry,
     changed: changed ?? this.changed,
+    item: item ?? this.item,
+    submission: submission,
+    submissionDue: submissionDue,
   );
 
   /// Собрано: файл есть, байтов ещё нет.
@@ -124,7 +156,30 @@ class DocumentState extends Equatable {
     file: file,
     canRetry: canRetry,
     changed: changed,
+    item: item,
+    submission: submission,
+    submissionDue: submissionDue,
   );
+
+  /// Подача по плану и срок ответа по ней; `null` — не подан.
+  DocumentState withSubmission(Submission? submission, {DateTime? due}) =>
+      DocumentState(
+        target: target,
+        phase: phase,
+        passport: passport,
+        fields: fields,
+        texts: texts,
+        problems: problems,
+        sent: sent,
+        file: file,
+        bytes: bytes,
+        fileAction: fileAction,
+        canRetry: canRetry,
+        changed: changed,
+        item: item,
+        submission: submission,
+        submissionDue: submission == null ? null : due,
+      );
 
   /// Байты файла и действие с ним.
   DocumentState withFileWork({
@@ -143,6 +198,9 @@ class DocumentState extends Equatable {
     fileAction: action,
     canRetry: canRetry,
     changed: changed,
+    item: item,
+    submission: submission,
+    submissionDue: submissionDue,
   );
 
   @override
@@ -159,13 +217,17 @@ class DocumentState extends Equatable {
     fileAction,
     canRetry,
     changed,
+    item,
+    submission,
+    submissionDue,
   ];
 
-  /// Без значений полей и файла: в них ПДн и реквизиты (D61).
+  /// Без значений полей, файла и дат подачи: в них ПДн и реквизиты (D61).
   @override
   String toString() =>
       'DocumentState(${target.templateId}, $phase, '
       'fields: ${fields.length}, filled: ${texts.length}, '
       'problems: ${problems.keys.toList()}, file: ${file != null}, '
-      'bytes: ${bytes != null}, fileAction: $fileAction, changed: $changed)';
+      'bytes: ${bytes != null}, fileAction: $fileAction, changed: $changed, '
+      'submitted: ${submission != null})';
 }

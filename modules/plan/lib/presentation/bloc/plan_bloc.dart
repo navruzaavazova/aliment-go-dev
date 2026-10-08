@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -119,8 +120,9 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
   void _onDocumentTapped(PlanDocumentTapped event, Emitter<PlanState> emit) =>
       _openDocument(event.templateId);
 
-  /// S9 с шагом для подзаголовка — первым, где документ стоит. Одна точка
-  /// для строки документа, тоста «Открыть» и «Дозаполнить».
+  /// S9 с шагом для подзаголовка и сроком — первым, где документ стоит,
+  /// и днём плана (AG-0022). Одна точка для строки документа, тоста
+  /// «Открыть» и «Дозаполнить».
   void _openDocument(String templateId) {
     final step = state.data?.groups
         .expand((group) => group.steps)
@@ -134,6 +136,8 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
         templateId,
         stepNumber: step?.number,
         stepTitle: step?.title,
+        deadline: step?.deadline,
+        planCreatedAt: state.data?.createdAt,
       ),
     );
   }

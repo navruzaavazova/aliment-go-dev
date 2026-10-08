@@ -1,17 +1,25 @@
+import 'dart:async';
+
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/utils.dart';
 import 'package:documents/domain/entities/document_passport.dart';
+import 'package:documents/domain/entities/document_target.dart';
 import 'package:documents/presentation/bloc/document_bloc.dart';
 import 'package:documents/presentation/widgets/document_fields_form.dart';
 import 'package:documents/presentation/widgets/document_passport_card.dart';
 import 'package:documents/router/document_router.dart';
 import 'package:flutter/material.dart';
+import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S9 · Документ (SPEC AG-0021): пилюля статуса и название, паспорт,
 /// дозаполнение, «Сформировать документ»; собранный — «Поделиться»
 /// и «Скачать .docx»; без шаблона — «Шаблона пока нет», без кнопок.
+///
+/// Собранный — плашка «Отметить» (AG-0022); подан — S9-submitted: пилюля
+/// «ПОДАНО ДД.ММ.ГГГГ», «Подано» и «Ответ до» в паспорте, ссылка
+/// «Отметить ещё раз».
 ///
 /// Пока собирается, поля и «Назад» заблокированы. Ошибки сборки
 /// и скачивания — тосты над липкой панелью, введённое остаётся.
@@ -50,6 +58,8 @@ class _DocumentViewState extends State<DocumentView>
     switch (command) {
       case DocumentCloseCommand(:final changed):
         widget.router.back(context, changed: changed);
+      case DocumentOpenMarkCommand(:final target, :final item):
+        unawaited(_mark(context, target, item));
       case final DocumentToastCommand toast:
         _toastOf(context, toast).show(
           context,
@@ -59,10 +69,35 @@ class _DocumentViewState extends State<DocumentView>
     }
   }
 
+  /// Форма отметки поверх S9; итог — в блок, «назад» — тоже: ничего.
+  Future<void> _mark(
+    BuildContext context,
+    DocumentTarget target,
+    CatalogItem item,
+  ) async {
+    final outcome = await widget.router.markSubmission(
+      context,
+      target: target,
+      item: item,
+    );
+    if (mounted) add(DocumentMarkFinished(outcome));
+  }
+
   Toast _toastOf(BuildContext context, DocumentToastCommand toast) {
     final locale = context.locale;
 
     return switch (toast) {
+      DocumentMarkedToast(:final dueDate) => Toast(
+        icon: AlgIcons.checkCircle,
+        text: dueDate == null
+            ? locale.documentMarkedToastNoDate
+            : locale.documentMarkedToast(
+                AppDateFormat.dayMonth(
+                  dueDate,
+                  Localizations.localeOf(context),
+                ),
+              ),
+      ),
       DocumentBuildFailedToast() => Toast(
         icon: AlgIcons.cloudOff,
         text: locale.documentBuildFailed,
@@ -215,6 +250,9 @@ class _DocumentActions extends StatelessWidget {
           action: AppButton(
             label: locale.documentDownload,
             onTap: () => onEvent(const DocumentDownloadTapped()),
+            // Макет AG-0022 #mkafter у поданного рисует `secondary`, но
+            // главное действие панели — всегда `primaryGlow` (кит, правило 4):
+            // ⏳ дизайнеру, Q24.
             variant: ButtonVariant.primaryGlow,
             leading: AlgIcons.download,
             isLoading: action == DocumentFileAction.download,
@@ -293,7 +331,12 @@ class _DocumentContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _TitleBlock(state: state, title: passport.title),
-          DocumentPassportCard(passport: passport, isWaiting: isWaiting),
+          DocumentPassportCard(
+            passport: passport,
+            isWaiting: isWaiting,
+            submission: state.isSubmitted ? state.submission : null,
+            submissionDue: state.submissionDue,
+          ),
           if (hasForm)
             DocumentFieldsForm(
               fields: state.fields,
@@ -310,6 +353,21 @@ class _DocumentContent extends StatelessWidget {
               tone: BannerTone.surface,
             ),
           if (isWaiting) const _WaitCard(),
+          if (phase == DocumentPhase.ready && !state.isSubmitted)
+            InfoBanner(
+              icon: AlgIcons.eventAvailable,
+              text: switch (state.markDays) {
+                final days? => locale.documentMarkBanner(days),
+                null => locale.documentMarkBannerNoDays,
+              },
+              actionLabel: locale.documentMark,
+              onAction: () => onEvent(const DocumentMarkTapped()),
+            ),
+          if (state.isSubmitted)
+            TextLink(
+              label: locale.documentMarkAgain,
+              onTap: () => onEvent(const DocumentMarkTapped()),
+            ),
         ].divider(const SizedBox(height: AlgLayout.screenGap)),
       ),
     );
@@ -328,7 +386,20 @@ class _TitleBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
+    final submission = state.submission;
     final pill = switch (state.phase) {
+      DocumentPhase.ready when state.isSubmitted && submission != null =>
+        StatusPill(
+          label: locale.documentPillSubmitted(
+            AppDateFormat.date(
+              submission.submittedAt,
+              Localizations.localeOf(context),
+            ),
+          ),
+          tone: AlgStatusTone.done,
+          size: StatusPillSize.s28,
+          icon: AlgIcons.checkCircle,
+        ),
       DocumentPhase.ready => StatusPill(
         label: locale.documentPillReady,
         tone: AlgStatusTone.done,

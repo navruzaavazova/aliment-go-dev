@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:documents/domain/entities/document_outcome.dart';
@@ -78,6 +79,7 @@ class DocumentMocks {
         saveDocument: saveDocument,
         shareDocument: shareDocument,
         shareFiles: shareFiles,
+        resolver: DeadlineResolver(WorkingDayCalendar.ru()),
         logger: logger,
       );
 

@@ -23,6 +23,7 @@ import 'fake_routers.dart';
 import 'intake_mocks.dart';
 import 'intake_test_module.dart';
 import 'pump_intake.dart';
+import 'submission_form_test_module.dart';
 
 /// Всё, что нужно виджет-тесту анкеты: моки, роутер, DI-модуль
 /// и готовые пампы шагов — в оболочке анкеты, как в приложении.
@@ -81,6 +82,9 @@ class IntakeHarness {
   final FakeDocumentPickerRouter pickerRouter = FakeDocumentPickerRouter();
 
   late final IntakeTestDiModule module = IntakeTestDiModule(mocks);
+  late final SubmissionFormTestDiModule formModule = SubmissionFormTestDiModule(
+    mocks,
+  );
 
   /// Сессия анкеты из скоупа экрана — живёт, пока открыта анкета.
   IntakeSession get session => module.get<IntakeSession>();
@@ -186,16 +190,19 @@ class IntakeHarness {
     surfaceSize: surfaceSize,
   );
 
-  /// Форма подачи S4.5b — отдельный роут поверх анкеты, без оболочки.
+  /// Форма подачи S4.5b — отдельный роут поверх анкеты или S9, без
+  /// оболочки, со своим DI.
   Future<void> pumpSubmissionForm(
     WidgetTester tester,
     SubmissionFormArgs args, {
     double textScale = 1,
+    Size surfaceSize = intakeSurfaceSize,
   }) async {
     await pumpIntake(
       tester,
-      SubmissionFormScreen(args: args, router: formRouter, module: module),
+      SubmissionFormScreen(args: args, router: formRouter, module: formModule),
       textScale: textScale,
+      surfaceSize: surfaceSize,
     );
   }
 

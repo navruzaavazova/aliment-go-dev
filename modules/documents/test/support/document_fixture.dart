@@ -20,6 +20,37 @@ abstract final class DocumentFixture {
     stepTitle: 'базовые ходатайства',
   );
 
+  /// Срок шага — 16 рабочих дней с вручения (AG-0022).
+  static const deadline = Deadline(
+    kind: DeadlineKind.workingDays,
+    value: 16,
+    from: DeadlineFrom.delivery,
+    submissionTemplateId: 'pet_arrest_accounts_property',
+  );
+
+  /// План построен 01.10.2026.
+  static final planCreatedAt = DateTime.utc(2026, 10, 1, 9);
+
+  /// [arrestTarget] со сроком шага и днём плана — S9 с отметкой подачи.
+  static final markTarget = DocumentTarget(
+    caseId: caseId,
+    templateId: 'pet_arrest_accounts_property',
+    stepNumber: 2,
+    stepTitle: 'базовые ходатайства',
+    deadline: deadline,
+    planCreatedAt: planCreatedAt,
+  );
+
+  /// Подача по плану: лично 06.10.2026 — ответ до 28.10.2026.
+  static final submission = Submission(
+    templateId: 'pet_arrest_accounts_property',
+    submittedAt: DateTime(2026, 10, 6),
+    deliveredAt: DateTime(2026, 10, 6),
+    channel: SubmissionChannel.inPerson,
+  );
+
+  static final submissionDue = DateTime(2026, 10, 28);
+
   static const piiTarget = DocumentTarget(
     caseId: caseId,
     templateId: 'req_open_enforcement',
@@ -126,6 +157,17 @@ abstract final class DocumentFixture {
 
   static final bytes = Uint8List.fromList([80, 75, 3, 4]);
 
+  /// Документ каталога открытого документа — как [catalogItem] по умолчанию.
+  static const item = CatalogItem(
+    id: 'pet_arrest_accounts_property',
+    title: 'Ходатайство об аресте счетов и имущества',
+    hasTemplate: true,
+    purpose: 'Арестовать счета и имущество должника в счёт долга',
+    howToSubmit: 'Лично под штамп или почтой с описью',
+    responseTerm: '16 рабочих дней',
+    whenToSubmit: '  ',
+  );
+
   static CatalogItem catalogItem({
     String id = 'pet_arrest_accounts_property',
     bool hasTemplate = true,
@@ -144,7 +186,10 @@ abstract final class DocumentFixture {
     items: [catalogItem(hasTemplate: hasTemplate)],
   );
 
-  static Case caseEntity({Enforcement? enforcement}) => Case(
+  static Case caseEntity({
+    Enforcement? enforcement,
+    List<Submission> submissions = const [],
+  }) => Case(
     id: caseId,
     title: 'Иванов И. И.',
     status: CaseStatus.active,
@@ -158,6 +203,7 @@ abstract final class DocumentFixture {
             osp: Osp(name: 'Тверской ОСП', address: 'Москва'),
             bailiffName: 'Смирнова А. В.',
           ),
+      submissions: submissions,
     ),
   );
 }

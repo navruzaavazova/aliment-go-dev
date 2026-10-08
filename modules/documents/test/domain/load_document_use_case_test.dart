@@ -3,6 +3,7 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:documents/domain/entities/document_outcome.dart';
 import 'package:documents/domain/entities/document_passport.dart';
+import 'package:documents/domain/entities/document_target.dart';
 import 'package:documents/domain/usecases/load_document_use_case.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -87,6 +88,7 @@ void main() {
           responseTerm: '16 рабочих дней',
         ),
         fields: DocumentFixture.arrestFields,
+        item: DocumentFixture.item,
       ),
     );
   });
@@ -170,5 +172,70 @@ void main() {
     );
 
     expect((await load()).passport.whenToSubmit, isNull);
+  });
+  group('подача по плану (AG-0022)', () {
+    final markTarget = DocumentFixture.markTarget;
+    final earlier = Submission(
+      templateId: markTarget.templateId,
+      submittedAt: DateTime(2026, 9, 20),
+      deliveredAt: DateTime(2026, 9, 20),
+      channel: SubmissionChannel.post,
+    );
+
+    Future<DocumentOutcome> loadMark(
+      List<Submission> submissions, {
+      DocumentTarget? target,
+    }) async {
+      final opened = target ?? markTarget;
+      when(() => catalogRepository.get(ensureIds: {opened.templateId}))
+          .thenAnswer((_) async => DocumentFixture.catalog());
+      when(() => caseRepository.getCase(caseId: opened.caseId)).thenAnswer(
+        (_) async => DocumentFixture.caseEntity(submissions: submissions),
+      );
+      when(
+        () => documentRepository.render(
+          caseId: opened.caseId,
+          templateId: opened.templateId,
+        ),
+      ).thenAnswer(
+        (_) async => RenderedDocumentReady(
+          documentId: DocumentFixture.documentId,
+          file: DocumentFixture.link,
+        ),
+      );
+
+      final result = await useCase(opened);
+
+      return result.fold(
+        onFailure: (failure) => throw failure,
+        onSuccess: (outcome) => outcome,
+      );
+    }
+
+    test('подача после плана — в собранном документе', () async {
+      final outcome = await loadMark([earlier, DocumentFixture.submission]);
+
+      expect(
+        (outcome as DocumentRendered).submission,
+        DocumentFixture.submission,
+      );
+      expect(outcome.item, DocumentFixture.catalogItem());
+    });
+
+    test('подача до плана (из анкеты) — не подан', () async {
+      final outcome = await loadMark([earlier]);
+
+      expect((outcome as DocumentRendered).submission, isNull);
+    });
+
+    test('без дня плана — не подан', () async {
+      final submissions = [DocumentFixture.submission];
+      final outcome = await loadMark(
+        submissions,
+        target: DocumentFixture.arrestTarget,
+      );
+
+      expect((outcome as DocumentRendered).submission, isNull);
+    });
   });
 }
