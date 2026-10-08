@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 34px;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:4px var(--olz-screen-padding) 12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding) 120px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-success{background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.kv-l{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.kv-v{font:var(--olz-text-row-title);color:var(--olz-on-surface);text-align:right;max-width:62%}
+.hair{height:1px;margin-left:14px;background:var(--olz-outline-variant)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.h2{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.note{margin:-4px 4px 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.toast-wrap{position:absolute;left:var(--olz-screen-padding);right:var(--olz-screen-padding);bottom:128px}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0022 · Отметка подачи</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Пользователь отмечает, что подал документ: канал и дата. С даты вручения начинается отсчёт срока. Это та же форма S4.5b из <a href="../AG-0019/AG-0019 Экраны.dc.html#s45a">AG-0019</a>, открытая с параметром <b>source</b>: из S9 документ подставлен и не меняется, из «Мои подачи» — выбирается в каталоге S4.5a.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#mk9">Из S9</a> · <a href="#mkafter">После отметки</a> · <a href="#mksubs">Из «Мои подачи»</a>. Спецификация: SPEC.md.</p>
+
+<section class="sec" id="mk9">
+<h2 class="sec-h"><a class="oid" href="#mk9">Из S9</a>Форма с подставленным документом</h2>
+<p class="sec-d">Открывается из плашки «Отметить» на S9 готов. Карточка документа без «Изменить». Ответа ещё нет по определению, поэтому блока «Что получили в ответ» нет — ответ отмечается позже в «Мои подачи». Дата по умолчанию — сегодня.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrMark }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass">
+<div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Заявление о ходе исполнительного производства</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Из плана · шаг 2</p></div></div>
+</div>
+<p class="caps">КАК ПОДАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChan }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата подачи" value="06.10.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="note">Ответ ждём до 28 октября — 16 рабочих дней.</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibChannel }}" hint-size="100%,72px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSave }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">mark-s9 · лично, дата сегодня</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrMark }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass">
+<div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Заявление о ходе исполнительного производства</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Из плана · шаг 2</p></div></div>
+</div>
+<p class="caps">КАК ПОДАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChanPost }}" hint-size="100%,36px"></x-import>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата отправки" value="06.10.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата вручения" hint="Узнаете по трек-номеру" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<p class="note">Вручения ещё не было — можно сохранить без даты. Срок начнём считать, когда добавите её в «Мои подачи».</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibChannel }}" hint-size="100%,72px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSave }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">mark-s9-post · почтой, вручения ещё нет. Отличие от AG-0019 §3: delivered_at может быть пустым</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="mkafter">
+<h2 class="sec-h"><a class="oid" href="#mkafter">После отметки</a>Возврат на S9</h2>
+<p class="sec-d">«Сохранить подачу» возвращает на S9. Плашка «Отметить» сменяется статусом подачи со ссылкой в «Мои подачи», в строке документа на S8 — пилюля ПОДАНО. Повторная подача того же документа — через «Отметить ещё раз».</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrDoc }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<div style="padding:2px 0 0"><span class="pill pill-success" style="height:28px"><span class="msr" style="font-size:14px;font-variation-settings:'FILL' 1">check_circle</span>ПОДАНО 06.10.2026</span><p class="h2" style="margin-top:10px">Заявление о ходе исполнительного производства</p></div>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Пристав Смирнова А. В., Тверской ОСП</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Подано</span><span class="kv-v">Лично, 06.10.2026</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Ответ до</span><span class="badge-wait" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)">28 ОКТЯБРЯ</span></div>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibToSubs }}" hint-size="100%,64px"></x-import>
+<a href="#mk9" style="display:flex;align-items:center;justify-content:center;min-height:var(--olz-min-touch);font:var(--olz-text-chip)">Отметить ещё раз</a>
+</div>
+<div class="toast-wrap"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.Toast" dc-props="{{ toastSaved }}" hint-size="100%,50px"></x-import></div>
+<div class="sticky" style="display:flex;gap:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnShare }}" style="flex:0 0 auto;min-width:max-content" hint-size="150px,54px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDownloadSec }}" style="flex:1;min-width:0" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S9-submitted · подача отмечена, тост</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="mksubs">
+<h2 class="sec-h"><a class="oid" href="#mksubs">Из «Мои подачи»</a>Документ не выбран</h2>
+<p class="sec-d">«Отметить подачу» на экране «Мои подачи» открывает форму без документа. Карточка «Выбрать документ» ведёт в каталог S4.5a (<a href="../AG-0020/AG-0020 Экраны.dc.html">AG-0020</a>), документы текущего плана — первой группой. Блок ответа есть: подача может быть старой.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrMarkSubs }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass" style="border-color:var(--olz-border-primary)">
+<div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">add_circle</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-accent-text)">Выбрать документ</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Из плана или из каталога</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+</div>
+<p class="caps">КАК ПОДАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChan }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата подачи" value="06.10.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveOff }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">mark-subs · документ не выбран, кнопка выключена</div>
+</div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    return {
+      noop, t: true, f: false,
+      hdrMark: { variant: 'back', title: 'Отметить подачу', subtitle: 'Шаг 2 · базовые ходатайства', onLeadingTap: noop },
+      hdrMarkSubs: { variant: 'back', title: 'Отметить подачу', subtitle: 'Мои подачи', onLeadingTap: noop },
+      hdrDoc: { variant: 'back', title: 'Документ', subtitle: 'Шаг 2 · базовые ходатайства', onLeadingTap: noop },
+      tabsChan: { items: ['Лично под штамп', 'Почтой'], selectedIndex: 0, onChanged: noop },
+      tabsChanPost: { items: ['Лично под штамп', 'Почтой'], selectedIndex: 1, onChanged: noop },
+      ibChannel: { icon: 'info', tone: 'info', text: 'Госуслуги как канал не учитываем: подтверждением считается штамп о приёме или почтовое уведомление.' },
+      ibToSubs: { icon: 'schedule', tone: 'info', text: 'Срок и ответ пристава отслеживаем в «Мои подачи».', actionLabel: 'Открыть', onAction: noop },
+      btnSave: btn('Сохранить подачу', { variant: 'primary' }),
+      btnSaveOff: { label: 'Сохранить подачу', variant: 'primary', size: 'lg54', isEnabled: false },
+      btnShare: btn('Поделиться', { variant: 'secondary', expanded: false }),
+      btnDownloadSec: btn('Скачать .docx', { variant: 'secondary', leading: 'download' }),
+      toastSaved: { icon: 'check_circle', tone: 'success', text: 'Подача отмечена. Ответ ждём до 28 октября' },
+    };
+  }
+}
+</script>
+</body>
+</html>
