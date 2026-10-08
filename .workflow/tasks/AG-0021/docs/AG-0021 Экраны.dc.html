@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 34px;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:4px var(--olz-screen-padding) 12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding) 120px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-success{background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)}
+.badge-wait{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.kv-l{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.kv-v{font:var(--olz-text-row-title);color:var(--olz-on-surface);text-align:right;max-width:62%}
+.hair{height:1px;margin-left:14px;background:var(--olz-outline-variant)}
+.sk{border-radius:6px;background:var(--olz-container-high)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.h2{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.note{margin:-4px 4px 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.doc-p{margin:0;font:var(--olz-text-caption);color:var(--olz-on-surface)}
+.toast-wrap{position:absolute;left:var(--olz-screen-padding);right:var(--olz-screen-padding);bottom:128px}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0021 · S9 Документ</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Экран одного документа плана: паспорт, дозаполнение, сборка .docx, скачать и поделиться, ожидание шаблона. Исходные три состояния — в <a href="../../uploads/Alimony/06 Документы и подачи.dc.html#s9">06 · S9</a>. Здесь — недостающие кадры и правки п. 19–22 design-fixes.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#s9fill">S9 · дозаполнение</a> · <a href="#s9build">S9 · сборка</a> · <a href="#s9ready">S9 · готов</a> · <a href="#s9wait">S9 · шаблон готовится</a>. Спецификация: SPEC.md.</p>
+
+<section class="sec" id="s9fill">
+<h2 class="sec-h"><a class="oid" href="#s9fill">S9 · дозаполнение</a>Поля заполнены, реквизиты взыскателя</h2>
+<p class="sec-d">Кнопка включается, когда заполнены все обязательные поля. Необязательное поле, от которого зависит условный абзац, говорит, что абзац выпадет (п. 20). Реквизиты взыскателя спрашиваются только для документа, которому они нужны (п. 22).</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrDoc }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<div style="padding:2px 0 0"><span class="pill pill-primary" style="height:28px">НУЖНЫ ДАННЫЕ · 1 ПОЛЕ</span><p class="h2" style="margin-top:10px">Ходатайство об аресте счетов и имущества</p></div>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Пристав Смирнова А. В., Тверской ОСП</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Как подать</span><span class="kv-v">Лично под штамп или почтой с описью</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Срок ответа</span><span class="badge-wait">16 РАБОЧИХ ДНЕЙ</span></div>
+</div>
+<p class="caps">ДОЗАПОЛНИТЕ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Известное имущество должника" value="Автомобиль Toyota Camry, 2019" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Место работы должника · необязательно" hint="ООО «Ромашка», Москва" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="note">Если оставить пустым, абзац об аресте зарплаты не войдёт в документ.</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibPII }}" hint-size="100%,64px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnBuild }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S9-filled · всё обязательное есть, условный абзац помечен</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrDocStart }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<div style="padding:2px 0 0"><span class="pill pill-primary" style="height:28px">НУЖНЫ ДАННЫЕ · 4 ПОЛЯ</span><p class="h2" style="margin-top:10px">Заявление о возбуждении исполнительного производства</p></div>
+<p class="caps">ПАСПОРТ ВЗЫСКАТЕЛЯ</p>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Серия и номер" hint="45 12 345678" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата выдачи" hint="ДД.ММ.ГГГГ" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="СНИЛС" hint="123-456-789 01" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps">КУДА ПЕРЕЧИСЛЯТЬ АЛИМЕНТЫ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Счёт и банк" hint="40817… · БИК 044525225" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibPII }}" hint-size="100%,64px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnBuildOff }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S9-pii · req_open_enforcement: реквизиты взыскателя. Текст плашки — после ответа 15</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s9build">
+<h2 class="sec-h"><a class="oid" href="#s9build">S9 · сборка</a>Сборка и ошибки</h2>
+<p class="sec-d">Сборка — запрос к сервису рендера без модели, обычно меньше секунды. Пока идёт, кнопка в состоянии загрузки, поля заблокированы. Ошибка сборки и ошибка скачивания — тосты с повтором; введённое не теряется.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrDoc }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<div style="padding:2px 0 0"><span class="pill pill-primary" style="height:28px">НУЖНЫ ДАННЫЕ · 1 ПОЛЕ</span><p class="h2" style="margin-top:10px">Ходатайство об аресте счетов и имущества</p></div>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Пристав Смирнова А. В., Тверской ОСП</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Как подать</span><span class="kv-v">Лично под штамп или почтой с описью</span></div>
+</div>
+<p class="caps">ДОЗАПОЛНИТЕ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Известное имущество должника" value="Автомобиль Toyota Camry, 2019" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnBuildLoading }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S9-building · кнопка в загрузке</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrDoc }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<div style="padding:2px 0 0"><span class="pill pill-primary" style="height:28px">НУЖНЫ ДАННЫЕ · 1 ПОЛЕ</span><p class="h2" style="margin-top:10px">Ходатайство об аресте счетов и имущества</p></div>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Пристав Смирнова А. В., Тверской ОСП</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Как подать</span><span class="kv-v">Лично под штамп или почтой с описью</span></div>
+</div>
+<p class="caps">ДОЗАПОЛНИТЕ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Известное имущество должника" value="Автомобиль Toyota Camry, 2019" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="toast-wrap"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.Toast" dc-props="{{ toastBuildFail }}" hint-size="100%,50px"></x-import></div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnBuild }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S9-build-error · сборка не удалась, поле сохранено</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s9ready">
+<h2 class="sec-h"><a class="oid" href="#s9ready">S9 · готов</a>Шапка документа, приложения, скачивание</h2>
+<p class="sec-d">Скелетон превью заменён шапкой документа из facts: адресат, от кого, должник, номер ИП (п. 19). Перечень приложений — списком под паспортом (п. 21). Состав шапки и приложений — после ответов 2, 4, 5, 10; в кадре — предположение.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrDoc }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<div style="padding:2px 0 0"><span class="pill pill-success" style="height:28px"><span class="msr" style="font-size:14px;font-variation-settings:'FILL' 1">check_circle</span>ГОТОВ К ПОДАЧЕ</span><p class="h2" style="margin-top:10px">Заявление о ходе исполнительного производства</p></div>
+<div class="glass" style="padding:16px 18px;position:relative;overflow:hidden">
+<div style="position:absolute;top:10px;left:12px" class="pill pill-neutral">.DOCX · 2 СТР.</div>
+<div style="display:flex;flex-direction:column;gap:2px;margin:20px 0 0 38%;text-align:left">
+<p class="doc-p">Судебному приставу-исполнителю Тверского ОСП ГУФССП России по г. Москве Смирновой А. В.</p>
+<p class="doc-p" style="margin-top:6px">от взыскателя: Ивановой М. С.</p>
+<p class="doc-p">должник: Иванов П. А.</p>
+<p class="doc-p">ИП № 12345/24/77001-ИП</p>
+</div>
+<p style="margin:14px 0 0;text-align:center;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">ЗАЯВЛЕНИЕ</p>
+<p style="margin:2px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">о ходе исполнительного производства</p>
+</div>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Пристав Смирнова А. В., Тверской ОСП</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Как подать</span><span class="kv-v">Лично под штамп на втором экземпляре</span></div>
+</div>
+<p class="caps">ПРИЛОЖИТЕ · 2</p>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">attach_file</span><span class="kv-l" style="color:var(--olz-on-surface)">Копия исполнительного листа</span></div><div class="hair" style="margin-left:44px"></div>
+<div class="kv"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">attach_file</span><span class="kv-l" style="color:var(--olz-on-surface)">Копия постановления о возбуждении ИП</span></div>
+</div>
+</div>
+<div class="sticky" style="display:flex;gap:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnShare }}" style="flex:0 0 auto;min-width:max-content" hint-size="150px,54px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDownloadOne }}" style="flex:1;min-width:0" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S9-ready · шапка из facts + приложения. Плашка «Отметить» ниже сгиба — AG-0022</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrDoc }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<div style="padding:2px 0 0"><span class="pill pill-success" style="height:28px"><span class="msr" style="font-size:14px;font-variation-settings:'FILL' 1">check_circle</span>ГОТОВ К ПОДАЧЕ</span><p class="h2" style="margin-top:10px">Заявление о ходе исполнительного производства</p></div>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Пристав Смирнова А. В., Тверской ОСП</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Как подать</span><span class="kv-v">Лично под штамп на втором экземпляре</span></div>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibAfterSubmit }}" hint-size="100%,64px"></x-import>
+</div>
+<div class="toast-wrap"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.Toast" dc-props="{{ toastDlFail }}" hint-size="100%,50px"></x-import></div>
+<div class="sticky" style="display:flex;gap:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnShare }}" style="flex:0 0 auto;min-width:max-content" hint-size="150px,54px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDownloadOne }}" style="flex:1;min-width:0" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S9-dl-error · скачать или поделиться не удалось</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s9wait">
+<h2 class="sec-h"><a class="oid" href="#s9wait">S9 · шаблон готовится</a>После «Сообщить»</h2>
+<p class="sec-d">Нажатие подписывает на уведомление о шаблоне. Кнопка сменяется на выключенную с подтверждением, тост подтверждает один раз. Повторно подписаться нельзя, отписаться — тем же местом.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrDoc }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<div style="padding:2px 0 0"><span class="pill pill-neutral" style="height:28px">ШАБЛОН ГОТОВИТСЯ</span><p class="h2" style="margin-top:10px">Ходатайство об ограничении выезда должника</p></div>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Зачем</span><span class="kv-v">Запретить должнику выезд из России до погашения долга</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Пристав Смирнова А. В., Тверской ОСП</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Когда подавать</span><span class="kv-v">Вместе с базовым комплексом, шаг 2</span></div>
+</div>
+<div class="glass" style="padding:14px 15px">
+<p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Шаблона пока нет</p>
+<p style="margin:6px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)">Документ входит в план, но его шаблон ещё проверяет юрист. Остальные четыре ходатайства можно подать не дожидаясь — это не помешает.</p>
+</div>
+</div>
+<div class="toast-wrap"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.Toast" dc-props="{{ toastNotify }}" hint-size="100%,50px"></x-import></div>
+<div class="sticky" style="padding-bottom:30px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNotifyOn }}" hint-size="100%,54px"></x-import>
+<a href="#s9wait" style="display:flex;align-items:center;justify-content:center;min-height:var(--olz-min-touch);margin-top:2px;font:var(--olz-text-chip)">Не сообщать</a>
+</div>
+</div>
+</x-import>
+<div class="mono">S9-wait-subscribed · подписка оформлена</div>
+</div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    return {
+      noop,
+      hdrDoc: { variant: 'back', title: 'Документ', subtitle: 'Шаг 2 · базовые ходатайства', onLeadingTap: noop },
+      hdrDocStart: { variant: 'back', title: 'Документ', subtitle: 'Шаг 1 · возбуждение производства', onLeadingTap: noop },
+      btnBuild: btn('Сформировать документ', { variant: 'primaryGlow' }),
+      btnBuildOff: { label: 'Сформировать документ', variant: 'primary', size: 'lg54', isEnabled: false },
+      btnBuildLoading: btn('Сформировать документ', { variant: 'primaryGlow', isLoading: true }),
+      btnShare: btn('Поделиться', { variant: 'secondary', expanded: false }),
+      btnDownloadOne: btn('Скачать .docx', { variant: 'primaryGlow', leading: 'download' }),
+      btnNotifyOn: { label: 'Сообщим, когда шаблон будет готов', variant: 'secondary', size: 'lg54', leading: 'notifications_active', isEnabled: false },
+      ibPII: { icon: 'lock', tone: 'surface', text: 'Данные попадут только в этот документ и не сохраняются в приложении.' },
+      ibAfterSubmit: { icon: 'event_available', tone: 'info', text: 'После подачи отметьте дату — с неё пойдёт отсчёт 16 рабочих дней.', actionLabel: 'Отметить', onAction: noop },
+      toastBuildFail: { icon: 'cloud_off', tone: 'error', text: 'Не удалось собрать документ. Проверьте интернет и повторите', actionLabel: 'Повторить', onAction: noop },
+      toastDlFail: { icon: 'error', tone: 'error', text: 'Файл не сохранился. Повторите или выберите «Поделиться»', actionLabel: 'Повторить', onAction: noop },
+      toastNotify: { icon: 'check_circle', tone: 'success', text: 'Пришлём уведомление, когда шаблон будет готов' },
+    };
+  }
+}
+</script>
+</body>
+</html>
