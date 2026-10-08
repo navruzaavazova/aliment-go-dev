@@ -231,4 +231,35 @@ void main() {
       expect(CaseUrls.caseById(caseId), '/api/v1/cases/$caseId');
     });
   });
+  group('addSubmission', () {
+    test('POST на /submissions дела, тело — подача как есть', () async {
+      stubPost(caseJson);
+
+      const submission = <String, Object?>{
+        'template_id': 'req_ip_status_info',
+        'submitted_at': '2026-10-08',
+        'channel': 'post',
+        'delivered_at': '2026-10-12',
+        'response': 'none',
+        'response_at': null,
+        'refusal_kind': null,
+      };
+
+      final response = await dataSource.addSubmission(
+        caseId: caseId,
+        submission: submission,
+      );
+
+      expect(response.id, caseId);
+      verify(
+        () => restClient.post<CaseResponse>(
+          CaseUrls.submissions(caseId),
+          body: submission,
+          options: any(named: 'options'),
+          parser: any(named: 'parser'),
+        ),
+      ).called(1);
+      expect(CaseUrls.submissions(caseId), '/api/v1/cases/$caseId/submissions');
+    });
+  });
 }

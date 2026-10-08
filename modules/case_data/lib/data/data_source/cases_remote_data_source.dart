@@ -21,6 +21,13 @@ abstract interface class CasesRemoteDataSource {
 
   /// `GET` [CaseUrls.caseById] — дело целиком.
   Future<CaseResponse> getCase({required String caseId});
+
+  /// `POST` [CaseUrls.submissions] — одна подача в конец `facts.submissions`;
+  /// ответ `201` — дело целиком.
+  Future<CaseResponse> addSubmission({
+    required String caseId,
+    required Map<String, Object?> submission,
+  });
 }
 
 class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
@@ -63,4 +70,14 @@ class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
   @override
   Future<CaseResponse> getCase({required String caseId}) =>
       _restClient.get(CaseUrls.caseById(caseId), parser: _case);
+
+  @override
+  Future<CaseResponse> addSubmission({
+    required String caseId,
+    required Map<String, Object?> submission,
+  }) => _restClient.post(
+    CaseUrls.submissions(caseId),
+    body: submission,
+    parser: _case,
+  );
 }

@@ -515,6 +515,46 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationError'
 
+  /api/v1/cases/{case_id}/submissions:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+    post:
+      x-status: proposed # AG-0022; ждёт подтверждения бэкенда
+      operationId: addSubmission
+      tags: [cases]
+      summary: Отметить подачу документа (S9 «Отметить»)
+      description: >
+        Добавляет одну подачу в конец `facts.submissions` — массив не перезаписывается,
+        в отличие от `patchCaseFacts`. План **не** становится устаревшим (`stale` не
+        меняется): отметка подачи — факт исполнения плана, а не новая ситуация; модель
+        увидит подачу на следующем ходе (уточнение к D14, AG-0022). Повторная подача
+        того же `template_id` — новая запись, не правка. `delivered_at` обязателен
+        в обоих каналах: без него подача не участвует в сроках (AG-0019, AG-0022);
+        у лично `delivered_at = submitted_at`. `422` — `template_id` нет в каталоге,
+        нет `delivered_at`, дата позже сегодня или вручение раньше отправки;
+        `detail.fields` — пути полей. Ключа идемпотентности нет: от двойного тапа
+        защищает кнопка в загрузке. Ответ — дело целиком: S8 и S9 берут из него
+        `facts.submissions` без отдельного `getCase`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Facts/properties/submissions/items'
+      responses:
+        '201':
+          description: Подача добавлена — дело с обновлёнными фактами
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
   /api/v1/cases/{case_id}/turns:
     parameters:
       - $ref: '#/components/parameters/CaseId'
