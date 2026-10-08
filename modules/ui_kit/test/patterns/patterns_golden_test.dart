@@ -16,7 +16,7 @@ void main() {
           tester,
           const PatternsSection(),
           brightness: brightness,
-          surfaceSize: const Size(390, 3900),
+          surfaceSize: const Size(390, 4000),
           // В секции живёт шиммер PlanSkeleton — снимок после одного кадра.
           settle: false,
         );
@@ -33,7 +33,7 @@ void main() {
         tester,
         const PatternsSection(),
         textScale: 1.3,
-        surfaceSize: const Size(390, 5200),
+        surfaceSize: const Size(390, 5350),
         settle: false,
       );
 
@@ -81,6 +81,12 @@ void main() {
                   statusLabel: 'Нужны данные',
                   onTap: () {},
                 ),
+                // Подан (AG-0022): пилюля вместо скачивания.
+                DocRow.submitted(
+                  title: 'Выявление имущества и доходов',
+                  statusLabel: 'Подано',
+                  onTap: () {},
+                ),
                 const DocRow(
                   icon: AlgIcons.description,
                   title: 'Жалоба начальнику ОСП',
@@ -109,7 +115,7 @@ void main() {
             ),
           ],
         ),
-        surfaceSize: const Size(390, 760),
+        surfaceSize: const Size(390, 820),
       );
 
       await expectLater(

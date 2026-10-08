@@ -19,7 +19,9 @@ import 'package:ui_kit/theme/alg_typography.dart';
 ///   действие `download`; пока документ скачивается ([isDownloading]) —
 ///   спиннер размером с иконку (AG-0017, ⏳ макета нет);
 /// - [DocRow.missing] — не хватает данных: `edit_note` `accentText`, справа
-///   пилюля статуса.
+///   пилюля статуса;
+/// - [DocRow.submitted] — документ подан (AG-0022): иконка как у готового,
+///   справа пилюля `done` с `check_circle` — «ПОДАНО» вместо скачивания.
 ///
 /// Справа — действие **или** статус, никогда оба. С [onTap] строка нажимается
 /// целиком и растёт до тач-зоны 48. Название переносится и не обрезается
@@ -67,6 +69,21 @@ class DocRow extends StatelessWidget {
        onDownload = null,
        isDownloading = false;
 
+  /// Документ подан: справа пилюля [statusLabel] — «Подано». Скачать —
+  /// с экрана документа по [onTap].
+  const DocRow.submitted({
+    required this.title,
+    required String this.statusLabel,
+    this.onTap,
+    super.key,
+  }) : _variant = _DocRowVariant.submitted,
+       icon = AlgIcons.checkCircle,
+       iconColor = null,
+       trailing = null,
+       caption = null,
+       onDownload = null,
+       isDownloading = false;
+
   static const double _minHeight = 40;
   static const double _gap = 10;
 
@@ -94,7 +111,7 @@ class DocRow extends StatelessWidget {
   /// Документ скачивается — спиннер вместо `download`, нажать нечего.
   final bool isDownloading;
 
-  /// Подпись пилюли в sentence case — у [DocRow.missing].
+  /// Подпись пилюли в sentence case — у [DocRow.missing] и [DocRow.submitted].
   final String? statusLabel;
 
   @override
@@ -112,7 +129,7 @@ class DocRow extends StatelessWidget {
           Icon(
             icon,
             size: AlgShapes.iconXs,
-            fill: _variant == _DocRowVariant.ready ? 1 : 0,
+            fill: _isDone ? 1 : 0,
             color: iconColor ?? _iconColor(colors),
           ),
           const SizedBox(width: _gap),
@@ -136,8 +153,11 @@ class DocRow extends StatelessWidget {
     );
   }
 
+  bool get _isDone =>
+      _variant == _DocRowVariant.ready || _variant == _DocRowVariant.submitted;
+
   Color _iconColor(AlgColors colors) => switch (_variant) {
-    _DocRowVariant.ready => colors.success,
+    _DocRowVariant.ready || _DocRowVariant.submitted => colors.success,
     _DocRowVariant.plain || _DocRowVariant.missing => colors.accentText,
   };
 
@@ -165,6 +185,11 @@ class DocRow extends StatelessWidget {
     _DocRowVariant.missing => StatusPill(
       label: statusLabel ?? '',
       tone: AlgStatusTone.needsUser,
+    ),
+    _DocRowVariant.submitted => StatusPill(
+      label: statusLabel ?? '',
+      tone: AlgStatusTone.done,
+      icon: AlgIcons.checkCircle,
     ),
   };
 }
@@ -202,4 +227,4 @@ class _DocTitle extends StatelessWidget {
   }
 }
 
-enum _DocRowVariant { plain, ready, missing }
+enum _DocRowVariant { plain, ready, missing, submitted }
