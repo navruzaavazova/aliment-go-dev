@@ -27,5 +27,6 @@ extension IntakeErrorText on IntakeError {
     IntakeError.responseAtMissing => locale.intakeErrorResponseAtMissing,
     IntakeError.responseMissing => locale.intakeErrorResponseMissing,
     IntakeError.refusalKindMissing => locale.intakeErrorRefusalKindMissing,
+    IntakeError.rejected => locale.intakeErrorRejected,
   };
 }

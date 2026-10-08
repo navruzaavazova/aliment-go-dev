@@ -13,7 +13,8 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// Строка документа: иконка 18 и название `row`, высота 40 (design.md §5.2).
 ///
 /// - [DocRow.new] — иконка и название: «что понадобится» (`RequirementsCard`),
-///   документ без шаблона на S8 (D21);
+///   документ без шаблона на S8 (D21), документ формы подачи — с подписью
+///   [caption] «Из плана · шаг N» (AG-0022);
 /// - [DocRow.ready] — документ готов: `check_circle` `success`, справа
 ///   действие `download`; пока документ скачивается ([isDownloading]) —
 ///   спиннер размером с иконку (AG-0017, ⏳ макета нет);
@@ -29,6 +30,7 @@ class DocRow extends StatelessWidget {
     required this.title,
     this.iconColor,
     this.trailing,
+    this.caption,
     this.onTap,
     super.key,
   }) : _variant = _DocRowVariant.plain,
@@ -48,6 +50,7 @@ class DocRow extends StatelessWidget {
        icon = AlgIcons.checkCircle,
        iconColor = null,
        trailing = null,
+       caption = null,
        statusLabel = null;
 
   /// Не хватает данных: справа пилюля [statusLabel] — «Нужны данные».
@@ -60,6 +63,7 @@ class DocRow extends StatelessWidget {
        icon = AlgIcons.editNote,
        iconColor = null,
        trailing = null,
+       caption = null,
        onDownload = null,
        isDownloading = false;
 
@@ -77,6 +81,9 @@ class DocRow extends StatelessWidget {
 
   /// Что стоит справа от названия — только у [DocRow.new].
   final Widget? trailing;
+
+  /// Подпись под названием `caption` `onSurfaceMuted` — только у [DocRow.new].
+  final String? caption;
 
   /// Тап по строке целиком: переход к документу.
   final VoidCallback? onTap;
@@ -110,10 +117,7 @@ class DocRow extends StatelessWidget {
           ),
           const SizedBox(width: _gap),
           Expanded(
-            child: Text(
-              title,
-              style: AlgTypography.row.copyWith(color: colors.onSurface),
-            ),
+            child: _DocTitle(title: title, caption: caption),
           ),
           if (end != null) ...<Widget>[const SizedBox(width: _gap), end],
         ],
@@ -163,6 +167,39 @@ class DocRow extends StatelessWidget {
       tone: AlgStatusTone.needsUser,
     ),
   };
+}
+
+/// Название и подпись под ним, если она есть.
+class _DocTitle extends StatelessWidget {
+  const _DocTitle({required this.title, required this.caption});
+
+  static const double _gap = 3;
+
+  final String title;
+  final String? caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.alg;
+    final name = Text(
+      title,
+      style: AlgTypography.row.copyWith(color: colors.onSurface),
+    );
+    final subtitle = caption;
+    if (subtitle == null) return name;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        name,
+        const SizedBox(height: _gap),
+        Text(
+          subtitle,
+          style: AlgTypography.caption.copyWith(color: colors.onSurfaceMuted),
+        ),
+      ],
+    );
+  }
 }
 
 enum _DocRowVariant { plain, ready, missing }

@@ -12,6 +12,7 @@ import 'package:intake/presentation/shared/intake_field_keys.dart';
 import 'package:intake/presentation/shared/intake_step_body.dart';
 import 'package:intake/presentation/submission_form/bloc/submission_form_bloc.dart';
 import 'package:intake/presentation/submission_form/submission_form.dart';
+import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:intake/presentation/submission_form/submission_labels.dart';
 import 'package:intake/router/submission_form_router.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -19,6 +20,11 @@ import 'package:ui_kit/ui_kit.dart';
 /// Форма подачи S4.5b (SPEC §3–§6): ДОКУМЕНТ · КАК ПОДАВАЛИ · ЧТО ПОЛУЧИЛИ
 /// В ОТВЕТ и липкая «Сохранить подачу». При правке под кнопкой —
 /// «Удалить подачу».
+///
+/// Из плана (SPEC AG-0022 §1): шапка «Отметить подачу» · «Шаг N · …»,
+/// документ без «Изменить» с подписью «Из плана · шаг N», ответа нет,
+/// под датой — «Ответ ждём до D». Пока подача пишется, поля выключены,
+/// кнопка в загрузке, «назад» не действует.
 ///
 /// Отступления от макета (⏳ дизайнеру): у документа нет подписи группы
 /// каталога — названий групп в каталоге нет, только коды; «Удалить
@@ -40,6 +46,9 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
           SubmissionFormEvent
         > {
   final IntakeFieldKeys _keys = IntakeFieldKeys();
+
+  /// Липкая панель: тосты встают над ней.
+  final GlobalKey _actionsKey = GlobalKey();
   final Map<SubmissionField, TextEditingController> _controllers =
       <SubmissionField, TextEditingController>{};
 
@@ -89,7 +98,33 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
         }
       case SubmissionFormFinishCommand(:final result):
         widget.router.finish(context, result);
+      case SubmissionFormCloseCommand():
+        widget.router.close(context);
+      case SubmissionFormSaveFailedToast(:final canRetry):
+        _saveFailedToast(context, canRetry: canRetry).show(
+          context,
+          position: ToastPosition.bottom,
+          bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
+        );
     }
+  }
+
+  Toast _saveFailedToast(BuildContext context, {required bool canRetry}) {
+    final locale = context.locale;
+
+    return canRetry
+        ? Toast(
+            icon: AlgIcons.cloudOff,
+            text: locale.intakeSubmissionSaveFailed,
+            tone: ToastTone.error,
+            actionLabel: locale.commonRetry,
+            onAction: () => add(const SubmissionFormSaveTappedEvent()),
+          )
+        : Toast(
+            icon: AlgIcons.error,
+            text: locale.intakeSubmissionRejected,
+            tone: ToastTone.error,
+          );
   }
 
   @override
@@ -99,73 +134,121 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
     return UiCommandsConsumer<SubmissionFormBloc, SubmissionFormCommand>(
       listener: (context, command) => unawaited(_onCommand(context, command)),
       child: BlocBuilder<SubmissionFormBloc, SubmissionFormState>(
-        builder: (context, state) => Scaffold(
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              SafeArea(
-                bottom: false,
-                child: ScreenHeader(
-                  title: locale.intakeSubmissionFormTitle,
-                  subtitle: locale.intakeSubmissionsTitle,
-                  onLeadingTap: () => widget.router.close(context),
+        builder: (context, state) => PopScope(
+          // Пока подача пишется, системная «назад» не закрывает форму.
+          canPop: !state.isSaving,
+          child: Scaffold(
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SafeArea(
+                  bottom: false,
+                  child: _Header(
+                    state: state,
+                    onBack: () => add(const SubmissionFormBackTappedEvent()),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: IntakeStepBody(
-                  children: <Widget>[
-                    SectionCaps(title: locale.intakeSubmissionDocumentCaps),
-                    _DocumentCard(
-                      form: state.form,
-                      onChange: () =>
-                          unawaited(_changeDocument(state.form.templateId)),
-                    ),
-                    SectionCaps(title: locale.intakeSubmissionChannelCaps),
-                    _Channel(
-                      state: state,
-                      keys: _keys,
-                      controllerOf: _controllerOf,
-                      onEvent: add,
-                    ),
-                    SectionCaps(title: locale.intakeSubmissionResponseCaps),
-                    _Answers(
-                      key: _keys.of(SubmissionField.response),
-                      form: state.form,
-                      error: state.errorOf(SubmissionField.response),
-                      onSelected: (answer) =>
-                          add(SubmissionFormAnswerSelectedEvent(answer)),
-                    ),
-                    if (state.form.showsResponseAt)
-                      _SubmissionDate(
-                        field: SubmissionField.responseAt,
+                Expanded(
+                  child: IntakeStepBody(
+                    children: <Widget>[
+                      SectionCaps(title: locale.intakeSubmissionDocumentCaps),
+                      _DocumentCard(
+                        form: state.form,
+                        plan: state.plan,
+                        onChange: () =>
+                            unawaited(_changeDocument(state.form.templateId)),
+                      ),
+                      SectionCaps(
+                        title: state.isFromPlan
+                            ? locale.intakeSubmissionMarkChannelCaps
+                            : locale.intakeSubmissionChannelCaps,
+                      ),
+                      _Channel(
                         state: state,
                         keys: _keys,
-                        controller: _controllerOf(SubmissionField.responseAt),
-                        label: locale.intakeSubmissionResponseAtLabel,
-                        action: TextInputAction.done,
+                        controllerOf: _controllerOf,
                         onEvent: add,
                       ),
-                  ],
+                      if (state.form.asksResponse) ...<Widget>[
+                        SectionCaps(title: locale.intakeSubmissionResponseCaps),
+                        _Answers(
+                          key: _keys.of(SubmissionField.response),
+                          form: state.form,
+                          error: state.errorOf(SubmissionField.response),
+                          onSelected: (answer) =>
+                              add(SubmissionFormAnswerSelectedEvent(answer)),
+                        ),
+                      ],
+                      if (state.form.showsResponseAt)
+                        _SubmissionDate(
+                          field: SubmissionField.responseAt,
+                          state: state,
+                          keys: _keys,
+                          controller: _controllerOf(SubmissionField.responseAt),
+                          label: locale.intakeSubmissionResponseAtLabel,
+                          action: TextInputAction.done,
+                          onEvent: add,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              StickyActionBar(
-                action: AppButton(
-                  label: locale.intakeSubmissionSave,
-                  onTap: () => add(const SubmissionFormSaveTappedEvent()),
-                  variant: ButtonVariant.primaryGlow,
+                StickyActionBar(
+                  key: _actionsKey,
+                  action: AppButton(
+                    label: locale.intakeSubmissionSave,
+                    onTap: () => add(const SubmissionFormSaveTappedEvent()),
+                    variant: ButtonVariant.primaryGlow,
+                    isLoading: state.isSaving,
+                  ),
+                  caption: state.isEditing
+                      ? locale.intakeSubmissionDelete
+                      : null,
+                  captionLink: state.isEditing
+                      ? locale.intakeSubmissionDelete
+                      : null,
+                  onCaptionTap: state.isEditing
+                      ? () => add(const SubmissionFormDeleteTappedEvent())
+                      : null,
                 ),
-                caption: state.isEditing ? locale.intakeSubmissionDelete : null,
-                captionLink: state.isEditing
-                    ? locale.intakeSubmissionDelete
-                    : null,
-                onCaptionTap: state.isEditing
-                    ? () => add(const SubmissionFormDeleteTappedEvent())
-                    : null,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Шапка: из анкеты — «Подача · Что уже подавалось»; из плана —
+/// «Отметить подачу · Шаг N · {название}», без шага — «Документ плана»,
+/// как у S9.
+class _Header extends StatelessWidget {
+  const _Header({required this.state, required this.onBack});
+
+  final SubmissionFormState state;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final plan = state.plan;
+    if (plan == null) {
+      return ScreenHeader(
+        title: locale.intakeSubmissionFormTitle,
+        subtitle: locale.intakeSubmissionsTitle,
+        onLeadingTap: onBack,
+      );
+    }
+
+    final number = plan.stepNumber;
+    final title = plan.stepTitle;
+
+    return ScreenHeader(
+      title: locale.intakeSubmissionMarkTitle,
+      subtitle: number == null || title == null
+          ? locale.intakeSubmissionMarkSubtitleNoStep
+          : locale.intakeSubmissionMarkSubtitle(number, title),
+      onLeadingTap: onBack,
     );
   }
 }
@@ -199,18 +282,23 @@ class _Channel extends StatelessWidget {
           label: label,
           onEvent: onEvent,
         );
+    final dueDate = state.dueDate;
+    final days = state.plan?.deadline?.value;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SegmentedTabs(
-          items: <String>[
-            locale.intakeSubmissionChannelInPerson,
-            locale.intakeSubmissionChannelPost,
-          ],
-          selectedIndex: SubmissionForm.channels.indexOf(form.channel),
-          onChanged: (index) => onEvent(
-            SubmissionFormChannelChangedEvent(SubmissionForm.channels[index]),
+        IgnorePointer(
+          ignoring: state.isSaving,
+          child: SegmentedTabs(
+            items: <String>[
+              locale.intakeSubmissionChannelInPerson,
+              locale.intakeSubmissionChannelPost,
+            ],
+            selectedIndex: SubmissionForm.channels.indexOf(form.channel),
+            onChanged: (index) => onEvent(
+              SubmissionFormChannelChangedEvent(SubmissionForm.channels[index]),
+            ),
           ),
         ),
         if (form.isPost)
@@ -236,6 +324,16 @@ class _Channel extends StatelessWidget {
           date(
             SubmissionField.submittedAt,
             locale.intakeSubmissionSubmittedAtLabel,
+          ),
+        if (dueDate != null && days != null)
+          Text(
+            locale.intakeSubmissionDueCaption(
+              days,
+              AppDateFormat.dayMonth(dueDate, Localizations.localeOf(context)),
+            ),
+            style: AlgTypography.caption.copyWith(
+              color: context.alg.onSurfaceMuted,
+            ),
           ),
         InfoBanner(
           icon: AlgIcons.info,
@@ -272,23 +370,42 @@ class _SubmissionDate extends StatelessWidget {
     controller: controller,
     label: label,
     textInputAction: action,
-    errorText: state.errorOf(field)?.textOf(context.locale),
+    enabled: !state.isSaving,
+    errorText: _errorText(context.locale),
     onChanged: (text) => onEvent(SubmissionFormDateChangedEvent(field, text)),
   );
+
+  /// Отклонил сервер — его текст, если он есть.
+  String? _errorText(AppLocalizations locale) {
+    final error = state.errorOf(field);
+    if (error == IntakeError.rejected) {
+      return state.rejectedTexts[field] ?? error?.textOf(locale);
+    }
+
+    return error?.textOf(locale);
+  }
 }
 
-/// ДОКУМЕНТ: название и «Изменить».
+/// ДОКУМЕНТ: название и «Изменить»; из плана — без «Изменить», с подписью
+/// «Из плана · шаг N».
 class _DocumentCard extends StatelessWidget {
-  const _DocumentCard({required this.form, required this.onChange});
+  const _DocumentCard({
+    required this.form,
+    required this.plan,
+    required this.onChange,
+  });
 
   static const EdgeInsets _padding = EdgeInsets.fromLTRB(14, 4, 6, 4);
 
   final SubmissionForm form;
+  final SubmissionPlanContext? plan;
   final VoidCallback onChange;
 
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
+    final fromPlan = plan;
+    final stepNumber = fromPlan?.stepNumber;
 
     return GlassPanel(
       padding: _padding,
@@ -300,10 +417,17 @@ class _DocumentCard extends StatelessWidget {
           templateId: form.templateId,
           item: form.item,
         ),
-        trailing: TextLink(
-          label: locale.intakeSubmissionChangeDocument,
-          onTap: onChange,
-        ),
+        caption: fromPlan == null
+            ? null
+            : stepNumber == null
+            ? locale.intakeSubmissionFromPlan
+            : locale.intakeSubmissionFromPlanStep(stepNumber),
+        trailing: fromPlan == null
+            ? TextLink(
+                label: locale.intakeSubmissionChangeDocument,
+                onTap: onChange,
+              )
+            : null,
       ),
     );
   }

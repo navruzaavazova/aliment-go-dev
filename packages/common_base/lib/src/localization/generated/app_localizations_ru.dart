@@ -625,6 +625,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите вид отказа — от него зависит, куда жаловаться';
 
   @override
+  String get intakeErrorRejected => 'Проверьте это поле';
+
+  @override
   String get intakeSubmissionFormTitle => 'Подача';
 
   @override
@@ -771,6 +774,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String intakeSubmissionPillWithDate(String label, String date) {
     return '$label · $date';
   }
+
+  @override
+  String get intakeSubmissionMarkTitle => 'Отметить подачу';
+
+  @override
+  String intakeSubmissionMarkSubtitle(int number, String title) {
+    return 'Шаг $number · $title';
+  }
+
+  @override
+  String get intakeSubmissionMarkSubtitleNoStep => 'Документ плана';
+
+  @override
+  String get intakeSubmissionMarkChannelCaps => 'Как подали';
+
+  @override
+  String intakeSubmissionFromPlanStep(int number) {
+    return 'Из плана · шаг $number';
+  }
+
+  @override
+  String get intakeSubmissionFromPlan => 'Из плана';
+
+  @override
+  String intakeSubmissionDueCaption(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Ответ ждём до $date — $days рабочих дня.',
+      many: 'Ответ ждём до $date — $days рабочих дней.',
+      few: 'Ответ ждём до $date — $days рабочих дня.',
+      one: 'Ответ ждём до $date — $days рабочий день.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get intakeSubmissionSaveFailed =>
+      'Не удалось сохранить подачу. Проверьте интернет и повторите';
+
+  @override
+  String get intakeSubmissionRejected => 'Не удалось сохранить подачу';
 
   @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';

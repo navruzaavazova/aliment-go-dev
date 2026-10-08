@@ -21,8 +21,6 @@ import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
-import 'package:intake/presentation/submission_form/bloc/submission_form_bloc.dart';
-import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:intake/presentation/submissions/bloc/submissions_bloc.dart';
 import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 import 'package:reference/reference.dart';
@@ -32,9 +30,10 @@ import 'package:reference/reference.dart';
 /// Скоуп открывает анкета (`IntakeFlowScreen`), тела шагов внутри неё
 /// делят его — скоупы считают ссылки. [IntakeSyncService] — из корня
 /// (`IntakeSharedDiModule`, D51): отправка переживает и анкету, и вход;
-/// [CatalogRepository] — тоже из корня (`ReferenceDiModule`). Форма подачи
-/// и выбор документа — роуты поверх анкеты: открывают тот же скоуп, пока
-/// анкета под ними жива.
+/// [CatalogRepository] — тоже из корня (`ReferenceDiModule`). Выбор
+/// документа — роут поверх анкеты: открывает тот же скоуп, пока анкета под
+/// ним жива. У формы подачи свой модуль (`SubmissionFormDiModule`): её
+/// открывает и S9 (AG-0022).
 /// Одиночка скоупа:
 /// - [IntakeSession] — последний сохранённый черновик и несохранённые формы
 ///   шагов, общие для всех шагов анкеты.
@@ -143,9 +142,6 @@ class IntakeDiModule extends BaseDiModule {
           saveSubmissions: getIt<SaveSubmissionsUseCase>(),
           loadCatalog: getIt<LoadCatalogUseCase>(),
         ),
-      )
-      ..registerFactoryParam<SubmissionFormBloc, SubmissionFormArgs, void>(
-        (args, _) => SubmissionFormBloc(args: args, clock: getIt<Clock>()),
       )
       ..registerFactory(
         () => DocumentPickerBloc(

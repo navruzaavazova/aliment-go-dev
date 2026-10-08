@@ -8,8 +8,6 @@ import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
-import 'package:intake/presentation/submission_form/bloc/submission_form_bloc.dart';
-import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:intake/presentation/submissions/bloc/submissions_bloc.dart';
 import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 
@@ -77,9 +75,6 @@ class IntakeTestDiModule extends IntakeDiModule {
           saveSubmissions: mocks.saveSubmissions,
           loadCatalog: mocks.loadCatalog,
         ),
-      )
-      ..registerFactoryParam<SubmissionFormBloc, SubmissionFormArgs, void>(
-        (args, _) => SubmissionFormBloc(args: args, clock: mocks.clock),
       )
       ..registerFactory(
         () => DocumentPickerBloc(loadCatalog: mocks.loadDocumentCatalog),

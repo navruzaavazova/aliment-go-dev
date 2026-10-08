@@ -793,6 +793,10 @@
   "@intakeErrorRefusalKindMissing": {
     "description": "Форма подачи S4.5b: у документа по 5.35.1 КоАП или 157 УК отказ без вида (после смены документа). Черновик — ⏳ Q24 (AG-0019)."
   },
+  "intakeErrorRejected": "Проверьте это поле",
+  "@intakeErrorRejected": {
+    "description": "Форма подачи S4.5b из плана: поле отклонено сервером (422) без текста в field_messages. Черновик — ⏳ Q24 (AG-0022)."
+  },
   "intakeSubmissionFormTitle": "Подача",
   "@intakeSubmissionFormTitle": {
     "description": "Форма подачи S4.5b: заголовок шапки; подзаголовок — intakeSubmissionsTitle. SPEC AG-0019 §6."
@@ -992,6 +996,65 @@
         "example": "20.06.2024"
       }
     }
+  },
+  "intakeSubmissionMarkTitle": "Отметить подачу",
+  "@intakeSubmissionMarkTitle": {
+    "description": "S4.5b из S9: заголовок шапки (SPEC AG-0022 §1)."
+  },
+  "intakeSubmissionMarkSubtitle": "Шаг {number} · {title}",
+  "@intakeSubmissionMarkSubtitle": {
+    "description": "S4.5b из S9: подзаголовок шапки — шаг плана (SPEC AG-0022 §1). Документа нет ни в одном шаге — подзаголовка нет.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String",
+        "example": "базовые ходатайства"
+      }
+    }
+  },
+  "intakeSubmissionMarkSubtitleNoStep": "Документ плана",
+  "@intakeSubmissionMarkSubtitleNoStep": {
+    "description": "S4.5b из S9: подзаголовок шапки, если документа нет ни в одном шаге плана — как у S9. Черновик — ⏳ Q24 (AG-0022)."
+  },
+  "intakeSubmissionMarkChannelCaps": "Как подали",
+  "@intakeSubmissionMarkChannelCaps": {
+    "description": "S4.5b из S9: заголовок секции канала (макет AG-0022, кадр mark-s9); капс делает SectionCaps."
+  },
+  "intakeSubmissionFromPlanStep": "Из плана · шаг {number}",
+  "@intakeSubmissionFromPlanStep": {
+    "description": "S4.5b из S9: подпись под названием документа (SPEC AG-0022 §1).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "intakeSubmissionFromPlan": "Из плана",
+  "@intakeSubmissionFromPlan": {
+    "description": "S4.5b из S9: подпись под названием документа, когда документа нет ни в одном шаге. Черновик — ⏳ Q24 (AG-0022)."
+  },
+  "intakeSubmissionDueCaption": "{days, plural, one{Ответ ждём до {date} — {days} рабочий день.} few{Ответ ждём до {date} — {days} рабочих дня.} many{Ответ ждём до {date} — {days} рабочих дней.} other{Ответ ждём до {date} — {days} рабочих дня.}}",
+  "@intakeSubmissionDueCaption": {
+    "description": "S4.5b из S9: подпись срока под датой, от которой он считается, — только working_days от вручения (SPEC AG-0022 §5, D62). Для суток и срока от отказа подписи нет — ⏳ Q24.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String",
+        "example": "28 октября"
+      }
+    }
+  },
+  "intakeSubmissionSaveFailed": "Не удалось сохранить подачу. Проверьте интернет и повторите",
+  "@intakeSubmissionSaveFailed": {
+    "description": "S4.5b из S9: тост — сеть или 5xx, с «Повторить». Черновик — ⏳ Q24 (AG-0022)."
+  },
+  "intakeSubmissionRejected": "Не удалось сохранить подачу",
+  "@intakeSubmissionRejected": {
+    "description": "S4.5b из S9: тост — 422 не по полям формы, без «Повторить». Черновик — ⏳ Q24 (AG-0022)."
   },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {

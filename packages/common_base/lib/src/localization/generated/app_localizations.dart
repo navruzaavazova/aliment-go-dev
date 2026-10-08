@@ -1144,6 +1144,12 @@ abstract class AppLocalizations {
   /// **'Выберите вид отказа — от него зависит, куда жаловаться'**
   String get intakeErrorRefusalKindMissing;
 
+  /// Форма подачи S4.5b из плана: поле отклонено сервером (422) без текста в field_messages. Черновик — ⏳ Q24 (AG-0022).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте это поле'**
+  String get intakeErrorRejected;
+
   /// Форма подачи S4.5b: заголовок шапки; подзаголовок — intakeSubmissionsTitle. SPEC AG-0019 §6.
   ///
   /// In ru, this message translates to:
@@ -1389,6 +1395,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{label} · {date}'**
   String intakeSubmissionPillWithDate(String label, String date);
+
+  /// S4.5b из S9: заголовок шапки (SPEC AG-0022 §1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить подачу'**
+  String get intakeSubmissionMarkTitle;
+
+  /// S4.5b из S9: подзаголовок шапки — шаг плана (SPEC AG-0022 §1). Документа нет ни в одном шаге — подзаголовка нет.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {number} · {title}'**
+  String intakeSubmissionMarkSubtitle(int number, String title);
+
+  /// S4.5b из S9: подзаголовок шапки, если документа нет ни в одном шаге плана — как у S9. Черновик — ⏳ Q24 (AG-0022).
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ плана'**
+  String get intakeSubmissionMarkSubtitleNoStep;
+
+  /// S4.5b из S9: заголовок секции канала (макет AG-0022, кадр mark-s9); капс делает SectionCaps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как подали'**
+  String get intakeSubmissionMarkChannelCaps;
+
+  /// S4.5b из S9: подпись под названием документа (SPEC AG-0022 §1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Из плана · шаг {number}'**
+  String intakeSubmissionFromPlanStep(int number);
+
+  /// S4.5b из S9: подпись под названием документа, когда документа нет ни в одном шаге. Черновик — ⏳ Q24 (AG-0022).
+  ///
+  /// In ru, this message translates to:
+  /// **'Из плана'**
+  String get intakeSubmissionFromPlan;
+
+  /// S4.5b из S9: подпись срока под датой, от которой он считается, — только working_days от вручения (SPEC AG-0022 §5, D62). Для суток и срока от отказа подписи нет — ⏳ Q24.
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{Ответ ждём до {date} — {days} рабочий день.} few{Ответ ждём до {date} — {days} рабочих дня.} many{Ответ ждём до {date} — {days} рабочих дней.} other{Ответ ждём до {date} — {days} рабочих дня.}}'**
+  String intakeSubmissionDueCaption(int days, String date);
+
+  /// S4.5b из S9: тост — сеть или 5xx, с «Повторить». Черновик — ⏳ Q24 (AG-0022).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить подачу. Проверьте интернет и повторите'**
+  String get intakeSubmissionSaveFailed;
+
+  /// S4.5b из S9: тост — 422 не по полям формы, без «Повторить». Черновик — ⏳ Q24 (AG-0022).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить подачу'**
+  String get intakeSubmissionRejected;
 
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///

@@ -6,13 +6,16 @@ import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:reference/reference.dart';
 
 import '../../support/catalog_fixture.dart';
+import '../../support/plan_form_fixture.dart';
 
 void main() {
   final today = DateTime(2026, 9, 20);
 
   /// Новая подача [CatalogFixture.calc] — «Лично», «Ответа пока нет».
-  SubmissionForm fresh() =>
-      SubmissionForm.fromArgs(SubmissionFormArgs.create(CatalogFixture.calc));
+  SubmissionForm fresh() => SubmissionForm.fromArgs(
+    SubmissionFormArgs.create(CatalogFixture.calc),
+    today: today,
+  );
 
   SubmissionForm post({
     String sent = '14.08.2024',
@@ -48,6 +51,7 @@ void main() {
     test('5.35.1 КоАП — вместо «Отказ» два вида отказа', () {
       final form = SubmissionForm.fromArgs(
         SubmissionFormArgs.create(CatalogFixture.koap),
+        today: today,
       );
 
       expect(form.isRefusalSplit, isTrue);
@@ -195,7 +199,10 @@ void main() {
 
     test('почтой, мотивированное определение по 157 УК', () {
       final submission =
-          SubmissionForm.fromArgs(SubmissionFormArgs.create(CatalogFixture.uk))
+          SubmissionForm.fromArgs(
+                SubmissionFormArgs.create(CatalogFixture.uk),
+                today: today,
+              )
               .withChannel(SubmissionChannel.post)
               .withDate(SubmissionField.submittedAt, '14.08.2024')
               .withDate(SubmissionField.deliveredAt, '19.08.2024')
@@ -229,6 +236,7 @@ void main() {
           ),
           item: CatalogFixture.koap,
         ),
+        today: today,
       );
 
       expect(form.submittedAt, '03.07.2024');
@@ -252,6 +260,7 @@ void main() {
           ),
           item: CatalogFixture.calc,
         ),
+        today: today,
       );
 
       expect(form.response, isNull);
@@ -279,6 +288,7 @@ void main() {
     test('документа нет в каталоге — вид отказа отмечен и сохраняется', () {
       final form = SubmissionForm.fromArgs(
         SubmissionFormArgs.edit(submission: motivated, item: null),
+        today: today,
       );
 
       expect(form.isRefusalSplit, isTrue);
@@ -296,6 +306,7 @@ void main() {
       );
       final form = SubmissionForm.fromArgs(
         SubmissionFormArgs.edit(submission: motivated, item: withoutCategory),
+        today: today,
       );
 
       expect(form.toSubmission().refusalKind, RefusalKind.motivated);
@@ -304,6 +315,7 @@ void main() {
     test('смена ответа не переставляет варианты', () {
       final form = SubmissionForm.fromArgs(
         SubmissionFormArgs.edit(submission: motivated, item: null),
+        today: today,
       ).withAnswer(formalReply);
 
       expect(form.isRefusalSplit, isTrue);
@@ -322,10 +334,53 @@ void main() {
           ),
           item: null,
         ),
+        today: today,
       );
 
       expect(form.isRefusalSplit, isFalse);
       expect(form.validate(today: today), isEmpty);
+    });
+  });
+  group('из плана (AG-0022)', () {
+    SubmissionForm fromPlan() =>
+        SubmissionForm.fromArgs(PlanFormFixture.args(), today: today);
+
+    test('«Лично», дата подачи — сегодня, ответа не спрашивает', () {
+      final form = fromPlan();
+
+      expect(form.channel, SubmissionChannel.inPerson);
+      expect(form.submittedAt, '20.09.2026');
+      expect(form.deliveredAt, isEmpty);
+      expect(form.asksResponse, isFalse);
+      expect(form.validate(today: today), isEmpty);
+      expect(
+        form.toSubmission(),
+        Submission(
+          templateId: CatalogFixture.calc.id,
+          submittedAt: DateTime(2026, 9, 20),
+          deliveredAt: DateTime(2026, 9, 20),
+          channel: SubmissionChannel.inPerson,
+        ),
+      );
+    });
+
+    test('почтой без вручения — ошибка вручения, ответа нет в ошибках', () {
+      final form = fromPlan().withChannel(SubmissionChannel.post);
+
+      expect(form.validate(today: today), {
+        SubmissionField.deliveredAt: IntakeError.deliveredAtMissing,
+      });
+    });
+
+    test('дата отсчёта: лично — подача, почтой — вручение', () {
+      final form = fromPlan();
+      final post = form
+          .withChannel(SubmissionChannel.post)
+          .withDate(SubmissionField.deliveredAt, '22.09.2026');
+
+      expect(form.deliveredOn, DateTime(2026, 9, 20));
+      expect(post.deliveredOn, DateTime(2026, 9, 22));
+      expect(form.withChannel(SubmissionChannel.post).deliveredOn, isNull);
     });
   });
 }
