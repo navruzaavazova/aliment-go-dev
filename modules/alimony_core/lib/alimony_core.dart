@@ -10,6 +10,7 @@ export 'calendar/production_calendar_year.dart';
 export 'calendar/ru_production_calendar_2026.dart';
 export 'domain/child_age.dart';
 export 'domain/deadline_resolver.dart';
+export 'domain/plan_submissions.dart';
 export 'domain/working_day_calendar.dart';
 export 'json/date_only_json.dart';
 export 'models/alimony.dart';

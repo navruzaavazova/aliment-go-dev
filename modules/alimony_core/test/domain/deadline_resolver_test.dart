@@ -169,5 +169,58 @@ void main() {
       expect(resolver.resolve(unknownKind, facts), isNull);
       expect(resolver.resolve(unknownFrom, facts), isNull);
     });
+    group('DeadlineResolver.dueAfterDelivery', () {
+      final delivered = DateTime(2026, 9, 3);
+
+      test('working_days от вручения — N-й рабочий день', () {
+        expect(
+          resolver.dueAfterDelivery(_workingDays, delivered),
+          DateTime(2026, 9, 25),
+        );
+      });
+
+      test('calendar_days — null', () {
+        const deadline = Deadline(
+          kind: DeadlineKind.calendarDays,
+          value: 10,
+          from: DeadlineFrom.delivery,
+        );
+
+        expect(resolver.dueAfterDelivery(deadline, delivered), isNull);
+      });
+
+      test('от отказа — null', () {
+        const deadline = Deadline(
+          kind: DeadlineKind.workingDays,
+          value: 10,
+          from: DeadlineFrom.refusal,
+        );
+
+        expect(resolver.dueAfterDelivery(deadline, delivered), isNull);
+      });
+
+      test('неизвестные kind или from — null', () {
+        const unknownKind = Deadline(
+          kind: DeadlineKind.unknown,
+          value: 16,
+          from: DeadlineFrom.delivery,
+        );
+        const unknownFrom = Deadline(
+          kind: DeadlineKind.workingDays,
+          value: 16,
+          from: DeadlineFrom.unknown,
+        );
+
+        expect(resolver.dueAfterDelivery(unknownKind, delivered), isNull);
+        expect(resolver.dueAfterDelivery(unknownFrom, delivered), isNull);
+      });
+
+      test('вне календаря — null', () {
+        expect(
+          resolver.dueAfterDelivery(_workingDays, DateTime(2026, 12, 20)),
+          isNull,
+        );
+      });
+    });
   });
 }

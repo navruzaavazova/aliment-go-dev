@@ -1,3 +1,4 @@
+import 'package:alimony_core/domain/plan_submissions.dart';
 import 'package:alimony_core/domain/working_day_calendar.dart';
 import 'package:alimony_core/models/enums/deadline_from.dart';
 import 'package:alimony_core/models/enums/deadline_kind.dart';
@@ -10,7 +11,7 @@ import 'package:alimony_core/models/submission.dart';
 ///
 /// Правило до ответа клиента (⏳ Q41):
 /// - подача — `deadline.submission_template_id`; их несколько — самая свежая
-///   по `submitted_at`;
+///   по `submitted_at` ([PlanSubmissions.latest]);
 /// - `from: delivery` — от `delivered_at`; `from: refusal` — от `response_at`,
 ///   если ответ — отказ;
 /// - дата отсчёта — день 0; `working_days` — N-й рабочий день после неё,
@@ -24,10 +25,10 @@ class DeadlineResolver {
   final WorkingDayCalendar _calendar;
 
   DateTime? resolve(Deadline deadline, Facts facts) {
-    final submission = _latestSubmission(
-      facts.submissions,
-      deadline.submissionTemplateId,
-    );
+    final templateId = deadline.submissionTemplateId;
+    if (templateId == null) return null;
+
+    final submission = PlanSubmissions.latest(facts.submissions, templateId);
     if (submission == null) return null;
 
     final start = _startDate(deadline.from, submission);
@@ -46,23 +47,15 @@ class DeadlineResolver {
     };
   }
 
-  static Submission? _latestSubmission(
-    List<Submission> submissions,
-    String? templateId,
-  ) {
-    if (templateId == null) return null;
-
-    Submission? latest;
-    for (final submission in submissions) {
-      if (submission.templateId != templateId) continue;
-      if (latest == null ||
-          !submission.submittedAt.isBefore(latest.submittedAt)) {
-        latest = submission;
-      }
-    }
-
-    return latest;
-  }
+  /// Срок ответа по подаче, врученной [deliveredAt], — подпись «Ответ ждём
+  /// до D» на форме и S9 (D62). Только `working_days` от вручения: для суток
+  /// и срока от отказа текстов нет (⏳ Q24) — `null`, как и дата вне
+  /// календаря.
+  DateTime? dueAfterDelivery(Deadline deadline, DateTime deliveredAt) =>
+      deadline.kind == DeadlineKind.workingDays &&
+          deadline.from == DeadlineFrom.delivery
+      ? _calendar.addWorkingDays(deliveredAt, deadline.value)
+      : null;
 
   static DateTime? _startDate(DeadlineFrom from, Submission submission) =>
       switch (from) {
