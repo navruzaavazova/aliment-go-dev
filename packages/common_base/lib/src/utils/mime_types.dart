@@ -1,4 +1,4 @@
-/// Типы файлов для системного «Сохранить» (D56).
+/// Типы файлов для системного «Сохранить» и «Поделиться» (D56, D61).
 abstract final class MimeTypes {
   static const zip = 'application/zip';
   static const docx =

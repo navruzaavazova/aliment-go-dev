@@ -1,5 +1,6 @@
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/mapper/case_mapper.dart';
+import 'package:case_data/data/mapper/field_validation_mapper.dart';
 import 'package:case_data/domain/entities/case.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
@@ -9,8 +10,9 @@ import 'package:network/network.dart';
 
 /// Репозиторий дела: DTO → домен. Ошибки приходят из `NetworkErrorHandler`
 /// готовыми `AppFailure` и пробрасываются как есть — своей иерархии у дела
-/// нет, коды разбирает тот, кто вызывает (D42). Исключение — `404` у
-/// [getCase]: `CaseNotFoundFailure`, как `TurnNotFoundFailure` у хода.
+/// нет, коды разбирает тот, кто вызывает (D42). Исключения — `404` у
+/// [getCase]: `CaseNotFoundFailure`, как `TurnNotFoundFailure` у хода;
+/// `422 validation_error` у [patchFacts]: `FieldValidationFailure` (D61).
 class CaseRepositoryImpl implements CaseRepository {
   const CaseRepositoryImpl({required this._remoteDataSource});
 
@@ -36,12 +38,16 @@ class CaseRepositoryImpl implements CaseRepository {
     required String caseId,
     required FactsPatch patch,
   }) async {
-    final response = await _remoteDataSource.patchFacts(
-      caseId: caseId,
-      patch: patch.value,
-    );
+    try {
+      final response = await _remoteDataSource.patchFacts(
+        caseId: caseId,
+        patch: patch.value,
+      );
 
-    return response.toEntity();
+      return response.toEntity();
+    } on ServerFailure<ServerError> catch (failure) {
+      throw failure.toFieldValidationFailure() ?? failure;
+    }
   }
 
   @override

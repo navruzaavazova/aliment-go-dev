@@ -1,8 +1,8 @@
 import 'package:case_data/case_data.dart';
 import 'package:common_base/services.dart';
+import 'package:common_base/utils.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
-import 'package:plan/domain/mime_types.dart';
 
 /// Иконка `download` в строке S8 (D56): рендер на бэкенде → байты .docx
 /// по ссылке → системный «Сохранить» с именем из `FileLink.file_name`.

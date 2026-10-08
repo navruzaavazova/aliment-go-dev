@@ -106,6 +106,89 @@ class DisclaimerRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [DocumentScreenWrapper]
+class DocumentRoute extends PageRouteInfo<DocumentRouteArgs> {
+  DocumentRoute({
+    required String caseId,
+    required String templateId,
+    int? stepNumber,
+    String? stepTitle,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         DocumentRoute.name,
+         args: DocumentRouteArgs(
+           caseId: caseId,
+           templateId: templateId,
+           stepNumber: stepNumber,
+           stepTitle: stepTitle,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'DocumentRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<DocumentRouteArgs>();
+      return DocumentScreenWrapper(
+        caseId: args.caseId,
+        templateId: args.templateId,
+        stepNumber: args.stepNumber,
+        stepTitle: args.stepTitle,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class DocumentRouteArgs {
+  const DocumentRouteArgs({
+    required this.caseId,
+    required this.templateId,
+    this.stepNumber,
+    this.stepTitle,
+    this.key,
+  });
+
+  final String caseId;
+
+  final String templateId;
+
+  final int? stepNumber;
+
+  final String? stepTitle;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'DocumentRouteArgs{caseId: $caseId, templateId: $templateId, stepNumber: $stepNumber, stepTitle: $stepTitle, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DocumentRouteArgs) return false;
+    return caseId == other.caseId &&
+        templateId == other.templateId &&
+        stepNumber == other.stepNumber &&
+        stepTitle == other.stepTitle &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      caseId.hashCode ^
+      templateId.hashCode ^
+      stepNumber.hashCode ^
+      stepTitle.hashCode ^
+      key.hashCode;
+}
+
+/// generated route for
 /// [IntakeFlowScreenWrapper]
 class IntakeFlowRoute extends PageRouteInfo<void> {
   const IntakeFlowRoute({List<PageRouteInfo>? children})

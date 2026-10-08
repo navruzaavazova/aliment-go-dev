@@ -1,0 +1,96 @@
+import 'package:documents/domain/entities/document_outcome.dart';
+import 'package:documents/domain/entities/document_passport.dart';
+import 'package:documents/presentation/document_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+import '../support/document_fixture.dart';
+import '../support/document_harness.dart';
+
+/// Снимки S9 — только светлая тема (D48), корпус макета 402 × 874.
+/// Тексты паспорта и полей — заглушки по кадрам макета, не тексты клиента:
+/// принимать тексты по этим снимкам нельзя.
+void main() {
+  late DocumentHarness harness;
+
+  setUp(() async => harness = await DocumentHarness.setUp());
+
+  Future<void> expectGolden(String name) => expectLater(
+    find.byType(DocumentScreen),
+    matchesGoldenFile('goldens/document_$name.png'),
+  );
+
+  testWidgets('S9-missing — обязательное и условный абзац', (tester) async {
+    harness.mocks.whenLoaded(
+      const DocumentNeedsFields(
+        DocumentFixture.passport,
+        fields: DocumentFixture.arrestFields,
+      ),
+    );
+    await harness.pump(tester);
+
+    await expectGolden('missing');
+  });
+
+  testWidgets('S9-pii — реквизиты взыскателя', (tester) async {
+    harness.mocks.whenLoaded(
+      const DocumentNeedsFields(
+        DocumentPassport(
+          title: 'Заявление о возбуждении исполнительного производства',
+          addressee: DocumentAddressee(ospName: 'Тверской ОСП'),
+          howToSubmit: 'Лично под штамп или почтой с описью',
+          responseTerm: '3 рабочих дня',
+        ),
+        fields: DocumentFixture.piiFields,
+      ),
+    );
+    await harness.pump(
+      tester,
+      target: DocumentFixture.piiTarget,
+      surfaceSize: const Size(402, 1100),
+    );
+
+    await expectGolden('pii');
+  });
+
+  testWidgets('S9-ready', (tester) async {
+    harness.mocks.whenLoaded(
+      DocumentRendered(DocumentFixture.passport, file: DocumentFixture.file),
+    );
+    await harness.pump(tester);
+
+    await expectGolden('ready');
+  });
+
+  testWidgets('S9-wait', (tester) async {
+    harness.mocks.whenLoaded(
+      const DocumentWaiting(DocumentFixture.waitPassport),
+    );
+    await harness.pump(tester);
+
+    await expectGolden('wait');
+  });
+
+  testWidgets('360 × 640, удвоенные строки — переносы, а не обрезка', (
+    tester,
+  ) async {
+    String twice(String text) => '$text $text';
+    const passport = DocumentFixture.passport;
+    final doubled = DocumentPassport(
+      title: twice(passport.title),
+      purpose: twice(passport.purpose ?? ''),
+      addressee: passport.addressee,
+      howToSubmit: twice(passport.howToSubmit ?? ''),
+      responseTerm: passport.responseTerm,
+    );
+    harness.mocks.whenLoaded(
+      DocumentNeedsFields(doubled, fields: DocumentFixture.arrestFields),
+    );
+    await harness.pump(tester, surfaceSize: const Size(360, 640));
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(StickyActionBar), findsOneWidget);
+    await expectGolden('narrow_doubled');
+  });
+}

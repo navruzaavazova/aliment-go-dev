@@ -94,6 +94,58 @@ void main() {
       expect(harness.router.documents, ['pet_arrest_accounts_property']);
     });
 
+    testWidgets('строка «шаблон готовится» — тоже S9, с шагом (D61)', (
+      tester,
+    ) async {
+      // В условном шаге строк документов нет — шаг без условия.
+      harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withDocuments(
+            steps: [
+              PlanFixture.step(
+                n: 4,
+                kind: StepKind.document,
+                title: 'Подайте жалобу',
+                documents: const ['complaint_osp_head'],
+              ),
+            ],
+          ),
+        ),
+      );
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      await tester.tap(find.text('Жалоба начальнику ОСП'));
+      await tester.pump();
+
+      expect(harness.router.documents, ['complaint_osp_head']);
+      expect(harness.router.documentSteps, [(4, 'Подайте жалобу')]);
+    });
+
+    testWidgets('S9 вернула изменения — план перечитан без скелета', (
+      tester,
+    ) async {
+      harness.router.documentChanged = true;
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      await tester.tap(find.text('Арест счетов и имущества'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(PlanSkeleton), findsNothing);
+      verify(() => harness.loadPlan.forget()).called(1);
+      verify(() => harness.loadPlan(any())).called(2);
+    });
+
+    testWidgets('S9 без изменений — план не перечитывается', (tester) async {
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+
+      await tester.tap(find.text('Арест счетов и имущества'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => harness.loadPlan.forget());
+      verify(() => harness.loadPlan(any())).called(1);
+    });
+
     testWidgets('липкая панель: «Ситуация изменилась» — S5 (D58)', (
       tester,
     ) async {

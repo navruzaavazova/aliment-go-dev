@@ -108,9 +108,6 @@ class FilePickerSaveService implements FileSaveService {
     required String fileName,
     required Uint8List bytes,
     required String mimeType,
-  }) => FilePicker.saveFile(
-    fileName: fileName,
-    bytes: bytes,
-    mimeType: mimeType,
-  );
+  }) =>
+      FilePicker.saveFile(fileName: fileName, bytes: bytes, mimeType: mimeType);
 }

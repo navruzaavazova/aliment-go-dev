@@ -10,8 +10,8 @@ import 'package:situation/situation.dart';
 /// и S7 закончившегося хода не возвращаются (AG-0015). S5 — поверх S8:
 /// «назад» с S5 возвращает на план, а ход с S5 сам схлопывает стек (D58).
 ///
-/// S9 и «Как найти юриста» пока заглушки: экрана документа ещё нет
-/// (AG-0016), куда вести к юристу — ⏳ Q40.
+/// S9 — поверх S8, назад с флагом изменений (D61). «Как найти юриста» —
+/// заглушка: куда вести — ⏳ Q40.
 class PlanRouterImpl implements PlanRouter {
   const PlanRouterImpl({required this.caseId});
 
@@ -46,9 +46,21 @@ class PlanRouterImpl implements PlanRouter {
   );
 
   @override
-  void openDocument(BuildContext context, {required String templateId}) {
-    // TODO(Javoh): S9 — вместе с экраном документа (AG-0016).
-  }
+  Future<bool> openDocument(
+    BuildContext context, {
+    required String templateId,
+    int? stepNumber,
+    String? stepTitle,
+  }) async =>
+      await context.router.push<bool>(
+        DocumentRoute(
+          caseId: caseId,
+          templateId: templateId,
+          stepNumber: stepNumber,
+          stepTitle: stepTitle,
+        ),
+      ) ??
+      false;
 
   @override
   void findLawyer(BuildContext context) {

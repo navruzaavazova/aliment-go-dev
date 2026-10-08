@@ -41,6 +41,12 @@ class FakePlanRouter implements PlanRouter {
   int lawyerCalls = 0;
   final List<String> documents = <String>[];
 
+  /// Шаг из `openDocument`: номер и название.
+  final List<(int?, String?)> documentSteps = <(int?, String?)>[];
+
+  /// Что вернёт S9: `true` — на ней что-то сохранили или собрали.
+  bool documentChanged = false;
+
   /// `editSituation`: название дела, прошлый текст, допущение.
   final List<(String, String?, String?)> situations =
       <(String, String?, String?)>[];
@@ -57,8 +63,17 @@ class FakePlanRouter implements PlanRouter {
   }) => situations.add((caseTitle, previousText, disputedAssumption));
 
   @override
-  void openDocument(BuildContext context, {required String templateId}) =>
-      documents.add(templateId);
+  Future<bool> openDocument(
+    BuildContext context, {
+    required String templateId,
+    int? stepNumber,
+    String? stepTitle,
+  }) async {
+    documents.add(templateId);
+    documentSteps.add((stepNumber, stepTitle));
+
+    return documentChanged;
+  }
 
   @override
   void findLawyer(BuildContext context) => lawyerCalls++;

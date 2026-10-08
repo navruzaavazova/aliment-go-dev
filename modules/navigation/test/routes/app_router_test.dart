@@ -36,6 +36,7 @@ void main() {
         '/case',
         '/questions',
         '/plan',
+        '/document',
       ]);
       expect(router.routes.first.initial, isTrue);
       expect(router.routes.first.name, StartRoute.name);
@@ -55,6 +56,7 @@ void main() {
         CaseHubStubRoute.name,
         QuestionsRoute.name,
         PlanRoute.name,
+        DocumentRoute.name,
       ];
 
       for (final name in protected) {

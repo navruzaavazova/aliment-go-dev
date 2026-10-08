@@ -11,6 +11,7 @@ import 'package:navigation/screen_wrappers/account_created_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/case_hub_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/cases_stub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/disclaimer_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/document_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/intake_flow_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/login_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
@@ -128,6 +129,12 @@ class AppRouter extends RootStackRouter {
     AutoRoute(
       page: PlanRoute.page,
       path: '/plan',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    // S9 поверх S8: «назад» возвращает на план с его прокруткой (D61).
+    AutoRoute(
+      page: DocumentRoute.page,
+      path: '/document',
       guards: <AutoRouteGuard>[authGuard],
     ),
   ];

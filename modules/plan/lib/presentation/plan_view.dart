@@ -37,8 +37,12 @@ class _PlanViewState extends State<PlanView>
     switch (command) {
       case PlanOpenCaseCommand():
         router.openCase(context);
-      case PlanOpenDocumentCommand(:final templateId):
-        router.openDocument(context, templateId: templateId);
+      case PlanOpenDocumentCommand(
+        :final templateId,
+        :final stepNumber,
+        :final stepTitle,
+      ):
+        unawaited(_openDocument(context, templateId, stepNumber, stepTitle));
       case PlanEditSituationCommand(
         :final caseTitle,
         :final previousText,
@@ -61,6 +65,23 @@ class _PlanViewState extends State<PlanView>
           bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
         );
     }
+  }
+
+  /// S9 поверх S8: позиция прокрутки сохраняется сама. Вернулись
+  /// с изменениями — план перечитывается без скелета (D61).
+  Future<void> _openDocument(
+    BuildContext context,
+    String templateId,
+    int? stepNumber,
+    String? stepTitle,
+  ) async {
+    final changed = await widget.router.openDocument(
+      context,
+      templateId: templateId,
+      stepNumber: stepNumber,
+      stepTitle: stepTitle,
+    );
+    if (mounted && changed) add(const PlanRefreshRequested());
   }
 
   /// Sheet «Готово N из M» (макет AG-0017, кадр 2): закрыли — ничего.
@@ -556,11 +577,12 @@ class _Document extends StatelessWidget {
         statusLabel: context.locale.planDocMissing,
         onTap: open,
       ),
-      // Шаблона нет — ни статуса, ни перехода на S9 (D21).
+      // Шаблона нет — статуса нет, S9 «шаблон готовится» с паспортом (D61).
       PlanDocumentStatus.noTemplate => DocRow(
         icon: AlgIcons.description,
         title: document.title,
         iconColor: context.alg.onSurfaceMuted,
+        onTap: open,
       ),
     };
   }

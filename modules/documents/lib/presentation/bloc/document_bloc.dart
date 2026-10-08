@@ -1,0 +1,332 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui';
+
+import 'package:case_data/case_data.dart';
+import 'package:common_base/bloc.dart';
+import 'package:common_base/services.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:documents/domain/document_fields.dart';
+import 'package:documents/domain/entities/document_outcome.dart';
+import 'package:documents/domain/entities/document_passport.dart';
+import 'package:documents/domain/entities/document_target.dart';
+import 'package:documents/domain/entities/field_problem.dart';
+import 'package:documents/domain/usecases/fetch_document_file_use_case.dart';
+import 'package:documents/domain/usecases/load_document_use_case.dart';
+import 'package:documents/domain/usecases/render_document_use_case.dart';
+import 'package:documents/domain/usecases/save_document_use_case.dart';
+import 'package:documents/domain/usecases/save_fields_use_case.dart';
+import 'package:documents/domain/usecases/share_document_use_case.dart';
+import 'package:equatable/equatable.dart';
+
+part 'document_command.dart';
+part 'document_event.dart';
+part 'document_state.dart';
+
+/// S9 · Документ (SPEC AG-0021, D61). Состояние экрана выбирают данные:
+/// каталог и ответ рендера, а не флаг экрана.
+///
+/// - Открытие — [LoadDocumentUseCase]: ожидание шаблона, дозаполнение или
+///   готовый документ. Ошибка — с «Повторить», `404` — без повтора.
+/// - «Сформировать»: изменённые обычные поля — в `facts` ([SaveFieldsUseCase]),
+///   затем рендер с реквизитами в `transient_facts`. Повтор после упавшего
+///   рендера `PATCH` не повторяет. `422` — ошибки у полей, `409` — ожидание
+///   шаблона, сеть — тост с «Повторить»; введённое не сбрасывается.
+/// - «Скачать» и «Поделиться» — одни байты: качаются один раз, документ
+///   не пересобирается. Правка поля после сборки — снова дозаполнение.
+/// - Уход с экрана: результат запросов отбрасывается, временный файл
+///   «Поделиться» удаляется; при открытии чистится оставшийся с прошлого раза.
+class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
+    with UiCommands<DocumentCommand> {
+  DocumentBloc({
+    required DocumentTarget target,
+    required this._loadDocument,
+    required this._saveFields,
+    required this._renderDocument,
+    required this._fetchFile,
+    required this._saveDocument,
+    required this._shareDocument,
+    required this._shareFiles,
+    required this._logger,
+  }) : super(DocumentState(target: target)) {
+    on<DocumentRequested>(_onRequested, transformer: droppable());
+    on<DocumentFieldChanged>(_onFieldChanged);
+    on<DocumentBuildTapped>(_onBuildTapped, transformer: droppable());
+    on<DocumentDownloadTapped>(_onDownloadTapped, transformer: droppable());
+    on<DocumentShareTapped>(_onShareTapped, transformer: droppable());
+    on<DocumentBackTapped>(_onBackTapped);
+  }
+
+  final LoadDocumentUseCase _loadDocument;
+  final SaveFieldsUseCase _saveFields;
+  final RenderDocumentUseCase _renderDocument;
+  final FetchDocumentFileUseCase _fetchFile;
+  final SaveDocumentUseCase _saveDocument;
+  final ShareDocumentUseCase _shareDocument;
+
+  /// Тот же сервис, что у [_shareDocument]: удаляет его временный файл.
+  final ShareFileService _shareFiles;
+  final Logger _logger;
+
+  Future<void> _onRequested(
+    DocumentRequested event,
+    Emitter<DocumentState> emit,
+  ) async {
+    // Файл мог остаться, если приложение убили, пока экран был открыт.
+    await _shareFiles.purge();
+    emit(state.copyWith(phase: DocumentPhase.loading));
+    final result = await _loadDocument(state.target);
+    if (isClosed) return;
+
+    result.fold(
+      onSuccess: (outcome) => switch (outcome) {
+        DocumentWaiting(:final passport) => emit(
+          state.copyWith(phase: DocumentPhase.wait, passport: passport),
+        ),
+        DocumentNeedsFields(:final passport, :final fields) => emit(
+          state.copyWith(
+            phase: DocumentPhase.fill,
+            passport: passport,
+            fields: fields,
+          ),
+        ),
+        DocumentRendered(:final passport, :final file) => emit(
+          state.copyWith(passport: passport).withFile(file),
+        ),
+      },
+      onFailure: (failure) {
+        _logger.info(
+          'S9: ${state.target.templateId} не открылся — '
+          '${failure.runtimeType}',
+        );
+        switch (failure) {
+          // Дела или шаблона нет — повторять нечего.
+          case CaseNotFoundFailure() || TemplateNotFoundFailure():
+            emit(
+              state.copyWith(phase: DocumentPhase.loadError, canRetry: false),
+            );
+          // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
+          case UnauthorizedFailure(statusCode: 401) ||
+              RequestCancelledFailure():
+            break;
+          default:
+            emit(
+              state.copyWith(phase: DocumentPhase.loadError, canRetry: true),
+            );
+        }
+      },
+    );
+  }
+
+  void _onFieldChanged(
+    DocumentFieldChanged event,
+    Emitter<DocumentState> emit,
+  ) {
+    final phase = state.phase;
+    if (phase != DocumentPhase.fill && phase != DocumentPhase.ready) return;
+
+    final field = event.field;
+    // Правка после сборки — файл уже не тот: снова дозаполнение (SPEC §4).
+    emit(
+      state
+          .withFile(null)
+          .copyWith(
+            phase: DocumentPhase.fill,
+            texts: {...state.texts, field: event.text},
+            problems: {...state.problems}..remove(field),
+          ),
+    );
+  }
+
+  Future<void> _onBuildTapped(
+    DocumentBuildTapped event,
+    Emitter<DocumentState> emit,
+  ) async {
+    if (state.phase != DocumentPhase.fill) return;
+
+    final fields = state.fields;
+    final texts = state.texts;
+    final problems = {
+      for (final field in fields)
+        field.field: ?DocumentFields.check(field, texts[field.field] ?? ''),
+    };
+    if (problems.isNotEmpty) {
+      emit(state.copyWith(problems: problems));
+
+      return;
+    }
+
+    emit(state.copyWith(phase: DocumentPhase.building, problems: const {}));
+
+    final regular = DocumentFields.values(fields, texts, transient: false);
+    final changes = DocumentFields.diff(regular, state.sent);
+    if (changes.isNotEmpty) {
+      final saved = await _saveFields(
+        SaveFieldsParams(caseId: state.target.caseId, values: changes),
+      );
+      if (isClosed) return;
+
+      final failure = _failureOf(saved);
+      if (failure != null) {
+        _onBuildFailure(failure, emit);
+
+        return;
+      }
+      emit(state.copyWith(sent: {...state.sent, ...changes}, changed: true));
+    }
+
+    final rendered = await _renderDocument(
+      RenderDocumentParams(
+        caseId: state.target.caseId,
+        templateId: state.target.templateId,
+        transientValues: DocumentFields.values(fields, texts, transient: true),
+      ),
+    );
+    if (isClosed) return;
+
+    rendered.fold(
+      onSuccess: (document) => switch (document) {
+        RenderedDocumentReady(:final documentId, :final file) => emit(
+          state
+              .copyWith(changed: true)
+              .withFile(DocumentFile(documentId: documentId, link: file)),
+        ),
+        // Шаблону всё ещё чего-то не хватает — его новый список полей.
+        RenderedDocumentMissingFields(fields: final missing) => emit(
+          state.copyWith(phase: DocumentPhase.fill, fields: missing),
+        ),
+      },
+      onFailure: (failure) => _onBuildFailure(failure, emit),
+    );
+  }
+
+  void _onBuildFailure(AppFailure failure, Emitter<DocumentState> emit) {
+    _logger.info(
+      'S9: ${state.target.templateId} не собрался — '
+      '${failure.runtimeType}',
+    );
+
+    switch (failure) {
+      case FieldValidationFailure(:final fields, :final fieldMessages):
+        emit(
+          state.copyWith(
+            phase: DocumentPhase.fill,
+            problems: {
+              for (final field in {...fields, ...fieldMessages.keys})
+                field: FieldRejected(fieldMessages[field]),
+            },
+          ),
+        );
+      // Каталог устарел: шаблона ещё нет.
+      case TemplateUnavailableFailure():
+        emit(state.copyWith(phase: DocumentPhase.wait, fields: const []));
+      case CaseNotFoundFailure() || TemplateNotFoundFailure():
+        emit(state.copyWith(phase: DocumentPhase.loadError, canRetry: false));
+      case UnauthorizedFailure(statusCode: 401) || RequestCancelledFailure():
+        emit(state.copyWith(phase: DocumentPhase.fill));
+      default:
+        emit(state.copyWith(phase: DocumentPhase.fill));
+        addUiCommand(const DocumentBuildFailedToast());
+    }
+  }
+
+  Future<void> _onDownloadTapped(
+    DocumentDownloadTapped event,
+    Emitter<DocumentState> emit,
+  ) => _withFile(
+    DocumentFileAction.download,
+    emit,
+    (bytes) async => _failureOf(await _saveDocument(bytes)),
+  );
+
+  Future<void> _onShareTapped(
+    DocumentShareTapped event,
+    Emitter<DocumentState> emit,
+  ) => _withFile(
+    DocumentFileAction.share,
+    emit,
+    (bytes) async => _failureOf(
+      await _shareDocument(
+        ShareDocumentParams(file: bytes, origin: event.origin),
+      ),
+    ),
+  );
+
+  /// Байты — из памяти, иначе один раз по ссылке; затем [action].
+  /// Отмена системного диалога — не ошибка, тоста нет.
+  Future<void> _withFile(
+    DocumentFileAction kind,
+    Emitter<DocumentState> emit,
+    Future<AppFailure?> Function(DocumentBytes bytes) action,
+  ) async {
+    final file = state.file;
+    if (state.phase != DocumentPhase.ready ||
+        file == null ||
+        state.fileAction != null) {
+      return;
+    }
+
+    emit(state.withFileWork(bytes: state.bytes, action: kind));
+
+    var bytes = state.bytes;
+    if (bytes == null) {
+      final fetched = await _fetchFile(file);
+      if (isClosed) return;
+
+      final data = fetched.fold<Uint8List?>(
+        onFailure: (failure) {
+          _onFileFailure(kind, failure, emit, bytes: null);
+
+          return null;
+        },
+        onSuccess: (data) => data,
+      );
+      if (data == null) return;
+
+      bytes = DocumentBytes(bytes: data, fileName: file.link.fileName);
+    }
+
+    final failure = await action(bytes);
+    if (isClosed) return;
+
+    if (failure == null) {
+      emit(state.withFileWork(bytes: bytes, action: null));
+    } else {
+      _onFileFailure(kind, failure, emit, bytes: bytes);
+    }
+  }
+
+  void _onFileFailure(
+    DocumentFileAction kind,
+    AppFailure failure,
+    Emitter<DocumentState> emit, {
+    required DocumentBytes? bytes,
+  }) {
+    _logger.info(
+      'S9: ${kind.name} ${state.target.templateId} не удался — '
+      '${failure.runtimeType}',
+    );
+    emit(state.withFileWork(bytes: bytes, action: null));
+    if (failure case UnauthorizedFailure(statusCode: 401)) return;
+
+    addUiCommand(DocumentFileFailedToast(kind));
+  }
+
+  void _onBackTapped(DocumentBackTapped event, Emitter<DocumentState> emit) {
+    // Пока собирается, «Назад» заблокирован (SPEC §4).
+    if (state.phase == DocumentPhase.building) return;
+
+    addUiCommand(DocumentCloseCommand(changed: state.changed));
+  }
+
+  static AppFailure? _failureOf<T>(Result<AppFailure, T> result) =>
+      result.fold(onFailure: (failure) => failure, onSuccess: (_) => null);
+
+  @override
+  Future<void> close() {
+    // Временный файл с реквизитами не переживает экран (D61).
+    unawaited(_shareFiles.delete());
+
+    return super.close();
+  }
+}

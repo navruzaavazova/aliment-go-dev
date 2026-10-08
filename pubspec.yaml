@@ -18,6 +18,7 @@ workspace:
   - modules/case_data
   - modules/reference
   - modules/plan
+  - modules/documents
   - modules/intake
   - modules/situation
   - modules/turn
@@ -46,6 +47,8 @@ dependencies:
     path: modules/reference
   plan:
     path: modules/plan
+  documents:
+    path: modules/documents
   intake:
     path: modules/intake
   situation:

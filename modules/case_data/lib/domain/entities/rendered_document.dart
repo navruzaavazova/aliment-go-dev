@@ -1,3 +1,4 @@
+import 'package:case_data/domain/entities/missing_field.dart';
 import 'package:equatable/equatable.dart';
 
 /// Итог рендера документа на бэкенде (D56).
@@ -5,24 +6,28 @@ sealed class RenderedDocument extends Equatable {
   const RenderedDocument();
 }
 
-/// Собран: ссылка на .docx.
+/// Собран: ссылка на .docx. [documentId] — для новой ссылки, когда эта
+/// протухла (`getDocumentFile`, D61).
 final class RenderedDocumentReady extends RenderedDocument {
-  const RenderedDocumentReady(this.file);
+  const RenderedDocumentReady({required this.documentId, required this.file});
 
+  final String documentId;
   final FileLink file;
 
   @override
-  List<Object?> get props => [file];
+  List<Object?> get props => [documentId, file];
 }
 
-/// Не хватает обязательных полей — файла нет. [paths] — пути в `facts`.
+/// Не хватает обязательных полей — файла нет. [fields] — поля
+/// дозаполнения S9 в порядке шаблона, вместе с необязательными (D61).
 final class RenderedDocumentMissingFields extends RenderedDocument {
-  const RenderedDocumentMissingFields(this.paths);
+  RenderedDocumentMissingFields(List<MissingField> fields)
+    : fields = List.unmodifiable(fields);
 
-  final List<String> paths;
+  final List<MissingField> fields;
 
   @override
-  List<Object?> get props => [paths];
+  List<Object?> get props => [fields];
 }
 
 /// Подписанная ссылка на файл. Живёт до [expiresAt]: скачивается сразу

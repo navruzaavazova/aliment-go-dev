@@ -8,6 +8,7 @@ part of 'document_response.dart';
 
 DocumentResponse _$DocumentResponseFromJson(Map<String, dynamic> json) =>
     DocumentResponse(
+      id: json['id'] as String,
       templateId: json['template_id'] as String,
       status: $enumDecode(
         _$DocumentStatusDtoEnumMap,
@@ -15,7 +16,7 @@ DocumentResponse _$DocumentResponseFromJson(Map<String, dynamic> json) =>
         unknownValue: DocumentStatusDto.unknown,
       ),
       missingFields: (json['missing_fields'] as List<dynamic>)
-          .map((e) => e as String)
+          .map((e) => MissingFieldDto.fromJson(e as Map<String, dynamic>))
           .toList(),
       file: json['file'] == null
           ? null
@@ -26,6 +27,29 @@ const _$DocumentStatusDtoEnumMap = {
   DocumentStatusDto.ready: 'ready',
   DocumentStatusDto.missingFields: 'missing_fields',
   DocumentStatusDto.unknown: 'unknown',
+};
+
+MissingFieldDto _$MissingFieldDtoFromJson(Map<String, dynamic> json) =>
+    MissingFieldDto(
+      field: json['field'] as String,
+      label: json['label'] as String,
+      isRequired: json['required'] as bool,
+      kind: $enumDecode(
+        _$MissingFieldKindDtoEnumMap,
+        json['kind'],
+        unknownValue: MissingFieldKindDto.unknown,
+      ),
+      isTransient: json['transient'] as bool,
+      hint: json['hint'] as String?,
+      group: json['group'] as String?,
+      affectsParagraph: json['affects_paragraph'] as String?,
+    );
+
+const _$MissingFieldKindDtoEnumMap = {
+  MissingFieldKindDto.text: 'text',
+  MissingFieldKindDto.date: 'date',
+  MissingFieldKindDto.number: 'number',
+  MissingFieldKindDto.unknown: 'unknown',
 };
 
 FileLinkDto _$FileLinkDtoFromJson(Map<String, dynamic> json) => FileLinkDto(

@@ -1,4 +1,5 @@
 import 'package:case_data/data/dto/document_response.dart';
+import 'package:case_data/domain/entities/missing_field.dart';
 import 'package:case_data/domain/entities/rendered_document.dart';
 import 'package:core_contracts/core_contracts.dart';
 
@@ -7,16 +8,39 @@ import 'package:core_contracts/core_contracts.dart';
 extension DocumentMapper on DocumentResponse {
   RenderedDocument toEntity() => switch (status) {
     DocumentStatusDto.ready => RenderedDocumentReady(
-      (file ?? (throw const MapFailure(message: 'Ready document without file')))
-          .toEntity(),
+      documentId: id,
+      file:
+          (file ??
+                  (throw const MapFailure(
+                    message: 'Ready document without file',
+                  )))
+              .toEntity(),
     ),
-    DocumentStatusDto.missingFields => RenderedDocumentMissingFields(
-      missingFields,
-    ),
+    DocumentStatusDto.missingFields => RenderedDocumentMissingFields([
+      for (final field in missingFields) field.toEntity(),
+    ]),
     DocumentStatusDto.unknown => throw const MapFailure(
       message: 'Unknown document status',
     ),
   };
+}
+
+extension MissingFieldMapper on MissingFieldDto {
+  MissingField toEntity() => MissingField(
+    field: field,
+    label: label,
+    hint: hint,
+    isRequired: isRequired,
+    kind: switch (kind) {
+      MissingFieldKindDto.text => MissingFieldKind.text,
+      MissingFieldKindDto.date => MissingFieldKind.date,
+      MissingFieldKindDto.number => MissingFieldKind.number,
+      MissingFieldKindDto.unknown => MissingFieldKind.unknown,
+    },
+    group: group,
+    affectsParagraph: affectsParagraph,
+    isTransient: isTransient,
+  );
 }
 
 extension FileLinkMapper on FileLinkDto {

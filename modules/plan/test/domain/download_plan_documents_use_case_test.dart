@@ -64,7 +64,12 @@ void main() {
 
   void ready(PlanDocumentItem doc) {
     when(() => repository.render(caseId: caseId, templateId: doc.templateId))
-        .thenAnswer((_) async => RenderedDocumentReady(link(doc.templateId)));
+        .thenAnswer(
+          (_) async => RenderedDocumentReady(
+            documentId: doc.templateId,
+            file: link(doc.templateId),
+          ),
+        );
     when(() => repository.download(link(doc.templateId)))
         .thenAnswer((_) async => Uint8List.fromList(doc.templateId.codeUnits));
   }
@@ -152,7 +157,7 @@ void main() {
 
   test('missing_fields от рендера и сбой скачивания — не собрались', () async {
     when(() => repository.render(caseId: caseId, templateId: 'a'))
-        .thenAnswer((_) async => const RenderedDocumentMissingFields(['x']));
+        .thenAnswer((_) async => RenderedDocumentMissingFields(const []));
     ready(b);
     when(
       () => repository.download(link('b')),

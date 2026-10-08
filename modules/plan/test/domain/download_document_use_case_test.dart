@@ -42,7 +42,9 @@ void main() {
 
   void whenReady() {
     when(() => repository.render(caseId: caseId, templateId: templateId))
-        .thenAnswer((_) async => RenderedDocumentReady(file));
+        .thenAnswer(
+          (_) async => RenderedDocumentReady(documentId: 'doc-1', file: file),
+        );
     when(() => repository.download(file)).thenAnswer((_) async => bytes);
   }
 
@@ -84,7 +86,7 @@ void main() {
 
   test('missing_fields — без скачивания и диалога', () async {
     when(() => repository.render(caseId: caseId, templateId: templateId))
-        .thenAnswer((_) async => const RenderedDocumentMissingFields(['a.b']));
+        .thenAnswer((_) async => RenderedDocumentMissingFields(const []));
 
     expect(success(await run()), DocumentDownloadOutcome.missingFields);
     verifyNever(() => repository.download(any()));

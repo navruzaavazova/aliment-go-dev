@@ -79,6 +79,9 @@ void main() {
         title: 'Жалоба начальнику ОСП',
         hasTemplate: false,
         category: 'complaints',
+        purpose: 'Зачем: Жалоба начальнику ОСП',
+        howToSubmit: 'Лично или почтой',
+        whenToSubmit: 'Если на ходатайства нет ответа',
       ),
     );
     expect(catalog['req_unknown'], isNull);
@@ -129,6 +132,7 @@ void main() {
     final catalog = await repository().get();
 
     expect(catalog['req_ip_status_info']?.category, isNull);
+    expect(catalog['req_ip_status_info']?.purpose, isNull);
     expect(storage.values[cacheKey], cachedCatalog());
     verifyNever(remote.get);
   });
@@ -193,6 +197,25 @@ void main() {
       expect(catalog.groups, isNull);
       verifyNever(remote.get);
     });
+  });
+
+  test('паспорт S9 из ответа сервера — в кэше и в документе (D61)', () async {
+    when(remote.get).thenAnswer((_) async => serverCatalog);
+
+    final catalog = await repository().get();
+    final cachedItems = (stored()['value'] as Map<String, dynamic>)['items'];
+    final item = catalog['complaint_osp_head'];
+
+    expect(item?.purpose, 'Зачем: Жалоба начальнику ОСП');
+    expect(item?.howToSubmit, 'Лично или почтой');
+    expect(item?.responseTerm, isNull);
+    expect(item?.whenToSubmit, 'Если на ходатайства нет ответа');
+    expect(
+      cachedItems,
+      contains(
+        containsPair('when_to_submit', 'Если на ходатайства нет ответа'),
+      ),
+    );
   });
 
   test('category из ответа сервера — в кэше и в документе', () async {

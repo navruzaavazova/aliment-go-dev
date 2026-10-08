@@ -68,31 +68,116 @@ void main() {
     ]);
   });
 
-  test('missing_fields без ссылки; незнакомый статус — unknown', () async {
+  test('transient_facts — в теле запроса, пустые — без тела', () async {
     stubPost({
-      'template_id': 'req_search',
+      'id': 'doc-1',
+      'template_id': 'req_open_enforcement',
       'status': 'missing_fields',
-      'missing_fields': ['claimant.passport'],
+      'missing_fields': <Object>[],
       'file': null,
     });
-    final missing = await dataSource.render(
-      caseId: caseId,
-      templateId: 'req_search',
-    );
-    expect(missing.status, DocumentStatusDto.missingFields);
-    expect(missing.missingFields, ['claimant.passport']);
-    expect(missing.file, isNull);
 
-    stubPost({
-      'template_id': 'req_search',
-      'status': 'rendering',
-      'missing_fields': <String>[],
-      'file': null,
-    });
-    final unknown = await dataSource.render(
+    await dataSource.render(
       caseId: caseId,
-      templateId: 'req_search',
+      templateId: 'req_open_enforcement',
+      transientFacts: const {
+        'creditor': {'snils': '123'},
+      },
     );
-    expect(unknown.status, DocumentStatusDto.unknown);
+    await dataSource.render(
+      caseId: caseId,
+      templateId: 'req_open_enforcement',
+      transientFacts: const {},
+    );
+
+    final bodies = verify(
+      () => restClient.post<DocumentResponse>(
+        any(),
+        body: captureAny(named: 'body'),
+        parser: any(named: 'parser'),
+      ),
+    ).captured;
+    expect(bodies, [
+      {
+        'transient_facts': {
+          'creditor': {'snils': '123'},
+        },
+      },
+      null,
+    ]);
+  });
+
+  test(
+    'missing_fields объектами; незнакомые kind и статус — unknown',
+    () async {
+      stubPost({
+        'id': 'doc-1',
+        'template_id': 'req_search',
+        'status': 'missing_fields',
+        'missing_fields': [
+          {
+            'field': 'debtor_profile.employer_name',
+            'label': 'Место работы должника',
+            'hint': null,
+            'required': false,
+            'kind': 'address',
+            'group': null,
+            'affects_paragraph': 'об аресте зарплаты',
+            'transient': false,
+          },
+        ],
+        'file': null,
+      });
+      final missing = await dataSource.render(
+        caseId: caseId,
+        templateId: 'req_search',
+      );
+      expect(missing.id, 'doc-1');
+      expect(missing.status, DocumentStatusDto.missingFields);
+      final field = missing.missingFields.single;
+      expect(field.field, 'debtor_profile.employer_name');
+      expect(field.isRequired, isFalse);
+      expect(field.kind, MissingFieldKindDto.unknown);
+      expect(field.affectsParagraph, 'об аресте зарплаты');
+      expect(field.isTransient, isFalse);
+      expect(missing.file, isNull);
+
+      stubPost({
+        'id': 'doc-1',
+        'template_id': 'req_search',
+        'status': 'rendering',
+        'missing_fields': <Object>[],
+        'file': null,
+      });
+      final unknown = await dataSource.render(
+        caseId: caseId,
+        templateId: 'req_search',
+      );
+      expect(unknown.status, DocumentStatusDto.unknown);
+    },
+  );
+
+  test('GET новой ссылки на файл документа', () async {
+    when(() => restClient.get<FileLinkDto>(any(), parser: any(named: 'parser')))
+        .thenAnswer((invocation) async {
+          final parser =
+              invocation.namedArguments[#parser] as DataParser<FileLinkDto>;
+
+          return parser.parse({
+            'url': 'https://files.test/b.docx?sig=2',
+            'expires_at': '2026-09-29T10:15:00Z',
+            'file_name': 'Жалоба.docx',
+          });
+        });
+
+    final link = await dataSource.fileLink('doc-1');
+
+    expect(link.url, 'https://files.test/b.docx?sig=2');
+    verify(
+      () => restClient.get<FileLinkDto>(
+        '/api/v1/documents/doc-1/file',
+        parser: any(named: 'parser'),
+      ),
+    ).called(1);
   });
 }

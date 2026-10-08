@@ -1248,4 +1248,124 @@ class AppLocalizationsRu extends AppLocalizations {
   String planSubtitleNoAlgorithm(String date) {
     return 'План от $date';
   }
+
+  @override
+  String get documentTitle => 'Документ';
+
+  @override
+  String documentSubtitle(int number, String title) {
+    return 'Шаг $number · $title';
+  }
+
+  @override
+  String get documentSubtitleNoStep => 'Документ плана';
+
+  @override
+  String documentPillMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Нужны данные · $count поля',
+      many: 'Нужны данные · $count полей',
+      few: 'Нужны данные · $count поля',
+      one: 'Нужны данные · $count поле',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentPillReady => 'Готов к подаче';
+
+  @override
+  String get documentPillWait => 'Шаблон готовится';
+
+  @override
+  String get documentPassportPurpose => 'Зачем';
+
+  @override
+  String get documentPassportAddressee => 'Адресат';
+
+  @override
+  String get documentPassportHowToSubmit => 'Как подать';
+
+  @override
+  String get documentPassportResponseTerm => 'Срок ответа';
+
+  @override
+  String get documentPassportWhenToSubmit => 'Когда подавать';
+
+  @override
+  String documentAddresseeBailiff(String name, String osp) {
+    return 'Пристав $name, $osp';
+  }
+
+  @override
+  String documentAddresseeBailiffOnly(String name) {
+    return 'Пристав $name';
+  }
+
+  @override
+  String get documentFillCaps => 'Дозаполните';
+
+  @override
+  String documentFieldOptional(String label) {
+    return '$label · необязательно';
+  }
+
+  @override
+  String documentFieldParagraph(String paragraph) {
+    return 'Если оставить пустым, абзац $paragraph не войдёт в документ.';
+  }
+
+  @override
+  String get documentFieldEmpty => 'Без этого поля документ не сформировать';
+
+  @override
+  String get documentFieldBadDate => 'Проверьте дату: такой нет';
+
+  @override
+  String get documentFieldBadNumber => 'Введите только цифры';
+
+  @override
+  String get documentFieldRejected => 'Проверьте это поле';
+
+  @override
+  String get documentPiiBanner =>
+      'Данные попадут только в этот документ и не сохраняются в приложении.';
+
+  @override
+  String get documentWaitTitle => 'Шаблона пока нет';
+
+  @override
+  String get documentWaitText =>
+      'Документ входит в план, но его шаблон ещё проверяет юрист.';
+
+  @override
+  String get documentBuild => 'Сформировать документ';
+
+  @override
+  String get documentShare => 'Поделиться';
+
+  @override
+  String get documentDownload => 'Скачать .docx';
+
+  @override
+  String get documentBuildFailed =>
+      'Не удалось собрать документ. Проверьте интернет и повторите';
+
+  @override
+  String get documentFileFailed =>
+      'Файл не сохранился. Повторите или выберите «Поделиться»';
+
+  @override
+  String get documentLoadErrorTitle => 'Не удалось открыть документ';
+
+  @override
+  String get documentLoadErrorText => 'Проверьте интернет и повторите';
+
+  @override
+  String get documentLoadErrorGoneText => 'Документ больше недоступен';
+
+  @override
+  String get documentBackToPlan => 'Вернуться к плану';
 }

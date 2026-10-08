@@ -40,6 +40,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     required this._logger,
   }) : super(PlanState(target: target)) {
     on<PlanRequested>(_onRequested, transformer: droppable());
+    on<PlanRefreshRequested>(_onRefreshRequested, transformer: droppable());
     on<PlanBackTapped>(_onBackTapped);
     on<PlanDocumentTapped>(_onDocumentTapped);
     on<PlanSituationChangedTapped>(_onSituationChangedTapped);
@@ -89,11 +90,53 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     );
   }
 
+  Future<void> _onRefreshRequested(
+    PlanRefreshRequested event,
+    Emitter<PlanState> emit,
+  ) async {
+    if (state.phase != PlanScreenPhase.plan) return;
+
+    _loadPlan.forget();
+    final result = await _loadPlan(state.target);
+    if (isClosed) return;
+
+    result.fold(
+      onSuccess: (outcome) => switch (outcome) {
+        PlanReady(:final data) => emit(state.copyWith(data: data)),
+        PlanStopped() || PlanNotAvailable() => _logger.info(
+          'S8: после S9 ход не план — показанный план остаётся',
+        ),
+      },
+      onFailure: (failure) => _logger.info(
+        'S8: план после S9 не перечитался — ${failure.runtimeType}',
+      ),
+    );
+  }
+
   void _onBackTapped(PlanBackTapped event, Emitter<PlanState> emit) =>
       addUiCommand(const PlanOpenCaseCommand());
 
   void _onDocumentTapped(PlanDocumentTapped event, Emitter<PlanState> emit) =>
-      addUiCommand(PlanOpenDocumentCommand(event.templateId));
+      _openDocument(event.templateId);
+
+  /// S9 с шагом для подзаголовка — первым, где документ стоит. Одна точка
+  /// для строки документа, тоста «Открыть» и «Дозаполнить».
+  void _openDocument(String templateId) {
+    final step = state.data?.groups
+        .expand((group) => group.steps)
+        .where(
+          (step) => step.documents.any((doc) => doc.templateId == templateId),
+        )
+        .firstOrNull;
+
+    addUiCommand(
+      PlanOpenDocumentCommand(
+        templateId,
+        stepNumber: step?.number,
+        stepTitle: step?.title,
+      ),
+    );
+  }
 
   void _onSituationChangedTapped(
     PlanSituationChangedTapped event,
@@ -161,7 +204,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     Emitter<PlanState> emit,
   ) {
     final first = state.bundle?.missing.firstOrNull;
-    if (first != null) addUiCommand(PlanOpenDocumentCommand(first.templateId));
+    if (first != null) _openDocument(first.templateId);
   }
 
   Future<void> _onDownloadRequested(

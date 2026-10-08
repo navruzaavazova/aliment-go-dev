@@ -6,6 +6,7 @@ import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
+import 'package:case_data/domain/failures/field_validation_failure.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -123,6 +124,96 @@ void main() {
       );
     },
   );
+
+  group('patchFacts — 422 (D61)', () {
+    When<Future<CaseResponse>> whenPatch() => when(
+      () => remote.patchFacts(
+        caseId: caseId,
+        patch: any(named: 'patch'),
+      ),
+    );
+
+    Future<void> patch() => repository.patchFacts(
+      caseId: caseId,
+      patch: FactsPatch.fromPaths(const {'debtor_profile.known_property': '0'}),
+    );
+
+    test(
+      'validation_error — FieldValidationFailure с текстами у полей',
+      () async {
+        whenPatch().thenThrow(
+          const ServerFailure<ServerError>(
+            statusCode: 422,
+            model: ServerError(
+              message: 'Request validation failed',
+              code: 'validation_error',
+              details: {
+                'code': 'validation_error',
+                'fields': ['debtor_profile.known_property', 'debtor.address'],
+                'field_messages': {
+                  'debtor_profile.known_property': 'Опишите имущество',
+                  'broken': 1,
+                },
+              },
+            ),
+          ),
+        );
+
+        await expectLater(
+          patch(),
+          throwsA(
+            FieldValidationFailure(
+              message: 'Request validation failed',
+              fields: const ['debtor_profile.known_property', 'debtor.address'],
+              fieldMessages: const {
+                'debtor_profile.known_property': 'Опишите имущество',
+              },
+            ),
+          ),
+        );
+      },
+    );
+
+    test('validation_error без field_messages — пустые тексты', () async {
+      whenPatch().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 422,
+          model: ServerError(
+            message: 'invalid',
+            code: 'validation_error',
+            details: {
+              'fields': ['a.b'],
+            },
+          ),
+        ),
+      );
+
+      await expectLater(
+        patch(),
+        throwsA(
+          isA<FieldValidationFailure>()
+              .having((f) => f.fields, 'fields', ['a.b'])
+              .having((f) => f.fieldMessages, 'fieldMessages', isEmpty),
+        ),
+      );
+    });
+
+    test('422 FastAPI без кода и другие статусы — как пришли', () async {
+      const fastApi = ServerFailure<ServerError>(
+        statusCode: 422,
+        model: ServerError(message: 'field required'),
+      );
+      whenPatch().thenThrow(fastApi);
+      await expectLater(patch(), throwsA(fastApi));
+
+      const server = ServerFailure<ServerError>(
+        statusCode: 500,
+        model: ServerError(message: 'boom', code: 'validation_error'),
+      );
+      whenPatch().thenThrow(server);
+      await expectLater(patch(), throwsA(server));
+    });
+  });
 
   group('getCase', () {
     test('дело с подачами и текстом ситуации', () async {

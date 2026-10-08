@@ -9,11 +9,18 @@ final class PlanOpenCaseCommand extends PlanCommand {
   const PlanOpenCaseCommand();
 }
 
-/// На S9 к документу [templateId].
+/// На S9 к документу [templateId]. Шаг — первый в плане, где документ
+/// стоит; `null` — ни в одном.
 final class PlanOpenDocumentCommand extends PlanCommand {
-  const PlanOpenDocumentCommand(this.templateId);
+  const PlanOpenDocumentCommand(
+    this.templateId, {
+    this.stepNumber,
+    this.stepTitle,
+  });
 
   final String templateId;
+  final int? stepNumber;
+  final String? stepTitle;
 }
 
 /// S5 поверх S8 по делу с прошлым текстом ситуации (D58): «Ситуация
