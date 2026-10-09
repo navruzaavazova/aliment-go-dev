@@ -33,6 +33,14 @@ abstract interface class PlanRouter {
     DateTime? planCreatedAt,
   });
 
+  /// «Мои подачи» поверх S8 (AG-0023); [caseTitle] — подзаголовок шапки,
+  /// пока дело грузится. `true` — подачи меняли или на S9 что-то
+  /// сохранили: план перечитать (D61).
+  Future<bool> openSubmissions(
+    BuildContext context, {
+    required String caseTitle,
+  });
+
   /// «Как найти юриста» (⏳ Q40).
   void findLawyer(BuildContext context);
 }

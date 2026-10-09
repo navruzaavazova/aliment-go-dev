@@ -53,7 +53,6 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     required this._saveDocument,
     required this._shareDocument,
     required this._shareFiles,
-    required this._resolver,
     required this._logger,
   }) : super(DocumentState(target: target)) {
     on<DocumentRequested>(_onRequested, transformer: droppable());
@@ -64,6 +63,8 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     on<DocumentMarkTapped>(_onMarkTapped);
     on<DocumentMarkFinished>(_onMarkFinished);
     on<DocumentBackTapped>(_onBackTapped);
+    on<DocumentSubmissionsTapped>(_onSubmissionsTapped);
+    on<DocumentSubmissionsClosed>(_onSubmissionsClosed);
   }
 
   final LoadDocumentUseCase _loadDocument;
@@ -75,7 +76,6 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
 
   /// Тот же сервис, что у [_shareDocument]: удаляет его временный файл.
   final ShareFileService _shareFiles;
-  final DeadlineResolver _resolver;
   final Logger _logger;
 
   Future<void> _onRequested(
@@ -90,33 +90,42 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
 
     result.fold(
       onSuccess: (outcome) => switch (outcome) {
-        DocumentWaiting(:final passport, :final item) => emit(
+        DocumentWaiting(:final passport, :final item, :final caseTitle) => emit(
           state.copyWith(
             phase: DocumentPhase.wait,
             passport: passport,
             item: item,
+            caseTitle: caseTitle,
           ),
         ),
-        DocumentNeedsFields(:final passport, :final item, :final fields) =>
+        DocumentNeedsFields(
+          :final passport,
+          :final item,
+          :final caseTitle,
+          :final fields,
+        ) =>
           emit(
             state.copyWith(
               phase: DocumentPhase.fill,
               passport: passport,
               item: item,
+              caseTitle: caseTitle,
               fields: fields,
             ),
           ),
         DocumentRendered(
           :final passport,
           :final item,
+          :final caseTitle,
           :final file,
           :final submission,
+          :final track,
         ) =>
           emit(
             state
-                .copyWith(passport: passport, item: item)
+                .copyWith(passport: passport, item: item, caseTitle: caseTitle)
                 .withFile(file)
-                .withSubmission(submission, due: _dueOf(submission)),
+                .withSubmission(submission, due: track?.dueAt),
           ),
       },
       onFailure: (failure) {
@@ -350,16 +359,26 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     Emitter<DocumentState> emit,
   ) {
     switch (event.outcome) {
-      case SubmissionMarked(:final caseEntity, :final submission):
-        // S9 — по правилу из дела, как S8 после перечитывания (D62).
+      case SubmissionMarked(:final caseEntity):
+        // S9 — по правилу из дела, как S8 после перечитывания (D62);
+        // срок — трек бэкенда (D63).
         final shown = _markedSubmission(caseEntity);
         emit(
           state
               .copyWith(changed: true)
-              .withSubmission(shown, due: _dueOf(shown)),
+              .withSubmission(shown, due: caseEntity.trackOf(shown?.id)?.dueAt),
         );
-        // Тост — про то, что отметили сейчас, а не про последнюю в деле.
-        addUiCommand(DocumentMarkedToast(dueDate: _dueOf(submission)));
+        // Тост — про то, что отметили сейчас: подача дописывается в конец
+        // `facts.submissions` (D62), её трек — последний записанный.
+        final marked = caseEntity.trackOf(
+          caseEntity.facts.submissions.lastOrNull?.id,
+        );
+        addUiCommand(
+          DocumentMarkedToast(
+            dueDate: marked?.dueAt,
+            isDecision: marked?.deadlineKind == TrackDeadlineKind.calendarDays,
+          ),
+        );
       case SubmissionMarkCaseGone():
         _logger.info('S9: ${state.target.templateId} — дела нет при отметке');
         emit(state.copyWith(phase: DocumentPhase.loadError, canRetry: false));
@@ -384,19 +403,26 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
           );
   }
 
-  /// «Ответ до» по подаче: срок шага от вручения (D62). Только рабочие
-  /// дни: тексты S9 для суток («Решение ждём до D») — в задаче экрана
-  /// «Мои подачи» (AG-0023, PR B); до неё у суток подписи нет, как в D62.
-  DateTime? _dueOf(Submission? submission) {
-    final deadline = state.target.deadline;
-    final deliveredAt = submission?.deliveredAt;
-    if (deadline == null ||
-        deadline.kind != DeadlineKind.workingDays ||
-        deliveredAt == null) {
-      return null;
-    }
+  /// Плашка «Мои подачи» на S9-submitted (AG-0023).
+  void _onSubmissionsTapped(
+    DocumentSubmissionsTapped event,
+    Emitter<DocumentState> emit,
+  ) {
+    final caseTitle = state.caseTitle;
+    if (!state.isSubmitted || caseTitle == null) return;
 
-    return _resolver.dueAfterDelivery(deadline, deliveredAt);
+    addUiCommand(DocumentOpenSubmissionsCommand(caseTitle));
+  }
+
+  /// С «Мои подачи» вернулись: подачи меняли — S9 перечитать, S8 тоже.
+  void _onSubmissionsClosed(
+    DocumentSubmissionsClosed event,
+    Emitter<DocumentState> emit,
+  ) {
+    if (!event.changed) return;
+
+    emit(state.copyWith(changed: true));
+    add(const DocumentRequested());
   }
 
   void _onBackTapped(DocumentBackTapped event, Emitter<DocumentState> emit) {

@@ -15,6 +15,11 @@ final class PlanRefreshRequested extends PlanEvent {
   const PlanRefreshRequested();
 }
 
+/// Строка «Мои подачи» над шагами (AG-0023).
+final class PlanSubmissionsTapped extends PlanEvent {
+  const PlanSubmissionsTapped();
+}
+
 /// «Назад» в шапке, системная «назад», «Вернуться к делу» на ошибке.
 final class PlanBackTapped extends PlanEvent {
   const PlanBackTapped();

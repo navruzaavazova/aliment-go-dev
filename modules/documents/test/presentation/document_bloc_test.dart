@@ -57,6 +57,7 @@ void main() {
       DocumentFixture.passport,
       fields: DocumentFixture.arrestFields,
       item: DocumentFixture.item,
+      caseTitle: DocumentFixture.caseTitle,
     ),
   );
 
@@ -80,6 +81,7 @@ void main() {
           const DocumentWaiting(
             DocumentFixture.waitPassport,
             item: DocumentFixture.item,
+            caseTitle: DocumentFixture.caseTitle,
           ),
         );
 
@@ -105,6 +107,7 @@ void main() {
           DocumentFixture.passport,
           file: DocumentFixture.file,
           item: DocumentFixture.item,
+          caseTitle: DocumentFixture.caseTitle,
         ),
       );
 
@@ -125,6 +128,7 @@ void main() {
         const DocumentWaiting(
           DocumentFixture.waitPassport,
           item: DocumentFixture.item,
+          caseTitle: DocumentFixture.caseTitle,
         ),
       );
       bloc.add(const DocumentRequested());
@@ -228,6 +232,7 @@ void main() {
           DocumentFixture.passport,
           fields: DocumentFixture.piiFields,
           item: DocumentFixture.item,
+          caseTitle: DocumentFixture.caseTitle,
         ),
         kind: DocumentTargetKind.pii,
       );
@@ -390,6 +395,7 @@ void main() {
           DocumentFixture.passport,
           fields: DocumentFixture.piiFields,
           item: DocumentFixture.item,
+          caseTitle: DocumentFixture.caseTitle,
         ),
         kind: DocumentTargetKind.pii,
       );
@@ -425,6 +431,7 @@ void main() {
         DocumentFixture.passport,
         file: DocumentFixture.file,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
 
@@ -555,6 +562,7 @@ void main() {
         DocumentFixture.passport,
         fields: DocumentFixture.piiFields,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
       kind: DocumentTargetKind.pii,
     );

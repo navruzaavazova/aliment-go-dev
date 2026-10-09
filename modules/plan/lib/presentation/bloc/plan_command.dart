@@ -4,6 +4,13 @@ sealed class PlanCommand extends UiCommand {
   const PlanCommand();
 }
 
+/// «Мои подачи» по делу [caseTitle] (AG-0023).
+final class PlanOpenSubmissionsCommand extends PlanCommand {
+  const PlanOpenSubmissionsCommand(this.caseTitle);
+
+  final String caseTitle;
+}
+
 /// К делу S3: «Назад», ход без плана и стопа, `404`.
 final class PlanOpenCaseCommand extends PlanCommand {
   const PlanOpenCaseCommand();

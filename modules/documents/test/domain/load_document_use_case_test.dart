@@ -89,6 +89,7 @@ void main() {
         ),
         fields: DocumentFixture.arrestFields,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
   });

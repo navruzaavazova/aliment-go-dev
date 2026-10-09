@@ -81,6 +81,22 @@ class FakePlanRouter implements PlanRouter {
     return documentChanged;
   }
 
+  /// Название дела каждого открытия «Мои подачи» (AG-0023).
+  final List<String> submissions = <String>[];
+
+  /// Что вернут «Мои подачи»: `true` — подачи меняли.
+  bool submissionsChanged = false;
+
+  @override
+  Future<bool> openSubmissions(
+    BuildContext context, {
+    required String caseTitle,
+  }) async {
+    submissions.add(caseTitle);
+
+    return submissionsChanged;
+  }
+
   @override
   void findLawyer(BuildContext context) => lawyerCalls++;
 }

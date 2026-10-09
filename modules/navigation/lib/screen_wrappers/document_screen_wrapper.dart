@@ -17,6 +17,8 @@ class DocumentScreenWrapper extends StatelessWidget {
     this.stepTitle,
     this.deadline,
     this.planCreatedAt,
+    this.turnId,
+    this.entry = DocumentEntry.plan,
     super.key,
   });
 
@@ -27,6 +29,12 @@ class DocumentScreenWrapper extends StatelessWidget {
   final Deadline? deadline;
   final DateTime? planCreatedAt;
 
+  /// Ход плана — S9-submitted открывает с ним «Мои подачи» (AG-0023).
+  final String? turnId;
+
+  /// Откуда открыт: план, «Мои подачи» со шагом или «из каталога».
+  final DocumentEntry entry;
+
   @override
   Widget build(BuildContext context) => DocumentScreen(
     target: DocumentTarget(
@@ -36,6 +44,8 @@ class DocumentScreenWrapper extends StatelessWidget {
       stepTitle: stepTitle,
       deadline: deadline,
       planCreatedAt: planCreatedAt,
+      turnId: turnId,
+      entry: entry,
     ),
     router: const DocumentRouterImpl(),
   );

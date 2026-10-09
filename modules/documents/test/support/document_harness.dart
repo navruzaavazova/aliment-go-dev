@@ -35,6 +35,23 @@ class FakeDocumentRouter implements DocumentRouter {
     return nextMark;
   }
 
+  /// Открытия «Мои подачи»: название дела.
+  final List<String> submissions = <String>[];
+
+  /// Что вернут «Мои подачи»: `true` — подачи меняли.
+  bool submissionsChanged = false;
+
+  @override
+  Future<bool> openSubmissions(
+    BuildContext context, {
+    required DocumentTarget target,
+    required String caseTitle,
+  }) async {
+    submissions.add(caseTitle);
+
+    return submissionsChanged;
+  }
+
   @override
   void back(BuildContext context, {required bool changed}) =>
       backs.add(changed);

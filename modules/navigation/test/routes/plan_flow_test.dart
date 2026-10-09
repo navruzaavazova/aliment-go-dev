@@ -21,6 +21,9 @@ class _ResultServer extends Fake implements RestClientService {
   final List<Object?> bodies = <Object?>[];
   final List<Object?> patches = <Object?>[];
   final List<Object?> submissions = <Object?>[];
+
+  /// Треки подач дела (AG-0023); пусто — у подач нет сроков.
+  final List<Object?> tracks = <Object?>[];
   int turnRequests = 0;
 
   static const _missingField = <String, dynamic>{
@@ -126,6 +129,7 @@ class _ResultServer extends Fake implements RestClientService {
       'situation': {'text': 'Пристав не отвечает полгода.'},
       'submissions': submissions,
     },
+    'submission_tracks': tracks,
   };
 
   static const _catalog = <String, dynamic>{
@@ -440,6 +444,94 @@ void main() {
         CasesStubRoute.name,
         CaseHubStubRoute.name,
       ]);
+    });
+  });
+
+  group('«Мои подачи» (AG-0023)', () {
+    void seedSubmission() {
+      server.submissions.add(<String, dynamic>{
+        'id': 'sub-1',
+        'template_id': 'req_ip_status_info',
+        'submitted_at': '2026-09-18',
+        'channel': 'in_person',
+        'delivered_at': '2026-09-18',
+        'response': 'none',
+      });
+      server.tracks.add(<String, dynamic>{
+        'submission_id': 'sub-1',
+        'state': 'waiting',
+        'deadline_kind': 'working_days',
+        'deadline_from': 'delivery',
+        'deadline_total': 16,
+        'elapsed': 14,
+        'due_at': '2026-10-12',
+        'exit_template_id': null,
+        'exit_in_plan': false,
+      });
+    }
+
+    testWidgets('S8 → строка → «Мои подачи» → правка → назад до S8', (
+      tester,
+    ) async {
+      seedSubmission();
+      final router = await pumpPlan(tester, 'turn-ready');
+
+      expect(find.text('1 ждёт ответа · ближайший 12 октября'), findsOneWidget);
+      await tester.tap(find.text('Мои подачи'));
+      await frames(tester);
+
+      expect(stackOf(router), <String?>[
+        CasesStubRoute.name,
+        PlanRoute.name,
+        MySubmissionsRoute.name,
+      ]);
+      final args = router.current.args! as MySubmissionsRouteArgs;
+      expect(args.turnId, 'turn-ready');
+      expect(args.caseTitle, 'Иванов И. И.');
+      expect(find.text('Активные 1'), findsOneWidget);
+
+      await tester.tap(find.text('Заявление о ходе производства'));
+      await frames(tester);
+
+      expect(router.current.name, SubmissionFormRoute.name);
+      expect(find.text('Подача'), findsOneWidget);
+      expect(find.text('Удалить подачу'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await frames(tester);
+      expect(router.current.name, MySubmissionsRoute.name);
+
+      final turnRequests = server.turnRequests;
+      await tester.binding.handlePopRoute();
+      await frames(tester);
+
+      expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+      // Ничего не меняли — план не перечитан.
+      expect(server.turnRequests, turnRequests);
+    });
+
+    testWidgets('«Отметить подачу» — каталог S4.5a поверх «Мои подачи»', (
+      tester,
+    ) async {
+      seedSubmission();
+      final router = await pumpPlan(tester, 'turn-ready');
+      await tester.tap(find.text('Мои подачи'));
+      await frames(tester);
+
+      await tester.tap(find.text('Отметить подачу'));
+      await frames(tester);
+
+      expect(router.current.name, SubmissionDocumentPickerRoute.name);
+      expect(
+        (router.current.args! as SubmissionDocumentPickerRouteArgs).caseId,
+        'case-1',
+      );
+    });
+
+    testWidgets('подач нет — строки на S8 нет', (tester) async {
+      await pumpPlan(tester, 'turn-ready');
+
+      expect(find.text('Мои подачи'), findsNothing);
     });
   });
 }

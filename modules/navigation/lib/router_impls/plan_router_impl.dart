@@ -14,9 +14,12 @@ import 'package:situation/situation.dart';
 /// S9 — поверх S8, назад с флагом изменений (D61). «Как найти юриста» —
 /// заглушка: куда вести — ⏳ Q40.
 class PlanRouterImpl implements PlanRouter {
-  const PlanRouterImpl({required this.caseId});
+  const PlanRouterImpl({required this.caseId, required this.turnId});
 
   final String caseId;
+
+  /// Ход плана — S9 и «Мои подачи» открывают с ним выходы «в плане».
+  final String turnId;
 
   @override
   void openCase(BuildContext context) => unawaited(
@@ -63,6 +66,22 @@ class PlanRouterImpl implements PlanRouter {
           stepTitle: stepTitle,
           deadline: deadline,
           planCreatedAt: planCreatedAt,
+          turnId: turnId,
+        ),
+      ) ??
+      false;
+
+  /// «Мои подачи» поверх S8 (AG-0023); `true` — план перечитать.
+  @override
+  Future<bool> openSubmissions(
+    BuildContext context, {
+    required String caseTitle,
+  }) async =>
+      await context.router.push<bool>(
+        MySubmissionsRoute(
+          caseId: caseId,
+          caseTitle: caseTitle,
+          turnId: turnId,
         ),
       ) ??
       false;

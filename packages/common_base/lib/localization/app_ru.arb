@@ -1820,5 +1820,466 @@
   "documentBackToPlan": "Вернуться к плану",
   "@documentBackToPlan": {
     "description": "S9 (SPEC AG-0021): кнопка на ошибке открытия. ⏳ продукт."
+  },
+  "submissionsTitle": "Мои подачи",
+  "@submissionsTitle": {
+    "description": "«Мои подачи» (AG-0023): заголовок шапки, строка входа на S8 и S9-submitted."
+  },
+  "submissionsTabActive": "Активные",
+  "@submissionsTabActive": {
+    "description": "«Мои подачи» (AG-0023): вкладка без счётчика (0)."
+  },
+  "submissionsTabActiveCount": "Активные {count}",
+  "@submissionsTabActiveCount": {
+    "description": "«Мои подачи» (AG-0023): вкладка со счётчиком.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submissionsTabAnswered": "С ответом",
+  "@submissionsTabAnswered": {
+    "description": "«Мои подачи» (AG-0023): вкладка без счётчика (0)."
+  },
+  "submissionsTabAnsweredCount": "С ответом {count}",
+  "@submissionsTabAnsweredCount": {
+    "description": "«Мои подачи» (AG-0023): вкладка со счётчиком.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submissionsTabAll": "Все",
+  "@submissionsTabAll": {
+    "description": "«Мои подачи» (AG-0023): вкладка «Все» — без счётчика."
+  },
+  "submissionsMark": "Отметить подачу",
+  "@submissionsMark": {
+    "description": "«Мои подачи» (AG-0023): липкая кнопка и действие пустого состояния."
+  },
+  "submissionsEmptyTitle": "Подач пока нет",
+  "@submissionsEmptyTitle": {
+    "description": "«Мои подачи» (AG-0023): нет подач — заголовок EmptyState."
+  },
+  "submissionsEmptyText": "Подали документ из плана — отметьте дату. С неё начнём считать срок ответа пристава.",
+  "@submissionsEmptyText": {
+    "description": "«Мои подачи» (AG-0023): нет подач — текст EmptyState."
+  },
+  "submissionsEmptyActive": "Сейчас ничего не ждём. Ответы — во вкладке «С ответом».",
+  "@submissionsEmptyActive": {
+    "description": "«Мои подачи» (AG-0023): пустая вкладка «Активные»."
+  },
+  "submissionsEmptyAnswered": "Ответов пока нет. Когда пристав ответит, нажмите на подачу и отметьте ответ.",
+  "@submissionsEmptyAnswered": {
+    "description": "«Мои подачи» (AG-0023): пустая вкладка «С ответом»."
+  },
+  "submissionsOfflineTitle": "Нет связи",
+  "@submissionsOfflineTitle": {
+    "description": "«Мои подачи» (AG-0023): нет сети, кэша нет — заголовок."
+  },
+  "submissionsOfflineText": "Подачи загрузятся, когда интернет вернётся.",
+  "@submissionsOfflineText": {
+    "description": "«Мои подачи» (AG-0023): нет сети — текст."
+  },
+  "submissionsServerTitle": "Не удалось загрузить подачи",
+  "@submissionsServerTitle": {
+    "description": "«Мои подачи» (AG-0023): 5xx — заголовок."
+  },
+  "submissionsServerText": "Попробуйте ещё раз через минуту.",
+  "@submissionsServerText": {
+    "description": "«Мои подачи» (AG-0023): 5xx — текст."
+  },
+  "submissionsNotFoundTitle": "Дело не найдено",
+  "@submissionsNotFoundTitle": {
+    "description": "«Мои подачи» (AG-0023): 404 — заголовок."
+  },
+  "submissionsNotFoundText": "Его удалили или открыли по старой ссылке.",
+  "@submissionsNotFoundText": {
+    "description": "«Мои подачи» (AG-0023): 404 — текст."
+  },
+  "submissionsNotFoundAction": "К списку дел",
+  "@submissionsNotFoundAction": {
+    "description": "«Мои подачи» (AG-0023): 404 — действие, ведёт на S2."
+  },
+  "submissionsDeletedToast": "Подача удалена",
+  "@submissionsDeletedToast": {
+    "description": "«Мои подачи» (AG-0023): тост после удаления подачи."
+  },
+  "submissionsGoneToast": "Этой подачи уже нет — список обновили",
+  "@submissionsGoneToast": {
+    "description": "«Мои подачи» (AG-0023): тост — 404 на правке или удалении. Черновик — ⏳ Q24 (AG-0023)."
+  },
+  "submissionsSubmittedInPerson": "Подано лично {date}",
+  "@submissionsSubmittedInPerson": {
+    "description": "«Мои подачи» (AG-0023): подзаголовок карточки — лично.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
+  "submissionsSubmittedByPost": "Почтой {date}",
+  "@submissionsSubmittedByPost": {
+    "description": "«Мои подачи» (AG-0023): подзаголовок карточки — почтой, вручено.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
+  "submissionsSentByPost": "Почтой · отправлено {date}",
+  "@submissionsSentByPost": {
+    "description": "«Мои подачи» (AG-0023): подзаголовок карточки — почтой, в пути.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
+  "submissionsSubtitleWithAnswer": "{submitted} · {answer}",
+  "@submissionsSubtitleWithAnswer": {
+    "description": "«Мои подачи» (AG-0023): подзаголовок карточки с ответом: «Подано лично D · ответ D».",
+    "placeholders": {
+      "submitted": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "submissionsAnswerReply": "ответ {date}",
+  "@submissionsAnswerReply": {
+    "description": "«Мои подачи» (AG-0023): ответ в подзаголовке.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
+  "submissionsAnswerRefusal": "отказ {date}",
+  "@submissionsAnswerRefusal": {
+    "description": "«Мои подачи» (AG-0023): отказ в подзаголовке.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
+  "submissionsAnswerDecision": "определение {date}",
+  "@submissionsAnswerDecision": {
+    "description": "«Мои подачи» (AG-0023): мотивированное определение (5.35.1 КоАП) в подзаголовке.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
+  "submissionsAnswerResolution": "постановление {date}",
+  "@submissionsAnswerResolution": {
+    "description": "«Мои подачи» (AG-0023): отказ в возбуждении УД (157 УК) в подзаголовке.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
+  "submissionsStatusWaiting": "Ждём",
+  "@submissionsStatusWaiting": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsStatusCheck": "Проверка",
+  "@submissionsStatusCheck": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsStatusOverdue": "Срок вышел",
+  "@submissionsStatusOverdue": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsStatusInTransit": "В пути",
+  "@submissionsStatusInTransit": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsStatusRefusal": "Отказ",
+  "@submissionsStatusRefusal": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsStatusDecision": "Определение",
+  "@submissionsStatusDecision": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsStatusFormalReply": "Отписка",
+  "@submissionsStatusFormalReply": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsStatusReply": "Ответ",
+  "@submissionsStatusReply": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsStatusFulfilled": "Выполнено",
+  "@submissionsStatusFulfilled": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsStatusSent": "Направлено",
+  "@submissionsStatusSent": {
+    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  },
+  "submissionsElapsedWorkingDays": "{total, plural, one{{elapsed} из {total} рабочего дня} few{{elapsed} из {total} рабочих дней} many{{elapsed} из {total} рабочих дней} other{{elapsed} из {total} рабочих дней}}",
+  "@submissionsElapsedWorkingDays": {
+    "description": "«Мои подачи» (AG-0023): мета под прогрессом — рабочие дни.",
+    "placeholders": {
+      "elapsed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "submissionsElapsedCalendarDays": "{elapsed} из {total} суток",
+  "@submissionsElapsedCalendarDays": {
+    "description": "«Мои подачи» (AG-0023): мета под прогрессом — сутки.",
+    "placeholders": {
+      "elapsed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "submissionsResponseDue": "ответ до {date}",
+  "@submissionsResponseDue": {
+    "description": "«Мои подачи» (AG-0023): мета справа — ждём ответа.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "submissionsDecisionDue": "решение до {date}",
+  "@submissionsDecisionDue": {
+    "description": "«Мои подачи» (AG-0023): мета справа — проверка 157 УК.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "submissionsResponseOverdue": "ответ был нужен до {date}",
+  "@submissionsResponseOverdue": {
+    "description": "«Мои подачи» (AG-0023): мета справа — срок вышел.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "submissionsDecisionOverdue": "решение было нужно до {date}",
+  "@submissionsDecisionOverdue": {
+    "description": "«Мои подачи» (AG-0023): мета справа — срок проверки 157 УК вышел.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "submissionsAppealDue": "жалобу — до {date}",
+  "@submissionsAppealDue": {
+    "description": "«Мои подачи» (AG-0023): мета справа — идёт срок жалобы на отказ.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "submissionsCourtAppealDue": "жалобу в суд — до {date}",
+  "@submissionsCourtAppealDue": {
+    "description": "«Мои подачи» (AG-0023): мета справа — идёт срок жалобы на определение.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "submissionsCheckNote": "Обычно 3 суток. Могут продлить до 10, прокурор — до 30.",
+  "@submissionsCheckNote": {
+    "description": "«Мои подачи» (AG-0023): подпись карточки «Проверка» 157 УК."
+  },
+  "submissionsInTransitNote": "Вручения ещё не было — срок не идёт.",
+  "@submissionsInTransitNote": {
+    "description": "«Мои подачи» (AG-0023): подпись карточки «В пути»."
+  },
+  "submissionsSentNote": "Сроки не отслеживаем — просто направляем.",
+  "@submissionsSentNote": {
+    "description": "«Мои подачи» (AG-0023): подпись карточки «Направлено»."
+  },
+  "submissionsAppealExpired": "Срок жалобы истёк {date}",
+  "@submissionsAppealExpired": {
+    "description": "«Мои подачи» (AG-0023): подпись карточки — срок жалобы истёк.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "submissionsExitOverdue": "Ответа нет в срок — основание для жалобы начальнику ОСП.",
+  "@submissionsExitOverdue": {
+    "description": "«Мои подачи» (AG-0023): строка-выход «Срок вышел»."
+  },
+  "submissionsExitOverdueDecision": "Постановления нет в срок — основание для жалобы прокурору.",
+  "@submissionsExitOverdueDecision": {
+    "description": "«Мои подачи» (AG-0023): строка-выход «Срок вышел» по 157 УК."
+  },
+  "submissionsExitFormalReply": "Отписка — основание для жалобы начальнику ОСП.",
+  "@submissionsExitFormalReply": {
+    "description": "«Мои подачи» (AG-0023): строка-выход «Отписка»."
+  },
+  "submissionsExitRefusal": "{days, plural, one{Жалоба на отказ — в течение {days} рабочего дня.} few{Жалоба на отказ — в течение {days} рабочих дней.} many{Жалоба на отказ — в течение {days} рабочих дней.} other{Жалоба на отказ — в течение {days} рабочих дней.}}",
+  "@submissionsExitRefusal": {
+    "description": "«Мои подачи» (AG-0023): строка-выход «Отказ».",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "submissionsExitUnmotivated": "Отказ без обоснования — жалоба по линии ФССП.",
+  "@submissionsExitUnmotivated": {
+    "description": "«Мои подачи» (AG-0023): строка-выход — немотивированный отказ."
+  },
+  "submissionsExitMotivated": "Жалоба в районный суд. Срок в сутках, выходные считаются.",
+  "@submissionsExitMotivated": {
+    "description": "«Мои подачи» (AG-0023): строка-выход — мотивированное определение 5.35.1 КоАП."
+  },
+  "submissionsExitResolution": "Обжаловать можно в любое время — прокурору или в суд.",
+  "@submissionsExitResolution": {
+    "description": "«Мои подачи» (AG-0023): строка-выход — отказ в возбуждении УД по 157 УК."
+  },
+  "submissionsExitInPlan": "{text} Документ добавлен в план.",
+  "@submissionsExitInPlan": {
+    "description": "«Мои подачи» (AG-0023): строка-выход, когда документ-выход в плане; без него — текст как есть (SPEC §3.2).",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "submissionsOpenComplaint": "Открыть жалобу",
+  "@submissionsOpenComplaint": {
+    "description": "«Мои подачи» (AG-0023): кнопка карточки «Срок вышел»."
+  },
+  "submissionsOpenExit": "Открыть",
+  "@submissionsOpenExit": {
+    "description": "«Мои подачи» (AG-0023): действие строки-выхода."
+  },
+  "submissionsResponseArrived": "Ответ пришёл — отметить",
+  "@submissionsResponseArrived": {
+    "description": "«Мои подачи» (AG-0023): ссылка карточки «Срок вышел»."
+  },
+  "submissionsAddDelivery": "Добавить дату вручения",
+  "@submissionsAddDelivery": {
+    "description": "«Мои подачи» (AG-0023): ссылка карточки «В пути»."
+  },
+  "planSubmissionsOverdue": "{count, plural, one{Срок ответа вышел · {count} подача} few{Срок ответа вышел · {count} подачи} many{Срок ответа вышел · {count} подач} other{Срок ответа вышел · {count} подачи}}",
+  "@planSubmissionsOverdue": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись, когда у подачи вышел срок ответа — строка в ошибке.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSubmissionsWaiting": "{count, plural, one{{count} ждёт ответа} few{{count} ждут ответа} many{{count} ждут ответа} other{{count} ждут ответа}}",
+  "@planSubmissionsWaiting": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись без ближайшего срока (письма в пути).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSubmissionsWaitingNearest": "{count, plural, one{{count} ждёт ответа · ближайший {date}} few{{count} ждут ответа · ближайший {date}} many{{count} ждут ответа · ближайший {date}} other{{count} ждут ответа · ближайший {date}}}",
+  "@planSubmissionsWaitingNearest": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись — ближайший срок ответа.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "planSubmissionsWaitingAppeal": "{count, plural, one{{count} ждёт ответа · жалоба до {date}} few{{count} ждут ответа · жалоба до {date}} many{{count} ждут ответа · жалоба до {date}} other{{count} ждут ответа · жалоба до {date}}}",
+  "@planSubmissionsWaitingAppeal": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись — ближе всех срок жалобы.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "planSubmissionsAppeal": "Жалоба до {date}",
+  "@planSubmissionsAppeal": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись — ответа никто не ждёт, идёт срок жалобы. Черновик — ⏳ Q24 (AG-0023).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "documentMarkBannerCalendar": "После подачи отметьте дату — с неё пойдёт отсчёт {days} суток.",
+  "@documentMarkBannerCalendar": {
+    "description": "S9-ready: плашка «Отметить» — срок шага в сутках от вручения (SPEC AG-0023 §6.1).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "documentMarkBannerNoDeadline": "После подачи отметьте дату — сохраним подачу в «Мои подачи».",
+  "@documentMarkBannerNoDeadline": {
+    "description": "S9-ready: плашка «Отметить» — у шага нет срока (SPEC AG-0023 §6.1)."
+  },
+  "documentMarkedToastDecision": "Подача отмечена. Решение ждём до {date}",
+  "@documentMarkedToastDecision": {
+    "description": "S9 после отметки: тост — срок в сутках, 157 УК (SPEC AG-0023 §6.1).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "19 октября"
+      }
+    }
+  },
+  "documentSubmissionsBanner": "Срок и ответ пристава отслеживаем в «Мои подачи».",
+  "@documentSubmissionsBanner": {
+    "description": "S9-submitted: плашка входа в «Мои подачи» (AG-0022 #mkafter, AG-0023)."
+  },
+  "documentSubmissionsOpen": "Открыть",
+  "@documentSubmissionsOpen": {
+    "description": "S9-submitted: действие плашки «Мои подачи»."
   }
 }

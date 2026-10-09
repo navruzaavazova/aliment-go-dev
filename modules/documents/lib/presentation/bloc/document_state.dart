@@ -43,6 +43,7 @@ class DocumentState extends Equatable {
     this.item,
     this.submission,
     this.submissionDue,
+    this.caseTitle,
   }) : fields = List.unmodifiable(fields),
        texts = Map.unmodifiable(texts),
        problems = Map.unmodifiable(problems),
@@ -88,22 +89,32 @@ class DocumentState extends Equatable {
   /// Подача по плану (D62); есть и документ собран — S9-submitted.
   final Submission? submission;
 
-  /// «Ответ до» по [submission]: срок шага `working_days` от вручения.
+  /// «Ответ до» по [submission] — `due_at` трека бэкенда (D63).
   final DateTime? submissionDue;
+
+  /// Название дела: шапка «из каталога» и «Мои подачи» (AG-0023).
+  final String? caseTitle;
 
   /// S9-submitted: документ собран и подан по этому плану.
   bool get isSubmitted => phase == DocumentPhase.ready && submission != null;
 
-  /// Сколько рабочих дней ждать ответа — число в плашке «Отметить».
-  /// Только `working_days` от вручения (D62), иначе `null`: плашка без числа.
-  int? get markDays {
-    final deadline = target.deadline;
+  /// Плашка «Отметить» на S9-ready: собран, не подан и не «из каталога».
+  bool get canMark =>
+      phase == DocumentPhase.ready && !isSubmitted && !target.isFromCatalog;
 
-    return deadline != null &&
-            deadline.kind == DeadlineKind.workingDays &&
-            deadline.from == DeadlineFrom.delivery
-        ? deadline.value
-        : null;
+  /// Срок шага для плашки «Отметить» (SPEC AG-0023 §6.1): рабочие дни или
+  /// сутки от вручения; шага без срока — «сохраним в «Мои подачи»»;
+  /// прочее — без числа.
+  MarkBannerKind get markBanner {
+    final deadline = target.deadline;
+    if (deadline == null) return MarkBannerKind.noDeadline;
+    if (deadline.from != DeadlineFrom.delivery) return MarkBannerKind.other;
+
+    return switch (deadline.kind) {
+      DeadlineKind.workingDays => MarkBannerKind.workingDays,
+      DeadlineKind.calendarDays => MarkBannerKind.calendarDays,
+      DeadlineKind.unknown => MarkBannerKind.other,
+    };
   }
 
   /// «НУЖНЫ ДАННЫЕ · N ПОЛЕЙ»: обязательные поля, которых бэкенду не
@@ -126,6 +137,7 @@ class DocumentState extends Equatable {
     bool? canRetry,
     bool? changed,
     CatalogItem? item,
+    String? caseTitle,
   }) => DocumentState(
     target: target,
     phase: phase ?? this.phase,
@@ -142,6 +154,7 @@ class DocumentState extends Equatable {
     item: item ?? this.item,
     submission: submission,
     submissionDue: submissionDue,
+    caseTitle: caseTitle ?? this.caseTitle,
   );
 
   /// Собрано: файл есть, байтов ещё нет.
@@ -159,6 +172,7 @@ class DocumentState extends Equatable {
     item: item,
     submission: submission,
     submissionDue: submissionDue,
+    caseTitle: caseTitle,
   );
 
   /// Подача по плану и срок ответа по ней; `null` — не подан.
@@ -179,6 +193,7 @@ class DocumentState extends Equatable {
         item: item,
         submission: submission,
         submissionDue: submission == null ? null : due,
+        caseTitle: caseTitle,
       );
 
   /// Байты файла и действие с ним.
@@ -201,6 +216,7 @@ class DocumentState extends Equatable {
     item: item,
     submission: submission,
     submissionDue: submissionDue,
+    caseTitle: caseTitle,
   );
 
   @override
@@ -220,6 +236,7 @@ class DocumentState extends Equatable {
     item,
     submission,
     submissionDue,
+    caseTitle,
   ];
 
   /// Без значений полей, файла и дат подачи: в них ПДн и реквизиты (D61).
@@ -231,3 +248,6 @@ class DocumentState extends Equatable {
       'bytes: ${bytes != null}, fileAction: $fileAction, changed: $changed, '
       'submitted: ${submission != null})';
 }
+
+/// Текст плашки «Отметить» по сроку шага.
+enum MarkBannerKind { workingDays, calendarDays, noDeadline, other }

@@ -16,6 +16,7 @@ class GlassPanel extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.radius = AlgShapes.radiusCard,
     this.isBlurred = true,
+    this.borderColor,
     super.key,
   });
 
@@ -23,6 +24,10 @@ class GlassPanel extends StatelessWidget {
   final EdgeInsets padding;
   final double radius;
   final bool isBlurred;
+
+  /// Граница вместо `outlineVariant` — `borderError` у карточки, которая
+  /// требует внимания (`SubmissionCard` «Срок вышел»). Тинта нет.
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +38,7 @@ class GlassPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.glass,
         borderRadius: borderRadius,
-        border: Border.all(color: colors.outlineVariant),
+        border: Border.all(color: borderColor ?? colors.outlineVariant),
       ),
       child: Padding(padding: padding, child: child),
     );

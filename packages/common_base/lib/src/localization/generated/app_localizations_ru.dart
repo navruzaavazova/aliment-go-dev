@@ -1527,4 +1527,338 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get documentBackToPlan => 'Вернуться к плану';
+
+  @override
+  String get submissionsTitle => 'Мои подачи';
+
+  @override
+  String get submissionsTabActive => 'Активные';
+
+  @override
+  String submissionsTabActiveCount(int count) {
+    return 'Активные $count';
+  }
+
+  @override
+  String get submissionsTabAnswered => 'С ответом';
+
+  @override
+  String submissionsTabAnsweredCount(int count) {
+    return 'С ответом $count';
+  }
+
+  @override
+  String get submissionsTabAll => 'Все';
+
+  @override
+  String get submissionsMark => 'Отметить подачу';
+
+  @override
+  String get submissionsEmptyTitle => 'Подач пока нет';
+
+  @override
+  String get submissionsEmptyText =>
+      'Подали документ из плана — отметьте дату. С неё начнём считать срок ответа пристава.';
+
+  @override
+  String get submissionsEmptyActive =>
+      'Сейчас ничего не ждём. Ответы — во вкладке «С ответом».';
+
+  @override
+  String get submissionsEmptyAnswered =>
+      'Ответов пока нет. Когда пристав ответит, нажмите на подачу и отметьте ответ.';
+
+  @override
+  String get submissionsOfflineTitle => 'Нет связи';
+
+  @override
+  String get submissionsOfflineText =>
+      'Подачи загрузятся, когда интернет вернётся.';
+
+  @override
+  String get submissionsServerTitle => 'Не удалось загрузить подачи';
+
+  @override
+  String get submissionsServerText => 'Попробуйте ещё раз через минуту.';
+
+  @override
+  String get submissionsNotFoundTitle => 'Дело не найдено';
+
+  @override
+  String get submissionsNotFoundText =>
+      'Его удалили или открыли по старой ссылке.';
+
+  @override
+  String get submissionsNotFoundAction => 'К списку дел';
+
+  @override
+  String get submissionsDeletedToast => 'Подача удалена';
+
+  @override
+  String get submissionsGoneToast => 'Этой подачи уже нет — список обновили';
+
+  @override
+  String submissionsSubmittedInPerson(String date) {
+    return 'Подано лично $date';
+  }
+
+  @override
+  String submissionsSubmittedByPost(String date) {
+    return 'Почтой $date';
+  }
+
+  @override
+  String submissionsSentByPost(String date) {
+    return 'Почтой · отправлено $date';
+  }
+
+  @override
+  String submissionsSubtitleWithAnswer(String submitted, String answer) {
+    return '$submitted · $answer';
+  }
+
+  @override
+  String submissionsAnswerReply(String date) {
+    return 'ответ $date';
+  }
+
+  @override
+  String submissionsAnswerRefusal(String date) {
+    return 'отказ $date';
+  }
+
+  @override
+  String submissionsAnswerDecision(String date) {
+    return 'определение $date';
+  }
+
+  @override
+  String submissionsAnswerResolution(String date) {
+    return 'постановление $date';
+  }
+
+  @override
+  String get submissionsStatusWaiting => 'Ждём';
+
+  @override
+  String get submissionsStatusCheck => 'Проверка';
+
+  @override
+  String get submissionsStatusOverdue => 'Срок вышел';
+
+  @override
+  String get submissionsStatusInTransit => 'В пути';
+
+  @override
+  String get submissionsStatusRefusal => 'Отказ';
+
+  @override
+  String get submissionsStatusDecision => 'Определение';
+
+  @override
+  String get submissionsStatusFormalReply => 'Отписка';
+
+  @override
+  String get submissionsStatusReply => 'Ответ';
+
+  @override
+  String get submissionsStatusFulfilled => 'Выполнено';
+
+  @override
+  String get submissionsStatusSent => 'Направлено';
+
+  @override
+  String submissionsElapsedWorkingDays(int elapsed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$elapsed из $total рабочих дней',
+      many: '$elapsed из $total рабочих дней',
+      few: '$elapsed из $total рабочих дней',
+      one: '$elapsed из $total рабочего дня',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String submissionsElapsedCalendarDays(int elapsed, int total) {
+    return '$elapsed из $total суток';
+  }
+
+  @override
+  String submissionsResponseDue(String date) {
+    return 'ответ до $date';
+  }
+
+  @override
+  String submissionsDecisionDue(String date) {
+    return 'решение до $date';
+  }
+
+  @override
+  String submissionsResponseOverdue(String date) {
+    return 'ответ был нужен до $date';
+  }
+
+  @override
+  String submissionsDecisionOverdue(String date) {
+    return 'решение было нужно до $date';
+  }
+
+  @override
+  String submissionsAppealDue(String date) {
+    return 'жалобу — до $date';
+  }
+
+  @override
+  String submissionsCourtAppealDue(String date) {
+    return 'жалобу в суд — до $date';
+  }
+
+  @override
+  String get submissionsCheckNote =>
+      'Обычно 3 суток. Могут продлить до 10, прокурор — до 30.';
+
+  @override
+  String get submissionsInTransitNote => 'Вручения ещё не было — срок не идёт.';
+
+  @override
+  String get submissionsSentNote => 'Сроки не отслеживаем — просто направляем.';
+
+  @override
+  String submissionsAppealExpired(String date) {
+    return 'Срок жалобы истёк $date';
+  }
+
+  @override
+  String get submissionsExitOverdue =>
+      'Ответа нет в срок — основание для жалобы начальнику ОСП.';
+
+  @override
+  String get submissionsExitOverdueDecision =>
+      'Постановления нет в срок — основание для жалобы прокурору.';
+
+  @override
+  String get submissionsExitFormalReply =>
+      'Отписка — основание для жалобы начальнику ОСП.';
+
+  @override
+  String submissionsExitRefusal(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Жалоба на отказ — в течение $days рабочих дней.',
+      many: 'Жалоба на отказ — в течение $days рабочих дней.',
+      few: 'Жалоба на отказ — в течение $days рабочих дней.',
+      one: 'Жалоба на отказ — в течение $days рабочего дня.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get submissionsExitUnmotivated =>
+      'Отказ без обоснования — жалоба по линии ФССП.';
+
+  @override
+  String get submissionsExitMotivated =>
+      'Жалоба в районный суд. Срок в сутках, выходные считаются.';
+
+  @override
+  String get submissionsExitResolution =>
+      'Обжаловать можно в любое время — прокурору или в суд.';
+
+  @override
+  String submissionsExitInPlan(String text) {
+    return '$text Документ добавлен в план.';
+  }
+
+  @override
+  String get submissionsOpenComplaint => 'Открыть жалобу';
+
+  @override
+  String get submissionsOpenExit => 'Открыть';
+
+  @override
+  String get submissionsResponseArrived => 'Ответ пришёл — отметить';
+
+  @override
+  String get submissionsAddDelivery => 'Добавить дату вручения';
+
+  @override
+  String planSubmissionsOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Срок ответа вышел · $count подачи',
+      many: 'Срок ответа вышел · $count подач',
+      few: 'Срок ответа вышел · $count подачи',
+      one: 'Срок ответа вышел · $count подача',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSubmissionsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут ответа',
+      many: '$count ждут ответа',
+      few: '$count ждут ответа',
+      one: '$count ждёт ответа',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSubmissionsWaitingNearest(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут ответа · ближайший $date',
+      many: '$count ждут ответа · ближайший $date',
+      few: '$count ждут ответа · ближайший $date',
+      one: '$count ждёт ответа · ближайший $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSubmissionsWaitingAppeal(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут ответа · жалоба до $date',
+      many: '$count ждут ответа · жалоба до $date',
+      few: '$count ждут ответа · жалоба до $date',
+      one: '$count ждёт ответа · жалоба до $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSubmissionsAppeal(String date) {
+    return 'Жалоба до $date';
+  }
+
+  @override
+  String documentMarkBannerCalendar(int days) {
+    return 'После подачи отметьте дату — с неё пойдёт отсчёт $days суток.';
+  }
+
+  @override
+  String get documentMarkBannerNoDeadline =>
+      'После подачи отметьте дату — сохраним подачу в «Мои подачи».';
+
+  @override
+  String documentMarkedToastDecision(String date) {
+    return 'Подача отмечена. Решение ждём до $date';
+  }
+
+  @override
+  String get documentSubmissionsBanner =>
+      'Срок и ответ пристава отслеживаем в «Мои подачи».';
+
+  @override
+  String get documentSubmissionsOpen => 'Открыть';
 }

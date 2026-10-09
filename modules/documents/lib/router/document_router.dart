@@ -13,6 +13,14 @@ abstract interface class DocumentRouter {
     required CatalogItem item,
   });
 
+  /// «Мои подачи» поверх S9-submitted (AG-0023) по делу [target] с
+  /// названием [caseTitle]. `true` — подачи меняли: S9 и S8 перечитать.
+  Future<bool> openSubmissions(
+    BuildContext context, {
+    required DocumentTarget target,
+    required String caseTitle,
+  });
+
   /// Назад на S8. [changed] — факты сохранены или документ собран: S8
   /// перечитывает план без скелета (D61).
   void back(BuildContext context, {required bool changed});

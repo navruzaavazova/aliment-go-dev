@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
 import 'package:documents/domain/entities/document_outcome.dart';
 import 'package:documents/domain/entities/document_target.dart';
 import 'package:documents/domain/entities/mark_submission_outcome.dart';
@@ -25,8 +26,15 @@ void main() {
   DocumentRendered rendered({Submission? submission}) => DocumentRendered(
     DocumentFixture.passport,
     item: DocumentFixture.item,
+    caseTitle: DocumentFixture.caseTitle,
     file: DocumentFixture.file,
     submission: submission,
+    track: submission == null
+        ? null
+        : DocumentFixture.track(
+            submission.id,
+            dueAt: DocumentFixture.submissionDue,
+          ),
   );
 
   Future<(DocumentBloc, List<DocumentCommand>)> opened(
@@ -58,35 +66,39 @@ void main() {
       expect(bloc.state.item, DocumentFixture.item);
     });
 
-    test('собран, не подан — S9-ready, плашка с числом дней', () async {
+    test('собран, не подан — S9-ready, плашка по рабочим дням', () async {
       final (bloc, _) = await opened(rendered());
 
       expect(bloc.state.phase, DocumentPhase.ready);
       expect(bloc.state.isSubmitted, isFalse);
-      expect(bloc.state.markDays, 16);
+      expect(bloc.state.canMark, isTrue);
+      expect(bloc.state.markBanner, MarkBannerKind.workingDays);
     });
 
-    test('срок шага в сутках или нет — плашка без числа', () async {
-      final (noDeadline, _) = await opened(
-        rendered(),
-        target: DocumentFixture.arrestTarget,
-      );
-      final (calendar, _) = await opened(
-        rendered(),
-        target: DocumentTarget(
-          caseId: DocumentFixture.caseId,
-          templateId: DocumentFixture.item.id,
-          deadline: const Deadline(
-            kind: DeadlineKind.calendarDays,
-            value: 10,
-            from: DeadlineFrom.delivery,
+    test(
+      'срок шага в сутках — плашка с сутками; без срока — «Мои подачи»',
+      () async {
+        final (noDeadline, _) = await opened(
+          rendered(),
+          target: DocumentFixture.arrestTarget,
+        );
+        final (calendar, _) = await opened(
+          rendered(),
+          target: DocumentTarget(
+            caseId: DocumentFixture.caseId,
+            templateId: DocumentFixture.item.id,
+            deadline: const Deadline(
+              kind: DeadlineKind.calendarDays,
+              value: 10,
+              from: DeadlineFrom.delivery,
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(noDeadline.state.markDays, isNull);
-      expect(calendar.state.markDays, isNull);
-    });
+        expect(noDeadline.state.markBanner, MarkBannerKind.noDeadline);
+        expect(calendar.state.markBanner, MarkBannerKind.calendarDays);
+      },
+    );
   });
 
   group('«Отметить»', () {
@@ -107,6 +119,7 @@ void main() {
           DocumentFixture.passport,
           fields: DocumentFixture.arrestFields,
           item: DocumentFixture.item,
+          caseTitle: DocumentFixture.caseTitle,
         ),
       );
 
@@ -116,37 +129,47 @@ void main() {
       expect(commands, isEmpty);
     });
 
-    test('записано — S9-submitted, тост с датой, S8 перечитает', () async {
-      final (bloc, commands) = await opened(rendered());
+    test(
+      'записано — S9-submitted, тост с датой трека, S8 перечитает',
+      () async {
+        final (bloc, commands) = await opened(rendered());
 
-      bloc.add(
-        DocumentMarkFinished(
-          SubmissionMarked(
-            DocumentFixture.caseEntity(
-              submissions: [DocumentFixture.submission],
+        bloc.add(
+          DocumentMarkFinished(
+            SubmissionMarked(
+              DocumentFixture.caseEntity(
+                submissions: [DocumentFixture.submission],
+                tracks: [
+                  DocumentFixture.track(
+                    DocumentFixture.submission.id,
+                    dueAt: DocumentFixture.submissionDue,
+                  ),
+                ],
+              ),
+              submission: DocumentFixture.submission,
             ),
-            submission: DocumentFixture.submission,
           ),
-        ),
-      );
-      await settle();
+        );
+        await settle();
 
-      expect(bloc.state.isSubmitted, isTrue);
-      expect(bloc.state.submission, DocumentFixture.submission);
-      expect(bloc.state.changed, isTrue);
-      expect(bloc.state.file, DocumentFixture.file);
-      expect(
-        (commands.single as DocumentMarkedToast).dueDate,
-        DocumentFixture.submissionDue,
-      );
-      verify(() => mocks.loadDocument(any())).called(1);
-    });
+        expect(bloc.state.isSubmitted, isTrue);
+        expect(bloc.state.submission, DocumentFixture.submission);
+        expect(bloc.state.changed, isTrue);
+        expect(bloc.state.file, DocumentFixture.file);
+        expect(
+          (commands.single as DocumentMarkedToast).dueDate,
+          DocumentFixture.submissionDue,
+        );
+        verify(() => mocks.loadDocument(any())).called(1);
+      },
+    );
 
     test('«Отметить ещё раз» — последняя подача', () async {
       final (bloc, _) = await opened(
         rendered(submission: DocumentFixture.submission),
       );
       final again = Submission(
+        id: 'sub-2',
         templateId: DocumentFixture.item.id,
         submittedAt: DateTime(2026, 10, 8),
         deliveredAt: DateTime(2026, 10, 12),
@@ -158,6 +181,13 @@ void main() {
           SubmissionMarked(
             DocumentFixture.caseEntity(
               submissions: [DocumentFixture.submission, again],
+              tracks: [
+                DocumentFixture.track(
+                  'sub-1',
+                  dueAt: DocumentFixture.submissionDue,
+                ),
+                DocumentFixture.track('sub-2', dueAt: DateTime(2026, 11, 3)),
+              ],
             ),
             submission: again,
           ),
@@ -166,7 +196,6 @@ void main() {
       await settle();
 
       expect(bloc.state.submission, again);
-      // Срок — от вручения 12.10: 16-й рабочий день — 03.11.
       expect(bloc.state.submissionDue, DateTime(2026, 11, 3));
     });
 
@@ -177,6 +206,7 @@ void main() {
           rendered(submission: DocumentFixture.submission),
         );
         final earlier = Submission(
+          id: 'sub-2',
           templateId: DocumentFixture.item.id,
           submittedAt: DateTime(2026, 10, 2),
           deliveredAt: DateTime(2026, 10, 2),
@@ -188,6 +218,13 @@ void main() {
             SubmissionMarked(
               DocumentFixture.caseEntity(
                 submissions: [DocumentFixture.submission, earlier],
+                tracks: [
+                  DocumentFixture.track(
+                    'sub-1',
+                    dueAt: DocumentFixture.submissionDue,
+                  ),
+                  DocumentFixture.track('sub-2', dueAt: DateTime(2026, 10, 26)),
+                ],
               ),
               submission: earlier,
             ),
@@ -198,7 +235,7 @@ void main() {
         // Последняя в деле — прошлая отметка от 06.10, как покажет и S8.
         expect(bloc.state.submission, DocumentFixture.submission);
         expect(bloc.state.submissionDue, DocumentFixture.submissionDue);
-        // Тост — по отправленной 02.10: 16-й рабочий день — 26.10.
+        // Тост — по отправленной: она последняя в `facts.submissions`.
         expect(
           (commands.single as DocumentMarkedToast).dueDate,
           DateTime(2026, 10, 26),
@@ -206,7 +243,7 @@ void main() {
       },
     );
 
-    test('срок не считается — тост без даты', () async {
+    test('у трека нет срока (в пути) — тост без даты', () async {
       final (bloc, commands) = await opened(
         rendered(),
         target: DocumentFixture.arrestTarget,
@@ -229,25 +266,22 @@ void main() {
       expect((commands.single as DocumentMarkedToast).dueDate, isNull);
     });
 
-    test('срок шага в сутках — тост без даты до текстов AG-0023', () async {
-      final (bloc, commands) = await opened(
-        rendered(),
-        target: DocumentTarget(
-          caseId: DocumentFixture.caseId,
-          templateId: DocumentFixture.item.id,
-          deadline: const Deadline(
-            kind: DeadlineKind.calendarDays,
-            value: 10,
-            from: DeadlineFrom.delivery,
-          ),
-        ),
-      );
+    test('срок трека в сутках — тост «Решение ждём»', () async {
+      final (bloc, commands) = await opened(rendered());
 
       bloc.add(
         DocumentMarkFinished(
           SubmissionMarked(
             DocumentFixture.caseEntity(
               submissions: [DocumentFixture.submission],
+              tracks: [
+                DocumentFixture.track(
+                  DocumentFixture.submission.id,
+                  dueAt: DateTime(2026, 10, 16),
+                  kind: TrackDeadlineKind.calendarDays,
+                  state: SubmissionTrackState.check,
+                ),
+              ],
             ),
             submission: DocumentFixture.submission,
           ),
@@ -255,8 +289,49 @@ void main() {
       );
       await settle();
 
-      expect(bloc.state.isSubmitted, isTrue);
-      expect((commands.single as DocumentMarkedToast).dueDate, isNull);
+      final toast = commands.single as DocumentMarkedToast;
+      expect(toast.dueDate, DateTime(2026, 10, 16));
+      expect(toast.isDecision, isTrue);
+    });
+
+    test('S9-submitted «Мои подачи» — команда с названием дела', () async {
+      final (bloc, commands) = await opened(
+        rendered(submission: DocumentFixture.submission),
+      );
+
+      bloc.add(const DocumentSubmissionsTapped());
+      await settle();
+
+      expect(
+        (commands.single as DocumentOpenSubmissionsCommand).caseTitle,
+        DocumentFixture.caseTitle,
+      );
+    });
+
+    test('с «Мои подачи» с изменениями — S9 перечитан, changed', () async {
+      final (bloc, _) = await opened(
+        rendered(submission: DocumentFixture.submission),
+      );
+
+      bloc.add(const DocumentSubmissionsClosed(changed: true));
+      await settle();
+
+      expect(bloc.state.changed, isTrue);
+      verify(() => mocks.loadDocument(any())).called(2);
+    });
+
+    test('«из каталога» — плашки «Отметить» нет', () async {
+      final (bloc, _) = await opened(
+        rendered(),
+        target: DocumentTarget.fromCatalog(
+          caseId: DocumentFixture.caseId,
+          templateId: DocumentFixture.item.id,
+        ),
+      );
+
+      expect(bloc.state.phase, DocumentPhase.ready);
+      expect(bloc.state.canMark, isFalse);
+      expect(bloc.state.caseTitle, DocumentFixture.caseTitle);
     });
 
     test('дела нет — ошибка без повтора', () async {

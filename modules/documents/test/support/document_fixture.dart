@@ -11,6 +11,7 @@ import 'package:reference/reference.dart';
 /// тексты клиента.
 abstract final class DocumentFixture {
   static const caseId = '0aa00021-0000-4000-8000-000000000001';
+  static const caseTitle = 'Иванов И. И.';
   static const documentId = 'doc-1';
 
   static const arrestTarget = DocumentTarget(
@@ -41,8 +42,9 @@ abstract final class DocumentFixture {
     planCreatedAt: planCreatedAt,
   );
 
-  /// Подача по плану: лично 06.10.2026 — ответ до 28.10.2026.
+  /// Подача по плану: лично 06.10.2026 — ответ до 28.10.2026 (трек).
   static final submission = Submission(
+    id: 'sub-1',
     templateId: 'pet_arrest_accounts_property',
     submittedAt: DateTime(2026, 10, 6),
     deliveredAt: DateTime(2026, 10, 6),
@@ -50,6 +52,23 @@ abstract final class DocumentFixture {
   );
 
   static final submissionDue = DateTime(2026, 10, 28);
+
+  /// Трек подачи [submissionId] с бэкенда: срок до [dueAt] (D63).
+  static SubmissionTrack track(
+    String? submissionId, {
+    DateTime? dueAt,
+    TrackDeadlineKind kind = TrackDeadlineKind.workingDays,
+    SubmissionTrackState state = SubmissionTrackState.waiting,
+  }) => SubmissionTrack(
+    submissionId: submissionId ?? '',
+    state: state,
+    deadlineKind: kind,
+    deadlineFrom: TrackDeadlineFrom.delivery,
+    deadlineTotal: 16,
+    elapsed: 0,
+    dueAt: dueAt,
+    exitInPlan: false,
+  );
 
   static const piiTarget = DocumentTarget(
     caseId: caseId,
@@ -189,6 +208,7 @@ abstract final class DocumentFixture {
   static Case caseEntity({
     Enforcement? enforcement,
     List<Submission> submissions = const [],
+    List<SubmissionTrack> tracks = const [],
   }) => Case(
     id: caseId,
     title: 'Иванов И. И.',
@@ -205,5 +225,6 @@ abstract final class DocumentFixture {
           ),
       submissions: submissions,
     ),
+    submissionTracks: tracks,
   );
 }

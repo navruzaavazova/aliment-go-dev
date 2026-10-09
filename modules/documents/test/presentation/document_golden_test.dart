@@ -27,6 +27,7 @@ void main() {
         DocumentFixture.passport,
         fields: DocumentFixture.arrestFields,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     await harness.pump(tester);
@@ -45,6 +46,7 @@ void main() {
         ),
         fields: DocumentFixture.piiFields,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     await harness.pump(
@@ -62,6 +64,7 @@ void main() {
         DocumentFixture.passport,
         file: DocumentFixture.file,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     await harness.pump(tester);
@@ -74,6 +77,7 @@ void main() {
       const DocumentWaiting(
         DocumentFixture.waitPassport,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     await harness.pump(tester);
@@ -98,6 +102,7 @@ void main() {
         doubled,
         fields: DocumentFixture.arrestFields,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     await harness.pump(tester, surfaceSize: const Size(360, 640));
@@ -113,6 +118,7 @@ void main() {
       DocumentRendered(
         DocumentFixture.passport,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
         file: DocumentFixture.file,
       ),
     );
@@ -121,13 +127,18 @@ void main() {
     await expectGolden('ready_mark');
   });
 
-  testWidgets('S9-submitted — подача отмечена (AG-0022)', (tester) async {
+  testWidgets('S9-submitted — подача отмечена (AG-0022, AG-0023)', (tester) async {
     harness.mocks.whenLoaded(
       DocumentRendered(
         DocumentFixture.passport,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
         file: DocumentFixture.file,
         submission: DocumentFixture.submission,
+        track: DocumentFixture.track(
+          DocumentFixture.submission.id,
+          dueAt: DocumentFixture.submissionDue,
+        ),
       ),
     );
     await harness.pump(tester, target: DocumentFixture.markTarget);

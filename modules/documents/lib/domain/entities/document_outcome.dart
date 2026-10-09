@@ -6,19 +6,31 @@ import 'package:reference/reference.dart';
 
 /// Что показать на S9 после открытия: решают данные, а не экран (D61).
 /// [item] — документ каталога: с ним открывается отметка подачи (AG-0022).
+///
+/// [caseTitle] — название дела: шапка S9 «из каталога» и «Мои подачи»
+/// с S9-submitted (AG-0023).
 sealed class DocumentOutcome extends Equatable {
-  const DocumentOutcome(this.passport, {required this.item});
+  const DocumentOutcome(
+    this.passport, {
+    required this.item,
+    required this.caseTitle,
+  });
 
   final DocumentPassport passport;
   final CatalogItem item;
+  final String caseTitle;
 
   @override
-  List<Object?> get props => [passport, item];
+  List<Object?> get props => [passport, item, caseTitle];
 }
 
 /// Шаблона нет: в каталоге `has_template: false` или рендер ответил `409`.
 final class DocumentWaiting extends DocumentOutcome {
-  const DocumentWaiting(super.passport, {required super.item});
+  const DocumentWaiting(
+    super.passport, {
+    required super.item,
+    required super.caseTitle,
+  });
 }
 
 /// Бэкенд просит дозаполнить [fields].
@@ -26,30 +38,42 @@ final class DocumentNeedsFields extends DocumentOutcome {
   const DocumentNeedsFields(
     super.passport, {
     required super.item,
+    required super.caseTitle,
     required this.fields,
   });
 
   final List<MissingField> fields;
 
   @override
-  List<Object?> get props => [passport, item, fields];
+  List<Object?> get props => [passport, item, caseTitle, fields];
 }
 
 /// Документ собран: ссылка на файл. [submission] — подача по плану
-/// (`PlanSubmissions.latestSince`, D62): есть — документ ПОДАН.
+/// (`PlanSubmissions.latestSince`, D62): есть — документ ПОДАН; [track] —
+/// её срок с бэкенда: «Ответ до» (D63).
 final class DocumentRendered extends DocumentOutcome {
   const DocumentRendered(
     super.passport, {
     required super.item,
+    required super.caseTitle,
     required this.file,
     this.submission,
+    this.track,
   });
 
   final DocumentFile file;
   final Submission? submission;
+  final SubmissionTrack? track;
 
   @override
-  List<Object?> get props => [passport, item, file, submission];
+  List<Object?> get props => [
+    passport,
+    item,
+    caseTitle,
+    file,
+    submission,
+    track,
+  ];
 }
 
 /// Собранный файл: [documentId] — для новой ссылки, когда [link] протухла.

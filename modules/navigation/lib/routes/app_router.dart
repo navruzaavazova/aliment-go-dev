@@ -1,9 +1,10 @@
 // Импорты нужны и сгенерированной части (`VerifyEmailArgs`, `SituationArgs`,
-// `SubmissionFormArgs`, `Deadline`, `Key` в аргументах роутов): part-файл
-// своих импортов не имеет.
+// `SubmissionFormArgs`, `Deadline`, `DocumentEntry`, `Key` в аргументах
+// роутов): part-файл своих импортов не имеет.
 import 'package:alimony_core/alimony_core.dart';
 import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:documents/documents.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/intake.dart';
 import 'package:navigation/guards/auth_guard.dart';
@@ -15,6 +16,7 @@ import 'package:navigation/screen_wrappers/disclaimer_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/document_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/intake_flow_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/login_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/my_submissions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/plan_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/questions_screen_wrapper.dart';
@@ -136,6 +138,12 @@ class AppRouter extends RootStackRouter {
     AutoRoute(
       page: DocumentRoute.page,
       path: '/document',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    // «Мои подачи» поверх S8 или S9-submitted (AG-0023).
+    AutoRoute(
+      page: MySubmissionsRoute.page,
+      path: '/submissions',
       guards: <AutoRouteGuard>[authGuard],
     ),
   ];

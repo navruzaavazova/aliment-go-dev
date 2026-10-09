@@ -51,6 +51,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanDownloadAllTapped>(_onDownloadAllTapped);
     on<PlanDownloadRequested>(_onDownloadRequested, transformer: droppable());
     on<PlanFillMissingTapped>(_onFillMissingTapped);
+    on<PlanSubmissionsTapped>(_onSubmissionsTapped);
   }
 
   final LoadPlanUseCase _loadPlan;
@@ -201,6 +202,16 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
         ),
       );
     }
+  }
+
+  void _onSubmissionsTapped(
+    PlanSubmissionsTapped event,
+    Emitter<PlanState> emit,
+  ) {
+    final data = state.data;
+    if (data == null || data.submissionsEntry == null) return;
+
+    addUiCommand(PlanOpenSubmissionsCommand(data.caseTitle));
   }
 
   void _onFillMissingTapped(

@@ -60,6 +60,8 @@ class _DocumentViewState extends State<DocumentView>
         widget.router.back(context, changed: changed);
       case DocumentOpenMarkCommand(:final target, :final item):
         unawaited(_mark(context, target, item));
+      case DocumentOpenSubmissionsCommand(:final caseTitle):
+        unawaited(_openSubmissions(context, caseTitle));
       case final DocumentToastCommand toast:
         _toastOf(context, toast).show(
           context,
@@ -67,6 +69,15 @@ class _DocumentViewState extends State<DocumentView>
           bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
         );
     }
+  }
+
+  Future<void> _openSubmissions(BuildContext context, String caseTitle) async {
+    final changed = await widget.router.openSubmissions(
+      context,
+      target: context.read<DocumentBloc>().state.target,
+      caseTitle: caseTitle,
+    );
+    if (mounted) add(DocumentSubmissionsClosed(changed: changed));
   }
 
   /// Форма отметки поверх S9; итог — в блок, «назад» — тоже: ничего.
@@ -87,16 +98,21 @@ class _DocumentViewState extends State<DocumentView>
     final locale = context.locale;
 
     return switch (toast) {
-      DocumentMarkedToast(:final dueDate) => Toast(
+      DocumentMarkedToast(:final dueDate, :final isDecision) => Toast(
         icon: AlgIcons.checkCircle,
-        text: dueDate == null
-            ? locale.documentMarkedToastNoDate
-            : locale.documentMarkedToast(
-                AppDateFormat.dayMonth(
-                  dueDate,
-                  Localizations.localeOf(context),
-                ),
-              ),
+        tone: ToastTone.success,
+        text: switch (dueDate) {
+          null => locale.documentMarkedToastNoDate,
+          final date => switch (AppDateFormat.dayMonth(
+            date,
+            Localizations.localeOf(context),
+          )) {
+            final day when isDecision => locale.documentMarkedToastDecision(
+              day,
+            ),
+            final day => locale.documentMarkedToast(day),
+          },
+        },
       ),
       DocumentBuildFailedToast() => Toast(
         icon: AlgIcons.cloudOff,
@@ -192,6 +208,9 @@ class _DocumentViewState extends State<DocumentView>
     final target = state.target;
     final number = target.stepNumber;
     final title = target.stepTitle;
+    final caseTitle = state.caseTitle;
+    // «Из каталога» (AG-0023) — шага нет, шапка — дело.
+    if (target.isFromCatalog && caseTitle != null) return caseTitle;
 
     return number != null && title != null
         ? locale.documentSubtitle(number, title)
@@ -250,10 +269,11 @@ class _DocumentActions extends StatelessWidget {
           action: AppButton(
             label: locale.documentDownload,
             onTap: () => onEvent(const DocumentDownloadTapped()),
-            // Макет AG-0022 #mkafter у поданного рисует `secondary`, но
-            // главное действие панели — всегда `primaryGlow` (кит, правило 4):
-            // ⏳ дизайнеру, Q24.
-            variant: ButtonVariant.primaryGlow,
+            // Подан — главное действие выполнено: пара `secondary` без
+            // `primaryGlow` (правило 4, AG-0023 SPEC §7).
+            variant: state.isSubmitted
+                ? ButtonVariant.secondary
+                : ButtonVariant.primaryGlow,
             leading: AlgIcons.download,
             isLoading: action == DocumentFileAction.download,
             isEnabled: action == null,
@@ -353,15 +373,19 @@ class _DocumentContent extends StatelessWidget {
               tone: BannerTone.surface,
             ),
           if (isWaiting) const _WaitCard(),
-          if (phase == DocumentPhase.ready && !state.isSubmitted)
+          if (state.canMark)
             InfoBanner(
               icon: AlgIcons.eventAvailable,
-              text: switch (state.markDays) {
-                final days? => locale.documentMarkBanner(days),
-                null => locale.documentMarkBannerNoDays,
-              },
+              text: _markBannerText(locale, state),
               actionLabel: locale.documentMark,
               onAction: () => onEvent(const DocumentMarkTapped()),
+            ),
+          if (state.isSubmitted && !state.target.isFromSubmissions)
+            InfoBanner(
+              icon: AlgIcons.schedule,
+              text: locale.documentSubmissionsBanner,
+              actionLabel: locale.documentSubmissionsOpen,
+              onAction: () => onEvent(const DocumentSubmissionsTapped()),
             ),
           if (state.isSubmitted)
             TextLink(
@@ -371,6 +395,21 @@ class _DocumentContent extends StatelessWidget {
         ].divider(const SizedBox(height: AlgLayout.screenGap)),
       ),
     );
+  }
+
+  /// Текст плашки «Отметить» по сроку шага (SPEC AG-0023 §6.1).
+  static String _markBannerText(AppLocalizations locale, DocumentState state) {
+    final days = state.target.deadline?.value;
+
+    return switch (state.markBanner) {
+      MarkBannerKind.workingDays when days != null => locale.documentMarkBanner(
+        days,
+      ),
+      MarkBannerKind.calendarDays when days != null =>
+        locale.documentMarkBannerCalendar(days),
+      MarkBannerKind.noDeadline => locale.documentMarkBannerNoDeadline,
+      _ => locale.documentMarkBannerNoDays,
+    };
   }
 }
 
