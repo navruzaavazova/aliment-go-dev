@@ -1,6 +1,7 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
+import 'package:case_data/domain/entities/submission_track.dart';
 import 'package:equatable/equatable.dart';
 
 /// Дело взыскателя: состояние [facts] плюс то, что о деле знает сервер.
@@ -15,6 +16,7 @@ class Case extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     required this.facts,
+    this.submissionTracks = const [],
   });
 
   final String id;
@@ -25,6 +27,20 @@ class Case extends Equatable {
   final DateTime updatedAt;
   final Facts facts;
 
+  /// Сроки и состояния подач `facts.submissions` — считает сервер (D63).
+  final List<SubmissionTrack> submissionTracks;
+
+  /// Трек подачи с id [submissionId]; `null` — у подачи нет `id` или трека.
+  SubmissionTrack? trackOf(String? submissionId) {
+    if (submissionId == null) return null;
+
+    for (final track in submissionTracks) {
+      if (track.submissionId == submissionId) return track;
+    }
+
+    return null;
+  }
+
   @override
   List<Object?> get props => [
     id,
@@ -34,5 +50,6 @@ class Case extends Equatable {
     createdAt,
     updatedAt,
     facts,
+    submissionTracks,
   ];
 }

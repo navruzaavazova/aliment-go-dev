@@ -179,10 +179,23 @@ void main() {
         );
       });
 
-      test('calendar_days — null', () {
+      test('calendar_days от вручения — N суток, выходные считаются', () {
         const deadline = Deadline(
           kind: DeadlineKind.calendarDays,
           value: 10,
+          from: DeadlineFrom.delivery,
+        );
+
+        expect(
+          resolver.dueAfterDelivery(deadline, delivered),
+          DateTime(2026, 9, 13),
+        );
+      });
+
+      test('calendar_days меньше суток — null', () {
+        const deadline = Deadline(
+          kind: DeadlineKind.calendarDays,
+          value: 0,
           from: DeadlineFrom.delivery,
         );
 

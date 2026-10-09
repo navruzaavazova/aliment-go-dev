@@ -1108,12 +1108,6 @@ abstract class AppLocalizations {
   /// **'Без даты не посчитать, сколько ждать ответа'**
   String get intakeErrorSubmittedAtMissing;
 
-  /// Форма подачи S4.5b: пустая дата вручения (почтой). SPEC AG-0019 §5.
-  ///
-  /// In ru, this message translates to:
-  /// **'От даты вручения считается срок ответа'**
-  String get intakeErrorDeliveredAtMissing;
-
   /// Форма подачи S4.5b: дата вручения раньше даты отправки. SPEC AG-0019 §5.
   ///
   /// In ru, this message translates to:
@@ -1438,11 +1432,53 @@ abstract class AppLocalizations {
   /// **'Из плана'**
   String get intakeSubmissionFromPlan;
 
-  /// S4.5b из S9: подпись срока под датой, от которой он считается, — только working_days от вручения (SPEC AG-0022 §5, D62). Для суток и срока от отказа подписи нет — ⏳ Q24.
+  /// S4.5b: подпись срока working_days от вручения под датой, от которой он считается (SPEC AG-0023 §6.1, D63).
   ///
   /// In ru, this message translates to:
   /// **'{days, plural, one{Ответ ждём до {date} — {days} рабочий день.} few{Ответ ждём до {date} — {days} рабочих дня.} many{Ответ ждём до {date} — {days} рабочих дней.} other{Ответ ждём до {date} — {days} рабочих дня.}}'**
   String intakeSubmissionDueCaption(int days, String date);
+
+  /// S4.5b: подпись срока calendar_days от вручения (157 УК) под датой вручения (SPEC AG-0023 §6.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{Решение ждём до {date} — {days} сутки.} few{Решение ждём до {date} — {days} суток.} many{Решение ждём до {date} — {days} суток.} other{Решение ждём до {date} — {days} суток.}}'**
+  String intakeSubmissionDecisionDueCaption(int days, String date);
+
+  /// S4.5b-edit: подпись под «Дата ответа» — срок жалобы на отказ в рабочих днях, из трека (SPEC AG-0023 §6.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{Жалобу — до {date}, {days} рабочий день с даты отказа.} few{Жалобу — до {date}, {days} рабочих дня с даты отказа.} many{Жалобу — до {date}, {days} рабочих дней с даты отказа.} other{Жалобу — до {date}, {days} рабочих дня с даты отказа.}}'**
+  String intakeSubmissionAppealDueCaption(int days, String date);
+
+  /// S4.5b-edit: подпись под «Дата ответа» — срок жалобы в суд на определение в сутках, из трека (SPEC AG-0023 §6.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{Жалобу в суд — до {date}, {days} сутки с даты определения.} few{Жалобу в суд — до {date}, {days} суток с даты определения.} many{Жалобу в суд — до {date}, {days} суток с даты определения.} other{Жалобу в суд — до {date}, {days} суток с даты определения.}}'**
+  String intakeSubmissionCourtAppealDueCaption(int days, String date);
+
+  /// S4.5b из «Мои подачи» (новая и правка): подзаголовок шапки «Подача · Мои подачи» (AG-0023).
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои подачи'**
+  String get intakeSubmissionFromSubmissions;
+
+  /// S4.5b-edit из «Мои подачи»: текст подтверждения удаления (SPEC AG-0023 §6). title — документ, date — дата подачи дд.мм.гггг.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{title}» от {date} пропадёт из «Мои подачи», срок перестанем считать.'**
+  String intakeSubmissionCaseDeleteText(String title, String date);
+
+  /// S4.5b-edit из «Мои подачи»: вторая фраза подтверждения удаления — только если документ-выход подачи в плане (SPEC AG-0023 §6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Жалоба по этому ответу останется в плане, план отметим как устаревший.'**
+  String get intakeSubmissionCaseDeleteExitText;
+
+  /// S4.5b-edit из «Мои подачи»: тост — сеть или 5xx при удалении, с «Повторить». Черновик — ⏳ Q24 (AG-0023).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось удалить подачу. Проверьте интернет и повторите'**
+  String get intakeSubmissionDeleteFailed;
 
   /// S4.5b из S9: тост — сеть или 5xx, с «Повторить». Черновик — ⏳ Q24 (AG-0022).
   ///

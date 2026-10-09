@@ -18,6 +18,7 @@ class Submission extends Equatable {
     required this.templateId,
     required this.submittedAt,
     required this.channel,
+    this.id,
     this.deliveredAt,
     this.response = SubmissionResponse.none,
     this.responseAt,
@@ -26,6 +27,11 @@ class Submission extends Equatable {
 
   factory Submission.fromJson(Map<String, dynamic> json) =>
       _$SubmissionFromJson(json);
+
+  /// Id подачи — ставит сервер: у новой подачи до записи `null`, в JSON
+  /// ключа нет (D63). Нужен для правки и удаления подачи; в модель не уходит.
+  @JsonKey(includeIfNull: false)
+  final String? id;
 
   /// Id документа каталога — `req_`, `pet_`, `complaint_`, `claim_`, `notice_` (D18).
   final String templateId;
@@ -55,6 +61,7 @@ class Submission extends Equatable {
 
   @override
   List<Object?> get props => [
+    id,
     templateId,
     submittedAt,
     channel,

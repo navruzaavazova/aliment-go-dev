@@ -22,6 +22,13 @@ CaseResponse _$CaseResponseFromJson(Map<String, dynamic> json) => CaseResponse(
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
   facts: Facts.fromJson(json['facts'] as Map<String, dynamic>),
+  submissionTracks:
+      (json['submission_tracks'] as List<dynamic>?)
+          ?.map(
+            (e) => SubmissionTrackResponse.fromJson(e as Map<String, dynamic>),
+          )
+          .toList() ??
+      [],
 );
 
 const _$CaseStatusEnumMap = {

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/usecases/add_submission_use_case.dart';
 import 'package:intake/presentation/shared/intake_error.dart';
 import 'package:intake/presentation/submission_form/bloc/submission_form_bloc.dart';
+import 'package:intake/presentation/submission_form/submission_due_caption.dart';
 import 'package:intake/presentation/submission_form/submission_form.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:mocktail/mocktail.dart';
@@ -40,6 +41,8 @@ void main() {
     clock: FixedClock(),
     resolver: DeadlineResolver(WorkingDayCalendar.ru()),
     addSubmission: addSubmission,
+    updateSubmission: MockUpdateSubmissionUseCase(),
+    deleteSubmission: MockDeleteSubmissionUseCase(),
   );
 
   void stubAdd(Result<AppFailure, Case> result) =>
@@ -56,18 +59,25 @@ void main() {
       expect(state.form.channel, SubmissionChannel.inPerson);
       expect(state.form.submittedAt, '20.09.2026');
       expect(state.form.asksResponse, isFalse);
-      expect(state.dueDate, PlanFormFixture.dueFromToday);
+      expect(
+        state.dueCaption,
+        SubmissionDueCaption(
+          date: PlanFormFixture.dueFromToday,
+          days: PlanFormFixture.deadline.value,
+          kind: SubmissionDueCaptionKind.response,
+        ),
+      );
       await bloc.close();
     });
 
     test('у шага нет срока — подписи срока нет', () async {
       final bloc = build(PlanFormFixture.args(deadline: null));
 
-      expect(bloc.state.dueDate, isNull);
+      expect(bloc.state.dueCaption, isNull);
       await bloc.close();
     });
 
-    test('срок в сутках — подписи срока нет', () async {
+    test('срок в сутках — «Решение ждём», сутки от вручения', () async {
       final bloc = build(
         PlanFormFixture.args(
           deadline: const Deadline(
@@ -78,7 +88,15 @@ void main() {
         ),
       );
 
-      expect(bloc.state.dueDate, isNull);
+      // Сегодня 20.09.2026 + 10 суток.
+      expect(
+        bloc.state.dueCaption,
+        SubmissionDueCaption(
+          date: DateTime(2026, 9, 30),
+          days: 10,
+          kind: SubmissionDueCaptionKind.decision,
+        ),
+      );
       await bloc.close();
     });
   });
@@ -88,7 +106,7 @@ void main() {
       final bloc = build()
         ..add(const SubmissionFormChannelChangedEvent(SubmissionChannel.post));
       await settle();
-      expect(bloc.state.dueDate, isNull);
+      expect(bloc.state.dueCaption, isNull);
 
       bloc.add(
         const SubmissionFormDateChangedEvent(
@@ -98,7 +116,7 @@ void main() {
       );
       await settle();
       // 25.09 — пятница; 16-й рабочий день — 19.10.
-      expect(bloc.state.dueDate, DateTime(2026, 10, 19));
+      expect(bloc.state.dueCaption?.date, DateTime(2026, 10, 19));
       await bloc.close();
     });
 
@@ -111,7 +129,7 @@ void main() {
           ),
         );
       await settle();
-      expect(bloc.state.dueDate, isNull);
+      expect(bloc.state.dueCaption, isNull);
 
       bloc.add(
         const SubmissionFormDateChangedEvent(
@@ -120,22 +138,25 @@ void main() {
         ),
       );
       await settle();
-      expect(bloc.state.dueDate, DateTime(2026, 10, 12));
+      expect(bloc.state.dueCaption?.date, DateTime(2026, 10, 12));
       await bloc.close();
     });
   });
 
   group('сохранение', () {
-    test('почтой без вручения — ошибка поля, запроса нет', () async {
+    test('почтой без вручения — уходит без delivered_at (D63)', () async {
+      stubAdd(Result.success(PlanFormFixture.caseEntity));
       final bloc = build()
         ..add(const SubmissionFormChannelChangedEvent(SubmissionChannel.post))
         ..add(const SubmissionFormSaveTappedEvent());
       await settle();
 
-      expect(bloc.state.errors, {
-        SubmissionField.deliveredAt: IntakeError.deliveredAtMissing,
-      });
-      verifyNever(() => addSubmission(any()));
+      expect(bloc.state.errors, isEmpty);
+      final params =
+          verify(() => addSubmission(captureAny())).captured.single
+              as AddSubmissionParams;
+      expect(params.submission.channel, SubmissionChannel.post);
+      expect(params.submission.deliveredAt, isNull);
       await bloc.close();
     });
 
@@ -395,7 +416,7 @@ void main() {
       ..add(const SubmissionFormSaveTappedEvent());
     await settle();
 
-    expect(bloc.state.dueDate, isNull);
+    expect(bloc.state.dueCaption, isNull);
     expect(
       (commands.single as SubmissionFormFinishCommand).result,
       isA<SubmissionSaved>(),

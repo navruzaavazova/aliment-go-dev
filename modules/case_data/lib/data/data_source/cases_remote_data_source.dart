@@ -28,6 +28,19 @@ abstract interface class CasesRemoteDataSource {
     required String caseId,
     required Map<String, Object?> submission,
   });
+
+  /// `PUT` [CaseUrls.submission] — подача целиком; ответ `200` — дело.
+  Future<CaseResponse> updateSubmission({
+    required String caseId,
+    required String submissionId,
+    required Map<String, Object?> submission,
+  });
+
+  /// `DELETE` [CaseUrls.submission]; ответ `200` — дело без подачи.
+  Future<CaseResponse> deleteSubmission({
+    required String caseId,
+    required String submissionId,
+  });
 }
 
 class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
@@ -78,6 +91,26 @@ class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
   }) => _restClient.post(
     CaseUrls.submissions(caseId),
     body: submission,
+    parser: _case,
+  );
+
+  @override
+  Future<CaseResponse> updateSubmission({
+    required String caseId,
+    required String submissionId,
+    required Map<String, Object?> submission,
+  }) => _restClient.put(
+    CaseUrls.submission(caseId, submissionId),
+    body: submission,
+    parser: _case,
+  );
+
+  @override
+  Future<CaseResponse> deleteSubmission({
+    required String caseId,
+    required String submissionId,
+  }) => _restClient.delete(
+    CaseUrls.submission(caseId, submissionId),
     parser: _case,
   );
 }

@@ -494,7 +494,9 @@ paths:
         шлёт массив полностью. Если у дела есть план, он становится устаревшим
         (`plan_status: stale`, `Plan.stale`); новый план — только новым ходом (D14).
         Ход считает по снимку `facts` на момент запуска: правка во время хода в
-        `processing` сразу помечает его будущий план устаревшим.
+        `processing` сразу помечает его будущий план устаревшим. Элемент
+        `submissions[]` с `id` сохраняет его, без `id` — сервер присваивает новый
+        (AG-0023, D63): подачи из анкеты получают `id` так же, как отмеченные с S9.
       requestBody:
         required: true
         content:
@@ -528,13 +530,15 @@ paths:
         в отличие от `patchCaseFacts`. План **не** становится устаревшим (`stale` не
         меняется): отметка подачи — факт исполнения плана, а не новая ситуация; модель
         увидит подачу на следующем ходе (уточнение к D14, AG-0022). Повторная подача
-        того же `template_id` — новая запись, не правка. `delivered_at` обязателен
-        в обоих каналах: без него подача не участвует в сроках (AG-0019, AG-0022);
-        у лично `delivered_at = submitted_at`. `422` — `template_id` нет в каталоге,
-        нет `delivered_at`, дата позже сегодня или вручение раньше отправки;
+        того же `template_id` — новая запись, не правка. Сервер присваивает подаче `id`.
+        У лично `delivered_at = submitted_at`; почтой `delivered_at` может быть `null` —
+        подача «в пути», срок не идёт, дату вручения добавляют потом через
+        `updateSubmission` (AG-0023, пересмотр D62). Вход и с S9, и с «Мои подачи»
+        (S4.5a → S4.5b). `422` — `template_id` нет в каталоге, лично без `delivered_at`,
+        дата позже сегодня или вручение раньше отправки;
         `detail.fields` — пути полей. Ключа идемпотентности нет: от двойного тапа
-        защищает кнопка в загрузке. Ответ — дело целиком: S8 и S9 берут из него
-        `facts.submissions` без отдельного `getCase`.
+        защищает кнопка в загрузке. Ответ — дело целиком: S8, S9 и «Мои подачи» берут
+        из него `facts.submissions` и `submission_tracks` без отдельного `getCase`.
       requestBody:
         required: true
         content:
@@ -554,6 +558,65 @@ paths:
           $ref: '#/components/responses/CaseNotFound'
         '422':
           $ref: '#/components/responses/ValidationError'
+
+  /api/v1/cases/{case_id}/submissions/{submission_id}:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/SubmissionId'
+    put:
+      x-status: proposed # AG-0023; ждёт подтверждения бэкенда
+      operationId: updateSubmission
+      tags: [cases]
+      summary: Изменить подачу (S4.5b-edit из «Мои подачи»)
+      description: >
+        Заменяет подачу целиком: форма S4.5b-edit знает все её поля — канал, даты,
+        ответ, вид отказа. `id` — из пути, в теле игнорируется. Валидация — как
+        у `addSubmission` плюс правила ответа AG-0019 (`response_at` при ответе,
+        `refusal_kind` только при `refusal`). План становится устаревшим
+        (`plan_status: stale`), **только если** ответ сменился на `formal_reply` или
+        `refusal`: по нему нужен документ-выход, а перестройки плана по ответу пока
+        нет — человек перезапускает разбор сам. Даты, канал, `reply`, `fulfilled`
+        план не трогают (D62). `404` — нет дела или подачи.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Facts/properties/submissions/items'
+      responses:
+        '200':
+          description: Подача изменена — дело целиком
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      x-status: proposed # AG-0023; ждёт подтверждения бэкенда
+      operationId: deleteSubmission
+      tags: [cases]
+      summary: Удалить подачу (S4.5b-edit из «Мои подачи»)
+      description: >
+        Удаляет подачу из `facts.submissions`. План становится устаревшим, только если
+        у подачи был документ-выход в текущем плане (`SubmissionTrack.exit_in_plan`);
+        остальные удаления план не трогают. Ответ — дело целиком, а не `204`: экран
+        обновляется без `getCase`. `404` — нет дела или подачи.
+      responses:
+        '200':
+          description: Подача удалена — дело целиком
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
 
   /api/v1/cases/{case_id}/turns:
     parameters:
@@ -1118,10 +1181,68 @@ components:
       allOf:
         - $ref: '#/components/schemas/CaseSummary'
         - type: object
-          required: [facts]
+          required: [facts, submission_tracks]
           properties:
             facts:
               $ref: '#/components/schemas/Facts'
+            submission_tracks:
+              type: array
+              description: >
+                Сроки по подачам — считает сервер на дату запроса, по одному элементу на
+                каждую `facts.submissions[]` (AG-0023, ответ клиента 21). Только чтение,
+                в `facts` нет, в модель не уходит. S8 (строка «Мои подачи», «Ответ до»),
+                S9-submitted и «Мои подачи» берут сроки отсюда; клиент сам считает только
+                подпись формы до сохранения (D62).
+              items:
+                $ref: '#/components/schemas/SubmissionTrack'
+    SubmissionTrack:
+      type: object
+      x-status: proposed # AG-0023
+      required: [submission_id, state, deadline_kind, deadline_from, deadline_total, elapsed, due_at, exit_template_id, exit_in_plan]
+      description: >
+        Состояние подачи для «Мои подачи». Какой срок у какого документа и какой
+        документ-выход — правила клиента 🔒; таблица дизайнера (AG-0023 SPEC §4) ждёт
+        подтверждения клиента. Незнакомый `state` клиент показывает как `unknown`.
+      properties:
+        submission_id: { type: string, format: uuid, x-pii: false }
+        state:
+          type: string
+          enum: [waiting, check, overdue, in_transit, appeal, closed, reply, fulfilled, sent]
+          x-pii: false
+          description: >
+            `waiting` — ждём ответа, срок идёт; `check` — проверка по 157 УК;
+            `overdue` — срок вышел, ответа нет; `in_transit` — почтой, вручения нет;
+            `appeal` — отказ или определение, идёт срок жалобы; `closed` — отписка,
+            отказ без срока или истёкший срок жалобы; `reply` — ответ по существу;
+            `fulfilled` — выполнено; `sent` — второстепенный адресат, сроки не отслеживаем.
+        deadline_kind:
+          type: string
+          enum: [working_days, calendar_days, none]
+          x-pii: false
+        deadline_from:
+          type: [string, 'null']
+          enum: [delivery, refusal, decision, null]
+          x-pii: false
+          description: От чего отсчёт — `delivered_at` или `response_at` (отказ, определение).
+        deadline_total: { type: [integer, 'null'], minimum: 1, x-pii: false }
+        elapsed:
+          type: [integer, 'null']
+          minimum: 0
+          x-pii: false
+          description: Прошло дней того же вида, что `deadline_kind`, на дату запроса.
+        due_at: { type: [string, 'null'], format: date, x-pii: false }
+        exit_template_id:
+          oneOf:
+            - $ref: '#/components/schemas/TemplateId'
+            - type: 'null'
+          x-pii: false
+          description: Документ-выход (`overdue`, `appeal`, `closed`), иначе `null`.
+        exit_in_plan:
+          type: boolean
+          x-pii: false
+          description: >
+            `exit_template_id` есть среди документов текущего плана: «Открыть» ведёт на S9
+            со шагом плана, иначе — на S9 шаблона из каталога (SPEC §3.2).
     CaseList:
       type: object
       required: [items]
@@ -1390,18 +1511,31 @@ components:
           x-pii: false
           description: >
             Что уже подавалось (S4.5). `elapsed_working_days` по каждой подаче считает код
-            (D13), в фактах его нет.
+            (D13), в фактах его нет; сроки и состояния подач — `Case.submission_tracks`
+            (AG-0023).
           items:
             type: object
             required: [template_id, submitted_at, channel]
             properties:
+              id:
+                type: string
+                format: uuid
+                x-pii: false
+                description: >
+                  Id подачи — ставит сервер (`addSubmission`, `patchCaseFacts` для
+                  элементов без `id`); в запросах необязателен, в теле `addSubmission`
+                  и `updateSubmission` игнорируется. Нужен для правки и удаления
+                  подачи и связи с `SubmissionTrack`. В модель не уходит (AG-0023, D63).
               template_id: { $ref: '#/components/schemas/TemplateId', x-pii: false }
               submitted_at: { type: string, format: date, x-pii: false }
               delivered_at:
                 type: [string, 'null']
                 format: date
                 x-pii: false
-                description: Штамп ОСП или вручение почтой — от этой даты отсчёт сроков.
+                description: >
+                  Штамп ОСП или вручение почтой — от этой даты отсчёт сроков. Лично —
+                  равна `submitted_at`; почтой — `null`, пока письмо не вручено: подача
+                  «в пути», срок не идёт (пересмотр D62, D63).
               channel: { type: string, enum: [in_person, post], x-pii: false }
               response:
                 type: string
@@ -2089,6 +2223,14 @@ components:
       name: turn_id
       in: path
       required: true
+      schema:
+        type: string
+        format: uuid
+    SubmissionId:
+      name: submission_id
+      in: path
+      required: true
+      description: Id подачи — `facts.submissions[].id` (AG-0023).
       schema:
         type: string
         format: uuid

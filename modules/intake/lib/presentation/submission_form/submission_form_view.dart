@@ -11,6 +11,7 @@ import 'package:intake/presentation/shared/intake_error_text.dart';
 import 'package:intake/presentation/shared/intake_field_keys.dart';
 import 'package:intake/presentation/shared/intake_step_body.dart';
 import 'package:intake/presentation/submission_form/bloc/submission_form_bloc.dart';
+import 'package:intake/presentation/submission_form/submission_due_caption.dart';
 import 'package:intake/presentation/submission_form/submission_form.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:intake/presentation/submission_form/submission_labels.dart';
@@ -23,8 +24,12 @@ import 'package:ui_kit/ui_kit.dart';
 ///
 /// Из плана (SPEC AG-0022 §1): шапка «Отметить подачу» · «Шаг N · …»,
 /// документ без «Изменить» с подписью «Из плана · шаг N», ответа нет,
-/// под датой — «Ответ ждём до D». Пока подача пишется, поля выключены,
+/// под датой — подпись срока. Пока подача пишется, поля выключены,
 /// кнопка в загрузке, «назад» не действует.
+///
+/// Из «Мои подачи» (AG-0023): шапка «Подача · Мои подачи»; в правке
+/// подпись срока из трека, «Ответ пришёл — отметить» прокручивает к блоку
+/// ответа, «Добавить дату вручения» ставит фокус на дату вручения.
 ///
 /// Отступления от макета (⏳ дизайнеру): у документа нет подписи группы
 /// каталога — названий групп в каталоге нет, только коды; «Удалить
@@ -52,12 +57,41 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
   final Map<SubmissionField, TextEditingController> _controllers =
       <SubmissionField, TextEditingController>{};
 
+  /// Фокус даты вручения — для «Добавить дату вручения».
+  final FocusNode _deliveredAtFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    final source = context.read<SubmissionFormBloc>().state.source;
+    if (source is CaseEditSource && source.focus != SubmissionFormFocus.none) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(_applyFocus(source.focus)),
+      );
+    }
+  }
+
   @override
   void dispose() {
     for (final controller in _controllers.values) {
       controller.dispose();
     }
+    _deliveredAtFocus.dispose();
     super.dispose();
+  }
+
+  Future<void> _applyFocus(SubmissionFormFocus focus) async {
+    if (!mounted) return;
+
+    switch (focus) {
+      case SubmissionFormFocus.response:
+        await _keys.reveal(context, SubmissionField.response);
+      case SubmissionFormFocus.deliveredAt:
+        await _keys.reveal(context, SubmissionField.deliveredAt);
+        if (mounted) _deliveredAtFocus.requestFocus();
+      case SubmissionFormFocus.none:
+        break;
+    }
   }
 
   TextEditingController _controllerOf(SubmissionField field) =>
@@ -84,15 +118,21 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
       case SubmissionFormScrollToFieldCommand(:final field):
         await _keys.reveal(context, field);
       case SubmissionFormConfirmDeleteCommand():
-        final form = context.read<SubmissionFormBloc>().state.form;
-        final isConfirmed = await widget.router.confirmDelete(
-          context,
-          title: SubmissionLabels.documentTitle(
-            context.locale,
-            templateId: form.templateId,
-            item: form.item,
-          ),
+        final state = context.read<SubmissionFormBloc>().state;
+        final title = SubmissionLabels.documentTitle(
+          context.locale,
+          templateId: state.form.templateId,
+          item: state.form.item,
         );
+        final source = state.source;
+        final isConfirmed = source is CaseEditSource
+            ? await widget.router.confirmCaseDelete(
+                context,
+                title: title,
+                submittedAt: source.submission.submittedAt,
+                hasExitInPlan: source.track?.exitInPlan ?? false,
+              )
+            : await widget.router.confirmDelete(context, title: title);
         if (isConfirmed && mounted) {
           add(const SubmissionFormDeleteConfirmedEvent());
         }
@@ -101,13 +141,25 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
       case SubmissionFormCloseCommand():
         widget.router.close(context);
       case SubmissionFormSaveFailedToast(:final canRetry):
-        _saveFailedToast(context, canRetry: canRetry).show(
+        _showToast(context, _saveFailedToast(context, canRetry: canRetry));
+      case SubmissionFormDeleteFailedToast():
+        _showToast(
           context,
-          position: ToastPosition.bottom,
-          bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
+          Toast(
+            icon: AlgIcons.cloudOff,
+            text: context.locale.intakeSubmissionDeleteFailed,
+            actionLabel: context.locale.commonRetry,
+            onAction: () => add(const SubmissionFormDeleteConfirmedEvent()),
+          ),
         );
     }
   }
+
+  void _showToast(BuildContext context, Toast toast) => toast.show(
+    context,
+    position: ToastPosition.bottom,
+    bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
+  );
 
   Toast _saveFailedToast(BuildContext context, {required bool canRetry}) {
     final locale = context.locale;
@@ -162,6 +214,7 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
                         state: state,
                         keys: _keys,
                         controllerOf: _controllerOf,
+                        deliveredAtFocus: _deliveredAtFocus,
                         onEvent: add,
                       ),
                       if (state.form.asksResponse) ...<Widget>[
@@ -184,6 +237,9 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
                           action: TextInputAction.done,
                           onEvent: add,
                         ),
+                      if (state.dueCaption case final caption?
+                          when caption.isUnderResponse)
+                        _DueCaption(caption),
                     ],
                   ),
                 ),
@@ -201,7 +257,7 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
                   captionLink: state.isEditing
                       ? locale.intakeSubmissionDelete
                       : null,
-                  onCaptionTap: state.isEditing
+                  onCaptionTap: state.isEditing && !state.isSaving
                       ? () => add(const SubmissionFormDeleteTappedEvent())
                       : null,
                 ),
@@ -214,9 +270,9 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
   }
 }
 
-/// Шапка: из анкеты — «Подача · Что уже подавалось»; из плана —
-/// «Отметить подачу · Шаг N · {название}», без шага — «Документ плана»,
-/// как у S9.
+/// Шапка: из анкеты — «Подача · Что уже подавалось»; из «Мои подачи» —
+/// «Подача · Мои подачи»; из плана — «Отметить подачу · Шаг N ·
+/// {название}», без шага — «Документ плана», как у S9.
 class _Header extends StatelessWidget {
   const _Header({required this.state, required this.onBack});
 
@@ -230,7 +286,9 @@ class _Header extends StatelessWidget {
     if (plan == null) {
       return ScreenHeader(
         title: locale.intakeSubmissionFormTitle,
-        subtitle: locale.intakeSubmissionsTitle,
+        subtitle: state.isFromCase
+            ? locale.intakeSubmissionFromSubmissions
+            : locale.intakeSubmissionsTitle,
         onLeadingTap: onBack,
       );
     }
@@ -255,12 +313,14 @@ class _Channel extends StatelessWidget {
     required this.state,
     required this.keys,
     required this.controllerOf,
+    required this.deliveredAtFocus,
     required this.onEvent,
   });
 
   final SubmissionFormState state;
   final IntakeFieldKeys keys;
   final TextEditingController Function(SubmissionField) controllerOf;
+  final FocusNode deliveredAtFocus;
   final ValueChanged<SubmissionFormEvent> onEvent;
 
   @override
@@ -268,17 +328,20 @@ class _Channel extends StatelessWidget {
     final locale = context.locale;
     final form = state.form;
 
-    _SubmissionDate date(SubmissionField field, String label) =>
-        _SubmissionDate(
-          field: field,
-          state: state,
-          keys: keys,
-          controller: controllerOf(field),
-          label: label,
-          onEvent: onEvent,
-        );
-    final dueDate = state.dueDate;
-    final days = state.plan?.deadline?.value;
+    _SubmissionDate date(
+      SubmissionField field,
+      String label, {
+      FocusNode? focusNode,
+    }) => _SubmissionDate(
+      field: field,
+      state: state,
+      keys: keys,
+      controller: controllerOf(field),
+      label: label,
+      focusNode: focusNode,
+      onEvent: onEvent,
+    );
+    final caption = state.dueCaption;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -311,6 +374,7 @@ class _Channel extends StatelessWidget {
                 child: date(
                   SubmissionField.deliveredAt,
                   locale.intakeSubmissionDeliveredAtLabel,
+                  focusNode: deliveredAtFocus,
                 ),
               ),
             ],
@@ -320,16 +384,7 @@ class _Channel extends StatelessWidget {
             SubmissionField.submittedAt,
             locale.intakeSubmissionSubmittedAtLabel,
           ),
-        if (dueDate != null && days != null)
-          Text(
-            locale.intakeSubmissionDueCaption(
-              days,
-              AppDateFormat.dayMonth(dueDate, Localizations.localeOf(context)),
-            ),
-            style: AlgTypography.caption.copyWith(
-              color: context.alg.onSurfaceMuted,
-            ),
-          ),
+        if (caption != null && !caption.isUnderResponse) _DueCaption(caption),
         InfoBanner(
           icon: AlgIcons.info,
           text: locale.intakeSubmissionChannelBanner,
@@ -349,6 +404,7 @@ class _SubmissionDate extends StatelessWidget {
     required this.label,
     required this.onEvent,
     this.action = TextInputAction.next,
+    this.focusNode,
   });
 
   final SubmissionField field;
@@ -358,11 +414,13 @@ class _SubmissionDate extends StatelessWidget {
   final String label;
   final ValueChanged<SubmissionFormEvent> onEvent;
   final TextInputAction action;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) => DateField(
     key: keys.of(field),
     controller: controller,
+    focusNode: focusNode,
     label: label,
     textInputAction: action,
     enabled: !state.isSaving,
@@ -378,6 +436,39 @@ class _SubmissionDate extends StatelessWidget {
     }
 
     return error?.textOf(locale);
+  }
+}
+
+/// Подпись срока под датой (SPEC AG-0023 §6.1).
+class _DueCaption extends StatelessWidget {
+  const _DueCaption(this.caption);
+
+  final SubmissionDueCaption caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final date = AppDateFormat.dayMonth(
+      caption.date,
+      Localizations.localeOf(context),
+    );
+    final days = caption.days;
+
+    return Text(
+      switch (caption.kind) {
+        SubmissionDueCaptionKind.response => locale.intakeSubmissionDueCaption(
+          days,
+          date,
+        ),
+        SubmissionDueCaptionKind.decision =>
+          locale.intakeSubmissionDecisionDueCaption(days, date),
+        SubmissionDueCaptionKind.appeal =>
+          locale.intakeSubmissionAppealDueCaption(days, date),
+        SubmissionDueCaptionKind.courtAppeal =>
+          locale.intakeSubmissionCourtAppealDueCaption(days, date),
+      },
+      style: AlgTypography.caption.copyWith(color: context.alg.onSurfaceMuted),
+    );
   }
 }
 

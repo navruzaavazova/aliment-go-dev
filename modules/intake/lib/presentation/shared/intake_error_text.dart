@@ -20,7 +20,6 @@ extension IntakeErrorText on IntakeError {
     IntakeError.sizeMissing => locale.intakeErrorSizeMissing,
     IntakeError.amountNotNumber => locale.intakeErrorAmountNotNumber,
     IntakeError.submittedAtMissing => locale.intakeErrorSubmittedAtMissing,
-    IntakeError.deliveredAtMissing => locale.intakeErrorDeliveredAtMissing,
     IntakeError.deliveredBeforeSent => locale.intakeErrorDeliveredBeforeSent,
     IntakeError.responseBeforeDelivered =>
       locale.intakeErrorResponseBeforeDelivered,

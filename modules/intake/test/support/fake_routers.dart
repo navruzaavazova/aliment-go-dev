@@ -78,6 +78,19 @@ class FakeSubmissionFormRouter implements SubmissionFormRouter {
       IntakeDialogs.confirmSubmissionDelete(context, title: title);
 
   @override
+  Future<bool> confirmCaseDelete(
+    BuildContext context, {
+    required String title,
+    required DateTime submittedAt,
+    required bool hasExitInPlan,
+  }) => IntakeDialogs.confirmCaseSubmissionDelete(
+    context,
+    title: title,
+    submittedAt: submittedAt,
+    hasExitInPlan: hasExitInPlan,
+  );
+
+  @override
   void finish(BuildContext context, SubmissionFormResult result) =>
       results.add(result);
 

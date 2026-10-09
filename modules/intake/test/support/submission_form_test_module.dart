@@ -21,6 +21,8 @@ class SubmissionFormTestDiModule extends SubmissionFormDiModule {
         clock: mocks.clock,
         resolver: DeadlineResolver(WorkingDayCalendar.ru()),
         addSubmission: mocks.addSubmission,
+        updateSubmission: mocks.updateSubmission,
+        deleteSubmission: mocks.deleteSubmission,
       ),
     );
   }

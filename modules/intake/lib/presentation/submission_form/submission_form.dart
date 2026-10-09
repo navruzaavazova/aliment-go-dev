@@ -14,8 +14,9 @@ enum SubmissionField { submittedAt, deliveredAt, response, responseAt }
 /// Форма подачи S4.5b (SPEC §3–§5): что введено, как есть — даты строками.
 ///
 /// Лично — одна дата: подано и вручено в один день, `delivered_at` =
-/// `submitted_at`. Почтой — дата отправки и дата вручения, обе обязательны:
-/// от вручения бэкенд считает сроки. Поле «Дата подачи» лично и «Дата
+/// `submitted_at`. Почтой — дата отправки и дата вручения; вручения может
+/// ещё не быть — подача «в пути», срок не идёт, дату добавляют потом
+/// (D63). От вручения бэкенд считает сроки. Поле «Дата подачи» лично и «Дата
 /// отправки» почтой — одно и то же [submittedAt], поэтому смена канала
 /// дат не стирает, а «почтой → лично» оставляет дату отправки.
 ///
@@ -25,6 +26,7 @@ enum SubmissionField { submittedAt, deliveredAt, response, responseAt }
 class SubmissionForm extends Equatable {
   const SubmissionForm({
     required this.templateId,
+    this.id,
     this.item,
     this.channel = SubmissionChannel.inPerson,
     this.submittedAt = '',
@@ -37,9 +39,10 @@ class SubmissionForm extends Equatable {
     this.notBefore,
   });
 
-  /// Новая — «Лично» и «Ответа пока нет» (SPEC §3); правка — поля подачи.
-  /// Из плана — «Лично», дата подачи [today], без ответа (SPEC AG-0022 §1);
-  /// почтой дата вручения пустая; дата подачи — не раньше дня плана.
+  /// Новая — «Лично» и «Ответа пока нет» (SPEC §3); правка — поля подачи
+  /// с её `id`. Из плана — «Лично», дата подачи [today], без ответа (SPEC
+  /// AG-0022 §1); почтой дата вручения пустая; дата подачи — не раньше дня
+  /// плана.
   factory SubmissionForm.fromArgs(
     SubmissionFormArgs args, {
     required DateTime today,
@@ -68,6 +71,7 @@ class SubmissionForm extends Equatable {
 
     return SubmissionForm(
       templateId: args.templateId,
+      id: submission.id,
       item: args.item,
       channel: isPost ? SubmissionChannel.post : SubmissionChannel.inPerson,
       submittedAt: DateInput.format(submission.submittedAt),
@@ -98,6 +102,10 @@ class SubmissionForm extends Equatable {
 
   final String templateId;
 
+  /// Id правимой подачи — ставит сервер (D63); `null` — новая или подача
+  /// черновика анкеты без `id`.
+  final String? id;
+
   /// Документ каталога; `null` — подачи нет в текущей версии каталога.
   final CatalogItem? item;
 
@@ -106,7 +114,7 @@ class SubmissionForm extends Equatable {
   /// Дата подачи (лично) или отправки (почтой) — как введена.
   final String submittedAt;
 
-  /// Дата вручения — только почтой.
+  /// Дата вручения — только почтой; пустая — письмо ещё в пути.
   final String deliveredAt;
 
   final SubmissionResponse? response;
@@ -123,9 +131,20 @@ class SubmissionForm extends Equatable {
   bool get isPost => channel == SubmissionChannel.post;
 
   /// Дата, от которой идёт срок ответа: вручение почтой, лично — день
-  /// подачи. `null` — не введена или с ошибкой.
+  /// подачи. `null` — не введена, с ошибкой или письмо в пути.
   DateTime? get deliveredOn =>
       IntakeInput.date(isPost ? deliveredAt : submittedAt);
+
+  /// Поля, от которых зависит срок от вручения, те же, что у [other]:
+  /// канал и даты подачи и вручения.
+  bool sameDeliveryAs(SubmissionForm other) =>
+      channel == other.channel &&
+      submittedAt == other.submittedAt &&
+      (!isPost || deliveredAt == other.deliveredAt);
+
+  /// Ответ и его дата те же, что у [other] — от них срок жалобы.
+  bool sameResponseAs(SubmissionForm other) =>
+      answer == other.answer && responseAt == other.responseAt;
 
   /// Делит ли отказ документ без категории — документа нет в каталоге или
   /// кэш каталога до AG-0019. Решается при открытии формы по виду отказа
@@ -199,6 +218,7 @@ class SubmissionForm extends Equatable {
 
     return SubmissionForm(
       templateId: value.id,
+      id: id,
       item: value,
       channel: channel,
       submittedAt: submittedAt,
@@ -212,7 +232,8 @@ class SubmissionForm extends Equatable {
   }
 
   /// Ошибки по «Сохранить подачу» в порядке полей (SPEC §5). Скрытые поля
-  /// не проверяются: дата вручения лично, дата ответа без ответа.
+  /// не проверяются: дата вручения лично, дата ответа без ответа. Пустая
+  /// дата вручения почтой — не ошибка: письмо в пути (D63).
   Map<SubmissionField, IntakeError> validate({required DateTime today}) {
     final submittedAtError =
         IntakeInput.dateError(
@@ -222,11 +243,7 @@ class SubmissionForm extends Equatable {
         ) ??
         _beforePlanError();
     final deliveredAtError = isPost
-        ? IntakeInput.dateError(
-                deliveredAt,
-                today: today,
-                whenEmpty: IntakeError.deliveredAtMissing,
-              ) ??
+        ? IntakeInput.dateError(deliveredAt, today: today) ??
               _notBefore(
                 deliveredAt,
                 submittedAt,
@@ -241,7 +258,10 @@ class SubmissionForm extends Equatable {
               ) ??
               _notBefore(
                 responseAt,
-                isPost ? deliveredAt : submittedAt,
+                // Письмо в пути — ответ не раньше отправки.
+                isPost && deliveredAt.trim().isNotEmpty
+                    ? deliveredAt
+                    : submittedAt,
                 IntakeError.responseBeforeDelivered,
               )
         : null;
@@ -263,6 +283,7 @@ class SubmissionForm extends Equatable {
     final isRefusal = response == SubmissionResponse.refusal;
 
     return Submission(
+      id: id,
       templateId: templateId,
       submittedAt: sent,
       channel: channel,
@@ -322,6 +343,7 @@ class SubmissionForm extends Equatable {
     String? responseAt,
   }) => SubmissionForm(
     templateId: templateId,
+    id: id,
     item: item,
     channel: channel ?? this.channel,
     submittedAt: submittedAt ?? this.submittedAt,
@@ -337,6 +359,7 @@ class SubmissionForm extends Equatable {
   @override
   List<Object?> get props => [
     templateId,
+    id,
     item,
     channel,
     submittedAt,

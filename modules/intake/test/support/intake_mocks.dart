@@ -4,12 +4,14 @@ import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/services/clock.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:intake/domain/usecases/add_submission_use_case.dart';
+import 'package:intake/domain/usecases/delete_submission_use_case.dart';
 import 'package:intake/domain/usecases/load_catalog_use_case.dart';
 import 'package:intake/domain/usecases/load_document_catalog_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/save_submissions_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
+import 'package:intake/domain/usecases/update_submission_use_case.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockReadIntakeDraftUseCase extends Mock
@@ -29,6 +31,12 @@ class MockSaveSubmissionsUseCase extends Mock
     implements SaveSubmissionsUseCase {}
 
 class MockAddSubmissionUseCase extends Mock implements AddSubmissionUseCase {}
+
+class MockUpdateSubmissionUseCase extends Mock
+    implements UpdateSubmissionUseCase {}
+
+class MockDeleteSubmissionUseCase extends Mock
+    implements DeleteSubmissionUseCase {}
 
 /// Сервис отправки с управляемым стримом исходов: тест сам шлёт
 /// `SyncCaseGone` и прочее через [emit].
@@ -76,6 +84,10 @@ class IntakeMocks {
   final MockSaveSubmissionsUseCase saveSubmissions =
       MockSaveSubmissionsUseCase();
   final MockAddSubmissionUseCase addSubmission = MockAddSubmissionUseCase();
+  final MockUpdateSubmissionUseCase updateSubmission =
+      MockUpdateSubmissionUseCase();
+  final MockDeleteSubmissionUseCase deleteSubmission =
+      MockDeleteSubmissionUseCase();
   final FakeIntakeSyncService syncService = FakeIntakeSyncService();
   final FixedClock clock = FixedClock();
 }

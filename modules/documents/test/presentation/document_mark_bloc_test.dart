@@ -229,6 +229,36 @@ void main() {
       expect((commands.single as DocumentMarkedToast).dueDate, isNull);
     });
 
+    test('срок шага в сутках — тост без даты до текстов AG-0023', () async {
+      final (bloc, commands) = await opened(
+        rendered(),
+        target: DocumentTarget(
+          caseId: DocumentFixture.caseId,
+          templateId: DocumentFixture.item.id,
+          deadline: const Deadline(
+            kind: DeadlineKind.calendarDays,
+            value: 10,
+            from: DeadlineFrom.delivery,
+          ),
+        ),
+      );
+
+      bloc.add(
+        DocumentMarkFinished(
+          SubmissionMarked(
+            DocumentFixture.caseEntity(
+              submissions: [DocumentFixture.submission],
+            ),
+            submission: DocumentFixture.submission,
+          ),
+        ),
+      );
+      await settle();
+
+      expect(bloc.state.isSubmitted, isTrue);
+      expect((commands.single as DocumentMarkedToast).dueDate, isNull);
+    });
+
     test('дела нет — ошибка без повтора', () async {
       final (bloc, commands) = await opened(rendered());
 

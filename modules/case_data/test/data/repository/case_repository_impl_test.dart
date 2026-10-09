@@ -7,6 +7,7 @@ import 'package:case_data/domain/entities/facts_patch.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
 import 'package:case_data/domain/failures/field_validation_failure.dart';
+import 'package:case_data/domain/failures/submission_gone_failure.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -370,6 +371,186 @@ void main() {
 
       whenAdd().thenThrow(const NoConnectionFailure());
       await expectLater(add(), throwsA(isA<NoConnectionFailure>()));
+    });
+  });
+
+  group('updateSubmission (D63)', () {
+    const submissionId = '5b0c0023-0000-4000-8000-000000000001';
+    final submission = Submission(
+      id: submissionId,
+      templateId: 'req_ip_status_info',
+      submittedAt: DateTime(2026, 10, 8),
+      channel: SubmissionChannel.post,
+      response: SubmissionResponse.formalReply,
+      responseAt: DateTime(2026, 10, 20),
+    );
+
+    When<Future<CaseResponse>> whenUpdate() => when(
+      () => remote.updateSubmission(
+        caseId: any(named: 'caseId'),
+        submissionId: any(named: 'submissionId'),
+        submission: any(named: 'submission'),
+      ),
+    );
+
+    Future<void> update() => repository.updateSubmission(
+      caseId: caseId,
+      submissionId: submissionId,
+      submission: submission,
+    );
+
+    test('подача уходит JSON-ом контракта, ответ — дело', () async {
+      whenUpdate().thenAnswer((_) async => response);
+
+      final result = await repository.updateSubmission(
+        caseId: caseId,
+        submissionId: submissionId,
+        submission: submission,
+      );
+
+      expect(result.id, caseId);
+      verify(
+        () => remote.updateSubmission(
+          caseId: caseId,
+          submissionId: submissionId,
+          submission: const {
+            'id': submissionId,
+            'template_id': 'req_ip_status_info',
+            'submitted_at': '2026-10-08',
+            'channel': 'post',
+            'delivered_at': null,
+            'response': 'formal_reply',
+            'response_at': '2026-10-20',
+            'refusal_kind': null,
+          },
+        ),
+      ).called(1);
+    });
+
+    test('404 — SubmissionGoneFailure', () async {
+      whenUpdate().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 404,
+          model: ServerError(code: 'case_not_found', message: 'Not found'),
+        ),
+      );
+
+      await expectLater(update(), throwsA(isA<SubmissionGoneFailure>()));
+    });
+
+    test('422 — FieldValidationFailure с текстами у полей', () async {
+      whenUpdate().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 422,
+          model: ServerError(
+            message: 'invalid',
+            code: 'validation_error',
+            details: {
+              'fields': ['response_at'],
+              'field_messages': {'response_at': 'Раньше вручения'},
+            },
+          ),
+        ),
+      );
+
+      await expectLater(
+        update(),
+        throwsA(
+          FieldValidationFailure(
+            message: 'invalid',
+            fields: const ['response_at'],
+            fieldMessages: const {'response_at': 'Раньше вручения'},
+          ),
+        ),
+      );
+    });
+
+    test('422 без field_messages — пустые тексты', () async {
+      whenUpdate().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 422,
+          model: ServerError(
+            message: 'invalid',
+            code: 'validation_error',
+            details: {
+              'fields': ['delivered_at'],
+            },
+          ),
+        ),
+      );
+
+      await expectLater(
+        update(),
+        throwsA(
+          isA<FieldValidationFailure>()
+              .having((f) => f.fields, 'fields', ['delivered_at'])
+              .having((f) => f.fieldMessages, 'fieldMessages', isEmpty),
+        ),
+      );
+    });
+
+    test('прочие ошибки — как пришли', () async {
+      const server = ServerFailure<ServerError>(
+        statusCode: 500,
+        model: ServerError(message: 'boom'),
+      );
+      whenUpdate().thenThrow(server);
+      await expectLater(update(), throwsA(server));
+
+      whenUpdate().thenThrow(const NoConnectionFailure());
+      await expectLater(update(), throwsA(isA<NoConnectionFailure>()));
+    });
+  });
+
+  group('deleteSubmission (D63)', () {
+    const submissionId = '5b0c0023-0000-4000-8000-000000000001';
+
+    When<Future<CaseResponse>> whenDelete() => when(
+      () => remote.deleteSubmission(
+        caseId: any(named: 'caseId'),
+        submissionId: any(named: 'submissionId'),
+      ),
+    );
+
+    Future<void> delete() =>
+        repository.deleteSubmission(caseId: caseId, submissionId: submissionId);
+
+    test('ответ — дело', () async {
+      whenDelete().thenAnswer((_) async => response);
+
+      final result = await repository.deleteSubmission(
+        caseId: caseId,
+        submissionId: submissionId,
+      );
+
+      expect(result.id, caseId);
+      verify(
+        () =>
+            remote.deleteSubmission(caseId: caseId, submissionId: submissionId),
+      ).called(1);
+    });
+
+    test('404 — SubmissionGoneFailure', () async {
+      whenDelete().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 404,
+          model: ServerError(message: 'Not found'),
+        ),
+      );
+
+      await expectLater(delete(), throwsA(isA<SubmissionGoneFailure>()));
+    });
+
+    test('прочие ошибки — как пришли, 422 не разбирается', () async {
+      const unprocessable = ServerFailure<ServerError>(
+        statusCode: 422,
+        model: ServerError(message: 'invalid', code: 'validation_error'),
+      );
+      whenDelete().thenThrow(unprocessable);
+      await expectLater(delete(), throwsA(unprocessable));
+
+      whenDelete().thenThrow(const NoConnectionFailure());
+      await expectLater(delete(), throwsA(isA<NoConnectionFailure>()));
     });
   });
 }

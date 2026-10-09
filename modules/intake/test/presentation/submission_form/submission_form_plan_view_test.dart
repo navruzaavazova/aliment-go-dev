@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/localization.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -67,7 +68,10 @@ void main() {
     );
   });
 
-  testWidgets('почтой без вручения — ошибка поля, запроса нет', (tester) async {
+  testWidgets('почтой без вручения — подача в пути уходит в дело (D63)', (
+    tester,
+  ) async {
+    stubAdd(() async => Result.success(PlanFormFixture.caseEntity));
     await harness.pumpSubmissionForm(tester, PlanFormFixture.args());
 
     await tapText(tester, 'Почтой');
@@ -77,8 +81,29 @@ void main() {
 
     await tapText(tester, 'Сохранить подачу');
 
-    expect(find.text('От даты вручения считается срок ответа'), findsOneWidget);
-    verifyNever(() => harness.mocks.addSubmission(any()));
+    final params =
+        verify(() => harness.mocks.addSubmission(captureAny())).captured.single
+            as AddSubmissionParams;
+    expect(params.submission.deliveredAt, isNull);
+    expect(harness.formRouter.results.single, isA<SubmissionAdded>());
+  });
+
+  testWidgets('срок в сутках — «Решение ждём до D — N суток.»', (tester) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      PlanFormFixture.args(
+        deadline: const Deadline(
+          kind: DeadlineKind.calendarDays,
+          value: 10,
+          from: DeadlineFrom.delivery,
+        ),
+      ),
+    );
+
+    expect(
+      find.text('Решение ждём до 30 сентября — 10 суток.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('почтой с вручением — срок от вручения', (tester) async {

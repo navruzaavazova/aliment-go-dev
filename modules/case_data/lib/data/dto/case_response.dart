@@ -1,12 +1,13 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/data/dto/submission_track_response.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'case_response.g.dart';
 
-/// Ответ `POST /api/v1/cases` и `PATCH /api/v1/cases/{case_id}/facts` —
-/// схема `Case` контракта.
+/// Ответ `POST /api/v1/cases`, `PATCH /api/v1/cases/{case_id}/facts`,
+/// `GET` дела и записей подачи — схема `Case` контракта.
 ///
 /// Enum'ы — доменные, своих `*Dto`-копий нет: значения те же, и лишний
 /// маппинг только добавил бы место, где они разойдутся.
@@ -20,6 +21,7 @@ class CaseResponse {
     required this.createdAt,
     required this.updatedAt,
     required this.facts,
+    this.submissionTracks = const [],
   });
 
   factory CaseResponse.fromJson(Map<String, dynamic> json) =>
@@ -37,4 +39,8 @@ class CaseResponse {
   final DateTime createdAt;
   final DateTime updatedAt;
   final Facts facts;
+
+  /// Сроки подач (D63); у сервера без поля — пусто.
+  @JsonKey(defaultValue: <SubmissionTrackResponse>[])
+  final List<SubmissionTrackResponse> submissionTracks;
 }

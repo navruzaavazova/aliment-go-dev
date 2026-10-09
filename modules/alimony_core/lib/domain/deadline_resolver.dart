@@ -47,15 +47,26 @@ class DeadlineResolver {
     };
   }
 
-  /// Срок ответа по подаче, врученной [deliveredAt], — подпись «Ответ ждём
-  /// до D» на форме и S9 (D62). Только `working_days` от вручения: для суток
-  /// и срока от отказа текстов нет (⏳ Q24) — `null`, как и дата вне
-  /// календаря.
-  DateTime? dueAfterDelivery(Deadline deadline, DateTime deliveredAt) =>
-      deadline.kind == DeadlineKind.workingDays &&
-          deadline.from == DeadlineFrom.delivery
-      ? _calendar.addWorkingDays(deliveredAt, deadline.value)
-      : null;
+  /// Срок ответа по подаче, врученной [deliveredAt], — подпись под датой
+  /// вручения на форме S4.5b до сохранения (D62, D63). Только отсчёт
+  /// от вручения: `working_days` — N-й рабочий день, `calendar_days` —
+  /// N суток. Срок от отказа или неизвестный вид — `null`, как и дата вне
+  /// календаря. После записи срок подачи — `due_at` трека бэкенда.
+  DateTime? dueAfterDelivery(Deadline deadline, DateTime deliveredAt) {
+    if (deadline.from != DeadlineFrom.delivery) return null;
+
+    return switch (deadline.kind) {
+      DeadlineKind.workingDays => _calendar.addWorkingDays(
+        deliveredAt,
+        deadline.value,
+      ),
+      DeadlineKind.calendarDays =>
+        deadline.value < 1
+            ? null
+            : _calendar.addCalendarDays(deliveredAt, deadline.value),
+      DeadlineKind.unknown => null,
+    };
+  }
 
   static DateTime? _startDate(DeadlineFrom from, Submission submission) =>
       switch (from) {

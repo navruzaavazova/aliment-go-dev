@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
@@ -6,7 +8,10 @@ import 'package:equatable/equatable.dart';
 import 'package:intake/domain/services/clock.dart';
 import 'package:intake/domain/submission_rules.dart';
 import 'package:intake/domain/usecases/add_submission_use_case.dart';
+import 'package:intake/domain/usecases/delete_submission_use_case.dart';
+import 'package:intake/domain/usecases/update_submission_use_case.dart';
 import 'package:intake/presentation/shared/intake_error.dart';
+import 'package:intake/presentation/submission_form/submission_due_caption.dart';
 import 'package:intake/presentation/submission_form/submission_form.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:reference/reference.dart';
@@ -19,14 +24,20 @@ part 'submission_form_state.dart';
 ///
 /// Проверка — по «Сохранить подачу», как в анкете (SPEC AG-0019 §5): ошибки
 /// у полей, прокрутка к первой, правка поля снимает его ошибку; кнопка
-/// активна всегда. Дальше — по источнику ([SubmissionFormArgs]):
+/// активна всегда. Дальше — по источнику ([SubmissionFormSource]):
 /// - из анкеты форма ничего не пишет: итог [SubmissionFormResult] командой,
 ///   его записывает S4.5;
-/// - из плана подача уходит в дело ([AddSubmissionUseCase], D62). Пока
-///   пишется, кнопка в загрузке, поля и «назад» не действуют. `422` —
-///   ошибки у полей или тост, `404` — [SubmissionCaseGone], сеть и `5xx` —
-///   тост с «Повторить», введённое на месте. Под датой — срок ответа
-///   по сроку шага ([DeadlineResolver.dueAfterDelivery]).
+/// - из плана и «Мои подачи» форма пишет в дело сама: новая —
+///   [AddSubmissionUseCase] (D62), правка — [UpdateSubmissionUseCase],
+///   удаление — [DeleteSubmissionUseCase] (D63). Пока пишется, кнопка
+///   в загрузке, поля и «назад» не действуют. `422` — ошибки у полей или
+///   тост, `404` — [SubmissionCaseGone] у новой, [SubmissionGone] у правки
+///   и удаления, сеть и `5xx` — тост с «Повторить», введённое на месте.
+///
+/// Подпись срока ([SubmissionDueCaption]): из плана — по сроку шага от
+/// вручения ([DeadlineResolver.dueAfterDelivery]); в правке из «Мои
+/// подачи» — из трека бэкенда, пока поля, от которых он зависит, не
+/// меняли; в остальных источниках подписи нет.
 class SubmissionFormBloc
     extends BaseBloc<SubmissionFormEvent, SubmissionFormState>
     with UiCommands<SubmissionFormCommand> {
@@ -35,8 +46,15 @@ class SubmissionFormBloc
     required this._clock,
     required this._resolver,
     required this._addSubmission,
+    required this._updateSubmission,
+    required this._deleteSubmission,
   }) : super(_initialState(args, today: _clock.today(), resolver: _resolver)) {
+    _initialForm = state.form;
     on<SubmissionFormSaveTappedEvent>(_onSave, transformer: droppable());
+    on<SubmissionFormDeleteConfirmedEvent>(
+      _onDeleteConfirmed,
+      transformer: droppable(),
+    );
     on<SubmissionFormEvent>(_onEvent);
   }
 
@@ -46,19 +64,28 @@ class SubmissionFormBloc
     required DeadlineResolver resolver,
   }) {
     final form = SubmissionForm.fromArgs(args, today: today);
-    final plan = args.plan;
 
     return SubmissionFormState(
       form: form,
-      isEditing: args.isEditing,
-      plan: plan,
-      dueDate: _dueDateOf(form, plan, resolver),
+      source: args.source,
+      dueCaption: _captionFor(
+        args.source,
+        form,
+        initial: form,
+        resolver: resolver,
+      ),
     );
   }
 
   final Clock _clock;
   final DeadlineResolver _resolver;
   final AddSubmissionUseCase _addSubmission;
+  final UpdateSubmissionUseCase _updateSubmission;
+  final DeleteSubmissionUseCase _deleteSubmission;
+
+  /// Форма при открытии — подпись срока из трека живёт, пока поля срока
+  /// такие же.
+  late final SubmissionForm _initialForm;
 
   void _onEvent(SubmissionFormEvent event, Emitter<SubmissionFormState> emit) {
     // Пока подача пишется, форма не меняется и не закрывается.
@@ -76,7 +103,7 @@ class SubmissionFormBloc
             errors: next.isPost
                 ? state.errors
                 : state.without(SubmissionField.deliveredAt),
-            dueDate: () => _dueDate(next),
+            dueCaption: () => _captionOf(next),
           ),
         );
       case SubmissionFormDateChangedEvent(:final field, :final text):
@@ -85,14 +112,20 @@ class SubmissionFormBloc
           state.copyWith(
             form: next,
             errors: state.without(field),
-            dueDate: () => _dueDate(next),
+            dueCaption: () => _captionOf(next),
           ),
         );
       case SubmissionFormAnswerSelectedEvent(:final answer):
         final next = form.withAnswer(answer);
         final errors = state.without(SubmissionField.response);
         if (!next.showsResponseAt) errors.remove(SubmissionField.responseAt);
-        emit(state.copyWith(form: next, errors: errors));
+        emit(
+          state.copyWith(
+            form: next,
+            errors: errors,
+            dueCaption: () => _captionOf(next),
+          ),
+        );
       case SubmissionFormDocumentChangedEvent(:final item):
         emit(
           state.copyWith(
@@ -100,15 +133,14 @@ class SubmissionFormBloc
             errors: state.without(SubmissionField.response),
           ),
         );
-      case SubmissionFormSaveTappedEvent():
-        // Разбирает свой обработчик.
+      case SubmissionFormSaveTappedEvent() ||
+          SubmissionFormDeleteConfirmedEvent():
+        // Разбирают свои обработчики.
         break;
       case SubmissionFormBackTappedEvent():
         addUiCommand(const SubmissionFormCloseCommand());
       case SubmissionFormDeleteTappedEvent():
         addUiCommand(const SubmissionFormConfirmDeleteCommand());
-      case SubmissionFormDeleteConfirmedEvent():
-        addUiCommand(const SubmissionFormFinishCommand(SubmissionDeleted()));
     }
   }
 
@@ -127,17 +159,36 @@ class SubmissionFormBloc
     }
 
     final submission = state.form.toSubmission();
-    final plan = state.plan;
-    if (plan == null) {
-      addUiCommand(SubmissionFormFinishCommand(SubmissionSaved(submission)));
+    final FutureOr<Result<AppFailure, Case>> request;
+    switch (state.source) {
+      case IntakeCreateSource() || IntakeEditSource():
+        addUiCommand(SubmissionFormFinishCommand(SubmissionSaved(submission)));
 
-      return;
+        return;
+      case PlanMarkSource(plan: SubmissionPlanContext(:final caseId)) ||
+          CaseCreateSource(:final caseId):
+        request = _addSubmission(
+          AddSubmissionParams(caseId: caseId, submission: submission),
+        );
+      case CaseEditSource(:final caseId, submission: Submission(:final id)):
+        if (id == null) {
+          // Без `id` подачу не поправить: экран открывает правку только
+          // у подачи с `id` — сюда не попасть.
+          addUiCommand(const SubmissionFormFinishCommand(SubmissionGone()));
+
+          return;
+        }
+        request = _updateSubmission(
+          UpdateSubmissionParams(
+            caseId: caseId,
+            submissionId: id,
+            submission: submission,
+          ),
+        );
     }
 
     emit(state.copyWith(isSaving: true));
-    final result = await _addSubmission(
-      AddSubmissionParams(caseId: plan.caseId, submission: submission),
-    );
+    final result = await request;
     if (isClosed) return;
 
     result.fold(
@@ -145,11 +196,57 @@ class SubmissionFormBloc
         emit(state.copyWith(isSaving: false));
         addUiCommand(
           SubmissionFormFinishCommand(
-            SubmissionAdded(caseEntity, submission: submission),
+            state.source is CaseEditSource
+                ? SubmissionUpdated(caseEntity)
+                : SubmissionAdded(caseEntity, submission: submission),
           ),
         );
       },
       onFailure: (failure) => _onSaveFailure(failure, emit),
+    );
+  }
+
+  Future<void> _onDeleteConfirmed(
+    SubmissionFormDeleteConfirmedEvent event,
+    Emitter<SubmissionFormState> emit,
+  ) async {
+    if (state.isSaving) return;
+
+    final source = state.source;
+    if (source is! CaseEditSource) {
+      // Из анкеты удаляет S4.5 в черновике.
+      addUiCommand(const SubmissionFormFinishCommand(SubmissionDeleted()));
+
+      return;
+    }
+
+    final id = source.submission.id;
+    if (id == null) {
+      addUiCommand(const SubmissionFormFinishCommand(SubmissionGone()));
+
+      return;
+    }
+
+    emit(state.copyWith(isSaving: true));
+    final result = await _deleteSubmission(
+      DeleteSubmissionParams(caseId: source.caseId, submissionId: id),
+    );
+    if (isClosed) return;
+
+    emit(state.copyWith(isSaving: false));
+    result.fold(
+      onSuccess: (caseEntity) => addUiCommand(
+        SubmissionFormFinishCommand(SubmissionRemoved(caseEntity)),
+      ),
+      onFailure: (failure) => switch (failure) {
+        SubmissionGoneFailure() => addUiCommand(
+          const SubmissionFormFinishCommand(SubmissionGone()),
+        ),
+        // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
+        UnauthorizedFailure(statusCode: 401) || RequestCancelledFailure() =>
+          null,
+        _ => addUiCommand(const SubmissionFormDeleteFailedToast()),
+      },
     );
   }
 
@@ -185,6 +282,8 @@ class SubmissionFormBloc
         addUiCommand(SubmissionFormScrollToFieldCommand(first));
       case CaseNotFoundFailure():
         addUiCommand(const SubmissionFormFinishCommand(SubmissionCaseGone()));
+      case SubmissionGoneFailure():
+        addUiCommand(const SubmissionFormFinishCommand(SubmissionGone()));
       // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
       case UnauthorizedFailure(statusCode: 401) || RequestCancelledFailure():
         break;
@@ -204,6 +303,8 @@ class SubmissionFormBloc
         'submitted_at' => SubmissionField.submittedAt,
         'delivered_at' when isPost => SubmissionField.deliveredAt,
         'delivered_at' => SubmissionField.submittedAt,
+        'response' || 'refusal_kind' => SubmissionField.response,
+        'response_at' => SubmissionField.responseAt,
         _ => null,
       };
       if (field != null) fields.putIfAbsent(field, () => path);
@@ -212,19 +313,85 @@ class SubmissionFormBloc
     return fields;
   }
 
-  DateTime? _dueDate(SubmissionForm form) =>
-      _dueDateOf(form, state.plan, _resolver);
+  SubmissionDueCaption? _captionOf(SubmissionForm form) => _captionFor(
+    state.source,
+    form,
+    initial: _initialForm,
+    resolver: _resolver,
+  );
 
-  /// Срок ответа по сроку шага от даты вручения; без плана — `null`.
-  static DateTime? _dueDateOf(
+  static SubmissionDueCaption? _captionFor(
+    SubmissionFormSource source,
+    SubmissionForm form, {
+    required SubmissionForm initial,
+    required DeadlineResolver resolver,
+  }) => switch (source) {
+    PlanMarkSource(:final plan) => _planCaption(plan.deadline, form, resolver),
+    CaseEditSource(:final track) => _trackCaption(track, form, initial),
+    IntakeCreateSource() || IntakeEditSource() || CaseCreateSource() => null,
+  };
+
+  /// Из плана — срок шага от даты вручения (D62, D63).
+  static SubmissionDueCaption? _planCaption(
+    Deadline? deadline,
     SubmissionForm form,
-    SubmissionPlanContext? plan,
     DeadlineResolver resolver,
   ) {
-    final deadline = plan?.deadline;
     final deliveredOn = form.deliveredOn;
     if (deadline == null || deliveredOn == null) return null;
 
-    return resolver.dueAfterDelivery(deadline, deliveredOn);
+    final kind = switch (deadline.kind) {
+      DeadlineKind.workingDays => SubmissionDueCaptionKind.response,
+      DeadlineKind.calendarDays => SubmissionDueCaptionKind.decision,
+      DeadlineKind.unknown => null,
+    };
+    final date = resolver.dueAfterDelivery(deadline, deliveredOn);
+    if (kind == null || date == null) return null;
+
+    return SubmissionDueCaption(date: date, days: deadline.value, kind: kind);
+  }
+
+  /// В правке — срок из трека, пока он идёт и поля, от которых он
+  /// считается, не меняли: от вручения — канал и даты, от ответа — ответ
+  /// и его дата (D63).
+  static SubmissionDueCaption? _trackCaption(
+    SubmissionTrack? track,
+    SubmissionForm form,
+    SubmissionForm initial,
+  ) {
+    final date = track?.dueAt;
+    final days = track?.deadlineTotal;
+    if (track == null || date == null || days == null) return null;
+
+    final kind = switch ((track.state, track.deadlineFrom, track.deadlineKind)) {
+      (
+        SubmissionTrackState.waiting || SubmissionTrackState.check,
+        TrackDeadlineFrom.delivery,
+        TrackDeadlineKind.workingDays,
+      ) when form.sameDeliveryAs(initial) =>
+        SubmissionDueCaptionKind.response,
+      (
+        SubmissionTrackState.waiting || SubmissionTrackState.check,
+        TrackDeadlineFrom.delivery,
+        TrackDeadlineKind.calendarDays,
+      ) when form.sameDeliveryAs(initial) =>
+        SubmissionDueCaptionKind.decision,
+      (
+        SubmissionTrackState.appeal,
+        TrackDeadlineFrom.refusal,
+        TrackDeadlineKind.workingDays,
+      ) when form.sameResponseAs(initial) =>
+        SubmissionDueCaptionKind.appeal,
+      (
+        SubmissionTrackState.appeal,
+        TrackDeadlineFrom.decision,
+        TrackDeadlineKind.calendarDays,
+      ) when form.sameResponseAs(initial) =>
+        SubmissionDueCaptionKind.courtAppeal,
+      _ => null,
+    };
+    if (kind == null) return null;
+
+    return SubmissionDueCaption(date: date, days: days, kind: kind);
   }
 }

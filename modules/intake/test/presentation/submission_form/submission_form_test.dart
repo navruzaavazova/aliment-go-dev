@@ -73,12 +73,35 @@ void main() {
       });
     });
 
-    test('почтой — обе даты обязательны', () {
+    test('почтой — дата отправки обязательна, вручения может не быть', () {
       final form = fresh().withChannel(SubmissionChannel.post);
 
       expect(form.validate(today: today), {
         SubmissionField.submittedAt: IntakeError.submittedAtMissing,
-        SubmissionField.deliveredAt: IntakeError.deliveredAtMissing,
+      });
+    });
+
+    test('почтой без вручения — в пути: delivered_at null (D63)', () {
+      final form = post(delivered: '');
+
+      expect(form.validate(today: today), isEmpty);
+      expect(form.toSubmission().deliveredAt, isNull);
+      expect(form.deliveredOn, isNull);
+    });
+
+    test('почтой: вручение недописано — ошибка формата', () {
+      expect(post(delivered: '19.08').validate(today: today), {
+        SubmissionField.deliveredAt: IntakeError.dateInvalid,
+      });
+    });
+
+    test('в пути: ответ не раньше отправки', () {
+      final form = post(delivered: '')
+          .withAnswer(formalReply)
+          .withDate(SubmissionField.responseAt, '10.08.2024');
+
+      expect(form.validate(today: today), {
+        SubmissionField.responseAt: IntakeError.responseBeforeDelivered,
       });
     });
 
@@ -365,12 +388,10 @@ void main() {
       );
     });
 
-    test('почтой без вручения — ошибка вручения, ответа нет в ошибках', () {
+    test('почтой без вручения — без ошибок, ответа нет в ошибках', () {
       final form = fromPlan().withChannel(SubmissionChannel.post);
 
-      expect(form.validate(today: today), {
-        SubmissionField.deliveredAt: IntakeError.deliveredAtMissing,
-      });
+      expect(form.validate(today: today), isEmpty);
     });
 
     test('дата подачи раньше дня плана — ошибка у поля (ревью)', () {
@@ -449,6 +470,59 @@ void main() {
       expect(form.deliveredOn, DateTime(2026, 9, 20));
       expect(post.deliveredOn, DateTime(2026, 9, 22));
       expect(form.withChannel(SubmissionChannel.post).deliveredOn, isNull);
+    });
+  });
+
+  group('id подачи (D63)', () {
+    final saved = Submission(
+      id: 'sub-1',
+      templateId: CatalogFixture.calc.id,
+      submittedAt: DateTime(2024, 6),
+      channel: SubmissionChannel.inPerson,
+      deliveredAt: DateTime(2024, 6),
+    );
+
+    test('правка сохраняет id подачи', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(submission: saved, item: CatalogFixture.calc),
+        today: today,
+      );
+
+      expect(form.id, 'sub-1');
+      expect(form.toSubmission().id, 'sub-1');
+      expect(form.withDocument(CatalogFixture.koap).id, 'sub-1');
+    });
+
+    test('новая подача — без id', () {
+      final form = fresh().withDate(SubmissionField.submittedAt, '01.06.2024');
+
+      expect(form.toSubmission().id, isNull);
+    });
+
+    test('правка из «Мои подачи» — блок ответа есть, дня плана нет', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.editInCase(
+          caseId: 'case-1',
+          submission: saved,
+          item: CatalogFixture.calc,
+        ),
+        today: today,
+      );
+
+      expect(form.asksResponse, isTrue);
+      expect(form.notBefore, isNull);
+      expect(form.id, 'sub-1');
+    });
+
+    test('новая из «Мои подачи» — как из анкеты, без правила дня плана', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.fromCase(item: CatalogFixture.calc, caseId: 'c'),
+        today: today,
+      );
+
+      expect(form.asksResponse, isTrue);
+      expect(form.notBefore, isNull);
+      expect(form.submittedAt, isEmpty);
     });
   });
 }

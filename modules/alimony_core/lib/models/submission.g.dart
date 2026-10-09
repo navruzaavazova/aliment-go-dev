@@ -7,6 +7,7 @@ part of 'submission.dart';
 // **************************************************************************
 
 Submission _$SubmissionFromJson(Map<String, dynamic> json) => Submission(
+  id: json['id'] as String?,
   templateId: json['template_id'] as String,
   submittedAt: const DateOnlyJson().fromJson(json['submitted_at'] as String),
   channel: $enumDecode(
@@ -36,6 +37,7 @@ Submission _$SubmissionFromJson(Map<String, dynamic> json) => Submission(
 
 Map<String, dynamic> _$SubmissionToJson(Submission instance) =>
     <String, dynamic>{
+      'id': ?instance.id,
       'template_id': instance.templateId,
       'submitted_at': const DateOnlyJson().toJson(instance.submittedAt),
       'channel': _$SubmissionChannelEnumMap[instance.channel]!,
