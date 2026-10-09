@@ -1,4 +1,5 @@
 import 'package:case_data/data/dto/case_response.dart';
+import 'package:case_data/data/mapper/submission_track_mapper.dart';
 import 'package:case_data/domain/entities/case.dart';
 
 /// `CaseResponse` → [Case].
@@ -11,5 +12,6 @@ extension CaseMapper on CaseResponse {
     createdAt: createdAt,
     updatedAt: updatedAt,
     facts: facts,
+    submissionTracks: [for (final track in submissionTracks) track.toEntity()],
   );
 }

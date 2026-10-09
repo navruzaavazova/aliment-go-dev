@@ -39,4 +39,22 @@ abstract interface class CaseRepository {
     required String caseId,
     required Submission submission,
   });
+
+  /// `PUT /api/v1/cases/{case_id}/submissions/{submission_id}` — заменить
+  /// подачу целиком (D63). План устаревает, только если ответ сменился на
+  /// `formal_reply` или `refusal`. Ответ — дело с треками.
+  /// `404` — `SubmissionGoneFailure` (нет подачи или дела, неразличимы);
+  /// `422 validation_error` — `FieldValidationFailure`.
+  Future<Case> updateSubmission({
+    required String caseId,
+    required String submissionId,
+    required Submission submission,
+  });
+
+  /// `DELETE /api/v1/cases/{case_id}/submissions/{submission_id}` — удалить
+  /// подачу (D63). Ответ — дело без неё. `404` — `SubmissionGoneFailure`.
+  Future<Case> deleteSubmission({
+    required String caseId,
+    required String submissionId,
+  });
 }

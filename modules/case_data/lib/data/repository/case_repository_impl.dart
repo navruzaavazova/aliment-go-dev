@@ -5,6 +5,7 @@ import 'package:case_data/data/mapper/field_validation_mapper.dart';
 import 'package:case_data/domain/entities/case.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
+import 'package:case_data/domain/failures/submission_gone_failure.dart';
 import 'package:case_data/domain/repository_interfaces/case_repository.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:network/network.dart';
@@ -13,8 +14,10 @@ import 'package:network/network.dart';
 /// готовыми `AppFailure` и пробрасываются как есть — своей иерархии у дела
 /// нет, коды разбирает тот, кто вызывает (D42). Исключения — `404` у
 /// [getCase] и [addSubmission]: `CaseNotFoundFailure`, как
-/// `TurnNotFoundFailure` у хода; `422 validation_error` у [patchFacts]
-/// и [addSubmission]: `FieldValidationFailure` (D61, D62).
+/// `TurnNotFoundFailure` у хода; `404` у [updateSubmission]
+/// и [deleteSubmission]: `SubmissionGoneFailure` (D63); `422 validation_error`
+/// у [patchFacts], [addSubmission] и [updateSubmission]:
+/// `FieldValidationFailure` (D61, D62).
 class CaseRepositoryImpl implements CaseRepository {
   const CaseRepositoryImpl({required this._remoteDataSource});
 
@@ -85,6 +88,50 @@ class CaseRepositoryImpl implements CaseRepository {
       }
 
       throw failure.toFieldValidationFailure() ?? failure;
+    }
+  }
+
+  @override
+  Future<Case> updateSubmission({
+    required String caseId,
+    required String submissionId,
+    required Submission submission,
+  }) async {
+    try {
+      final response = await _remoteDataSource.updateSubmission(
+        caseId: caseId,
+        submissionId: submissionId,
+        submission: submission.toJson(),
+      );
+
+      return response.toEntity();
+    } on ServerFailure<ServerError> catch (failure) {
+      if (failure.statusCode == _notFound) {
+        throw SubmissionGoneFailure(message: failure.model.message);
+      }
+
+      throw failure.toFieldValidationFailure() ?? failure;
+    }
+  }
+
+  @override
+  Future<Case> deleteSubmission({
+    required String caseId,
+    required String submissionId,
+  }) async {
+    try {
+      final response = await _remoteDataSource.deleteSubmission(
+        caseId: caseId,
+        submissionId: submissionId,
+      );
+
+      return response.toEntity();
+    } on ServerFailure<ServerError> catch (failure) {
+      if (failure.statusCode == _notFound) {
+        throw SubmissionGoneFailure(message: failure.model.message);
+      }
+
+      rethrow;
     }
   }
 }

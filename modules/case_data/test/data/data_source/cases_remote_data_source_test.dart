@@ -262,4 +262,73 @@ void main() {
       expect(CaseUrls.submissions(caseId), '/api/v1/cases/$caseId/submissions');
     });
   });
+
+  group('updateSubmission и deleteSubmission (D63)', () {
+    const submissionId = '5b0c0023-0000-4000-8000-000000000001';
+
+    T parse<T>(Invocation invocation) =>
+        (invocation.namedArguments[#parser] as DataParser<T>).parse(caseJson);
+
+    test('PUT на подачу дела, тело — подача как есть', () async {
+      when(
+        () => restClient.put<CaseResponse>(
+          any(),
+          body: any(named: 'body'),
+          parser: any(named: 'parser'),
+        ),
+      ).thenAnswer((invocation) async => parse<CaseResponse>(invocation));
+
+      const submission = <String, Object?>{
+        'id': submissionId,
+        'template_id': 'req_ip_status_info',
+        'submitted_at': '2026-10-08',
+        'channel': 'post',
+        'delivered_at': null,
+        'response': 'none',
+        'response_at': null,
+        'refusal_kind': null,
+      };
+
+      final response = await dataSource.updateSubmission(
+        caseId: caseId,
+        submissionId: submissionId,
+        submission: submission,
+      );
+
+      expect(response.id, caseId);
+      verify(
+        () => restClient.put<CaseResponse>(
+          CaseUrls.submission(caseId, submissionId),
+          body: submission,
+          parser: any(named: 'parser'),
+        ),
+      ).called(1);
+      expect(
+        CaseUrls.submission(caseId, submissionId),
+        '/api/v1/cases/$caseId/submissions/$submissionId',
+      );
+    });
+
+    test('DELETE на подачу дела, ответ — дело', () async {
+      when(
+        () => restClient.delete<CaseResponse>(
+          any(),
+          parser: any(named: 'parser'),
+        ),
+      ).thenAnswer((invocation) async => parse<CaseResponse>(invocation));
+
+      final response = await dataSource.deleteSubmission(
+        caseId: caseId,
+        submissionId: submissionId,
+      );
+
+      expect(response.id, caseId);
+      verify(
+        () => restClient.delete<CaseResponse>(
+          CaseUrls.submission(caseId, submissionId),
+          parser: any(named: 'parser'),
+        ),
+      ).called(1);
+    });
+  });
 }
