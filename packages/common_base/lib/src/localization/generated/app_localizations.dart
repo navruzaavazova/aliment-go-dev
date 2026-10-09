@@ -2769,6 +2769,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Жалоба до {date}'**
   String planSubmissionsAppeal(String date);
+
+  /// S9-ready: плашка «Отметить» — срок шага в сутках от вручения (SPEC AG-0023 §6.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'После подачи отметьте дату — с неё пойдёт отсчёт {days} суток.'**
+  String documentMarkBannerCalendar(int days);
+
+  /// S9-ready: плашка «Отметить» — у шага нет срока (SPEC AG-0023 §6.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'После подачи отметьте дату — сохраним подачу в «Мои подачи».'**
+  String get documentMarkBannerNoDeadline;
+
+  /// S9 после отметки: тост — срок в сутках, 157 УК (SPEC AG-0023 §6.1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Подача отмечена. Решение ждём до {date}'**
+  String documentMarkedToastDecision(String date);
+
+  /// S9-submitted: плашка входа в «Мои подачи» (AG-0022 #mkafter, AG-0023).
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок и ответ пристава отслеживаем в «Мои подачи».'**
+  String get documentSubmissionsBanner;
+
+  /// S9-submitted: действие плашки «Мои подачи».
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get documentSubmissionsOpen;
 }
 
 class _AppLocalizationsDelegate

@@ -32,6 +32,7 @@ void main() {
         DocumentFixture.passport,
         fields: DocumentFixture.arrestFields,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     await harness.pump(tester);
@@ -81,6 +82,7 @@ void main() {
         DocumentFixture.passport,
         fields: DocumentFixture.piiFields,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     await harness.pump(tester, target: DocumentFixture.piiTarget);
@@ -144,6 +146,7 @@ void main() {
         DocumentFixture.passport,
         file: DocumentFixture.file,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     when(() => harness.mocks.fetchFile(any()))
@@ -193,6 +196,7 @@ void main() {
         DocumentFixture.passport,
         file: DocumentFixture.file,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     when(() => harness.mocks.fetchFile(any()))
@@ -217,6 +221,7 @@ void main() {
       const DocumentWaiting(
         DocumentFixture.waitPassport,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     await harness.pump(tester);
@@ -267,6 +272,7 @@ void main() {
       const DocumentWaiting(
         DocumentFixture.waitPassport,
         item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
       ),
     );
     await harness.pump(tester);

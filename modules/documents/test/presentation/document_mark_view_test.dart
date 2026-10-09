@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:documents/domain/entities/document_outcome.dart';
+import 'package:documents/domain/entities/document_target.dart';
 import 'package:documents/domain/entities/mark_submission_outcome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,12 +15,17 @@ void main() {
 
   setUp(() async => harness = await DocumentHarness.setUp());
 
-  DocumentRendered rendered({Submission? submission}) => DocumentRendered(
-    DocumentFixture.passport,
-    item: DocumentFixture.item,
-    file: DocumentFixture.file,
-    submission: submission,
-  );
+  DocumentRendered rendered({Submission? submission, DateTime? dueAt}) =>
+      DocumentRendered(
+        DocumentFixture.passport,
+        item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
+        file: DocumentFixture.file,
+        submission: submission,
+        track: submission == null || dueAt == null
+            ? null
+            : DocumentFixture.track(submission.id, dueAt: dueAt),
+      );
 
   AppButton button(WidgetTester tester, String label) => tester.widget(
     find.ancestor(of: find.text(label), matching: find.byType(AppButton)),
@@ -49,7 +55,15 @@ void main() {
   testWidgets('отмечено — S9-submitted и тост с датой', (tester) async {
     harness.mocks.whenLoaded(rendered());
     harness.router.nextMark = SubmissionMarked(
-      DocumentFixture.caseEntity(submissions: [DocumentFixture.submission]),
+      DocumentFixture.caseEntity(
+        submissions: [DocumentFixture.submission],
+        tracks: [
+          DocumentFixture.track(
+            DocumentFixture.submission.id,
+            dueAt: DocumentFixture.submissionDue,
+          ),
+        ],
+      ),
       submission: DocumentFixture.submission,
     );
     await harness.pump(tester, target: DocumentFixture.markTarget);
@@ -67,10 +81,15 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 4));
   });
 
-  testWidgets('S9-submitted: «Подано», «Ответ до», «Отметить ещё раз»', (
+  testWidgets('S9-submitted: «Подано», «Ответ до» из трека, «Мои подачи»', (
     tester,
   ) async {
-    harness.mocks.whenLoaded(rendered(submission: DocumentFixture.submission));
+    harness.mocks.whenLoaded(
+      rendered(
+        submission: DocumentFixture.submission,
+        dueAt: DocumentFixture.submissionDue,
+      ),
+    );
     await harness.pump(tester, target: DocumentFixture.markTarget);
 
     expect(find.text('ПОДАНО 06.10.2026'), findsOneWidget);
@@ -81,12 +100,49 @@ void main() {
     expect(find.text('Срок ответа'), findsNothing);
     expect(find.text('Отметить'), findsNothing);
     expect(button(tester, 'Поделиться').variant, ButtonVariant.secondary);
+    // Подан — главное действие выполнено: пара `secondary` (AG-0023 §7).
+    expect(button(tester, 'Скачать .docx').variant, ButtonVariant.secondary);
+    expect(
+      find.text('Срок и ответ пристава отслеживаем в «Мои подачи».'),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(find.text('Отметить ещё раз'));
     await tester.tap(find.text('Отметить ещё раз'));
     await tester.pumpAndSettle();
 
     expect(harness.router.marks, hasLength(1));
+  });
+
+  testWidgets('плашка «Мои подачи» · «Открыть» — экран подач', (tester) async {
+    harness.mocks.whenLoaded(
+      rendered(
+        submission: DocumentFixture.submission,
+        dueAt: DocumentFixture.submissionDue,
+      ),
+    );
+    await harness.pump(tester, target: DocumentFixture.markTarget);
+
+    await tester.ensureVisible(find.text('Открыть'));
+    await tester.tap(find.text('Открыть'));
+    await tester.pumpAndSettle();
+
+    expect(harness.router.submissions, [DocumentFixture.caseTitle]);
+  });
+
+  testWidgets('«из каталога» — шапка дела, без «Отметить»', (tester) async {
+    harness.mocks.whenLoaded(rendered());
+    await harness.pump(
+      tester,
+      target: DocumentTarget.fromCatalog(
+        caseId: DocumentFixture.caseId,
+        templateId: DocumentFixture.item.id,
+      ),
+    );
+
+    expect(find.text(DocumentFixture.caseTitle), findsOneWidget);
+    expect(find.text('Отметить'), findsNothing);
+    expect(find.textContaining('После подачи отметьте'), findsNothing);
   });
 
   testWidgets('подан, срок не посчитан — «Срок ответа» как был', (
@@ -99,14 +155,35 @@ void main() {
     expect(find.text('Срок ответа'), findsOneWidget);
   });
 
-  testWidgets('без срока шага — плашка без числа', (tester) async {
+  testWidgets('без срока шага — «сохраним подачу в «Мои подачи»»', (
+    tester,
+  ) async {
     harness.mocks.whenLoaded(rendered());
     await harness.pump(tester);
 
     expect(
-      find.text(
-        'После подачи отметьте дату — с неё пойдёт отсчёт срока ответа.',
+      find.text('После подачи отметьте дату — сохраним подачу в «Мои подачи».'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('срок шага в сутках — плашка с сутками', (tester) async {
+    harness.mocks.whenLoaded(rendered());
+    await harness.pump(
+      tester,
+      target: DocumentTarget(
+        caseId: DocumentFixture.caseId,
+        templateId: DocumentFixture.item.id,
+        deadline: const Deadline(
+          kind: DeadlineKind.calendarDays,
+          value: 10,
+          from: DeadlineFrom.delivery,
+        ),
       ),
+    );
+
+    expect(
+      find.text('После подачи отметьте дату — с неё пойдёт отсчёт 10 суток.'),
       findsOneWidget,
     );
   });

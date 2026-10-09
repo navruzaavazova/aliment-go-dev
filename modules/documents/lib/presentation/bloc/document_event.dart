@@ -62,6 +62,21 @@ final class DocumentMarkFinished extends DocumentEvent {
 }
 
 /// «Назад» в шапке и системная «назад».
+/// Плашка «Мои подачи» · «Открыть» на S9-submitted (AG-0023).
+final class DocumentSubmissionsTapped extends DocumentEvent {
+  const DocumentSubmissionsTapped();
+}
+
+/// С «Мои подачи» вернулись; [changed] — подачи меняли.
+final class DocumentSubmissionsClosed extends DocumentEvent {
+  const DocumentSubmissionsClosed({required this.changed});
+
+  final bool changed;
+
+  @override
+  List<Object?> get props => [changed];
+}
+
 final class DocumentBackTapped extends DocumentEvent {
   const DocumentBackTapped();
 }

@@ -1840,4 +1840,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String planSubmissionsAppeal(String date) {
     return 'Жалоба до $date';
   }
+
+  @override
+  String documentMarkBannerCalendar(int days) {
+    return 'После подачи отметьте дату — с неё пойдёт отсчёт $days суток.';
+  }
+
+  @override
+  String get documentMarkBannerNoDeadline =>
+      'После подачи отметьте дату — сохраним подачу в «Мои подачи».';
+
+  @override
+  String documentMarkedToastDecision(String date) {
+    return 'Подача отмечена. Решение ждём до $date';
+  }
+
+  @override
+  String get documentSubmissionsBanner =>
+      'Срок и ответ пристава отслеживаем в «Мои подачи».';
+
+  @override
+  String get documentSubmissionsOpen => 'Открыть';
 }

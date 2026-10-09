@@ -42,26 +42,39 @@ class LoadDocumentUseCase extends UseCase<DocumentOutcome, DocumentTarget> {
     if (!item.hasTemplate) {
       final caseEntity = await _caseRepository.getCase(caseId: params.caseId);
 
-      return DocumentWaiting(_passport(item, caseEntity), item: item);
+      return DocumentWaiting(
+        _passport(item, caseEntity),
+        item: item,
+        caseTitle: caseEntity.title,
+      );
     }
 
     final (caseEntity, rendered) = await _loadCaseAndRender(params);
     final passport = _passport(item, caseEntity);
+    final caseTitle = caseEntity.title;
 
-    return switch (rendered) {
-      null => DocumentWaiting(passport, item: item),
-      RenderedDocumentMissingFields(:final fields) => DocumentNeedsFields(
-        passport,
-        item: item,
-        fields: fields,
-      ),
-      RenderedDocumentReady(:final documentId, :final file) => DocumentRendered(
-        passport,
-        item: item,
-        file: DocumentFile(documentId: documentId, link: file),
-        submission: _planSubmission(params, caseEntity),
-      ),
-    };
+    switch (rendered) {
+      case null:
+        return DocumentWaiting(passport, item: item, caseTitle: caseTitle);
+      case RenderedDocumentMissingFields(:final fields):
+        return DocumentNeedsFields(
+          passport,
+          item: item,
+          caseTitle: caseTitle,
+          fields: fields,
+        );
+      case RenderedDocumentReady(:final documentId, :final file):
+        final submission = _planSubmission(params, caseEntity);
+
+        return DocumentRendered(
+          passport,
+          item: item,
+          caseTitle: caseTitle,
+          file: DocumentFile(documentId: documentId, link: file),
+          submission: submission,
+          track: caseEntity.trackOf(submission?.id),
+        );
+    }
   }
 
   static Submission? _planSubmission(DocumentTarget target, Case caseEntity) {

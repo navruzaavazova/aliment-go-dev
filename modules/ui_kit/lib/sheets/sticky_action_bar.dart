@@ -13,7 +13,8 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// грань сверху, размытие скролла под ней.
 ///
 /// Здесь живёт главное действие экрана — одно, `primaryGlow lg54` (SPEC §7,
-/// правило 4). Рядом с ним [companion] — только сопровождение, а не
+/// правило 4). Главное действие уже выполнено (документ подан, AG-0023
+/// SPEC §7) — пара `secondary` без `primaryGlow`. Рядом с ним [companion] — только сопровождение, а не
 /// альтернатива: «Поделиться» + «Скачать .docx»; не помещаются рядом —
 /// встают столбиком, главное сверху. Под кнопкой — [caption]
 /// по центру: «Имена и адреса в модель не уходят». Подпись со ссылкой
@@ -67,10 +68,13 @@ class StickyActionBar extends StatelessWidget {
     // Проверка в `build`, а не в конструкторе: панель собирают `const`,
     // а поля кнопки в константном `assert` недоступны.
     assert(
-      action.variant == ButtonVariant.primaryGlow &&
-          action.size == ButtonSize.lg54,
-      'Главное действие StickyActionBar — всегда primaryGlow lg54 '
-      '(SPEC §7, правило 4)',
+      (action.variant == ButtonVariant.primaryGlow &&
+              action.size == ButtonSize.lg54) ||
+          (action.variant == ButtonVariant.secondary &&
+              (companion?.variant ?? ButtonVariant.secondary) ==
+                  ButtonVariant.secondary),
+      'Главное действие StickyActionBar — primaryGlow lg54; когда оно уже '
+      'выполнено — пара secondary (SPEC §7, правило 4)',
     );
     final colors = context.alg;
     final second = companion;

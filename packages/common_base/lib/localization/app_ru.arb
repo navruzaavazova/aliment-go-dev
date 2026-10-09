@@ -2250,5 +2250,36 @@
         "example": "12 октября"
       }
     }
+  },
+  "documentMarkBannerCalendar": "После подачи отметьте дату — с неё пойдёт отсчёт {days} суток.",
+  "@documentMarkBannerCalendar": {
+    "description": "S9-ready: плашка «Отметить» — срок шага в сутках от вручения (SPEC AG-0023 §6.1).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "documentMarkBannerNoDeadline": "После подачи отметьте дату — сохраним подачу в «Мои подачи».",
+  "@documentMarkBannerNoDeadline": {
+    "description": "S9-ready: плашка «Отметить» — у шага нет срока (SPEC AG-0023 §6.1)."
+  },
+  "documentMarkedToastDecision": "Подача отмечена. Решение ждём до {date}",
+  "@documentMarkedToastDecision": {
+    "description": "S9 после отметки: тост — срок в сутках, 157 УК (SPEC AG-0023 §6.1).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "19 октября"
+      }
+    }
+  },
+  "documentSubmissionsBanner": "Срок и ответ пристава отслеживаем в «Мои подачи».",
+  "@documentSubmissionsBanner": {
+    "description": "S9-submitted: плашка входа в «Мои подачи» (AG-0022 #mkafter, AG-0023)."
+  },
+  "documentSubmissionsOpen": "Открыть",
+  "@documentSubmissionsOpen": {
+    "description": "S9-submitted: действие плашки «Мои подачи»."
   }
 }

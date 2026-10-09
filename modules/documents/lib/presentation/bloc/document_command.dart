@@ -12,6 +12,13 @@ final class DocumentCloseCommand extends DocumentCommand {
   final bool changed;
 }
 
+/// «Мои подачи» по делу [caseTitle] (AG-0023).
+final class DocumentOpenSubmissionsCommand extends DocumentCommand {
+  const DocumentOpenSubmissionsCommand(this.caseTitle);
+
+  final String caseTitle;
+}
+
 /// Открыть форму отметки подачи документа [item] (AG-0022).
 final class DocumentOpenMarkCommand extends DocumentCommand {
   const DocumentOpenMarkCommand({required this.target, required this.item});
@@ -26,11 +33,14 @@ sealed class DocumentToastCommand extends DocumentCommand {
   const DocumentToastCommand();
 }
 
-/// Подача отмечена; [dueDate] — «Ответ ждём до D», `null` — без срока.
+/// Подача отмечена; [dueDate] — «Ответ ждём до D», в сутках
+/// ([isDecision], 157 УК) — «Решение ждём до D»; `null` — без срока
+/// (SPEC AG-0023 §6.1).
 final class DocumentMarkedToast extends DocumentToastCommand {
-  const DocumentMarkedToast({this.dueDate});
+  const DocumentMarkedToast({this.dueDate, this.isDecision = false});
 
   final DateTime? dueDate;
+  final bool isDecision;
 }
 
 /// Сборка не удалась: нет сети, 5xx.
