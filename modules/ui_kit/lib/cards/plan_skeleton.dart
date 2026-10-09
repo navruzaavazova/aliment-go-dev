@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:ui_kit/cards/glass_panel.dart';
+import 'package:ui_kit/feedback/skeleton_shimmer_line.dart';
 import 'package:ui_kit/theme/alg_colors.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 
@@ -144,14 +145,14 @@ class _SkeletonStep extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            _ShimmerLine(
+            SkeletonShimmerLine(
               widthFactor: PlanSkeleton._titleFactor,
               height: PlanSkeleton._titleHeight,
               progress: progress,
               colors: colors,
             ),
             const SizedBox(height: PlanSkeleton._lineGap),
-            _ShimmerLine(
+            SkeletonShimmerLine(
               widthFactor: PlanSkeleton._metaFactor,
               height: PlanSkeleton._metaHeight,
               progress: progress,
@@ -162,51 +163,4 @@ class _SkeletonStep extends StatelessWidget {
       ),
     ],
   );
-}
-
-/// Полоса шиммера: база кита плюс блик, который едет слева направо.
-class _ShimmerLine extends StatelessWidget {
-  const _ShimmerLine({
-    required this.widthFactor,
-    required this.height,
-    required this.progress,
-    required this.colors,
-  });
-
-  /// Насколько блик шире полосы — чтобы он входил и выходил за края.
-  static const double _sweep = 0.6;
-
-  final double widthFactor;
-  final double height;
-  final double progress;
-  final AlgColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    // Блик едет от «за левым краем» до «за правым»: −_sweep … 1 + _sweep.
-    final center = progress * (_sweep * 2 + 1) - _sweep;
-
-    return FractionallySizedBox(
-      alignment: Alignment.centerLeft,
-      widthFactor: widthFactor,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(height / 2),
-          gradient: LinearGradient(
-            colors: <Color>[
-              colors.shimmerBase,
-              colors.shimmerHi,
-              colors.shimmerBase,
-            ],
-            stops: <double>[
-              (center - _sweep).clamp(0, 1),
-              center.clamp(0, 1),
-              (center + _sweep).clamp(0, 1),
-            ],
-          ),
-        ),
-        child: SizedBox(height: height, width: double.infinity),
-      ),
-    );
-  }
 }
