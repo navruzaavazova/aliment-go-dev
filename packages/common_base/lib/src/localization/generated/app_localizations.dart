@@ -2367,6 +2367,378 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Вернуться к плану'**
   String get documentBackToPlan;
+
+  /// «Мои подачи» (AG-0023): заголовок шапки, строка входа на S8 и S9-submitted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои подачи'**
+  String get submissionsTitle;
+
+  /// «Мои подачи» (AG-0023): вкладка без счётчика (0).
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные'**
+  String get submissionsTabActive;
+
+  /// «Мои подачи» (AG-0023): вкладка со счётчиком.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные {count}'**
+  String submissionsTabActiveCount(int count);
+
+  /// «Мои подачи» (AG-0023): вкладка без счётчика (0).
+  ///
+  /// In ru, this message translates to:
+  /// **'С ответом'**
+  String get submissionsTabAnswered;
+
+  /// «Мои подачи» (AG-0023): вкладка со счётчиком.
+  ///
+  /// In ru, this message translates to:
+  /// **'С ответом {count}'**
+  String submissionsTabAnsweredCount(int count);
+
+  /// «Мои подачи» (AG-0023): вкладка «Все» — без счётчика.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get submissionsTabAll;
+
+  /// «Мои подачи» (AG-0023): липкая кнопка и действие пустого состояния.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить подачу'**
+  String get submissionsMark;
+
+  /// «Мои подачи» (AG-0023): нет подач — заголовок EmptyState.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подач пока нет'**
+  String get submissionsEmptyTitle;
+
+  /// «Мои подачи» (AG-0023): нет подач — текст EmptyState.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подали документ из плана — отметьте дату. С неё начнём считать срок ответа пристава.'**
+  String get submissionsEmptyText;
+
+  /// «Мои подачи» (AG-0023): пустая вкладка «Активные».
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас ничего не ждём. Ответы — во вкладке «С ответом».'**
+  String get submissionsEmptyActive;
+
+  /// «Мои подачи» (AG-0023): пустая вкладка «С ответом».
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответов пока нет. Когда пристав ответит, нажмите на подачу и отметьте ответ.'**
+  String get submissionsEmptyAnswered;
+
+  /// «Мои подачи» (AG-0023): нет сети, кэша нет — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи'**
+  String get submissionsOfflineTitle;
+
+  /// «Мои подачи» (AG-0023): нет сети — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подачи загрузятся, когда интернет вернётся.'**
+  String get submissionsOfflineText;
+
+  /// «Мои подачи» (AG-0023): 5xx — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить подачи'**
+  String get submissionsServerTitle;
+
+  /// «Мои подачи» (AG-0023): 5xx — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попробуйте ещё раз через минуту.'**
+  String get submissionsServerText;
+
+  /// «Мои подачи» (AG-0023): 404 — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело не найдено'**
+  String get submissionsNotFoundTitle;
+
+  /// «Мои подачи» (AG-0023): 404 — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'Его удалили или открыли по старой ссылке.'**
+  String get submissionsNotFoundText;
+
+  /// «Мои подачи» (AG-0023): 404 — действие, ведёт на S2.
+  ///
+  /// In ru, this message translates to:
+  /// **'К списку дел'**
+  String get submissionsNotFoundAction;
+
+  /// «Мои подачи» (AG-0023): тост после удаления подачи.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подача удалена'**
+  String get submissionsDeletedToast;
+
+  /// «Мои подачи» (AG-0023): тост — 404 на правке или удалении. Черновик — ⏳ Q24 (AG-0023).
+  ///
+  /// In ru, this message translates to:
+  /// **'Этой подачи уже нет — список обновили'**
+  String get submissionsGoneToast;
+
+  /// «Мои подачи» (AG-0023): подзаголовок карточки — лично.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подано лично {date}'**
+  String submissionsSubmittedInPerson(String date);
+
+  /// «Мои подачи» (AG-0023): подзаголовок карточки — почтой, вручено.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почтой {date}'**
+  String submissionsSubmittedByPost(String date);
+
+  /// «Мои подачи» (AG-0023): подзаголовок карточки — почтой, в пути.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почтой · отправлено {date}'**
+  String submissionsSentByPost(String date);
+
+  /// «Мои подачи» (AG-0023): подзаголовок карточки с ответом: «Подано лично D · ответ D».
+  ///
+  /// In ru, this message translates to:
+  /// **'{submitted} · {answer}'**
+  String submissionsSubtitleWithAnswer(String submitted, String answer);
+
+  /// «Мои подачи» (AG-0023): ответ в подзаголовке.
+  ///
+  /// In ru, this message translates to:
+  /// **'ответ {date}'**
+  String submissionsAnswerReply(String date);
+
+  /// «Мои подачи» (AG-0023): отказ в подзаголовке.
+  ///
+  /// In ru, this message translates to:
+  /// **'отказ {date}'**
+  String submissionsAnswerRefusal(String date);
+
+  /// «Мои подачи» (AG-0023): мотивированное определение (5.35.1 КоАП) в подзаголовке.
+  ///
+  /// In ru, this message translates to:
+  /// **'определение {date}'**
+  String submissionsAnswerDecision(String date);
+
+  /// «Мои подачи» (AG-0023): отказ в возбуждении УД (157 УК) в подзаголовке.
+  ///
+  /// In ru, this message translates to:
+  /// **'постановление {date}'**
+  String submissionsAnswerResolution(String date);
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждём'**
+  String get submissionsStatusWaiting;
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка'**
+  String get submissionsStatusCheck;
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок вышел'**
+  String get submissionsStatusOverdue;
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'В пути'**
+  String get submissionsStatusInTransit;
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ'**
+  String get submissionsStatusRefusal;
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'Определение'**
+  String get submissionsStatusDecision;
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отписка'**
+  String get submissionsStatusFormalReply;
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ'**
+  String get submissionsStatusReply;
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнено'**
+  String get submissionsStatusFulfilled;
+
+  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  ///
+  /// In ru, this message translates to:
+  /// **'Направлено'**
+  String get submissionsStatusSent;
+
+  /// «Мои подачи» (AG-0023): мета под прогрессом — рабочие дни.
+  ///
+  /// In ru, this message translates to:
+  /// **'{total, plural, one{{elapsed} из {total} рабочего дня} few{{elapsed} из {total} рабочих дней} many{{elapsed} из {total} рабочих дней} other{{elapsed} из {total} рабочих дней}}'**
+  String submissionsElapsedWorkingDays(int elapsed, int total);
+
+  /// «Мои подачи» (AG-0023): мета под прогрессом — сутки.
+  ///
+  /// In ru, this message translates to:
+  /// **'{elapsed} из {total} суток'**
+  String submissionsElapsedCalendarDays(int elapsed, int total);
+
+  /// «Мои подачи» (AG-0023): мета справа — ждём ответа.
+  ///
+  /// In ru, this message translates to:
+  /// **'ответ до {date}'**
+  String submissionsResponseDue(String date);
+
+  /// «Мои подачи» (AG-0023): мета справа — проверка 157 УК.
+  ///
+  /// In ru, this message translates to:
+  /// **'решение до {date}'**
+  String submissionsDecisionDue(String date);
+
+  /// «Мои подачи» (AG-0023): мета справа — срок вышел.
+  ///
+  /// In ru, this message translates to:
+  /// **'ответ был нужен до {date}'**
+  String submissionsResponseOverdue(String date);
+
+  /// «Мои подачи» (AG-0023): мета справа — срок проверки 157 УК вышел.
+  ///
+  /// In ru, this message translates to:
+  /// **'решение было нужно до {date}'**
+  String submissionsDecisionOverdue(String date);
+
+  /// «Мои подачи» (AG-0023): мета справа — идёт срок жалобы на отказ.
+  ///
+  /// In ru, this message translates to:
+  /// **'жалобу — до {date}'**
+  String submissionsAppealDue(String date);
+
+  /// «Мои подачи» (AG-0023): мета справа — идёт срок жалобы на определение.
+  ///
+  /// In ru, this message translates to:
+  /// **'жалобу в суд — до {date}'**
+  String submissionsCourtAppealDue(String date);
+
+  /// «Мои подачи» (AG-0023): подпись карточки «Проверка» 157 УК.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычно 3 суток. Могут продлить до 10, прокурор — до 30.'**
+  String get submissionsCheckNote;
+
+  /// «Мои подачи» (AG-0023): подпись карточки «В пути».
+  ///
+  /// In ru, this message translates to:
+  /// **'Вручения ещё не было — срок не идёт.'**
+  String get submissionsInTransitNote;
+
+  /// «Мои подачи» (AG-0023): подпись карточки «Направлено».
+  ///
+  /// In ru, this message translates to:
+  /// **'Сроки не отслеживаем — просто направляем.'**
+  String get submissionsSentNote;
+
+  /// «Мои подачи» (AG-0023): подпись карточки — срок жалобы истёк.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок жалобы истёк {date}'**
+  String submissionsAppealExpired(String date);
+
+  /// «Мои подачи» (AG-0023): строка-выход «Срок вышел».
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответа нет в срок — основание для жалобы начальнику ОСП.'**
+  String get submissionsExitOverdue;
+
+  /// «Мои подачи» (AG-0023): строка-выход «Срок вышел» по 157 УК.
+  ///
+  /// In ru, this message translates to:
+  /// **'Постановления нет в срок — основание для жалобы прокурору.'**
+  String get submissionsExitOverdueDecision;
+
+  /// «Мои подачи» (AG-0023): строка-выход «Отписка».
+  ///
+  /// In ru, this message translates to:
+  /// **'Отписка — основание для жалобы начальнику ОСП.'**
+  String get submissionsExitFormalReply;
+
+  /// «Мои подачи» (AG-0023): строка-выход «Отказ».
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{Жалоба на отказ — в течение {days} рабочего дня.} few{Жалоба на отказ — в течение {days} рабочих дней.} many{Жалоба на отказ — в течение {days} рабочих дней.} other{Жалоба на отказ — в течение {days} рабочих дней.}}'**
+  String submissionsExitRefusal(int days);
+
+  /// «Мои подачи» (AG-0023): строка-выход — немотивированный отказ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ без обоснования — жалоба по линии ФССП.'**
+  String get submissionsExitUnmotivated;
+
+  /// «Мои подачи» (AG-0023): строка-выход — мотивированное определение 5.35.1 КоАП.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жалоба в районный суд. Срок в сутках, выходные считаются.'**
+  String get submissionsExitMotivated;
+
+  /// «Мои подачи» (AG-0023): строка-выход — отказ в возбуждении УД по 157 УК.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обжаловать можно в любое время — прокурору или в суд.'**
+  String get submissionsExitResolution;
+
+  /// «Мои подачи» (AG-0023): строка-выход, когда документ-выход в плане; без него — текст как есть (SPEC §3.2).
+  ///
+  /// In ru, this message translates to:
+  /// **'{text} Документ добавлен в план.'**
+  String submissionsExitInPlan(String text);
+
+  /// «Мои подачи» (AG-0023): кнопка карточки «Срок вышел».
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть жалобу'**
+  String get submissionsOpenComplaint;
+
+  /// «Мои подачи» (AG-0023): действие строки-выхода.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get submissionsOpenExit;
+
+  /// «Мои подачи» (AG-0023): ссылка карточки «Срок вышел».
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ пришёл — отметить'**
+  String get submissionsResponseArrived;
+
+  /// «Мои подачи» (AG-0023): ссылка карточки «В пути».
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить дату вручения'**
+  String get submissionsAddDelivery;
 }
 
 class _AppLocalizationsDelegate

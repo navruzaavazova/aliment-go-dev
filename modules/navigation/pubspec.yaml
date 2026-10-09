@@ -55,6 +55,10 @@ dependencies:
   documents:
     path: ../documents
 
+  # «Мои подачи»: экран, цель и интерфейс роутера (AG-0023).
+  submissions:
+    path: ../submissions
+
   # Срок шага (`Deadline`) в аргументах S9 (AG-0022); подача (`Submission`)
   # — итог формы подачи в тестах графа (AG-0019).
   alimony_core:

@@ -1,0 +1,52 @@
+name: submissions
+description: «Мои подачи» (AG-0023) — подачи дела со сроком, ответом пристава и выходом из него; правка и удаление — формой S4.5b.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Модели подачи и плана.
+  alimony_core:
+    path: ../alimony_core
+
+  # Дело с треками подач (D63), ход с планом.
+  case_data:
+    path: ../case_data
+
+  # DI-модуль, BaseBloc, словарь, AppDateFormat.
+  common_base:
+    path: ../../packages/common_base
+
+  # UseCase, AppFailure, Result.
+  core_contracts:
+    path: ../../packages/core_contracts
+
+  # Каталог документов — названия подач и документов-выходов.
+  reference:
+    path: ../reference
+
+  # Компоненты и токены кита.
+  ui_kit:
+    path: ../ui_kit
+
+  # Состояния, события и доменные модели — сравнимые объекты.
+  equatable: 2.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  bloc_test: 10.0.0
+  mocktail: 1.0.5
+
+flutter:
+  # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки
+  # Material; без флага тесты модуля ругаются на рассинхрон с ними.
+  uses-material-design: true

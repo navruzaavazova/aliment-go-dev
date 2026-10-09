@@ -19,6 +19,7 @@ workspace:
   - modules/reference
   - modules/plan
   - modules/documents
+  - modules/submissions
   - modules/intake
   - modules/situation
   - modules/turn
@@ -49,6 +50,8 @@ dependencies:
     path: modules/plan
   documents:
     path: modules/documents
+  submissions:
+    path: modules/submissions
   intake:
     path: modules/intake
   situation:
