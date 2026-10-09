@@ -5,6 +5,7 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_target.dart';
+import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/plan_grouping.dart';
 import 'package:reference/reference.dart';
 
@@ -66,6 +67,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
             catalog: catalog,
             resolver: _resolver,
             today: _clock.today(),
+            submissionsEntry: SubmissionsEntry.of(caseEntity),
           ),
         );
       case StopTurnResult(:final reason):

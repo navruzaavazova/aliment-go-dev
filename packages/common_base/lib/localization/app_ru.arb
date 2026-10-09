@@ -2196,5 +2196,59 @@
   "submissionsAddDelivery": "Добавить дату вручения",
   "@submissionsAddDelivery": {
     "description": "«Мои подачи» (AG-0023): ссылка карточки «В пути»."
+  },
+  "planSubmissionsOverdue": "{count, plural, one{Срок ответа вышел · {count} подача} few{Срок ответа вышел · {count} подачи} many{Срок ответа вышел · {count} подач} other{Срок ответа вышел · {count} подачи}}",
+  "@planSubmissionsOverdue": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись, когда у подачи вышел срок ответа — строка в ошибке.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSubmissionsWaiting": "{count, plural, one{{count} ждёт ответа} few{{count} ждут ответа} many{{count} ждут ответа} other{{count} ждут ответа}}",
+  "@planSubmissionsWaiting": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись без ближайшего срока (письма в пути).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSubmissionsWaitingNearest": "{count, plural, one{{count} ждёт ответа · ближайший {date}} few{{count} ждут ответа · ближайший {date}} many{{count} ждут ответа · ближайший {date}} other{{count} ждут ответа · ближайший {date}}}",
+  "@planSubmissionsWaitingNearest": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись — ближайший срок ответа.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "planSubmissionsWaitingAppeal": "{count, plural, one{{count} ждёт ответа · жалоба до {date}} few{{count} ждут ответа · жалоба до {date}} many{{count} ждут ответа · жалоба до {date}} other{{count} ждут ответа · жалоба до {date}}}",
+  "@planSubmissionsWaitingAppeal": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись — ближе всех срок жалобы.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "planSubmissionsAppeal": "Жалоба до {date}",
+  "@planSubmissionsAppeal": {
+    "description": "S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись — ответа никто не ждёт, идёт срок жалобы. Черновик — ⏳ Q24 (AG-0023).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
   }
 }

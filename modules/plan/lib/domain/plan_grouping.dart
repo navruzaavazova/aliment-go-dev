@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
+import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:reference/reference.dart';
 
 /// План хода → [PlanScreenData]: чистые функции логики показа S8 (AG-0015).
@@ -23,6 +24,7 @@ abstract final class PlanGrouping {
     required Catalog catalog,
     required DeadlineResolver resolver,
     required DateTime today,
+    SubmissionsEntry? submissionsEntry,
   }) {
     final items = [
       for (final step in plan.steps)
@@ -55,6 +57,7 @@ abstract final class PlanGrouping {
       // нет, не показываются — план из одних таких — S8-wait, а не «0 документов».
       hasDocuments: documentCount > 0,
       situationText: facts.situation?.text,
+      submissionsEntry: submissionsEntry,
     );
   }
 

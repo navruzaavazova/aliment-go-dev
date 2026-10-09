@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:equatable/equatable.dart';
+import 'package:plan/domain/entities/submissions_entry.dart';
 
 /// Готовый к показу план S8 — всё, что экран рисует, уже посчитано:
 /// группы, статусы строк документов, даты сроков. Виджеты только
@@ -18,6 +19,7 @@ class PlanScreenData extends Equatable {
     required this.groups,
     required this.hasDocuments,
     required this.situationText,
+    this.submissionsEntry,
   });
 
   /// `unknown` — шапка без названия алгоритма.
@@ -53,6 +55,9 @@ class PlanScreenData extends Equatable {
   /// открывают S5 с ним (D58); `null` — поле пустое.
   final String? situationText;
 
+  /// Строка «Мои подачи» над шагами (AG-0023); `null` — подач нет.
+  final SubmissionsEntry? submissionsEntry;
+
   @override
   List<Object?> get props => [
     algorithm,
@@ -67,6 +72,7 @@ class PlanScreenData extends Equatable {
     groups,
     hasDocuments,
     situationText,
+    submissionsEntry,
   ];
 }
 

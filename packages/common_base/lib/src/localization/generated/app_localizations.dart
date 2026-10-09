@@ -2739,6 +2739,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавить дату вручения'**
   String get submissionsAddDelivery;
+
+  /// S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись, когда у подачи вышел срок ответа — строка в ошибке.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Срок ответа вышел · {count} подача} few{Срок ответа вышел · {count} подачи} many{Срок ответа вышел · {count} подач} other{Срок ответа вышел · {count} подачи}}'**
+  String planSubmissionsOverdue(int count);
+
+  /// S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись без ближайшего срока (письма в пути).
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} ждёт ответа} few{{count} ждут ответа} many{{count} ждут ответа} other{{count} ждут ответа}}'**
+  String planSubmissionsWaiting(int count);
+
+  /// S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись — ближайший срок ответа.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} ждёт ответа · ближайший {date}} few{{count} ждут ответа · ближайший {date}} many{{count} ждут ответа · ближайший {date}} other{{count} ждут ответа · ближайший {date}}}'**
+  String planSubmissionsWaitingNearest(int count, String date);
+
+  /// S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись — ближе всех срок жалобы.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} ждёт ответа · жалоба до {date}} few{{count} ждут ответа · жалоба до {date}} many{{count} ждут ответа · жалоба до {date}} other{{count} ждут ответа · жалоба до {date}}}'**
+  String planSubmissionsWaitingAppeal(int count, String date);
+
+  /// S8, строка «Мои подачи» (AG-0023 SPEC §1): подпись — ответа никто не ждёт, идёт срок жалобы. Черновик — ⏳ Q24 (AG-0023).
+  ///
+  /// In ru, this message translates to:
+  /// **'Жалоба до {date}'**
+  String planSubmissionsAppeal(String date);
 }
 
 class _AppLocalizationsDelegate

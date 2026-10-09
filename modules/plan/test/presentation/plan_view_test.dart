@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
+import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -661,5 +662,104 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('строка «Мои подачи» (AG-0023)', () {
+    PlanReady withEntry(SubmissionsEntry? entry) {
+      final ready = PlanHarness.ready(PlanFixture.withDocuments());
+      final data = ready.data;
+
+      return PlanReady(
+        PlanScreenData(
+          algorithm: data.algorithm,
+          caseTitle: data.caseTitle,
+          createdAt: data.createdAt,
+          summary: data.summary,
+          stepCount: data.stepCount,
+          documentCount: data.documentCount,
+          nearestDeadline: data.nearestDeadline,
+          warnings: data.warnings,
+          assumptions: data.assumptions,
+          groups: data.groups,
+          hasDocuments: data.hasDocuments,
+          situationText: data.situationText,
+          submissionsEntry: entry,
+        ),
+      );
+    }
+
+    Future<void> pumpEntry(WidgetTester tester, SubmissionsEntry? entry) async {
+      harness.whenOutcome(withEntry(entry));
+      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+    }
+
+    testWidgets('подач нет — строки нет', (tester) async {
+      await pumpEntry(tester, null);
+
+      expect(find.byType(SectionLinkCard), findsNothing);
+    });
+
+    testWidgets('ждут ответа — ближайший срок ответа', (tester) async {
+      await pumpEntry(
+        tester,
+        SubmissionsEntry(
+          overdueCount: 0,
+          waitingCount: 2,
+          nearest: SubmissionDue(
+            date: DateTime(2026, 10, 12),
+            kind: SubmissionDueKind.response,
+          ),
+        ),
+      );
+
+      expect(find.text('Мои подачи'), findsOneWidget);
+      expect(find.text('2 ждут ответа · ближайший 12 октября'), findsOneWidget);
+    });
+
+    testWidgets('ближе всех жалоба — «жалоба до D»', (tester) async {
+      await pumpEntry(
+        tester,
+        SubmissionsEntry(
+          overdueCount: 0,
+          waitingCount: 1,
+          nearest: SubmissionDue(
+            date: DateTime(2026, 10, 16),
+            kind: SubmissionDueKind.appeal,
+          ),
+        ),
+      );
+
+      expect(find.text('1 ждёт ответа · жалоба до 16 октября'), findsOneWidget);
+    });
+
+    testWidgets('срок вышел — строка в ошибке', (tester) async {
+      await pumpEntry(
+        tester,
+        const SubmissionsEntry(overdueCount: 1, waitingCount: 2),
+      );
+
+      expect(find.text('Срок ответа вышел · 1 подача'), findsOneWidget);
+      expect(
+        tester.widget<SectionLinkCard>(find.byType(SectionLinkCard)).isError,
+        isTrue,
+      );
+    });
+
+    testWidgets('нажатие — «Мои подачи»; с изменениями — план перечитан', (
+      tester,
+    ) async {
+      await pumpEntry(
+        tester,
+        const SubmissionsEntry(overdueCount: 0, waitingCount: 1),
+      );
+      harness.router.submissionsChanged = true;
+      clearInteractions(harness.loadPlan);
+
+      await tester.tap(find.text('Мои подачи'));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.submissions, ['Иванов И. И.']);
+      verify(() => harness.loadPlan.forget()).called(1);
+    });
   });
 }

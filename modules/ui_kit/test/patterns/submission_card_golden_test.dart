@@ -11,7 +11,7 @@ void main() {
       await pumpKit(
         tester,
         const SubmissionCardsSection(animate: false),
-        surfaceSize: const Size(390, 2400),
+        surfaceSize: const Size(390, 2600),
       );
 
       await expectLater(

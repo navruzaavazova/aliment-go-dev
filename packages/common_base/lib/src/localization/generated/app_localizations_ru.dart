@@ -1783,4 +1783,61 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get submissionsAddDelivery => 'Добавить дату вручения';
+
+  @override
+  String planSubmissionsOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Срок ответа вышел · $count подачи',
+      many: 'Срок ответа вышел · $count подач',
+      few: 'Срок ответа вышел · $count подачи',
+      one: 'Срок ответа вышел · $count подача',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSubmissionsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут ответа',
+      many: '$count ждут ответа',
+      few: '$count ждут ответа',
+      one: '$count ждёт ответа',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSubmissionsWaitingNearest(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут ответа · ближайший $date',
+      many: '$count ждут ответа · ближайший $date',
+      few: '$count ждут ответа · ближайший $date',
+      one: '$count ждёт ответа · ближайший $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSubmissionsWaitingAppeal(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут ответа · жалоба до $date',
+      many: '$count ждут ответа · жалоба до $date',
+      few: '$count ждут ответа · жалоба до $date',
+      one: '$count ждёт ответа · жалоба до $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSubmissionsAppeal(String date) {
+    return 'Жалоба до $date';
+  }
 }

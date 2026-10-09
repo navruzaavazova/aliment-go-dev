@@ -4,12 +4,13 @@ import 'package:ui_kit/badges/status_pill.dart';
 import 'package:ui_kit/badges/wait_badge.dart';
 import 'package:ui_kit/buttons/app_button.dart';
 import 'package:ui_kit/buttons/text_link.dart';
+import 'package:ui_kit/cards/section_link_card.dart';
 import 'package:ui_kit/cards/submission_card.dart';
 import 'package:ui_kit/cards/submission_card_skeleton.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
 
 /// Секция «Карточка подачи» — `SubmissionCard` во всех состояниях кадра
-/// `#card` (SPEC AG-0023 §3): своя, а не в «Доменных паттернах», чтобы
+/// `#card` (SPEC AG-0023 §3) и вход в раздел `SectionLinkCard` (§1): своя, а не в «Доменных паттернах», чтобы
 /// снимок паттернов не рос с каждой фичей.
 class SubmissionCardsSection extends StatelessWidget {
   const SubmissionCardsSection({this.animate = true, super.key});
@@ -200,6 +201,23 @@ class SubmissionCardsSection extends StatelessWidget {
         child: SubmissionCard(
           title: 'Заявление об объявлении розыска',
           subtitle: 'Подано лично 05.09.2026',
+          onTap: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'SectionLinkCard — вход «Мои подачи» на S8: ждут ответа',
+        child: SectionLinkCard(
+          title: 'Мои подачи',
+          subtitle: '2 ждут ответа · ближайший 12 октября',
+          onTap: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'SectionLinkCard — срок вышел',
+        child: SectionLinkCard(
+          title: 'Мои подачи',
+          subtitle: 'Срок ответа вышел · 1 подача',
+          isError: true,
           onTap: _noop,
         ),
       ),

@@ -22,6 +22,7 @@ export 'cards/metric_strip.dart';
 export 'cards/plan_skeleton.dart';
 export 'cards/question_card.dart';
 export 'cards/requirements_card.dart';
+export 'cards/section_link_card.dart';
 export 'cards/step_card.dart';
 export 'cards/submission_card.dart';
 export 'cards/submission_card_skeleton.dart';

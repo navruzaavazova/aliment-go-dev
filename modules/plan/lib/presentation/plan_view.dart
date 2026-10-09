@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
+import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/router/plan_router.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -39,6 +41,8 @@ class _PlanViewState extends State<PlanView>
         router.openCase(context);
       case final PlanOpenDocumentCommand open:
         unawaited(_openDocument(context, open));
+      case PlanOpenSubmissionsCommand(:final caseTitle):
+        unawaited(_openSubmissions(context, caseTitle));
       case PlanEditSituationCommand(
         :final caseTitle,
         :final previousText,
@@ -76,6 +80,14 @@ class _PlanViewState extends State<PlanView>
       stepTitle: open.stepTitle,
       deadline: open.deadline,
       planCreatedAt: open.planCreatedAt,
+    );
+    if (mounted && changed) add(const PlanRefreshRequested());
+  }
+
+  Future<void> _openSubmissions(BuildContext context, String caseTitle) async {
+    final changed = await widget.router.openSubmissions(
+      context,
+      caseTitle: caseTitle,
     );
     if (mounted && changed) add(const PlanRefreshRequested());
   }
@@ -333,6 +345,11 @@ class _PlanContent extends StatelessWidget {
                           onEvent(PlanAssumptionWrongTapped(assumption)),
                     ),
                 ],
+                if (data.submissionsEntry case final entry?)
+                  _SubmissionsEntry(
+                    entry: entry,
+                    onTap: () => onEvent(const PlanSubmissionsTapped()),
+                  ),
                 for (final group in data.groups) ...<Widget>[
                   SectionCaps(
                     title: _groupTitle(context, group, data.hasDocuments),
@@ -760,4 +777,50 @@ class _StopTexts {
   final String reason;
   final String why;
   final List<String> canDo;
+}
+
+/// Строка «Мои подачи» над шагами (SPEC AG-0023 §1): срок вышел — в ошибке;
+/// иначе сколько ждут и ближайший срок — ответа или жалобы.
+class _SubmissionsEntry extends StatelessWidget {
+  const _SubmissionsEntry({required this.entry, required this.onTap});
+
+  final SubmissionsEntry entry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SectionLinkCard(
+    title: context.locale.submissionsTitle,
+    subtitle: _subtitle(context),
+    isError: entry.isOverdue,
+    onTap: onTap,
+  );
+
+  String? _subtitle(BuildContext context) {
+    final locale = context.locale;
+    if (entry.isOverdue) {
+      return locale.planSubmissionsOverdue(entry.overdueCount);
+    }
+
+    final waiting = entry.waitingCount;
+    final nearest = entry.nearest;
+    if (nearest == null) {
+      return waiting > 0 ? locale.planSubmissionsWaiting(waiting) : null;
+    }
+
+    final date = AppDateFormat.dayMonth(
+      nearest.date,
+      Localizations.localeOf(context),
+    );
+
+    return switch (nearest.kind) {
+      SubmissionDueKind.response => locale.planSubmissionsWaitingNearest(
+        waiting,
+        date,
+      ),
+      SubmissionDueKind.appeal =>
+        waiting > 0
+            ? locale.planSubmissionsWaitingAppeal(waiting, date)
+            : locale.planSubmissionsAppeal(date),
+    };
+  }
 }
