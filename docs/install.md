@@ -303,7 +303,14 @@ iOS: запрос на IP в локальной сети без исключен
 | `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `wait` | ход `mock-ready-wait` → S8-wait: документов нет, «ОТВЕТ ДО 12 ОКТЯБРЯ» от подачи в деле |
 | `POST cases/{case_id}/turns` (S5) | текст содержит `stop` / `stop_scope` / `stop_appeal` | S8-stop: `abroad` / `out_of_scope` / `appeal_cassation` |
 | `POST cases/{case_id}/turns` (S5) | текст содержит `Неверно:` — «Это не так» на S8 (D58) | ход `mock-ready-v2` → S8 новой версии: `version: 2`, другое резюме, допущения «должник не работает официально» нет. Слова сценариев выше (`wait`, `stop`…) важнее — в тексте их быть не должно |
-| `GET cases/{case_id}` (S8) | — | дело «Иванов И. И.» с подачей `req_ip_status_info`, врученной 18.09.2026, и текстом ситуации; 404 `case_not_found` — `case_id` = `gone` или флажок «по умолчанию» на этом ответе |
+| `GET cases/{case_id}` (S8, «Мои подачи») | — | дело «Иванов И. И.» с текстом ситуации и 11 подачами со всеми состояниями `submission_tracks` (AG-0023): `waiting` (`req_ip_status_info`, вручена 18.09.2026, ответ до 12.10), `check`, `overdue` с жалобой в плане, `in_transit`, `appeal` (определение по 5.35.1, сутки), `closed` (отписка — жалоба в плане; отказ с истёкшим сроком жалобы), `reply`, `fulfilled`, `sent` и незнакомое `extended`; отмеченная, изменённая и удалённая подача — по состоянию мока (ниже). 404 `case_not_found` — `case_id` = `gone` или флажок «по умолчанию» на этом ответе |
+| `GET cases/{case_id}` («Мои подачи») | `case_id` = `subs-sent` / `subs-none` | только «Направлено» (вкладки «Активные» и «С ответом» пусты) / подач нет. На устройстве `case_id` всегда `…0001` — флажок «по умолчанию» на этом ответе |
+| `POST cases/{case_id}/submissions` (S9 «Отметить», «Мои подачи») | — | 201, дело с подачей `…00aa` в конце; почтой без `delivered_at` — трек `in_transit`, с ним — `waiting`. Отмеченная подача одна: следующая отметка её заменяет |
+| `POST cases/{case_id}/submissions` | `delivered_at` / `submitted_at` = `2000-01-01`; `case_id` = `gone` | 422 с `field_messages` / без него; 404 `case_not_found` |
+| `PUT cases/{case_id}/submissions/{submission_id}` (S4.5b-edit) | — | 200, дело с изменённой подачей; трек — по ответу: `formal_reply` → `closed`, `refusal` → `appeal`, `reply`, `fulfilled`; без ответа — `waiting` или `in_transit` по дате вручения. `formal_reply` и `refusal` делают план `stale`. Выход у изменённой — «не в плане» |
+| `PUT …/submissions/{submission_id}` | `delivered_at` / `response_at` = `2000-01-01`; `submission_id` = `gone` | 422 с `field_messages` / без него; 404 — подачи нет |
+| `DELETE cases/{case_id}/submissions/{submission_id}` (S4.5b-edit) | — / `submission_id` = `gone` | 200, дело без подачи; удаление `overdue` или отписки с жалобой в плане (`…0003`, `…0006`) делает план `stale` / 404 — подачи нет |
+| `PUT`, `DELETE …/submissions/{submission_id}` | — | 500 — флажок «по умолчанию» на запасном ответе: тосты «Не удалось сохранить подачу» / «Не удалось удалить подачу» |
 | `GET catalog` (S8) | — | каталог-заглушка; `complaint_osp_head` без шаблона; ошибка S8 — флажок «по умолчанию» на запасном 500 и очистка данных приложения (каталог в кэше) |
 | `GET catalog` (S9) | — | каталог `v4`: паспорт документа (`purpose`, `how_to_submit`, `response_term`, `when_to_submit`) — заглушки вместо текстов клиента; `req_open_enforcement` с шаблоном |
 | `POST cases/{case_id}/documents/{template_id}` (S8, S9) | — | `ready` со ссылкой на заглушку .docx |
@@ -324,13 +331,20 @@ iOS: запрос на IP в локальной сети без исключен
 в первом прогоне; заново — перезапуск окружения Mockoon.
 
 Роуты `cases` (AG-0009) отвечают фактами из запроса — мок не хранит состояние и не мержит патч
-с прошлым, он показывает, что именно прислал клиент. Проверить руками:
+с прошлым, он показывает, что именно прислал клиент; `id` подачам анкеты он не ставит и треков
+не отдаёт (`submission_tracks: []`). Подачи дела в `GET`, `POST`, `PUT` и `DELETE`
+`…/submissions` (AG-0023) — наоборот, с состоянием по `case_id`: отметка, правка и удаление
+видны в следующем `GET`, план после них может стать `stale`. Сброс — перезапуск Mockoon.
+Проверить руками:
 
 ```bash
 curl -s -X POST http://localhost:5054/api/v1/cases \
   -H 'Content-Type: application/json' -d '{"facts":{"schema_version":1}}'
 curl -s -X PATCH http://localhost:5054/api/v1/cases/0aa00009-0000-4000-8000-000000000001/facts \
   -H 'Content-Type: application/merge-patch+json' -d '{"alimony":{"share":"1/4"}}'
+curl -s -X PUT http://localhost:5054/api/v1/cases/0aa00009-0000-4000-8000-000000000001/submissions/5b0c0023-0000-4000-8000-000000000001 \
+  -H 'Content-Type: application/json' \
+  -d '{"template_id":"req_ip_status_info","submitted_at":"2026-09-18","channel":"in_person","delivered_at":"2026-09-18","response":"formal_reply","response_at":"2026-10-08"}'
 ```
 
 Почту приложение приводит к нижнему регистру, поэтому `TAKEN@mail.ru` тоже сработает.
