@@ -37,6 +37,7 @@ void main() {
         '/questions',
         '/plan',
         '/document',
+        '/submissions',
       ]);
       expect(router.routes.first.initial, isTrue);
       expect(router.routes.first.name, StartRoute.name);
@@ -57,6 +58,7 @@ void main() {
         QuestionsRoute.name,
         PlanRoute.name,
         DocumentRoute.name,
+        MySubmissionsRoute.name,
       ];
 
       for (final name in protected) {

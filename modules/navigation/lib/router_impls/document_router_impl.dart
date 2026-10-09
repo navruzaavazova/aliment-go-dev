@@ -48,6 +48,22 @@ class DocumentRouterImpl implements DocumentRouter {
     };
   }
 
+  /// «Мои подачи» поверх S9-submitted (AG-0023); `true` — S9 перечитать.
+  @override
+  Future<bool> openSubmissions(
+    BuildContext context, {
+    required DocumentTarget target,
+    required String caseTitle,
+  }) async =>
+      await context.router.push<bool>(
+        MySubmissionsRoute(
+          caseId: target.caseId,
+          caseTitle: caseTitle,
+          turnId: target.turnId,
+        ),
+      ) ??
+      false;
+
   /// `pop`, а не `maybePop`: у S9 `PopScope(canPop: false)`, и `maybePop`
   /// снова спросил бы экран — «назад» по кругу. Решение о выходе уже
   /// принял блок (во время сборки он «назад» не пускает).

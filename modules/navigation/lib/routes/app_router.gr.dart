@@ -115,6 +115,8 @@ class DocumentRoute extends PageRouteInfo<DocumentRouteArgs> {
     String? stepTitle,
     Deadline? deadline,
     DateTime? planCreatedAt,
+    String? turnId,
+    DocumentEntry entry = DocumentEntry.plan,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -126,6 +128,8 @@ class DocumentRoute extends PageRouteInfo<DocumentRouteArgs> {
            stepTitle: stepTitle,
            deadline: deadline,
            planCreatedAt: planCreatedAt,
+           turnId: turnId,
+           entry: entry,
            key: key,
          ),
          initialChildren: children,
@@ -144,6 +148,8 @@ class DocumentRoute extends PageRouteInfo<DocumentRouteArgs> {
         stepTitle: args.stepTitle,
         deadline: args.deadline,
         planCreatedAt: args.planCreatedAt,
+        turnId: args.turnId,
+        entry: args.entry,
         key: args.key,
       );
     },
@@ -158,6 +164,8 @@ class DocumentRouteArgs {
     this.stepTitle,
     this.deadline,
     this.planCreatedAt,
+    this.turnId,
+    this.entry = DocumentEntry.plan,
     this.key,
   });
 
@@ -173,11 +181,15 @@ class DocumentRouteArgs {
 
   final DateTime? planCreatedAt;
 
+  final String? turnId;
+
+  final DocumentEntry entry;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'DocumentRouteArgs{caseId: $caseId, templateId: $templateId, stepNumber: $stepNumber, stepTitle: $stepTitle, deadline: $deadline, planCreatedAt: $planCreatedAt, key: $key}';
+    return 'DocumentRouteArgs{caseId: $caseId, templateId: $templateId, stepNumber: $stepNumber, stepTitle: $stepTitle, deadline: $deadline, planCreatedAt: $planCreatedAt, turnId: $turnId, entry: $entry, key: $key}';
   }
 
   @override
@@ -190,6 +202,8 @@ class DocumentRouteArgs {
         stepTitle == other.stepTitle &&
         deadline == other.deadline &&
         planCreatedAt == other.planCreatedAt &&
+        turnId == other.turnId &&
+        entry == other.entry &&
         key == other.key;
   }
 
@@ -201,6 +215,8 @@ class DocumentRouteArgs {
       stepTitle.hashCode ^
       deadline.hashCode ^
       planCreatedAt.hashCode ^
+      turnId.hashCode ^
+      entry.hashCode ^
       key.hashCode;
 }
 
@@ -267,6 +283,78 @@ class LoginRouteArgs {
 
   @override
   int get hashCode => exit.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [MySubmissionsScreenWrapper]
+class MySubmissionsRoute extends PageRouteInfo<MySubmissionsRouteArgs> {
+  MySubmissionsRoute({
+    required String caseId,
+    required String caseTitle,
+    String? turnId,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         MySubmissionsRoute.name,
+         args: MySubmissionsRouteArgs(
+           caseId: caseId,
+           caseTitle: caseTitle,
+           turnId: turnId,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'MySubmissionsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<MySubmissionsRouteArgs>();
+      return MySubmissionsScreenWrapper(
+        caseId: args.caseId,
+        caseTitle: args.caseTitle,
+        turnId: args.turnId,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class MySubmissionsRouteArgs {
+  const MySubmissionsRouteArgs({
+    required this.caseId,
+    required this.caseTitle,
+    this.turnId,
+    this.key,
+  });
+
+  final String caseId;
+
+  final String caseTitle;
+
+  final String? turnId;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'MySubmissionsRouteArgs{caseId: $caseId, caseTitle: $caseTitle, turnId: $turnId, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! MySubmissionsRouteArgs) return false;
+    return caseId == other.caseId &&
+        caseTitle == other.caseTitle &&
+        turnId == other.turnId &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      caseId.hashCode ^ caseTitle.hashCode ^ turnId.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -546,12 +634,14 @@ class SubmissionDocumentPickerRoute
     extends PageRouteInfo<SubmissionDocumentPickerRouteArgs> {
   SubmissionDocumentPickerRoute({
     String? currentId,
+    String? caseId,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          SubmissionDocumentPickerRoute.name,
          args: SubmissionDocumentPickerRouteArgs(
            currentId: currentId,
+           caseId: caseId,
            key: key,
          ),
          initialChildren: children,
@@ -567,6 +657,7 @@ class SubmissionDocumentPickerRoute
       );
       return SubmissionDocumentPickerScreenWrapper(
         currentId: args.currentId,
+        caseId: args.caseId,
         key: args.key,
       );
     },
@@ -574,26 +665,34 @@ class SubmissionDocumentPickerRoute
 }
 
 class SubmissionDocumentPickerRouteArgs {
-  const SubmissionDocumentPickerRouteArgs({this.currentId, this.key});
+  const SubmissionDocumentPickerRouteArgs({
+    this.currentId,
+    this.caseId,
+    this.key,
+  });
 
   final String? currentId;
+
+  final String? caseId;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'SubmissionDocumentPickerRouteArgs{currentId: $currentId, key: $key}';
+    return 'SubmissionDocumentPickerRouteArgs{currentId: $currentId, caseId: $caseId, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! SubmissionDocumentPickerRouteArgs) return false;
-    return currentId == other.currentId && key == other.key;
+    return currentId == other.currentId &&
+        caseId == other.caseId &&
+        key == other.key;
   }
 
   @override
-  int get hashCode => currentId.hashCode ^ key.hashCode;
+  int get hashCode => currentId.hashCode ^ caseId.hashCode ^ key.hashCode;
 }
 
 /// generated route for

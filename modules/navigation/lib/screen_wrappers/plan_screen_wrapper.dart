@@ -20,6 +20,6 @@ class PlanScreenWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PlanScreen(
     target: PlanTarget(caseId: caseId, turnId: turnId),
-    router: PlanRouterImpl(caseId: caseId),
+    router: PlanRouterImpl(caseId: caseId, turnId: turnId),
   );
 }
