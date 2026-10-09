@@ -384,11 +384,17 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
           );
   }
 
-  /// «Ответ до» по подаче: срок шага от вручения (D62).
+  /// «Ответ до» по подаче: срок шага от вручения (D62). Только рабочие
+  /// дни: тексты S9 для суток («Решение ждём до D») — в задаче экрана
+  /// «Мои подачи» (AG-0023, PR B); до неё у суток подписи нет, как в D62.
   DateTime? _dueOf(Submission? submission) {
     final deadline = state.target.deadline;
     final deliveredAt = submission?.deliveredAt;
-    if (deadline == null || deliveredAt == null) return null;
+    if (deadline == null ||
+        deadline.kind != DeadlineKind.workingDays ||
+        deliveredAt == null) {
+      return null;
+    }
 
     return _resolver.dueAfterDelivery(deadline, deliveredAt);
   }
