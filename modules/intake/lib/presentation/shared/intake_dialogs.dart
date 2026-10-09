@@ -40,4 +40,32 @@ abstract final class IntakeDialogs {
 
     return action == ConfirmDialogAction.primary;
   }
+
+  /// «Удалить подачу?» из «Мои подачи» (SPEC AG-0023 §6): документ [title]
+  /// от [submittedAt]; [hasExitInPlan] — добавляется фраза про жалобу
+  /// в плане. `true` — «Удалить».
+  static Future<bool> confirmCaseSubmissionDelete(
+    BuildContext context, {
+    required String title,
+    required DateTime submittedAt,
+    required bool hasExitInPlan,
+  }) async {
+    final locale = context.locale;
+    final text = locale.intakeSubmissionCaseDeleteText(
+      title,
+      AppDateFormat.date(submittedAt, Localizations.localeOf(context)),
+    );
+
+    final action = await ConfirmDialog(
+      tone: ConfirmDialogTone.error,
+      title: locale.intakeSubmissionDeleteTitle,
+      message: hasExitInPlan
+          ? '$text ${locale.intakeSubmissionCaseDeleteExitText}'
+          : text,
+      actionLabel: locale.intakeSubmissionDeleteAction,
+      secondaryLabel: locale.intakeSubmissionDeleteCancel,
+    ).show(context);
+
+    return action == ConfirmDialogAction.primary;
+  }
 }

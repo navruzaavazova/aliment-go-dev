@@ -59,7 +59,8 @@ final class SubmissionFormDeleteTappedEvent extends SubmissionFormEvent {
   const SubmissionFormDeleteTappedEvent();
 }
 
-/// «Удалить» в диалоге подтверждения.
+/// «Удалить» в диалоге подтверждения. Из «Мои подачи» — запрос
+/// удаления; повтор из тоста — тот же event.
 final class SubmissionFormDeleteConfirmedEvent extends SubmissionFormEvent {
   const SubmissionFormDeleteConfirmedEvent();
 }

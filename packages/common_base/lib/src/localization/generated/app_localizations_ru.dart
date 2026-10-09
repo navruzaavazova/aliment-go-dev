@@ -602,10 +602,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Без даты не посчитать, сколько ждать ответа';
 
   @override
-  String get intakeErrorDeliveredAtMissing =>
-      'От даты вручения считается срок ответа';
-
-  @override
   String get intakeErrorDeliveredBeforeSent =>
       'Дата вручения не может быть раньше отправки';
 
@@ -813,6 +809,61 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String intakeSubmissionDecisionDueCaption(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Решение ждём до $date — $days суток.',
+      many: 'Решение ждём до $date — $days суток.',
+      few: 'Решение ждём до $date — $days суток.',
+      one: 'Решение ждём до $date — $days сутки.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intakeSubmissionAppealDueCaption(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Жалобу — до $date, $days рабочих дня с даты отказа.',
+      many: 'Жалобу — до $date, $days рабочих дней с даты отказа.',
+      few: 'Жалобу — до $date, $days рабочих дня с даты отказа.',
+      one: 'Жалобу — до $date, $days рабочий день с даты отказа.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intakeSubmissionCourtAppealDueCaption(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Жалобу в суд — до $date, $days суток с даты определения.',
+      many: 'Жалобу в суд — до $date, $days суток с даты определения.',
+      few: 'Жалобу в суд — до $date, $days суток с даты определения.',
+      one: 'Жалобу в суд — до $date, $days сутки с даты определения.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get intakeSubmissionFromSubmissions => 'Мои подачи';
+
+  @override
+  String intakeSubmissionCaseDeleteText(String title, String date) {
+    return '«$title» от $date пропадёт из «Мои подачи», срок перестанем считать.';
+  }
+
+  @override
+  String get intakeSubmissionCaseDeleteExitText =>
+      'Жалоба по этому ответу останется в плане, план отметим как устаревший.';
+
+  @override
+  String get intakeSubmissionDeleteFailed =>
+      'Не удалось удалить подачу. Проверьте интернет и повторите';
 
   @override
   String get intakeSubmissionSaveFailed =>

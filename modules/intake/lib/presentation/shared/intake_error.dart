@@ -42,9 +42,6 @@ enum IntakeError {
   /// ответа» (SPEC AG-0019 §5).
   submittedAtMissing,
 
-  /// Дата вручения пустая: «От даты вручения считается срок ответа».
-  deliveredAtMissing,
-
   /// «Дата вручения не может быть раньше отправки».
   deliveredBeforeSent,
 

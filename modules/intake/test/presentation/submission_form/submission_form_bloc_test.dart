@@ -24,6 +24,8 @@ void main() {
     clock: clock,
     resolver: resolver,
     addSubmission: addSubmission,
+    updateSubmission: MockUpdateSubmissionUseCase(),
+    deleteSubmission: MockDeleteSubmissionUseCase(),
   );
 
   const formalReply = (
@@ -52,7 +54,7 @@ void main() {
     expect: () => <SubmissionFormState>[
       SubmissionFormState(
         form: newForm,
-        isEditing: false,
+        source: newArgs.source,
         errors: const {
           SubmissionField.submittedAt: IntakeError.submittedAtMissing,
         },
@@ -80,10 +82,10 @@ void main() {
     build: build,
     seed: () => SubmissionFormState(
       form: newForm.withChannel(SubmissionChannel.post),
-      isEditing: false,
+      source: newArgs.source,
       errors: const {
         SubmissionField.submittedAt: IntakeError.submittedAtMissing,
-        SubmissionField.deliveredAt: IntakeError.deliveredAtMissing,
+        SubmissionField.deliveredAt: IntakeError.dateInvalid,
       },
     ),
     act: (bloc) => bloc.add(
@@ -97,10 +99,8 @@ void main() {
         form: newForm
             .withChannel(SubmissionChannel.post)
             .withDate(SubmissionField.submittedAt, '14.08.2024'),
-        isEditing: false,
-        errors: const {
-          SubmissionField.deliveredAt: IntakeError.deliveredAtMissing,
-        },
+        source: newArgs.source,
+        errors: const {SubmissionField.deliveredAt: IntakeError.dateInvalid},
       ),
     ],
   );
@@ -112,10 +112,8 @@ void main() {
       form: newForm
           .withChannel(SubmissionChannel.post)
           .withDate(SubmissionField.submittedAt, '14.08.2024'),
-      isEditing: false,
-      errors: const {
-        SubmissionField.deliveredAt: IntakeError.deliveredAtMissing,
-      },
+      source: newArgs.source,
+      errors: const {SubmissionField.deliveredAt: IntakeError.dateInvalid},
     ),
     act: (bloc) => bloc.add(
       const SubmissionFormChannelChangedEvent(SubmissionChannel.inPerson),
@@ -123,7 +121,7 @@ void main() {
     expect: () => <SubmissionFormState>[
       SubmissionFormState(
         form: newForm.withDate(SubmissionField.submittedAt, '14.08.2024'),
-        isEditing: false,
+        source: newArgs.source,
       ),
     ],
   );
@@ -133,7 +131,7 @@ void main() {
     build: build,
     seed: () => SubmissionFormState(
       form: newForm.withAnswer(formalReply),
-      isEditing: false,
+      source: newArgs.source,
       errors: const {SubmissionField.responseAt: IntakeError.responseAtMissing},
     ),
     act: (bloc) => bloc.add(
@@ -143,7 +141,7 @@ void main() {
       )),
     ),
     expect: () => <SubmissionFormState>[
-      SubmissionFormState(form: newForm, isEditing: false),
+      SubmissionFormState(form: newForm, source: newArgs.source),
     ],
   );
 
@@ -157,7 +155,7 @@ void main() {
             response: SubmissionResponse.refusal,
             refusalKind: null,
           )),
-      isEditing: false,
+      source: newArgs.source,
     ),
     act: (bloc) =>
         bloc.add(const SubmissionFormDocumentChangedEvent(CatalogFixture.koap)),

@@ -28,10 +28,16 @@ final class SubmissionFormCloseCommand extends SubmissionFormCommand {
   const SubmissionFormCloseCommand();
 }
 
-/// Отметка из плана не записалась. [canRetry] — сеть или `5xx`: тост
+/// Подача не записалась в дело (план или «Мои подачи»). [canRetry] — сеть или `5xx`: тост
 /// с «Повторить»; `false` — `422` не по полям формы, повторять нечего.
 final class SubmissionFormSaveFailedToast extends SubmissionFormCommand {
   const SubmissionFormSaveFailedToast({required this.canRetry});
 
   final bool canRetry;
+}
+
+/// Удаление подачи из «Мои подачи» не прошло: сеть или `5xx` — тост
+/// с «Повторить», форма на месте.
+final class SubmissionFormDeleteFailedToast extends SubmissionFormCommand {
+  const SubmissionFormDeleteFailedToast();
 }
