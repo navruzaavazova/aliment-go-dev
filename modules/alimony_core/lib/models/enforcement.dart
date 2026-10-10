@@ -1,5 +1,6 @@
 import 'package:alimony_core/json/date_only_json.dart';
 import 'package:alimony_core/models/enums/enforcement_status.dart';
+import 'package:alimony_core/models/enums/yes_no_unknown.dart';
 import 'package:alimony_core/models/osp.dart';
 import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -10,7 +11,7 @@ part 'enforcement.g.dart';
 ///
 /// Состав заполненных полей зависит от [status]: «не возбуждено» оставляет
 /// только ОСП, «окончено» добавляет [closedAt] — постановление об окончании
-/// нужно для жалобы.
+/// нужно для жалобы и [inFsspDatabase] — «проверяли на сайте ФССП».
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class Enforcement extends Equatable {
   const Enforcement({
@@ -18,9 +19,11 @@ class Enforcement extends Equatable {
     this.number,
     this.openedAt,
     this.closedAt,
+    this.region,
     this.osp,
     this.bailiffName,
     this.ospHeadName,
+    this.inFsspDatabase,
   });
 
   factory Enforcement.fromJson(Map<String, dynamic> json) =>
@@ -38,6 +41,10 @@ class Enforcement extends Equatable {
   @DateOnlyNullableJson()
   final DateTime? closedAt;
 
+  /// Код субъекта РФ (`RuRegions`), например `77`; уходит в модель.
+  /// Необязателен до ответа клиента (⏳ Q44, Q55 К2).
+  final String? region;
+
   final Osp? osp;
 
   /// ПДн: имена идут только в шапку документа.
@@ -47,6 +54,11 @@ class Enforcement extends Equatable {
   /// модель подставит «Начальнику <ОСП>» (S4.4).
   final String? ospHeadName;
 
+  /// «Проверяли на сайте ФССП?» — при возбуждённом или оконченном ИП;
+  /// при «не возбуждено» — `null`.
+  @JsonKey(unknownEnumValue: YesNoUnknown.unknown)
+  final YesNoUnknown? inFsspDatabase;
+
   Map<String, dynamic> toJson() => _$EnforcementToJson(this);
 
   @override
@@ -55,8 +67,10 @@ class Enforcement extends Equatable {
     number,
     openedAt,
     closedAt,
+    region,
     osp,
     bailiffName,
     ospHeadName,
+    inFsspDatabase,
   ];
 }

@@ -42,13 +42,17 @@ void main() {
           status: EnforcementStatus.active,
           number: '12345/24/77001-ИП',
           openedAt: DateTime.parse('2024-03-01'),
+          region: '77',
           osp: const Osp(name: 'ОСП по ЦАО', address: 'Москва, ул. Садовая, 3'),
           bailiffName: 'Сидоров С. С.',
+          inFsspDatabase: YesNoUnknown.yes,
         ),
-        debt: const Debt(
+        debt: Debt(
           amount: 450000,
           approximate: true,
+          period: Period(from: DateTime.parse('2023-01-01')),
           hasCalcOrder: YesNoUnknown.no,
+          calcRequested: YesNoUnknown.yes,
         ),
         submissions: [
           Submission(
@@ -137,6 +141,46 @@ void main() {
 
       expect(unknownActualAddress.debtor, isNotNull);
       expect(unknownActualAddress.debtor?.addressActual, isNull);
+    });
+
+    test('S4.4: новые поля производства и долга — в ключах контракта', () {
+      final json = Facts(
+        enforcement: const Enforcement(
+          region: '50',
+          inFsspDatabase: YesNoUnknown.no,
+        ),
+        debt: Debt(
+          period: Period(
+            from: DateTime.parse('2023-01-01'),
+            to: DateTime.parse('2024-06-30'),
+          ),
+          hasCalcOrder: YesNoUnknown.yes,
+          calcDate: DateTime.parse('2024-07-15'),
+        ),
+      ).toJson();
+
+      expect(json['enforcement'], containsPair('region', '50'));
+      expect(json['enforcement'], containsPair('in_fssp_database', 'no'));
+      expect(
+        json['debt'],
+        containsPair('period', {'from': '2023-01-01', 'to': '2024-06-30'}),
+      );
+      expect(json['debt'], containsPair('calc_date', '2024-07-15'));
+      expect(json['debt'], containsPair('calc_requested', null));
+    });
+
+    test('дело без новых полей S4.4 читается, поля пустые', () {
+      final facts = Facts.fromJson(const {
+        'schema_version': 1,
+        'enforcement': {'status': 'active'},
+        'debt': {'amount': 1000, 'has_calc_order': 'no'},
+      });
+
+      expect(facts.enforcement?.region, isNull);
+      expect(facts.enforcement?.inFsspDatabase, isNull);
+      expect(facts.debt?.period, isNull);
+      expect(facts.debt?.calcDate, isNull);
+      expect(facts.debt?.calcRequested, isNull);
     });
 
     test('порядок детей сохраняется — он же порядок в шапке документа', () {

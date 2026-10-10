@@ -15,11 +15,17 @@ Enforcement _$EnforcementFromJson(Map<String, dynamic> json) => Enforcement(
   number: json['number'] as String?,
   openedAt: const DateOnlyNullableJson().fromJson(json['opened_at'] as String?),
   closedAt: const DateOnlyNullableJson().fromJson(json['closed_at'] as String?),
+  region: json['region'] as String?,
   osp: json['osp'] == null
       ? null
       : Osp.fromJson(json['osp'] as Map<String, dynamic>),
   bailiffName: json['bailiff_name'] as String?,
   ospHeadName: json['osp_head_name'] as String?,
+  inFsspDatabase: $enumDecodeNullable(
+    _$YesNoUnknownEnumMap,
+    json['in_fssp_database'],
+    unknownValue: YesNoUnknown.unknown,
+  ),
 );
 
 Map<String, dynamic> _$EnforcementToJson(Enforcement instance) =>
@@ -28,9 +34,11 @@ Map<String, dynamic> _$EnforcementToJson(Enforcement instance) =>
       'number': instance.number,
       'opened_at': const DateOnlyNullableJson().toJson(instance.openedAt),
       'closed_at': const DateOnlyNullableJson().toJson(instance.closedAt),
+      'region': instance.region,
       'osp': instance.osp?.toJson(),
       'bailiff_name': instance.bailiffName,
       'osp_head_name': instance.ospHeadName,
+      'in_fssp_database': _$YesNoUnknownEnumMap[instance.inFsspDatabase],
     };
 
 const _$EnforcementStatusEnumMap = {
@@ -38,4 +46,10 @@ const _$EnforcementStatusEnumMap = {
   EnforcementStatus.active: 'active',
   EnforcementStatus.closed: 'closed',
   EnforcementStatus.unknown: 'unknown',
+};
+
+const _$YesNoUnknownEnumMap = {
+  YesNoUnknown.yes: 'yes',
+  YesNoUnknown.no: 'no',
+  YesNoUnknown.unknown: 'unknown',
 };
