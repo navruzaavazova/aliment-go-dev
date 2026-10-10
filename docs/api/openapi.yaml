@@ -1390,6 +1390,11 @@ components:
               x-pii: false
             has_calc_order: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
             calc_date: { type: [string, 'null'], format: date, x-pii: false }
+            calc_requested:
+              type: [string, 'null']
+              enum: ['yes', 'no', null]
+              x-pii: false
+              description: Запрашивали ли помесячный расчёт — при `has_calc_order` ≠ `yes` (S4.4, AG-0024).
         liability:
           type: object
           properties:

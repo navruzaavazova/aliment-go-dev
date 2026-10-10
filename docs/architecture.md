@@ -135,7 +135,8 @@ D44, D47), и это сигнал модели, что здесь можно с�
 такое поле merge-patch не трогает (D44).
 
 Поля с пометкой `AG-0024` — проект D64 до ответов клиента (⏳ Q55): в контракт и код войдут задачей
-разработки, имена и варианты могут измениться.
+разработки, имена и варианты могут измениться. Поля S4.4 (`enforcement.region`, `in_fssp_database`,
+`debt.period`, `calc_date`, `calc_requested`) уже в контракте и коде (AG-0024).
 
 ```jsonc
 {
@@ -189,21 +190,21 @@ D44, D47), и это сигнал модели, что здесь можно с�
     "number": null,                // PII
     "opened_at": null,
     "closed_at": null,
-    "region": "77",                // код региона — уходит в модель; AG-0024: S4.4, список субъектов (⏳ Q44)
+    "region": "77",                // код региона — уходит в модель; S4.4, список субъектов, необязателен (⏳ Q44, Q55 К2)
     "osp": { "name": null, "address": null },          // PII
     "bailiff_name": null,          // PII
     "osp_head_name": null,         // PII
     "ufssp_head_name": null,       // PII
-    "in_fssp_database": "yes|no|unknown"   // AG-0024: S4.4 «Проверяли на сайте ФССП?»
+    "in_fssp_database": "yes|no|unknown"   // S4.4 «Проверяли на сайте ФССП?», при not_opened — null
   },
 
   "debt": {
     "amount": 320000,
     "approximate": false,
-    "period": null,                 // AG-0024: S4.4, { "from", "to" | null — по сегодня } ⏳ Q55 (13)
+    "period": null,                 // S4.4, { "from", "to" | null — по сегодня } ⏳ Q55 (13)
     "has_calc_order": "yes|no|unknown",
-    "calc_date": null,              // AG-0024: S4.4 при has_calc_order = yes
-    "calc_requested": "yes|no|null" // AG-0024: S4.4 при has_calc_order ≠ yes (группа 1, №6)
+    "calc_date": null,              // S4.4 при has_calc_order = yes
+    "calc_requested": "yes|no|null" // S4.4 при has_calc_order ≠ yes (группа 1, №6)
   },
 
   "liability": {
