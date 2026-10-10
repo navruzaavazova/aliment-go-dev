@@ -14,7 +14,8 @@ typedef EnforcementState = IntakeStepState<EnforcementForm, EnforcementField>;
 
 /// S4.4 — производство и долг. Цикл тот же, что у остальных шагов; смена
 /// статуса снимает ошибки полей производства — их состав меняется вместе
-/// со статусом.
+/// со статусом, смена ответа о постановлении — ошибку даты постановления,
+/// «По сегодня» — ошибку поля «По».
 class EnforcementBloc extends BaseBloc<EnforcementEvent, EnforcementState>
     with UiCommands<IntakeStepCommand> {
   EnforcementBloc({
@@ -78,7 +79,27 @@ class EnforcementBloc extends BaseBloc<EnforcementEvent, EnforcementState>
           ),
         );
       case EnforcementCalcOrderChangedEvent(:final answer):
-        _keep(emit, state.copyWith(form: form.withCalcOrder(answer)));
+        _keep(
+          emit,
+          state.edited(
+            form.withCalcOrder(answer),
+            field: EnforcementField.calcDate,
+          ),
+        );
+      case EnforcementFsspCheckedChangedEvent(:final answer):
+        _keep(emit, state.copyWith(form: form.withFsspChecked(answer)));
+      case EnforcementRegionChangedEvent(:final code):
+        _keep(emit, state.copyWith(form: form.withRegion(code)));
+      case EnforcementPeriodToTodayChangedEvent(:final isToToday):
+        _keep(
+          emit,
+          state.edited(
+            form.withPeriodToToday(isToToday: isToToday),
+            field: EnforcementField.debtPeriodTo,
+          ),
+        );
+      case EnforcementCalcRequestedChangedEvent(:final answer):
+        _keep(emit, state.copyWith(form: form.withCalcRequested(answer)));
       case EnforcementSubmittedEvent():
         await _onSubmitted(emit);
     }

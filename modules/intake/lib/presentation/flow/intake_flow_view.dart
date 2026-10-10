@@ -228,7 +228,7 @@ class _StepBody extends StatelessWidget {
     IntakeStep.parties => PartiesScreen(module: module),
     IntakeStep.children => ChildrenScreen(module: module),
     IntakeStep.writ => WritScreen(module: module),
-    IntakeStep.enforcement => EnforcementScreen(module: module),
+    IntakeStep.enforcement => EnforcementScreen(router: router, module: module),
     IntakeStep.submissions => SubmissionsScreen(router: router, module: module),
   };
 }

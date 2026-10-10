@@ -54,10 +54,12 @@ void main() {
 
   testWidgets('«Окончено» добавляет дату окончания', (tester) async {
     await harness.pumpEnforcement(tester);
+    expect(find.text('Окончено'), findsOneWidget);
 
     await selectStatus(tester, 'Окончено');
 
-    expect(find.byType(DateField), findsNWidgets(2));
+    // Вкладка и подпись поля даты окончания.
+    expect(find.text('Окончено'), findsNWidgets(2));
   });
 
   Finder fieldOf(String label) => find.descendant(
@@ -135,14 +137,14 @@ void main() {
 
   testWidgets('чипы постановления и тач-зона 48', (tester) async {
     await harness.pumpEnforcement(tester);
-    await tester.ensureVisible(find.text('Да'));
+    await tester.ensureVisible(find.text('Не знаю').last);
 
     for (final chip in <String>['Да', 'Нет', 'Не знаю']) {
       expect(
         tester
             .getSize(
               find.ancestor(
-                of: find.text(chip),
+                of: find.text(chip).last,
                 matching: find.byType(FilterPill),
               ),
             )
@@ -151,7 +153,7 @@ void main() {
       );
     }
 
-    await tester.tap(find.text('Нет'));
+    await tester.tap(find.text('Нет').last);
     await tester.pump();
 
     expect(
@@ -160,12 +162,116 @@ void main() {
     );
   });
 
-  testWidgets('пустой шаг проходит «Дальше»', (tester) async {
-    await harness.pumpEnforcement(tester);
+  testWidgets('шаг с одной суммой проходит «Дальше»', (tester) async {
+    await harness.pumpEnforcement(
+      tester,
+      draft: const IntakeDraft(
+        enforcement: EnforcementDraft(debtAmount: 100000),
+      ),
+    );
 
     await tester.tap(find.text('Дальше'));
     await tester.pumpAndSettle();
 
     expect(harness.stepOf(tester), IntakeStep.submissions);
+  });
+
+  testWidgets('пустая сумма по «Дальше» — ошибка, шаг не меняется', (
+    tester,
+  ) async {
+    await harness.pumpEnforcement(tester);
+
+    await tester.tap(find.text('Дальше'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Укажите сумму, можно примерную'), findsOneWidget);
+    expect(harness.stepOf(tester), IntakeStep.enforcement);
+  });
+
+  testWidgets('«Проверяли на сайте ФССП» — нет при «Не возбуждено»', (
+    tester,
+  ) async {
+    await harness.pumpEnforcement(tester);
+    expect(find.text('Проверяли на сайте ФССП?'), findsOneWidget);
+
+    await selectStatus(tester, 'Не возбуждено');
+
+    expect(find.text('Проверяли на сайте ФССП?'), findsNothing);
+  });
+
+  testWidgets('регион: выбор поверх анкеты, название и код, крестик', (
+    tester,
+  ) async {
+    harness.router.nextRegion = '77';
+    await harness.pumpEnforcement(tester);
+    final field = find.text('Выберите регион');
+    await tester.ensureVisible(field);
+
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+
+    expect(harness.router.regionRequests, <String?>[null]);
+    expect(find.text('Москва'), findsOneWidget);
+    expect(find.text('77'), findsOneWidget);
+    expect(harness.session.formOf<EnforcementForm>()?.region, '77');
+
+    await tester.tap(find.bySemanticsLabel('Сбросить регион'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Выберите регион'), findsOneWidget);
+    expect(harness.session.formOf<EnforcementForm>()?.region, isNull);
+  });
+
+  testWidgets('регион: «назад» с выбора ничего не меняет', (tester) async {
+    await harness.pumpEnforcement(
+      tester,
+      draft: const IntakeDraft(enforcement: EnforcementDraft(region: '50')),
+    );
+    final field = find.text('Московская область');
+    await tester.ensureVisible(field);
+
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+
+    expect(harness.router.regionRequests, <String?>['50']);
+    expect(find.text('Московская область'), findsOneWidget);
+  });
+
+  testWidgets('«По сегодня» выключает поле «По» с подсказкой «Сегодня»', (
+    tester,
+  ) async {
+    await harness.pumpEnforcement(tester);
+    final toggle = find.text('По сегодня');
+    await tester.ensureVisible(toggle);
+
+    await tester.tap(toggle);
+    await tester.pump();
+
+    expect(find.text('Сегодня'), findsOneWidget);
+    expect(
+      harness.session.formOf<EnforcementForm>()?.isDebtPeriodToToday,
+      isTrue,
+    );
+    final to = tester.widget<DateField>(
+      find.ancestor(of: find.text('Сегодня'), matching: find.byType(DateField)),
+    );
+    expect(to.enabled, isFalse);
+  });
+
+  testWidgets('постановление: «Да» — дата, «Не знаю» — «запрашивали»', (
+    tester,
+  ) async {
+    await harness.pumpEnforcement(tester);
+    await tester.ensureVisible(find.text('Не знаю').last);
+
+    await tester.tap(find.text('Да').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Дата постановления о расчёте'), findsOneWidget);
+    expect(find.text('Запрашивали помесячный расчёт?'), findsNothing);
+
+    await tester.tap(find.text('Не знаю').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Дата постановления о расчёте'), findsNothing);
+    expect(find.text('Запрашивали помесячный расчёт?'), findsOneWidget);
   });
 }

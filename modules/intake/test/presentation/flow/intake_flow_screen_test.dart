@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/domain/entities/enforcement_draft.dart';
+import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/presentation/enforcement/enforcement_view.dart';
@@ -15,8 +17,13 @@ import '../../support/intake_harness.dart';
 
 /// Анкета одним экраном (D55): шапка и кнопка стоят, меняется тело шага.
 ///
-/// Опорный шаг — S4.4: он проходит «Дальше» пустым, и следующий — S4.5.
+/// Опорный шаг — S4.4: с одной суммой долга (обязательна, AG-0024) он
+/// проходит «Дальше», и следующий — S4.5.
 void main() {
+  const withDebt = IntakeDraft(
+    enforcement: EnforcementDraft(debtAmount: 100000),
+  );
+
   late IntakeHarness harness;
 
   setUp(() async => harness = await IntakeHarness.setUp());
@@ -42,7 +49,7 @@ void main() {
     testWidgets('«Дальше»: шапка и панель те же, тело и заголовок — новые', (
       tester,
     ) async {
-      await harness.pumpEnforcement(tester);
+      await harness.pumpEnforcement(tester, draft: withDebt);
       final header = tester.element(find.byType(ScreenHeader));
       final bar = tester.element(find.byType(StickyActionBar));
       expect(progress(tester), IntakeStep.enforcement.progress);
@@ -62,7 +69,7 @@ void main() {
     testWidgets('S4.5 — подпись кнопки «Ничего не подавали — к ситуации»', (
       tester,
     ) async {
-      await harness.pumpEnforcement(tester);
+      await harness.pumpEnforcement(tester, draft: withDebt);
 
       await tapAction(tester, 'Дальше');
 
@@ -104,7 +111,7 @@ void main() {
 
   group('«назад»', () {
     testWidgets('стрелка — предыдущий шаг с введённым', (tester) async {
-      await harness.pumpEnforcement(tester);
+      await harness.pumpEnforcement(tester, draft: withDebt);
       await tester.enterText(ospName(), 'ОСП по ЦАО');
       await tapAction(tester, 'Дальше');
 
@@ -120,7 +127,7 @@ void main() {
     testWidgets('системная «назад» — тоже шаг назад, анкета остаётся', (
       tester,
     ) async {
-      await harness.pumpEnforcement(tester);
+      await harness.pumpEnforcement(tester, draft: withDebt);
       await tester.enterText(ospName(), 'ОСП по ЦАО');
       await tapAction(tester, 'Дальше');
 
@@ -150,7 +157,7 @@ void main() {
       final saving = Completer<Result<AppFailure, void>>();
       when(() => harness.mocks.saveStep(any()))
           .thenAnswer((_) => saving.future);
-      await harness.pumpEnforcement(tester);
+      await harness.pumpEnforcement(tester, draft: withDebt);
 
       await tester.tap(find.text('Дальше'));
       await tester.pump();
@@ -177,7 +184,7 @@ void main() {
       final saving = Completer<Result<AppFailure, void>>();
       when(() => harness.mocks.saveStep(any()))
           .thenAnswer((_) => saving.future);
-      await harness.pumpEnforcement(tester);
+      await harness.pumpEnforcement(tester, draft: withDebt);
 
       await tester.tap(find.text('Дальше'));
       await tester.pump();
@@ -199,6 +206,7 @@ void main() {
       await harness.pumpStep(
         tester,
         IntakeStep.enforcement,
+        draft: withDebt,
         disableAnimations: false,
       );
       final width = tester.getSize(find.byType(EnforcementView)).width;
@@ -222,6 +230,7 @@ void main() {
       await harness.pumpStep(
         tester,
         IntakeStep.submissions,
+        draft: withDebt,
         disableAnimations: false,
       );
 
@@ -243,6 +252,7 @@ void main() {
       await harness.pumpStep(
         tester,
         IntakeStep.submissions,
+        draft: withDebt,
         disableAnimations: false,
       );
 
@@ -265,7 +275,7 @@ void main() {
     testWidgets('дело удалено: диалог, «Понятно» — выход из анкеты', (
       tester,
     ) async {
-      await harness.pumpEnforcement(tester);
+      await harness.pumpEnforcement(tester, draft: withDebt);
 
       harness.mocks.syncService.emit(const SyncCaseGone());
       await tester.pumpAndSettle();
@@ -288,7 +298,7 @@ void main() {
     });
 
     testWidgets('уход с экрана — повтор отправки на выходе', (tester) async {
-      await harness.pumpEnforcement(tester);
+      await harness.pumpEnforcement(tester, draft: withDebt);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();

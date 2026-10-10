@@ -2,7 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 
 /// Переходы анкеты. Шаги анкета меняет сама, внутри одного экрана (D55);
-/// наружу — ситуация, выход, выбор документа и форма подачи шага 5.
+/// наружу — ситуация, выход, выбор региона шага 4, выбор документа и форма
+/// подачи шага 5.
 /// Реализация — в модуле навигации.
 abstract interface class IntakeFlowRouter {
   /// Анкета пройдена: ситуация (S5) поверх анкеты — «назад» с неё вернёт
@@ -29,4 +30,8 @@ abstract interface class IntakeFlowRouter {
     BuildContext context,
     SubmissionFormArgs args,
   );
+
+  /// Поле «Регион» на S4.4: выбор субъекта РФ поверх анкеты, [currentCode]
+  /// отмечен. Код выбранного; `null` — ушли «назад», выбор не менялся.
+  Future<String?> pickRegion(BuildContext context, {String? currentCode});
 }

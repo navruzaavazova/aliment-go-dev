@@ -13,6 +13,7 @@ import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_flow_screen.dart';
 import 'package:intake/presentation/flow/intake_flow_view.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
+import 'package:intake/presentation/region_picker/region_picker_screen.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:intake/presentation/submission_form/submission_form_screen.dart';
 import 'package:mocktail/mocktail.dart';
@@ -80,6 +81,7 @@ class IntakeHarness {
   final FakeIntakeFlowRouter router = FakeIntakeFlowRouter();
   final FakeSubmissionFormRouter formRouter = FakeSubmissionFormRouter();
   final FakeDocumentPickerRouter pickerRouter = FakeDocumentPickerRouter();
+  final FakeRegionPickerRouter regionRouter = FakeRegionPickerRouter();
 
   late final IntakeTestDiModule module = IntakeTestDiModule(mocks);
   late final SubmissionFormTestDiModule formModule = SubmissionFormTestDiModule(
@@ -228,5 +230,26 @@ class IntakeHarness {
     for (var frame = 0; frame < 2; frame++) {
       await tester.pump();
     }
+  }
+
+  /// Выбор региона S4.4; [currentCode] — регион в поле.
+  Future<void> pumpRegionPicker(
+    WidgetTester tester, {
+    String? currentCode,
+    double textScale = 1,
+    Size surfaceSize = intakeSurfaceSize,
+  }) async {
+    await pumpIntake(
+      tester,
+      RegionPickerScreen(
+        router: regionRouter,
+        currentCode: currentCode,
+        module: module,
+      ),
+      textScale: textScale,
+      surfaceSize: surfaceSize,
+    );
+    // Прокрутка к отмеченному — после первого кадра.
+    await tester.pump();
   }
 }

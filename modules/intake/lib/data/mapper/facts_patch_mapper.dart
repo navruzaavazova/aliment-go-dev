@@ -92,17 +92,24 @@ class FactsPatchMapper {
       'number': _text(enforcement.number),
       'opened_at': _date(enforcement.openedAt),
       'closed_at': _date(enforcement.closedAt),
+      'region': enforcement.region,
       'osp': {
         'name': _text(enforcement.ospName),
         'address': _text(enforcement.ospAddress),
       },
       'bailiff_name': _text(enforcement.bailiffName),
       'osp_head_name': _text(enforcement.ospHeadName.valueOrNull),
+      'in_fssp_database': enforcement.inFsspDatabase?.wireValue,
     },
     'debt': {
       'amount': enforcement.debtAmount,
       'approximate': enforcement.debtApproximate,
+      // «По сегодня» — `to: null`; merge-patch (RFC 7396) ключ снимет,
+      // и в деле `to` не будет — для `Period` это то же «по сегодня».
+      'period': enforcement.debtPeriod?.toJson(),
       'has_calc_order': enforcement.hasCalcOrder?.wireValue,
+      'calc_date': _date(enforcement.calcDate),
+      'calc_requested': enforcement.calcRequested?.wireValue,
     },
   };
 

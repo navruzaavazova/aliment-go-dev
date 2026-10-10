@@ -3,6 +3,7 @@ import 'package:intake/presentation/shared/intake_dialogs.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:intake/router/document_picker_router.dart';
 import 'package:intake/router/intake_flow_router.dart';
+import 'package:intake/router/region_picker_router.dart';
 import 'package:intake/router/submission_form_router.dart';
 import 'package:reference/reference.dart';
 
@@ -50,6 +51,21 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
     editRequests.add(args);
 
     return nextFormResult;
+  }
+
+  /// Код следующего выбора региона; `null` — «назад».
+  String? nextRegion;
+
+  final List<String?> regionRequests = <String?>[];
+
+  @override
+  Future<String?> pickRegion(
+    BuildContext context, {
+    String? currentCode,
+  }) async {
+    regionRequests.add(currentCode);
+
+    return nextRegion;
   }
 }
 
@@ -106,6 +122,18 @@ class FakeDocumentPickerRouter implements DocumentPickerRouter {
   @override
   Future<void> pick(BuildContext context, CatalogItem item) async =>
       picked.add(item);
+
+  @override
+  void close(BuildContext context) => closeCalls++;
+}
+
+/// Роутер выбора региона: запоминает выбранные коды.
+class FakeRegionPickerRouter implements RegionPickerRouter {
+  final List<String> picked = <String>[];
+  int closeCalls = 0;
+
+  @override
+  void pick(BuildContext context, String code) => picked.add(code);
 
   @override
   void close(BuildContext context) => closeCalls++;

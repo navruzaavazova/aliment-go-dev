@@ -240,8 +240,81 @@ void main() {
       expect(branch(patch, 'debt'), {
         'amount': 450000,
         'approximate': true,
+        'period': null,
         'has_calc_order': 'no',
+        'calc_date': null,
+        'calc_requested': null,
       });
+    });
+
+    test('регион, ФССП, период «по сегодня» и дата постановления', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.enforcement},
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.active,
+          region: '77',
+          inFsspDatabase: YesNoUnknown.yes,
+          debtAmount: 300000,
+          debtPeriodFrom: DateTime.parse('2023-01-01'),
+          debtPeriodToToday: true,
+          hasCalcOrder: YesNoUnknown.yes,
+          calcDate: DateTime.parse('2024-07-15'),
+        ),
+      );
+
+      final patch = snapshot(draft);
+      final enforcement = branch(patch, 'enforcement');
+      final debt = branch(patch, 'debt');
+
+      expect(enforcement['region'], '77');
+      expect(enforcement['in_fssp_database'], 'yes');
+      expect(debt['period'], {'from': '2023-01-01', 'to': null});
+      expect(debt['calc_date'], '2024-07-15');
+      expect(debt.containsKey('calc_requested'), isTrue);
+      expect(debt['calc_requested'], isNull);
+    });
+
+    test('период «с — по» и «запрашивали помесячный расчёт»', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.enforcement},
+        enforcement: EnforcementDraft(
+          debtPeriodFrom: DateTime.parse('2023-01-01'),
+          debtPeriodTo: DateTime.parse('2024-06-30'),
+          hasCalcOrder: YesNoUnknown.unknown,
+          calcRequested: YesNoUnknown.no,
+        ),
+      );
+
+      final debt = branch(snapshot(draft), 'debt');
+
+      expect(debt['period'], {'from': '2023-01-01', 'to': '2024-06-30'});
+      expect(debt['calc_requested'], 'no');
+      expect(debt['calc_date'], isNull);
+    });
+
+    test('скрытое ветвлением уходит null, а не пропадает (D44)', () {
+      final filled = EnforcementDraft(
+        status: EnforcementStatus.active,
+        inFsspDatabase: YesNoUnknown.yes,
+        hasCalcOrder: YesNoUnknown.no,
+        calcRequested: YesNoUnknown.yes,
+      );
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.enforcement},
+        enforcement: filled
+            .withStatus(EnforcementStatus.notOpened)
+            .withCalcOrder(YesNoUnknown.yes),
+      );
+
+      final patch = snapshot(draft);
+      final enforcement = branch(patch, 'enforcement');
+      final debt = branch(patch, 'debt');
+
+      expect(enforcement.containsKey('in_fssp_database'), isTrue);
+      expect(enforcement['in_fssp_database'], isNull);
+      expect(enforcement['region'], isNull);
+      expect(debt.containsKey('calc_requested'), isTrue);
+      expect(debt['calc_requested'], isNull);
     });
 
     test('смена «возбуждено» на «не возбуждено» стирает поля производства', () {

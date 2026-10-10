@@ -108,9 +108,10 @@ void main() {
         expect(session.formOf<EnforcementForm>()?.ospAddress, 'Москва'),
   );
 
-  test('пустой шаг проходит «Дальше» — статус по умолчанию', () async {
+  test('шаг с одной суммой проходит «Дальше» — статус по умолчанию', () async {
     when(() => mocks.saveStep(any()))
         .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
+    session.keep(const EnforcementForm(debtAmount: '1'));
     final bloc = build();
     final commands = recordCommands(bloc);
 
@@ -141,4 +142,87 @@ void main() {
     verifyNever(() => mocks.saveStep(any()));
     await bloc.close();
   });
+
+  test(
+    '«Дальше» с пустой суммой — ошибка, прокрутка, не сохраняется',
+    () async {
+      final bloc = build();
+      final commands = recordCommands(bloc);
+
+      bloc.add(const EnforcementSubmittedEvent());
+      await pumpEventQueue();
+
+      expect(
+        bloc.state.errorOf(EnforcementField.debtAmount),
+        IntakeError.debtAmountRequired,
+      );
+      expect(
+        (commands.single as IntakeScrollToFieldCommand).field,
+        EnforcementField.debtAmount,
+      );
+      verifyNever(() => mocks.saveStep(any()));
+      await bloc.close();
+    },
+  );
+
+  blocTest<EnforcementBloc, EnforcementState>(
+    'ФССП, регион и «запрашивали» — в форму и в сессию',
+    build: build,
+    act: (bloc) => bloc
+      ..add(const EnforcementFsspCheckedChangedEvent(YesNoUnknown.no))
+      ..add(const EnforcementRegionChangedEvent('77'))
+      ..add(const EnforcementCalcOrderChangedEvent(YesNoUnknown.no))
+      ..add(const EnforcementCalcRequestedChangedEvent(YesNoUnknown.yes))
+      ..add(const EnforcementRegionChangedEvent(null)),
+    skip: 4,
+    expect: () => const <EnforcementState>[
+      EnforcementState(
+        form: EnforcementForm(
+          inFsspDatabase: YesNoUnknown.no,
+          hasCalcOrder: YesNoUnknown.no,
+          calcRequested: YesNoUnknown.yes,
+        ),
+      ),
+    ],
+    verify: (_) => expect(
+      session.formOf<EnforcementForm>()?.calcRequested,
+      YesNoUnknown.yes,
+    ),
+  );
+
+  blocTest<EnforcementBloc, EnforcementState>(
+    'смена ответа о постановлении снимает ошибку даты постановления',
+    build: build,
+    seed: () => const EnforcementState(
+      form: EnforcementForm(
+        hasCalcOrder: YesNoUnknown.yes,
+        calcDate: '31.02.2024',
+      ),
+      errors: {EnforcementField.calcDate: IntakeError.dateInvalid},
+    ),
+    act: (bloc) =>
+        bloc.add(const EnforcementCalcOrderChangedEvent(YesNoUnknown.no)),
+    expect: () => const <EnforcementState>[
+      EnforcementState(form: EnforcementForm(hasCalcOrder: YesNoUnknown.no)),
+    ],
+  );
+
+  blocTest<EnforcementBloc, EnforcementState>(
+    '«По сегодня» стирает «По» и снимает его ошибку',
+    build: build,
+    seed: () => const EnforcementState(
+      form: EnforcementForm(debtPeriodFrom: '01.01.2023', debtPeriodTo: '1'),
+      errors: {EnforcementField.debtPeriodTo: IntakeError.dateInvalid},
+    ),
+    act: (bloc) =>
+        bloc.add(const EnforcementPeriodToTodayChangedEvent(isToToday: true)),
+    expect: () => const <EnforcementState>[
+      EnforcementState(
+        form: EnforcementForm(
+          debtPeriodFrom: '01.01.2023',
+          isDebtPeriodToToday: true,
+        ),
+      ),
+    ],
+  );
 }

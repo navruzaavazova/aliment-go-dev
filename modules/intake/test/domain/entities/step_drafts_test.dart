@@ -59,13 +59,18 @@ void main() {
       number: '12345/24/77001-ИП',
       openedAt: DateTime.parse('2024-03-01'),
       closedAt: DateTime.parse('2025-03-01'),
+      inFsspDatabase: YesNoUnknown.yes,
+      region: '77',
       ospName: 'ОСП по ЦАО',
       ospAddress: 'Москва, ул. Садовая, 3',
       bailiffName: 'Сидоров С. С.',
       ospHeadName: const FieldFilled('Петров П. П.'),
       debtAmount: 450000,
       debtApproximate: true,
+      debtPeriodFrom: DateTime.parse('2023-01-01'),
+      debtPeriodToToday: true,
       hasCalcOrder: YesNoUnknown.no,
+      calcRequested: YesNoUnknown.yes,
     );
 
     test('не возбуждено — остаются только ОСП и долг', () {
@@ -81,6 +86,13 @@ void main() {
       expect(enforcement.debtAmount, 450000);
       expect(enforcement.debtApproximate, isTrue);
       expect(enforcement.hasCalcOrder, YesNoUnknown.no);
+      expect(enforcement.inFsspDatabase, isNull);
+      expect(enforcement.region, '77');
+      expect(
+        enforcement.debtPeriod,
+        Period(from: DateTime.parse('2023-01-01')),
+      );
+      expect(enforcement.calcRequested, YesNoUnknown.yes);
     });
 
     test('возбуждено — всё, кроме даты окончания', () {
@@ -90,6 +102,7 @@ void main() {
       expect(enforcement.number, '12345/24/77001-ИП');
       expect(enforcement.bailiffName, 'Сидоров С. С.');
       expect(enforcement.ospHeadName, const FieldFilled('Петров П. П.'));
+      expect(enforcement.inFsspDatabase, YesNoUnknown.yes);
     });
 
     test('окончено — ничего не стирается', () {
@@ -102,6 +115,94 @@ void main() {
       expect(enforcement.status, EnforcementStatus.unknown);
       expect(enforcement.closedAt, DateTime.parse('2025-03-01'));
       expect(enforcement.number, '12345/24/77001-ИП');
+    });
+  });
+
+  group('EnforcementDraft.withCalcOrder — ветка постановления (D47)', () {
+    final draft = EnforcementDraft(
+      hasCalcOrder: YesNoUnknown.yes,
+      calcDate: DateTime.parse('2024-07-15'),
+      calcRequested: YesNoUnknown.no,
+    );
+
+    test('«да» — остаётся дата, «запрашивали» стирается', () {
+      final enforcement = draft.withCalcOrder(YesNoUnknown.yes);
+
+      expect(enforcement.calcDate, DateTime.parse('2024-07-15'));
+      expect(enforcement.calcRequested, isNull);
+    });
+
+    test('«нет» и «не знаю» — остаётся «запрашивали», дата стирается', () {
+      for (final answer in [YesNoUnknown.no, YesNoUnknown.unknown]) {
+        final enforcement = draft.withCalcOrder(answer);
+
+        expect(enforcement.calcDate, isNull);
+        expect(enforcement.calcRequested, YesNoUnknown.no);
+      }
+    });
+
+    test('без ответа — стираются обе ветки', () {
+      final enforcement = draft.withCalcOrder(null);
+
+      expect(enforcement.calcDate, isNull);
+      expect(enforcement.calcRequested, isNull);
+    });
+  });
+
+  group('EnforcementDraft.debtPeriod', () {
+    test('без «с» периода нет', () {
+      expect(
+        EnforcementDraft(debtPeriodTo: DateTime.parse('2024-01-01')).debtPeriod,
+        isNull,
+      );
+    });
+
+    test('«по сегодня» — to: null, даже если «по» было введено', () {
+      final draft = EnforcementDraft(
+        debtPeriodFrom: DateTime.parse('2023-01-01'),
+        debtPeriodTo: DateTime.parse('2024-01-01'),
+        debtPeriodToToday: true,
+      );
+
+      expect(draft.debtPeriod, Period(from: DateTime.parse('2023-01-01')));
+    });
+
+    test('«с — по»', () {
+      final draft = EnforcementDraft(
+        debtPeriodFrom: DateTime.parse('2023-01-01'),
+        debtPeriodTo: DateTime.parse('2024-01-01'),
+      );
+
+      expect(draft.debtPeriod?.to, DateTime.parse('2024-01-01'));
+    });
+  });
+
+  group('EnforcementDraft JSON', () {
+    test('старый черновик без полей AG-0024 читается, новые пустые', () {
+      final draft = EnforcementDraft.fromJson(const {
+        'status': 'active',
+        'debt_amount': 1000,
+        'has_calc_order': 'yes',
+      });
+
+      expect(draft.region, isNull);
+      expect(draft.inFsspDatabase, isNull);
+      expect(draft.debtPeriodToToday, isFalse);
+      expect(draft.calcDate, isNull);
+      expect(draft.calcRequested, isNull);
+    });
+
+    test('round trip с новыми полями', () {
+      final draft = EnforcementDraft(
+        inFsspDatabase: YesNoUnknown.no,
+        region: '50',
+        debtPeriodFrom: DateTime.parse('2023-01-01'),
+        debtPeriodToToday: true,
+        hasCalcOrder: YesNoUnknown.yes,
+        calcDate: DateTime.parse('2024-07-15'),
+      );
+
+      expect(EnforcementDraft.fromJson(draft.toJson()), draft);
     });
   });
 
