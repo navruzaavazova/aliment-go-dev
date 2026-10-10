@@ -3,6 +3,7 @@ import 'package:ui_kit/chips/filter_pill.dart';
 import 'package:ui_kit/chips/segmented_tabs.dart';
 import 'package:ui_kit/controls/app_checkbox.dart';
 import 'package:ui_kit/controls/app_radio.dart';
+import 'package:ui_kit/controls/app_switch.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
 import 'package:ui_kit/inputs/app_text_area.dart';
 import 'package:ui_kit/inputs/app_text_field.dart';
@@ -212,6 +213,20 @@ class InputsSection extends StatelessWidget {
             const AppRadio(selected: true, onTap: _noop),
             const SizedBox(width: 16),
             const AppRadio(selected: false, onTap: _noop),
+          ],
+        ),
+      ),
+      GallerySpecimen(
+        label: 'AppSwitch — вкл., выкл., недоступен вкл. и выкл.',
+        child: Row(
+          children: <Widget>[
+            AppSwitch(value: true, onChanged: (_) {}),
+            const SizedBox(width: 16),
+            AppSwitch(value: false, onChanged: (_) {}),
+            const SizedBox(width: 16),
+            AppSwitch(value: true, onChanged: (_) {}, isEnabled: false),
+            const SizedBox(width: 16),
+            AppSwitch(value: false, onChanged: (_) {}, isEnabled: false),
           ],
         ),
       ),

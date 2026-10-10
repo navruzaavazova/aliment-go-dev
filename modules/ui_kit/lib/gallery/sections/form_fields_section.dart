@@ -75,6 +75,19 @@ class FormFieldsSection extends StatelessWidget {
         ),
       ),
       const GallerySpecimen(
+        label: 'PickerField — выбрано, сброс крестиком',
+        child: PickerField(
+          label: 'Регион',
+          icon: AlgIcons.map,
+          hint: 'Выберите регион',
+          value: 'Москва',
+          caption: '77',
+          onTap: _noop,
+          onClear: _noop,
+          clearLabel: 'Сбросить регион',
+        ),
+      ),
+      const GallerySpecimen(
         label: 'UnknownAnswerField — поле и ссылка «Не знаю»',
         child: UnknownAnswerField(
           label: 'Фактический адрес · необязательно',

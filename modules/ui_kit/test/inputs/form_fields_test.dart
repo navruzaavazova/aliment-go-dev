@@ -183,6 +183,61 @@ void main() {
     });
   });
 
+  group('PickerField · сброс', () {
+    Widget picker({
+      String? value,
+      VoidCallback? onTap,
+      VoidCallback? onClear,
+    }) => PickerField(
+      icon: AlgIcons.map,
+      hint: 'Выберите регион',
+      value: value,
+      caption: value == null ? null : '77',
+      onTap: onTap ?? () {},
+      onClear: onClear ?? () {},
+      clearLabel: 'Сбросить регион',
+    );
+
+    testWidgets('выбрано — крестик вместо стрелки, сброс отдельно от выбора', (
+      tester,
+    ) async {
+      var taps = 0;
+      var clears = 0;
+
+      await pumpKit(
+        tester,
+        picker(value: 'Москва', onTap: () => taps++, onClear: () => clears++),
+      );
+
+      expect(find.byIcon(AlgIcons.expandMore), findsNothing);
+      await tester.tap(find.byIcon(AlgIcons.close));
+      await tester.tap(find.text('Москва'));
+
+      expect(clears, 1);
+      expect(taps, 1);
+      expect(
+        tester.getSize(find.byType(IconAction)),
+        const Size.square(AlgShapes.minTouch),
+      );
+    });
+
+    testWidgets('ничего не выбрано — стрелка, крестика нет', (tester) async {
+      await pumpKit(tester, picker());
+
+      expect(find.byIcon(AlgIcons.close), findsNothing);
+      expect(find.byIcon(AlgIcons.expandMore), findsOneWidget);
+    });
+
+    testWidgets('крестик виден скринридеру отдельной кнопкой', (tester) async {
+      final semantics = tester.ensureSemantics();
+
+      await pumpKit(tester, picker(value: 'Москва'));
+
+      expect(find.bySemanticsLabel('Сбросить регион'), findsOneWidget);
+      semantics.dispose();
+    });
+  });
+
   group('PickerField · скринридер', () {
     testWidgets('кнопка с подписью из строк поля и нажатием', (tester) async {
       final semantics = tester.ensureSemantics();

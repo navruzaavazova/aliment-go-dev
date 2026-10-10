@@ -112,8 +112,11 @@ abstract final class AlgIcons {
   /// Документ.
   static const IconData description = Symbols.description_rounded;
 
-  /// Адрес, ОСП, регион.
+  /// Адрес, ОСП.
   static const IconData location = Symbols.location_on_rounded;
+
+  /// Регион — субъект РФ на S4.4.
+  static const IconData map = Symbols.map_rounded;
 
   /// Ситуация своими словами, призыв к плану.
   static const IconData chatBubble = Symbols.chat_bubble_rounded;

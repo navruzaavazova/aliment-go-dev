@@ -33,6 +33,7 @@ export 'chips/rule_chips.dart';
 export 'chips/segmented_tabs.dart';
 export 'controls/app_checkbox.dart';
 export 'controls/app_radio.dart';
+export 'controls/app_switch.dart';
 export 'feedback/alert_card.dart';
 export 'feedback/confirm_dialog.dart';
 export 'feedback/empty_state.dart';
