@@ -197,6 +197,8 @@ void main() {
           IntakeStep.children,
           IntakeStep.writ,
         },
+        // Сумма долга обязательна (AG-0024).
+        enforcement: EnforcementDraft(debtAmount: 100000),
       ),
     );
     final router = await pumpToIntake(tester);
@@ -208,6 +210,43 @@ void main() {
     expect(stackOf(router), stack);
     expect(intakeStepOf(tester), IntakeStep.submissions);
     expect(find.text('Ничего не подавали — к ситуации'), findsOneWidget);
+  });
+
+  testIntake('S4.4 регион: выбор поверх анкеты, код — в поле', (tester) async {
+    await drafts().save(
+      const IntakeDraft(
+        step: IntakeStep.enforcement,
+        completedSteps: {
+          IntakeStep.parties,
+          IntakeStep.children,
+          IntakeStep.writ,
+        },
+      ),
+    );
+    final router = await pumpToIntake(tester);
+    final field = find.text('Выберите регион');
+    await tester.ensureVisible(field);
+
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router).last, RegionPickerRoute.name);
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(SearchField),
+        matching: find.byType(EditableText),
+      ),
+      '77',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Москва'));
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router).last, IntakeFlowRoute.name);
+    expect(intakeStepOf(tester), IntakeStep.enforcement);
+    expect(find.text('Москва'), findsOneWidget);
+    expect(find.text('77'), findsOneWidget);
   });
 
   testIntake('S4.5 → ситуация → «назад» — снова S4.5', (tester) async {
