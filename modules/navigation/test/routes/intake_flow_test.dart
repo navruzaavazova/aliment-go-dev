@@ -128,6 +128,7 @@ void main() {
         IntakeStep.writ,
         IntakeStep.enforcement,
       },
+      enforcement: EnforcementDraft(debtAmount: 100000),
     ),
   );
 
@@ -260,6 +261,7 @@ void main() {
           IntakeStep.writ,
           IntakeStep.enforcement,
         },
+        enforcement: EnforcementDraft(debtAmount: 100000),
       ),
     );
     final router = await pumpToIntake(tester);
@@ -342,6 +344,7 @@ void main() {
           IntakeStep.writ,
           IntakeStep.enforcement,
         },
+        enforcement: EnforcementDraft(debtAmount: 100000),
       ),
     );
     final (_, sync) = (await repository.readForSync())!;
@@ -371,6 +374,7 @@ void main() {
           IntakeStep.writ,
           IntakeStep.enforcement,
         },
+        enforcement: EnforcementDraft(debtAmount: 100000),
       ),
     );
     final router = await pumpToIntake(tester);

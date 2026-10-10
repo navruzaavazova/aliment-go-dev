@@ -199,6 +199,34 @@ void main() {
     });
   });
 
+  group('сумма долга обязательна (AG-0024)', () {
+    testWidgets('старый черновик на S4.5 без суммы открывается на S4.4', (
+      tester,
+    ) async {
+      await harness.pumpStep(
+        tester,
+        IntakeStep.submissions,
+        draft: const IntakeDraft(
+          completedSteps: {
+            IntakeStep.parties,
+            IntakeStep.children,
+            IntakeStep.writ,
+            IntakeStep.enforcement,
+          },
+        ),
+        fillDebtAmount: false,
+      );
+
+      expect(harness.stepOf(tester), IntakeStep.enforcement);
+
+      await tapAction(tester, 'Дальше');
+
+      expect(harness.stepOf(tester), IntakeStep.enforcement);
+      expect(find.text('Укажите сумму, можно примерную'), findsOneWidget);
+      expect(harness.router.situationCalls, 0);
+    });
+  });
+
   group('движение', () {
     testWidgets('вперёд: старое тело уходит влево, новое приходит справа', (
       tester,

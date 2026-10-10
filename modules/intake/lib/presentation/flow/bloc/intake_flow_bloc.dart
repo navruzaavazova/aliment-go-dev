@@ -19,7 +19,8 @@ part 'intake_flow_state.dart';
 /// (D55): шаг, направление перехода и кнопка оболочки живут здесь.
 ///
 /// - Вход: черновик из хранилища → [IntakeSession], шаг — тот, где человек
-///   остановился, без анимации. Черновика нет — S4.1.
+///   остановился (`IntakeDraft.resumeStep`: без суммы долга — не дальше
+///   S4.4), без анимации. Черновика нет — S4.1.
 /// - Кнопка оболочки → команда телу шага; сохранённый шаг → следующий,
 ///   S4.5 → ситуация. «Назад» — предыдущий шаг, с S4.1 — выход.
 /// - Пока шаг сохраняется, кнопка и «назад» не работают: двойное нажатие
@@ -87,7 +88,10 @@ class IntakeFlowBloc extends BaseBloc<IntakeFlowEvent, IntakeFlowState>
     _session.restore(draft ?? const IntakeDraft());
     emit(
       state
-          .moveTo(draft?.step ?? IntakeStep.parties, IntakeStepDirection.none)
+          .moveTo(
+            draft?.resumeStep ?? IntakeStep.parties,
+            IntakeStepDirection.none,
+          )
           .copyWith(status: IntakeFlowStatus.opened),
     );
     _retrySync();

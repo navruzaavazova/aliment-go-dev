@@ -4,6 +4,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/catalog_sections.dart';
+import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
@@ -103,11 +104,27 @@ class IntakeHarness {
     double textScale = 1,
     Size surfaceSize = intakeSurfaceSize,
     bool disableAnimations = true,
+    bool fillDebtAmount = true,
   }) async {
-    when(() => mocks.readDraft(any())).thenAnswer(
-      (_) async =>
-          Result<AppFailure, IntakeDraft?>.success(draft.copyWith(step: step)),
+    // Шаг после S4.4 без суммы долга анкета не откроет — вернёт на S4.4
+    // (`IntakeDraft.resumeStep`). Тестам S4.5 сумма не важна, ставим её;
+    // [fillDebtAmount] `false` — проверить сам возврат.
+    final needsDebt =
+        fillDebtAmount &&
+        step.index > IntakeStep.enforcement.index &&
+        draft.enforcement.debtAmount == null;
+    final opened = draft.copyWith(
+      step: step,
+      enforcement: needsDebt
+          ? EnforcementDraft.fromJson({
+              ...draft.enforcement.toJson(),
+              'debt_amount': 100000,
+            })
+          : null,
     );
+    when(
+      () => mocks.readDraft(any()),
+    ).thenAnswer((_) async => Result<AppFailure, IntakeDraft?>.success(opened));
 
     await pumpIntake(
       tester,
