@@ -389,6 +389,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeErrorAmountNotNumber => 'Только цифры, без копеек';
 
   @override
+  String get intakeErrorDebtAmountRequired => 'Укажите сумму, можно примерную';
+
+  @override
+  String get intakeErrorPeriodFromMissing => 'Укажите, с какой даты долг';
+
+  @override
+  String get intakeErrorPeriodToMissing =>
+      'Укажите дату или включите «По сегодня»';
+
+  @override
+  String get intakeErrorPeriodOrder => 'Дата «По» не может быть раньше «С»';
+
+  @override
   String get intakeFullNameLabel => 'ФИО';
 
   @override
@@ -570,6 +583,48 @@ class AppLocalizationsRu extends AppLocalizations {
       'Есть постановление о расчёте задолженности?';
 
   @override
+  String get intakeEnforcementFsspQuestion => 'Проверяли на сайте ФССП?';
+
+  @override
+  String get intakeEnforcementOspCaps => 'Отдел судебных приставов';
+
+  @override
+  String get intakeEnforcementRegionLabel => 'Регион';
+
+  @override
+  String get intakeEnforcementRegionHint => 'Выберите регион';
+
+  @override
+  String get intakeEnforcementRegionClear => 'Сбросить регион';
+
+  @override
+  String get intakeEnforcementDebtPeriodLabel =>
+      'Период задолженности · необязательно';
+
+  @override
+  String get intakeEnforcementDebtPeriodFromLabel => 'С';
+
+  @override
+  String get intakeEnforcementDebtPeriodToLabel => 'По';
+
+  @override
+  String get intakeEnforcementDebtPeriodToToday => 'По сегодня';
+
+  @override
+  String get intakeEnforcementDebtPeriodTodayHint => 'Сегодня';
+
+  @override
+  String get intakeEnforcementCalcDateQuestion =>
+      'Дата постановления о расчёте';
+
+  @override
+  String get intakeEnforcementCalcDateLabel => 'Дата · необязательно';
+
+  @override
+  String get intakeEnforcementCalcRequestedQuestion =>
+      'Запрашивали помесячный расчёт?';
+
+  @override
   String get intakeAnswerYes => 'Да';
 
   @override
@@ -740,6 +795,28 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get intakeDocumentPickerErrorTitle =>
       'Список документов не загрузился';
+
+  @override
+  String get intakeRegionPickerTitle => 'Регион';
+
+  @override
+  String get intakeRegionPickerSubtitle => 'Производство';
+
+  @override
+  String get intakeRegionPickerSearchHint => 'Название или код';
+
+  @override
+  String get intakeRegionPickerSearchClear => 'Очистить поиск';
+
+  @override
+  String get intakeRegionPickerEmptyTitle => 'Ничего не нашлось';
+
+  @override
+  String get intakeRegionPickerEmptyText =>
+      'Проверьте название или введите код региона, например 77.';
+
+  @override
+  String get intakeRegionPickerEmptyAction => 'Сбросить поиск';
 
   @override
   String get intakeSubmissionsListSubtitle =>

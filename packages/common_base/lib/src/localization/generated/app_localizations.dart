@@ -748,6 +748,30 @@ abstract class AppLocalizations {
   /// **'Только цифры, без копеек'**
   String get intakeErrorAmountNotNumber;
 
+  /// S4.4: пустая сумма долга по «Дальше» — сумма обязательна (ответ клиента 17). Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024).
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите сумму, можно примерную'**
+  String get intakeErrorDebtAmountRequired;
+
+  /// S4.4: период долга — «По» или «По сегодня» есть, «С» пусто. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024).
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите, с какой даты долг'**
+  String get intakeErrorPeriodFromMissing;
+
+  /// S4.4: период долга — «С» есть, «По» пусто и «По сегодня» выключено. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024).
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите дату или включите «По сегодня»'**
+  String get intakeErrorPeriodToMissing;
+
+  /// S4.4: период долга перевёрнут. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата «По» не может быть раньше «С»'**
+  String get intakeErrorPeriodOrder;
+
   /// Подпись поля ФИО: взыскатель и должник на S4.1, ребёнок на S4.2.
   ///
   /// In ru, this message translates to:
@@ -1048,6 +1072,84 @@ abstract class AppLocalizations {
   /// **'Есть постановление о расчёте задолженности?'**
   String get intakeEnforcementCalcOrderQuestion;
 
+  /// S4.4: вопрос над чипами «Да · Нет» при статусе «Возбуждено» и «Окончено» — формулировка клиента. Ссылки «Проверить в базе ФССП» нет до адреса от клиента (AG-0024).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяли на сайте ФССП?'**
+  String get intakeEnforcementFsspQuestion;
+
+  /// S4.4: заголовок группы региона и ОСП. В sentence case — капсом его делает SectionCaps. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отдел судебных приставов'**
+  String get intakeEnforcementOspCaps;
+
+  /// S4.4: подпись поля региона — первое поле группы ОСП. Макет AG-0024; обязательность ждёт ⏳ Q55 К2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регион'**
+  String get intakeEnforcementRegionLabel;
+
+  /// S4.4: поле региона, ничего не выбрано. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите регион'**
+  String get intakeEnforcementRegionHint;
+
+  /// S4.4: подпись крестика поля региона для скринридера. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить регион'**
+  String get intakeEnforcementRegionClear;
+
+  /// S4.4: подпись пары дат периода долга под суммой. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024). Формат периода — ⏳ К13.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период задолженности · необязательно'**
+  String get intakeEnforcementDebtPeriodLabel;
+
+  /// S4.4: подпись даты начала периода долга. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get intakeEnforcementDebtPeriodFromLabel;
+
+  /// S4.4: подпись даты конца периода долга. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get intakeEnforcementDebtPeriodToLabel;
+
+  /// S4.4: подпись переключателя «по сегодня» под периодом долга; включён — поле «По» выключено. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024).
+  ///
+  /// In ru, this message translates to:
+  /// **'По сегодня'**
+  String get intakeEnforcementDebtPeriodToToday;
+
+  /// S4.4: подсказка в выключенном поле «По», когда включено «По сегодня». Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get intakeEnforcementDebtPeriodTodayHint;
+
+  /// S4.4: зависимый вопрос при «есть постановление о расчёте» = «Да». Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата постановления о расчёте'**
+  String get intakeEnforcementCalcDateQuestion;
+
+  /// S4.4: подпись поля даты постановления о расчёте. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата · необязательно'**
+  String get intakeEnforcementCalcDateLabel;
+
+  /// S4.4: зависимый вопрос при «есть постановление о расчёте» = «Нет» или «Не знаю», чипы «Да · Нет» — формулировка клиента (группа 1, №6).
+  ///
+  /// In ru, this message translates to:
+  /// **'Запрашивали помесячный расчёт?'**
+  String get intakeEnforcementCalcRequestedQuestion;
+
   /// Чип ответа «Да» в анкете (S4.4).
   ///
   /// In ru, this message translates to:
@@ -1341,6 +1443,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Список документов не загрузился'**
   String get intakeDocumentPickerErrorTitle;
+
+  /// Выбор региона S4.4: заголовок шапки. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регион'**
+  String get intakeRegionPickerTitle;
+
+  /// Выбор региона S4.4: подзаголовок шапки — откуда открыт экран. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Производство'**
+  String get intakeRegionPickerSubtitle;
+
+  /// Выбор региона S4.4: подсказка поля поиска. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название или код'**
+  String get intakeRegionPickerSearchHint;
+
+  /// Выбор региона S4.4: подпись крестика поля поиска для скринридера. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024).
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить поиск'**
+  String get intakeRegionPickerSearchClear;
+
+  /// Выбор региона S4.4: пустой поиск — заголовок. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не нашлось'**
+  String get intakeRegionPickerEmptyTitle;
+
+  /// Выбор региона S4.4: пустой поиск — текст. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте название или введите код региона, например 77.'**
+  String get intakeRegionPickerEmptyText;
+
+  /// Выбор региона S4.4: пустой поиск — кнопка сброса запроса. Макет AG-0024.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить поиск'**
+  String get intakeRegionPickerEmptyAction;
 
   /// S4.5 · список: подзаголовок над карточкой подач. s45-list-spec §3.
   ///
