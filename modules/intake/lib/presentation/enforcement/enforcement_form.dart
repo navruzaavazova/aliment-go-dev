@@ -226,6 +226,9 @@ class EnforcementForm extends Equatable
   EnforcementForm withDebtApproximate({required bool isApproximate}) =>
       copyWith(isDebtApproximate: isApproximate);
 
+  // Ответы и регион собираются полным конструктором, а не `copyWith`:
+  // у nullable-ответа `copyWith` не отличит «снять» от «не менять».
+
   /// Регион выбран или сброшен (`null`). ОСП не трогает: справочника нет,
   /// отдел введён руками (D55).
   EnforcementForm withRegion(String? code) => EnforcementForm(
@@ -250,13 +253,52 @@ class EnforcementForm extends Equatable
     calcRequested: calcRequested,
   );
 
-  EnforcementForm withFsspChecked(YesNoUnknown value) =>
-      copyWith(inFsspDatabase: value);
+  EnforcementForm withFsspChecked(YesNoUnknown value) => EnforcementForm(
+    status: status,
+    number: number,
+    openedAt: openedAt,
+    closedAt: closedAt,
+    inFsspDatabase: value,
+    region: region,
+    ospName: ospName,
+    ospAddress: ospAddress,
+    bailiffName: bailiffName,
+    ospHeadName: ospHeadName,
+    isOspHeadNameUnknown: isOspHeadNameUnknown,
+    debtAmount: debtAmount,
+    isDebtApproximate: isDebtApproximate,
+    debtPeriodFrom: debtPeriodFrom,
+    debtPeriodTo: debtPeriodTo,
+    isDebtPeriodToToday: isDebtPeriodToToday,
+    hasCalcOrder: hasCalcOrder,
+    calcDate: calcDate,
+    calcRequested: calcRequested,
+  );
 
   /// «По сегодня»: включили — введённое «по» стирается, выключили — «по»
   /// пустое.
   EnforcementForm withPeriodToToday({required bool isToToday}) =>
-      copyWith(debtPeriodTo: '', isDebtPeriodToToday: isToToday);
+      EnforcementForm(
+        status: status,
+        number: number,
+        openedAt: openedAt,
+        closedAt: closedAt,
+        inFsspDatabase: inFsspDatabase,
+        region: region,
+        ospName: ospName,
+        ospAddress: ospAddress,
+        bailiffName: bailiffName,
+        ospHeadName: ospHeadName,
+        isOspHeadNameUnknown: isOspHeadNameUnknown,
+        debtAmount: debtAmount,
+        isDebtApproximate: isDebtApproximate,
+        debtPeriodFrom: debtPeriodFrom,
+        // «По» стирается: по умолчанию оно пустое.
+        isDebtPeriodToToday: isToToday,
+        hasCalcOrder: hasCalcOrder,
+        calcDate: calcDate,
+        calcRequested: calcRequested,
+      );
 
   /// Ответ о постановлении: ввод скрытой ветки стирается.
   EnforcementForm withCalcOrder(YesNoUnknown value) {
@@ -285,8 +327,27 @@ class EnforcementForm extends Equatable
     );
   }
 
-  EnforcementForm withCalcRequested(YesNoUnknown value) =>
-      copyWith(calcRequested: value);
+  EnforcementForm withCalcRequested(YesNoUnknown value) => EnforcementForm(
+    status: status,
+    number: number,
+    openedAt: openedAt,
+    closedAt: closedAt,
+    inFsspDatabase: inFsspDatabase,
+    region: region,
+    ospName: ospName,
+    ospAddress: ospAddress,
+    bailiffName: bailiffName,
+    ospHeadName: ospHeadName,
+    isOspHeadNameUnknown: isOspHeadNameUnknown,
+    debtAmount: debtAmount,
+    isDebtApproximate: isDebtApproximate,
+    debtPeriodFrom: debtPeriodFrom,
+    debtPeriodTo: debtPeriodTo,
+    isDebtPeriodToToday: isDebtPeriodToToday,
+    hasCalcOrder: hasCalcOrder,
+    calcDate: calcDate,
+    calcRequested: value,
+  );
 
   @override
   Map<EnforcementField, IntakeError> validate({required DateTime today}) {
@@ -393,19 +454,15 @@ class EnforcementForm extends Equatable
     bool? isOspHeadNameUnknown,
     String? debtAmount,
     bool? isDebtApproximate,
-    YesNoUnknown? inFsspDatabase,
     String? debtPeriodFrom,
     String? debtPeriodTo,
-    bool? isDebtPeriodToToday,
-    YesNoUnknown? hasCalcOrder,
     String? calcDate,
-    YesNoUnknown? calcRequested,
   }) => EnforcementForm(
     status: status,
     number: number ?? this.number,
     openedAt: openedAt ?? this.openedAt,
     closedAt: closedAt ?? this.closedAt,
-    inFsspDatabase: inFsspDatabase ?? this.inFsspDatabase,
+    inFsspDatabase: inFsspDatabase,
     region: region,
     ospName: ospName ?? this.ospName,
     ospAddress: ospAddress ?? this.ospAddress,
@@ -416,10 +473,10 @@ class EnforcementForm extends Equatable
     isDebtApproximate: isDebtApproximate ?? this.isDebtApproximate,
     debtPeriodFrom: debtPeriodFrom ?? this.debtPeriodFrom,
     debtPeriodTo: debtPeriodTo ?? this.debtPeriodTo,
-    isDebtPeriodToToday: isDebtPeriodToToday ?? this.isDebtPeriodToToday,
-    hasCalcOrder: hasCalcOrder ?? this.hasCalcOrder,
+    isDebtPeriodToToday: isDebtPeriodToToday,
+    hasCalcOrder: hasCalcOrder,
     calcDate: calcDate ?? this.calcDate,
-    calcRequested: calcRequested ?? this.calcRequested,
+    calcRequested: calcRequested,
   );
 
   @override
