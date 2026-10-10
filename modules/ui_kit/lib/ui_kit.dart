@@ -17,6 +17,7 @@ export 'buttons/icon_circle_button.dart';
 export 'buttons/linked_text.dart';
 export 'buttons/text_link.dart';
 export 'cards/explanation_card.dart';
+export 'cards/follow_up_block.dart';
 export 'cards/glass_panel.dart';
 export 'cards/metric_strip.dart';
 export 'cards/plan_skeleton.dart';

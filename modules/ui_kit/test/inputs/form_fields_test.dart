@@ -238,6 +238,37 @@ void main() {
     });
   });
 
+  group('DateField · hint', () {
+    testWidgets('своя подсказка вместо формата', (tester) async {
+      await pumpKit(
+        tester,
+        const DateField(label: 'По', hint: 'Сегодня', enabled: false),
+      );
+
+      expect(find.text('Сегодня'), findsOneWidget);
+    });
+  });
+
+  group('FollowUpBlock', () {
+    testWidgets('вопрос со стрелкой и ответ под ним', (tester) async {
+      await pumpKit(
+        tester,
+        const FollowUpBlock(
+          title: 'Запрашивали помесячный расчёт?',
+          child: Text('ответ'),
+        ),
+      );
+
+      expect(find.byIcon(AlgIcons.subdirectoryArrowRight), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('ответ')).dy,
+        greaterThan(
+          tester.getBottomLeft(find.text('Запрашивали помесячный расчёт?')).dy,
+        ),
+      );
+    });
+  });
+
   group('PickerField · скринридер', () {
     testWidgets('кнопка с подписью из строк поля и нажатием', (tester) async {
       final semantics = tester.ensureSemantics();

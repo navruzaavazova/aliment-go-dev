@@ -115,6 +115,10 @@ abstract final class AlgIcons {
   /// Адрес, ОСП.
   static const IconData location = Symbols.location_on_rounded;
 
+  /// Зависимый вопрос: открылся ответом на предыдущий (`FollowUpBlock`).
+  static const IconData subdirectoryArrowRight =
+      Symbols.subdirectory_arrow_right_rounded;
+
   /// Регион — субъект РФ на S4.4.
   static const IconData map = Symbols.map_rounded;
 
