@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
@@ -22,6 +23,8 @@ void main() {
     step: IntakeStep.writ,
     completedSteps: {IntakeStep.parties, IntakeStep.children},
     parties: PartiesDraft(creditorFullName: 'Иванова Мария Сергеевна'),
+    // Сумма долга обязательна: без неё вход дальше S4.4 не пустит.
+    enforcement: EnforcementDraft(debtAmount: 320000),
   );
 
   setUpAll(() => registerFallbackValue(const EmptyUseCaseParams()));
@@ -95,6 +98,20 @@ void main() {
       verify: (bloc) =>
           expect(bloc.state.chrome.action, IntakeAction.toSituationEmpty),
     );
+  });
+
+  test('вход: черновик на S4.5 без суммы долга — S4.4 (AG-0024)', () async {
+    stubDraft(
+      const IntakeDraft(
+        step: IntakeStep.submissions,
+        completedSteps: {IntakeStep.enforcement},
+      ),
+    );
+    final bloc = build()..add(const IntakeFlowStartedEvent());
+    await pumpEventQueue();
+
+    expect(bloc.state.step, IntakeStep.enforcement);
+    await bloc.close();
   });
 
   group('шаги', () {

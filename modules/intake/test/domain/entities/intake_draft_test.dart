@@ -129,4 +129,29 @@ void main() {
       expect(child?.birthDate, DateTime.parse('2018-05-01'));
     });
   });
+
+  group('IntakeDraft.resumeStep — сумма долга обязательна (AG-0024)', () {
+    test('дальше S4.4 без суммы — S4.4', () {
+      expect(
+        const IntakeDraft(step: IntakeStep.submissions).resumeStep,
+        IntakeStep.enforcement,
+      );
+    });
+
+    test('дальше S4.4 с суммой — где остановился', () {
+      expect(
+        const IntakeDraft(
+          step: IntakeStep.submissions,
+          enforcement: EnforcementDraft(debtAmount: 1),
+        ).resumeStep,
+        IntakeStep.submissions,
+      );
+    });
+
+    test('до S4.4 и на нём — как есть', () {
+      for (final step in [IntakeStep.writ, IntakeStep.enforcement]) {
+        expect(IntakeDraft(step: step).resumeStep, step);
+      }
+    });
+  });
 }

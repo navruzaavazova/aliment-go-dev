@@ -7,6 +7,7 @@ import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
+import 'package:intake/presentation/region_picker/bloc/region_picker_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
 import 'package:intake/presentation/submissions/bloc/submissions_bloc.dart';
 import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
@@ -78,6 +79,7 @@ class IntakeTestDiModule extends IntakeDiModule {
       )
       ..registerFactory(
         () => DocumentPickerBloc(loadCatalog: mocks.loadDocumentCatalog),
-      );
+      )
+      ..registerFactory(RegionPickerBloc.new);
   }
 }

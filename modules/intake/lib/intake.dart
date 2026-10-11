@@ -1,5 +1,5 @@
-/// Анкета S4.1–S4.5: экраны шагов, черновик дела локально, merge-patch
-/// фактов и фоновая отправка.
+/// Анкета S4.1–S4.5: экраны шагов, выбор региона S4.4, черновик дела
+/// локально, merge-patch фактов и фоновая отправка.
 ///
 /// Навигации наружу — анкета одним экраном (`IntakeFlowScreen`, D55)
 /// и интерфейс её роутера; реализация роутера живёт в модуле навигации.
@@ -34,9 +34,11 @@ export 'domain/usecases/sync_intake_draft_use_case.dart';
 export 'domain/usecases/update_submission_use_case.dart';
 export 'presentation/document_picker/document_picker_screen.dart';
 export 'presentation/flow/intake_flow_screen.dart';
+export 'presentation/region_picker/region_picker_screen.dart';
 export 'presentation/shared/intake_dialogs.dart';
 export 'presentation/submission_form/submission_form_args.dart';
 export 'presentation/submission_form/submission_form_screen.dart';
 export 'router/document_picker_router.dart';
 export 'router/intake_flow_router.dart';
+export 'router/region_picker_router.dart';
 export 'router/submission_form_router.dart';

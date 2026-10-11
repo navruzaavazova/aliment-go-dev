@@ -58,6 +58,16 @@ class IntakeDraft extends Equatable {
 
   bool isCompleted(IntakeStep step) => completedSteps.contains(step);
 
+  /// Шаг, на котором анкета откроется. Обычно [step]; но сумма долга
+  /// обязательна (AG-0024, ответ клиента 17), и черновик, сохранённый дальше
+  /// S4.4 без неё (дело до AG-0024), открывается на S4.4 — иначе «Готово»
+  /// на S4.5 увело бы дело дальше без суммы.
+  IntakeStep get resumeStep =>
+      step.index > IntakeStep.enforcement.index &&
+          enforcement.debtAmount == null
+      ? IntakeStep.enforcement
+      : step;
+
   IntakeDraft copyWith({
     IntakeStep? step,
     Set<IntakeStep>? completedSteps,

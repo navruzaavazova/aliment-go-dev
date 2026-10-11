@@ -54,6 +54,46 @@ final class EnforcementCalcOrderChangedEvent extends EnforcementEvent {
   List<Object?> get props => <Object?>[answer];
 }
 
+/// «Проверяли на сайте ФССП?» — «Да · Нет».
+final class EnforcementFsspCheckedChangedEvent extends EnforcementEvent {
+  const EnforcementFsspCheckedChangedEvent(this.answer);
+
+  final YesNoUnknown answer;
+
+  @override
+  List<Object?> get props => <Object?>[answer];
+}
+
+/// Регион выбран на экране выбора или сброшен крестиком (`null`).
+final class EnforcementRegionChangedEvent extends EnforcementEvent {
+  const EnforcementRegionChangedEvent(this.code);
+
+  final String? code;
+
+  @override
+  List<Object?> get props => <Object?>[code];
+}
+
+/// Переключатель «По сегодня» у периода долга.
+final class EnforcementPeriodToTodayChangedEvent extends EnforcementEvent {
+  const EnforcementPeriodToTodayChangedEvent({required this.isToToday});
+
+  final bool isToToday;
+
+  @override
+  List<Object?> get props => <Object?>[isToToday];
+}
+
+/// «Запрашивали помесячный расчёт?» — «Да · Нет».
+final class EnforcementCalcRequestedChangedEvent extends EnforcementEvent {
+  const EnforcementCalcRequestedChangedEvent(this.answer);
+
+  final YesNoUnknown answer;
+
+  @override
+  List<Object?> get props => <Object?>[answer];
+}
+
 /// «Дальше».
 final class EnforcementSubmittedEvent extends EnforcementEvent {
   const EnforcementSubmittedEvent();

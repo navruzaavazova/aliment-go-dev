@@ -23,6 +23,7 @@ class DateField extends StatelessWidget {
     this.textInputAction,
     this.onSubmitted,
     this.enabled = true,
+    this.hint,
     super.key,
   });
 
@@ -42,15 +43,19 @@ class DateField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
 
-  /// `false` — поле выключено: идёт запись того, что в нём введено.
+  /// `false` — поле выключено: идёт запись того, что в нём введено,
+  /// или значение задано иначе («По сегодня» на S4.4).
   final bool enabled;
+
+  /// Подсказка вместо формата `дд.мм.гггг`: «Сегодня» у выключенного «По».
+  final String? hint;
 
   @override
   Widget build(BuildContext context) => AppTextField(
     controller: controller,
     focusNode: focusNode,
     label: label,
-    hint: context.locale.kitDateHint,
+    hint: hint ?? context.locale.kitDateHint,
     state: !enabled
         ? FieldState.disabled
         : errorText == null

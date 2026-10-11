@@ -29,6 +29,7 @@ void main() {
         '/auth/reset',
         '/cases',
         '/intake',
+        '/intake/region',
         '/intake/submission/document',
         '/intake/submission',
         '/situation',

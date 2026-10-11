@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.strip{width:402px;box-sizing:border-box;background:var(--olz-background);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:16px 20px 12px}
+.body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap)}
+.bar{padding:12px 20px 16px;border-top:1px solid var(--olz-outline-variant);background:var(--olz-container-low)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.sub{margin:2px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)}
+.cap{margin:0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.q{padding:14px 15px;display:flex;flex-direction:column;gap:10px}
+.qt{margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.ql{margin:2px 0 -2px;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fpill{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:var(--olz-radius-pill);background:var(--olz-container-high);border:1px solid var(--olz-outline-variant);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-muted)}
+.fpill-on{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary);font:var(--olz-text-chip)}
+.dep{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.dl{display:flex;align-items:flex-start;gap:6px;margin:0;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.ext{display:inline-flex;align-items:center;gap:6px;min-height:var(--olz-min-touch);margin:-10px 0 -12px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.flabel{margin:0 0 6px;font:var(--olz-text-hint);color:var(--olz-on-surface-muted)}
+.fbox{background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-field)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.fv{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface)}
+.fh{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface-muted)}
+.ta{min-height:96px;box-sizing:border-box;padding:14px 16px}
+.cnt{display:flex;justify-content:space-between;margin:6px 4px 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:-6px 0 -4px}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.h2{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.kv-l{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.kv-v{font:var(--olz-text-row-title);color:var(--olz-on-surface);text-align:right;max-width:62%}
+.hair{height:1px;margin-left:14px;background:var(--olz-outline-variant)}
+.unk{display:inline-flex;align-items:center;align-self:flex-start;min-height:var(--olz-min-touch);margin:-6px 0 -10px;padding:0 4px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.unk-on{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;height:36px;padding:0 14px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text);font:var(--olz-text-chip)}
+.err{display:flex;align-items:center;gap:6px;margin:0;font:var(--olz-text-caption);color:var(--olz-error)}
+.sep{height:1px;background:var(--olz-outline-variant);margin:2px 0}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+.k{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-left:6px;border-radius:5px;background:#FFE7C2;color:#8A4B00;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;vertical-align:2px;letter-spacing:0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,402px);gap:24px}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0024 · Шапка анкеты и S4.4 «Производство»</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Анкета — 6 шагов, новый пятый шаг S4.6 «О должнике» (задача AG-0025). В S4.4 добавлены регион с выбором из списка субъектов, проверка на сайте ФССП, период долга и ветка постановления о расчёте; сумма долга обязательна. Исходный кадр — <a href="../../uploads/Alimony/03 Анкета.dc.html">03 · Анкета</a>.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>черновик текста — у клиента такой формулировки нет</span>
+<span style="display:inline-flex;align-items:center;gap:2px"><span class="k" style="margin:0 6px 0 0">К2</span>может измениться после ответа клиента на вопрос № (questions-client.md, Q55)</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px">Связанные задачи: <a href="../AG-0024/AG-0024 Экраны.dc.html">AG-0024 · Шапка и S4.4</a> · <a href="../AG-0025/AG-0025 Экраны.dc.html">AG-0025 · S4.6</a> · <a href="../AG-0026/AG-0026 Экраны.dc.html">AG-0026 · S4.5b и S9</a> · <a href="../AG-0027/AG-0027 Экраны.dc.html">AG-0027 · QuestionCard</a></p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#hdr">Шапки</a> · <a href="#s44">S4.4</a> · <a href="#region">Регион</a>. Длинные шаги нарисованы полосой целиком, без обрезки корпусом.</p>
+
+<section class="sec" id="hdr">
+<h2 class="sec-h"><a class="oid" href="#hdr">Шапки</a>Анкета · шаг N из 6</h2>
+<p class="sec-d">Новый шаг «О должнике» встаёт пятым, перед подачами. Внутреннее имя — S4.6, чтобы не перенумеровывать S4.5a/b. Прогресс — 1/6 … 6/6.</p>
+<div class="row" style="gap:16px">
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h1 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p1 }}" hint-size="100%,4px"></x-import></div></div></div>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h2 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p2 }}" hint-size="100%,4px"></x-import></div></div></div>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h3 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p3 }}" hint-size="100%,4px"></x-import></div></div></div>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p4 }}" hint-size="100%,4px"></x-import></div></div></div>
+<div class="strip" style="outline:2px solid var(--olz-primary)"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h5 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p5 }}" hint-size="100%,4px"></x-import></div></div></div>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h6 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p6 }}" hint-size="100%,4px"></x-import></div></div></div>
+</div>
+<div class="mono" style="max-width:860px">S4.1 · S4.2 · S4.3 · S4.4 · <b>S4.6 (новый, пятый)</b> · S4.5. Если клиент против шага (К1) — шапки остаются «из 5», вопросы S4.6 уходят в S7.</div>
+</section>
+
+<section class="sec" id="s44">
+<h2 class="sec-h"><a class="oid" href="#s44">S4.4</a>Производство и долг — по статусам</h2>
+<p class="sec-d">Текущий состав не меняется. Новое: регион — первым полем блока ОСП при любом статусе; «Проверяли на сайте ФССП?» — при «Возбуждено» и «Окончено»; период долга под суммой; ответ о постановлении открывает дату постановления («да») или вопрос о помесячном расчёте («нет», «не знаю»). Сумма обязательна. Район не рисуем (К2), ГУФССП здесь не спрашиваем (К3).</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p4 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsEnf0 }}" hint-size="100%,36px"></x-import>
+<div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Номер ИП" value="12345/24/77001-ИП" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Возбуждено" value="01.06.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Пристав" value="Смирнова А. В." on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Начальник ОСП" hint="Не знаю" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<p class="ql">Проверяли на сайте ФССП?</p>
+<div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill">Нет</span></div>
+<a class="ext" href="#s44"><span class="msr" style="font-size:18px">open_in_new</span>Проверить в базе ФССП</a>
+<p class="caps">ОТДЕЛ СУДЕБНЫХ ПРИСТАВОВ</p>
+<div><p class="flabel">Регион<span class="k">К2</span></p><div class="fbox"><div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">map</span><div style="flex:1;min-width:0"><p class="fv">Москва</p><p class="cap" style="margin-top:2px">77</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div></div></div>
+<div><p class="flabel">Отдел судебных приставов · из справочника</p><div class="fbox"><div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">location_on</span><div style="flex:1;min-width:0"><p class="fv">Тверской ОСП ГУФССП по Москве</p><p class="cap" style="margin-top:2px">ул. Долгоруковская, 33</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div></div></div>
+<p class="caps">ЗАДОЛЖЕННОСТЬ</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Сумма, ₽" value="320 000" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsDebtE }}" style="padding-bottom:10px" hint-size="170px,36px"></x-import>
+</div>
+<p class="ql"><span class="dr">Период задолженности · необязательно</span><span class="k">К13</span></p>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="С" value="01.06.2024" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="По" hint="Сегодня" state="disabled" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="swrow"><span class="dr" style="font:var(--olz-text-row);color:var(--olz-on-surface)">По сегодня</span><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppSwitch" dc-props="{{ swOn }}" hint-size="48px,29px"></x-import></div>
+<p class="ql">Есть постановление о расчёте задолженности?</p>
+<div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div>
+<div class="dep">
+<p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Дата постановления о расчёте</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата · необязательно" value="15.08.2025" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S4.4 · возбуждено · постановление «да» → дата. «По сегодня» включён — поле «По» выключено.</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p4 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsEnf2 }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата окончания" value="30.04.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="ql">Проверяли на сайте ФССП?</p>
+<div class="chips"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span></div>
+<a class="ext" href="#s44"><span class="msr" style="font-size:18px">open_in_new</span>Проверить в базе ФССП</a>
+<p class="caps">ОТДЕЛ СУДЕБНЫХ ПРИСТАВОВ</p>
+<div><p class="flabel">Регион<span class="k">К2</span></p><div class="fbox"><div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">map</span><div style="flex:1;min-width:0"><p class="fv">Московская область</p><p class="cap" style="margin-top:2px">50</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div></div></div>
+<div><p class="flabel">Отдел судебных приставов · из справочника</p><div class="fbox"><div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">location_on</span><div style="flex:1;min-width:0"><p class="fv">Химкинский РОСП</p><p class="cap" style="margin-top:2px">Химки, ул. Ленинградская, 2</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div></div></div>
+<p class="caps">ЗАДОЛЖЕННОСТЬ</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Сумма, ₽" value="300 000" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsDebtA }}" style="padding-bottom:10px" hint-size="170px,36px"></x-import>
+</div>
+<p class="ql"><span class="dr">Период задолженности · необязательно</span><span class="k">К13</span></p>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="С" value="01.01.2023" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="По" value="30.04.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="swrow"><span class="dr" style="font:var(--olz-text-row);color:var(--olz-on-surface)">По сегодня</span><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppSwitch" dc-props="{{ swOff }}" hint-size="48px,29px"></x-import></div>
+<p class="ql">Есть постановление о расчёте задолженности?</p>
+<div class="chips"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span><span class="fpill">Не знаю</span></div>
+<div class="dep">
+<p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Запрашивали помесячный расчёт?</p>
+<div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill">Нет</span></div>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S4.4 · окончено · сумма примерная · постановление «нет» → «запрашивали помесячный расчёт?»</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p4 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsEnf1 }}" hint-size="100%,36px"></x-import>
+<p class="caps">ОТДЕЛ СУДЕБНЫХ ПРИСТАВОВ</p>
+<div><p class="flabel">Регион<span class="k">К2</span></p><div class="fbox"><div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">map</span><div style="flex:1;min-width:0"><p class="fh dr">Выберите регион</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div></div></div>
+<div><p class="flabel">Отдел судебных приставов · из справочника</p><div class="fbox"><div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">location_on</span><div style="flex:1;min-width:0"><p class="fh">Сначала выберите регион</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div></div></div>
+<p class="caps">ЗАДОЛЖЕННОСТЬ</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Сумма, ₽" hint="0" state="error" error-text="Укажите сумму, можно примерную" on-change="{{ noop }}" hint-size="100%,100px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsDebtA }}" style="padding-top:22px" hint-size="170px,36px"></x-import>
+</div>
+<p class="ql"><span class="dr">Период задолженности · необязательно</span><span class="k">К13</span></p>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="С" hint="ДД.ММ.ГГГГ" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="По" hint="ДД.ММ.ГГГГ" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="swrow"><span class="dr" style="font:var(--olz-text-row);color:var(--olz-on-surface)">По сегодня</span><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppSwitch" dc-props="{{ swOff }}" hint-size="48px,29px"></x-import></div>
+<p class="ql">Есть постановление о расчёте задолженности?</p>
+<div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill fpill-on">Не знаю</span></div>
+<div class="dep">
+<p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Запрашивали помесячный расчёт?</p>
+<div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span></div>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S4.4 · не возбуждено · без номера, пристава и вопроса о ФССП. Пустая сумма после «Дальше» — ошибка (ответ 17). Постановление «не знаю» → тот же вопрос, что при «нет».</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="region">
+<h2 class="sec-h"><a class="oid" href="#region">Регион</a>Выбор субъекта РФ</h2>
+<p class="sec-d">Экран выбора открывается с поля «Регион» и возвращает в S4.4. SearchField + список субъектов: название и код. Поиск — по названию и по коду. Выбранный регион фильтрует справочник ОСП; при смене региона ОСП сбрасывается.</p>
+<div class="row">
+
+<div>
+<div class="strip" style="height:640px">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hRegion }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SearchField" hint="Название или код" show-filter-icon="{{ f }}" on-change="{{ noop }}" hint-size="100%,48px"></x-import>
+<div class="glass" style="padding:6px 8px;display:grid;gap:6px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Республика Адыгея" trailing="01" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Республика Алтай" trailing="04" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Алтайский край" trailing="22" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Амурская область" trailing="28" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Архангельская область" trailing="29" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Астраханская область" trailing="30" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Республика Башкортостан" trailing="02" hint-size="100%,50px"></x-import>
+</div>
+</div>
+</div>
+<div class="mono">region · без запроса: все субъекты по алфавиту ключевого слова</div>
+</div>
+
+<div>
+<div class="strip" style="height:640px">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hRegion }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SearchField" hint="Название или код" value="мос" show-filter-icon="{{ f }}" on-change="{{ noop }}" on-clear="{{ noop }}" hint-size="100%,48px"></x-import>
+<div class="glass" style="padding:6px 8px;display:grid;gap:6px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Москва" trailing="77" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Московская область" trailing="50" hint-size="100%,50px"></x-import>
+</div>
+</div>
+</div>
+<div class="mono">region-search · «мос» → два совпадения. Нажатие выбирает и закрывает экран</div>
+</div>
+
+<div>
+<div class="strip" style="height:640px">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hRegion }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SearchField" hint="Название или код" value="мсква" show-filter-icon="{{ f }}" on-change="{{ noop }}" on-clear="{{ noop }}" hint-size="100%,48px"></x-import>
+<div class="dr" style="margin-top:48px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.EmptyState" dc-props="{{ emptyRegion }}" hint-size="100%,240px"></x-import></div>
+</div>
+</div>
+<div class="mono">region-empty · ничего не нашлось, выход — сбросить поиск</div>
+</div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    const ck = (title, checked) => ({ title, checked, onChanged: noop });
+    const tabs = (items, i) => ({ items, selectedIndex: i, onChanged: noop });
+    const enf = ['Возбуждено', 'Не возбуждено', 'Окончено'];
+    const steps = ['Стороны', 'Дети', 'Исполнительный документ', 'Производство и долг', 'О должнике', 'Что уже подавалось'];
+    const v = { t: true, f: false, noop };
+    steps.forEach((s, i) => { v['h' + (i + 1)] = back(s, `Анкета · шаг ${i + 1} из 6`); v['p' + (i + 1)] = { value: (i + 1) / 6 }; });
+    return {
+      ...v,
+      tabsEnf0: tabs(enf, 0), tabsEnf1: tabs(enf, 1), tabsEnf2: tabs(enf, 2),
+      tabsDebtE: tabs(['Точная', 'Примерная'], 0), tabsDebtA: tabs(['Точная', 'Примерная'], 1),
+      tabsChanP: tabs(['Лично под штамп', 'Почтой'], 0), tabsChanM: tabs(['Лично под штамп', 'Почтой'], 1),
+      swOn: { value: true, onChanged: noop }, swOff: { value: false, onChanged: noop },
+      btnNext: btn('Дальше', { variant: 'primary' }),
+      btnSaveSub: btn('Сохранить подачу', { variant: 'primary' }),
+      btnBuild: btn('Собрать документ', { variant: 'primaryGlow' }),
+      btnBuildOff: btn('Собрать документ', { variant: 'primaryGlow', isEnabled: false }),
+      hRegion: back('Регион', 'Производство'),
+      hSub: back('Подача', 'Что уже подавалось'),
+      hDoc: back('Документ', 'Пристав бездействует'),
+      emptyRegion: { illustration: 'search', title: 'Ничего не нашлось', text: 'Проверьте название или введите код региона, например 77.', actionLabel: 'Сбросить поиск', onAction: noop },
+      ibGU: { icon: 'info', tone: 'info', text: 'Где взять: сайт УФССП вашего региона, раздел «Руководство»', actionLabel: 'Открыть сайт', onAction: noop },
+      ibLock: { icon: 'lock', tone: 'neutral', text: 'Попадёт только в этот документ.' },
+      d1: ck('Постановление о возбуждении', false), d1on: ck('Постановление о возбуждении', true),
+      d2: ck('Расчёт задолженности', false), d2on: ck('Расчёт задолженности', true),
+      d3: ck('Постановления об отказе', false),
+      d4: ck('Жалобы и ответы на них', false), d4on: ck('Жалобы и ответы на них', true),
+      d5: ck('Другое', false),
+      e1: ck('Вождение — основной источник дохода', false), e1on: ck('Вождение — основной источник дохода', true),
+      e2: ck('Инвалид или возит члена семьи с инвалидностью', false),
+      e3: ck('Живёт там, где нет регулярного транспорта', false), e3on: ck('Живёт там, где нет регулярного транспорта', true),
+      eNone: ck('Ничего из этого', false), eNoneOn: ck('Ничего из этого', true),
+    };
+  }
+}
+</script>
+</body>
+</html>

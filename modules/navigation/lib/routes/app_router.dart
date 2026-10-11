@@ -20,6 +20,7 @@ import 'package:navigation/screen_wrappers/my_submissions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/plan_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/questions_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/region_picker_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/register_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/situation_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/start_screen_wrapper.dart';
@@ -107,6 +108,7 @@ class AppRouter extends RootStackRouter {
       path: '/intake',
       customRouteBuilder: RootTransitions.fadeIn,
     ),
+    AutoRoute(page: RegionPickerRoute.page, path: '/intake/region'),
     AutoRoute(
       page: SubmissionDocumentPickerRoute.page,
       path: '/intake/submission/document',

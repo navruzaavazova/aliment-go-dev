@@ -7,7 +7,6 @@ part of 'submission.dart';
 // **************************************************************************
 
 Submission _$SubmissionFromJson(Map<String, dynamic> json) => Submission(
-  id: json['id'] as String?,
   templateId: json['template_id'] as String,
   submittedAt: const DateOnlyJson().fromJson(json['submitted_at'] as String),
   channel: $enumDecode(
@@ -15,6 +14,7 @@ Submission _$SubmissionFromJson(Map<String, dynamic> json) => Submission(
     json['channel'],
     unknownValue: SubmissionChannel.unknown,
   ),
+  id: json['id'] as String?,
   deliveredAt: const DateOnlyNullableJson().fromJson(
     json['delivered_at'] as String?,
   ),

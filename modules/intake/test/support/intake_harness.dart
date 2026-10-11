@@ -4,6 +4,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/catalog_sections.dart';
+import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
@@ -13,6 +14,7 @@ import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_flow_screen.dart';
 import 'package:intake/presentation/flow/intake_flow_view.dart';
 import 'package:intake/presentation/flow/intake_session.dart';
+import 'package:intake/presentation/region_picker/region_picker_screen.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:intake/presentation/submission_form/submission_form_screen.dart';
 import 'package:mocktail/mocktail.dart';
@@ -80,6 +82,7 @@ class IntakeHarness {
   final FakeIntakeFlowRouter router = FakeIntakeFlowRouter();
   final FakeSubmissionFormRouter formRouter = FakeSubmissionFormRouter();
   final FakeDocumentPickerRouter pickerRouter = FakeDocumentPickerRouter();
+  final FakeRegionPickerRouter regionRouter = FakeRegionPickerRouter();
 
   late final IntakeTestDiModule module = IntakeTestDiModule(mocks);
   late final SubmissionFormTestDiModule formModule = SubmissionFormTestDiModule(
@@ -101,11 +104,27 @@ class IntakeHarness {
     double textScale = 1,
     Size surfaceSize = intakeSurfaceSize,
     bool disableAnimations = true,
+    bool fillDebtAmount = true,
   }) async {
-    when(() => mocks.readDraft(any())).thenAnswer(
-      (_) async =>
-          Result<AppFailure, IntakeDraft?>.success(draft.copyWith(step: step)),
+    // Шаг после S4.4 без суммы долга анкета не откроет — вернёт на S4.4
+    // (`IntakeDraft.resumeStep`). Тестам S4.5 сумма не важна, ставим её;
+    // [fillDebtAmount] `false` — проверить сам возврат.
+    final needsDebt =
+        fillDebtAmount &&
+        step.index > IntakeStep.enforcement.index &&
+        draft.enforcement.debtAmount == null;
+    final opened = draft.copyWith(
+      step: step,
+      enforcement: needsDebt
+          ? EnforcementDraft.fromJson({
+              ...draft.enforcement.toJson(),
+              'debt_amount': 100000,
+            })
+          : null,
     );
+    when(
+      () => mocks.readDraft(any()),
+    ).thenAnswer((_) async => Result<AppFailure, IntakeDraft?>.success(opened));
 
     await pumpIntake(
       tester,
@@ -228,5 +247,26 @@ class IntakeHarness {
     for (var frame = 0; frame < 2; frame++) {
       await tester.pump();
     }
+  }
+
+  /// Выбор региона S4.4; [currentCode] — регион в поле.
+  Future<void> pumpRegionPicker(
+    WidgetTester tester, {
+    String? currentCode,
+    double textScale = 1,
+    Size surfaceSize = intakeSurfaceSize,
+  }) async {
+    await pumpIntake(
+      tester,
+      RegionPickerScreen(
+        router: regionRouter,
+        currentCode: currentCode,
+        module: module,
+      ),
+      textScale: textScale,
+      surfaceSize: surfaceSize,
+    );
+    // Прокрутка к отмеченному — после первого кадра.
+    await tester.pump();
   }
 }

@@ -19,6 +19,10 @@ extension IntakeErrorText on IntakeError {
     IntakeError.noChildren => locale.intakeErrorNoChildren,
     IntakeError.sizeMissing => locale.intakeErrorSizeMissing,
     IntakeError.amountNotNumber => locale.intakeErrorAmountNotNumber,
+    IntakeError.debtAmountRequired => locale.intakeErrorDebtAmountRequired,
+    IntakeError.periodFromMissing => locale.intakeErrorPeriodFromMissing,
+    IntakeError.periodToMissing => locale.intakeErrorPeriodToMissing,
+    IntakeError.periodOrder => locale.intakeErrorPeriodOrder,
     IntakeError.submittedAtMissing => locale.intakeErrorSubmittedAtMissing,
     IntakeError.deliveredBeforeSent => locale.intakeErrorDeliveredBeforeSent,
     IntakeError.responseBeforeDelivered =>

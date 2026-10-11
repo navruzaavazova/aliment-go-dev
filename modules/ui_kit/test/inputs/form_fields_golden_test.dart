@@ -12,7 +12,7 @@ void main() {
         tester,
         const FormFieldsSection(),
         // Высота — под содержимое секции с запасом, как у соседних витрин.
-        surfaceSize: const Size(390, 1500),
+        surfaceSize: const Size(390, 1800),
       );
 
       await expectLater(

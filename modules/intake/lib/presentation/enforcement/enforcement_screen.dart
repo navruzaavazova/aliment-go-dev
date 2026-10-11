@@ -4,12 +4,19 @@ import 'package:flutter/widgets.dart';
 import 'package:intake/di/intake_di_module.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/enforcement/enforcement_view.dart';
+import 'package:intake/router/intake_flow_router.dart';
 
 /// Тело S4.4 в оболочке анкеты — единственное место шага, где трогают
 /// DI-контейнер. Скоуп общий с анкетой: его держит `IntakeFlowScreen`.
 class EnforcementScreen extends StatelessWidget {
-  const EnforcementScreen({this.module = const IntakeDiModule(), super.key});
+  const EnforcementScreen({
+    required this.router,
+    this.module = const IntakeDiModule(),
+    super.key,
+  });
 
+  /// Роутер анкеты — выбор региона поверх неё.
+  final IntakeFlowRouter router;
   final IntakeDiModule module;
 
   @override
@@ -17,7 +24,7 @@ class EnforcementScreen extends StatelessWidget {
     module: module,
     builder: (context, module) => BlocProvider<EnforcementBloc>(
       create: (_) => module.get<EnforcementBloc>(),
-      child: const EnforcementView(),
+      child: EnforcementView(router: router),
     ),
   );
 }

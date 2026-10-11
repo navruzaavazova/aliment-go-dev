@@ -13,16 +13,22 @@ import 'package:intake/presentation/shared/intake_step_chrome_reporter.dart';
 import 'package:intake/presentation/shared/intake_step_command.dart';
 import 'package:intake/presentation/shared/intake_step_command_handler.dart';
 import 'package:intake/presentation/shared/intake_text_field.dart';
+import 'package:intake/router/intake_flow_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// S4.4 — производство и долг (SPEC §3). Состав полей следует статусу.
+/// S4.4 — производство и долг (SPEC §3, макет AG-0024). Состав полей
+/// следует статусу и ответу о постановлении о расчёте.
 ///
 /// Начальник ОСП с «Не знаю» стоит своей строкой, а не парой с приставом,
 /// как в макете: рядом со ссылкой поле из пары не помещается на 360
-/// (⏳ дизайнеру на сверку). ОСП — два необязательных поля ручного ввода
-/// при любом статусе, пока нет справочника (⏳ Q13, D55).
+/// (⏳ дизайнеру на сверку). Группа ОСП: регион из списка субъектов
+/// (необязателен, ⏳ Q55 К2) и два необязательных поля ручного ввода — отдел
+/// из справочника, как в макете, не делаем (⏳ Q13, D55). Ссылки «Проверить
+/// в базе ФССП» нет, пока клиент не пришлёт адрес.
 class EnforcementView extends StatefulWidget {
-  const EnforcementView({super.key});
+  const EnforcementView({required this.router, super.key});
+
+  final IntakeFlowRouter router;
 
   @override
   State<EnforcementView> createState() => _EnforcementViewState();
@@ -69,6 +75,30 @@ class _EnforcementViewState extends State<EnforcementView>
     add(EnforcementOspHeadUnknownChangedEvent(isUnknown: isUnknown));
   }
 
+  /// «По сегодня» стирает «По» и в форме, и в поле.
+  void _setPeriodToToday({required bool isToToday}) {
+    _controllers[EnforcementField.debtPeriodTo]?.clear();
+    add(EnforcementPeriodToTodayChangedEvent(isToToday: isToToday));
+  }
+
+  /// Ответ о постановлении стирает ввод скрытой ветки и в поле даты.
+  void _selectCalcOrder(YesNoUnknown answer) {
+    if (answer != YesNoUnknown.yes) {
+      _controllers[EnforcementField.calcDate]?.clear();
+    }
+    add(EnforcementCalcOrderChangedEvent(answer));
+  }
+
+  Future<void> _pickRegion(String? currentCode) async {
+    final code = await widget.router.pickRegion(
+      context,
+      currentCode: currentCode,
+    );
+    if (!mounted || code == null) return;
+
+    add(EnforcementRegionChangedEvent(code));
+  }
+
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
@@ -82,6 +112,8 @@ class _EnforcementViewState extends State<EnforcementView>
       (YesNoUnknown.no, locale.intakeAnswerNo),
       (YesNoUnknown.unknown, locale.intakeAnswerUnknown),
     ];
+    // «Не знаю» у этих вопросов клиент не предлагает.
+    final yesNo = answers.take(2).toList();
 
     return UiCommandsConsumer<EnforcementBloc, IntakeStepCommand>(
       listener: (context, command) => handleIntakeStepCommand(
@@ -149,21 +181,6 @@ class _EnforcementViewState extends State<EnforcementView>
                     onChanged: (text) =>
                         _onChanged(EnforcementField.closedAt, text),
                   ),
-                IntakeTextField(
-                  key: _keys.of(EnforcementField.ospName),
-                  controller: _controllerOf(EnforcementField.ospName),
-                  label: locale.intakeEnforcementOspNameLabel,
-                  onChanged: (text) =>
-                      _onChanged(EnforcementField.ospName, text),
-                ),
-                IntakeTextField(
-                  key: _keys.of(EnforcementField.ospAddress),
-                  controller: _controllerOf(EnforcementField.ospAddress),
-                  label: locale.intakeEnforcementOspAddressLabel,
-                  keyboardType: TextInputType.streetAddress,
-                  onChanged: (text) =>
-                      _onChanged(EnforcementField.ospAddress, text),
-                ),
                 if (form.showsProceedings) ...<Widget>[
                   IntakeTextField(
                     key: _keys.of(EnforcementField.bailiffName),
@@ -187,6 +204,37 @@ class _EnforcementViewState extends State<EnforcementView>
                     ),
                   ),
                 ],
+                if (form.showsFsspCheck)
+                  _Question(
+                    title: locale.intakeEnforcementFsspQuestion,
+                    child: IntakeChoiceChips<YesNoUnknown>(
+                      options: yesNo,
+                      selected: form.inFsspDatabase,
+                      onSelected: (answer) =>
+                          add(EnforcementFsspCheckedChangedEvent(answer)),
+                    ),
+                  ),
+                SectionCaps(title: locale.intakeEnforcementOspCaps),
+                _RegionField(
+                  code: form.region,
+                  onTap: () => _pickRegion(form.region),
+                  onClear: () => add(const EnforcementRegionChangedEvent(null)),
+                ),
+                IntakeTextField(
+                  key: _keys.of(EnforcementField.ospName),
+                  controller: _controllerOf(EnforcementField.ospName),
+                  label: locale.intakeEnforcementOspNameLabel,
+                  onChanged: (text) =>
+                      _onChanged(EnforcementField.ospName, text),
+                ),
+                IntakeTextField(
+                  key: _keys.of(EnforcementField.ospAddress),
+                  controller: _controllerOf(EnforcementField.ospAddress),
+                  label: locale.intakeEnforcementOspAddressLabel,
+                  keyboardType: TextInputType.streetAddress,
+                  onChanged: (text) =>
+                      _onChanged(EnforcementField.ospAddress, text),
+                ),
                 SectionCaps(title: locale.intakeEnforcementDebtCaps),
                 Column(
                   key: _keys.of(EnforcementField.debtAmount),
@@ -201,7 +249,7 @@ class _EnforcementViewState extends State<EnforcementView>
                             controller: _controllerOf(
                               EnforcementField.debtAmount,
                             ),
-                            textInputAction: TextInputAction.done,
+                            textInputAction: TextInputAction.next,
                             errorText: state
                                 .errorOf(EnforcementField.debtAmount)
                                 ?.textOf(locale),
@@ -233,24 +281,98 @@ class _EnforcementViewState extends State<EnforcementView>
                     ),
                   ],
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(
-                      locale.intakeEnforcementCalcOrderQuestion,
-                      style: AlgTypography.label.copyWith(
-                        color: context.alg.onSurface,
+                _Question(
+                  title: locale.intakeEnforcementDebtPeriodLabel,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: DateField(
+                              key: _keys.of(EnforcementField.debtPeriodFrom),
+                              controller: _controllerOf(
+                                EnforcementField.debtPeriodFrom,
+                              ),
+                              label:
+                                  locale.intakeEnforcementDebtPeriodFromLabel,
+                              textInputAction: TextInputAction.next,
+                              errorText: state
+                                  .errorOf(EnforcementField.debtPeriodFrom)
+                                  ?.textOf(locale),
+                              onChanged: (text) => _onChanged(
+                                EnforcementField.debtPeriodFrom,
+                                text,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AlgLayout.twoUpGap),
+                          Expanded(
+                            child: DateField(
+                              key: _keys.of(EnforcementField.debtPeriodTo),
+                              controller: _controllerOf(
+                                EnforcementField.debtPeriodTo,
+                              ),
+                              label: locale.intakeEnforcementDebtPeriodToLabel,
+                              hint: form.isDebtPeriodToToday
+                                  ? locale.intakeEnforcementDebtPeriodTodayHint
+                                  : null,
+                              enabled: !form.isDebtPeriodToToday,
+                              textInputAction: TextInputAction.done,
+                              errorText: state
+                                  .errorOf(EnforcementField.debtPeriodTo)
+                                  ?.textOf(locale),
+                              onChanged: (text) => _onChanged(
+                                EnforcementField.debtPeriodTo,
+                                text,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: FieldLabel.gap),
-                    IntakeChoiceChips<YesNoUnknown>(
-                      options: answers,
-                      selected: form.hasCalcOrder,
-                      onSelected: (answer) =>
-                          add(EnforcementCalcOrderChangedEvent(answer)),
-                    ),
-                  ],
+                      _SwitchRow(
+                        label: locale.intakeEnforcementDebtPeriodToToday,
+                        value: form.isDebtPeriodToToday,
+                        onChanged: (value) =>
+                            _setPeriodToToday(isToToday: value),
+                      ),
+                    ],
+                  ),
                 ),
+                _Question(
+                  title: locale.intakeEnforcementCalcOrderQuestion,
+                  child: IntakeChoiceChips<YesNoUnknown>(
+                    options: answers,
+                    selected: form.hasCalcOrder,
+                    onSelected: _selectCalcOrder,
+                  ),
+                ),
+                if (form.showsCalcDate)
+                  FollowUpBlock(
+                    key: _keys.of(EnforcementField.calcDate),
+                    title: locale.intakeEnforcementCalcDateQuestion,
+                    child: DateField(
+                      controller: _controllerOf(EnforcementField.calcDate),
+                      label: locale.intakeEnforcementCalcDateLabel,
+                      textInputAction: TextInputAction.done,
+                      errorText: state
+                          .errorOf(EnforcementField.calcDate)
+                          ?.textOf(locale),
+                      onChanged: (text) =>
+                          _onChanged(EnforcementField.calcDate, text),
+                    ),
+                  ),
+                if (form.showsCalcRequested)
+                  FollowUpBlock(
+                    title: locale.intakeEnforcementCalcRequestedQuestion,
+                    child: IntakeChoiceChips<YesNoUnknown>(
+                      options: yesNo,
+                      selected: form.calcRequested,
+                      onSelected: (answer) =>
+                          add(EnforcementCalcRequestedChangedEvent(answer)),
+                    ),
+                  ),
               ],
             ),
           );
@@ -258,4 +380,95 @@ class _EnforcementViewState extends State<EnforcementView>
       ),
     );
   }
+}
+
+/// Вопрос анкеты: подпись `label` над ответом — чипами или полями.
+class _Question extends StatelessWidget {
+  const _Question({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Text(
+        title,
+        style: AlgTypography.label.copyWith(color: context.alg.onSurface),
+      ),
+      const SizedBox(height: FieldLabel.gap),
+      child,
+    ],
+  );
+}
+
+/// Регион: название и код из `RuRegions`, сброс крестиком — регион
+/// необязателен (⏳ Q55 К2). Неизвестный код (список поменялся) показывается
+/// как есть, без названия.
+class _RegionField extends StatelessWidget {
+  const _RegionField({
+    required this.code,
+    required this.onTap,
+    required this.onClear,
+  });
+
+  final String? code;
+  final VoidCallback onTap;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final selected = code;
+    final region = selected == null ? null : RuRegions.byCode(selected);
+
+    return PickerField(
+      label: locale.intakeEnforcementRegionLabel,
+      icon: AlgIcons.map,
+      hint: locale.intakeEnforcementRegionHint,
+      value: region?.name ?? selected,
+      caption: region?.code,
+      onTap: onTap,
+      onClear: onClear,
+      clearLabel: locale.intakeEnforcementRegionClear,
+    );
+  }
+}
+
+/// Строка с переключателем: подпись слева, `AppSwitch` справа, нажимается
+/// вся строка высотой не меньше [AlgShapes.minTouch].
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: GestureDetector(
+      onTap: () => onChanged(!value),
+      behavior: HitTestBehavior.opaque,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AlgShapes.minTouch),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                style: AlgTypography.row.copyWith(color: context.alg.onSurface),
+              ),
+            ),
+            const SizedBox(width: AlgLayout.twoUpGap),
+            AppSwitch(value: value, onChanged: onChanged),
+          ],
+        ),
+      ),
+    ),
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/buttons/icon_action.dart';
+import 'package:ui_kit/cards/follow_up_block.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
 import 'package:ui_kit/inputs/amount_field.dart';
 import 'package:ui_kit/inputs/app_text_field.dart';
@@ -9,7 +10,7 @@ import 'package:ui_kit/inputs/unknown_answer_field.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 
 /// Секция «Поля анкеты» — поля шагов S4.1–S4.4 (AG-0010): дата, сумма,
-/// выбор из справочника, «Не знаю» и иконка-действие.
+/// выбор из справочника, «Не знаю», зависимый вопрос и иконка-действие.
 class FormFieldsSection extends StatelessWidget {
   const FormFieldsSection({super.key});
 
@@ -75,6 +76,19 @@ class FormFieldsSection extends StatelessWidget {
         ),
       ),
       const GallerySpecimen(
+        label: 'PickerField — выбрано, сброс крестиком',
+        child: PickerField(
+          label: 'Регион',
+          icon: AlgIcons.map,
+          hint: 'Выберите регион',
+          value: 'Москва',
+          caption: '77',
+          onTap: _noop,
+          onClear: _noop,
+          clearLabel: 'Сбросить регион',
+        ),
+      ),
+      const GallerySpecimen(
         label: 'UnknownAnswerField — поле и ссылка «Не знаю»',
         child: UnknownAnswerField(
           label: 'Фактический адрес · необязательно',
@@ -92,6 +106,17 @@ class FormFieldsSection extends StatelessWidget {
           onUnknownTap: _noop,
           onEnterTap: _noop,
           field: AppTextField(),
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'DateField — выключено, своя подсказка',
+        child: DateField(label: 'По', hint: 'Сегодня', enabled: false),
+      ),
+      const GallerySpecimen(
+        label: 'FollowUpBlock — зависимый вопрос с полем',
+        child: FollowUpBlock(
+          title: 'Дата постановления о расчёте',
+          child: DateField(label: 'Дата · необязательно'),
         ),
       ),
       const GallerySpecimen(

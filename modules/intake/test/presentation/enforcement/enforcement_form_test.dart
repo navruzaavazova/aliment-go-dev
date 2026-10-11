@@ -70,8 +70,20 @@ void main() {
   });
 
   group('проверка по «Дальше»', () {
-    test('обязателен только статус — пустой шаг проходит', () {
-      expect(const EnforcementForm().validate(today: today), isEmpty);
+    test('сумма долга обязательна — «Укажите сумму, можно примерную»', () {
+      expect(
+        const EnforcementForm().validate(today: today),
+        <EnforcementField, IntakeError>{
+          EnforcementField.debtAmount: IntakeError.debtAmountRequired,
+        },
+      );
+    });
+
+    test('с одной суммой пустой шаг проходит', () {
+      expect(
+        const EnforcementForm(debtAmount: '1').validate(today: today),
+        isEmpty,
+      );
     });
 
     test('даты — формат и «не позже сегодняшней»', () {
@@ -173,7 +185,12 @@ void main() {
 
       expect(form.toDraft().ospName, isNull);
       expect(form.toDraft().ospAddress, isNull);
-      expect(form.validate(today: DateTime(2026, 9, 29)), isEmpty);
+      expect(
+        form
+            .withText(EnforcementField.debtAmount, '1')
+            .validate(today: DateTime(2026, 9, 29)),
+        isEmpty,
+      );
     });
 
     test('ОСП переживает смену статуса в обе стороны', () {
@@ -199,7 +216,12 @@ void main() {
         ospHeadName: const FieldUnknown(),
         debtAmount: 320000,
         debtApproximate: false,
+        inFsspDatabase: YesNoUnknown.no,
+        region: '77',
+        debtPeriodFrom: DateTime(2023),
+        debtPeriodToToday: true,
         hasCalcOrder: YesNoUnknown.no,
+        calcRequested: YesNoUnknown.yes,
       );
 
       final form = EnforcementForm.fromDraft(stored);
@@ -213,6 +235,182 @@ void main() {
 
       expect(opened.applyTo(saved).enforcement, opened.toDraft());
       expect(opened.applyTo(saved).writ, saved.writ);
+    });
+  });
+
+  group('ФССП и регион', () {
+    test('«Проверяли на сайте ФССП» — при возбуждённом и оконченном', () {
+      expect(opened.showsFsspCheck, isTrue);
+      expect(
+        opened.withStatus(EnforcementStatus.closed).showsFsspCheck,
+        isTrue,
+      );
+      expect(
+        opened.withStatus(EnforcementStatus.notOpened).showsFsspCheck,
+        isFalse,
+      );
+    });
+
+    test('«Не возбуждено» стирает ответ о ФССП, регион остаётся', () {
+      final form = opened
+          .withFsspChecked(YesNoUnknown.yes)
+          .withRegion('77')
+          .withStatus(EnforcementStatus.notOpened)
+          .withStatus(EnforcementStatus.active);
+
+      expect(form.inFsspDatabase, isNull);
+      expect(form.region, '77');
+      expect(form.toDraft().inFsspDatabase, isNull);
+    });
+
+    test('регион сбрасывается, ОСП при этом не трогается', () {
+      final form = opened
+          .withText(EnforcementField.ospName, 'ОСП по ЦАО')
+          .withRegion('77')
+          .withRegion(null);
+
+      expect(form.region, isNull);
+      expect(form.ospName, 'ОСП по ЦАО');
+    });
+
+    test('регион необязателен', () {
+      expect(opened.validate(today: today), isEmpty);
+    });
+  });
+
+  group('период долга', () {
+    test('«по сегодня» стирает «по», выключение оставляет «по» пустым', () {
+      final on = opened
+          .withText(EnforcementField.debtPeriodTo, '01.01.2024')
+          .withPeriodToToday(isToToday: true);
+
+      expect(on.debtPeriodTo, isEmpty);
+      expect(on.isDebtPeriodToToday, isTrue);
+      expect(on.withPeriodToToday(isToToday: false).debtPeriodTo, isEmpty);
+    });
+
+    test('«с — по сегодня» — в черновик без «по»', () {
+      final draft = opened
+          .withText(EnforcementField.debtPeriodFrom, '01.01.2023')
+          .withPeriodToToday(isToToday: true)
+          .toDraft();
+
+      expect(draft.debtPeriod, Period(from: DateTime(2023)));
+    });
+
+    test('пустой период — без ошибок', () {
+      expect(opened.validate(today: today), isEmpty);
+    });
+
+    test('«по» без «с» — ошибка у «с»', () {
+      final form = opened.withText(EnforcementField.debtPeriodTo, '01.01.2024');
+
+      expect(form.validate(today: today), <EnforcementField, IntakeError>{
+        EnforcementField.debtPeriodFrom: IntakeError.periodFromMissing,
+      });
+      expect(
+        opened.withPeriodToToday(isToToday: true).validate(today: today),
+        <EnforcementField, IntakeError>{
+          EnforcementField.debtPeriodFrom: IntakeError.periodFromMissing,
+        },
+      );
+    });
+
+    test('«с» без «по» и без «по сегодня» — ошибка у «по»', () {
+      final form = opened.withText(
+        EnforcementField.debtPeriodFrom,
+        '01.01.2023',
+      );
+
+      expect(form.validate(today: today), <EnforcementField, IntakeError>{
+        EnforcementField.debtPeriodTo: IntakeError.periodToMissing,
+      });
+    });
+
+    test('«по» раньше «с» — ошибка у «по»', () {
+      final form = opened
+          .withText(EnforcementField.debtPeriodFrom, '01.01.2024')
+          .withText(EnforcementField.debtPeriodTo, '01.01.2023');
+
+      expect(form.validate(today: today), <EnforcementField, IntakeError>{
+        EnforcementField.debtPeriodTo: IntakeError.periodOrder,
+      });
+    });
+
+    test('даты периода — формат и «не позже сегодняшней»', () {
+      final form = opened
+          .withText(EnforcementField.debtPeriodFrom, '31.02.2023')
+          .withText(EnforcementField.debtPeriodTo, '01.01.2027');
+
+      expect(form.validate(today: today), <EnforcementField, IntakeError>{
+        EnforcementField.debtPeriodFrom: IntakeError.dateInvalid,
+        EnforcementField.debtPeriodTo: IntakeError.dateInFuture,
+      });
+    });
+  });
+
+  group('постановление о расчёте', () {
+    test('«да» — дата постановления, «нет» и «не знаю» — «запрашивали»', () {
+      final yes = opened.withCalcOrder(YesNoUnknown.yes);
+      final no = opened.withCalcOrder(YesNoUnknown.no);
+      final unknown = opened.withCalcOrder(YesNoUnknown.unknown);
+
+      expect((yes.showsCalcDate, yes.showsCalcRequested), (true, false));
+      expect((no.showsCalcDate, no.showsCalcRequested), (false, true));
+      expect(
+        (unknown.showsCalcDate, unknown.showsCalcRequested),
+        (false, true),
+      );
+      expect((opened.showsCalcDate, opened.showsCalcRequested), (false, false));
+    });
+
+    test('смена ответа стирает скрытую ветку', () {
+      final dated = opened
+          .withCalcOrder(YesNoUnknown.yes)
+          .withText(EnforcementField.calcDate, '15.07.2024');
+      final requested = opened
+          .withCalcOrder(YesNoUnknown.no)
+          .withCalcRequested(YesNoUnknown.yes);
+
+      expect(dated.withCalcOrder(YesNoUnknown.no).calcDate, isEmpty);
+      expect(requested.withCalcOrder(YesNoUnknown.yes).calcRequested, isNull);
+      // Туда и обратно — скрытое не возвращается.
+      expect(
+        dated
+            .withCalcOrder(YesNoUnknown.no)
+            .withCalcOrder(YesNoUnknown.yes)
+            .calcDate,
+        isEmpty,
+      );
+    });
+
+    test('«нет» ↔ «не знаю» — ответ «запрашивали» остаётся', () {
+      final form = opened
+          .withCalcOrder(YesNoUnknown.no)
+          .withCalcRequested(YesNoUnknown.yes)
+          .withCalcOrder(YesNoUnknown.unknown);
+
+      expect(form.calcRequested, YesNoUnknown.yes);
+    });
+
+    test('дата постановления проверяется, только когда видна', () {
+      final form = opened
+          .withCalcOrder(YesNoUnknown.yes)
+          .withText(EnforcementField.calcDate, '31.02.2024');
+
+      expect(form.validate(today: today), <EnforcementField, IntakeError>{
+        EnforcementField.calcDate: IntakeError.dateInvalid,
+      });
+    });
+
+    test('черновик: «да» с датой', () {
+      final draft = opened
+          .withCalcOrder(YesNoUnknown.yes)
+          .withText(EnforcementField.calcDate, '15.07.2024')
+          .toDraft();
+
+      expect(draft.calcDate, DateTime(2024, 7, 15));
+      expect(draft.calcRequested, isNull);
     });
   });
 }

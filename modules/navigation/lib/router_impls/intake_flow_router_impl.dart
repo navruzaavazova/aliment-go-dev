@@ -6,8 +6,8 @@ import 'package:intake/intake.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:situation/situation.dart';
 
-/// Переходы анкеты. Шаги анкета меняет сама (D55) — здесь выходы и подачи
-/// шага 5 (AG-0019).
+/// Переходы анкеты. Шаги анкета меняет сама (D55) — здесь выходы, выбор
+/// региона шага 4 (AG-0024) и подачи шага 5 (AG-0019).
 class IntakeFlowRouterImpl implements IntakeFlowRouter {
   const IntakeFlowRouterImpl();
 
@@ -44,4 +44,8 @@ class IntakeFlowRouterImpl implements IntakeFlowRouter {
   ) => context.router.push<SubmissionFormResult>(
     SubmissionFormRoute(args: args),
   );
+
+  @override
+  Future<String?> pickRegion(BuildContext context, {String? currentCode}) =>
+      context.router.push<String>(RegionPickerRoute(currentCode: currentCode));
 }

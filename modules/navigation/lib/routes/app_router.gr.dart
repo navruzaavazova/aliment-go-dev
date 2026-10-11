@@ -517,6 +517,58 @@ class QuestionsRouteArgs {
 }
 
 /// generated route for
+/// [RegionPickerScreenWrapper]
+class RegionPickerRoute extends PageRouteInfo<RegionPickerRouteArgs> {
+  RegionPickerRoute({
+    String? currentCode,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         RegionPickerRoute.name,
+         args: RegionPickerRouteArgs(currentCode: currentCode, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'RegionPickerRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<RegionPickerRouteArgs>(
+        orElse: () => const RegionPickerRouteArgs(),
+      );
+      return RegionPickerScreenWrapper(
+        currentCode: args.currentCode,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class RegionPickerRouteArgs {
+  const RegionPickerRouteArgs({this.currentCode, this.key});
+
+  final String? currentCode;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'RegionPickerRouteArgs{currentCode: $currentCode, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! RegionPickerRouteArgs) return false;
+    return currentCode == other.currentCode && key == other.key;
+  }
+
+  @override
+  int get hashCode => currentCode.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [RegisterScreenWrapper]
 class RegisterRoute extends PageRouteInfo<RegisterRouteArgs> {
   RegisterRoute({
