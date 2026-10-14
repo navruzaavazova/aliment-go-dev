@@ -220,6 +220,30 @@ abstract class AppLocalizations {
   /// **'Ответ на этот вопрос в приложении пока не ввести. Отметьте «Не знаю» — план учтёт это как допущение'**
   String get kitQuestionUnsupported;
 
+  /// QuestionYearPeriodField (S7): заголовок раскрытия под «Да» — период больничных и вычетов годами (макет AG-0027, D66).
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get kitQuestionPeriod;
+
+  /// QuestionYearPeriodField (S7): подпись поля начала периода (макет AG-0027).
+  ///
+  /// In ru, this message translates to:
+  /// **'С года'**
+  String get kitQuestionYearFrom;
+
+  /// QuestionYearPeriodField (S7): подпись поля конца периода (макет AG-0027).
+  ///
+  /// In ru, this message translates to:
+  /// **'По год'**
+  String get kitQuestionYearTo;
+
+  /// QuestionYearPeriodField (S7): подсказка в пустом поле года — четыре цифры (макет AG-0027).
+  ///
+  /// In ru, this message translates to:
+  /// **'ГГГГ'**
+  String get kitQuestionYearHint;
+
   /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
   ///
   /// In ru, this message translates to:

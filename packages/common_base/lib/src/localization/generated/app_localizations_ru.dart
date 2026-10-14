@@ -85,6 +85,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ответ на этот вопрос в приложении пока не ввести. Отметьте «Не знаю» — план учтёт это как допущение';
 
   @override
+  String get kitQuestionPeriod => 'Период';
+
+  @override
+  String get kitQuestionYearFrom => 'С года';
+
+  @override
+  String get kitQuestionYearTo => 'По год';
+
+  @override
+  String get kitQuestionYearHint => 'ГГГГ';
+
+  @override
   String get authWordmark => 'AlimentGo';
 
   @override
