@@ -2323,7 +2323,8 @@ components:
         follow_up:
           description: >
             Раскрытие под вариантом `single` (AG-0027): при выборе `on_value` под ним появляется
-            поле вида `type`, ответ — `FollowUpAnswer`. Незнакомый `type` — обычный `single`.
+            поле вида `type`, ответ — `FollowUpAnswer`. Незнакомый `type` — вопрос без ввода
+            с единственным «Не знаю», ответ `null` (ревью AG-0027).
           oneOf:
             - $ref: '#/components/schemas/QuestionFollowUp'
             - type: 'null'

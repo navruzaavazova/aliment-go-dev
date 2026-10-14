@@ -36,16 +36,32 @@ class Question extends Equatable {
   /// Раскрытие под вариантом `single` (D66); у остальных — `null`.
   final QuestionFollowUp? followUp;
 
+  /// Ключи, запрещённые у `fields`: они у других форм ответа (D66).
+  static const Set<String> _reservedFieldKeys = {
+    'status',
+    'period',
+    'from',
+    'to',
+  };
+
   /// Приложение рисует поля ввода: варианты `single` и `multi` или поля
   /// `fields`. Остальное — карточкой с единственным «Не знаю» (AG-0014).
+  ///
+  /// Раскрытие, которое приложение не умеет показать, — тоже без ввода: поле
+  /// `facts` ждёт объект, и строка варианта в него не годится (ревью
+  /// AG-0027). `fields` с ключом другой формы ответа — так же.
   bool get isAnswerable => switch (type) {
-    QuestionType.single || QuestionType.multi => true,
-    QuestionType.fields => fields.isNotEmpty,
+    QuestionType.single => followUp == null || supportedFollowUp != null,
+    QuestionType.multi => true,
+    QuestionType.fields =>
+      fields.isNotEmpty &&
+          !fields.any((field) => _reservedFieldKeys.contains(field.key)),
     _ => false,
   };
 
   /// Раскрытие, которое приложение умеет показать: у `single`, известного
-  /// вида и на значение из вариантов. Иначе вопрос — обычный `single`.
+  /// вида и на значение из вариантов. Иначе `null`, а вопрос с [followUp] —
+  /// без ввода ([isAnswerable]).
   QuestionFollowUp? get supportedFollowUp {
     final followUp = this.followUp;
     if (followUp == null ||

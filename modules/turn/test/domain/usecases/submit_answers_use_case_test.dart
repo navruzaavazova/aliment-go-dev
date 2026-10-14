@@ -342,4 +342,35 @@ void main() {
       expect(draft?.choices, selected);
     });
   });
+
+  test('раскрытие, которое не показать, — «Не знаю» уходит null', () async {
+    whenCreate().thenAnswer((_) async => 'turn-2');
+    const unknownKind = Question(
+      id: 'q5_9',
+      block: 'debtor',
+      text: 'Больничный?',
+      type: QuestionType.single,
+      options: [
+        QuestionOption(value: 'yes', label: 'Да'),
+        QuestionOption(value: 'unknown', label: 'Не знаю'),
+      ],
+      followUp: QuestionFollowUp(
+        onValue: 'yes',
+        kind: QuestionFollowUpKind.unknown,
+      ),
+      field: 'debtor_profile.sick_leave',
+    );
+
+    await submit(const {'q5_9': AnswerChoice.unknown()}, [unknownKind]);
+
+    verify(
+      () => turns.createTurn(
+        caseId: 'case-1',
+        input: const AnswersTurnInput([
+          QuestionAnswer(questionId: 'q5_9', value: NullAnswerValue()),
+        ]),
+        idempotencyKey: 'key-1',
+      ),
+    ).called(1);
+  });
 }

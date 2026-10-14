@@ -84,12 +84,13 @@ class LoadQuestionRoundUseCase
     // У раскрытия «Не знаю» — вариант, а не ссылка: отметку ссылкой
     // карточка не покажет.
     if (choice.isUnknown) return followUp == null;
+    // Вопрос без ввода отвечается только «Не знаю».
+    if (!question.isAnswerable) return false;
 
     if (question.type == QuestionType.fields) {
       final keys = {for (final field in question.fields) field.key};
 
-      return question.isAnswerable &&
-          choice.values.isEmpty &&
+      return choice.values.isEmpty &&
           choice.period == null &&
           choice.fieldValues.isNotEmpty &&
           keys.containsAll(choice.fieldValues.keys);

@@ -63,9 +63,13 @@ extension TurnMapper on TurnResponse {
     _ => null,
   };
 
+  /// Ключи, которых нет у ответа `fields`: они у `FollowUpAnswer` и `Period`
+  /// (контракт, `AnswerValue.oneOf`, D66).
+  static const _reservedKeys = {'status', 'period', 'from', 'to'};
+
   /// Объект ответа (D66): `FollowUpAnswer` — ровно ключи `status` и `period`;
-  /// `fields` — строки и `null` по ключам банка. `Period` (`from`, `to`) —
-  /// тоже строки, но клиент его не отправляет: отличаем по ключу `from`.
+  /// `fields` — строки и `null`, без ключей [_reservedKeys]. `Period` клиент
+  /// не отправляет — не поднимается.
   static AnswerValue? _objectAnswerValue(Map<String, Object?> map) {
     if (map.length == 2 &&
         map.containsKey('status') &&
@@ -87,7 +91,7 @@ extension TurnMapper on TurnResponse {
     }
 
     if (map.isEmpty ||
-        map.containsKey('from') ||
+        map.keys.any(_reservedKeys.contains) ||
         !map.values.every((v) => v == null || v is String)) {
       return null;
     }

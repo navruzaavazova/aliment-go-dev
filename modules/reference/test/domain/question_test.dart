@@ -45,6 +45,31 @@ void main() {
       );
     });
 
+    test('fields с ключом другой формы ответа — нет (D66)', () {
+      expect(
+        question(
+          type: QuestionType.fields,
+          fields: const [
+            QuestionField(key: 'status', label: 'Статус', required: true),
+          ],
+        ).isAnswerable,
+        isFalse,
+      );
+    });
+
+    test('single с раскрытием, которое не показать, — нет', () {
+      expect(question(followUp: followUp).isAnswerable, isTrue);
+      expect(
+        question(
+          followUp: const QuestionFollowUp(
+            onValue: 'yes',
+            kind: QuestionFollowUpKind.unknown,
+          ),
+        ).isAnswerable,
+        isFalse,
+      );
+    });
+
     test('остальные и незнакомый — нет', () {
       for (final type in [
         QuestionType.text,
@@ -64,7 +89,7 @@ void main() {
       expect(question(followUp: followUp).supportedFollowUp, followUp);
     });
 
-    test('незнакомый вид — обычный single', () {
+    test('незнакомый вид — раскрытия нет', () {
       expect(
         question(
           followUp: const QuestionFollowUp(

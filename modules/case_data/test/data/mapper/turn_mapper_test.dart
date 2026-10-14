@@ -267,6 +267,14 @@ void main() {
           },
         ],
       },
+      'объект с ключом другой формы': const {
+        'answers': [
+          {
+            'question_id': 'q5_7',
+            'value': {'name': 'ООО', 'to': null},
+          },
+        ],
+      },
       'пустой объект': const {
         'answers': [
           {'question_id': 'q5_7', 'value': <String, Object?>{}},

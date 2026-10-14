@@ -114,6 +114,10 @@ class SubmitAnswersUseCase extends UseCase<String, SubmitAnswersParams> {
 
     final followUp = question.supportedFollowUp;
     if (choice.isUnknown || !question.isAnswerable) {
+      // Раскрытие, которое не показать: поле ждёт объект — только `null`.
+      if (question.followUp != null && followUp == null) {
+        return const NullAnswerValue();
+      }
       final hasUnknown = question.options.any((o) => o.value == _unknown);
       if (followUp != null && hasUnknown) {
         return const FollowUpAnswerValue(status: _unknown);
