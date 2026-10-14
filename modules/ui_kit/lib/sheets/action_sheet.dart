@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/buttons/app_button.dart';
-import 'package:ui_kit/buttons/icon_action.dart';
-import 'package:ui_kit/theme/alg_icons.dart';
-import 'package:ui_kit/theme/alg_shapes.dart';
-import 'package:ui_kit/theme/alg_theme_context.dart';
-import 'package:ui_kit/theme/alg_typography.dart';
+import 'package:ui_kit/sheets/sheet_frame.dart';
 
 /// Чем закрыли [ActionSheet].
 enum ActionSheetAction {
@@ -41,22 +37,8 @@ class ActionSheet extends StatelessWidget {
     super.key,
   });
 
-  static const EdgeInsets _headerPadding = EdgeInsets.only(
-    left: 20,
-    top: 20,
-    right: 4,
-  );
-  static const EdgeInsets _bodyPadding = EdgeInsets.symmetric(
-    horizontal: 20,
-    vertical: 16,
-  );
-  static const double _messageGap = 4;
   static const double _childGap = 14;
   static const double _buttonsGap = 10;
-
-  /// Тень отделяет лист от скрима, как у `ConfirmDialog`.
-  static const double _shadowBlur = 44;
-  static const Offset _shadowOffset = Offset(0, -8);
 
   final String title;
 
@@ -86,134 +68,59 @@ class ActionSheet extends StatelessWidget {
 
   /// Показывает лист поверх приложения и ждёт выбора. `null` — закрыли
   /// крестиком, тапом по скриму или системной «назад».
-  Future<ActionSheetAction?> show(BuildContext context) {
-    final colors = context.alg;
+  Future<ActionSheetAction?> show(BuildContext context) =>
+      SheetFrame.show<ActionSheetAction>(
+        context,
+        builder: (sheetContext) {
+          void close(ActionSheetAction? action, VoidCallback? callback) {
+            callback?.call();
+            Navigator.of(sheetContext).pop(action);
+          }
 
-    return showModalBottomSheet<ActionSheetAction>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: colors.scrim,
-      elevation: 0,
-      builder: (sheetContext) {
-        void close(ActionSheetAction? action, VoidCallback? callback) {
-          callback?.call();
-          Navigator.of(sheetContext).pop(action);
-        }
-
-        return ActionSheet(
-          title: title,
-          message: message,
-          primaryLabel: primaryLabel,
-          primaryIcon: primaryIcon,
-          onPrimary: () => close(ActionSheetAction.primary, onPrimary),
-          secondaryLabel: secondaryLabel,
-          onSecondary: () => close(ActionSheetAction.secondary, onSecondary),
-          onClose: () => close(null, onClose),
-          closeSemanticsLabel: closeSemanticsLabel,
-          child: child,
-        );
-      },
-    );
-  }
+          return ActionSheet(
+            title: title,
+            message: message,
+            primaryLabel: primaryLabel,
+            primaryIcon: primaryIcon,
+            onPrimary: () => close(ActionSheetAction.primary, onPrimary),
+            secondaryLabel: secondaryLabel,
+            onSecondary: () => close(ActionSheetAction.secondary, onSecondary),
+            onClose: () => close(null, onClose),
+            closeSemanticsLabel: closeSemanticsLabel,
+            child: child,
+          );
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.alg;
-    final text = message;
     final content = child;
 
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
-      label: title,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.containerLow,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AlgShapes.radiusSheet),
-          ),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: colors.sheetShadow,
-              blurRadius: _shadowBlur,
-              offset: _shadowOffset,
-            ),
+    return SheetFrame(
+      title: title,
+      message: message,
+      onClose: onClose,
+      closeSemanticsLabel: closeSemanticsLabel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (content != null) ...<Widget>[
+            content,
+            const SizedBox(height: _childGap),
           ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Padding(
-                  padding: _headerPadding,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              title,
-                              style: AlgTypography.h1.copyWith(
-                                color: colors.onSurface,
-                              ),
-                            ),
-                            if (text != null) ...<Widget>[
-                              const SizedBox(height: _messageGap),
-                              Text(
-                                text,
-                                style: AlgTypography.secondary.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      IconAction(
-                        icon: AlgIcons.close,
-                        onTap: onClose,
-                        semanticLabel: closeSemanticsLabel,
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: _bodyPadding,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      if (content != null) ...<Widget>[
-                        content,
-                        const SizedBox(height: _childGap),
-                      ],
-                      AppButton(
-                        label: primaryLabel,
-                        onTap: onPrimary,
-                        leading: primaryIcon,
-                        variant: ButtonVariant.primaryGlow,
-                      ),
-                      const SizedBox(height: _buttonsGap),
-                      AppButton(
-                        label: secondaryLabel,
-                        onTap: onSecondary,
-                        variant: ButtonVariant.secondary,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          AppButton(
+            label: primaryLabel,
+            onTap: onPrimary,
+            leading: primaryIcon,
+            variant: ButtonVariant.primaryGlow,
           ),
-        ),
+          const SizedBox(height: _buttonsGap),
+          AppButton(
+            label: secondaryLabel,
+            onTap: onSecondary,
+            variant: ButtonVariant.secondary,
+          ),
+        ],
       ),
     );
   }
