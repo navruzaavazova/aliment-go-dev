@@ -168,7 +168,9 @@ void main() {
   testWidgets('«Назад» с S7 — к делу', (tester) async {
     final router = await pumpToCases(tester);
     unawaited(router.push(QuestionsRoute(caseId: 'case-1', turnId: 'turn-1')));
-    await tester.pumpAndSettle();
+    // Не `pumpAndSettle`: «Продолжить» на S7 активна всегда (D66), а у
+    // активной `primaryGlow` свечение не кончается.
+    await frames(tester);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
