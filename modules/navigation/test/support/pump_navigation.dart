@@ -221,7 +221,7 @@ Future<void> acceptDisclaimer(WidgetTester tester) async {
 List<String?> stackOf(RootStackRouter router) =>
     router.stack.map((route) => route.name).toList(growable: false);
 
-/// Шаг анкеты на экране — по подзаголовку «Анкета · шаг N из 5»: анкета
+/// Шаг анкеты на экране — по подзаголовку «Анкета · шаг N из 6»: анкета
 /// одним экраном (D55), шаг живёт в ней, а не в стеке роутов. Анкеты
 /// на экране нет — `null`.
 IntakeStep? intakeStepOf(WidgetTester tester) {
