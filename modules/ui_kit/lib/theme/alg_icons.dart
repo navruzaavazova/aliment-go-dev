@@ -122,6 +122,9 @@ abstract final class AlgIcons {
   /// Регион — субъект РФ на S4.4.
   static const IconData map = Symbols.map_rounded;
 
+  /// Ссылка открывается вне приложения — реестры ФССП в анкете (S4.4, S4.6).
+  static const IconData openInNew = Symbols.open_in_new_rounded;
+
   /// Ситуация своими словами, призыв к плану.
   static const IconData chatBubble = Symbols.chat_bubble_rounded;
 

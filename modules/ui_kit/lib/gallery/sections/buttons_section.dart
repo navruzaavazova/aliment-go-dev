@@ -82,6 +82,17 @@ class ButtonsSection extends StatelessWidget {
         ),
       ),
       GallerySpecimen(
+        label: 'TextLink · icon — ссылка уводит из приложения',
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextLink(
+            label: 'Проверить в реестре розыска',
+            icon: AlgIcons.openInNew,
+            onTap: _noop,
+          ),
+        ),
+      ),
+      GallerySpecimen(
         label: 'TextLink · caption — второй выход под кнопкой диалога',
         child: Center(
           child: TextLink(

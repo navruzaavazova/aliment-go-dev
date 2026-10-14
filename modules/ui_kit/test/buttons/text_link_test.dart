@@ -99,6 +99,45 @@ void main() {
     });
   });
 
+  group('TextLink с иконкой', () {
+    testWidgets('иконка перед подписью, цветом ссылки, нажимается вся', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpKit(
+        tester,
+        TextLink(
+          label: 'Проверить в реестре розыска',
+          icon: AlgIcons.openInNew,
+          onTap: () => taps++,
+        ),
+      );
+      final icon = tester.widget<Icon>(find.byIcon(AlgIcons.openInNew));
+      final label = tester.widget<Text>(
+        find.text('Проверить в реестре розыска'),
+      );
+
+      expect(icon.color, label.style?.color);
+      expect(
+        tester.getRect(find.byIcon(AlgIcons.openInNew)).right,
+        lessThan(tester.getRect(find.text('Проверить в реестре розыска')).left),
+      );
+      expect(
+        tester.getSize(find.byType(TextLink)).height,
+        greaterThanOrEqualTo(AlgShapes.minTouch),
+      );
+
+      await tester.tap(find.byIcon(AlgIcons.openInNew));
+      expect(taps, 1);
+    });
+
+    testWidgets('без иконки — только текст', (tester) async {
+      await pumpKit(tester, TextLink(label: 'Забыли пароль?', onTap: () {}));
+
+      expect(find.byType(Icon), findsNothing);
+    });
+  });
+
   group('LinkedText', () {
     const text = 'Уже есть аккаунт? Войти';
 
