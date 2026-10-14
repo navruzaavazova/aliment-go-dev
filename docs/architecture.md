@@ -136,7 +136,9 @@ D44, D47), и это сигнал модели, что здесь можно с�
 
 Поля с пометкой `AG-0024` — проект D64 до ответов клиента (⏳ Q55): в контракт и код войдут задачей
 разработки, имена и варианты могут измениться. Поля S4.4 (`enforcement.region`, `in_fssp_database`,
-`debt.period`, `calc_date`, `calc_requested`) уже в контракте и коде (AG-0024).
+`debt.period`, `calc_date`, `calc_requested`) уже в контракте и коде (AG-0024). Поля шага S4.6
+(`works_served: not_assigned`, `employment: official_and_pension`, `has_property`, `spouse_property`,
+`spouse_property_kinds`) — в контракте и коде с AG-0025.
 
 ```jsonc
 {
@@ -208,7 +210,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
   },
 
   "liability": {
-    "administrative": { "status": "yes|no|unknown", "date": null, "works_served": "yes|no|partial|not_assigned|unknown" },  // AG-0024: S4.6, not_assigned — новое
+    "administrative": { "status": "yes|no|unknown", "date": null, "works_served": "yes|no|partial|not_assigned|unknown" },  // S4.6; not_assigned — «не назначали» (AG-0025)
     "criminal": { "status": "yes|no|unknown", "date": null, "punishment": null },
     "penalty_claimed": { "status": "yes|no|planned", "period": null }
   },
@@ -226,9 +228,10 @@ D44, D47), и это сигнал модели, что здесь можно с�
   ],
 
   "debtor_profile": {
-    "employment": "official|unofficial|pension|disabled|unemployed|hidden_income|unknown",  // AG-0024: «работает и пенсионер» (правило 12) — массив или official_and_pension, решить в разработке
-    "has_property": "movable|real|both|no|unknown",          // AG-0024: S4.6, группа 1 №12
-    "spouse_property": "yes|no|unknown",                     // AG-0024: S4.6 при new_marriage = yes ⏳ Q55 (4)
+    "employment": "official|unofficial|pension|official_and_pension|disabled|unemployed|hidden_income|unknown",  // S4.6; official_and_pension — «работает и пенсионер» (правило 12, AG-0025); disabled анкета не предлагает
+    "has_property": "movable|real|both|no|unknown",          // S4.6, группа 1 №12 (AG-0025)
+    "spouse_property": "yes|no|unknown",                     // S4.6 при new_marriage = yes (AG-0025)
+    "spouse_property_kinds": ["car|apartment|house|land|dacha"],  // S4.6 при spouse_property = yes, необязательно; null — не отмечено (AG-0025)
     "pension_kind": null,                                    // AG-0024: S7, варианты ⏳ Q55 (5)
     "sick_leave": { "status": "yes|no|unknown", "period": null },      // AG-0024: S7 ⏳ Q55 (7)
     "tax_deductions": { "status": "yes|no|unknown", "period": null },  // AG-0024: S7 ⏳ Q55 (7)

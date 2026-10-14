@@ -1403,7 +1403,11 @@ components:
               properties:
                 status: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
                 date: { type: [string, 'null'], format: date, x-pii: false }
-                works_served: { type: [string, 'null'], enum: ['yes', 'no', partial, unknown, null], x-pii: false }
+                works_served:
+                  type: [string, 'null']
+                  enum: ['yes', 'no', partial, not_assigned, unknown, null]
+                  x-pii: false
+                  description: Отработал ли обязательные работы; `not_assigned` — не назначали (S4.6, AG-0025).
             criminal:
               type: object
               properties:
@@ -1451,13 +1455,34 @@ components:
           properties:
             employment:
               type: [string, 'null']
-              enum: [official, unofficial, pension, disabled, unemployed, hidden_income, unknown, null]
+              enum: [official, unofficial, pension, official_and_pension, disabled, unemployed, hidden_income, unknown, null]
               x-pii: false
+              description: >
+                `official_and_pension` — работает официально и получает пенсию (правило
+                клиента 12; S4.6, AG-0025). `disabled` анкета не предлагает.
+            has_property:
+              type: [string, 'null']
+              enum: [movable, real, both, 'no', unknown, null]
+              x-pii: false
+              description: Есть ли имущество — движимое, недвижимое, и то, и другое (S4.6, AG-0025).
             is_entrepreneur: { type: [string, 'null'], enum: [ip, llc_director, 'no', unknown, null], x-pii: false }
             declared_income: { type: [string, 'null'], enum: [mrot, below_mrot, minimal, unknown, null], x-pii: false }
             has_llc_share: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
             drives_car: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
             new_marriage: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            spouse_property:
+              $ref: '#/components/schemas/YesNoUnknown'
+              x-pii: false
+              description: Есть ли имущество на супругу — при `new_marriage` = `yes` (S4.6, AG-0025).
+            spouse_property_kinds:
+              type: [array, 'null']
+              x-pii: false
+              description: >
+                Виды имущества на супругу — при `spouse_property` = `yes`; необязательно
+                (S4.6, AG-0025).
+              items:
+                type: string
+                enum: [car, apartment, house, land, dacha]
             new_children: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
             abroad:
               type: [string, 'null']
