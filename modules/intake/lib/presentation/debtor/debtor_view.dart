@@ -20,8 +20,9 @@ import 'package:intake/presentation/shared/intake_step_command_handler.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S4.6 — «О должнике» (D64): вопросы группы 1 клиента одной прокручиваемой
-/// страницей, по макету AG-0025: вопрос — стеклянная карточка с подписью
-/// и чипами, зависимые вопросы — `FollowUpBlock` внутри карточки вопроса,
+/// страницей, по макету AG-0025: вопрос — белая карточка с подписью
+/// и чипами, зависимые вопросы — `FollowUpBlock` с серой обводкой внутри
+/// карточки вопроса,
 /// который их открыл, множественный выбор — `ChecklistRow`. S4.4 карточек
 /// не знает — там вопросы стоят на фоне экрана (⏳ дизайнеру на сверку).
 ///
@@ -69,6 +70,8 @@ class _DebtorViewState extends State<DebtorView>
   Widget build(BuildContext context) {
     final locale = context.locale;
     final options = _DebtorOptions(locale);
+    // Обводка зависимых блоков: подложка у них белая, как и у карточки.
+    final followUpBorder = context.alg.hairline;
 
     return UiCommandsConsumer<DebtorBloc, IntakeStepCommand>(
       listener: (context, command) => handleIntakeStepCommand(
@@ -169,6 +172,7 @@ class _DebtorViewState extends State<DebtorView>
                     if (answers.showsSpouseKinds)
                       FollowUpBlock(
                         title: locale.intakeDebtorSpouseKindsQuestion,
+                        borderColor: followUpBorder,
                         child: _Checklist<SpousePropertyKind>(
                           options: options.spouseKinds,
                           selected: answers.spousePropertyKinds ?? const [],
@@ -202,6 +206,7 @@ class _DebtorViewState extends State<DebtorView>
                       FollowUpBlock(
                         key: _keys.of(DebtorField.administrativeDate),
                         title: locale.intakeDebtorAdministrativeDateQuestion,
+                        borderColor: followUpBorder,
                         child: DateField(
                           controller: _dateController,
                           textInputAction: TextInputAction.done,
@@ -261,8 +266,10 @@ class _DebtorViewState extends State<DebtorView>
   }
 }
 
-/// Карточка вопроса: вопрос и зависимые от него — на одной стеклянной
-/// подложке, зависимые встают под ответом, который их открыл (макет AG-0025).
+/// Карточка вопроса: вопрос и зависимые от него — на одной белой подложке
+/// без размытия, зависимые встают под ответом, который их открыл (макет
+/// AG-0025). Подложка зависимых блока тоже белая — их отделяет обводка
+/// `hairline` (`FollowUpBlock.borderColor`).
 class _QuestionCard extends StatelessWidget {
   const _QuestionCard({required this.children});
 
@@ -274,11 +281,18 @@ class _QuestionCard extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => GlassPanel(
-    padding: _padding,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children.divider(const SizedBox(height: _gap)),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: context.alg.containerLow,
+      borderRadius: BorderRadius.circular(AlgShapes.radiusCard),
+      border: Border.all(color: context.alg.outlineVariant),
+    ),
+    child: Padding(
+      padding: _padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children.divider(const SizedBox(height: _gap)),
+      ),
     ),
   );
 }
@@ -392,7 +406,11 @@ class _ChoiceQuestion<T extends Object> extends StatelessWidget {
           );
 
     return isFollowUp
-        ? FollowUpBlock(title: title, child: answer)
+        ? FollowUpBlock(
+            title: title,
+            borderColor: context.alg.hairline,
+            child: answer,
+          )
         : IntakeQuestion(title: title, child: answer);
   }
 }
