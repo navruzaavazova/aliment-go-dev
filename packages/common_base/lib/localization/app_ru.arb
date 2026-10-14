@@ -747,7 +747,11 @@
   },
   "intakeEnforcementFsspQuestion": "Проверяли на сайте ФССП?",
   "@intakeEnforcementFsspQuestion": {
-    "description": "S4.4: вопрос над чипами «Да · Нет» при статусе «Возбуждено» и «Окончено» — формулировка клиента. Ссылки «Проверить в базе ФССП» нет до адреса от клиента (AG-0024)."
+    "description": "S4.4: вопрос над чипами «Да · Нет» при статусе «Возбуждено» и «Окончено» — формулировка клиента. Под ним — ссылка «Проверить в базе ФССП» (AG-0025)."
+  },
+  "intakeEnforcementFsspLink": "Проверить в базе ФССП",
+  "@intakeEnforcementFsspLink": {
+    "description": "S4.4: ссылка под вопросом «Проверяли на сайте ФССП?» — открывает банк данных исполнительных производств ФССП во внешнем браузере (адрес из инструкции клиента). Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
   },
   "intakeEnforcementOspCaps": "Отдел судебных приставов",
   "@intakeEnforcementOspCaps": {
@@ -799,15 +803,199 @@
   },
   "intakeAnswerYes": "Да",
   "@intakeAnswerYes": {
-    "description": "Чип ответа «Да» в анкете (S4.4)."
+    "description": "Чип ответа «Да» в анкете (S4.4, S4.6)."
   },
   "intakeAnswerNo": "Нет",
   "@intakeAnswerNo": {
-    "description": "Чип ответа «Нет» в анкете (S4.4)."
+    "description": "Чип ответа «Нет» в анкете (S4.4, S4.6)."
   },
   "intakeAnswerUnknown": "Не знаю",
   "@intakeAnswerUnknown": {
-    "description": "Чип ответа «Не знаю» в анкете (S4.4) — законный ответ, уходит в факты как unknown."
+    "description": "Чип ответа «Не знаю» в анкете (S4.4, S4.6) — законный ответ, уходит в факты как unknown."
+  },
+  "intakeDebtorTitle": "О должнике",
+  "@intakeDebtorTitle": {
+    "description": "S4.6: заголовок шапки шага — название шага из D64. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorIntro": "Всё необязательно. Что не знаете — пропустите, уточним позже.",
+  "@intakeDebtorIntro": {
+    "description": "S4.6: вводная строка над вопросами — обязательных полей в шаге нет, пустое уточнит модель. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorWantedCaps": "Розыск",
+  "@intakeDebtorWantedCaps": {
+    "description": "S4.6: заголовок группы вопросов о розыске. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorWorkCaps": "Работа и имущество",
+  "@intakeDebtorWorkCaps": {
+    "description": "S4.6: заголовок группы вопросов о занятости и имуществе. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorFamilyCaps": "Семья и транспорт",
+  "@intakeDebtorFamilyCaps": {
+    "description": "S4.6: заголовок группы вопросов о браке и вождении. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorLiabilityCaps": "Ответственность",
+  "@intakeDebtorLiabilityCaps": {
+    "description": "S4.6: заголовок группы вопросов об административной и уголовной ответственности. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorDocumentsCaps": "Документы",
+  "@intakeDebtorDocumentsCaps": {
+    "description": "S4.6: заголовок группы вопроса о документах на руках. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorWantedQuestion": "Должник в официальном розыске?",
+  "@intakeDebtorWantedQuestion": {
+    "description": "S4.6: вопрос над чипами «Да · Нет · Не знаю» — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorWantedLink": "Проверить в реестре розыска",
+  "@intakeDebtorWantedLink": {
+    "description": "S4.6: ссылка под вопросом о розыске — открывает реестр розыска ФССП во внешнем браузере (адрес из инструкции клиента). Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorHidingQuestion": "Есть ли признаки, что скрывается?",
+  "@intakeDebtorHidingQuestion": {
+    "description": "S4.6: зависимый вопрос при розыске «Нет» или «Не знаю» — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorHidingBailiff": "Пристав не может найти",
+  "@intakeDebtorHidingBailiff": {
+    "description": "S4.6: вариант ответа о признаках сокрытия — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorHidingSelf": "Сам скрывается",
+  "@intakeDebtorHidingSelf": {
+    "description": "S4.6: вариант ответа о признаках сокрытия — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorEmploymentQuestion": "Что из себя представляет должник?",
+  "@intakeDebtorEmploymentQuestion": {
+    "description": "S4.6: вопрос о занятости, одиночный выбор чипами — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorEmploymentOfficial": "Работает официально",
+  "@intakeDebtorEmploymentOfficial": {
+    "description": "S4.6: вариант ответа о занятости — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorEmploymentUnofficial": "Неофициально",
+  "@intakeDebtorEmploymentUnofficial": {
+    "description": "S4.6: вариант ответа о занятости (работает неофициально) — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorEmploymentPension": "Пенсионер",
+  "@intakeDebtorEmploymentPension": {
+    "description": "S4.6: вариант ответа о занятости — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorEmploymentOfficialAndPension": "Работает официально и получает пенсию",
+  "@intakeDebtorEmploymentOfficialAndPension": {
+    "description": "S4.6: вариант ответа о занятости — и работает, и пенсионер (правило клиента 12). Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorEmploymentUnemployed": "Не работает",
+  "@intakeDebtorEmploymentUnemployed": {
+    "description": "S4.6: вариант ответа о занятости — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorEmploymentHiddenIncome": "Скрывает доход",
+  "@intakeDebtorEmploymentHiddenIncome": {
+    "description": "S4.6: вариант ответа о занятости — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorPropertyQuestion": "Есть ли имущество?",
+  "@intakeDebtorPropertyQuestion": {
+    "description": "S4.6: вопрос об имуществе должника, одиночный выбор чипами — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorPropertyMovable": "Движимое",
+  "@intakeDebtorPropertyMovable": {
+    "description": "S4.6: вариант ответа об имуществе — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorPropertyReal": "Недвижимое",
+  "@intakeDebtorPropertyReal": {
+    "description": "S4.6: вариант ответа об имуществе — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorPropertyBoth": "И то, и другое",
+  "@intakeDebtorPropertyBoth": {
+    "description": "S4.6: вариант ответа об имуществе — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorMarriageQuestion": "Должник в новом браке?",
+  "@intakeDebtorMarriageQuestion": {
+    "description": "S4.6: вопрос над чипами «Да · Нет · Не знаю» — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorSpousePropertyQuestion": "Есть ли имущество на супругу?",
+  "@intakeDebtorSpousePropertyQuestion": {
+    "description": "S4.6: зависимый вопрос при новом браке «Да», чипы «Да · Нет · Не знаю» — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorSpouseKindsQuestion": "Какое?",
+  "@intakeDebtorSpouseKindsQuestion": {
+    "description": "S4.6: зависимый вопрос при имуществе на супругу «Да» — множественный выбор видов. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorMultiHint": "Можно выбрать несколько",
+  "@intakeDebtorMultiHint": {
+    "description": "S4.6: пояснение над списком с множественным выбором — виды имущества супруги, документы на руках. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
+  },
+  "intakeDebtorSpouseKindCar": "Автомобиль",
+  "@intakeDebtorSpouseKindCar": {
+    "description": "S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026)."
+  },
+  "intakeDebtorSpouseKindApartment": "Квартира",
+  "@intakeDebtorSpouseKindApartment": {
+    "description": "S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026)."
+  },
+  "intakeDebtorSpouseKindHouse": "Дом",
+  "@intakeDebtorSpouseKindHouse": {
+    "description": "S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026)."
+  },
+  "intakeDebtorSpouseKindLand": "Земельный участок",
+  "@intakeDebtorSpouseKindLand": {
+    "description": "S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026)."
+  },
+  "intakeDebtorSpouseKindDacha": "Дачный дом",
+  "@intakeDebtorSpouseKindDacha": {
+    "description": "S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026)."
+  },
+  "intakeDebtorDrivesQuestion": "Управляет ли ТС? (водительские права)",
+  "@intakeDebtorDrivesQuestion": {
+    "description": "S4.6: вопрос над чипами «Да · Нет · Не знаю» — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorAdministrativeQuestion": "Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)",
+  "@intakeDebtorAdministrativeQuestion": {
+    "description": "S4.6: вопрос над чипами «Да · Нет · Не знаю» — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorAdministrativeDateQuestion": "Дата постановления",
+  "@intakeDebtorAdministrativeDateQuestion": {
+    "description": "S4.6: зависимый вопрос при 5.35.1 КоАП «Да» — поле даты, не позже сегодняшней; формулировка клиента (группа 1)."
+  },
+  "intakeDebtorWorksQuestion": "Отработал ли обязательные работы?",
+  "@intakeDebtorWorksQuestion": {
+    "description": "S4.6: зависимый вопрос при 5.35.1 КоАП «Да» — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorWorksPartial": "Частично",
+  "@intakeDebtorWorksPartial": {
+    "description": "S4.6: вариант ответа об обязательных работах — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorWorksNotAssigned": "Не назначали",
+  "@intakeDebtorWorksNotAssigned": {
+    "description": "S4.6: вариант ответа об обязательных работах — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorCriminalQuestion": "Привлекался ли к уголовной ответственности? (ст. 157 УК РФ)",
+  "@intakeDebtorCriminalQuestion": {
+    "description": "S4.6: зависимый вопрос при 5.35.1 КоАП «Да», чипы «Да · Нет · Не знаю» — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorDocumentsQuestion": "Какие документы из материалов ИП есть на руках?",
+  "@intakeDebtorDocumentsQuestion": {
+    "description": "S4.6: вопрос над списком с множественным выбором — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorDocumentOpeningOrder": "Постановление о возбуждении",
+  "@intakeDebtorDocumentOpeningOrder": {
+    "description": "S4.6: документ на руках — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorDocumentDebtCalc": "Расчёт задолженности",
+  "@intakeDebtorDocumentDebtCalc": {
+    "description": "S4.6: документ на руках — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorDocumentRefusals": "Постановления об отказе",
+  "@intakeDebtorDocumentRefusals": {
+    "description": "S4.6: документ на руках — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorDocumentComplaints": "Жалобы и ответы",
+  "@intakeDebtorDocumentComplaints": {
+    "description": "S4.6: документ на руках — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorDocumentOther": "Другое",
+  "@intakeDebtorDocumentOther": {
+    "description": "S4.6: документ на руках — формулировка клиента (группа 1)."
+  },
+  "intakeDebtorDocumentsNone": "Ничего нет",
+  "@intakeDebtorDocumentsNone": {
+    "description": "S4.6: исключающий вариант в списке документов на руках — снимает остальные отметки, уходит в факты пустым списком. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025)."
   },
   "intakeSubmissionsTitle": "Что уже подавалось",
   "@intakeSubmissionsTitle": {
