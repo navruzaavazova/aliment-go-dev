@@ -1340,3 +1340,9 @@ Yandex Serverless Containers — стабильнее из РФ, но registry �
 - **Повтор хода разбирает новые формы:** `TurnMapper` поднимает из `turn.input.answers` объект
   `{status, period}` и объект `fields`; `Period` (`from`, `to`) по-прежнему не поднимается — клиент его
   не шлёт.
+- **`AnswerValue.oneOf` без пересечений** (ревью AG-0027): у ветки `fields` запрещены ключи `status`,
+  `period`, `from`, `to` (`propertyNames`), то же — у `QuestionField.key`; пустой объект — не ответ
+  (`minProperties: 1`). Без этого `{status: no, period: null}` совпадал и с `FollowUpAnswer`, и с
+  `fields`, а `Period` — с `fields`; строгая валидация отклонила бы «Нет» и «Не знаю» у раскрытия.
+  Разбор на клиенте (`TurnMapper`) опирается на то же правило.
+

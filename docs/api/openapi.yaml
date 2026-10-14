@@ -1790,8 +1790,15 @@ components:
         - $ref: '#/components/schemas/Period'
         - $ref: '#/components/schemas/FollowUpAnswer'
         - type: object
-          description: Ответ `fields` — ключи из `Question.fields[].key`.
+          description: >
+            Ответ `fields` — ключи из `Question.fields[].key`. Ключи `status`, `period`, `from`,
+            `to` запрещены: иначе объект совпал бы с `FollowUpAnswer` или `Period`, а `oneOf`
+            требует ровно одного совпадения (AG-0027, ревью; D66).
           x-pii: true
+          minProperties: 1
+          propertyNames:
+            not:
+              enum: [status, period, from, to]
           additionalProperties:
             type: [string, 'null']
         - type: 'null'
@@ -2347,7 +2354,11 @@ components:
       properties:
         key:
           type: string
-          description: Ключ в объекте ответа и в поле `facts` вопроса.
+          description: >
+            Ключ в объекте ответа и в поле `facts` вопроса. Не `status`, `period`, `from`, `to` —
+            ключи других форм `AnswerValue` (D66).
+          not:
+            enum: [status, period, from, to]
           example: name
         label:
           type: string
