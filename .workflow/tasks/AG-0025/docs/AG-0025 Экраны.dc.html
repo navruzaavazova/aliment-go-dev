@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.strip{width:402px;box-sizing:border-box;background:var(--olz-background);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:16px 20px 12px}
+.body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap)}
+.bar{padding:12px 20px 16px;border-top:1px solid var(--olz-outline-variant);background:var(--olz-container-low)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.sub{margin:2px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)}
+.cap{margin:0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.q{padding:14px 15px;display:flex;flex-direction:column;gap:10px}
+.qt{margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.ql{margin:2px 0 -2px;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fpill{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:var(--olz-radius-pill);background:var(--olz-container-high);border:1px solid var(--olz-outline-variant);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-muted)}
+.fpill-on{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary);font:var(--olz-text-chip)}
+.dep{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.dl{display:flex;align-items:flex-start;gap:6px;margin:0;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.ext{display:inline-flex;align-items:center;gap:6px;min-height:var(--olz-min-touch);margin:-10px 0 -12px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.flabel{margin:0 0 6px;font:var(--olz-text-hint);color:var(--olz-on-surface-muted)}
+.fbox{background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-field)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.fv{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface)}
+.fh{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface-muted)}
+.ta{min-height:96px;box-sizing:border-box;padding:14px 16px}
+.cnt{display:flex;justify-content:space-between;margin:6px 4px 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:-6px 0 -4px}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.h2{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.kv-l{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.kv-v{font:var(--olz-text-row-title);color:var(--olz-on-surface);text-align:right;max-width:62%}
+.hair{height:1px;margin-left:14px;background:var(--olz-outline-variant)}
+.unk{display:inline-flex;align-items:center;align-self:flex-start;min-height:var(--olz-min-touch);margin:-6px 0 -10px;padding:0 4px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.unk-on{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;height:36px;padding:0 14px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text);font:var(--olz-text-chip)}
+.err{display:flex;align-items:center;gap:6px;margin:0;font:var(--olz-text-caption);color:var(--olz-error)}
+.sep{height:1px;background:var(--olz-outline-variant);margin:2px 0}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+.k{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-left:6px;border-radius:5px;background:#FFE7C2;color:#8A4B00;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;vertical-align:2px;letter-spacing:0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,402px);gap:24px}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0025 · S4.6 «О должнике»</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Новый пятый шаг анкеты: вопросы группы 1, которых нет в анкете. Зависимые вопросы раскрываются под ответом, при смене ответа скрываются и сбрасываются. Обязательных полей нет. Весь шаг зависит от К1. Шапка «шаг 5 из 6» — в <a href="../AG-0024/AG-0024 Экраны.dc.html#hdr">AG-0024</a>.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>черновик текста — у клиента такой формулировки нет</span>
+<span style="display:inline-flex;align-items:center;gap:2px"><span class="k" style="margin:0 6px 0 0">К2</span>может измениться после ответа клиента на вопрос № (questions-client.md, Q55)</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px">Связанные задачи: <a href="../AG-0024/AG-0024 Экраны.dc.html">AG-0024 · Шапка и S4.4</a> · <a href="../AG-0025/AG-0025 Экраны.dc.html">AG-0025 · S4.6</a> · <a href="../AG-0026/AG-0026 Экраны.dc.html">AG-0026 · S4.5b и S9</a> · <a href="../AG-0027/AG-0027 Экраны.dc.html">AG-0027 · QuestionCard</a></p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#s46">S4.6</a> · <a href="#s46swap">Смена ответа</a>. Длинные шаги нарисованы полосой целиком, без обрезки корпусом.</p>
+
+<section class="sec" id="s46">
+<h2 class="sec-h"><a class="oid" href="#s46">S4.6</a>О должнике — пустой шаг и всё раскрыто</h2>
+<p class="sec-d">Вопросы группы 1, которых нет в анкете, — формулировки клиента. Одна прокручиваемая страница блоками. Ответы — чипы, как на S4.4. Зависимый вопрос появляется под ответом, который его открыл, с плавным раскрытием. Обязательных полей нет: пустое уточнит ИИ, «Дальше» активна всегда. Если клиент против шага (К1) — вопросы уходят в S7.</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h5 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p5 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<p class="sub dr">Всё необязательно. Что не знаете — пропустите, уточним позже.</p>
+<p class="caps dr">РОЗЫСК</p>
+<div class="glass q"><p class="qt">Должник в официальном розыске?</p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div><a class="ext" href="#s46"><span class="msr" style="font-size:18px">open_in_new</span>Проверить в реестре розыска</a></div>
+<p class="caps dr">РАБОТА И ИМУЩЕСТВО</p>
+<div class="glass q"><p class="qt">Что из себя представляет должник?</p><div class="chips"><span class="fpill">Работает официально</span><span class="fpill">Неофициально</span><span class="fpill">Пенсионер</span><span class="fpill">Не работает</span><span class="fpill">Скрывает доход</span><span class="fpill">Не знаю</span></div></div>
+<div class="glass q"><p class="qt">Есть ли имущество?</p><div class="chips"><span class="fpill">Движимое</span><span class="fpill">Недвижимое</span><span class="fpill">И то, и другое</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div></div>
+<p class="caps dr">СЕМЬЯ И ТРАНСПОРТ</p>
+<div class="glass q"><p class="qt">Должник в новом браке?</p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div></div>
+<div class="glass q"><p class="qt">Управляет ли ТС? (водительские права)</p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div></div>
+<p class="caps dr">ОТВЕТСТВЕННОСТЬ</p>
+<div class="glass q"><p class="qt">Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)</p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div></div>
+<p class="caps dr">ДОКУМЕНТЫ</p>
+<div class="glass q"><p class="qt">Какие документы из материалов ИП есть на руках?</p><p class="cap dr" style="margin-top:-6px">Можно выбрать несколько</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d1 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d2 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d3 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d4 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d5 }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S4.6 · пусто. Зависимых вопросов нет; уголовная ответственность скрыта до «да» в административной (правило 17). Подзаголовки блоков — черновик.</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h5 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p5 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<p class="sub dr">Всё необязательно. Что не знаете — пропустите, уточним позже.</p>
+<p class="caps dr">РОЗЫСК</p>
+<div class="glass q"><p class="qt">Должник в официальном розыске?</p><div class="chips"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span><span class="fpill">Не знаю</span></div><a class="ext" href="#s46"><span class="msr" style="font-size:18px">open_in_new</span>Проверить в реестре розыска</a>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Есть ли признаки, что скрывается?</p><div class="chips"><span class="fpill fpill-on">Пристав не может найти</span><span class="fpill">Сам скрывается</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div></div>
+</div>
+<p class="caps dr">РАБОТА И ИМУЩЕСТВО</p>
+<div class="glass q"><p class="qt">Что из себя представляет должник?</p><div class="chips"><span class="fpill fpill-on"><span class="msr" style="font-size:18px">check</span>Работает официально</span><span class="fpill">Неофициально</span><span class="fpill fpill-on"><span class="msr" style="font-size:18px">check</span>Пенсионер</span><span class="fpill">Не работает</span><span class="fpill">Скрывает доход</span><span class="fpill">Не знаю</span></div><p class="cap dr">«Работает официально» и «Пенсионер» можно выбрать вместе</p></div>
+<div class="glass q"><p class="qt">Есть ли имущество?<span class="k">К9</span></p><div class="chips"><span class="fpill fpill-on">Движимое</span><span class="fpill">Недвижимое</span><span class="fpill">И то, и другое</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div></div>
+<p class="caps dr">СЕМЬЯ И ТРАНСПОРТ</p>
+<div class="glass q"><p class="qt">Должник в новом браке?</p><div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span><span>Есть ли имущество на супругу?<span class="k">К4</span></span></p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill fpill-on">Не знаю</span></div></div>
+</div>
+<div class="glass q"><p class="qt">Управляет ли ТС? (водительские права)</p><div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div></div>
+<p class="caps dr">ОТВЕТСТВЕННОСТЬ</p>
+<div class="glass q"><p class="qt">Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)</p><div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Дата постановления</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" value="12.02.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Отработал ли обязательные работы?</p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill fpill-on">Частично</span><span class="fpill">Не назначали</span><span class="fpill">Не знаю</span></div></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Привлекался ли к уголовной ответственности? (ст. 157 УК РФ)</p><div class="chips"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span><span class="fpill">Не знаю</span></div></div>
+</div>
+<p class="caps dr">ДОКУМЕНТЫ</p>
+<div class="glass q"><p class="qt">Какие документы из материалов ИП есть на руках?</p><p class="cap dr" style="margin-top:-6px">Можно выбрать несколько</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d1on }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d2on }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d3 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d4on }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ d5 }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S4.6 · всё раскрыто: розыск «нет» → признаки; брак «да» → имущество на супругу; 5.35.1 «да» → дата, работы, 157 УК. В «Что из себя представляет» отмечено два варианта (правило 12): галочка внутри чипа показывает, что выбор множественный; остальные варианты снимают обе отметки.</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s46swap">
+<h2 class="sec-h"><a class="oid" href="#s46swap">S4.6 · смена ответа</a>Зависимые вопросы скрываются</h2>
+<p class="sec-d">Смена ответа сворачивает зависимые вопросы; введённое в них не сохраняется. Повторный выбор раскрывает их пустыми. Раскрытие и сворачивание — высота блока, 200 мс (шаг шита в ките); при reduced motion — сразу.</p>
+<div class="row" style="gap:20px;align-items:center">
+<div>
+<div class="glass q" style="width:402px;box-sizing:border-box;background:var(--olz-background)"><p class="qt">Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)</p><div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill" style="outline:2px solid var(--olz-primary);outline-offset:2px">Нет</span><span class="fpill">Не знаю</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Дата постановления</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" value="12.02.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Отработал ли обязательные работы?</p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill fpill-on">Частично</span><span class="fpill">Не назначали</span><span class="fpill">Не знаю</span></div></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Привлекался ли к уголовной ответственности? (ст. 157 УК РФ)</p><div class="chips"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span><span class="fpill">Не знаю</span></div></div>
+</div>
+<div class="mono">1 · «да», всё заполнено. Нажимают «Нет»</div>
+</div>
+<span class="msr" style="font-size:28px;color:var(--olz-on-surface-muted)">arrow_forward</span>
+<div>
+<div class="glass q" style="width:402px;box-sizing:border-box;background:var(--olz-background)"><p class="qt">Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)</p><div class="chips"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span><span class="fpill">Не знаю</span></div></div>
+<div class="mono">2 · «нет»: дата, работы и 157 УК скрыты и сброшены</div>
+</div>
+<span class="msr" style="font-size:28px;color:var(--olz-on-surface-muted)">arrow_forward</span>
+<div>
+<div class="glass q" style="width:402px;box-sizing:border-box;background:var(--olz-background)"><p class="qt">Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)</p><div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Дата постановления</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" hint="ДД.ММ.ГГГГ" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Отработал ли обязательные работы?</p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill">Частично</span><span class="fpill">Не назначали</span><span class="fpill">Не знаю</span></div></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Привлекался ли к уголовной ответственности? (ст. 157 УК РФ)</p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div></div>
+</div>
+<div class="mono">3 · снова «да» — зависимые раскрыты пустыми</div>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    const ck = (title, checked) => ({ title, checked, onChanged: noop });
+    const tabs = (items, i) => ({ items, selectedIndex: i, onChanged: noop });
+    const enf = ['Возбуждено', 'Не возбуждено', 'Окончено'];
+    const steps = ['Стороны', 'Дети', 'Исполнительный документ', 'Производство и долг', 'О должнике', 'Что уже подавалось'];
+    const v = { t: true, f: false, noop };
+    steps.forEach((s, i) => { v['h' + (i + 1)] = back(s, `Анкета · шаг ${i + 1} из 6`); v['p' + (i + 1)] = { value: (i + 1) / 6 }; });
+    return {
+      ...v,
+      tabsEnf0: tabs(enf, 0), tabsEnf1: tabs(enf, 1), tabsEnf2: tabs(enf, 2),
+      tabsDebtE: tabs(['Точная', 'Примерная'], 0), tabsDebtA: tabs(['Точная', 'Примерная'], 1),
+      tabsChanP: tabs(['Лично под штамп', 'Почтой'], 0), tabsChanM: tabs(['Лично под штамп', 'Почтой'], 1),
+      swOn: { value: true, onChanged: noop }, swOff: { value: false, onChanged: noop },
+      btnNext: btn('Дальше', { variant: 'primary' }),
+      btnSaveSub: btn('Сохранить подачу', { variant: 'primary' }),
+      btnBuild: btn('Собрать документ', { variant: 'primaryGlow' }),
+      btnBuildOff: btn('Собрать документ', { variant: 'primaryGlow', isEnabled: false }),
+      hRegion: back('Регион', 'Производство'),
+      hSub: back('Подача', 'Что уже подавалось'),
+      hDoc: back('Документ', 'Пристав бездействует'),
+      emptyRegion: { illustration: 'search', title: 'Ничего не нашлось', text: 'Проверьте название или введите код региона, например 77.', actionLabel: 'Сбросить поиск', onAction: noop },
+      ibGU: { icon: 'info', tone: 'info', text: 'Где взять: сайт УФССП вашего региона, раздел «Руководство»', actionLabel: 'Открыть сайт', onAction: noop },
+      ibLock: { icon: 'lock', tone: 'neutral', text: 'Попадёт только в этот документ.' },
+      d1: ck('Постановление о возбуждении', false), d1on: ck('Постановление о возбуждении', true),
+      d2: ck('Расчёт задолженности', false), d2on: ck('Расчёт задолженности', true),
+      d3: ck('Постановления об отказе', false),
+      d4: ck('Жалобы и ответы на них', false), d4on: ck('Жалобы и ответы на них', true),
+      d5: ck('Другое', false),
+      e1: ck('Вождение — основной источник дохода', false), e1on: ck('Вождение — основной источник дохода', true),
+      e2: ck('Инвалид или возит члена семьи с инвалидностью', false),
+      e3: ck('Живёт там, где нет регулярного транспорта', false), e3on: ck('Живёт там, где нет регулярного транспорта', true),
+      eNone: ck('Ничего из этого', false), eNoneOn: ck('Ничего из этого', true),
+    };
+  }
+}
+</script>
+</body>
+</html>

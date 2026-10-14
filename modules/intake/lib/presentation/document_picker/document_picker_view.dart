@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
+import 'package:common_base/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:intake/domain/catalog_sections.dart';
 import 'package:intake/presentation/document_picker/bloc/document_picker_bloc.dart';
@@ -118,6 +119,9 @@ class _PickerListState extends State<_PickerList> {
   static const double _capsGapTop = 8;
   static const double _capsGapBottom = 8;
 
+  /// Между строками — как у ответов формы S4.5b: карточки не слипаются.
+  static const double _rowGap = 6;
+
   static const EdgeInsets _panelPadding = EdgeInsets.symmetric(
     horizontal: 8,
     vertical: 6,
@@ -181,7 +185,7 @@ class _PickerListState extends State<_PickerList> {
                         onTap: () =>
                             unawaited(widget.router.pick(context, item)),
                       ),
-                  ],
+                  ].divider(const SizedBox(height: _rowGap)),
                 ),
               ),
             ],

@@ -243,8 +243,8 @@ class SubmissionFormBloc
           const SubmissionFormFinishCommand(SubmissionGone()),
         ),
         // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
-        UnauthorizedFailure(statusCode: 401) || RequestCancelledFailure() =>
-          null,
+        UnauthorizedFailure(statusCode: 401) ||
+        RequestCancelledFailure() => null,
         _ => addUiCommand(const SubmissionFormDeleteFailedToast()),
       },
     );
@@ -363,30 +363,38 @@ class SubmissionFormBloc
     final days = track?.deadlineTotal;
     if (track == null || date == null || days == null) return null;
 
-    final kind = switch ((track.state, track.deadlineFrom, track.deadlineKind)) {
+    final kind = switch ((
+      track.state,
+      track.deadlineFrom,
+      track.deadlineKind,
+    )) {
       (
         SubmissionTrackState.waiting || SubmissionTrackState.check,
         TrackDeadlineFrom.delivery,
         TrackDeadlineKind.workingDays,
-      ) when form.sameDeliveryAs(initial) =>
+      )
+          when form.sameDeliveryAs(initial) =>
         SubmissionDueCaptionKind.response,
       (
         SubmissionTrackState.waiting || SubmissionTrackState.check,
         TrackDeadlineFrom.delivery,
         TrackDeadlineKind.calendarDays,
-      ) when form.sameDeliveryAs(initial) =>
+      )
+          when form.sameDeliveryAs(initial) =>
         SubmissionDueCaptionKind.decision,
       (
         SubmissionTrackState.appeal,
         TrackDeadlineFrom.refusal,
         TrackDeadlineKind.workingDays,
-      ) when form.sameResponseAs(initial) =>
+      )
+          when form.sameResponseAs(initial) =>
         SubmissionDueCaptionKind.appeal,
       (
         SubmissionTrackState.appeal,
         TrackDeadlineFrom.decision,
         TrackDeadlineKind.calendarDays,
-      ) when form.sameResponseAs(initial) =>
+      )
+          when form.sameResponseAs(initial) =>
         SubmissionDueCaptionKind.courtAppeal,
       _ => null,
     };
