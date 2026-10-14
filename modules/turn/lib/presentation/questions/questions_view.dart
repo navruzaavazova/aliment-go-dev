@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/services/answer_choice_validator.dart';
 import 'package:turn/presentation/questions/bloc/questions_bloc.dart';
 import 'package:turn/router/questions_router.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -27,10 +30,29 @@ class QuestionsView extends StatefulWidget {
 
 class _QuestionsViewState extends State<QuestionsView>
     with AddEventStateful<QuestionsView, QuestionsBloc, QuestionsEvent> {
+  static const Duration _scrollDuration = Duration(milliseconds: 300);
+
+  /// Карточки по `question_id` — прокрутка к первой с ошибкой (D66).
+  final Map<String, GlobalKey> _cardKeys = {};
+
+  GlobalKey _cardKey(String questionId) =>
+      _cardKeys.putIfAbsent(questionId, GlobalKey.new);
+
   void _onCommand(BuildContext context, QuestionsCommand command) {
     final router = widget.router;
 
     switch (command) {
+      case QuestionsScrollToCommand(:final questionId):
+        final card = _cardKeys[questionId]?.currentContext;
+        if (card != null) {
+          unawaited(
+            Scrollable.ensureVisible(
+              card,
+              duration: _scrollDuration,
+              curve: Curves.easeOut,
+            ),
+          );
+        }
       case QuestionsOpenTurnCommand(:final turnId):
         router.openTurn(context, turnId: turnId);
       case QuestionsOpenCaseCommand():
@@ -66,6 +88,7 @@ class _QuestionsViewState extends State<QuestionsView>
                 QuestionsPhase.questions => _QuestionsContent(
                   state: state,
                   onEvent: add,
+                  cardKey: _cardKey,
                 ),
               },
             ),
@@ -113,14 +136,20 @@ class _QuestionsError extends StatelessWidget {
 }
 
 class _QuestionsContent extends StatelessWidget {
-  const _QuestionsContent({required this.state, required this.onEvent});
+  const _QuestionsContent({
+    required this.state,
+    required this.onEvent,
+    required this.cardKey,
+  });
 
   final QuestionsState state;
   final ValueChanged<QuestionsEvent> onEvent;
+  final GlobalKey Function(String questionId) cardKey;
 
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
+    final errors = state.visibleErrors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,9 +174,12 @@ class _QuestionsContent extends StatelessWidget {
                 InfoBanner(icon: AlgIcons.info, text: locale.questionsBanner),
                 for (final (index, question) in state.questions.indexed)
                   _QuestionItem(
+                    key: cardKey(question.id),
                     number: index + 1,
                     question: question,
                     choice: state.choices[question.id],
+                    error: errors[question.id],
+                    currentYear: state.currentYear,
                     onEvent: state.isSubmitting ? null : onEvent,
                   ),
               ].divider(const SizedBox(height: AlgLayout.screenGap)),
@@ -168,52 +200,141 @@ class _QuestionsContent extends StatelessWidget {
   }
 }
 
-/// Вопрос банка → карточка кита.
-///
-/// Вариант `unknown` из банка в списке не рисуется: его роль играет ссылка
-/// «Не знаю», а при отправке «Не знаю» и так уходит как `unknown`.
+/// Вопрос банка → карточка кита (D66):
+/// - `single` и `multi` — варианты; вариант `unknown` из банка в списке не
+///   рисуется: его роль играет ссылка «Не знаю», при отправке «Не знаю»
+///   и так уходит как `unknown`;
+/// - раскрытие — `unknown` вариантом, ссылки нет, период под `on_value`
+///   (макет AG-0027);
+/// - поля и «Ничего из этого» — «Не знаю» переключателем;
+/// - остальное — карточка без ввода с единственным «Не знаю».
 class _QuestionItem extends StatelessWidget {
   const _QuestionItem({
     required this.number,
     required this.question,
     required this.choice,
+    required this.error,
+    required this.currentYear,
     required this.onEvent,
+    super.key,
   });
 
   static const String _unknownValue = 'unknown';
 
+  /// Пределы полей работодателя в кодовых точках (D66).
+  static const Map<String, int> _maxLength = {'name': 200, 'address': 300};
+
   final int number;
   final Question question;
   final AnswerChoice? choice;
+  final QuestionAnswerError? error;
+  final int currentYear;
 
   /// `null` — ответы уходят, выбор не меняется.
   final ValueChanged<QuestionsEvent>? onEvent;
 
   @override
   Widget build(BuildContext context) {
+    final locale = context.locale;
     final choice = this.choice;
     final isUnknown = choice?.isUnknown ?? false;
-    final options = question.options
-        .where((option) => option.value != _unknownValue)
-        .toList(growable: false);
+    final selected = choice?.values ?? const <String>{};
+    final period = choice?.period;
+    final from = period?.from ?? '';
+    final to = period?.to ?? '';
+    final followUp = question.supportedFollowUp;
+    final kind = switch (question.type) {
+      _ when !question.isAnswerable => QuestionCardKind.unsupported,
+      QuestionType.single => QuestionCardKind.single,
+      QuestionType.multi => QuestionCardKind.multi,
+      QuestionType.fields => QuestionCardKind.fields,
+      _ => QuestionCardKind.unsupported,
+    };
+    final isToggle =
+        kind == QuestionCardKind.fields ||
+        AnswerChoiceValidator.hasExclusive(question);
+    final options = followUp != null
+        ? question.options
+        : question.options
+              .where((option) => option.value != _unknownValue)
+              .toList(growable: false);
+    final followUpIndex = followUp == null
+        ? null
+        : options.indexWhere((option) => option.value == followUp.onValue);
+    final isOpen =
+        followUp != null && !isUnknown && selected.contains(followUp.onValue);
+    final emptyRequired = error == QuestionAnswerError.requiredFieldEmpty
+        ? AnswerChoiceValidator.emptyRequiredFields(question, choice)
+        : const <String>{};
     final id = question.id;
 
     return QuestionCard(
       number: number,
       question: question.text,
-      kind: switch (question.type) {
-        QuestionType.single => QuestionCardKind.single,
-        QuestionType.multi => QuestionCardKind.multi,
-        _ => QuestionCardKind.unsupported,
-      },
+      kind: kind,
+      unknown: followUp != null
+          ? QuestionCardUnknown.none
+          : isToggle
+          ? QuestionCardUnknown.toggle
+          : QuestionCardUnknown.link,
       options: <QuestionCardOption>[
         for (final option in options)
           QuestionCardOption(
             label: option.label,
-            isSelected: choice?.values.contains(option.value) ?? false,
+            isSelected: selected.contains(option.value),
+            isExclusive: option.exclusive,
           ),
       ],
+      fields: <QuestionCardField>[
+        if (kind == QuestionCardKind.fields)
+          for (final field in question.fields)
+            QuestionCardField(
+              label: field.required
+                  ? field.label
+                  : locale.questionsFieldOptional(field.label),
+              value: choice?.fieldValues[field.key] ?? '',
+              maxLength: _maxLength[field.key],
+              errorText: emptyRequired.contains(field.key)
+                  ? locale.questionsAnswerFieldRequired
+                  : null,
+            ),
+      ],
       isUnknown: isUnknown,
+      isError: error != null,
+      errorText: switch (error) {
+        QuestionAnswerError.notAnswered => locale.questionsAnswerRequired,
+        QuestionAnswerError.nothingSelected =>
+          locale.questionsAnswerNothingSelected,
+        // У периода и полей строка — под ними, а не под вариантами.
+        QuestionAnswerError.periodMissing ||
+        QuestionAnswerError.periodInvalid ||
+        QuestionAnswerError.requiredFieldEmpty ||
+        null => null,
+      },
+      followUpIndex: followUpIndex,
+      followUp: isOpen
+          ? QuestionYearPeriodField(
+              from: from,
+              to: to,
+              errorText: switch (error) {
+                QuestionAnswerError.periodMissing =>
+                  locale.questionsAnswerPeriodMissing,
+                QuestionAnswerError.periodInvalid =>
+                  locale.questionsAnswerPeriodInvalid('$currentYear'),
+                _ => null,
+              },
+              onFromChanged: onEvent == null
+                  ? null
+                  : (from) => _send(
+                      QuestionPeriodChanged(questionId: id, from: from, to: to),
+                    ),
+              onToChanged: onEvent == null
+                  ? null
+                  : (to) => _send(
+                      QuestionPeriodChanged(questionId: id, from: from, to: to),
+                    ),
+            )
+          : null,
       onOptionTap: (index) {
         final value = options[index].value;
         _send(
@@ -222,6 +343,13 @@ class _QuestionItem extends StatelessWidget {
               : QuestionSingleSelected(questionId: id, value: value),
         );
       },
+      onFieldChanged: (index, text) => _send(
+        QuestionFieldChanged(
+          questionId: id,
+          key: question.fields[index].key,
+          text: text,
+        ),
+      ),
       onUnknownTap: () => _send(QuestionUnknownTapped(id)),
       onChooseTap: () => _send(QuestionChooseTapped(id)),
     );

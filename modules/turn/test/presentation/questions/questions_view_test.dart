@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
@@ -57,31 +58,34 @@ void main() {
     ]);
   });
 
-  testWidgets('«Продолжить» — только когда отвечено всё; ответы уходят', (
+  testWidgets('«Продолжить» всегда: сначала ошибки, затем ответы уходят', (
     tester,
   ) async {
     when(() => harness.mocks.submit(any()))
         .thenAnswer((_) async => const Result.success('turn-2'));
     await harness.pump(tester);
 
-    expect(continueButton(tester).isEnabled, isFalse);
+    expect(continueButton(tester).isEnabled, isTrue);
+    expect(find.text('Выберите ответ'), findsNothing);
 
+    await tester.tap(find.text('Продолжить'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Выберите ответ'), findsNWidgets(3));
+    verifyNever(() => harness.mocks.submit(any()));
+
+    await tester.ensureVisible(find.text('Да, официально'));
     await tester.tap(find.text('Да, официально'));
     await tester.pump();
-    for (var i = 0; i < 2; i++) {
-      await tester.ensureVisible(find.text('Не знаю').last);
-      await tester.tap(find.text('Не знаю').last);
-      await tester.pump();
-    }
+    expect(find.text('Выберите ответ'), findsNWidgets(2));
 
-    expect(continueButton(tester).isEnabled, isFalse);
-
-    // Вторая карточка — multi: отметка варианта вместо «Не знаю».
     await tester.ensureVisible(find.text('Не объявлял розыск'));
     await tester.tap(find.text('Не объявлял розыск'));
     await tester.pump();
-
-    expect(continueButton(tester).isEnabled, isTrue);
+    await tester.ensureVisible(find.text('Не знаю').last);
+    await tester.tap(find.text('Не знаю').last);
+    await tester.pump();
+    expect(find.text('Выберите ответ'), findsNothing);
 
     await tester.tap(find.text('Продолжить'));
     await tester.pumpAndSettle();
@@ -193,5 +197,120 @@ void main() {
     await harness.pump(tester, textScale: 1.3);
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('группа 2 (D66)', () {
+    testWidgets('три вида: поля, раскрытие без ссылки, «Ничего из этого»', (
+      tester,
+    ) async {
+      harness.whenRound(questions: fixtureGroup2Round);
+      await harness.pump(tester);
+
+      final cards = tester
+          .widgetList<QuestionCard>(find.byType(QuestionCard))
+          .toList();
+      expect(cards.map((card) => card.kind), [
+        QuestionCardKind.fields,
+        QuestionCardKind.single,
+        QuestionCardKind.multi,
+      ]);
+      expect(cards.map((card) => card.unknown), [
+        QuestionCardUnknown.toggle,
+        QuestionCardUnknown.none,
+        QuestionCardUnknown.toggle,
+      ]);
+      expect(cards.first.fields.map((field) => field.label), [
+        'Название',
+        'Адрес · необязательно',
+      ]);
+      expect(cards[1].options.map((option) => option.label), [
+        'Да',
+        'Нет',
+        'Не знаю',
+      ]);
+      expect(cards[2].options.last.isExclusive, isTrue);
+    });
+
+    testWidgets('«Да» раскрывает период, ввод уходит в блок', (tester) async {
+      harness.whenRound(questions: fixtureGroup2Round);
+      await harness.pump(tester);
+
+      await tester.ensureVisible(find.text('Да'));
+      await tester.tap(find.text('Да'));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuestionYearPeriodField), findsOneWidget);
+
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(QuestionYearPeriodField),
+              matching: find.byType(TextField),
+            )
+            .first,
+        '2022',
+      );
+      await tester.pump();
+
+      final card = tester
+          .widgetList<QuestionCard>(find.byType(QuestionCard))
+          .elementAt(1);
+      final field = card.followUp! as QuestionYearPeriodField;
+      expect(field.from, '2022');
+
+      await tester.tap(find.text('Нет'));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuestionYearPeriodField), findsNothing);
+    });
+
+    testWidgets('ошибки после «Продолжить» и прокрутка к первой', (
+      tester,
+    ) async {
+      harness.whenRound(
+        questions: fixtureGroup2Round,
+        choices: const {
+          'q5_7': AnswerChoice.fields({'name': 'ООО'}),
+          'q5_9': AnswerChoice.values({'yes'}),
+        },
+      );
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Продолжить'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Укажите период или выберите «Не знаю»'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Отметьте вариант или «Ничего из этого»'),
+        findsOneWidget,
+      );
+      expect(find.text('Заполните поле или нажмите «Не знаю»'), findsNothing);
+      verifyNever(() => harness.mocks.submit(any()));
+    });
+
+    testWidgets('прокрутка к первой карточке с ошибкой', (tester) async {
+      harness.whenRound(
+        questions: fixtureGroup2Round,
+        choices: const {
+          'q5_7': AnswerChoice.fields({'name': 'ООО'}),
+          'q5_9': AnswerChoice.values({'no'}),
+        },
+      );
+      await harness.pump(tester);
+      final scrollable = find.byType(Scrollable).first;
+      double offset() =>
+          tester.state<ScrollableState>(scrollable).position.pixels;
+      expect(offset(), 0);
+
+      await tester.tap(find.text('Продолжить'));
+      await tester.pumpAndSettle();
+
+      expect(offset(), greaterThan(0));
+      expect(
+        find.text('Отметьте вариант или «Ничего из этого»'),
+        findsOneWidget,
+      );
+    });
   });
 }

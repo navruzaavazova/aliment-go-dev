@@ -11,6 +11,14 @@ final class QuestionsOpenTurnCommand extends QuestionsCommand {
   final String turnId;
 }
 
+/// «Продолжить» с ошибками — прокрутить к карточке [questionId], первой
+/// с ошибкой (D66).
+final class QuestionsScrollToCommand extends QuestionsCommand {
+  const QuestionsScrollToCommand(this.questionId);
+
+  final String questionId;
+}
+
 /// К делу S3: «Назад», ход больше не ждёт ответов, хода нет.
 final class QuestionsOpenCaseCommand extends QuestionsCommand {
   const QuestionsOpenCaseCommand();

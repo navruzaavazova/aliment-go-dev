@@ -2302,6 +2302,42 @@ abstract class AppLocalizations {
   /// **'Проверьте интернет и повторите — ответы, которые вы уже дали, сохранены.'**
   String get questionsErrorText;
 
+  /// S7: ошибка у карточки после «Продолжить» — ответа нет (макет AG-0027, D66). Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите ответ'**
+  String get questionsAnswerRequired;
+
+  /// S7: ошибка раскрытия — «Да» без периода (макет AG-0027, D66). Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите период или выберите «Не знаю»'**
+  String get questionsAnswerPeriodMissing;
+
+  /// S7: ошибка раскрытия — период не годами: не четыре цифры, позже текущего года, начало позже конца (D66). year — текущий год. Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Годы — четыре цифры, не позже {year}. «С года» — не позже «По год»'**
+  String questionsAnswerPeriodInvalid(String year);
+
+  /// S7: ошибка под пустым обязательным полем карточки «поля» — название работодателя (D66). Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните поле или нажмите «Не знаю»'**
+  String get questionsAnswerFieldRequired;
+
+  /// S7: ошибка вопроса с «Ничего из этого» — ничего не отмечено (макет AG-0027, D66). Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметьте вариант или «Ничего из этого»'**
+  String get questionsAnswerNothingSelected;
+
+  /// S7: подпись необязательного поля карточки «поля»; label — подпись из банка вопросов (D66).
+  ///
+  /// In ru, this message translates to:
+  /// **'{label} · необязательно'**
+  String questionsFieldOptional(String label);
+
   /// Заглушка хаба дела S3 — куда ведут выходы S6. Черновик. TODO: удалить с приходом фичи дел.
   ///
   /// In ru, this message translates to:

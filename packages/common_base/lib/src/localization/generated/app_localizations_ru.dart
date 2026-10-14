@@ -1315,6 +1315,31 @@ class AppLocalizationsRu extends AppLocalizations {
       'Проверьте интернет и повторите — ответы, которые вы уже дали, сохранены.';
 
   @override
+  String get questionsAnswerRequired => 'Выберите ответ';
+
+  @override
+  String get questionsAnswerPeriodMissing =>
+      'Укажите период или выберите «Не знаю»';
+
+  @override
+  String questionsAnswerPeriodInvalid(String year) {
+    return 'Годы — четыре цифры, не позже $year. «С года» — не позже «По год»';
+  }
+
+  @override
+  String get questionsAnswerFieldRequired =>
+      'Заполните поле или нажмите «Не знаю»';
+
+  @override
+  String get questionsAnswerNothingSelected =>
+      'Отметьте вариант или «Ничего из этого»';
+
+  @override
+  String questionsFieldOptional(String label) {
+    return '$label · необязательно';
+  }
+
+  @override
   String get stubCaseHubTitle => 'Дело';
 
   @override

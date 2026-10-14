@@ -1672,6 +1672,32 @@
   "@questionsErrorText": {
     "description": "S7: текст экрана ошибки вопросов. Черновик — ⏳ Q36, дизайнер (AG-0014)."
   },
+  "questionsAnswerRequired": "Выберите ответ",
+  "@questionsAnswerRequired": {
+    "description": "S7: ошибка у карточки после «Продолжить» — ответа нет (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
+  },
+  "questionsAnswerPeriodMissing": "Укажите период или выберите «Не знаю»",
+  "@questionsAnswerPeriodMissing": {
+    "description": "S7: ошибка раскрытия — «Да» без периода (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
+  },
+  "questionsAnswerPeriodInvalid": "Годы — четыре цифры, не позже {year}. «С года» — не позже «По год»",
+  "@questionsAnswerPeriodInvalid": {
+    "description": "S7: ошибка раскрытия — период не годами: не четыре цифры, позже текущего года, начало позже конца (D66). year — текущий год. Черновик — ⏳ Q59 К6.",
+    "placeholders": {"year": {"type": "String", "example": "2026"}}
+  },
+  "questionsAnswerFieldRequired": "Заполните поле или нажмите «Не знаю»",
+  "@questionsAnswerFieldRequired": {
+    "description": "S7: ошибка под пустым обязательным полем карточки «поля» — название работодателя (D66). Черновик — ⏳ Q59 К6."
+  },
+  "questionsAnswerNothingSelected": "Отметьте вариант или «Ничего из этого»",
+  "@questionsAnswerNothingSelected": {
+    "description": "S7: ошибка вопроса с «Ничего из этого» — ничего не отмечено (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
+  },
+  "questionsFieldOptional": "{label} · необязательно",
+  "@questionsFieldOptional": {
+    "description": "S7: подпись необязательного поля карточки «поля»; label — подпись из банка вопросов (D66).",
+    "placeholders": {"label": {"type": "String"}}
+  },
   "stubCaseHubTitle": "Дело",
   "@stubCaseHubTitle": {
     "description": "Заглушка хаба дела S3 — куда ведут выходы S6. Черновик. TODO: удалить с приходом фичи дел."

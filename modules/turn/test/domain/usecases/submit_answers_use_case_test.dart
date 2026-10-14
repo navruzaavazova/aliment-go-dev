@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -22,6 +23,9 @@ class _SequentialUuid implements UuidGenerator {
   String v4() => 'key-${++_next}';
 }
 
+/// «Да» раскрытия (D66).
+const _yes = {'yes'};
+
 void main() {
   late _MockTurnRepository turns;
   late AnswersDraftRepositoryImpl drafts;
@@ -43,12 +47,14 @@ void main() {
     turns = _MockTurnRepository();
     drafts = AnswersDraftRepositoryImpl(
       localStorage: MemoryLocalStorage(),
+      secureStorage: MemorySecureStorage(),
       logger: MockLogger(),
     );
     useCase = SubmitAnswersUseCase(
       turnRepository: turns,
       draftRepository: drafts,
       uuid: _SequentialUuid(),
+      clock: FixedClock(DateTime(2026, 10, 14)),
     );
   });
 
@@ -221,5 +227,119 @@ void main() {
         idempotencyKey: any(named: 'idempotencyKey'),
       ),
     );
+  });
+
+  group('ответы группы 2 (D66)', () {
+    Future<List<QuestionAnswer>> sent(
+      Map<String, AnswerChoice> selected,
+    ) async {
+      whenCreate().thenAnswer((_) async => 'turn-2');
+      final asked = [for (final id in selected.keys) bank[id]!];
+      await submit(selected, asked);
+
+      final input =
+          verify(
+                () => turns.createTurn(
+                  caseId: 'case-1',
+                  input: captureAny(named: 'input'),
+                  idempotencyKey: any(named: 'idempotencyKey'),
+                ),
+              ).captured.single
+              as AnswersTurnInput;
+
+      return input.answers;
+    }
+
+    test('поля — все ключи банка, пустое null, края обрезаны', () async {
+      expect(
+        await sent(const {
+          'q5_7': AnswerChoice.fields({'name': '  ООО «Ромашка» '}),
+        }),
+        const [
+          QuestionAnswer(
+            questionId: 'q5_7',
+            value: FieldsAnswerValue({
+              'name': 'ООО «Ромашка»',
+              'address': null,
+            }),
+          ),
+        ],
+      );
+    });
+
+    test('поля «Не знаю» — null целиком', () async {
+      expect(await sent(const {'q5_7': AnswerChoice.unknown()}), const [
+        QuestionAnswer(questionId: 'q5_7', value: NullAnswerValue()),
+      ]);
+    });
+
+    test('раскрытие: «Да» с периодом, «Нет» и «Не знаю» — без', () async {
+      expect(
+        await sent(const {
+          'q5_9': AnswerChoice.values(
+            _yes,
+            period: AnswerPeriodDraft(from: '2022', to: '2024'),
+          ),
+        }),
+        const [
+          QuestionAnswer(
+            questionId: 'q5_9',
+            value: FollowUpAnswerValue(
+              status: 'yes',
+              period: YearPeriod(fromYear: 2022, toYear: 2024),
+            ),
+          ),
+        ],
+      );
+    });
+
+    test('раскрытие «Не знаю» вариантом — status unknown', () async {
+      expect(
+        await sent(const {
+          'q5_9': AnswerChoice.values({'unknown'}),
+        }),
+        const [
+          QuestionAnswer(
+            questionId: 'q5_9',
+            value: FollowUpAnswerValue(status: 'unknown'),
+          ),
+        ],
+      );
+    });
+
+    test('«Ничего из этого» — пустой массив', () async {
+      expect(
+        await sent(const {
+          'q5_13': AnswerChoice.values({'none'}),
+        }),
+        const [
+          QuestionAnswer(questionId: 'q5_13', value: StringListAnswerValue([])),
+        ],
+      );
+    });
+
+    test('«Да» без периода — ArgumentError, запроса нет', () {
+      expect(
+        () => submit(
+          const {
+            'q5_9': AnswerChoice.values({'yes'}),
+          },
+          [bank['q5_9']!],
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('поля переживают черновик: при 409 на месте', () async {
+      whenCreate().thenThrow(const TurnInProgressFailure(turnId: 'turn-3'));
+      const selected = {
+        'q5_7': AnswerChoice.fields({'name': 'ООО'}),
+      };
+
+      await submit(selected, [bank['q5_7']!]);
+
+      final draft = await drafts.read('turn-1');
+      expect(draft?.choices, selected);
+    });
   });
 }

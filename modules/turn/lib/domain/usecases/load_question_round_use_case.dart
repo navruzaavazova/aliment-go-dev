@@ -67,8 +67,9 @@ class LoadQuestionRoundUseCase
       ids.every((id) => bank[id] != null);
 
   /// Выбор из черновика, который ещё можно показать: по вопросам раунда,
-  /// с вариантами, которые есть в банке. Остальное отбрасывается — банк мог
-  /// обновиться между запусками.
+  /// с вариантами и полями, которые есть в банке, и формы вида вопроса
+  /// (D66). Остальное отбрасывается — банк мог обновиться между запусками,
+  /// черновик мог остаться от другой формы вопроса.
   static Map<String, AnswerChoice> _validChoices(
     List<Question> questions,
     Map<String, AnswerChoice> stored,
@@ -79,16 +80,43 @@ class LoadQuestionRoundUseCase
   };
 
   static bool _fits(Question question, AnswerChoice choice) {
-    if (choice.isUnknown) return true;
+    final followUp = question.supportedFollowUp;
+    // У раскрытия «Не знаю» — вариант, а не ссылка: отметку ссылкой
+    // карточка не покажет.
+    if (choice.isUnknown) return followUp == null;
+
+    if (question.type == QuestionType.fields) {
+      final keys = {for (final field in question.fields) field.key};
+
+      return question.isAnswerable &&
+          choice.values.isEmpty &&
+          choice.period == null &&
+          choice.fieldValues.isNotEmpty &&
+          keys.containsAll(choice.fieldValues.keys);
+    }
 
     final values = choice.values;
     final options = {for (final option in question.options) option.value};
-    if (values.isEmpty || !options.containsAll(values)) return false;
+    if (values.isEmpty ||
+        choice.fieldValues.isNotEmpty ||
+        !options.containsAll(values)) {
+      return false;
+    }
+    if (choice.period != null &&
+        (followUp == null || !values.contains(followUp.onValue))) {
+      return false;
+    }
 
     return switch (question.type) {
       QuestionType.single => values.length == 1,
-      QuestionType.multi => true,
+      QuestionType.multi =>
+        values.length == 1 || !_hasExclusive(question, values),
       _ => false,
     };
   }
+
+  /// Среди отмеченных есть исключающий вариант.
+  static bool _hasExclusive(Question question, Set<String> values) => question
+      .options
+      .any((option) => option.exclusive && values.contains(option.value));
 }

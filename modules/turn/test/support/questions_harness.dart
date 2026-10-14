@@ -4,6 +4,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:reference/reference.dart';
 import 'package:turn/di/questions_di_module.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
@@ -16,6 +17,7 @@ import 'package:turn/presentation/questions/questions_screen.dart';
 import 'package:turn/router/questions_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import 'memory_storage.dart';
 import 'questions_fixture.dart';
 import 'turn_harness.dart';
 
@@ -61,6 +63,7 @@ class QuestionsTestDiModule extends QuestionsDiModule {
           loadRound: mocks.loadRound,
           saveDraft: mocks.saveDraft,
           submitAnswers: mocks.submit,
+          clock: FixedClock(DateTime(2026, 10, 14)),
         ),
       );
 }
@@ -98,12 +101,18 @@ class QuestionsHarness {
   ///
   /// Ответ создаётся на вызове, а не заранее: `Future` из `setUp` живёт вне
   /// fake-async зоны теста, и `pumpAndSettle` его не дожидается.
-  void whenRound({Map<String, AnswerChoice> choices = const {}}) =>
-      when(() => mocks.loadRound(any())).thenAnswer(
-        (_) async => Result.success(
-          QuestionRound(round: 2, questions: fixtureRound, choices: choices),
-        ),
-      );
+  void whenRound({
+    Map<String, AnswerChoice> choices = const {},
+    List<Question>? questions,
+  }) => when(() => mocks.loadRound(any())).thenAnswer(
+    (_) async => Result.success(
+      QuestionRound(
+        round: 2,
+        questions: questions ?? fixtureRound,
+        choices: choices,
+      ),
+    ),
+  );
 
   /// Загрузка отвечает [result] — `Future` из тела теста.
   void whenLoad(Future<Result<AppFailure, QuestionRoundOutcome>> result) =>

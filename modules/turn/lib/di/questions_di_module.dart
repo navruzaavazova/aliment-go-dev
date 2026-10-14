@@ -17,7 +17,8 @@ import 'package:turn/presentation/questions/bloc/questions_bloc.dart';
 /// Отдельный от `TurnDiModule`: скоуп заводится по типу модуля, и S6 с S7
 /// в одном типе делили бы его. Из корневого скоупа берутся
 /// `TurnRepository` (`CaseDiModule`), `QuestionBankRepository`
-/// (`ReferenceDiModule`), `LocalStorage`, `UuidGenerator` и `Logger`.
+/// (`ReferenceDiModule`), `LocalStorage`, `SecureStorage`, `UuidGenerator`
+/// и `Logger`.
 class QuestionsDiModule extends BaseDiModule {
   const QuestionsDiModule();
 
@@ -29,6 +30,7 @@ class QuestionsDiModule extends BaseDiModule {
       ..registerFactory<AnswersDraftRepository>(
         () => AnswersDraftRepositoryImpl(
           localStorage: getIt<LocalStorage>(),
+          secureStorage: getIt<SecureStorage>(),
           logger: getIt<Logger>(),
         ),
       )
@@ -52,6 +54,7 @@ class QuestionsDiModule extends BaseDiModule {
           turnRepository: getIt<TurnRepository>(),
           draftRepository: getIt<AnswersDraftRepository>(),
           uuid: getIt<UuidGenerator>(),
+          clock: const SystemAppClock(),
         ),
       )
       ///
@@ -62,6 +65,7 @@ class QuestionsDiModule extends BaseDiModule {
           loadRound: getIt<LoadQuestionRoundUseCase>(),
           saveDraft: getIt<SaveAnswersDraftUseCase>(),
           submitAnswers: getIt<SubmitAnswersUseCase>(),
+          clock: const SystemAppClock(),
         ),
       );
   }

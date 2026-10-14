@@ -7,7 +7,8 @@ part 'answers_draft.g.dart';
 /// Черновик S7: выбор по вопросам раунда хода [turnId] и что уже уходило
 /// на сервер. Образец — черновик S5.
 ///
-/// ПДн нет: значения — `value` вариантов банка (`x-pii: false`).
+/// Значения — `value` вариантов банка и период (`x-pii: false`); поля
+/// `fields` (ПДн, D66) в JSON не попадают — их хранит `SecureStorage`.
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class AnswersDraft extends Equatable {
   const AnswersDraft({
