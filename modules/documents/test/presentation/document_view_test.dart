@@ -117,8 +117,9 @@ void main() {
     await harness.pump(tester, target: DocumentFixture.complaintTarget);
   }
 
-  testWidgets('жалоба 2-го уровня — плашка ГУФССП с «Открыть сайт», '
-      'плашка «только в этот документ», multiline (AG-0026)', (tester) async {
+  testWidgets('жалоба 2-го уровня — плашки ГУФССП и lock, multiline', (
+    tester,
+  ) async {
     await pumpComplaint(tester, regionSite: DocumentFixture.regionSite);
 
     expect(find.text('ГУФССП ВАШЕГО РЕГИОНА'), findsOneWidget);

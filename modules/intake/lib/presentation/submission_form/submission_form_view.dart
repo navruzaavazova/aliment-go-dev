@@ -205,100 +205,107 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
     return UiCommandsConsumer<SubmissionFormBloc, SubmissionFormCommand>(
       listener: (context, command) => unawaited(_onCommand(context, command)),
       child: BlocBuilder<SubmissionFormBloc, SubmissionFormState>(
-        builder: (context, state) => PopScope(
-          // Пока подача пишется, системная «назад» не закрывает форму.
-          canPop: !state.isSaving,
-          child: Scaffold(
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                SafeArea(
-                  bottom: false,
-                  child: _Header(
-                    state: state,
-                    onBack: () => add(const SubmissionFormBackTappedEvent()),
+        builder: (context, state) {
+          final form = state.form;
+
+          return PopScope(
+            // Пока подача пишется, системная «назад» не закрывает форму.
+            canPop: !state.isSaving,
+            child: Scaffold(
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  SafeArea(
+                    bottom: false,
+                    child: _Header(
+                      state: state,
+                      onBack: () => add(const SubmissionFormBackTappedEvent()),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: IntakeStepBody(
-                    children: <Widget>[
-                      SectionCaps(title: locale.intakeSubmissionDocumentCaps),
-                      _DocumentCard(
-                        form: state.form,
-                        plan: state.plan,
-                        onChange: () =>
-                            unawaited(_changeDocument(state.form.templateId)),
-                      ),
-                      SectionCaps(
-                        title: state.isFromPlan
-                            ? locale.intakeSubmissionMarkChannelCaps
-                            : locale.intakeSubmissionChannelCaps,
-                      ),
-                      _Channel(
-                        state: state,
-                        keys: _keys,
-                        controllerOf: _controllerOf,
-                        deliveredAtFocus: _deliveredAtFocus,
-                        onEvent: add,
-                      ),
-                      if (state.form.asksResponse) ...<Widget>[
-                        SectionCaps(title: locale.intakeSubmissionResponseCaps),
-                        _Answers(
-                          key: _keys.of(SubmissionField.response),
+                  Expanded(
+                    child: IntakeStepBody(
+                      children: <Widget>[
+                        SectionCaps(title: locale.intakeSubmissionDocumentCaps),
+                        _DocumentCard(
                           form: state.form,
-                          error: state.errorOf(SubmissionField.response),
-                          onSelected: (answer) =>
-                              add(SubmissionFormAnswerSelectedEvent(answer)),
+                          plan: state.plan,
+                          onChange: () =>
+                              unawaited(_changeDocument(state.form.templateId)),
                         ),
-                      ],
-                      if (state.form.showsResponseAt)
-                        _SubmissionDate(
-                          field: SubmissionField.responseAt,
-                          state: state,
-                          keys: _keys,
-                          controller: _controllerOf(SubmissionField.responseAt),
-                          label: locale.intakeSubmissionResponseAtLabel,
-                          action: TextInputAction.done,
-                          onEvent: add,
+                        SectionCaps(
+                          title: state.isFromPlan
+                              ? locale.intakeSubmissionMarkChannelCaps
+                              : locale.intakeSubmissionChannelCaps,
                         ),
-                      if (state.dueCaption case final caption?
-                          when caption.isUnderResponse)
-                        _DueCaption(caption),
-                      if (state.form.asksResponse)
-                        _ResponseDetails(
+                        _Channel(
                           state: state,
                           keys: _keys,
                           controllerOf: _controllerOf,
+                          deliveredAtFocus: _deliveredAtFocus,
                           onEvent: add,
-                          onPickEssence: () => unawaited(
-                            _pickEssence(state.form.responseEssence),
-                          ),
                         ),
-                    ],
+                        if (form.asksResponse) ...<Widget>[
+                          SectionCaps(
+                            title: locale.intakeSubmissionResponseCaps,
+                          ),
+                          _Answers(
+                            key: _keys.of(SubmissionField.response),
+                            form: form,
+                            error: state.errorOf(SubmissionField.response),
+                            onSelected: (answer) =>
+                                add(SubmissionFormAnswerSelectedEvent(answer)),
+                          ),
+                        ],
+                        if (form.showsResponseAt)
+                          _SubmissionDate(
+                            field: SubmissionField.responseAt,
+                            state: state,
+                            keys: _keys,
+                            controller: _controllerOf(
+                              SubmissionField.responseAt,
+                            ),
+                            label: locale.intakeSubmissionResponseAtLabel,
+                            action: TextInputAction.done,
+                            onEvent: add,
+                          ),
+                        if (state.dueCaption case final caption?
+                            when caption.isUnderResponse)
+                          _DueCaption(caption),
+                        if (form.asksResponse)
+                          _ResponseDetails(
+                            state: state,
+                            keys: _keys,
+                            controllerOf: _controllerOf,
+                            onEvent: add,
+                            onPickEssence: () =>
+                                unawaited(_pickEssence(form.responseEssence)),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                StickyActionBar(
-                  key: _actionsKey,
-                  action: AppButton(
-                    label: locale.intakeSubmissionSave,
-                    onTap: () => add(const SubmissionFormSaveTappedEvent()),
-                    variant: ButtonVariant.primaryGlow,
-                    isLoading: state.isSaving,
+                  StickyActionBar(
+                    key: _actionsKey,
+                    action: AppButton(
+                      label: locale.intakeSubmissionSave,
+                      onTap: () => add(const SubmissionFormSaveTappedEvent()),
+                      variant: ButtonVariant.primaryGlow,
+                      isLoading: state.isSaving,
+                    ),
+                    caption: state.isEditing
+                        ? locale.intakeSubmissionDelete
+                        : null,
+                    captionLink: state.isEditing
+                        ? locale.intakeSubmissionDelete
+                        : null,
+                    onCaptionTap: state.isEditing && !state.isSaving
+                        ? () => add(const SubmissionFormDeleteTappedEvent())
+                        : null,
                   ),
-                  caption: state.isEditing
-                      ? locale.intakeSubmissionDelete
-                      : null,
-                  captionLink: state.isEditing
-                      ? locale.intakeSubmissionDelete
-                      : null,
-                  onCaptionTap: state.isEditing && !state.isSaving
-                      ? () => add(const SubmissionFormDeleteTappedEvent())
-                      : null,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -520,9 +527,10 @@ class _SubmissionText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final error = state.errorOf(field);
+    final text = error?.textOf(context.locale);
     final errorText = error == IntakeError.rejected
-        ? state.rejectedTexts[field] ?? error?.textOf(context.locale)
-        : error?.textOf(context.locale);
+        ? state.rejectedTexts[field] ?? text
+        : text;
 
     return AppTextField(
       key: keys.of(field),
