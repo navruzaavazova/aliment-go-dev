@@ -23,7 +23,8 @@ abstract final class DocumentFields {
     return _parse(field.kind, trimmed) == null ? const FieldBadFormat() : null;
   }
 
-  /// Длина — в кодовых точках, как `maxLength` в JSON Schema контракта.
+  /// Длина — в кодовых точках, как `maxLength` в JSON Schema контракта
+  /// и `CodePointLengthFormatter` у поля: ввод и проверка считают одинаково.
   static bool _isTooLong(MissingField field, String text) {
     final maxLength = field.maxLength;
 

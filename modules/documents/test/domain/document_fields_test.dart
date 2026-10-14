@@ -61,6 +61,9 @@ void main() {
       );
       expect(DocumentFields.check(limited, 'ёжики'), isNull);
       expect(DocumentFields.check(limited, 'ёжики!'), const FieldBadFormat());
+      // Эмодзи-флаг — две кодовые точки, как считает и форматтер поля.
+      expect(DocumentFields.check(limited, 'abc🇷🇺'), isNull);
+      expect(DocumentFields.check(limited, 'abcd🇷🇺'), const FieldBadFormat());
       expect(
         DocumentFields.values(
           const [limited],

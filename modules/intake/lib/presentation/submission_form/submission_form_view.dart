@@ -271,7 +271,8 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
                         if (state.dueCaption case final caption?
                             when caption.isUnderResponse)
                           _DueCaption(caption),
-                        if (form.asksResponse)
+                        // Реквизитов при «Ответа пока нет» нет — и пустого блока с отступом тоже.
+                        if (form.asksResponse && form.showsResponseNumber)
                           _ResponseDetails(
                             state: state,
                             keys: _keys,
@@ -527,10 +528,7 @@ class _SubmissionText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final error = state.errorOf(field);
-    final text = error?.textOf(context.locale);
-    final errorText = error == IntakeError.rejected
-        ? state.rejectedTexts[field] ?? text
-        : text;
+    final errorText = _errorTextOf(state, field, context.locale);
 
     return AppTextField(
       key: keys.of(field),
@@ -551,9 +549,24 @@ class _SubmissionText extends StatelessWidget {
   }
 }
 
+/// Текст ошибки поля: отклонил сервер — его текст, если он есть.
+String? _errorTextOf(
+  SubmissionFormState state,
+  SubmissionField field,
+  AppLocalizations locale,
+) {
+  final error = state.errorOf(field);
+  final text = error?.textOf(locale);
+
+  return error == IntakeError.rejected
+      ? state.rejectedTexts[field] ?? text
+      : text;
+}
+
 /// Реквизиты ответа под «Дата ответа» (D65, ответ клиента 10): вид
 /// документа чипами, номер, суть листом, при «Иное» — текст. Ничего
-/// из этого не обязательно; повторное нажатие на чип снимает вид.
+/// из этого не обязательно; повторное нажатие на чип снимает вид. Ошибки
+/// у них бывают только от сервера (`422`) — встают под полем.
 class _ResponseDetails extends StatelessWidget {
   const _ResponseDetails({
     required this.state,
@@ -577,6 +590,14 @@ class _ResponseDetails extends StatelessWidget {
     final locale = context.locale;
     final form = state.form;
     final essence = form.responseEssence;
+    final essenceTextError = state.errorOf(SubmissionField.responseEssenceText);
+
+    Widget? errorBelow(SubmissionField field) {
+      final error = state.errorOf(field);
+      if (error == null) return null;
+
+      return IntakeBlockError(error, text: _errorTextOf(state, field, locale));
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -601,6 +622,7 @@ class _ResponseDetails extends StatelessWidget {
                       onEvent(const SubmissionFormDocKindSelectedEvent(null)),
                 ),
               ),
+              ?errorBelow(SubmissionField.responseDocKind),
             ],
           ),
         if (form.showsResponseNumber)
@@ -611,10 +633,8 @@ class _ResponseDetails extends StatelessWidget {
             controller: controllerOf(SubmissionField.responseNumber),
             label: locale.intakeSubmissionNumberLabel,
             hint: locale.intakeSubmissionNumberHint,
-            inputFormatters: <TextInputFormatter>[
-              LengthLimitingTextInputFormatter(
-                SubmissionForm.responseNumberMaxLength,
-              ),
+            inputFormatters: const <TextInputFormatter>[
+              CodePointLengthFormatter(SubmissionForm.responseNumberMaxLength),
             ],
             action: form.showsDocKindAndEssence
                 ? TextInputAction.next
@@ -622,40 +642,56 @@ class _ResponseDetails extends StatelessWidget {
             onEvent: onEvent,
           ),
         if (form.showsDocKindAndEssence)
-          IgnorePointer(
-            ignoring: state.isSaving,
-            child: PickerField(
-              key: keys.of(SubmissionField.responseEssence),
-              label: locale.intakeSubmissionEssenceLabel,
-              icon: AlgIcons.description,
-              hint: locale.intakeSubmissionEssenceHint,
-              value: essence == null
-                  ? null
-                  : SubmissionLabels.essence(locale, essence),
-              onTap: onPickEssence,
-              onClear: essence == null
-                  ? null
-                  : () =>
-                        onEvent(const SubmissionFormEssenceSelectedEvent(null)),
-              clearLabel: essence == null
-                  ? null
-                  : locale.intakeSubmissionEssenceClear,
-            ),
+          Column(
+            key: keys.of(SubmissionField.responseEssence),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              IgnorePointer(
+                ignoring: state.isSaving,
+                child: PickerField(
+                  label: locale.intakeSubmissionEssenceLabel,
+                  icon: AlgIcons.description,
+                  hint: locale.intakeSubmissionEssenceHint,
+                  value: essence == null
+                      ? null
+                      : SubmissionLabels.essence(locale, essence),
+                  onTap: onPickEssence,
+                  onClear: essence == null
+                      ? null
+                      : () => onEvent(
+                          const SubmissionFormEssenceSelectedEvent(null),
+                        ),
+                  clearLabel: essence == null
+                      ? null
+                      : locale.intakeSubmissionEssenceClear,
+                ),
+              ),
+              ?errorBelow(SubmissionField.responseEssence),
+            ],
           ),
         if (form.showsResponseEssenceText)
-          AppTextArea(
+          Column(
             key: keys.of(SubmissionField.responseEssenceText),
-            controller: controllerOf(SubmissionField.responseEssenceText),
-            maxLength: SubmissionForm.responseEssenceTextMaxLength,
-            minHeight: _essenceTextMinHeight,
-            hint: locale.intakeSubmissionEssenceTextHint,
-            readOnly: state.isSaving,
-            onChanged: (text) => onEvent(
-              SubmissionFormTextChangedEvent(
-                SubmissionField.responseEssenceText,
-                text,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              AppTextArea(
+                controller: controllerOf(SubmissionField.responseEssenceText),
+                maxLength: SubmissionForm.responseEssenceTextMaxLength,
+                minHeight: _essenceTextMinHeight,
+                hint: locale.intakeSubmissionEssenceTextHint,
+                state: essenceTextError == null
+                    ? FieldState.normal
+                    : FieldState.error,
+                readOnly: state.isSaving,
+                onChanged: (text) => onEvent(
+                  SubmissionFormTextChangedEvent(
+                    SubmissionField.responseEssenceText,
+                    text,
+                  ),
+                ),
               ),
-            ),
+              ?errorBelow(SubmissionField.responseEssenceText),
+            ],
           ),
       ].divider(const SizedBox(height: AlgLayout.screenGap)),
     );

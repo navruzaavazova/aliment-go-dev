@@ -181,7 +181,7 @@ class _Field extends StatelessWidget {
         errorText: errorText,
         inputFormatters: maxLength == null
             ? null
-            : <TextInputFormatter>[LengthLimitingTextInputFormatter(maxLength)],
+            : <TextInputFormatter>[CodePointLengthFormatter(maxLength)],
         onChanged: onChanged,
       ),
     };

@@ -2,6 +2,7 @@ import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_kit/inputs/app_text_field.dart';
+import 'package:ui_kit/inputs/code_point_length_formatter.dart';
 import 'package:ui_kit/inputs/field_decoration.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
@@ -52,7 +53,7 @@ class AppTextArea extends StatefulWidget {
   static const double _counterGap = 8;
 
   /// Длина [text] так, как её считает поле и контракт, — кодовые точки.
-  static int lengthOf(String text) => text.runes.length;
+  static int lengthOf(String text) => CodePointLengthFormatter.lengthOf(text);
 
   /// Предел ввода. Счётчик показывает его справа.
   final int maxLength;
@@ -185,7 +186,7 @@ class _AppTextAreaState extends State<AppTextArea> {
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: null,
                   inputFormatters: <TextInputFormatter>[
-                    _MaxLengthFormatter(widget.maxLength),
+                    CodePointLengthFormatter(widget.maxLength),
                   ],
                   cursorColor: colors.primary,
                   style: AlgTypography.fieldFilled.copyWith(
@@ -245,37 +246,4 @@ class _AppTextAreaState extends State<AppTextArea> {
 
   /// Промежуток между подписью и счётчиком, когда подпись длинная.
   static const double _labelGap = 12;
-}
-
-/// Жёсткий предел ввода в кодовых точках.
-///
-/// В отличие от `LengthLimitingTextInputFormatter`, не режет текст, который
-/// уже длиннее предела (его поставили программно): иначе стирание одного
-/// символа молча съело бы весь хвост. Правка, которая текст укорачивает,
-/// проходит всегда; удлинение сверх предела обрезается до предела, а если
-/// текст и так за пределом — не проходит.
-class _MaxLengthFormatter extends TextInputFormatter {
-  const _MaxLengthFormatter(this.maxLength);
-
-  final int maxLength;
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final newLength = AppTextArea.lengthOf(newValue.text);
-    final oldLength = AppTextArea.lengthOf(oldValue.text);
-
-    if (newLength <= maxLength || newLength <= oldLength) return newValue;
-    if (oldLength >= maxLength) return oldValue;
-
-    final truncated = String.fromCharCodes(newValue.text.runes.take(maxLength));
-    final offset = newValue.selection.baseOffset.clamp(0, truncated.length);
-
-    return TextEditingValue(
-      text: truncated,
-      selection: TextSelection.collapsed(offset: offset),
-    );
-  }
 }

@@ -146,7 +146,7 @@ class DocumentState extends Equatable {
     bool? changed,
     CatalogItem? item,
     String? caseTitle,
-    Uri? regionSite,
+    Uri? Function()? regionSite,
   }) => DocumentState(
     target: target,
     phase: phase ?? this.phase,
@@ -164,7 +164,7 @@ class DocumentState extends Equatable {
     submission: submission,
     submissionDue: submissionDue,
     caseTitle: caseTitle ?? this.caseTitle,
-    regionSite: regionSite ?? this.regionSite,
+    regionSite: regionSite == null ? this.regionSite : regionSite(),
   );
 
   /// Собрано: файл есть, байтов ещё нет.

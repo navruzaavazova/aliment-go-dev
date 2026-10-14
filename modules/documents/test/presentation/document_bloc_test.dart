@@ -127,6 +127,9 @@ void main() {
         );
         await settle();
         expect(bloc.state.regionSite, DocumentFixture.regionSite);
+        // Сайт обнуляется явно: дело без региона не наследует старый (ревью).
+        expect(bloc.state.copyWith(regionSite: () => null).regionSite, isNull);
+        expect(bloc.state.copyWith().regionSite, DocumentFixture.regionSite);
       },
     );
 

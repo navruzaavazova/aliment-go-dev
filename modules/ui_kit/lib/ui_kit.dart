@@ -46,6 +46,7 @@ export 'feedback/toast.dart';
 export 'inputs/amount_field.dart';
 export 'inputs/app_text_area.dart';
 export 'inputs/app_text_field.dart';
+export 'inputs/code_point_length_formatter.dart';
 export 'inputs/date_field.dart';
 export 'inputs/field_label.dart';
 export 'inputs/otp_field.dart';

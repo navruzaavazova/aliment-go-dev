@@ -112,7 +112,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
               item: item,
               caseTitle: caseTitle,
               fields: fields,
-              regionSite: regionSite,
+              regionSite: () => regionSite,
             ),
           ),
         DocumentRendered(

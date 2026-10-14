@@ -118,6 +118,24 @@ void main() {
     expect(find.byType(AppTextArea), findsOneWidget);
   });
 
+  testWidgets('«Ответа пока нет» — блока реквизитов нет (ревью)', (
+    tester,
+  ) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      SubmissionFormArgs.create(CatalogFixture.calc),
+    );
+
+    expect(find.text('Номер документа · необязательно'), findsNothing);
+    expect(find.text('Вид ответа · необязательно'), findsNothing);
+
+    await tapText(tester, 'Требование выполнено');
+
+    expect(find.text('Номер документа · необязательно'), findsOneWidget);
+    expect(find.text('Вид ответа · необязательно'), findsNothing);
+    expect(find.text('Суть ответа · необязательно'), findsNothing);
+  });
+
   testWidgets('«Почтой» — поле идентификатора, лично — нет', (tester) async {
     await harness.pumpSubmissionForm(
       tester,
