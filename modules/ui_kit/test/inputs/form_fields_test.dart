@@ -250,6 +250,31 @@ void main() {
   });
 
   group('FollowUpBlock', () {
+    testWidgets('borderColor заменяет обводку', (tester) async {
+      await pumpKit(
+        tester,
+        FollowUpBlock(
+          title: 'Есть ли имущество на супругу?',
+          borderColor: AlgColors.light.hairline,
+          child: const SizedBox(height: 10),
+        ),
+      );
+
+      final decoration =
+          tester
+                  .widget<DecoratedBox>(
+                    find
+                        .descendant(
+                          of: find.byType(FollowUpBlock),
+                          matching: find.byType(DecoratedBox),
+                        )
+                        .first,
+                  )
+                  .decoration
+              as BoxDecoration;
+      expect(decoration.border, Border.all(color: AlgColors.light.hairline));
+    });
+
     testWidgets('вопрос со стрелкой и ответ под ним', (tester) async {
       await pumpKit(
         tester,
