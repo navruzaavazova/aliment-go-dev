@@ -33,19 +33,23 @@ final class DocumentWaiting extends DocumentOutcome {
   });
 }
 
-/// Бэкенд просит дозаполнить [fields].
+/// Бэкенд просит дозаполнить [fields]. [regionSite] — сайт ГУФССП по
+/// региону дела для плашки `ufssp_instruction` (D65); `null` — региона
+/// нет, кнопки «Открыть сайт» не будет.
 final class DocumentNeedsFields extends DocumentOutcome {
   const DocumentNeedsFields(
     super.passport, {
     required super.item,
     required super.caseTitle,
     required this.fields,
+    this.regionSite,
   });
 
   final List<MissingField> fields;
+  final Uri? regionSite;
 
   @override
-  List<Object?> get props => [passport, item, caseTitle, fields];
+  List<Object?> get props => [passport, item, caseTitle, fields, regionSite];
 }
 
 /// Документ собран: ссылка на файл. [submission] — подача по плану

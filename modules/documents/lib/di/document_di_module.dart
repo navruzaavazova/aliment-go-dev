@@ -2,7 +2,9 @@ import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:documents/data/service/document_links_impl.dart';
 import 'package:documents/domain/entities/document_target.dart';
+import 'package:documents/domain/services/document_links.dart';
 import 'package:documents/domain/usecases/fetch_document_file_use_case.dart';
 import 'package:documents/domain/usecases/load_document_use_case.dart';
 import 'package:documents/domain/usecases/render_document_use_case.dart';
@@ -17,13 +19,18 @@ import 'package:reference/reference.dart';
 /// Своих данных у модуля нет: дело и документы — `case_data` (D46),
 /// каталог — `reference`. Из корневого скоупа берутся `CaseRepository`,
 /// `DocumentRepository`, `CatalogRepository`, `FileSaveService`,
-/// `ShareFileService` и `Logger`.
+/// `ShareFileService`, `AppUrlLauncher` и `Logger`.
 class DocumentDiModule extends BaseDiModule {
   const DocumentDiModule();
 
   @override
   void initModule(GetIt getIt) {
     getIt
+      ///
+      /// Data
+      ..registerFactory<DocumentLinks>(
+        () => DocumentLinksImpl(launcher: getIt<AppUrlLauncher>()),
+      )
       ///
       /// Domain
       ..registerFactory(

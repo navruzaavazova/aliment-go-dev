@@ -166,6 +166,87 @@ abstract final class DocumentFixture {
     bankAccount,
   ];
 
+  /// Жалоба 2-го уровня (AG-0026, D65): адресат ГУФССП.
+  static const complaintTarget = DocumentTarget(
+    caseId: caseId,
+    templateId: 'complaint_ufssp_head',
+    stepNumber: 3,
+    stepTitle: 'жалоба 2-го уровня',
+  );
+
+  static const complaintPassport = DocumentPassport(
+    title: 'Жалоба руководителю ГУФССП на начальника ОСП',
+    addressee: DocumentAddressee(ospName: 'Тверской ОСП'),
+    howToSubmit: 'Лично под штамп или почтой с описью',
+    responseTerm: '10 рабочих дней',
+  );
+
+  static const ufsspAddress = MissingField(
+    field: 'enforcement.ufssp.address',
+    label: 'Адрес ГУФССП',
+    hint: 'Город, улица, дом',
+    isRequired: true,
+    kind: MissingFieldKind.text,
+    group: 'ГУФССП вашего региона',
+    isTransient: false,
+    notice: MissingFieldNotice.ufsspInstruction,
+  );
+
+  static const ufsspHead = MissingField(
+    field: 'enforcement.ufssp_head_name',
+    label: 'ФИО руководителя ГУФССП',
+    isRequired: true,
+    kind: MissingFieldKind.text,
+    group: 'ГУФССП вашего региона',
+    isTransient: false,
+  );
+
+  /// Регион не выбран: название ГУФССП бэкенд не подставил и просит полем.
+  static const ufsspName = MissingField(
+    field: 'enforcement.ufssp.name',
+    label: 'Название ГУФССП',
+    hint: 'ГУФССП по Новосибирской области',
+    isRequired: true,
+    kind: MissingFieldKind.text,
+    group: 'ГУФССП вашего региона',
+    isTransient: false,
+    notice: MissingFieldNotice.ufsspInstruction,
+  );
+
+  static const newCircumstances = MissingField(
+    field: 'complaint.new_circumstances',
+    label: 'Новые обстоятельства о должнике',
+    hint: 'Например: сменил работу, получает наличными',
+    isRequired: false,
+    kind: MissingFieldKind.multiline,
+    group: 'Если есть что добавить',
+    isTransient: true,
+    maxLength: 1000,
+    notice: MissingFieldNotice.documentOnly,
+  );
+
+  static const newProperty = MissingField(
+    field: 'complaint.new_property',
+    label: 'Новые сведения об имуществе',
+    hint: 'Например: купил машину, продал квартиру',
+    isRequired: false,
+    kind: MissingFieldKind.multiline,
+    group: 'Если есть что добавить',
+    isTransient: true,
+    maxLength: 1000,
+    notice: MissingFieldNotice.documentOnly,
+  );
+
+  static const complaintFields = [
+    ufsspAddress,
+    ufsspHead,
+    newCircumstances,
+    newProperty,
+  ];
+
+  /// Сайт ГУФССП Новосибирской области — регион `54` в анкете.
+  static final regionSite = Uri.https('r54.fssp.gov.ru');
+
   static final link = FileLink(
     url: 'https://files.test/a.docx?sig=1',
     expiresAt: DateTime.utc(2026, 10, 7, 12),

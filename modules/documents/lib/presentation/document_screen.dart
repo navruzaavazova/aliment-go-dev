@@ -2,6 +2,7 @@ import 'package:common_base/bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:documents/di/document_di_module.dart';
 import 'package:documents/domain/entities/document_target.dart';
+import 'package:documents/domain/services/document_links.dart';
 import 'package:documents/presentation/bloc/document_bloc.dart';
 import 'package:documents/presentation/document_view.dart';
 import 'package:documents/router/document_router.dart';
@@ -27,7 +28,7 @@ class DocumentScreen extends StatelessWidget {
       create: (_) =>
           module.get<DocumentBloc>(param1: target)
             ..add(const DocumentRequested()),
-      child: DocumentView(router: router),
+      child: DocumentView(router: router, links: module.get<DocumentLinks>()),
     ),
   );
 }

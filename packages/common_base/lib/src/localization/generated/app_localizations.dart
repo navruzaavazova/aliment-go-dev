@@ -2872,6 +2872,24 @@ abstract class AppLocalizations {
   /// **'Данные попадут только в этот документ и не сохраняются в приложении.'**
   String get documentPiiBanner;
 
+  /// S9 (AG-0026, D65): плашка над группой полей ГУФССП (notice ufssp_instruction) — сокращённая инструкция клиента (ответ 3). Сокращение — черновик ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес и руководитель ГУФССП — не те, что у ОСП. Сайт ГУФССП региона (адрес оканчивается на fssp.gov.ru): меню → «Руководство» → «Руководство Главного управления». Адрес — меню → «Контакты» → «Перейти к разделу».'**
+  String get documentUfsspBanner;
+
+  /// S9 (AG-0026): действие плашки ГУФССП — сайт ГУФССП региона из анкеты во внешнем браузере. Черновик ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть сайт'**
+  String get documentUfsspOpenSite;
+
+  /// S9 (AG-0026, D65): плашка lock над группой полей с notice document_only — новые обстоятельства о должнике; в факты и модель не попадают (ответ 11). Черновик ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попадёт только в этот документ.'**
+  String get documentOnlyBanner;
+
   /// S9 (SPEC AG-0021 §7): S9-wait.
   ///
   /// In ru, this message translates to:

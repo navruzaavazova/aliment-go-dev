@@ -45,6 +45,32 @@ void main() {
       expect(DocumentFields.check(number, '12 000'), const FieldBadFormat());
     });
 
+    test('multiline — текст; сверх max_length — ошибка формата (D65)', () {
+      const limited = MissingField(
+        field: 'complaint.new_circumstances',
+        label: 'Новые обстоятельства',
+        isRequired: false,
+        kind: MissingFieldKind.multiline,
+        isTransient: true,
+        maxLength: 5,
+      );
+
+      expect(
+        DocumentFields.check(field(MissingFieldKind.multiline), 'a\nb'),
+        isNull,
+      );
+      expect(DocumentFields.check(limited, 'ёжики'), isNull);
+      expect(DocumentFields.check(limited, 'ёжики!'), const FieldBadFormat());
+      expect(
+        DocumentFields.values(
+          const [limited],
+          const {'complaint.new_circumstances': ' a\nb '},
+          transient: true,
+        ),
+        {'complaint.new_circumstances': 'a\nb'},
+      );
+    });
+
     test('текст и незнакомый вид — любой непустой', () {
       expect(DocumentFields.check(field(MissingFieldKind.text), 'x'), isNull);
       expect(

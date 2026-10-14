@@ -1800,6 +1800,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Данные попадут только в этот документ и не сохраняются в приложении.';
 
   @override
+  String get documentUfsspBanner =>
+      'Адрес и руководитель ГУФССП — не те, что у ОСП. Сайт ГУФССП региона (адрес оканчивается на fssp.gov.ru): меню → «Руководство» → «Руководство Главного управления». Адрес — меню → «Контакты» → «Перейти к разделу».';
+
+  @override
+  String get documentUfsspOpenSite => 'Открыть сайт';
+
+  @override
+  String get documentOnlyBanner => 'Попадёт только в этот документ.';
+
+  @override
   String get documentWaitTitle => 'Шаблона пока нет';
 
   @override

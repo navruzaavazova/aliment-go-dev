@@ -3,6 +3,7 @@ import 'package:common_base/localization.dart';
 import 'package:documents/di/document_di_module.dart';
 import 'package:documents/domain/entities/document_target.dart';
 import 'package:documents/domain/entities/mark_submission_outcome.dart';
+import 'package:documents/domain/services/document_links.dart';
 import 'package:documents/presentation/bloc/document_bloc.dart';
 import 'package:documents/presentation/document_screen.dart';
 import 'package:documents/router/document_router.dart';
@@ -64,10 +65,11 @@ class DocumentTestDiModule extends DocumentDiModule {
   final DocumentMocks mocks;
 
   @override
-  void initModule(GetIt getIt) =>
-      getIt.registerFactoryParam<DocumentBloc, DocumentTarget, void>(
-        (target, _) => mocks.bloc(target),
-      );
+  void initModule(GetIt getIt) => getIt
+    ..registerFactory<DocumentLinks>(() => mocks.links)
+    ..registerFactoryParam<DocumentBloc, DocumentTarget, void>(
+      (target, _) => mocks.bloc(target),
+    );
 }
 
 /// Корпус макета 402 × 874.
