@@ -345,13 +345,17 @@ q7_3 остаются в банке, но их поля приходят из а
 
 | Вопрос | `ask_when` | Тип | Поле `facts` |
 |---|---|---|---|
-| работодатель: название, адрес | `debtor_profile.employment == official` | `fields` (новый: несколько полей в карточке) | `debtor.employer.*` (PII) |
-| вид пенсии | `employment == pension` | `single` | `debtor_profile.pension_kind` |
-| больничные → период | `employment == official` | `single` + `follow_up: period` (новое: раскрытие по ответу) | `debtor_profile.sick_leave` |
-| налоговые вычеты → период | `employment == official` или ИП | `single` + `follow_up: period` | `debtor_profile.tax_deductions` |
+| работодатель: название, адрес | `debtor_profile.employment` — `official` или `official_and_pension` | `fields` (новый: несколько полей в карточке) | `debtor.employer.*` (PII) |
+| вид пенсии | `employment` — `pension` или `official_and_pension` | `single` | `debtor_profile.pension_kind` |
+| больничные → период | `employment` — `official` или `official_and_pension` | `single` + `follow_up: period` (новое: раскрытие по ответу) | `debtor_profile.sick_leave` |
+| налоговые вычеты → период | `employment` — `official` или `official_and_pension`, или ИП | `single` + `follow_up: period` | `debtor_profile.tax_deductions` |
 | сдаёт ли имущество в аренду | `has_property != no` | `single` | `debtor_profile.rents_out` |
 | имущество в другом регионе | `has_property != no` | `single` | `debtor_profile.property_other_region` |
 | исключения ограничения прав | `drives_car == yes` | `multi` + вариант-исключатель «ничего из этого» (новое) | `debtor_profile.license_exceptions` |
+
+`official_and_pension` — «работает официально и получает пенсию» (правило клиента 12, AG-0025):
+значение в поле одно, поэтому условие каждой записи перечисляет его явно — и там, где спрашивают
+про работу, и там, где про пенсию. Иначе работающему пенсионеру не зададут ни того, ни другого.
 
 Имущество на супругу (группа 1, №14) — поля `debtor_profile.spouse_property` и
 `spouse_property_kinds` (виды — список клиента, ответ 4 от 11.10.2026), задаются в S4.6. Вопроса
