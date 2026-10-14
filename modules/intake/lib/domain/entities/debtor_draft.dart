@@ -12,7 +12,8 @@ part 'debtor_draft.g.dart';
 /// на S7.
 ///
 /// Зависимый вопрос открывается ответом на предыдущий; скрытое стирается
-/// в самом черновике (D47) — правило в одном месте, [_DebtorAnswers.build]:
+/// в самом черновике (D47). Условия — геттеры `shows*`: по ним и экран рисует
+/// вопросы, и [_DebtorAnswers.build] стирает ответы:
 /// - [hidingSigns] — при [wanted] «нет» и «не знаю»;
 /// - [spouseProperty] — при [newMarriage] «да», [spousePropertyKinds] — при
 ///   [spouseProperty] «да»;
@@ -229,27 +230,41 @@ class _DebtorAnswers {
   YesNoUnknown? criminalStatus;
   List<DocumentOnHand>? documentsOnHand;
 
-  /// Черновик без скрытого ветвлением (D47) — единственное место каскадов.
+  /// Черновик без скрытого ветвлением (D47). Что скрыто, решают геттеры
+  /// `shows*` самого черновика — те же, по которым экран рисует вопросы:
+  /// сначала поля собираются как есть, затем по ним стирается скрытое.
+  /// Второго списка условий здесь нет.
   DebtorDraft build() {
-    final showsHidingSigns =
-        wanted == YesNoUnknown.no || wanted == YesNoUnknown.unknown;
-    final isMarried = newMarriage == YesNoUnknown.yes;
-    final hasSpouseProperty = isMarried && spouseProperty == YesNoUnknown.yes;
-    final isPunished = administrativeStatus == YesNoUnknown.yes;
-
-    return DebtorDraft(
+    final raw = DebtorDraft(
       wanted: wanted,
-      hidingSigns: showsHidingSigns ? hidingSigns : null,
+      hidingSigns: hidingSigns,
       employment: employment,
       hasProperty: hasProperty,
       newMarriage: newMarriage,
-      spouseProperty: isMarried ? spouseProperty : null,
-      spousePropertyKinds: hasSpouseProperty ? spousePropertyKinds : null,
+      spouseProperty: spouseProperty,
+      spousePropertyKinds: spousePropertyKinds,
       drivesCar: drivesCar,
       administrativeStatus: administrativeStatus,
-      administrativeDate: isPunished ? administrativeDate : null,
-      worksServed: isPunished ? worksServed : null,
-      criminalStatus: isPunished ? criminalStatus : null,
+      administrativeDate: administrativeDate,
+      worksServed: worksServed,
+      criminalStatus: criminalStatus,
+      documentsOnHand: documentsOnHand,
+    );
+    final showsDetails = raw.showsAdministrativeDetails;
+
+    return DebtorDraft(
+      wanted: wanted,
+      hidingSigns: raw.showsHidingSigns ? hidingSigns : null,
+      employment: employment,
+      hasProperty: hasProperty,
+      newMarriage: newMarriage,
+      spouseProperty: raw.showsSpouseProperty ? spouseProperty : null,
+      spousePropertyKinds: raw.showsSpouseKinds ? spousePropertyKinds : null,
+      drivesCar: drivesCar,
+      administrativeStatus: administrativeStatus,
+      administrativeDate: showsDetails ? administrativeDate : null,
+      worksServed: showsDetails ? worksServed : null,
+      criminalStatus: showsDetails ? criminalStatus : null,
       documentsOnHand: documentsOnHand,
     );
   }

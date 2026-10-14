@@ -681,7 +681,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeDebtorEmploymentOfficial => 'Работает официально';
 
   @override
-  String get intakeDebtorEmploymentUnofficial => 'Неофициально';
+  String get intakeDebtorEmploymentUnofficial => 'Работает неофициально';
 
   @override
   String get intakeDebtorEmploymentPension => 'Пенсионер';
@@ -774,7 +774,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeDebtorDocumentRefusals => 'Постановления об отказе';
 
   @override
-  String get intakeDebtorDocumentComplaints => 'Жалобы и ответы';
+  String get intakeDebtorDocumentComplaints => 'Жалобы и ответы на них';
 
   @override
   String get intakeDebtorDocumentOther => 'Другое';

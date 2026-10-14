@@ -869,9 +869,9 @@
   "@intakeDebtorEmploymentOfficial": {
     "description": "S4.6: вариант ответа о занятости — формулировка клиента (группа 1)."
   },
-  "intakeDebtorEmploymentUnofficial": "Неофициально",
+  "intakeDebtorEmploymentUnofficial": "Работает неофициально",
   "@intakeDebtorEmploymentUnofficial": {
-    "description": "S4.6: вариант ответа о занятости (работает неофициально) — формулировка клиента (группа 1)."
+    "description": "S4.6: вариант ответа о занятости — формулировка клиента (группа 1); подпись как у варианта вопроса q5_1 банка, чтобы S7 показывал тот же текст."
   },
   "intakeDebtorEmploymentPension": "Пенсионер",
   "@intakeDebtorEmploymentPension": {
@@ -985,9 +985,9 @@
   "@intakeDebtorDocumentRefusals": {
     "description": "S4.6: документ на руках — формулировка клиента (группа 1)."
   },
-  "intakeDebtorDocumentComplaints": "Жалобы и ответы",
+  "intakeDebtorDocumentComplaints": "Жалобы и ответы на них",
   "@intakeDebtorDocumentComplaints": {
-    "description": "S4.6: документ на руках — формулировка клиента (группа 1)."
+    "description": "S4.6: документ на руках — формулировка клиента (группа 1); подпись как у варианта вопроса q7_3 банка, чтобы S7 показывал тот же текст."
   },
   "intakeDebtorDocumentOther": "Другое",
   "@intakeDebtorDocumentOther": {
