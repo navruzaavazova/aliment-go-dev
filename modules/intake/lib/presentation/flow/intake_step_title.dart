@@ -8,6 +8,7 @@ extension IntakeStepTitle on IntakeStep {
     IntakeStep.children => locale.intakeChildrenTitle,
     IntakeStep.writ => locale.intakeWritTitle,
     IntakeStep.enforcement => locale.intakeEnforcementTitle,
+    IntakeStep.debtor => locale.intakeDebtorTitle,
     IntakeStep.submissions => locale.intakeSubmissionsTitle,
   };
 }

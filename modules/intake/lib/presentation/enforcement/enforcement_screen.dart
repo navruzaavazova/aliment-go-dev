@@ -2,6 +2,7 @@ import 'package:common_base/bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/di/intake_di_module.dart';
+import 'package:intake/domain/services/intake_links.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/enforcement/enforcement_view.dart';
 import 'package:intake/router/intake_flow_router.dart';
@@ -24,7 +25,7 @@ class EnforcementScreen extends StatelessWidget {
     module: module,
     builder: (context, module) => BlocProvider<EnforcementBloc>(
       create: (_) => module.get<EnforcementBloc>(),
-      child: EnforcementView(router: router),
+      child: EnforcementView(router: router, links: module.get<IntakeLinks>()),
     ),
   );
 }

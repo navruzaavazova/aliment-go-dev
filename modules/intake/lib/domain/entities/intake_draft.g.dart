@@ -33,6 +33,9 @@ IntakeDraft _$IntakeDraftFromJson(Map<String, dynamic> json) => IntakeDraft(
   enforcement: json['enforcement'] == null
       ? const EnforcementDraft()
       : EnforcementDraft.fromJson(json['enforcement'] as Map<String, dynamic>),
+  debtor: json['debtor'] == null
+      ? const DebtorDraft()
+      : DebtorDraft.fromJson(json['debtor'] as Map<String, dynamic>),
   submissions:
       (json['submissions'] as List<dynamic>?)
           ?.map((e) => Submission.fromJson(e as Map<String, dynamic>))
@@ -50,6 +53,7 @@ Map<String, dynamic> _$IntakeDraftToJson(IntakeDraft instance) =>
       'children': instance.children.map((e) => e.toJson()).toList(),
       'writ': instance.writ.toJson(),
       'enforcement': instance.enforcement.toJson(),
+      'debtor': instance.debtor.toJson(),
       'submissions': instance.submissions.map((e) => e.toJson()).toList(),
     };
 
@@ -58,5 +62,6 @@ const _$IntakeStepEnumMap = {
   IntakeStep.children: 'children',
   IntakeStep.writ: 'writ',
   IntakeStep.enforcement: 'enforcement',
+  IntakeStep.debtor: 'debtor',
   IntakeStep.submissions: 'submissions',
 };

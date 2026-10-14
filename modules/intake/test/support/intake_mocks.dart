@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/services/clock.dart';
+import 'package:intake/domain/services/intake_links.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:intake/domain/usecases/add_submission_use_case.dart';
 import 'package:intake/domain/usecases/delete_submission_use_case.dart';
@@ -37,6 +38,8 @@ class MockUpdateSubmissionUseCase extends Mock
 
 class MockDeleteSubmissionUseCase extends Mock
     implements DeleteSubmissionUseCase {}
+
+class MockIntakeLinks extends Mock implements IntakeLinks {}
 
 /// Сервис отправки с управляемым стримом исходов: тест сам шлёт
 /// `SyncCaseGone` и прочее через [emit].
@@ -90,4 +93,5 @@ class IntakeMocks {
       MockDeleteSubmissionUseCase();
   final FakeIntakeSyncService syncService = FakeIntakeSyncService();
   final FixedClock clock = FixedClock();
+  final MockIntakeLinks links = MockIntakeLinks();
 }

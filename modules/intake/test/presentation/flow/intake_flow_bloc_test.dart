@@ -48,9 +48,18 @@ void main() {
   void stubDraft(IntakeDraft? draft) => when(() => mocks.readDraft(any()))
       .thenAnswer((_) async => Result<AppFailure, IntakeDraft?>.success(draft));
 
+  /// Черновик с указателем на [step]. Дальше S4.6 вход пускает только
+  /// с пройденным S4.6 — шаг отмечен пройденным.
+  IntakeDraft storedOn(IntakeStep step) => stored.copyWith(
+    step: step,
+    completedSteps: step.index > IntakeStep.debtor.index
+        ? {...stored.completedSteps, IntakeStep.debtor}
+        : null,
+  );
+
   /// Анкета, открытая на [step]: вход прочитал черновик с указателем.
   Future<IntakeFlowBloc> openedOn(IntakeStep step) async {
-    stubDraft(stored.copyWith(step: step));
+    stubDraft(storedOn(step));
     final bloc = build()..add(const IntakeFlowStartedEvent());
     await pumpEventQueue();
 
@@ -92,7 +101,7 @@ void main() {
 
     blocTest<IntakeFlowBloc, IntakeFlowState>(
       'на S4.5 кнопка — «к ситуации» ещё до отчёта тела',
-      setUp: () => stubDraft(stored.copyWith(step: IntakeStep.submissions)),
+      setUp: () => stubDraft(storedOn(IntakeStep.submissions)),
       build: build,
       act: (bloc) => bloc.add(const IntakeFlowStartedEvent()),
       verify: (bloc) =>
@@ -113,6 +122,20 @@ void main() {
     expect(bloc.state.step, IntakeStep.enforcement);
     await bloc.close();
   });
+
+  test(
+    'вход: черновик на S4.5 без пройденного S4.6 — S4.6 (AG-0025)',
+    () async {
+      stubDraft(stored.copyWith(step: IntakeStep.submissions));
+      final bloc = build()..add(const IntakeFlowStartedEvent());
+      await pumpEventQueue();
+
+      expect(bloc.state.step, IntakeStep.debtor);
+      expect(bloc.state.direction, IntakeStepDirection.none);
+      expect(bloc.state.chrome.action, IntakeAction.next);
+      await bloc.close();
+    },
+  );
 
   group('шаги', () {
     test('сохранён — следующий шаг вперёд, кнопка нового шага', () async {
@@ -145,14 +168,40 @@ void main() {
       await bloc.close();
     });
 
-    test('S4.4 → S4.5: кнопка «Ничего не подавали — к ситуации»', () async {
+    test('S4.4 → S4.6: «О должнике» пятым, кнопка — «Дальше»', () async {
       final bloc = await openedOn(IntakeStep.enforcement);
 
       bloc.add(const IntakeStepSavedEvent(IntakeStep.enforcement));
       await pumpEventQueue();
 
+      expect(bloc.state.step, IntakeStep.debtor);
+      expect(bloc.state.direction, IntakeStepDirection.forward);
+      expect(bloc.state.chrome.action, IntakeAction.next);
+      await bloc.close();
+    });
+
+    test('S4.6 → S4.5: кнопка «Ничего не подавали — к ситуации»', () async {
+      final bloc = await openedOn(IntakeStep.debtor);
+
+      bloc.add(const IntakeStepSavedEvent(IntakeStep.debtor));
+      await pumpEventQueue();
+
       expect(bloc.state.step, IntakeStep.submissions);
       expect(bloc.state.chrome.action, IntakeAction.toSituationEmpty);
+      await bloc.close();
+    });
+
+    test('«назад» с S4.5 — S4.6, с S4.6 — S4.4', () async {
+      final bloc = await openedOn(IntakeStep.submissions);
+
+      bloc.add(const IntakeBackRequestedEvent());
+      await pumpEventQueue();
+      expect(bloc.state.step, IntakeStep.debtor);
+
+      bloc.add(const IntakeBackRequestedEvent());
+      await pumpEventQueue();
+      expect(bloc.state.step, IntakeStep.enforcement);
+      expect(bloc.state.direction, IntakeStepDirection.backward);
       await bloc.close();
     });
 

@@ -5,6 +5,7 @@ import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/presentation/enforcement/enforcement_form.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../support/intake_harness.dart';
@@ -20,12 +21,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('первый вход: шаг 4 из 5, «Возбуждено», поля производства', (
+  testWidgets('первый вход: шаг 4 из 6, «Возбуждено», поля производства', (
     tester,
   ) async {
     await harness.pumpEnforcement(tester);
 
-    expect(find.text('Анкета · шаг 4 из 5'), findsOneWidget);
+    expect(find.text('Анкета · шаг 4 из 6'), findsOneWidget);
     expect(
       tester
           .widget<SegmentedTabs>(find.byType(SegmentedTabs).first)
@@ -105,12 +106,17 @@ void main() {
   testWidgets('«Не знаю» у начальника ОСП и тач-зона ссылки', (tester) async {
     await harness.pumpEnforcement(tester);
     await tester.ensureVisible(find.byType(UnknownAnswerField));
+    // На шаге две ссылки: «Не знаю» и «Проверить в базе ФССП».
+    final unknownLink = find.descendant(
+      of: find.byType(UnknownAnswerField),
+      matching: find.byType(TextLink),
+    );
 
-    final link = tester.getSize(find.byType(TextLink));
+    final link = tester.getSize(unknownLink);
     expect(link.height, greaterThanOrEqualTo(AlgShapes.minTouch));
     expect(link.width, greaterThanOrEqualTo(AlgShapes.minTouch));
 
-    await tester.tap(find.byType(TextLink));
+    await tester.tap(unknownLink);
     await tester.pump();
 
     expect(find.text('Ввести'), findsOneWidget);
@@ -173,7 +179,7 @@ void main() {
     await tester.tap(find.text('Дальше'));
     await tester.pumpAndSettle();
 
-    expect(harness.stepOf(tester), IntakeStep.submissions);
+    expect(harness.stepOf(tester), IntakeStep.debtor);
   });
 
   testWidgets('пустая сумма по «Дальше» — ошибка, шаг не меняется', (
@@ -193,10 +199,33 @@ void main() {
   ) async {
     await harness.pumpEnforcement(tester);
     expect(find.text('Проверяли на сайте ФССП?'), findsOneWidget);
+    expect(find.text('Проверить в базе ФССП'), findsOneWidget);
 
     await selectStatus(tester, 'Не возбуждено');
 
     expect(find.text('Проверяли на сайте ФССП?'), findsNothing);
+    expect(find.text('Проверить в базе ФССП'), findsNothing);
+  });
+
+  testWidgets('«Проверить в базе ФССП» открывает базу, ответ не меняется', (
+    tester,
+  ) async {
+    await harness.pumpEnforcement(tester);
+    final link = find.widgetWithText(TextLink, 'Проверить в базе ФССП');
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSize(link).height,
+      greaterThanOrEqualTo(AlgShapes.minTouch),
+    );
+
+    await tester.tap(link);
+    await tester.pump();
+
+    verify(harness.mocks.links.openFsspDatabase).called(1);
+    verifyNever(harness.mocks.links.openWantedRegistry);
+    expect(harness.session.formOf<EnforcementForm>()?.inFsspDatabase, isNull);
   });
 
   testWidgets('регион: выбор поверх анкеты, название и код, крестик', (

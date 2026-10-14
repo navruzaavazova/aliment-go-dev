@@ -54,6 +54,8 @@ class IntakeHarness {
       (_) async =>
           Result<AppFailure, CatalogSections>.success(CatalogFixture.sections),
     );
+    when(mocks.links.openWantedRegistry).thenAnswer((_) async {});
+    when(mocks.links.openFsspDatabase).thenAnswer((_) async {});
   }
 
   /// Сброс DI — асинхронный: не дождаться его значит получить сброс
@@ -105,6 +107,7 @@ class IntakeHarness {
     Size surfaceSize = intakeSurfaceSize,
     bool disableAnimations = true,
     bool fillDebtAmount = true,
+    bool completeDebtor = true,
   }) async {
     // Шаг после S4.4 без суммы долга анкета не откроет — вернёт на S4.4
     // (`IntakeDraft.resumeStep`). Тестам S4.5 сумма не важна, ставим её;
@@ -113,8 +116,17 @@ class IntakeHarness {
         fillDebtAmount &&
         step.index > IntakeStep.enforcement.index &&
         draft.enforcement.debtAmount == null;
+    // Так же с S4.6: шаг после него без пройденного S4.6 анкета вернёт
+    // на S4.6. [completeDebtor] `false` — проверить сам возврат.
+    final needsDebtor =
+        completeDebtor &&
+        step.index > IntakeStep.debtor.index &&
+        !draft.isCompleted(IntakeStep.debtor);
     final opened = draft.copyWith(
       step: step,
+      completedSteps: needsDebtor
+          ? {...draft.completedSteps, IntakeStep.debtor}
+          : null,
       enforcement: needsDebt
           ? EnforcementDraft.fromJson({
               ...draft.enforcement.toJson(),
@@ -191,6 +203,19 @@ class IntakeHarness {
   }) => pumpStep(
     tester,
     IntakeStep.enforcement,
+    draft: draft,
+    textScale: textScale,
+    surfaceSize: surfaceSize,
+  );
+
+  Future<void> pumpDebtor(
+    WidgetTester tester, {
+    IntakeDraft draft = const IntakeDraft(),
+    double textScale = 1,
+    Size surfaceSize = intakeSurfaceSize,
+  }) => pumpStep(
+    tester,
+    IntakeStep.debtor,
     draft: draft,
     textScale: textScale,
     surfaceSize: surfaceSize,

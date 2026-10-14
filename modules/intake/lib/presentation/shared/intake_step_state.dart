@@ -4,7 +4,7 @@ import 'package:intake/presentation/shared/intake_step_form.dart';
 
 /// Состояние шага анкеты: форма, ошибки по «Дальше» и сохранение в полёте.
 ///
-/// Общее у S4.1–S4.4: шаги отличаются формой [F] и полями [K], а цикл
+/// Общее у S4.1–S4.4 и S4.6: шаги отличаются формой [F] и полями [K], а цикл
 /// «правка → Дальше → ошибки или сохранение» у них один.
 class IntakeStepState<F extends IntakeStepForm<K>, K extends Object>
     extends Equatable {

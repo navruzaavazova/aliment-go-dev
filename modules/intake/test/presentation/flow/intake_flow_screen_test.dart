@@ -7,6 +7,7 @@ import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
+import 'package:intake/presentation/debtor/debtor_view.dart';
 import 'package:intake/presentation/enforcement/enforcement_view.dart';
 import 'package:intake/presentation/flow/intake_motion.dart';
 import 'package:intake/presentation/submissions/submissions_view.dart';
@@ -18,7 +19,8 @@ import '../../support/intake_harness.dart';
 /// Анкета одним экраном (D55): шапка и кнопка стоят, меняется тело шага.
 ///
 /// Опорный шаг — S4.4: с одной суммой долга (обязательна, AG-0024) он
-/// проходит «Дальше», и следующий — S4.5.
+/// проходит «Дальше», следующий — S4.6 «О должнике»; тот проходит пустым,
+/// и за ним — S4.5.
 void main() {
   const withDebt = IntakeDraft(
     enforcement: EnforcementDraft(debtAmount: 100000),
@@ -56,20 +58,33 @@ void main() {
 
       await tapAction(tester, 'Дальше');
 
-      expect(harness.stepOf(tester), IntakeStep.submissions);
+      expect(harness.stepOf(tester), IntakeStep.debtor);
       expect(tester.element(find.byType(ScreenHeader)), same(header));
       expect(tester.element(find.byType(StickyActionBar)), same(bar));
       expect(find.byType(EnforcementView), findsNothing);
+      expect(find.byType(DebtorView), findsOneWidget);
+      expect(find.text('О должнике'), findsOneWidget);
+      expect(find.text('Анкета · шаг 5 из 6'), findsOneWidget);
+      expect(progress(tester), IntakeStep.debtor.progress);
+    });
+
+    testWidgets('S4.6 пустым → S4.5: шаг 6 из 6, прогресс 1', (tester) async {
+      await harness.pumpDebtor(tester, draft: withDebt);
+
+      await tapAction(tester, 'Дальше');
+
+      expect(harness.stepOf(tester), IntakeStep.submissions);
+      expect(find.byType(DebtorView), findsNothing);
       expect(find.byType(SubmissionsView), findsOneWidget);
       expect(find.text('Что уже подавалось'), findsOneWidget);
-      expect(find.text('Анкета · шаг 5 из 5'), findsOneWidget);
+      expect(find.text('Анкета · шаг 6 из 6'), findsOneWidget);
       expect(progress(tester), 1);
     });
 
     testWidgets('S4.5 — подпись кнопки «Ничего не подавали — к ситуации»', (
       tester,
     ) async {
-      await harness.pumpEnforcement(tester, draft: withDebt);
+      await harness.pumpDebtor(tester, draft: withDebt);
 
       await tapAction(tester, 'Дальше');
 
@@ -104,7 +119,7 @@ void main() {
       await harness.pumpStep(tester, IntakeStep.writ, disableAnimations: false);
 
       expect(find.text('Исполнительный документ'), findsOneWidget);
-      expect(find.text('Анкета · шаг 3 из 5'), findsOneWidget);
+      expect(find.text('Анкета · шаг 3 из 6'), findsOneWidget);
       expect(tester.hasRunningAnimations, isFalse);
     });
   });
@@ -137,6 +152,29 @@ void main() {
       expect(harness.stepOf(tester), IntakeStep.enforcement);
       expect(find.text('ОСП по ЦАО'), findsOneWidget);
       expect(harness.router.closeCalls, 0);
+    });
+
+    testWidgets('с S4.5 — S4.6 с введённым, с S4.6 — S4.4', (tester) async {
+      await harness.pumpDebtor(tester, draft: withDebt);
+      await tester.tap(find.text('Пенсионер'));
+      await tapAction(tester, 'Дальше');
+      expect(harness.stepOf(tester), IntakeStep.submissions);
+
+      await tester.tap(find.byType(IconCircleButton));
+      await tester.pumpAndSettle();
+
+      expect(harness.stepOf(tester), IntakeStep.debtor);
+      expect(
+        tester
+            .widget<FilterPill>(find.widgetWithText(FilterPill, 'Пенсионер'))
+            .selected,
+        isTrue,
+      );
+
+      await tester.tap(find.byType(IconCircleButton));
+      await tester.pumpAndSettle();
+
+      expect(harness.stepOf(tester), IntakeStep.enforcement);
     });
 
     testWidgets('с S4.1 — выход из анкеты, шаг не меняется', (tester) async {
@@ -173,7 +211,7 @@ void main() {
       saving.complete(const Result.success(null));
       await tester.pumpAndSettle();
 
-      expect(harness.stepOf(tester), IntakeStep.submissions);
+      expect(harness.stepOf(tester), IntakeStep.debtor);
       expect(
         tester.widget<AppButton>(find.byType(AppButton).last).isLoading,
         isFalse,
@@ -195,7 +233,7 @@ void main() {
 
       saving.complete(const Result.success(null));
       await tester.pumpAndSettle();
-      expect(harness.stepOf(tester), IntakeStep.submissions);
+      expect(harness.stepOf(tester), IntakeStep.debtor);
     });
   });
 
@@ -227,6 +265,69 @@ void main() {
     });
   });
 
+  group('возврат на S4.6 (AG-0025)', () {
+    const beforeDebtorStep = {
+      IntakeStep.parties,
+      IntakeStep.children,
+      IntakeStep.writ,
+      IntakeStep.enforcement,
+    };
+
+    testWidgets('старый черновик на S4.5 без S4.6 открывается на S4.6', (
+      tester,
+    ) async {
+      await harness.pumpStep(
+        tester,
+        IntakeStep.submissions,
+        draft: const IntakeDraft(completedSteps: beforeDebtorStep),
+        completeDebtor: false,
+      );
+
+      expect(harness.stepOf(tester), IntakeStep.debtor);
+      expect(find.text('Анкета · шаг 5 из 6'), findsOneWidget);
+
+      await tapAction(tester, 'Дальше');
+
+      expect(harness.stepOf(tester), IntakeStep.submissions);
+      expect(harness.router.situationCalls, 0);
+    });
+
+    testWidgets('без суммы долга и без S4.6 — сначала S4.4, с него на S4.6', (
+      tester,
+    ) async {
+      await harness.pumpStep(
+        tester,
+        IntakeStep.submissions,
+        draft: const IntakeDraft(completedSteps: beforeDebtorStep),
+        fillDebtAmount: false,
+        completeDebtor: false,
+      );
+      expect(harness.stepOf(tester), IntakeStep.enforcement);
+
+      final amount = find.descendant(
+        of: find.byType(AmountField),
+        matching: find.byType(EditableText),
+      );
+      await tester.ensureVisible(amount);
+      await tester.enterText(amount, '100000');
+      await tapAction(tester, 'Дальше');
+
+      expect(harness.stepOf(tester), IntakeStep.debtor);
+    });
+
+    testWidgets('S4.6 пройден — черновик открывается на S4.5', (tester) async {
+      await harness.pumpStep(
+        tester,
+        IntakeStep.submissions,
+        draft: const IntakeDraft(
+          completedSteps: {...beforeDebtorStep, IntakeStep.debtor},
+        ),
+      );
+
+      expect(harness.stepOf(tester), IntakeStep.submissions);
+    });
+  });
+
   group('движение', () {
     testWidgets('вперёд: старое тело уходит влево, новое приходит справа', (
       tester,
@@ -245,13 +346,13 @@ void main() {
       await tester.pump(IntakeMotion.step ~/ 2);
 
       final leaving = tester.getTopLeft(find.byType(EnforcementView)).dx;
-      final coming = tester.getTopLeft(find.byType(SubmissionsView)).dx;
+      final coming = tester.getTopLeft(find.byType(DebtorView)).dx;
       expect(leaving, inExclusiveRange(-width, 0));
       expect(coming, inExclusiveRange(0, width));
 
       await tester.pumpAndSettle();
       expect(find.byType(EnforcementView), findsNothing);
-      expect(tester.getTopLeft(find.byType(SubmissionsView)).dx, 0);
+      expect(tester.getTopLeft(find.byType(DebtorView)).dx, 0);
     });
 
     testWidgets('назад: зеркально', (tester) async {
@@ -270,7 +371,7 @@ void main() {
         tester.getTopLeft(find.byType(SubmissionsView)).dx,
         greaterThan(0),
       );
-      expect(tester.getTopLeft(find.byType(EnforcementView)).dx, lessThan(0));
+      expect(tester.getTopLeft(find.byType(DebtorView)).dx, lessThan(0));
       await tester.pumpAndSettle();
     });
 
@@ -295,7 +396,7 @@ void main() {
         tester.widget<AppButton>(find.byType(AppButton).last).isLoading,
         isFalse,
       );
-      expect(find.byType(EnforcementView), findsNothing);
+      expect(find.byType(DebtorView), findsNothing);
     });
   });
 
