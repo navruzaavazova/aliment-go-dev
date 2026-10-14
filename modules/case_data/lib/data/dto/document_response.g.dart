@@ -43,13 +43,26 @@ MissingFieldDto _$MissingFieldDtoFromJson(Map<String, dynamic> json) =>
       hint: json['hint'] as String?,
       group: json['group'] as String?,
       affectsParagraph: json['affects_paragraph'] as String?,
+      maxLength: (json['max_length'] as num?)?.toInt(),
+      notice: $enumDecodeNullable(
+        _$MissingFieldNoticeDtoEnumMap,
+        json['notice'],
+        unknownValue: MissingFieldNoticeDto.unknown,
+      ),
     );
 
 const _$MissingFieldKindDtoEnumMap = {
   MissingFieldKindDto.text: 'text',
+  MissingFieldKindDto.multiline: 'multiline',
   MissingFieldKindDto.date: 'date',
   MissingFieldKindDto.number: 'number',
   MissingFieldKindDto.unknown: 'unknown',
+};
+
+const _$MissingFieldNoticeDtoEnumMap = {
+  MissingFieldNoticeDto.ufsspInstruction: 'ufssp_instruction',
+  MissingFieldNoticeDto.documentOnly: 'document_only',
+  MissingFieldNoticeDto.unknown: 'unknown',
 };
 
 FileLinkDto _$FileLinkDtoFromJson(Map<String, dynamic> json) => FileLinkDto(

@@ -33,6 +33,7 @@ extension MissingFieldMapper on MissingFieldDto {
     isRequired: isRequired,
     kind: switch (kind) {
       MissingFieldKindDto.text => MissingFieldKind.text,
+      MissingFieldKindDto.multiline => MissingFieldKind.multiline,
       MissingFieldKindDto.date => MissingFieldKind.date,
       MissingFieldKindDto.number => MissingFieldKind.number,
       MissingFieldKindDto.unknown => MissingFieldKind.unknown,
@@ -40,6 +41,14 @@ extension MissingFieldMapper on MissingFieldDto {
     group: group,
     affectsParagraph: affectsParagraph,
     isTransient: isTransient,
+    maxLength: maxLength,
+    notice: switch (notice) {
+      null => null,
+      MissingFieldNoticeDto.ufsspInstruction =>
+        MissingFieldNotice.ufsspInstruction,
+      MissingFieldNoticeDto.documentOnly => MissingFieldNotice.documentOnly,
+      MissingFieldNoticeDto.unknown => MissingFieldNotice.unknown,
+    },
   );
 }
 
