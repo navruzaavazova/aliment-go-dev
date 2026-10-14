@@ -1341,6 +1341,10 @@ Yandex Serverless Containers — стабильнее из РФ, но registry �
 - **Повтор хода разбирает новые формы:** `TurnMapper` поднимает из `turn.input.answers` объект
   `{status, period}` и объект `fields`; `Period` (`from`, `to`) по-прежнему не поднимается — клиент его
   не шлёт.
+- **ПДн ответа `fields` живут и в `turn.input`** (ревью AG-0027): `Turn.input` хранит ответы хода
+  как есть, клиент поднимает их оттуда для «Повторить» (`TurnMapper`). Правило «`clarifications` без
+  значения» убирает ПДн из фактов и из модели, но не из хода: бэкенду — хранить `turn.input` с
+  `fields` как ПДн, не писать в логи, ⏳ Q59.
 - **`AnswerValue.oneOf` без пересечений** (ревью AG-0027): у ветки `fields` запрещены ключи `status`,
   `period`, `from`, `to` (`propertyNames`), то же — у `QuestionField.key`; пустой объект — не ответ
   (`minProperties: 1`). Без этого `{status: no, period: null}` совпадал и с `FollowUpAnswer`, и с
