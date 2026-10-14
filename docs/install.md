@@ -299,6 +299,8 @@ iOS: запрос на IP в локальной сети без исключен
 | `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `need_info` | ход `mock-need-info`: S6 → S7, раунд 1 (`q5_1`, `q7_2`, `q7_3`) |
 | `POST cases/{case_id}/turns` (S7) | ответы на раунд 1 (первый — `q5_1`) | ход `mock-need-info-2`: S6 → S7, раунд 2 — `single` и три типа без поля |
 | `POST cases/{case_id}/turns` (S7) | ответы на раунд 2 | ход `mock-ready` → план S8 |
+| `POST cases/{case_id}/turns` (S5, AG-0027) | текст ситуации содержит `group2` | ход `mock-need-info-g2`: S6 → S7 группы 2 (D66) — работодатель (`q5_7`, поля), больничные и вычеты (`q5_9`, `q5_10`, «Да» раскрывает период годами), исключения правила 10 (`q5_13`, «Ничего из этого») |
+| `POST cases/{case_id}/turns` (S7, AG-0027) | ответы на раунд 1 группы 2 (первый — `q5_7`) | ход `mock-need-info-g2-2`: S6 → S7, раунд 2 — вид пенсии, аренда, имущество в другом регионе; ответы на него — `mock-ready` |
 | `POST cases/{case_id}/turns` (S5) | — (любой другой текст) | ход `mock-ready` → S8: план с документами, группы «сейчас», «потом», «если», строка «Нужны данные» и документ без шаблона |
 | `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `wait` | ход `mock-ready-wait` → S8-wait: документов нет, «ОТВЕТ ДО 12 ОКТЯБРЯ» от подачи в деле |
 | `POST cases/{case_id}/turns` (S5) | текст содержит `stop` / `stop_scope` / `stop_appeal` | S8-stop: `abroad` / `out_of_scope` / `appeal_cassation` |
@@ -327,11 +329,11 @@ iOS: запрос на IP в локальной сети без исключен
 | `GET documents/{document_id}/file` (S9) | `document_id` = `gone` / `not-ready` | новая ссылка; 404 `document_not_found` / 409 `document_not_ready` |
 | `GET files/{name}` | — | заглушка .docx; 403 протухшей ссылки — флажок «по умолчанию» |
 | `POST …/documents/…` | — | частичный сбой «Скачать все» (`pet_property_financial_check` — `missing_fields`) и 500 — флажок «по умолчанию» |
-| `GET question-bank` (S7) | — | банк-заглушка по architecture §7.4; «не удалось показать вопросы» — флажок «по умолчанию» на запасном 500 и очистка данных приложения (банк в кэше) |
+| `GET question-bank` (S7) | — | банк-заглушка `mock-2` по architecture §7.4, с вопросами группы 2 q5_7…q5_13 (AG-0027); «не удалось показать вопросы» — флажок «по умолчанию» на запасном 500 и очистка данных приложения (банк в кэше) |
 | `POST cases`, `PATCH …/facts`, `POST …/turns` | — | 401 `unauthorized` — флажок «по умолчанию» на этом ответе |
 | любой | — | 500 — флажок «по умолчанию» на запасном ответе роута; нет сети — остановить Mockoon |
 
-Ходы `mock-need-info`, `mock-need-info-2`, `mock-ready`, `mock-ready-v2`, `mock-ready-wait` и `mock-stop*`
+Ходы `mock-need-info`, `mock-need-info-2`, `mock-need-info-g2`, `mock-need-info-g2-2`, `mock-ready`, `mock-ready-v2`, `mock-ready-wait` и `mock-stop*`
 отвечают по номеру запроса: 1–3 — `processing` по стадиям, дальше всегда итог — S7 и S8
 перечитывают тот же ход. Стадии на S6 видны только
 в первом прогоне; заново — перезапуск окружения Mockoon.
