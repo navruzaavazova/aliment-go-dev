@@ -5,6 +5,7 @@ import 'package:common_base/localization.dart';
 import 'package:common_base/utils.dart';
 import 'package:documents/domain/entities/document_passport.dart';
 import 'package:documents/domain/entities/document_target.dart';
+import 'package:documents/domain/services/document_links.dart';
 import 'package:documents/presentation/bloc/document_bloc.dart';
 import 'package:documents/presentation/widgets/document_fields_form.dart';
 import 'package:documents/presentation/widgets/document_passport_card.dart';
@@ -23,10 +24,14 @@ import 'package:ui_kit/ui_kit.dart';
 ///
 /// Пока собирается, поля и «Назад» заблокированы. Ошибки сборки
 /// и скачивания — тосты над липкой панелью, введённое остаётся.
+///
+/// Плашки над группами полей — по `notice` (D65): инструкция ГУФССП
+/// с «Открыть сайт» ([links]) и «Попадёт только в этот документ».
 class DocumentView extends StatefulWidget {
-  const DocumentView({required this.router, super.key});
+  const DocumentView({required this.router, required this.links, super.key});
 
   final DocumentRouter router;
+  final DocumentLinks links;
 
   @override
   State<DocumentView> createState() => _DocumentViewState();
@@ -182,6 +187,8 @@ class _DocumentViewState extends State<DocumentView>
                         passport: passport,
                         controllerOf: _controllerOf,
                         onEvent: add,
+                        onOpenRegionSite: (site) =>
+                            unawaited(widget.links.openRegionSite(site)),
                       ),
                       (_, null) => const SizedBox.shrink(),
                     },
@@ -329,12 +336,14 @@ class _DocumentContent extends StatelessWidget {
     required this.passport,
     required this.controllerOf,
     required this.onEvent,
+    required this.onOpenRegionSite,
   });
 
   final DocumentState state;
   final DocumentPassport passport;
   final TextEditingController Function(String field) controllerOf;
   final ValueChanged<DocumentEvent> onEvent;
+  final ValueChanged<Uri> onOpenRegionSite;
 
   @override
   Widget build(BuildContext context) {
@@ -365,6 +374,8 @@ class _DocumentContent extends StatelessWidget {
               onChanged: (field, text) =>
                   onEvent(DocumentFieldChanged(field: field, text: text)),
               isLocked: phase == DocumentPhase.building,
+              regionSite: state.regionSite,
+              onOpenRegionSite: onOpenRegionSite,
             ),
           if (hasForm && state.isPii)
             InfoBanner(

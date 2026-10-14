@@ -103,6 +103,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
           :final item,
           :final caseTitle,
           :final fields,
+          :final regionSite,
         ) =>
           emit(
             state.copyWith(
@@ -111,6 +112,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
               item: item,
               caseTitle: caseTitle,
               fields: fields,
+              regionSite: () => regionSite,
             ),
           ),
         DocumentRendered(

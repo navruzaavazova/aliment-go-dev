@@ -1404,6 +1404,102 @@
   "@intakeSubmissionRejected": {
     "description": "S4.5b из S9: тост — 422 не по полям формы, без «Повторить». Черновик — ⏳ Q24 (AG-0022)."
   },
+  "intakeSubmissionTrackingNumberLabel": "Почтовый идентификатор · необязательно",
+  "@intakeSubmissionTrackingNumberLabel": {
+    "description": "S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами. Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionTrackingNumberHint": "14 цифр с чека или уведомления",
+  "@intakeSubmissionTrackingNumberHint": {
+    "description": "S4.5b (AG-0026): плейсхолдер поля почтового идентификатора. Черновик — ⏳ Q55."
+  },
+  "intakeErrorTrackingNumberInvalid": "Нужно 14 цифр",
+  "@intakeErrorTrackingNumberInvalid": {
+    "description": "S4.5b (AG-0026): идентификатор не пустой и не 14 цифр. Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionDocKindLabel": "Вид ответа · необязательно",
+  "@intakeSubmissionDocKindLabel": {
+    "description": "S4.5b (AG-0026, D65): подпись чипов вида документа ответа — при отписке и отказе. Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionDocKindRuling": "Постановление",
+  "@intakeSubmissionDocKindRuling": {
+    "description": "S4.5b: response_doc_kind ruling (ответ клиента 10)."
+  },
+  "intakeSubmissionDocKindCertificate": "Справка",
+  "@intakeSubmissionDocKindCertificate": {
+    "description": "S4.5b: response_doc_kind certificate (ответ клиента 10)."
+  },
+  "intakeSubmissionDocKindNotice": "Уведомление",
+  "@intakeSubmissionDocKindNotice": {
+    "description": "S4.5b: response_doc_kind notice (ответ клиента 10)."
+  },
+  "intakeSubmissionDocKindOther": "Иной ответ",
+  "@intakeSubmissionDocKindOther": {
+    "description": "S4.5b: response_doc_kind other. Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionNumberLabel": "Номер документа · необязательно",
+  "@intakeSubmissionNumberLabel": {
+    "description": "S4.5b (AG-0026, D65): подпись поля номера документа ответа — при любом ответе, кроме «Ответа пока нет». Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionNumberHint": "Например, 77001/26/558812",
+  "@intakeSubmissionNumberHint": {
+    "description": "S4.5b (AG-0026): плейсхолдер поля номера документа ответа. Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionEssenceLabel": "Суть ответа · необязательно",
+  "@intakeSubmissionEssenceLabel": {
+    "description": "S4.5b (AG-0026, D65): подпись поля сути ответа — при отписке и отказе. Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionEssenceHint": "Выберите из списка",
+  "@intakeSubmissionEssenceHint": {
+    "description": "S4.5b (AG-0026): пустое поле сути ответа. Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionEssenceSheetTitle": "Суть ответа",
+  "@intakeSubmissionEssenceSheetTitle": {
+    "description": "S4.5b (AG-0026): заголовок листа выбора сути ответа. Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionEssenceClear": "Сбросить суть ответа",
+  "@intakeSubmissionEssenceClear": {
+    "description": "S4.5b (AG-0026): подпись крестика у выбранной сути ответа для скринридера."
+  },
+  "intakeSubmissionEssenceClose": "Закрыть",
+  "@intakeSubmissionEssenceClose": {
+    "description": "S4.5b (AG-0026): крестик листа выбора сути ответа для скринридера."
+  },
+  "intakeSubmissionEssenceRefuseDebtCalc": "Отказ в расчёте задолженности",
+  "@intakeSubmissionEssenceRefuseDebtCalc": {
+    "description": "S4.5b: response_essence refuse_debt_calc — список клиента 🔒 (ответ 10)."
+  },
+  "intakeSubmissionEssenceRefuseAccountArrest": "Отказ в аресте счетов",
+  "@intakeSubmissionEssenceRefuseAccountArrest": {
+    "description": "S4.5b: response_essence refuse_account_arrest — список клиента 🔒 (ответ 10)."
+  },
+  "intakeSubmissionEssenceRefuseSpecialRightLimit": "Отказ в ограничении специального права",
+  "@intakeSubmissionEssenceRefuseSpecialRightLimit": {
+    "description": "S4.5b: response_essence refuse_special_right_limit — список клиента 🔒 (ответ 10)."
+  },
+  "intakeSubmissionEssenceRefuseAccountingCheck": "Отказ в проверке бухгалтерии",
+  "@intakeSubmissionEssenceRefuseAccountingCheck": {
+    "description": "S4.5b: response_essence refuse_accounting_check — список клиента 🔒 (ответ 10)."
+  },
+  "intakeSubmissionEssenceRefuseAddressVisit": "Отказ в выходе по адресу",
+  "@intakeSubmissionEssenceRefuseAddressVisit": {
+    "description": "S4.5b: response_essence refuse_address_visit — список клиента 🔒 (ответ 10)."
+  },
+  "intakeSubmissionEssenceRefuseSearch": "Отказ в розыске",
+  "@intakeSubmissionEssenceRefuseSearch": {
+    "description": "S4.5b: response_essence refuse_search — список клиента 🔒 (ответ 10)."
+  },
+  "intakeSubmissionEssenceRefuseAdminLiability": "Отказ в привлечении к административной ответственности",
+  "@intakeSubmissionEssenceRefuseAdminLiability": {
+    "description": "S4.5b: response_essence refuse_admin_liability — список клиента 🔒 (ответ 10)."
+  },
+  "intakeSubmissionEssenceOther": "Иное",
+  "@intakeSubmissionEssenceOther": {
+    "description": "S4.5b: response_essence other — свой текст (ответ 10)."
+  },
+  "intakeSubmissionEssenceTextHint": "Своими словами, что ответил пристав",
+  "@intakeSubmissionEssenceTextHint": {
+    "description": "S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», до 300 символов. Черновик — ⏳ Q55."
+  },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
     "description": "Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
@@ -2060,6 +2156,18 @@
   "documentPiiBanner": "Данные попадут только в этот документ и не сохраняются в приложении.",
   "@documentPiiBanner": {
     "description": "S9 (SPEC AG-0021 §7): плашка реквизитов взыскателя (S9-pii). ⏳ ответ клиента 15."
+  },
+  "documentUfsspBanner": "Адрес и руководитель ГУФССП — не те, что у ОСП. Сайт ГУФССП региона (адрес оканчивается на fssp.gov.ru): меню → «Руководство» → «Руководство Главного управления». Адрес — меню → «Контакты» → «Перейти к разделу».",
+  "@documentUfsspBanner": {
+    "description": "S9 (AG-0026, D65): плашка над группой полей ГУФССП (notice ufssp_instruction) — сокращённая инструкция клиента (ответ 3). Сокращение — черновик ⏳ Q55."
+  },
+  "documentUfsspOpenSite": "Открыть сайт",
+  "@documentUfsspOpenSite": {
+    "description": "S9 (AG-0026): действие плашки ГУФССП — сайт ГУФССП региона из анкеты во внешнем браузере. Черновик ⏳ Q55."
+  },
+  "documentOnlyBanner": "Попадёт только в этот документ.",
+  "@documentOnlyBanner": {
+    "description": "S9 (AG-0026, D65): плашка lock над группой полей с notice document_only — новые обстоятельства о должнике; в факты и модель не попадают (ответ 11). Черновик ⏳ Q55."
   },
   "documentWaitTitle": "Шаблона пока нет",
   "@documentWaitTitle": {

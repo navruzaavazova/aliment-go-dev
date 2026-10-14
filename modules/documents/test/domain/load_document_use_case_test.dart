@@ -94,6 +94,32 @@ void main() {
     );
   });
 
+  test(
+    'missing_fields — сайт ГУФССП по региону дела; без региона — null',
+    () async {
+      whenRender().thenAnswer(
+        (_) async =>
+            RenderedDocumentMissingFields(DocumentFixture.arrestFields),
+      );
+      when(() => caseRepository.getCase(caseId: target.caseId)).thenAnswer(
+        (_) async => DocumentFixture.caseEntity(
+          enforcement: const Enforcement(region: '54'),
+        ),
+      );
+
+      final withRegion = await load() as DocumentNeedsFields;
+      expect(withRegion.regionSite, DocumentFixture.regionSite);
+
+      when(() => caseRepository.getCase(caseId: target.caseId)).thenAnswer(
+        (_) async =>
+            DocumentFixture.caseEntity(enforcement: const Enforcement()),
+      );
+
+      final noRegion = await load() as DocumentNeedsFields;
+      expect(noRegion.regionSite, isNull);
+    },
+  );
+
   test('ready — собранный файл', () async {
     whenRender().thenAnswer(
       (_) async => RenderedDocumentReady(

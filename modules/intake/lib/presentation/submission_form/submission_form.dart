@@ -9,7 +9,17 @@ import 'package:reference/reference.dart';
 
 /// Поля формы подачи в порядке экрана — по ним встаёт ошибка и идёт
 /// прокрутка.
-enum SubmissionField { submittedAt, deliveredAt, response, responseAt }
+enum SubmissionField {
+  submittedAt,
+  deliveredAt,
+  trackingNumber,
+  response,
+  responseAt,
+  responseDocKind,
+  responseNumber,
+  responseEssence,
+  responseEssenceText,
+}
 
 /// Форма подачи S4.5b (SPEC §3–§5): что введено, как есть — даты строками.
 ///
@@ -23,6 +33,10 @@ enum SubmissionField { submittedAt, deliveredAt, response, responseAt }
 /// Ответ — один; `null` — не выбран. У документов по 5.35.1 КоАП и 157 УК
 /// вместо «Отказ» — два вида отказа (D59). Отметка из плана ответа не
 /// спрашивает ([asksResponse]): документ только что подан (SPEC AG-0022 §1).
+///
+/// Реквизиты ответа для жалобы (D65): почтовый идентификатор — почтой;
+/// под «Дата ответа» — вид документа и суть (при отписке и отказе), номер
+/// (при любом ответе). Все необязательны; скрытое уходит `null`.
 class SubmissionForm extends Equatable {
   const SubmissionForm({
     required this.templateId,
@@ -31,9 +45,14 @@ class SubmissionForm extends Equatable {
     this.channel = SubmissionChannel.inPerson,
     this.submittedAt = '',
     this.deliveredAt = '',
+    this.trackingNumber = '',
     this.response = SubmissionResponse.none,
     this.refusalKind,
     this.responseAt = '',
+    this.responseDocKind,
+    this.responseNumber = '',
+    this.responseEssence,
+    this.responseEssenceText = '',
     this.isSplitWithoutCategory = false,
     this.asksResponse = true,
     this.notBefore,
@@ -77,6 +96,7 @@ class SubmissionForm extends Equatable {
       submittedAt: DateInput.format(submission.submittedAt),
       // Лично вручено в день подачи — отдельного поля нет.
       deliveredAt: isPost ? _dateText(submission.deliveredAt) : '',
+      trackingNumber: isPost ? submission.trackingNumber ?? '' : '',
       response: switch (submission.response) {
         // Ответа по существу в форме нет (SPEC §7.1) — ответ не выбран.
         SubmissionResponse.reply || SubmissionResponse.unknown => null,
@@ -91,8 +111,49 @@ class SubmissionForm extends Equatable {
       // форма не отметила бы ни один ответ, а сохранение стёрло бы вид.
       isSplitWithoutCategory: submission.refusalKind != null,
       responseAt: _dateText(submission.responseAt),
+      responseDocKind: switch (submission.responseDocKind) {
+        ResponseDocKind.unknown => null,
+        final kind => kind,
+      },
+      responseNumber: submission.responseNumber ?? '',
+      responseEssence: switch (submission.responseEssence) {
+        ResponseEssence.unknown => null,
+        final essence => essence,
+      },
+      responseEssenceText: submission.responseEssenceText ?? '',
     );
   }
+
+  /// Виды документа ответа в порядке экрана (ответ клиента 10).
+  static const List<ResponseDocKind> docKinds = <ResponseDocKind>[
+    ResponseDocKind.ruling,
+    ResponseDocKind.certificate,
+    ResponseDocKind.notice,
+    ResponseDocKind.other,
+  ];
+
+  /// Суть ответа — список клиента 🔒 в его порядке, «Иное» последним.
+  static const List<ResponseEssence> essences = <ResponseEssence>[
+    ResponseEssence.refuseDebtCalc,
+    ResponseEssence.refuseAccountArrest,
+    ResponseEssence.refuseSpecialRightLimit,
+    ResponseEssence.refuseAccountingCheck,
+    ResponseEssence.refuseAddressVisit,
+    ResponseEssence.refuseSearch,
+    ResponseEssence.refuseAdminLiability,
+    ResponseEssence.other,
+  ];
+
+  /// Длина почтового идентификатора — ровно столько цифр.
+  static const int trackingNumberLength = 14;
+
+  /// Предел номера документа ответа — контракт.
+  static const int responseNumberMaxLength = 50;
+
+  /// Предел текста сути при «Иное» — контракт.
+  static const int responseEssenceTextMaxLength = 300;
+
+  static final RegExp _trackingNumberPattern = RegExp(r'^\d{14}$');
 
   /// Вкладки «Лично под штамп · Почтой» по порядку.
   static const List<SubmissionChannel> channels = <SubmissionChannel>[
@@ -117,9 +178,24 @@ class SubmissionForm extends Equatable {
   /// Дата вручения — только почтой; пустая — письмо ещё в пути.
   final String deliveredAt;
 
+  /// Почтовый идентификатор — только почтой, как введён.
+  final String trackingNumber;
+
   final SubmissionResponse? response;
   final RefusalKind? refusalKind;
   final String responseAt;
+
+  /// Вид документа ответа; `null` — не выбран.
+  final ResponseDocKind? responseDocKind;
+
+  /// Номер документа ответа, как введён.
+  final String responseNumber;
+
+  /// Суть ответа из списка клиента; `null` — не выбрана.
+  final ResponseEssence? responseEssence;
+
+  /// Суть своими словами — при «Иное».
+  final String responseEssenceText;
 
   /// Блок «Что получили в ответ» есть; из плана — нет, ответ `none`.
   final bool asksResponse;
@@ -185,20 +261,56 @@ class SubmissionForm extends Equatable {
   bool get showsResponseAt =>
       response != null && response != SubmissionResponse.none;
 
+  /// «Почтовый идентификатор» — только почтой.
+  bool get showsTrackingNumber => isPost;
+
+  /// «Вид ответа» и «Суть ответа» — при отписке и отказе: у них есть
+  /// документ, на который жалуются.
+  bool get showsDocKindAndEssence =>
+      response == SubmissionResponse.formalReply ||
+      response == SubmissionResponse.refusal;
+
+  /// «Номер документа» — при любом ответе, кроме «Ответа пока нет».
+  bool get showsResponseNumber => showsResponseAt;
+
+  /// Текст сути — при сути «Иное».
+  bool get showsResponseEssenceText =>
+      showsDocKindAndEssence && responseEssence == ResponseEssence.other;
+
   String textOf(SubmissionField field) => switch (field) {
     SubmissionField.submittedAt => submittedAt,
     SubmissionField.deliveredAt => deliveredAt,
+    SubmissionField.trackingNumber => trackingNumber,
     SubmissionField.responseAt => responseAt,
-    SubmissionField.response => '',
+    SubmissionField.responseNumber => responseNumber,
+    SubmissionField.responseEssenceText => responseEssenceText,
+    SubmissionField.response ||
+    SubmissionField.responseDocKind ||
+    SubmissionField.responseEssence => '',
   };
 
-  SubmissionForm withDate(SubmissionField field, String text) =>
+  /// Текстовое поле [field] как введено; поля выбора не меняет.
+  SubmissionForm withText(SubmissionField field, String text) =>
       switch (field) {
         SubmissionField.submittedAt => _copy(submittedAt: text),
         SubmissionField.deliveredAt => _copy(deliveredAt: text),
+        SubmissionField.trackingNumber => _copy(trackingNumber: text),
         SubmissionField.responseAt => _copy(responseAt: text),
-        SubmissionField.response => this,
+        SubmissionField.responseNumber => _copy(responseNumber: text),
+        SubmissionField.responseEssenceText => _copy(responseEssenceText: text),
+        SubmissionField.response ||
+        SubmissionField.responseDocKind ||
+        SubmissionField.responseEssence => this,
       };
+
+  /// Вид документа ответа; `null` — выбор снят повторным нажатием.
+  SubmissionForm withDocKind(ResponseDocKind? value) =>
+      _copy(responseDocKind: () => value);
+
+  /// Суть ответа; `null` — сброшена крестиком. Текст «Иное» не стирается:
+  /// вернулись к «Иное» — он на месте, иначе уйдёт `null`.
+  SubmissionForm withEssence(ResponseEssence? value) =>
+      _copy(responseEssence: () => value);
 
   /// Даты не стираются (SPEC §3).
   SubmissionForm withChannel(SubmissionChannel value) => _copy(channel: value);
@@ -223,9 +335,14 @@ class SubmissionForm extends Equatable {
       channel: channel,
       submittedAt: submittedAt,
       deliveredAt: deliveredAt,
+      trackingNumber: trackingNumber,
       response: normalized.response,
       refusalKind: normalized.refusalKind,
       responseAt: responseAt,
+      responseDocKind: responseDocKind,
+      responseNumber: responseNumber,
+      responseEssence: responseEssence,
+      responseEssenceText: responseEssenceText,
       asksResponse: asksResponse,
       notBefore: notBefore,
     );
@@ -233,7 +350,8 @@ class SubmissionForm extends Equatable {
 
   /// Ошибки по «Сохранить подачу» в порядке полей (SPEC §5). Скрытые поля
   /// не проверяются: дата вручения лично, дата ответа без ответа. Пустая
-  /// дата вручения почтой — не ошибка: письмо в пути (D63).
+  /// дата вручения почтой — не ошибка: письмо в пути (D63). Реквизиты
+  /// ответа необязательны; идентификатор, если введён, — 14 цифр (D65).
   Map<SubmissionField, IntakeError> validate({required DateTime today}) {
     final submittedAtError =
         IntakeInput.dateError(
@@ -269,6 +387,7 @@ class SubmissionForm extends Equatable {
     return {
       SubmissionField.submittedAt: ?submittedAtError,
       SubmissionField.deliveredAt: ?deliveredAtError,
+      SubmissionField.trackingNumber: ?_trackingNumberError(),
       SubmissionField.response: ?(asksResponse ? _answerError() : null),
       SubmissionField.responseAt: ?responseAtError,
     };
@@ -288,10 +407,28 @@ class SubmissionForm extends Equatable {
       submittedAt: sent,
       channel: channel,
       deliveredAt: isPost ? IntakeInput.date(deliveredAt) : sent,
+      trackingNumber: showsTrackingNumber ? _nonBlank(trackingNumber) : null,
       response: response ?? SubmissionResponse.none,
       responseAt: showsResponseAt ? IntakeInput.date(responseAt) : null,
       refusalKind: isRefusal && isRefusalSplit ? refusalKind : null,
+      responseDocKind: showsDocKindAndEssence ? responseDocKind : null,
+      responseNumber: showsResponseNumber ? _nonBlank(responseNumber) : null,
+      responseEssence: showsDocKindAndEssence ? responseEssence : null,
+      responseEssenceText: showsResponseEssenceText
+          ? _nonBlank(responseEssenceText)
+          : null,
     );
+  }
+
+  /// Идентификатор, если введён, — ровно 14 цифр: письмо в ОСП
+  /// внутреннее, другого формата не бывает (D65).
+  IntakeError? _trackingNumberError() {
+    final text = trackingNumber.trim();
+    if (!showsTrackingNumber || text.isEmpty) return null;
+
+    return _trackingNumberPattern.hasMatch(text)
+        ? null
+        : IntakeError.trackingNumberInvalid;
   }
 
   IntakeError? _beforePlanError() {
@@ -334,13 +471,25 @@ class SubmissionForm extends Equatable {
   static String _dateText(DateTime? date) =>
       date == null ? '' : DateInput.format(date);
 
+  /// Пустая строка — `null`: в фактах нет пустых реквизитов.
+  static String? _nonBlank(String text) {
+    final trimmed = text.trim();
+
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
   SubmissionForm _copy({
     SubmissionChannel? channel,
     String? submittedAt,
     String? deliveredAt,
+    String? trackingNumber,
     SubmissionResponse? Function()? response,
     RefusalKind? Function()? refusalKind,
     String? responseAt,
+    ResponseDocKind? Function()? responseDocKind,
+    String? responseNumber,
+    ResponseEssence? Function()? responseEssence,
+    String? responseEssenceText,
   }) => SubmissionForm(
     templateId: templateId,
     id: id,
@@ -348,9 +497,18 @@ class SubmissionForm extends Equatable {
     channel: channel ?? this.channel,
     submittedAt: submittedAt ?? this.submittedAt,
     deliveredAt: deliveredAt ?? this.deliveredAt,
+    trackingNumber: trackingNumber ?? this.trackingNumber,
     response: response == null ? this.response : response(),
     refusalKind: refusalKind == null ? this.refusalKind : refusalKind(),
     responseAt: responseAt ?? this.responseAt,
+    responseDocKind: responseDocKind == null
+        ? this.responseDocKind
+        : responseDocKind(),
+    responseNumber: responseNumber ?? this.responseNumber,
+    responseEssence: responseEssence == null
+        ? this.responseEssence
+        : responseEssence(),
+    responseEssenceText: responseEssenceText ?? this.responseEssenceText,
     isSplitWithoutCategory: isSplitWithoutCategory,
     asksResponse: asksResponse,
     notBefore: notBefore,
@@ -364,9 +522,14 @@ class SubmissionForm extends Equatable {
     channel,
     submittedAt,
     deliveredAt,
+    trackingNumber,
     response,
     refusalKind,
     responseAt,
+    responseDocKind,
+    responseNumber,
+    responseEssence,
+    responseEssenceText,
     isSplitWithoutCategory,
     asksResponse,
     notBefore,

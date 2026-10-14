@@ -183,6 +183,26 @@ void main() {
       expect(facts.debt?.calcRequested, isNull);
     });
 
+    test(
+      'enforcement.ufssp — как osp, старое дело без него читается (D65)',
+      () {
+        final json = const Enforcement(
+          ufssp: Ufssp(
+            name: 'ГУФССП по Новосибирской области',
+            address: 'Новосибирск, ул. Красный проспект, 86/1',
+          ),
+        ).toJson();
+        final old = Enforcement.fromJson(const {'status': 'active'});
+
+        expect(json['ufssp'], {
+          'name': 'ГУФССП по Новосибирской области',
+          'address': 'Новосибирск, ул. Красный проспект, 86/1',
+        });
+        expect(Enforcement.fromJson(json).ufssp?.address, contains('86/1'));
+        expect(old.ufssp, isNull);
+      },
+    );
+
     test('S4.6: ветки о должнике разбираются по ключам контракта', () {
       final facts = Facts.fromJson(const {
         'schema_version': 1,

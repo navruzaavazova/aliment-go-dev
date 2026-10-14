@@ -2,6 +2,7 @@ import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:documents/domain/entities/document_outcome.dart';
 import 'package:documents/domain/entities/document_target.dart';
+import 'package:documents/domain/services/document_links.dart';
 import 'package:documents/domain/usecases/fetch_document_file_use_case.dart';
 import 'package:documents/domain/usecases/load_document_use_case.dart';
 import 'package:documents/domain/usecases/render_document_use_case.dart';
@@ -30,15 +31,19 @@ class MockShareFileService extends Mock implements ShareFileService {}
 
 class MockLogger extends Mock implements Logger {}
 
+class MockDocumentLinks extends Mock implements DocumentLinks {}
+
 /// Все зависимости блока S9 моками; по умолчанию сервис файлов молчит.
 class DocumentMocks {
   DocumentMocks() {
     when(shareFiles.purge).thenAnswer((_) async {});
     when(shareFiles.delete).thenAnswer((_) async {});
+    when(() => links.openRegionSite(any())).thenAnswer((_) async {});
   }
 
   static void registerFallbacks() {
     registerFallbackValue(DocumentFixture.arrestTarget);
+    registerFallbackValue(Uri.https('r54.fssp.gov.ru'));
     registerFallbackValue(
       const SaveFieldsParams(caseId: DocumentFixture.caseId, values: {}),
     );
@@ -67,6 +72,7 @@ class DocumentMocks {
   final MockShareDocumentUseCase shareDocument = MockShareDocumentUseCase();
   final MockShareFileService shareFiles = MockShareFileService();
   final MockLogger logger = MockLogger();
+  final MockDocumentLinks links = MockDocumentLinks();
 
   DocumentBloc bloc([DocumentTarget target = DocumentFixture.arrestTarget]) =>
       DocumentBloc(

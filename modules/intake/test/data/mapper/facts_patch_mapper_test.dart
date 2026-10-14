@@ -521,6 +521,11 @@ void main() {
             response: SubmissionResponse.refusal,
             responseAt: DateTime.parse('2024-09-02'),
             refusalKind: RefusalKind.motivated,
+            trackingNumber: '80084512345678',
+            responseDocKind: ResponseDocKind.ruling,
+            responseNumber: '77001/24/1',
+            responseEssence: ResponseEssence.other,
+            responseEssenceText: 'Не наш участок',
           ),
         ],
       );
@@ -534,6 +539,11 @@ void main() {
           'response': 'none',
           'response_at': null,
           'refusal_kind': null,
+          'tracking_number': null,
+          'response_doc_kind': null,
+          'response_number': null,
+          'response_essence': null,
+          'response_essence_text': null,
         },
         {
           'template_id': 'req_koap_5_35_1',
@@ -543,6 +553,11 @@ void main() {
           'response': 'refusal',
           'response_at': '2024-09-02',
           'refusal_kind': 'motivated',
+          'tracking_number': '80084512345678',
+          'response_doc_kind': 'ruling',
+          'response_number': '77001/24/1',
+          'response_essence': 'other',
+          'response_essence_text': 'Не наш участок',
         },
       ]);
     });

@@ -100,6 +100,90 @@ void main() {
     );
   });
 
+  Future<void> pumpComplaint(
+    WidgetTester tester, {
+    List<MissingField> fields = DocumentFixture.complaintFields,
+    Uri? regionSite,
+  }) async {
+    harness.mocks.whenLoaded(
+      DocumentNeedsFields(
+        DocumentFixture.complaintPassport,
+        fields: fields,
+        item: DocumentFixture.item,
+        caseTitle: DocumentFixture.caseTitle,
+        regionSite: regionSite,
+      ),
+    );
+    await harness.pump(tester, target: DocumentFixture.complaintTarget);
+  }
+
+  testWidgets('жалоба 2-го уровня — плашки ГУФССП и lock, multiline', (
+    tester,
+  ) async {
+    await pumpComplaint(tester, regionSite: DocumentFixture.regionSite);
+
+    expect(find.text('ГУФССП ВАШЕГО РЕГИОНА'), findsOneWidget);
+    expect(find.text('ЕСЛИ ЕСТЬ ЧТО ДОБАВИТЬ'), findsOneWidget);
+    expect(find.textContaining('Адрес и руководитель ГУФССП'), findsOneWidget);
+    expect(find.text('Попадёт только в этот документ.'), findsOneWidget);
+    // Реквизитов взыскателя нет — их плашки тоже.
+    expect(find.textContaining('не сохраняются в приложении'), findsNothing);
+    expect(find.byType(AppTextArea), findsNWidgets(2));
+    expect(
+      find.text('Новые обстоятельства о должнике · необязательно'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Открыть сайт'));
+    await tester.pump();
+
+    verify(() => harness.mocks.links.openRegionSite(DocumentFixture.regionSite))
+        .called(1);
+  });
+
+  testWidgets('регион не выбран — название ГУФССП полем, кнопки сайта нет', (
+    tester,
+  ) async {
+    await pumpComplaint(
+      tester,
+      fields: const [
+        DocumentFixture.ufsspName,
+        DocumentFixture.ufsspAddress,
+        DocumentFixture.ufsspHead,
+      ],
+    );
+
+    expect(find.text('ГУФССП ВАШЕГО РЕГИОНА'), findsOneWidget);
+    expect(find.textContaining('Адрес и руководитель ГУФССП'), findsOneWidget);
+    expect(find.text('Открыть сайт'), findsNothing);
+    expect(
+      find.widgetWithText(AppTextField, 'Название ГУФССП'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('плашка — по notice, а не по тексту группы; незнакомый — без', (
+    tester,
+  ) async {
+    const plain = MissingField(
+      field: 'enforcement.ufssp.address',
+      label: 'Адрес ГУФССП',
+      isRequired: true,
+      kind: MissingFieldKind.text,
+      group: 'ГУФССП вашего региона',
+      isTransient: false,
+      notice: MissingFieldNotice.unknown,
+    );
+    await pumpComplaint(
+      tester,
+      fields: const [plain, DocumentFixture.ufsspHead],
+      regionSite: DocumentFixture.regionSite,
+    );
+
+    expect(find.text('ГУФССП ВАШЕГО РЕГИОНА'), findsOneWidget);
+    expect(find.byType(InfoBanner), findsNothing);
+  });
+
   testWidgets('S9-building — кнопка в загрузке, «Назад» нет', (tester) async {
     final pending = Completer<Result<AppFailure, void>>();
     when(() => harness.mocks.saveFields(any()))

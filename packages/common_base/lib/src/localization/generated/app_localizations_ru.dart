@@ -1099,6 +1099,87 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionRejected => 'Не удалось сохранить подачу';
 
   @override
+  String get intakeSubmissionTrackingNumberLabel =>
+      'Почтовый идентификатор · необязательно';
+
+  @override
+  String get intakeSubmissionTrackingNumberHint =>
+      '14 цифр с чека или уведомления';
+
+  @override
+  String get intakeErrorTrackingNumberInvalid => 'Нужно 14 цифр';
+
+  @override
+  String get intakeSubmissionDocKindLabel => 'Вид ответа · необязательно';
+
+  @override
+  String get intakeSubmissionDocKindRuling => 'Постановление';
+
+  @override
+  String get intakeSubmissionDocKindCertificate => 'Справка';
+
+  @override
+  String get intakeSubmissionDocKindNotice => 'Уведомление';
+
+  @override
+  String get intakeSubmissionDocKindOther => 'Иной ответ';
+
+  @override
+  String get intakeSubmissionNumberLabel => 'Номер документа · необязательно';
+
+  @override
+  String get intakeSubmissionNumberHint => 'Например, 77001/26/558812';
+
+  @override
+  String get intakeSubmissionEssenceLabel => 'Суть ответа · необязательно';
+
+  @override
+  String get intakeSubmissionEssenceHint => 'Выберите из списка';
+
+  @override
+  String get intakeSubmissionEssenceSheetTitle => 'Суть ответа';
+
+  @override
+  String get intakeSubmissionEssenceClear => 'Сбросить суть ответа';
+
+  @override
+  String get intakeSubmissionEssenceClose => 'Закрыть';
+
+  @override
+  String get intakeSubmissionEssenceRefuseDebtCalc =>
+      'Отказ в расчёте задолженности';
+
+  @override
+  String get intakeSubmissionEssenceRefuseAccountArrest =>
+      'Отказ в аресте счетов';
+
+  @override
+  String get intakeSubmissionEssenceRefuseSpecialRightLimit =>
+      'Отказ в ограничении специального права';
+
+  @override
+  String get intakeSubmissionEssenceRefuseAccountingCheck =>
+      'Отказ в проверке бухгалтерии';
+
+  @override
+  String get intakeSubmissionEssenceRefuseAddressVisit =>
+      'Отказ в выходе по адресу';
+
+  @override
+  String get intakeSubmissionEssenceRefuseSearch => 'Отказ в розыске';
+
+  @override
+  String get intakeSubmissionEssenceRefuseAdminLiability =>
+      'Отказ в привлечении к административной ответственности';
+
+  @override
+  String get intakeSubmissionEssenceOther => 'Иное';
+
+  @override
+  String get intakeSubmissionEssenceTextHint =>
+      'Своими словами, что ответил пристав';
+
+  @override
   String get stubCasesTitle => 'Здесь появятся ваши дела';
 
   @override
@@ -1717,6 +1798,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get documentPiiBanner =>
       'Данные попадут только в этот документ и не сохраняются в приложении.';
+
+  @override
+  String get documentUfsspBanner =>
+      'Адрес и руководитель ГУФССП — не те, что у ОСП. Сайт ГУФССП региона (адрес оканчивается на fssp.gov.ru): меню → «Руководство» → «Руководство Главного управления». Адрес — меню → «Контакты» → «Перейти к разделу».';
+
+  @override
+  String get documentUfsspOpenSite => 'Открыть сайт';
+
+  @override
+  String get documentOnlyBanner => 'Попадёт только в этот документ.';
 
   @override
   String get documentWaitTitle => 'Шаблона пока нет';

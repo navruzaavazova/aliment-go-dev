@@ -1,5 +1,7 @@
 import 'package:alimony_core/json/date_only_json.dart';
 import 'package:alimony_core/models/enums/refusal_kind.dart';
+import 'package:alimony_core/models/enums/response_doc_kind.dart';
+import 'package:alimony_core/models/enums/response_essence.dart';
 import 'package:alimony_core/models/enums/submission_channel.dart';
 import 'package:alimony_core/models/enums/submission_response.dart';
 import 'package:equatable/equatable.dart';
@@ -12,6 +14,10 @@ part 'submission.g.dart';
 /// Смысл шага — не предлагать в плане то, что уже подано, и по отпискам сразу
 /// идти в жалобу. Сроки в рабочих днях по каждой подаче считает код, в фактах
 /// их нет (D13).
+///
+/// Реквизиты ответа (D65) — для строки жалобы «Постановление № … от … —
+/// отказ в …»: все необязательны, скрытое формой уходит `null`. В модель
+/// из них уходят только [responseDocKind] и [responseEssence].
 @JsonSerializable(fieldRename: FieldRename.snake)
 class Submission extends Equatable {
   const Submission({
@@ -23,6 +29,11 @@ class Submission extends Equatable {
     this.response = SubmissionResponse.none,
     this.responseAt,
     this.refusalKind,
+    this.trackingNumber,
+    this.responseDocKind,
+    this.responseNumber,
+    this.responseEssence,
+    this.responseEssenceText,
   });
 
   factory Submission.fromJson(Map<String, dynamic> json) =>
@@ -57,6 +68,23 @@ class Submission extends Equatable {
   @JsonKey(unknownEnumValue: RefusalKind.unknown)
   final RefusalKind? refusalKind;
 
+  /// Почтовый идентификатор отправления, 14 цифр — только почтой; ПДн.
+  final String? trackingNumber;
+
+  /// Вид документа ответа — при отписке и отказе; уходит в модель.
+  @JsonKey(unknownEnumValue: ResponseDocKind.unknown)
+  final ResponseDocKind? responseDocKind;
+
+  /// Номер документа ответа — при любом ответе, кроме `none`; ПДн.
+  final String? responseNumber;
+
+  /// Суть ответа из списка клиента — при отписке и отказе; уходит в модель.
+  @JsonKey(unknownEnumValue: ResponseEssence.unknown)
+  final ResponseEssence? responseEssence;
+
+  /// Суть своими словами — только при [responseEssence] `other`; ПДн.
+  final String? responseEssenceText;
+
   Map<String, dynamic> toJson() => _$SubmissionToJson(this);
 
   @override
@@ -69,5 +97,10 @@ class Submission extends Equatable {
     response,
     responseAt,
     refusalKind,
+    trackingNumber,
+    responseDocKind,
+    responseNumber,
+    responseEssence,
+    responseEssenceText,
   ];
 }

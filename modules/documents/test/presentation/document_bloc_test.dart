@@ -101,6 +101,38 @@ void main() {
       expect(bloc.state.isPii, isFalse);
     });
 
+    test(
+      'жалоба: сайт региона в состоянии, новые обстоятельства — не S9-pii',
+      () async {
+        final bloc = await opened(
+          DocumentNeedsFields(
+            DocumentFixture.complaintPassport,
+            fields: DocumentFixture.complaintFields,
+            item: DocumentFixture.item,
+            caseTitle: DocumentFixture.caseTitle,
+            regionSite: DocumentFixture.regionSite,
+          ),
+        );
+
+        expect(bloc.state.regionSite, DocumentFixture.regionSite);
+        expect(bloc.state.isPii, isFalse);
+        expect(bloc.state.missingCount, 2);
+
+        // Правка поля сайт не теряет.
+        bloc.add(
+          const DocumentFieldChanged(
+            field: 'complaint.new_circumstances',
+            text: 'Сменил работу',
+          ),
+        );
+        await settle();
+        expect(bloc.state.regionSite, DocumentFixture.regionSite);
+        // Сайт обнуляется явно: дело без региона не наследует старый (ревью).
+        expect(bloc.state.copyWith(regionSite: () => null).regionSite, isNull);
+        expect(bloc.state.copyWith().regionSite, DocumentFixture.regionSite);
+      },
+    );
+
     test('собран — S9-ready с файлом', () async {
       final bloc = await opened(
         DocumentRendered(

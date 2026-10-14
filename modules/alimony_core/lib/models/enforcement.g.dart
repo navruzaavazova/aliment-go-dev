@@ -19,6 +19,9 @@ Enforcement _$EnforcementFromJson(Map<String, dynamic> json) => Enforcement(
   osp: json['osp'] == null
       ? null
       : Osp.fromJson(json['osp'] as Map<String, dynamic>),
+  ufssp: json['ufssp'] == null
+      ? null
+      : Ufssp.fromJson(json['ufssp'] as Map<String, dynamic>),
   bailiffName: json['bailiff_name'] as String?,
   ospHeadName: json['osp_head_name'] as String?,
   inFsspDatabase: $enumDecodeNullable(
@@ -36,6 +39,7 @@ Map<String, dynamic> _$EnforcementToJson(Enforcement instance) =>
       'closed_at': const DateOnlyNullableJson().toJson(instance.closedAt),
       'region': instance.region,
       'osp': instance.osp?.toJson(),
+      'ufssp': instance.ufssp?.toJson(),
       'bailiff_name': instance.bailiffName,
       'osp_head_name': instance.ospHeadName,
       'in_fssp_database': _$YesNoUnknownEnumMap[instance.inFsspDatabase],

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.strip{width:402px;box-sizing:border-box;background:var(--olz-background);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:16px 20px 12px}
+.body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap)}
+.bar{padding:12px 20px 16px;border-top:1px solid var(--olz-outline-variant);background:var(--olz-container-low)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.sub{margin:2px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)}
+.cap{margin:0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.q{padding:14px 15px;display:flex;flex-direction:column;gap:10px}
+.qt{margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.ql{margin:2px 0 -2px;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fpill{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:var(--olz-radius-pill);background:var(--olz-container-high);border:1px solid var(--olz-outline-variant);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-muted)}
+.fpill-on{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary);font:var(--olz-text-chip)}
+.dep{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.dl{display:flex;align-items:flex-start;gap:6px;margin:0;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.ext{display:inline-flex;align-items:center;gap:6px;min-height:var(--olz-min-touch);margin:-10px 0 -12px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.flabel{margin:0 0 6px;font:var(--olz-text-hint);color:var(--olz-on-surface-muted)}
+.fbox{background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-field)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.fv{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface)}
+.fh{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface-muted)}
+.ta{min-height:96px;box-sizing:border-box;padding:14px 16px}
+.cnt{display:flex;justify-content:space-between;margin:6px 4px 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:-6px 0 -4px}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.h2{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.kv-l{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.kv-v{font:var(--olz-text-row-title);color:var(--olz-on-surface);text-align:right;max-width:62%}
+.hair{height:1px;margin-left:14px;background:var(--olz-outline-variant)}
+.unk{display:inline-flex;align-items:center;align-self:flex-start;min-height:var(--olz-min-touch);margin:-6px 0 -10px;padding:0 4px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.unk-on{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;height:36px;padding:0 14px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text);font:var(--olz-text-chip)}
+.err{display:flex;align-items:center;gap:6px;margin:0;font:var(--olz-text-caption);color:var(--olz-error)}
+.sep{height:1px;background:var(--olz-outline-variant);margin:2px 0}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+.k{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-left:6px;border-radius:5px;background:#FFE7C2;color:#8A4B00;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;vertical-align:2px;letter-spacing:0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,402px);gap:24px}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0026 · S4.5b «Подача» и S9 — данные для жалобы</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">В S4.5b — почтовый идентификатор и реквизиты ответа (вид, номер, суть) во всех источниках формы. В S9 — поля ГУФССП с плашкой для жалобы 2-го уровня и поля «новые обстоятельства» для любой жалобы. Исходные кадры — <a href="../AG-0019/AG-0019 Экраны.dc.html">AG-0019</a>, <a href="../AG-0021/AG-0021 Экраны.dc.html">AG-0021</a>.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>черновик текста — у клиента такой формулировки нет</span>
+<span>Обновлено по ответам клиента от 11.10.2026 — «ответ №» в подписях</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px">Связанные задачи: <a href="../AG-0024/AG-0024 Экраны.dc.html">AG-0024 · Шапка и S4.4</a> · <a href="../AG-0025/AG-0025 Экраны.dc.html">AG-0025 · S4.6</a> · <a href="../AG-0026/AG-0026 Экраны.dc.html">AG-0026 · S4.5b и S9</a> · <a href="../AG-0027/AG-0027 Экраны.dc.html">AG-0027 · QuestionCard</a></p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#s45b">S4.5b</a> · <a href="#s9">S9</a>. Длинные шаги нарисованы полосой целиком, без обрезки корпусом.</p>
+
+<section class="sec" id="s45b">
+<h2 class="sec-h"><a class="oid" href="#s45b">S4.5b</a>Подача — реквизиты ответа для жалобы</h2>
+<p class="sec-d">Новое в форме: почтовый идентификатор под датами (почтой); под «Дата ответа» — вид ответа, номер документа, суть ответа. Номер — при любом ответе, кроме «Ответа пока нет»; вид и суть — при отписке и отказе. Так во всех источниках формы: анкета, S9, «Мои подачи». Карточка подачи в S4.5 и SubmissionCard не меняются.</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hSub }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass"><div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство об ограничении выезда</p><p class="cap" style="margin-top:3px">Базовые ходатайства</p></div><span style="font:var(--olz-text-chip);color:var(--olz-accent-text)">Изменить</span></div></div>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChanM }}" hint-size="100%,36px"></x-import>
+<div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата отправки" value="14.08.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата вручения" value="19.08.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Почтовый идентификатор · необязательно" value="10100023456781" input-type="numeric" on-change="{{ noop }}" hint-size="100%,80px"></x-import><p class="cap" style="margin:6px 4px 0"><span class="dr">14 цифр с чека или уведомления</span></p></div>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px;display:grid;gap:6px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S4.5b · почтой, с идентификатором, ответа нет. Ошибка формата (черновик): «Нужно 14 цифр»</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hSub }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass"><div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство о расчёте задолженности</p><p class="cap" style="margin-top:3px">Базовые ходатайства</p></div><span style="font:var(--olz-text-chip);color:var(--olz-accent-text)">Изменить</span></div></div>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChanP }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата подачи" value="01.09.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px;display:grid;gap:6px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата ответа" value="02.10.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="ql"><span class="dr">Вид ответа · необязательно</span></p>
+<div class="chips"><span class="fpill fpill-on">Постановление</span><span class="fpill">Справка</span><span class="fpill">Уведомление</span><span class="fpill">Иной ответ</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Номер документа · необязательно" value="77001/26/558812" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="ql"><span class="dr">Суть ответа · необязательно</span></p>
+<div class="glass" style="padding:6px 8px;display:grid;gap:6px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в расчёте задолженности" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в аресте счетов" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в ограничении спец. права" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в проверке бухгалтерии" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в выходе по адресу" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в розыске" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в привлечении к административной ответственности" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Иное" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S4.5b · отказ: вид, номер, суть из списка клиента (ответ 10) — для строки жалобы «Постановление № 77001/26/558812 от 02.10.2026 — отказ в расчёте задолженности».</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hSub }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<p class="caps">ДОКУМЕНТ</p>
+<div class="glass"><div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">description</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Ходатайство о выходе по адресу</p><p class="cap" style="margin-top:3px">Базовые ходатайства</p></div><span style="font:var(--olz-text-chip);color:var(--olz-accent-text)">Изменить</span></div></div>
+<p class="caps">КАК ПОДАВАЛИ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsChanP }}" hint-size="100%,36px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата подачи" value="01.09.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps">ЧТО ПОЛУЧИЛИ В ОТВЕТ</p>
+<div class="glass" style="padding:6px 8px;display:grid;gap:6px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа пока нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отписка — ответили не по существу" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Требование выполнено" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата ответа" value="05.10.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="ql"><span class="dr">Вид ответа · необязательно</span></p>
+<div class="chips"><span class="fpill">Постановление</span><span class="fpill fpill-on">Справка</span><span class="fpill">Уведомление</span><span class="fpill">Иной ответ</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Номер документа · необязательно" hint="Если есть" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="ql"><span class="dr">Суть ответа · необязательно</span></p>
+<div class="glass" style="padding:6px 8px;display:grid;gap:6px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в расчёте задолженности" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в аресте счетов" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в ограничении спец. права" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в проверке бухгалтерии" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в выходе по адресу" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в розыске" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в привлечении к административной ответственности" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Иное" selected="{{ t }}" hint-size="100%,50px"></x-import>
+</div>
+<div><div class="fbox ta"><p class="fv">Выход по адресу запланирован</p></div><div class="cnt"><span></span><span>29 / 300</span></div></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveSub }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S4.5b · отписка, справка, суть «Иное» → свой текст. Строка жалобы: «Справка от 05.10.2026 — выход по адресу запланирован». Справка и уведомление — отдельные виды ответа (ответ 10).</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s9">
+<h2 class="sec-h"><a class="oid" href="#s9">S9</a>Жалоба 2-го уровня и новые обстоятельства</h2>
+<p class="sec-d">Новых состояний нет — это S9-missing и S9-filled из <a href="../AG-0021/AG-0021 Экраны.dc.html#s9fill">AG-0021</a>. В жалобе 2-го уровня ГУФССП — адресат: его адрес и руководитель другие, чем у ОСП (ответ 3). Название подставляется по региону из анкеты, адрес и ФИО руководителя приходят как «Нужны данные», над ними — плашка с инструкцией клиента. Те же поля нужны в заявлении о служебной проверке. Два необязательных поля «новые обстоятельства» есть у любой жалобы: свободный текст, попадает только в жалобу, ИИ его не видит (ответ 11).</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hDoc }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div style="padding:2px 0 0"><span class="pill pill-primary">НУЖНЫ ДАННЫЕ · 2 ПОЛЯ</span><p class="h2" style="margin-top:10px">Жалоба руководителю ГУФССП на начальника ОСП</p></div>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Руководитель ГУФССП по Новосибирской области</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Уровень</span><span class="kv-v">УФССП · 2-й</span></div>
+</div>
+<p class="caps dr">ГУФССП ВАШЕГО РЕГИОНА</p>
+<div class="dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibGU }}" hint-size="100%,120px"></x-import></div>
+<div><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Название" value="ГУФССП по Новосибирской области" on-change="{{ noop }}" hint-size="100%,80px"></x-import><p class="cap dr" style="margin:6px 4px 0">По региону из анкеты</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес" hint="Город, улица, дом" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="ФИО руководителя" hint="Фамилия И. О." on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnBuildOff }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S9-missing · жалоба 2-го уровня. Плашка — сокращённая инструкция клиента (ответ 3); «Открыть сайт» — сайт ГУФССП региона из анкеты, во внешнем браузере. Полную инструкцию по шагам можно дать отдельным экраном — предложение.</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hDoc }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div style="padding:2px 0 0"><span class="pill pill-primary">НУЖНЫ ДАННЫЕ · 1 ПОЛЕ</span><p class="h2" style="margin-top:10px">Жалоба начальнику ОСП на бездействие пристава</p></div>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><span class="kv-l">Адресат</span><span class="kv-v">Начальник Тверского ОСП</span></div><div class="hair"></div>
+<div class="kv"><span class="kv-l">Обжалуем</span><span class="kv-v">Постановление № 77001/26/558812 от 02.10.2026</span></div>
+</div>
+<p class="caps">ДОЗАПОЛНИТЕ</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="ФИО начальника ОСП" value="Кузнецов Д. В." on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps dr">ЕСЛИ ЕСТЬ ЧТО ДОБАВИТЬ</p>
+<div><p class="flabel">Новые обстоятельства о должнике · необязательно</p><div class="fbox ta"><p class="fv">С марта 2026 работает водителем такси, получает наличными</p></div><div class="cnt"><span></span><span>56 / 1000</span></div></div>
+<div><p class="flabel">Новые сведения об имуществе · необязательно</p><div class="fbox ta"><p class="fh dr">Например: купил машину, продал квартиру</p></div></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ibLock }}" hint-size="100%,52px"></x-import>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnBuild }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">S9-filled · любая жалоба. Многострочные поля; лимит 1000 и плейсхолдер — черновик. ИИ их не видит, в факты дела не попадают (ответ 11)</div>
+</div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    const ck = (title, checked) => ({ title, checked, onChanged: noop });
+    const tabs = (items, i) => ({ items, selectedIndex: i, onChanged: noop });
+    const enf = ['Возбуждено', 'Не возбуждено', 'Окончено'];
+    const steps = ['Стороны', 'Дети', 'Исполнительный документ', 'Производство и долг', 'О должнике', 'Что уже подавалось'];
+    const v = { t: true, f: false, noop };
+    steps.forEach((s, i) => { v['h' + (i + 1)] = back(s, `Анкета · шаг ${i + 1} из 6`); v['p' + (i + 1)] = { value: (i + 1) / 6 }; });
+    return {
+      ...v,
+      tabsEnf0: tabs(enf, 0), tabsEnf1: tabs(enf, 1), tabsEnf2: tabs(enf, 2),
+      tabsDebtE: tabs(['Точная', 'Примерная'], 0), tabsDebtA: tabs(['Точная', 'Примерная'], 1),
+      tabsChanP: tabs(['Лично под штамп', 'Почтой'], 0), tabsChanM: tabs(['Лично под штамп', 'Почтой'], 1),
+      swOn: { value: true, onChanged: noop }, swOff: { value: false, onChanged: noop },
+      btnNext: btn('Дальше', { variant: 'primary' }),
+      btnSaveSub: btn('Сохранить подачу', { variant: 'primary' }),
+      btnBuild: btn('Собрать документ', { variant: 'primaryGlow' }),
+      btnBuildOff: btn('Собрать документ', { variant: 'primaryGlow', isEnabled: false }),
+      hRegion: back('Регион', 'Производство'),
+      hSub: back('Подача', 'Что уже подавалось'),
+      hDoc: back('Документ', 'Пристав бездействует'),
+      emptyRegion: { illustration: 'search', title: 'Ничего не нашлось', text: 'Проверьте название или введите код региона, например 77.', actionLabel: 'Сбросить поиск', onAction: noop },
+      ibGU: { icon: 'info', tone: 'info', text: 'Адрес и руководитель ГУФССП — не те, что у ОСП. Сайт ГУФССП региона (адрес оканчивается на fssp.gov.ru): меню → «Руководство» → «Руководство Главного управления». Адрес — меню → «Контакты» → «Перейти к разделу».', actionLabel: 'Открыть сайт', onAction: noop },
+      ibLock: { icon: 'lock', tone: 'neutral', text: 'Попадёт только в этот документ.' },
+      d1: ck('Постановление о возбуждении', false), d1on: ck('Постановление о возбуждении', true),
+      d2: ck('Расчёт задолженности', false), d2on: ck('Расчёт задолженности', true),
+      d3: ck('Постановления об отказе', false),
+      d4: ck('Жалобы и ответы на них', false), d4on: ck('Жалобы и ответы на них', true),
+      d5: ck('Другое', false),
+      e1: ck('Вождение — основной источник дохода', false), e1on: ck('Вождение — основной источник дохода', true),
+      e2: ck('Инвалид или возит члена семьи с инвалидностью', false),
+      e3: ck('Живёт там, где нет регулярного транспорта', false), e3on: ck('Живёт там, где нет регулярного транспорта', true),
+      eNone: ck('Ничего из этого', false), eNoneOn: ck('Ничего из этого', true),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -162,6 +162,8 @@
 |---|---|
 | `StickyActionBar` | L3: `containerLow` 94 %, грань сверху, blur. Одна кнопка `primaryGlow lg54`, под ней подсказка `caption` по центру; сопровождение — `companion` слева |
 | `ActionSheet` | Модальный лист снизу: `containerLow`, верхние углы `radiusSheet` 26, тень `sheetShadow`; заголовок `h1`, пояснение `secondary`, крестик `IconAction close`; слот под содержимое; главная `primaryGlow lg54` (с иконкой) и вторая `secondary lg54`. Выбор пути, когда действие нельзя выполнить как есть («Готово N из M» на S8). Крестик, скрим и «назад» — `null`. Показ — `ActionSheet(…).show(context)`. ✅ AG-0017, по кадру макета; спеки `BottomSheetScaffold` DS в репо нет |
+| `SheetFrame` | Обвязка листа снизу, общая у `ActionSheet` и `OptionSheet`: коробка, шапка с заголовком, пояснением и крестиком, тело в прокрутке; показ — `SheetFrame.show<T>(context, builder:)`. ✅ AG-0026 |
+| `OptionSheet<T>` | `SheetFrame` + радио-строки `SheetOptionRow` по списку `(значение, подпись)`, выбранное отмечено. Одно значение из короткого списка («Суть ответа» на S4.5b); нажатие на строку закрывает лист с её значением, крестик, скрим и «назад» — `null`. Показ — `OptionSheet(…).show(context)`. Длинный справочник с поиском — экран (регион на S4.4), не лист. ✅ AG-0026, по кадру макета |
 | `SectionCaps` | `caps` + трекинг, отступ слева 4. Группы: «Сейчас · Потом · Если», счётчик через точку |
 | `LinkRow` | h 48, поля 0 · 14, `rowTitle accentText` + мета `caption` + `chevron_right` 20. Неактуальный раздел — `muted`: подпись в `onSurfaceVariant` |
 | `KeyValueList` | паспорт документа: ключ `row` приглушённый слева, значение `rowTitle` справа не шире 62 %, линии с отступом 14. Срок — `KeyValueEntry.widget(…, WaitBadge(…))` |

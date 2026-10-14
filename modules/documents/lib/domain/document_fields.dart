@@ -9,6 +9,8 @@ import 'package:documents/domain/entities/field_problem.dart';
 /// Ввод — сырой текст поля по пути `field`. Значение для `facts`: дата —
 /// ISO `yyyy-MM-dd`, число — целое, остальное — строка без пробелов
 /// по краям. Пустое необязательное поле не уходит вовсе: абзац выпадает.
+/// Текст длиннее `max_length` — ошибка формата: поле режет ввод само,
+/// это страховка от текста, поставленного в обход форматтера (D65).
 abstract final class DocumentFields {
   static final RegExp _digits = RegExp(r'^\d+$');
 
@@ -16,8 +18,17 @@ abstract final class DocumentFields {
   static FieldProblem? check(MissingField field, String text) {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return field.isRequired ? const FieldEmpty() : null;
+    if (_isTooLong(field, trimmed)) return const FieldBadFormat();
 
     return _parse(field.kind, trimmed) == null ? const FieldBadFormat() : null;
+  }
+
+  /// Длина — в кодовых точках, как `maxLength` в JSON Schema контракта
+  /// и `CodePointLengthFormatter` у поля: ввод и проверка считают одинаково.
+  static bool _isTooLong(MissingField field, String text) {
+    final maxLength = field.maxLength;
+
+    return maxLength != null && text.runes.length > maxLength;
   }
 
   /// Все обязательные поля чем-то заполнены — «Сформировать» включена.
@@ -63,7 +74,9 @@ abstract final class DocumentFields {
       },
       MissingFieldKind.number =>
         _digits.hasMatch(text) ? int.tryParse(text) : null,
-      MissingFieldKind.text || MissingFieldKind.unknown => text,
+      MissingFieldKind.text ||
+      MissingFieldKind.multiline ||
+      MissingFieldKind.unknown => text,
     };
   }
 }

@@ -294,6 +294,11 @@ void main() {
             'response': 'none',
             'response_at': null,
             'refusal_kind': null,
+            'tracking_number': null,
+            'response_doc_kind': null,
+            'response_number': null,
+            'response_essence': null,
+            'response_essence_text': null,
           },
         ),
       ).called(1);
@@ -422,6 +427,11 @@ void main() {
             'response': 'formal_reply',
             'response_at': '2026-10-20',
             'refusal_kind': null,
+            'tracking_number': null,
+            'response_doc_kind': null,
+            'response_number': null,
+            'response_essence': null,
+            'response_essence_text': null,
           },
         ),
       ).called(1);

@@ -44,10 +44,21 @@ class DocumentResponse {
 enum MissingFieldKindDto {
   @JsonValue('text')
   text,
+  @JsonValue('multiline')
+  multiline,
   @JsonValue('date')
   date,
   @JsonValue('number')
   number,
+  unknown,
+}
+
+/// Плашка над группой — `MissingField.notice` (D65).
+enum MissingFieldNoticeDto {
+  @JsonValue('ufssp_instruction')
+  ufsspInstruction,
+  @JsonValue('document_only')
+  documentOnly,
   unknown,
 }
 
@@ -63,6 +74,8 @@ class MissingFieldDto {
     this.hint,
     this.group,
     this.affectsParagraph,
+    this.maxLength,
+    this.notice,
   });
 
   factory MissingFieldDto.fromJson(Map<String, dynamic> json) =>
@@ -83,6 +96,11 @@ class MissingFieldDto {
 
   @JsonKey(name: 'transient')
   final bool isTransient;
+
+  final int? maxLength;
+
+  @JsonKey(unknownEnumValue: MissingFieldNoticeDto.unknown)
+  final MissingFieldNoticeDto? notice;
 }
 
 /// Подписанная ссылка — схема `FileLink`.

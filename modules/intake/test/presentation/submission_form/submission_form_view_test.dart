@@ -93,6 +93,61 @@ void main() {
     expect(find.text('Дата ответа'), findsOneWidget);
   });
 
+  testWidgets('отписка — вид, номер и суть; лист сути ставит значение', (
+    tester,
+  ) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      SubmissionFormArgs.create(CatalogFixture.calc),
+    );
+    expect(find.text('Вид ответа · необязательно'), findsNothing);
+
+    await tapText(tester, 'Отписка — ответили не по существу');
+
+    expect(find.text('Вид ответа · необязательно'), findsOneWidget);
+    expect(find.text('Номер документа · необязательно'), findsOneWidget);
+    expect(find.text('Суть ответа · необязательно'), findsOneWidget);
+    expect(find.byType(AppTextArea), findsNothing);
+
+    await tapText(tester, 'Выберите из списка');
+    expect(find.byType(OptionSheet<ResponseEssence>), findsOneWidget);
+    await tapText(tester, 'Иное');
+
+    expect(find.byType(OptionSheet<ResponseEssence>), findsNothing);
+    expect(find.text('Иное'), findsOneWidget);
+    expect(find.byType(AppTextArea), findsOneWidget);
+  });
+
+  testWidgets('«Ответа пока нет» — блока реквизитов нет (ревью)', (
+    tester,
+  ) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      SubmissionFormArgs.create(CatalogFixture.calc),
+    );
+
+    expect(find.text('Номер документа · необязательно'), findsNothing);
+    expect(find.text('Вид ответа · необязательно'), findsNothing);
+
+    await tapText(tester, 'Требование выполнено');
+
+    expect(find.text('Номер документа · необязательно'), findsOneWidget);
+    expect(find.text('Вид ответа · необязательно'), findsNothing);
+    expect(find.text('Суть ответа · необязательно'), findsNothing);
+  });
+
+  testWidgets('«Почтой» — поле идентификатора, лично — нет', (tester) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      SubmissionFormArgs.create(CatalogFixture.calc),
+    );
+    expect(find.text('Почтовый идентификатор · необязательно'), findsNothing);
+
+    await tapText(tester, 'Почтой');
+
+    expect(find.text('Почтовый идентификатор · необязательно'), findsOneWidget);
+  });
+
   testWidgets('5.35.1 КоАП — два вида отказа и подпись, «Отказа» нет', (
     tester,
   ) async {

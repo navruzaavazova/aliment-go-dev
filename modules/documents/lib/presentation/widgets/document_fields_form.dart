@@ -8,8 +8,14 @@ import 'package:ui_kit/ui_kit.dart';
 
 /// Поля дозаполнения S9 (SPEC AG-0021 §5) в порядке шаблона: заголовок —
 /// группа шаблона («Паспорт взыскателя»), поля без группы — под
-/// «Дозаполните». Вид ввода — по `kind`, незнакомый — текстовое поле.
+/// «Дозаполните». Вид ввода — по `kind`, незнакомый — текстовое поле;
+/// `multiline` — многострочное со счётчиком по `max_length` (D65).
 /// Подписи и подсказки — данные шаблона, не словарь.
+///
+/// Плашка под заголовком группы — по `notice` первого поля группы с ним
+/// (D65): `ufssp_instruction` — инструкция клиента и «Открыть сайт», если
+/// сайт региона известен ([regionSite]); `document_only` — «Попадёт только
+/// в этот документ»; незнакомое — без плашки.
 class DocumentFieldsForm extends StatelessWidget {
   const DocumentFieldsForm({
     required this.fields,
@@ -17,11 +23,19 @@ class DocumentFieldsForm extends StatelessWidget {
     required this.controllerOf,
     required this.onChanged,
     required this.isLocked,
+    required this.onOpenRegionSite,
+    this.regionSite,
     super.key,
   });
 
   final List<MissingField> fields;
   final Map<String, FieldProblem> problems;
+
+  /// Сайт ГУФССП региона дела; `null` — кнопки «Открыть сайт» нет.
+  final Uri? regionSite;
+
+  /// «Открыть сайт» в плашке ГУФССП.
+  final ValueChanged<Uri> onOpenRegionSite;
 
   /// Контроллер поля по пути: живёт у экрана, переживает перестройку.
   final TextEditingController Function(String field) controllerOf;
@@ -31,6 +45,13 @@ class DocumentFieldsForm extends StatelessWidget {
   final bool isLocked;
 
   static const double _noteGap = 6;
+
+  /// Высота пустого многострочного поля — короче, чем у ситуации.
+  static const double _multilineMinHeight = 96;
+
+  /// Предел `multiline` без `max_length` от бэкенда — как у текста
+  /// ситуации (`SituationLimits`), чтобы счётчик был всегда.
+  static const int _defaultMultilineLimit = 1000;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +63,8 @@ class DocumentFieldsForm extends StatelessWidget {
       if (index == 0 || field.group != group) {
         group = field.group;
         children.add(SectionCaps(title: group ?? locale.documentFillCaps));
+        final banner = _groupBanner(context, _noticeOf(index));
+        if (banner != null) children.add(banner);
       }
       children.add(
         _Field(
@@ -60,6 +83,38 @@ class DocumentFieldsForm extends StatelessWidget {
         children: children.divider(const SizedBox(height: AlgLayout.screenGap)),
       ),
     );
+  }
+
+  /// Плашка группы, начинающейся с поля [start]: первое поле группы
+  /// с `notice`.
+  MissingFieldNotice? _noticeOf(int start) {
+    final group = fields[start].group;
+    for (final field in fields.skip(start)) {
+      if (field.group != group) break;
+      if (field.notice case final notice?) return notice;
+    }
+
+    return null;
+  }
+
+  Widget? _groupBanner(BuildContext context, MissingFieldNotice? notice) {
+    final locale = context.locale;
+    final site = regionSite;
+
+    return switch (notice) {
+      null || MissingFieldNotice.unknown => null,
+      MissingFieldNotice.ufsspInstruction => InfoBanner(
+        icon: AlgIcons.info,
+        text: locale.documentUfsspBanner,
+        actionLabel: site == null ? null : locale.documentUfsspOpenSite,
+        onAction: site == null ? null : () => onOpenRegionSite(site),
+      ),
+      MissingFieldNotice.documentOnly => InfoBanner(
+        icon: AlgIcons.lock,
+        text: locale.documentOnlyBanner,
+        tone: BannerTone.surface,
+      ),
+    };
   }
 }
 
@@ -85,7 +140,25 @@ class _Field extends StatelessWidget {
     final errorText = _errorText(context);
     final paragraph = field.isRequired ? null : field.affectsParagraph;
 
+    final maxLength = field.maxLength;
+
     final input = switch (field.kind) {
+      MissingFieldKind.multiline => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          FieldLabel(label),
+          AppTextArea(
+            controller: controller,
+            // Без предела от бэкенда — предел контракта на свободный текст.
+            maxLength: maxLength ?? DocumentFieldsForm._defaultMultilineLimit,
+            minHeight: DocumentFieldsForm._multilineMinHeight,
+            hint: field.hint,
+            helperText: errorText,
+            state: errorText == null ? FieldState.normal : FieldState.error,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
       MissingFieldKind.date => DateField(
         controller: controller,
         label: label,
@@ -106,6 +179,9 @@ class _Field extends StatelessWidget {
         label: label,
         hint: field.hint,
         errorText: errorText,
+        inputFormatters: maxLength == null
+            ? null
+            : <TextInputFormatter>[CodePointLengthFormatter(maxLength)],
         onChanged: onChanged,
       ),
     };
@@ -136,6 +212,7 @@ class _Field extends StatelessWidget {
         MissingFieldKind.date => locale.documentFieldBadDate,
         MissingFieldKind.number => locale.documentFieldBadNumber,
         MissingFieldKind.text ||
+        MissingFieldKind.multiline ||
         MissingFieldKind.unknown => locale.documentFieldRejected,
       },
       FieldRejected(:final message) => message ?? locale.documentFieldRejected,

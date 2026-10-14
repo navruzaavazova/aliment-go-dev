@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/localization.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/usecases/delete_submission_use_case.dart';
+import 'package:intake/domain/usecases/update_submission_use_case.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -23,6 +25,13 @@ void main() {
     registerFallbackValue(
       const DeleteSubmissionParams(caseId: '', submissionId: ''),
     );
+    registerFallbackValue(
+      UpdateSubmissionParams(
+        caseId: '',
+        submissionId: '',
+        submission: CaseFormFixture.submission,
+      ),
+    );
   });
 
   setUp(() async => harness = await IntakeHarness.setUp());
@@ -34,6 +43,49 @@ void main() {
     await tester.tap(target);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('422 по реквизитам ответа — текст сервера под полем (ревью)', (
+    tester,
+  ) async {
+    when(() => harness.mocks.updateSubmission(any())).thenAnswer(
+      (_) async => Result.failure(
+        FieldValidationFailure(
+          fields: const ['response_doc_kind'],
+          fieldMessages: const {
+            'response_essence': 'Суть не подходит к документу',
+            'response_essence_text': 'Слишком длинно',
+          },
+        ),
+      ),
+    );
+    await harness.pumpSubmissionForm(
+      tester,
+      CaseFormFixture.edit(
+        submission: Submission(
+          id: CaseFormFixture.submissionId,
+          templateId: CatalogFixture.calc.id,
+          submittedAt: DateTime(2026, 9),
+          deliveredAt: DateTime(2026, 9, 3),
+          channel: SubmissionChannel.post,
+          response: SubmissionResponse.refusal,
+          responseAt: DateTime(2026, 9, 10),
+          responseDocKind: ResponseDocKind.ruling,
+          responseEssence: ResponseEssence.other,
+          responseEssenceText: 'Выход запланирован',
+        ),
+        track: CaseFormFixture.appealTrack,
+      ),
+    );
+
+    await tapText(tester, 'Сохранить подачу');
+
+    expect(find.text('Суть не подходит к документу'), findsOneWidget);
+    expect(find.text('Слишком длинно'), findsOneWidget);
+    // Без текста сервера — общий «Проверьте это поле» под чипами вида.
+    expect(find.text('Проверьте это поле'), findsOneWidget);
+    expect(find.text('Не удалось сохранить подачу'), findsNothing);
+    expect(harness.formRouter.results, isEmpty);
+  });
 
   testWidgets('правка: шапка «Мои подачи», срок из трека, «Удалить подачу»', (
     tester,

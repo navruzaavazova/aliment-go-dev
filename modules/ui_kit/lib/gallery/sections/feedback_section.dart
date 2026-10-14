@@ -11,6 +11,7 @@ import 'package:ui_kit/gallery/gallery_section.dart';
 import 'package:ui_kit/lists/doc_row.dart';
 import 'package:ui_kit/lists/section_caps.dart';
 import 'package:ui_kit/sheets/action_sheet.dart';
+import 'package:ui_kit/sheets/option_sheet.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 
@@ -150,6 +151,23 @@ class FeedbackSection extends StatelessWidget {
       ),
       const GallerySpecimen(
         label:
+            'OptionSheet — одно значение из списка: «Суть ответа» на S4.5b '
+            '(AG-0026)',
+        child: OptionSheet<int>(
+          title: 'Суть ответа',
+          options: <(int, String)>[
+            (0, 'Отказ в расчёте задолженности'),
+            (1, 'Отказ в аресте счетов'),
+            (2, 'Иное'),
+          ],
+          selected: 0,
+          onSelected: _noopInt,
+          onClose: _noop,
+          closeSemanticsLabel: 'Закрыть',
+        ),
+      ),
+      const GallerySpecimen(
+        label:
             'ActionSheet — выбор из двух путей: «Готово N из M» на S8 '
             '(AG-0017)',
         child: ActionSheet(
@@ -227,4 +245,6 @@ class FeedbackSection extends StatelessWidget {
   );
 
   static void _noop() {}
+
+  static void _noopInt(int _) {}
 }

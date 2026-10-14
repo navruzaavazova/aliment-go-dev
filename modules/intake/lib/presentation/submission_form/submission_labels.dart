@@ -35,4 +35,36 @@ abstract final class SubmissionLabels {
         // `reply` и неизвестного в форме нет — как «нет ответа».
         (response: _, refusalKind: _) => locale.intakeSubmissionResponseNone,
       };
+
+  /// Чип вида документа ответа (D65). `unknown` в форме нет.
+  static String docKind(AppLocalizations locale, ResponseDocKind kind) =>
+      switch (kind) {
+        ResponseDocKind.ruling => locale.intakeSubmissionDocKindRuling,
+        ResponseDocKind.certificate =>
+          locale.intakeSubmissionDocKindCertificate,
+        ResponseDocKind.notice => locale.intakeSubmissionDocKindNotice,
+        ResponseDocKind.other ||
+        ResponseDocKind.unknown => locale.intakeSubmissionDocKindOther,
+      };
+
+  /// Строка сути ответа — список клиента 🔒 (D65). `unknown` в форме нет.
+  static String essence(AppLocalizations locale, ResponseEssence essence) =>
+      switch (essence) {
+        ResponseEssence.refuseDebtCalc =>
+          locale.intakeSubmissionEssenceRefuseDebtCalc,
+        ResponseEssence.refuseAccountArrest =>
+          locale.intakeSubmissionEssenceRefuseAccountArrest,
+        ResponseEssence.refuseSpecialRightLimit =>
+          locale.intakeSubmissionEssenceRefuseSpecialRightLimit,
+        ResponseEssence.refuseAccountingCheck =>
+          locale.intakeSubmissionEssenceRefuseAccountingCheck,
+        ResponseEssence.refuseAddressVisit =>
+          locale.intakeSubmissionEssenceRefuseAddressVisit,
+        ResponseEssence.refuseSearch =>
+          locale.intakeSubmissionEssenceRefuseSearch,
+        ResponseEssence.refuseAdminLiability =>
+          locale.intakeSubmissionEssenceRefuseAdminLiability,
+        ResponseEssence.other ||
+        ResponseEssence.unknown => locale.intakeSubmissionEssenceOther,
+      };
 }

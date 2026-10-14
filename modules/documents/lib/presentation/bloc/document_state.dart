@@ -44,6 +44,7 @@ class DocumentState extends Equatable {
     this.submission,
     this.submissionDue,
     this.caseTitle,
+    this.regionSite,
   }) : fields = List.unmodifiable(fields),
        texts = Map.unmodifiable(texts),
        problems = Map.unmodifiable(problems),
@@ -95,6 +96,10 @@ class DocumentState extends Equatable {
   /// Название дела: шапка «из каталога» и «Мои подачи» (AG-0023).
   final String? caseTitle;
 
+  /// Сайт ГУФССП региона дела — «Открыть сайт» в плашке `ufssp_instruction`
+  /// (D65); `null` — региона нет, кнопки нет.
+  final Uri? regionSite;
+
   /// S9-submitted: документ собран и подан по этому плану.
   bool get isSubmitted => phase == DocumentPhase.ready && submission != null;
 
@@ -125,7 +130,10 @@ class DocumentState extends Equatable {
   bool get canBuild => DocumentFields.hasAllRequired(fields, texts);
 
   /// Документ просит реквизиты взыскателя — плашка «не сохраняются» (S9-pii).
-  bool get isPii => fields.any((field) => field.isTransient);
+  /// Новые обстоятельства тоже `transient`, но у них своя плашка
+  /// `document_only` над группой (D65) — вторую рядом не ставим.
+  bool get isPii =>
+      fields.any((field) => field.isTransient && !field.isDocumentOnly);
 
   DocumentState copyWith({
     DocumentPhase? phase,
@@ -138,6 +146,7 @@ class DocumentState extends Equatable {
     bool? changed,
     CatalogItem? item,
     String? caseTitle,
+    Uri? Function()? regionSite,
   }) => DocumentState(
     target: target,
     phase: phase ?? this.phase,
@@ -155,6 +164,7 @@ class DocumentState extends Equatable {
     submission: submission,
     submissionDue: submissionDue,
     caseTitle: caseTitle ?? this.caseTitle,
+    regionSite: regionSite == null ? this.regionSite : regionSite(),
   );
 
   /// Собрано: файл есть, байтов ещё нет.
@@ -173,6 +183,7 @@ class DocumentState extends Equatable {
     submission: submission,
     submissionDue: submissionDue,
     caseTitle: caseTitle,
+    regionSite: regionSite,
   );
 
   /// Подача по плану и срок ответа по ней; `null` — не подан.
@@ -194,6 +205,7 @@ class DocumentState extends Equatable {
         submission: submission,
         submissionDue: submission == null ? null : due,
         caseTitle: caseTitle,
+        regionSite: regionSite,
       );
 
   /// Байты файла и действие с ним.
@@ -217,6 +229,7 @@ class DocumentState extends Equatable {
     submission: submission,
     submissionDue: submissionDue,
     caseTitle: caseTitle,
+    regionSite: regionSite,
   );
 
   @override
@@ -237,6 +250,7 @@ class DocumentState extends Equatable {
     submission,
     submissionDue,
     caseTitle,
+    regionSite,
   ];
 
   /// Без значений полей, файла и дат подачи: в них ПДн и реквизиты (D61).

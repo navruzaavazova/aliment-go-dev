@@ -349,7 +349,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Немотивированный отказ'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(EditableText).last, '17072024');
+      // Под датой ответа — реквизиты ответа (AG-0026): поле — по подписи.
+      await tester.enterText(
+        find.descendant(
+          of: find.widgetWithText(DateField, 'Дата ответа'),
+          matching: find.byType(EditableText),
+        ),
+        '17072024',
+      );
       await tester.tap(find.text('Сохранить подачу'));
       await tester.pumpAndSettle();
 

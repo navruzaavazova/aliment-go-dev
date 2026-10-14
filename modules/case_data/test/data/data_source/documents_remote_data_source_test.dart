@@ -140,6 +140,8 @@ void main() {
       expect(field.kind, MissingFieldKindDto.unknown);
       expect(field.affectsParagraph, 'об аресте зарплаты');
       expect(field.isTransient, isFalse);
+      expect(field.maxLength, isNull);
+      expect(field.notice, isNull);
       expect(missing.file, isNull);
 
       stubPost({
@@ -154,6 +156,56 @@ void main() {
         templateId: 'req_search',
       );
       expect(unknown.status, DocumentStatusDto.unknown);
+    },
+  );
+
+  test(
+    'multiline, max_length и notice; незнакомый notice — unknown (D65)',
+    () async {
+      stubPost({
+        'id': 'doc-1',
+        'template_id': 'complaint_ufssp_head',
+        'status': 'missing_fields',
+        'missing_fields': [
+          {
+            'field': 'complaint.new_circumstances',
+            'label': 'Новые обстоятельства о должнике',
+            'hint': null,
+            'required': false,
+            'kind': 'multiline',
+            'group': 'Если есть что добавить',
+            'affects_paragraph': null,
+            'transient': true,
+            'max_length': 1000,
+            'notice': 'document_only',
+          },
+          {
+            'field': 'enforcement.ufssp.address',
+            'label': 'Адрес ГУФССП',
+            'hint': null,
+            'required': true,
+            'kind': 'text',
+            'group': 'ГУФССП вашего региона',
+            'affects_paragraph': null,
+            'transient': false,
+            'max_length': null,
+            'notice': 'hint_popup',
+          },
+        ],
+        'file': null,
+      });
+
+      final response = await dataSource.render(
+        caseId: caseId,
+        templateId: 'complaint_ufssp_head',
+      );
+
+      final [circumstances, address] = response.missingFields;
+      expect(circumstances.kind, MissingFieldKindDto.multiline);
+      expect(circumstances.maxLength, 1000);
+      expect(circumstances.notice, MissingFieldNoticeDto.documentOnly);
+      expect(address.maxLength, isNull);
+      expect(address.notice, MissingFieldNoticeDto.unknown);
     },
   );
 

@@ -2,6 +2,7 @@ import 'package:alimony_core/json/date_only_json.dart';
 import 'package:alimony_core/models/enums/enforcement_status.dart';
 import 'package:alimony_core/models/enums/yes_no_unknown.dart';
 import 'package:alimony_core/models/osp.dart';
+import 'package:alimony_core/models/ufssp.dart';
 import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -21,6 +22,7 @@ class Enforcement extends Equatable {
     this.closedAt,
     this.region,
     this.osp,
+    this.ufssp,
     this.bailiffName,
     this.ospHeadName,
     this.inFsspDatabase,
@@ -47,6 +49,9 @@ class Enforcement extends Equatable {
 
   final Osp? osp;
 
+  /// ГУФССП региона — поля S9 жалобы 2-го уровня, анкета не заполняет (D65).
+  final Ufssp? ufssp;
+
   /// ПДн: имена идут только в шапку документа.
   final String? bailiffName;
 
@@ -69,6 +74,7 @@ class Enforcement extends Equatable {
     closedAt,
     region,
     osp,
+    ufssp,
     bailiffName,
     ospHeadName,
     inFsspDatabase,
