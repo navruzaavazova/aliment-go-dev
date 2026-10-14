@@ -1,6 +1,7 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intake/domain/entities/child_draft.dart';
+import 'package:intake/domain/entities/debtor_draft.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
@@ -28,6 +29,7 @@ class IntakeDraft extends Equatable {
     this.children = const [],
     this.writ = const WritDraft(),
     this.enforcement = const EnforcementDraft(),
+    this.debtor = const DebtorDraft(),
     this.submissions = const [],
   });
 
@@ -51,22 +53,38 @@ class IntakeDraft extends Equatable {
   final WritDraft writ;
   final EnforcementDraft enforcement;
 
-  /// Подачи шага 5 в порядке добавления — сразу модель фактов: форма
+  /// Шаг S4.6. Черновик до AG-0025 ключа не знает — читается пустым.
+  final DebtorDraft debtor;
+
+  /// Подачи шага S4.5 в порядке добавления — сразу модель фактов: форма
   /// S4.5b отдаёт только проверенную подачу, «не знаю» в ней нет.
   /// Черновик до AG-0019 ключа не знает — читается пустым списком.
   final List<Submission> submissions;
 
   bool isCompleted(IntakeStep step) => completedSteps.contains(step);
 
-  /// Шаг, на котором анкета откроется. Обычно [step]; но сумма долга
-  /// обязательна (AG-0024, ответ клиента 17), и черновик, сохранённый дальше
-  /// S4.4 без неё (дело до AG-0024), открывается на S4.4 — иначе «Готово»
-  /// на S4.5 увело бы дело дальше без суммы.
-  IntakeStep get resumeStep =>
-      step.index > IntakeStep.enforcement.index &&
-          enforcement.debtAmount == null
-      ? IntakeStep.enforcement
-      : step;
+  /// Шаг, на котором анкета откроется. Обычно [step], но два возврата:
+  /// - сумма долга обязательна (AG-0024, ответ клиента 17), и черновик,
+  ///   сохранённый дальше S4.4 без неё (дело до AG-0024), открывается
+  ///   на S4.4 — иначе «Готово» на S4.5 увело бы дело дальше без суммы;
+  /// - черновик, сохранённый дальше S4.6, когда шага ещё не было (до
+  ///   AG-0025), открывается на S4.6 — иначе вопросы группы 1 ушли бы в S7
+  ///   и не поместились бы в лимит хода (D64). Шаг пройден — возврата нет,
+  ///   даже если он пуст: обязательных полей в нём нет.
+  ///
+  /// Сначала S4.4: с него «Дальше» и так ведёт на S4.6.
+  IntakeStep get resumeStep {
+    if (_isBeyond(IntakeStep.enforcement) && enforcement.debtAmount == null) {
+      return IntakeStep.enforcement;
+    }
+    if (_isBeyond(IntakeStep.debtor) && !isCompleted(IntakeStep.debtor)) {
+      return IntakeStep.debtor;
+    }
+
+    return step;
+  }
+
+  bool _isBeyond(IntakeStep other) => step.index > other.index;
 
   IntakeDraft copyWith({
     IntakeStep? step,
@@ -75,6 +93,7 @@ class IntakeDraft extends Equatable {
     List<ChildDraft>? children,
     WritDraft? writ,
     EnforcementDraft? enforcement,
+    DebtorDraft? debtor,
     List<Submission>? submissions,
   }) => IntakeDraft(
     step: step ?? this.step,
@@ -83,6 +102,7 @@ class IntakeDraft extends Equatable {
     children: children ?? this.children,
     writ: writ ?? this.writ,
     enforcement: enforcement ?? this.enforcement,
+    debtor: debtor ?? this.debtor,
     submissions: submissions ?? this.submissions,
   );
 
@@ -96,6 +116,7 @@ class IntakeDraft extends Equatable {
     children,
     writ,
     enforcement,
+    debtor,
     submissions,
   ];
 }

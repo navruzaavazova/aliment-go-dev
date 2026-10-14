@@ -26,12 +26,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('каркас: шапка, шаг 1 из 5, группы и «Дальше»', (tester) async {
+  testWidgets('каркас: шапка, шаг 1 из 6, группы и «Дальше»', (tester) async {
     await harness.pumpParties(tester);
 
     expect(find.text('Стороны'), findsOneWidget);
-    expect(find.text('Анкета · шаг 1 из 5'), findsOneWidget);
-    expect(tester.widget<StepProgress>(find.byType(StepProgress)).value, 0.2);
+    expect(find.text('Анкета · шаг 1 из 6'), findsOneWidget);
+    expect(
+      tester.widget<StepProgress>(find.byType(StepProgress)).value,
+      IntakeStep.parties.progress,
+    );
     expect(find.text('ВЗЫСКАТЕЛЬ — ВЫ'), findsOneWidget);
     expect(find.text('ДОЛЖНИК'), findsOneWidget);
     expect(find.text('Дальше'), findsOneWidget);

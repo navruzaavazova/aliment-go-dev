@@ -183,6 +183,100 @@ void main() {
       expect(facts.debt?.calcRequested, isNull);
     });
 
+    test('S4.6: ветки о должнике разбираются по ключам контракта', () {
+      final facts = Facts.fromJson(const {
+        'schema_version': 1,
+        'debtor_profile': {
+          'wanted': 'no',
+          'hiding_signs': 'bailiff_says_missing',
+          'employment': 'official_and_pension',
+          'has_property': 'both',
+          'new_marriage': 'yes',
+          'spouse_property': 'yes',
+          'spouse_property_kinds': ['car', 'dacha'],
+          'drives_car': 'unknown',
+          // Поле хода: в модели его нет, разбор не падает.
+          'abroad': 'no',
+        },
+        'liability': {
+          'administrative': {
+            'status': 'yes',
+            'date': '2024-02-20',
+            'works_served': 'not_assigned',
+          },
+          'criminal': {'status': 'no', 'punishment': null},
+        },
+        'bailiff_work': {
+          'documents_on_hand': ['opening_order', 'complaints_and_replies'],
+          'problems': ['inaction'],
+        },
+      });
+
+      expect(
+        facts.debtorProfile,
+        const DebtorProfile(
+          wanted: YesNoUnknown.no,
+          hidingSigns: HidingSigns.bailiffSaysMissing,
+          employment: Employment.officialAndPension,
+          hasProperty: HasProperty.both,
+          newMarriage: YesNoUnknown.yes,
+          spouseProperty: YesNoUnknown.yes,
+          spousePropertyKinds: [
+            SpousePropertyKind.car,
+            SpousePropertyKind.dacha,
+          ],
+          drivesCar: YesNoUnknown.unknown,
+        ),
+      );
+      expect(
+        facts.liability,
+        Liability(
+          administrative: AdministrativeLiability(
+            status: YesNoUnknown.yes,
+            date: DateTime.parse('2024-02-20'),
+            worksServed: WorksServed.notAssigned,
+          ),
+          criminal: const CriminalLiability(status: YesNoUnknown.no),
+        ),
+      );
+      expect(facts.bailiffWork?.documentsOnHand, [
+        DocumentOnHand.openingOrder,
+        DocumentOnHand.complaintsAndReplies,
+      ]);
+      expect(Facts.fromJson(facts.toJson()), facts);
+    });
+
+    test('S4.6: «Ничего нет» — пустой список, а не отсутствие ответа', () {
+      final answered = Facts.fromJson(const {
+        'bailiff_work': {'documents_on_hand': <String>[]},
+      });
+      final unanswered = Facts.fromJson(const {
+        'bailiff_work': {'documents_on_hand': null},
+      });
+
+      expect(answered.bailiffWork?.documentsOnHand, isEmpty);
+      expect(unanswered.bailiffWork?.documentsOnHand, isNull);
+    });
+
+    test('дело без веток S4.6 читается, ветки пустые', () {
+      final facts = Facts.fromJson(const {
+        'schema_version': 1,
+        'debt': {'amount': 1000},
+      });
+      final emptyBranches = Facts.fromJson(const {
+        'debtor_profile': <String, Object?>{},
+        'liability': <String, Object?>{},
+        'bailiff_work': <String, Object?>{},
+      });
+
+      expect(facts.debtorProfile, isNull);
+      expect(facts.liability, isNull);
+      expect(facts.bailiffWork, isNull);
+      expect(emptyBranches.debtorProfile, const DebtorProfile());
+      expect(emptyBranches.liability, const Liability());
+      expect(emptyBranches.bailiffWork, const BailiffWork());
+    });
+
     test('порядок детей сохраняется — он же порядок в шапке документа', () {
       final facts = Facts(
         children: [
@@ -204,10 +298,15 @@ void main() {
       () {
         final parsed = Facts.fromJson(const {
           'schema_version': 1,
-          'debtor_profile': {'employment': 'official'},
+          'payments': {'pays': 'irregular'},
+          // Ветка S4.6 разобрана частично: поле хода в ней теряется.
+          'debtor_profile': {'employment': 'official', 'abroad': 'no'},
         });
+        final json = parsed.toJson();
 
-        expect(parsed.toJson().containsKey('debtor_profile'), isFalse);
+        expect(json.containsKey('payments'), isFalse);
+        expect(json['debtor_profile'], containsPair('employment', 'official'));
+        expect(json['debtor_profile'], isNot(contains('abroad')));
       },
     );
   });

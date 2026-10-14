@@ -136,7 +136,9 @@ D44, D47), и это сигнал модели, что здесь можно с�
 
 Поля с пометкой `AG-0024` — проект D64 до ответов клиента (⏳ Q55): в контракт и код войдут задачей
 разработки, имена и варианты могут измениться. Поля S4.4 (`enforcement.region`, `in_fssp_database`,
-`debt.period`, `calc_date`, `calc_requested`) уже в контракте и коде (AG-0024).
+`debt.period`, `calc_date`, `calc_requested`) уже в контракте и коде (AG-0024). Поля шага S4.6
+(`works_served: not_assigned`, `employment: official_and_pension`, `has_property`, `spouse_property`,
+`spouse_property_kinds`) — в контракте и коде с AG-0025.
 
 ```jsonc
 {
@@ -208,7 +210,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
   },
 
   "liability": {
-    "administrative": { "status": "yes|no|unknown", "date": null, "works_served": "yes|no|partial|not_assigned|unknown" },  // AG-0024: S4.6, not_assigned — новое
+    "administrative": { "status": "yes|no|unknown", "date": null, "works_served": "yes|no|partial|not_assigned|unknown" },  // S4.6; not_assigned — «не назначали» (AG-0025)
     "criminal": { "status": "yes|no|unknown", "date": null, "punishment": null },
     "penalty_claimed": { "status": "yes|no|planned", "period": null }
   },
@@ -226,9 +228,10 @@ D44, D47), и это сигнал модели, что здесь можно с�
   ],
 
   "debtor_profile": {
-    "employment": "official|unofficial|pension|disabled|unemployed|hidden_income|unknown",  // AG-0024: «работает и пенсионер» (правило 12) — массив или official_and_pension, решить в разработке
-    "has_property": "movable|real|both|no|unknown",          // AG-0024: S4.6, группа 1 №12
-    "spouse_property": "yes|no|unknown",                     // AG-0024: S4.6 при new_marriage = yes ⏳ Q55 (4)
+    "employment": "official|unofficial|pension|official_and_pension|disabled|unemployed|hidden_income|unknown",  // S4.6; official_and_pension — «работает и пенсионер» (правило 12, AG-0025); disabled анкета не предлагает
+    "has_property": "movable|real|both|no|unknown",          // S4.6, группа 1 №12 (AG-0025)
+    "spouse_property": "yes|no|unknown",                     // S4.6 при new_marriage = yes (AG-0025)
+    "spouse_property_kinds": ["car|apartment|house|land|dacha"],  // S4.6 при spouse_property = yes, необязательно; null — не отмечено (AG-0025)
     "pension_kind": null,                                    // AG-0024: S7, варианты ⏳ Q55 (5)
     "sick_leave": { "status": "yes|no|unknown", "period": null },      // AG-0024: S7 ⏳ Q55 (7)
     "tax_deductions": { "status": "yes|no|unknown", "period": null },  // AG-0024: S7 ⏳ Q55 (7)
@@ -284,7 +287,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
 
 `submissions[].refusal_kind` — вид отказа у документов по 5.35.1 КоАП и 157 УК (`CatalogItem.category`), только при `response = refusal`, иначе `null`. `bailiff_work.refusals[]` пишет вопрос q8_1 через ход, анкета его не трогает (D59).
 
-AG-0024 (D64, ⏳ Q55): реквизиты ответа (`postal_id`, `response_*`) — для списка отписок в жалобе; в модель уходят только `response` и `response_doc_kind`. Новые обстоятельства о должнике и сведения об имуществе для жалобы в `facts` не пишутся — поля S9, только в документ, как `transient_facts` (D61). Шаг анкеты S4.6 «О должнике» заполняет `debtor_profile.wanted`, `hiding_signs`, `employment`, `has_property`, `new_marriage`, `spouse_property`, `drives_car`, `liability.administrative`, `liability.criminal.status`, `bailiff_work.documents_on_hand`; скрытый ветвлением вопрос уходит `null`.
+AG-0024 (D64, ⏳ Q55): реквизиты ответа (`postal_id`, `response_*`) — для списка отписок в жалобе; в модель уходят только `response` и `response_doc_kind`. Новые обстоятельства о должнике и сведения об имуществе для жалобы в `facts` не пишутся — поля S9, только в документ, как `transient_facts` (D61). Шаг анкеты S4.6 «О должнике» (AG-0025) заполняет `debtor_profile.wanted`, `hiding_signs`, `employment`, `has_property`, `new_marriage`, `spouse_property`, `spouse_property_kinds`, `drives_car`, `liability.administrative` (`status`, `date`, `works_served`), `liability.criminal.status`, `bailiff_work.documents_on_hand`; остальные ключи этих веток пишет ход, патч анкеты их не трогает. У ответов шага три состояния: значение, `unknown` — «не знаю» (модель не спрашивает), `null` — ответа нет или вопрос скрыт ветвлением (модель уточнит). `documents_on_hand`: `null` — ответа нет, `[]` — «Ничего нет». `criminal.status` при `administrative.status` ≠ `yes` — `null`, `no` не подставляется. Снимок анкеты шлёт `null` по каждому пустому полю пройденного шага — ответ, данный на S7, следующая правка анкеты сотрёт (⏳ Q56).
 
 ### 7.3. Псевдонимизация ✅
 
@@ -333,23 +336,30 @@ AG-0024 (D64, ⏳ Q55): реквизиты ответа (`postal_id`, `response_
 | 9. ИП / директор | q9_1 ИП или директор; q9_2 какой доход показывает; q9_3 доля в УК | `debtor_profile.is_entrepreneur`, `declared_income`, `has_llc_share` |
 | 10. За границей | q10_1 выехал ли | `debtor_profile.abroad` → при «да» модель возвращает `stop` |
 
-**AG-0024 (D64, ⏳ Q55) — уровни клиента (ответы 14, 20).** Группа 1 «задавать всегда» переезжает
-в анкету (S4.4 и шаг S4.6): вопросы q1_2, q3_3–q3_5, q4_1–q4_2, q5_1, q5_3–q5_4, q5_6, q6_2–q6_4,
+**AG-0024, AG-0025 (D64, ⏳ Q55) — уровни клиента (ответы 14, 20).** Группа 1 «задавать всегда»
+задаётся в анкете (S4.4 — AG-0024, шаг S4.6 — AG-0025; клиент согласовал перенос ответом 1 от
+11.10.2026): вопросы q1_2, q3_3–q3_5, q4_1–q4_2, q5_1, q5_3–q5_4, q5_6, q6_2–q6_4,
 q7_3 остаются в банке, но их поля приходят из анкеты заполненными — модель их не задаёт (правило ниже),
 а пустые после анкеты уточняет. Новые записи банка — группа 2, id выдаются по нумерации клиента
 после ответа, тексты 🔒:
 
 | Вопрос | `ask_when` | Тип | Поле `facts` |
 |---|---|---|---|
-| работодатель: название, адрес | `debtor_profile.employment == official` | `fields` (новый: несколько полей в карточке) | `debtor.employer.*` (PII) |
-| вид пенсии | `employment == pension` | `single` | `debtor_profile.pension_kind` |
-| больничные → период | `employment == official` | `single` + `follow_up: period` (новое: раскрытие по ответу) | `debtor_profile.sick_leave` |
-| налоговые вычеты → период | `employment == official` или ИП | `single` + `follow_up: period` | `debtor_profile.tax_deductions` |
+| работодатель: название, адрес | `debtor_profile.employment` — `official` или `official_and_pension` | `fields` (новый: несколько полей в карточке) | `debtor.employer.*` (PII) |
+| вид пенсии | `employment` — `pension` или `official_and_pension` | `single` | `debtor_profile.pension_kind` |
+| больничные → период | `employment` — `official` или `official_and_pension` | `single` + `follow_up: period` (новое: раскрытие по ответу) | `debtor_profile.sick_leave` |
+| налоговые вычеты → период | `employment` — `official` или `official_and_pension`, или ИП | `single` + `follow_up: period` | `debtor_profile.tax_deductions` |
 | сдаёт ли имущество в аренду | `has_property != no` | `single` | `debtor_profile.rents_out` |
 | имущество в другом регионе | `has_property != no` | `single` | `debtor_profile.property_other_region` |
 | исключения ограничения прав | `drives_car == yes` | `multi` + вариант-исключатель «ничего из этого» (новое) | `debtor_profile.license_exceptions` |
 
-Имущество на супругу (группа 1, №14) — новое поле `debtor_profile.spouse_property`, задаётся в S4.6.
+`official_and_pension` — «работает официально и получает пенсию» (правило клиента 12, AG-0025):
+значение в поле одно, поэтому условие каждой записи перечисляет его явно — и там, где спрашивают
+про работу, и там, где про пенсию. Иначе работающему пенсионеру не зададут ни того, ни другого.
+
+Имущество на супругу (группа 1, №14) — поля `debtor_profile.spouse_property` и
+`spouse_property_kinds` (виды — список клиента, ответ 4 от 11.10.2026), задаются в S4.6. Вопроса
+в банке у них нет: пустое после анкеты модель уточнить не может (как и `has_property` вне q5_3).
 Группа 3 закрывается подачами S4.5 и реквизитами ответа в S4.5b, группа 4 — ⏳ Q55 (14).
 
 Правило для модели: не задавать вопрос, чьё поле уже не `null`. Правило для валидатора: отбрасывать такие вопросы, если модель всё же их вернула.

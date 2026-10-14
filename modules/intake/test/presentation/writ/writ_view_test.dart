@@ -33,12 +33,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('первый вход: шаг 3 из 5, лист выбран, вид назначения нет', (
+  testWidgets('первый вход: шаг 3 из 6, лист выбран, вид назначения нет', (
     tester,
   ) async {
     await harness.pumpWrit(tester);
 
-    expect(find.text('Анкета · шаг 3 из 5'), findsOneWidget);
+    expect(find.text('Анкета · шаг 3 из 6'), findsOneWidget);
     expect(
       tester.widget<SegmentedTabs>(find.byType(SegmentedTabs)).selectedIndex,
       0,

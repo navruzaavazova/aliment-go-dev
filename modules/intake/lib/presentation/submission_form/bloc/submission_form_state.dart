@@ -31,8 +31,7 @@ class SubmissionFormState extends Equatable {
   final bool isSaving;
 
   /// Правка сохранённой подачи — под кнопкой «Удалить подачу».
-  bool get isEditing =>
-      source is IntakeEditSource || source is CaseEditSource;
+  bool get isEditing => source is IntakeEditSource || source is CaseEditSource;
 
   /// Отметка из плана: шаг, срок, дело; `null` — не из плана.
   SubmissionPlanContext? get plan => switch (source) {

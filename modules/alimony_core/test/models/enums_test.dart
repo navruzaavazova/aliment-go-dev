@@ -82,6 +82,76 @@ void main() {
     });
   });
 
+  group('Enum-поля шага S4.6', () {
+    test('неизвестное значение с сервера → unknown, а не падение (D15)', () {
+      final profile = DebtorProfile.fromJson(const {
+        'wanted': 'maybe',
+        'hiding_signs': 'abroad',
+        'employment': 'student',
+        'has_property': 'crypto',
+        'spouse_property_kinds': ['car', 'yacht'],
+      });
+      final administrative = AdministrativeLiability.fromJson(const {
+        'status': 'pending',
+        'works_served': 'replaced',
+      });
+      final work = BailiffWork.fromJson(const {
+        'documents_on_hand': ['debt_calc', 'receipt'],
+      });
+
+      expect(profile.wanted, YesNoUnknown.unknown);
+      expect(profile.hidingSigns, HidingSigns.unknown);
+      expect(profile.employment, Employment.unknown);
+      expect(profile.hasProperty, HasProperty.unknown);
+      expect(profile.spousePropertyKinds, [
+        SpousePropertyKind.car,
+        SpousePropertyKind.unknown,
+      ]);
+      expect(administrative.status, YesNoUnknown.unknown);
+      expect(administrative.worksServed, WorksServed.unknown);
+      expect(work.documentsOnHand, [
+        DocumentOnHand.debtCalc,
+        DocumentOnHand.unknown,
+      ]);
+    });
+
+    test('null остаётся null: ответа нет — не то же, что «не знаю»', () {
+      final profile = DebtorProfile.fromJson(const {
+        'employment': null,
+        'has_property': null,
+        'spouse_property_kinds': null,
+      });
+
+      expect(profile.employment, isNull);
+      expect(profile.hasProperty, isNull);
+      expect(profile.spousePropertyKinds, isNull);
+    });
+
+    test('значения контракта', () {
+      expect(Employment.officialAndPension.wireValue, 'official_and_pension');
+      expect(Employment.hiddenIncome.wireValue, 'hidden_income');
+      expect(HidingSigns.bailiffSaysMissing.wireValue, 'bailiff_says_missing');
+      expect(HidingSigns.selfHiding.wireValue, 'self_hiding');
+      expect(HasProperty.real.wireValue, 'real');
+      expect(WorksServed.notAssigned.wireValue, 'not_assigned');
+      expect(SpousePropertyKind.land.wireValue, 'land');
+      expect(DocumentOnHand.openingOrder.wireValue, 'opening_order');
+      expect(
+        DocumentOnHand.complaintsAndReplies.wireValue,
+        'complaints_and_replies',
+      );
+    });
+
+    test('доменное «не знаю» уходит как есть, запасное — не уходит', () {
+      expect(Employment.unknown.wireValue, 'unknown');
+      expect(HidingSigns.unknown.wireValue, 'unknown');
+      expect(HasProperty.unknown.wireValue, 'unknown');
+      expect(WorksServed.unknown.wireValue, 'unknown');
+      expect(SpousePropertyKind.unknown.wireValue, isNull);
+      expect(DocumentOnHand.unknown.wireValue, isNull);
+    });
+  });
+
   group('wireValue', () {
     test('значения контракта берутся из сгенерированной карты', () {
       expect(WritType.courtOrder.wireValue, 'court_order');

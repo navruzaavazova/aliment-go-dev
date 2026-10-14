@@ -9,7 +9,7 @@ import 'package:intake/presentation/shared/intake_field_keys.dart';
 import 'package:intake/presentation/shared/intake_step_command.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// Команды шага — одинаково на всех пяти шагах: прокрутка к ошибке, переход
+/// Команды шага — одинаково на всех шагах: прокрутка к ошибке, переход
 /// дальше, тост «Не удалось сохранить черновик». Выход к ситуации — только
 /// с S4.5. Куда вести, решает анкета (`IntakeFlowBloc`), а не шаг.
 ///

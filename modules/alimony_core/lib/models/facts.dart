@@ -1,9 +1,12 @@
 import 'package:alimony_core/models/alimony.dart';
+import 'package:alimony_core/models/bailiff_work.dart';
 import 'package:alimony_core/models/child.dart';
 import 'package:alimony_core/models/creditor.dart';
 import 'package:alimony_core/models/debt.dart';
 import 'package:alimony_core/models/debtor.dart';
+import 'package:alimony_core/models/debtor_profile.dart';
 import 'package:alimony_core/models/enforcement.dart';
+import 'package:alimony_core/models/liability.dart';
 import 'package:alimony_core/models/situation.dart';
 import 'package:alimony_core/models/submission.dart';
 import 'package:alimony_core/models/writ.dart';
@@ -28,11 +31,12 @@ const currentFactsSchemaVersion = 1;
 /// различить их не умеет — он пишет `null` в обоих случаях. Merge-patch
 /// (RFC 7396) собирает маппер анкеты из своего черновика.
 ///
-/// Ветки, которых анкета не касается — `liability`, `property`,
-/// `debtor_profile`, `payments`, `bailiff_work` и другие, — в модели ещё нет:
-/// при разборе ответа они теряются. Это безопасно, пока факты правит только
-/// анкета; ход (`turn`) придёт со своими задачами (D46). `situation` разобран
-/// частично — ради «Изменить ответ» на S8 (AG-0015).
+/// Ветки, которых анкета не касается — `property`, `payments` и другие, —
+/// в модели ещё нет: при разборе ответа они теряются. `liability`,
+/// `debtor_profile` и `bailiff_work` разобраны частично — только поля шага
+/// S4.6 (AG-0025), остальное в них тоже теряется. Это безопасно, пока факты
+/// правит только анкета; ход (`turn`) придёт со своими задачами (D46).
+/// `situation` разобран частично — ради «Изменить ответ» на S8 (AG-0015).
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class Facts extends Equatable {
   const Facts({
@@ -44,6 +48,9 @@ class Facts extends Equatable {
     this.alimony,
     this.enforcement,
     this.debt,
+    this.liability,
+    this.debtorProfile,
+    this.bailiffWork,
     this.submissions = const [],
     this.situation,
   });
@@ -61,6 +68,9 @@ class Facts extends Equatable {
   final Alimony? alimony;
   final Enforcement? enforcement;
   final Debt? debt;
+  final Liability? liability;
+  final DebtorProfile? debtorProfile;
+  final BailiffWork? bailiffWork;
   final List<Submission> submissions;
   final Situation? situation;
 
@@ -76,6 +86,9 @@ class Facts extends Equatable {
     alimony,
     enforcement,
     debt,
+    liability,
+    debtorProfile,
+    bailiffWork,
     submissions,
     situation,
   ];

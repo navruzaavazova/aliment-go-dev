@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:intake/domain/entities/intake_step.dart';
+import 'package:intake/domain/services/intake_links.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/enforcement/enforcement_form.dart';
 import 'package:intake/presentation/shared/intake_choice_chips.dart';
 import 'package:intake/presentation/shared/intake_error_text.dart';
 import 'package:intake/presentation/shared/intake_field_keys.dart';
+import 'package:intake/presentation/shared/intake_question.dart';
 import 'package:intake/presentation/shared/intake_step_body.dart';
 import 'package:intake/presentation/shared/intake_step_chrome_reporter.dart';
 import 'package:intake/presentation/shared/intake_step_command.dart';
@@ -23,12 +27,16 @@ import 'package:ui_kit/ui_kit.dart';
 /// как в макете: рядом со ссылкой поле из пары не помещается на 360
 /// (⏳ дизайнеру на сверку). Группа ОСП: регион из списка субъектов
 /// (необязателен, ⏳ Q55 К2) и два необязательных поля ручного ввода — отдел
-/// из справочника, как в макете, не делаем (⏳ Q13, D55). Ссылки «Проверить
-/// в базе ФССП» нет, пока клиент не пришлёт адрес.
+/// из справочника, как в макете, не делаем (⏳ Q13, D55). «Проверить в базе
+/// ФССП» под вопросом о проверке открывает банк данных исполнительных
+/// производств — адрес из инструкции клиента (AG-0025).
 class EnforcementView extends StatefulWidget {
-  const EnforcementView({required this.router, super.key});
+  const EnforcementView({required this.router, required this.links, super.key});
 
   final IntakeFlowRouter router;
+
+  /// Внешние переходы — база ФССП.
+  final IntakeLinks links;
 
   @override
   State<EnforcementView> createState() => _EnforcementViewState();
@@ -205,13 +213,28 @@ class _EnforcementViewState extends State<EnforcementView>
                   ),
                 ],
                 if (form.showsFsspCheck)
-                  _Question(
+                  IntakeQuestion(
                     title: locale.intakeEnforcementFsspQuestion,
-                    child: IntakeChoiceChips<YesNoUnknown>(
-                      options: yesNo,
-                      selected: form.inFsspDatabase,
-                      onSelected: (answer) =>
-                          add(EnforcementFsspCheckedChangedEvent(answer)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        IntakeChoiceChips<YesNoUnknown>(
+                          options: yesNo,
+                          selected: form.inFsspDatabase,
+                          onSelected: (answer) =>
+                              add(EnforcementFsspCheckedChangedEvent(answer)),
+                        ),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextLink(
+                            label: locale.intakeEnforcementFsspLink,
+                            icon: AlgIcons.openInNew,
+                            textAlign: TextAlign.start,
+                            onTap: () =>
+                                unawaited(widget.links.openFsspDatabase()),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 SectionCaps(title: locale.intakeEnforcementOspCaps),
@@ -281,7 +304,7 @@ class _EnforcementViewState extends State<EnforcementView>
                     ),
                   ],
                 ),
-                _Question(
+                IntakeQuestion(
                   title: locale.intakeEnforcementDebtPeriodLabel,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -340,7 +363,7 @@ class _EnforcementViewState extends State<EnforcementView>
                     ],
                   ),
                 ),
-                _Question(
+                IntakeQuestion(
                   title: locale.intakeEnforcementCalcOrderQuestion,
                   child: IntakeChoiceChips<YesNoUnknown>(
                     options: answers,
@@ -380,27 +403,6 @@ class _EnforcementViewState extends State<EnforcementView>
       ),
     );
   }
-}
-
-/// Вопрос анкеты: подпись `label` над ответом — чипами или полями.
-class _Question extends StatelessWidget {
-  const _Question({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      Text(
-        title,
-        style: AlgTypography.label.copyWith(color: context.alg.onSurface),
-      ),
-      const SizedBox(height: FieldLabel.gap),
-      child,
-    ],
-  );
 }
 
 /// Регион: название и код из `RuRegions`, сброс крестиком — регион

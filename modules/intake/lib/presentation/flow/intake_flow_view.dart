@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intake/di/intake_di_module.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/presentation/children/children_screen.dart';
+import 'package:intake/presentation/debtor/debtor_screen.dart';
 import 'package:intake/presentation/enforcement/enforcement_screen.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_action_label.dart';
@@ -19,7 +20,7 @@ import 'package:intake/router/intake_flow_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// Оболочка анкеты (SPEC §3, D55): `ScreenHeader back` с прогрессом
-/// и «Анкета · шаг N из 5», тело шага, липкая панель с одной кнопкой
+/// и «Анкета · шаг N из 6», тело шага, липкая панель с одной кнопкой
 /// `primaryGlow lg54`.
 ///
 /// Шапка и панель при смене шага не пересоздаются и не двигаются: меняются
@@ -220,7 +221,7 @@ class _StepBody extends StatelessWidget {
   final IntakeStep step;
   final IntakeDiModule module;
 
-  /// Подачи шага 5 открываются поверх анкеты — роутером анкеты.
+  /// Подачи шага S4.5 открываются поверх анкеты — роутером анкеты.
   final IntakeFlowRouter router;
 
   @override
@@ -229,6 +230,7 @@ class _StepBody extends StatelessWidget {
     IntakeStep.children => ChildrenScreen(module: module),
     IntakeStep.writ => WritScreen(module: module),
     IntakeStep.enforcement => EnforcementScreen(router: router, module: module),
+    IntakeStep.debtor => DebtorScreen(module: module),
     IntakeStep.submissions => SubmissionsScreen(router: router, module: module),
   };
 }

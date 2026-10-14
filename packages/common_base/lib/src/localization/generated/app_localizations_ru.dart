@@ -586,6 +586,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeEnforcementFsspQuestion => 'Проверяли на сайте ФССП?';
 
   @override
+  String get intakeEnforcementFsspLink => 'Проверить в базе ФССП';
+
+  @override
   String get intakeEnforcementOspCaps => 'Отдел судебных приставов';
 
   @override
@@ -632,6 +635,152 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get intakeAnswerUnknown => 'Не знаю';
+
+  @override
+  String get intakeDebtorTitle => 'О должнике';
+
+  @override
+  String get intakeDebtorIntro =>
+      'Всё необязательно. Что не знаете — пропустите, уточним позже.';
+
+  @override
+  String get intakeDebtorWantedCaps => 'Розыск';
+
+  @override
+  String get intakeDebtorWorkCaps => 'Работа и имущество';
+
+  @override
+  String get intakeDebtorFamilyCaps => 'Семья и транспорт';
+
+  @override
+  String get intakeDebtorLiabilityCaps => 'Ответственность';
+
+  @override
+  String get intakeDebtorDocumentsCaps => 'Документы';
+
+  @override
+  String get intakeDebtorWantedQuestion => 'Должник в официальном розыске?';
+
+  @override
+  String get intakeDebtorWantedLink => 'Проверить в реестре розыска';
+
+  @override
+  String get intakeDebtorHidingQuestion => 'Есть ли признаки, что скрывается?';
+
+  @override
+  String get intakeDebtorHidingBailiff => 'Пристав не может найти';
+
+  @override
+  String get intakeDebtorHidingSelf => 'Сам скрывается';
+
+  @override
+  String get intakeDebtorEmploymentQuestion =>
+      'Что из себя представляет должник?';
+
+  @override
+  String get intakeDebtorEmploymentOfficial => 'Работает официально';
+
+  @override
+  String get intakeDebtorEmploymentUnofficial => 'Работает неофициально';
+
+  @override
+  String get intakeDebtorEmploymentPension => 'Пенсионер';
+
+  @override
+  String get intakeDebtorEmploymentOfficialAndPension =>
+      'Работает официально и получает пенсию';
+
+  @override
+  String get intakeDebtorEmploymentUnemployed => 'Не работает';
+
+  @override
+  String get intakeDebtorEmploymentHiddenIncome => 'Скрывает доход';
+
+  @override
+  String get intakeDebtorPropertyQuestion => 'Есть ли имущество?';
+
+  @override
+  String get intakeDebtorPropertyMovable => 'Движимое';
+
+  @override
+  String get intakeDebtorPropertyReal => 'Недвижимое';
+
+  @override
+  String get intakeDebtorPropertyBoth => 'И то, и другое';
+
+  @override
+  String get intakeDebtorMarriageQuestion => 'Должник в новом браке?';
+
+  @override
+  String get intakeDebtorSpousePropertyQuestion =>
+      'Есть ли имущество на супругу?';
+
+  @override
+  String get intakeDebtorSpouseKindsQuestion => 'Какое?';
+
+  @override
+  String get intakeDebtorMultiHint => 'Можно выбрать несколько';
+
+  @override
+  String get intakeDebtorSpouseKindCar => 'Автомобиль';
+
+  @override
+  String get intakeDebtorSpouseKindApartment => 'Квартира';
+
+  @override
+  String get intakeDebtorSpouseKindHouse => 'Дом';
+
+  @override
+  String get intakeDebtorSpouseKindLand => 'Земельный участок';
+
+  @override
+  String get intakeDebtorSpouseKindDacha => 'Дачный дом';
+
+  @override
+  String get intakeDebtorDrivesQuestion =>
+      'Управляет ли ТС? (водительские права)';
+
+  @override
+  String get intakeDebtorAdministrativeQuestion =>
+      'Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)';
+
+  @override
+  String get intakeDebtorAdministrativeDateQuestion => 'Дата постановления';
+
+  @override
+  String get intakeDebtorWorksQuestion => 'Отработал ли обязательные работы?';
+
+  @override
+  String get intakeDebtorWorksPartial => 'Частично';
+
+  @override
+  String get intakeDebtorWorksNotAssigned => 'Не назначали';
+
+  @override
+  String get intakeDebtorCriminalQuestion =>
+      'Привлекался ли к уголовной ответственности? (ст. 157 УК РФ)';
+
+  @override
+  String get intakeDebtorDocumentsQuestion =>
+      'Какие документы из материалов ИП есть на руках?';
+
+  @override
+  String get intakeDebtorDocumentOpeningOrder => 'Постановление о возбуждении';
+
+  @override
+  String get intakeDebtorDocumentDebtCalc => 'Расчёт задолженности';
+
+  @override
+  String get intakeDebtorDocumentRefusals => 'Постановления об отказе';
+
+  @override
+  String get intakeDebtorDocumentComplaints => 'Жалобы и ответы на них';
+
+  @override
+  String get intakeDebtorDocumentOther => 'Другое';
+
+  @override
+  String get intakeDebtorDocumentsNone => 'Ничего нет';
 
   @override
   String get intakeSubmissionsTitle => 'Что уже подавалось';

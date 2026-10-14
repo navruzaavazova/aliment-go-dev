@@ -1,6 +1,7 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:intake/domain/entities/child_draft.dart';
+import 'package:intake/domain/entities/debtor_draft.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
@@ -13,7 +14,8 @@ import 'package:intake/domain/entities/writ_draft.dart';
 /// человек не дошёл, и сервер его полей не трогает. На пройденном уходят все
 /// его поля: заполненное — значением, «не знаю», незаполненное и скрытое видом
 /// назначения или статусом производства (D47) — `null`. Иначе патч не мог бы
-/// стереть то, что человек убрал сам.
+/// стереть то, что человек убрал сам. У ответов-чипов S4.4 и S4.6 «не знаю» —
+/// своё значение `unknown`, `null` у них — только «ответа нет».
 ///
 /// Пустая или пробельная строка — не заполнено. Массивы merge-patch заменяет
 /// целиком, поэтому `children` и `submissions` пройденного шага уходят
@@ -38,6 +40,7 @@ class FactsPatchMapper {
         IntakeStep.children => _children(draft.children),
         IntakeStep.writ => _writ(draft.writ),
         IntakeStep.enforcement => _enforcement(draft.enforcement),
+        IntakeStep.debtor => _debtor(draft.debtor),
         IntakeStep.submissions => _submissions(draft.submissions),
       };
 
@@ -110,6 +113,44 @@ class FactsPatchMapper {
       'has_calc_order': enforcement.hasCalcOrder?.wireValue,
       'calc_date': _date(enforcement.calcDate),
       'calc_requested': enforcement.calcRequested?.wireValue,
+    },
+  };
+
+  /// S4.6: из трёх веток уходят только поля шага — остальные ключи
+  /// `debtor_profile`, `liability` и `bailiff_work` пишет ход, и патч их
+  /// не трогает. «Ничего нет» у документов на руках — пустой список.
+  ///
+  /// Запасное `unknown` (значение, которого контракт этой версии не знает)
+  /// в патч не уходит. Известное следствие: список из одних таких значений
+  /// уйдёт пустым — у документов это «Ничего нет». Достижимо только при
+  /// откате версии приложения поверх черновика новой — не обрабатываем.
+  Map<String, Object?> _debtor(DebtorDraft debtor) => {
+    'debtor_profile': {
+      'wanted': debtor.wanted?.wireValue,
+      'hiding_signs': debtor.hidingSigns?.wireValue,
+      'employment': debtor.employment?.wireValue,
+      'has_property': debtor.hasProperty?.wireValue,
+      'new_marriage': debtor.newMarriage?.wireValue,
+      'spouse_property': debtor.spouseProperty?.wireValue,
+      'spouse_property_kinds': debtor.spousePropertyKinds
+          ?.map((kind) => kind.wireValue)
+          .nonNulls
+          .toList(),
+      'drives_car': debtor.drivesCar?.wireValue,
+    },
+    'liability': {
+      'administrative': {
+        'status': debtor.administrativeStatus?.wireValue,
+        'date': _date(debtor.administrativeDate),
+        'works_served': debtor.worksServed?.wireValue,
+      },
+      'criminal': {'status': debtor.criminalStatus?.wireValue},
+    },
+    'bailiff_work': {
+      'documents_on_hand': debtor.documentsOnHand
+          ?.map((document) => document.wireValue)
+          .nonNulls
+          .toList(),
     },
   };
 

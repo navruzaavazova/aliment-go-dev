@@ -32,6 +32,15 @@ Facts _$FactsFromJson(Map<String, dynamic> json) => Facts(
   debt: json['debt'] == null
       ? null
       : Debt.fromJson(json['debt'] as Map<String, dynamic>),
+  liability: json['liability'] == null
+      ? null
+      : Liability.fromJson(json['liability'] as Map<String, dynamic>),
+  debtorProfile: json['debtor_profile'] == null
+      ? null
+      : DebtorProfile.fromJson(json['debtor_profile'] as Map<String, dynamic>),
+  bailiffWork: json['bailiff_work'] == null
+      ? null
+      : BailiffWork.fromJson(json['bailiff_work'] as Map<String, dynamic>),
   submissions:
       (json['submissions'] as List<dynamic>?)
           ?.map((e) => Submission.fromJson(e as Map<String, dynamic>))
@@ -51,6 +60,9 @@ Map<String, dynamic> _$FactsToJson(Facts instance) => <String, dynamic>{
   'alimony': instance.alimony?.toJson(),
   'enforcement': instance.enforcement?.toJson(),
   'debt': instance.debt?.toJson(),
+  'liability': instance.liability?.toJson(),
+  'debtor_profile': instance.debtorProfile?.toJson(),
+  'bailiff_work': instance.bailiffWork?.toJson(),
   'submissions': instance.submissions.map((e) => e.toJson()).toList(),
   'situation': instance.situation?.toJson(),
 };

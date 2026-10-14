@@ -1072,11 +1072,17 @@ abstract class AppLocalizations {
   /// **'Есть постановление о расчёте задолженности?'**
   String get intakeEnforcementCalcOrderQuestion;
 
-  /// S4.4: вопрос над чипами «Да · Нет» при статусе «Возбуждено» и «Окончено» — формулировка клиента. Ссылки «Проверить в базе ФССП» нет до адреса от клиента (AG-0024).
+  /// S4.4: вопрос над чипами «Да · Нет» при статусе «Возбуждено» и «Окончено» — формулировка клиента. Под ним — ссылка «Проверить в базе ФССП» (AG-0025).
   ///
   /// In ru, this message translates to:
   /// **'Проверяли на сайте ФССП?'**
   String get intakeEnforcementFsspQuestion;
+
+  /// S4.4: ссылка под вопросом «Проверяли на сайте ФССП?» — открывает банк данных исполнительных производств ФССП во внешнем браузере (адрес из инструкции клиента). Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить в базе ФССП'**
+  String get intakeEnforcementFsspLink;
 
   /// S4.4: заголовок группы региона и ОСП. В sentence case — капсом его делает SectionCaps. Макет AG-0024.
   ///
@@ -1150,23 +1156,299 @@ abstract class AppLocalizations {
   /// **'Запрашивали помесячный расчёт?'**
   String get intakeEnforcementCalcRequestedQuestion;
 
-  /// Чип ответа «Да» в анкете (S4.4).
+  /// Чип ответа «Да» в анкете (S4.4, S4.6).
   ///
   /// In ru, this message translates to:
   /// **'Да'**
   String get intakeAnswerYes;
 
-  /// Чип ответа «Нет» в анкете (S4.4).
+  /// Чип ответа «Нет» в анкете (S4.4, S4.6).
   ///
   /// In ru, this message translates to:
   /// **'Нет'**
   String get intakeAnswerNo;
 
-  /// Чип ответа «Не знаю» в анкете (S4.4) — законный ответ, уходит в факты как unknown.
+  /// Чип ответа «Не знаю» в анкете (S4.4, S4.6) — законный ответ, уходит в факты как unknown.
   ///
   /// In ru, this message translates to:
   /// **'Не знаю'**
   String get intakeAnswerUnknown;
+
+  /// S4.6: заголовок шапки шага — название шага из D64. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'О должнике'**
+  String get intakeDebtorTitle;
+
+  /// S4.6: вводная строка над вопросами — обязательных полей в шаге нет, пустое уточнит модель. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё необязательно. Что не знаете — пропустите, уточним позже.'**
+  String get intakeDebtorIntro;
+
+  /// S4.6: заголовок группы вопросов о розыске. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Розыск'**
+  String get intakeDebtorWantedCaps;
+
+  /// S4.6: заголовок группы вопросов о занятости и имуществе. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Работа и имущество'**
+  String get intakeDebtorWorkCaps;
+
+  /// S4.6: заголовок группы вопросов о браке и вождении. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Семья и транспорт'**
+  String get intakeDebtorFamilyCaps;
+
+  /// S4.6: заголовок группы вопросов об административной и уголовной ответственности. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответственность'**
+  String get intakeDebtorLiabilityCaps;
+
+  /// S4.6: заголовок группы вопроса о документах на руках. В sentence case — капсом его делает SectionCaps. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы'**
+  String get intakeDebtorDocumentsCaps;
+
+  /// S4.6: вопрос над чипами «Да · Нет · Не знаю» — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Должник в официальном розыске?'**
+  String get intakeDebtorWantedQuestion;
+
+  /// S4.6: ссылка под вопросом о розыске — открывает реестр розыска ФССП во внешнем браузере (адрес из инструкции клиента). Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить в реестре розыска'**
+  String get intakeDebtorWantedLink;
+
+  /// S4.6: зависимый вопрос при розыске «Нет» или «Не знаю» — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть ли признаки, что скрывается?'**
+  String get intakeDebtorHidingQuestion;
+
+  /// S4.6: вариант ответа о признаках сокрытия — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Пристав не может найти'**
+  String get intakeDebtorHidingBailiff;
+
+  /// S4.6: вариант ответа о признаках сокрытия — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сам скрывается'**
+  String get intakeDebtorHidingSelf;
+
+  /// S4.6: вопрос о занятости, одиночный выбор чипами — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Что из себя представляет должник?'**
+  String get intakeDebtorEmploymentQuestion;
+
+  /// S4.6: вариант ответа о занятости — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Работает официально'**
+  String get intakeDebtorEmploymentOfficial;
+
+  /// S4.6: вариант ответа о занятости — формулировка клиента (группа 1); подпись как у варианта вопроса q5_1 банка, чтобы S7 показывал тот же текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'Работает неофициально'**
+  String get intakeDebtorEmploymentUnofficial;
+
+  /// S4.6: вариант ответа о занятости — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Пенсионер'**
+  String get intakeDebtorEmploymentPension;
+
+  /// S4.6: вариант ответа о занятости — и работает, и пенсионер (правило клиента 12). Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Работает официально и получает пенсию'**
+  String get intakeDebtorEmploymentOfficialAndPension;
+
+  /// S4.6: вариант ответа о занятости — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не работает'**
+  String get intakeDebtorEmploymentUnemployed;
+
+  /// S4.6: вариант ответа о занятости — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрывает доход'**
+  String get intakeDebtorEmploymentHiddenIncome;
+
+  /// S4.6: вопрос об имуществе должника, одиночный выбор чипами — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть ли имущество?'**
+  String get intakeDebtorPropertyQuestion;
+
+  /// S4.6: вариант ответа об имуществе — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Движимое'**
+  String get intakeDebtorPropertyMovable;
+
+  /// S4.6: вариант ответа об имуществе — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Недвижимое'**
+  String get intakeDebtorPropertyReal;
+
+  /// S4.6: вариант ответа об имуществе — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'И то, и другое'**
+  String get intakeDebtorPropertyBoth;
+
+  /// S4.6: вопрос над чипами «Да · Нет · Не знаю» — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Должник в новом браке?'**
+  String get intakeDebtorMarriageQuestion;
+
+  /// S4.6: зависимый вопрос при новом браке «Да», чипы «Да · Нет · Не знаю» — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть ли имущество на супругу?'**
+  String get intakeDebtorSpousePropertyQuestion;
+
+  /// S4.6: зависимый вопрос при имуществе на супругу «Да» — множественный выбор видов. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Какое?'**
+  String get intakeDebtorSpouseKindsQuestion;
+
+  /// S4.6: пояснение над списком с множественным выбором — виды имущества супруги, документы на руках. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно выбрать несколько'**
+  String get intakeDebtorMultiHint;
+
+  /// S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026).
+  ///
+  /// In ru, this message translates to:
+  /// **'Автомобиль'**
+  String get intakeDebtorSpouseKindCar;
+
+  /// S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026).
+  ///
+  /// In ru, this message translates to:
+  /// **'Квартира'**
+  String get intakeDebtorSpouseKindApartment;
+
+  /// S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дом'**
+  String get intakeDebtorSpouseKindHouse;
+
+  /// S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026).
+  ///
+  /// In ru, this message translates to:
+  /// **'Земельный участок'**
+  String get intakeDebtorSpouseKindLand;
+
+  /// S4.6: вид имущества на супругу — список клиента (ответ 4 от 11.10.2026).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дачный дом'**
+  String get intakeDebtorSpouseKindDacha;
+
+  /// S4.6: вопрос над чипами «Да · Нет · Не знаю» — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Управляет ли ТС? (водительские права)'**
+  String get intakeDebtorDrivesQuestion;
+
+  /// S4.6: вопрос над чипами «Да · Нет · Не знаю» — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)'**
+  String get intakeDebtorAdministrativeQuestion;
+
+  /// S4.6: зависимый вопрос при 5.35.1 КоАП «Да» — поле даты, не позже сегодняшней; формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата постановления'**
+  String get intakeDebtorAdministrativeDateQuestion;
+
+  /// S4.6: зависимый вопрос при 5.35.1 КоАП «Да» — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отработал ли обязательные работы?'**
+  String get intakeDebtorWorksQuestion;
+
+  /// S4.6: вариант ответа об обязательных работах — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Частично'**
+  String get intakeDebtorWorksPartial;
+
+  /// S4.6: вариант ответа об обязательных работах — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Не назначали'**
+  String get intakeDebtorWorksNotAssigned;
+
+  /// S4.6: зависимый вопрос при 5.35.1 КоАП «Да», чипы «Да · Нет · Не знаю» — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Привлекался ли к уголовной ответственности? (ст. 157 УК РФ)'**
+  String get intakeDebtorCriminalQuestion;
+
+  /// S4.6: вопрос над списком с множественным выбором — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Какие документы из материалов ИП есть на руках?'**
+  String get intakeDebtorDocumentsQuestion;
+
+  /// S4.6: документ на руках — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Постановление о возбуждении'**
+  String get intakeDebtorDocumentOpeningOrder;
+
+  /// S4.6: документ на руках — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Расчёт задолженности'**
+  String get intakeDebtorDocumentDebtCalc;
+
+  /// S4.6: документ на руках — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Постановления об отказе'**
+  String get intakeDebtorDocumentRefusals;
+
+  /// S4.6: документ на руках — формулировка клиента (группа 1); подпись как у варианта вопроса q7_3 банка, чтобы S7 показывал тот же текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жалобы и ответы на них'**
+  String get intakeDebtorDocumentComplaints;
+
+  /// S4.6: документ на руках — формулировка клиента (группа 1).
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get intakeDebtorDocumentOther;
+
+  /// S4.6: исключающий вариант в списке документов на руках — снимает остальные отметки, уходит в факты пустым списком. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0025).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего нет'**
+  String get intakeDebtorDocumentsNone;
 
   /// S4.5: заголовок шапки шага.
   ///

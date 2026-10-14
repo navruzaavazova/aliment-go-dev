@@ -3,9 +3,11 @@ import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
+import 'package:intake/data/service/intake_links_impl.dart';
 import 'package:intake/data/service/system_clock.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:intake/domain/services/clock.dart';
+import 'package:intake/domain/services/intake_links.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:intake/domain/usecases/clear_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/load_catalog_use_case.dart';
@@ -15,6 +17,7 @@ import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/save_submissions_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
 import 'package:intake/presentation/children/bloc/children_bloc.dart';
+import 'package:intake/presentation/debtor/bloc/debtor_bloc.dart';
 import 'package:intake/presentation/document_picker/bloc/document_picker_bloc.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
@@ -57,6 +60,9 @@ class IntakeDiModule extends BaseDiModule {
         ),
       )
       ..registerFactory<Clock>(() => const SystemClock())
+      ..registerFactory<IntakeLinks>(
+        () => IntakeLinksImpl(launcher: getIt<AppUrlLauncher>()),
+      )
       ///
       /// Domain
       ..registerFactory(
@@ -131,6 +137,13 @@ class IntakeDiModule extends BaseDiModule {
       )
       ..registerFactory(
         () => EnforcementBloc(
+          session: getIt<IntakeSession>(),
+          saver: getIt<IntakeStepSaver>(),
+          clock: getIt<Clock>(),
+        ),
+      )
+      ..registerFactory(
+        () => DebtorBloc(
           session: getIt<IntakeSession>(),
           saver: getIt<IntakeStepSaver>(),
           clock: getIt<Clock>(),

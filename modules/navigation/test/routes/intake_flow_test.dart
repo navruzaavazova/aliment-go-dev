@@ -127,6 +127,7 @@ void main() {
         IntakeStep.children,
         IntakeStep.writ,
         IntakeStep.enforcement,
+        IntakeStep.debtor,
       },
       enforcement: EnforcementDraft(debtAmount: 100000),
     ),
@@ -153,9 +154,9 @@ void main() {
     expect(intakeStepOf(tester), IntakeStep.writ);
 
     await tapBack(tester);
-    expect(find.text('Анкета · шаг 2 из 5'), findsOneWidget);
+    expect(find.text('Анкета · шаг 2 из 6'), findsOneWidget);
     await tapBack(tester);
-    expect(find.text('Анкета · шаг 1 из 5'), findsOneWidget);
+    expect(find.text('Анкета · шаг 1 из 6'), findsOneWidget);
     // С S4.1 — молча из анкеты.
     await tapBack(tester);
 
@@ -189,7 +190,9 @@ void main() {
     expect(stackOf(router), <String?>[CasesStubRoute.name]);
   });
 
-  testIntake('S4.4 «Дальше» — S4.5 в том же роуте', (tester) async {
+  testIntake('S4.4 «Дальше» — S4.6, с него — S4.5; роут тот же', (
+    tester,
+  ) async {
     await drafts().save(
       const IntakeDraft(
         step: IntakeStep.enforcement,
@@ -209,8 +212,53 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(stackOf(router), stack);
+    expect(intakeStepOf(tester), IntakeStep.debtor);
+    expect(find.text('О должнике'), findsOneWidget);
+
+    // Обязательных полей на S4.6 нет — шаг проходит пустым.
+    await tester.tap(find.text('Дальше'));
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router), stack);
     expect(intakeStepOf(tester), IntakeStep.submissions);
     expect(find.text('Ничего не подавали — к ситуации'), findsOneWidget);
+    expect((await drafts().read())?.isCompleted(IntakeStep.debtor), isTrue);
+  });
+
+  testIntake('черновик до AG-0025 на S4.5 без S4.6 — один возврат на S4.6', (
+    tester,
+  ) async {
+    await drafts().save(
+      const IntakeDraft(
+        step: IntakeStep.submissions,
+        completedSteps: {
+          IntakeStep.parties,
+          IntakeStep.children,
+          IntakeStep.writ,
+          IntakeStep.enforcement,
+        },
+        enforcement: EnforcementDraft(debtAmount: 100000),
+      ),
+    );
+    final router = await pumpToIntake(tester);
+
+    expect(intakeStepOf(tester), IntakeStep.debtor);
+
+    await tester.tap(find.text('Дальше'));
+    await tester.pumpAndSettle();
+    expect(intakeStepOf(tester), IntakeStep.submissions);
+
+    // Шаг пройден — повторный вход открывает S4.5, а не S4.6.
+    await tapBack(tester);
+    await tapBack(tester);
+    await tapBack(tester);
+    await tapBack(tester);
+    await tapBack(tester);
+    await tapBack(tester);
+    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+
+    await openIntake(tester);
+    expect(intakeStepOf(tester), IntakeStep.submissions);
   });
 
   testIntake('S4.4 регион: выбор поверх анкеты, код — в поле', (tester) async {
@@ -260,6 +308,7 @@ void main() {
           IntakeStep.children,
           IntakeStep.writ,
           IntakeStep.enforcement,
+          IntakeStep.debtor,
         },
         enforcement: EnforcementDraft(debtAmount: 100000),
       ),
@@ -343,6 +392,7 @@ void main() {
           IntakeStep.children,
           IntakeStep.writ,
           IntakeStep.enforcement,
+          IntakeStep.debtor,
         },
         enforcement: EnforcementDraft(debtAmount: 100000),
       ),
@@ -373,6 +423,7 @@ void main() {
           IntakeStep.children,
           IntakeStep.writ,
           IntakeStep.enforcement,
+          IntakeStep.debtor,
         },
         enforcement: EnforcementDraft(debtAmount: 100000),
       ),
@@ -457,7 +508,7 @@ void main() {
       expect(stored?.children.single.fullName, 'Артём');
       expect(stored?.parties.creditorFullName, 'Иванова Мария Сергеевна');
       // Шаг 2 открылся снова — с введённым, а не с сохранённым.
-      expect(find.text('Анкета · шаг 2 из 5'), findsOneWidget);
+      expect(find.text('Анкета · шаг 2 из 6'), findsOneWidget);
       expect(find.text('Артём'), findsNothing);
     },
   );

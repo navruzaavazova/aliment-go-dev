@@ -1,6 +1,6 @@
 import 'package:common_base/bloc.dart';
 
-/// Команды шага анкеты виду — общие для S4.1–S4.5.
+/// Команды шага анкеты виду — общие для S4.1–S4.6.
 sealed class IntakeStepCommand extends UiCommand {
   const IntakeStepCommand();
 }

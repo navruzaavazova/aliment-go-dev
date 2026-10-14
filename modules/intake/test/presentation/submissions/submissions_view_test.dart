@@ -49,11 +49,11 @@ void main() {
     ],
   );
 
-  testWidgets('пусто: шаг 5 из 5, прогресс 1, тексты макета', (tester) async {
+  testWidgets('пусто: шаг 6 из 6, прогресс 1, тексты макета', (tester) async {
     await harness.pumpSubmissions(tester);
 
     expect(find.text('Что уже подавалось'), findsOneWidget);
-    expect(find.text('Анкета · шаг 5 из 5'), findsOneWidget);
+    expect(find.text('Анкета · шаг 6 из 6'), findsOneWidget);
     expect(tester.widget<StepProgress>(find.byType(StepProgress)).value, 1);
     expect(find.text('Ничего не подавали?'), findsOneWidget);
     expect(find.text('Добавить подачу'), findsOneWidget);

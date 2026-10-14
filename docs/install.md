@@ -291,8 +291,8 @@ iOS: запрос на IP в локальной сети без исключен
 | `password/reset` (S1.5) | почта содержит `mailfail` / `limit` | 503 `mail_unavailable` (S1.5-err) / 429 `rate_limited` |
 | `refresh` | — | 200; 401 `refresh_invalid` — флажок «по умолчанию» на этом ответе |
 | `POST cases` (S4.1) | — | 201 с фактами из запроса; `case_id` всегда `0aa00009-0000-4000-8000-000000000001` |
-| `PATCH cases/{case_id}/facts` (S4.1–S4.5) | `case_id` = `gone` | 404 `case_not_found` — дело удалено с другого устройства |
-| `PATCH cases/{case_id}/facts` (S4.1–S4.5) | `case_id` = `invalid` | 422 `validation_error` |
+| `PATCH cases/{case_id}/facts` (S4.1–S4.6) | `case_id` = `gone` | 404 `case_not_found` — дело удалено с другого устройства |
+| `PATCH cases/{case_id}/facts` (S4.1–S4.6) | `case_id` = `invalid` | 422 `validation_error` |
 | `POST cases/{case_id}/turns` (S5) | — | 202, `turn_id` всегда `0aa00011-0000-4000-8000-000000000001` |
 | `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `busy` | 409 `turn_in_progress` — у дела уже идёт ход `…0002`, S5 уходит на его поллинг |
 | `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `invalid` | 422 — общая ошибка на S5 |

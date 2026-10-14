@@ -12,7 +12,12 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// заголовок — вопрос со стрелкой `subdirectory_arrow_right`, под ним ответ
 /// ([child]): поле или чипы.
 class FollowUpBlock extends StatelessWidget {
-  const FollowUpBlock({required this.title, required this.child, super.key});
+  const FollowUpBlock({
+    required this.title,
+    required this.child,
+    this.borderColor,
+    super.key,
+  });
 
   static const EdgeInsets _padding = EdgeInsets.symmetric(
     horizontal: 14,
@@ -25,6 +30,10 @@ class FollowUpBlock extends StatelessWidget {
   final String title;
   final Widget child;
 
+  /// Обводка вместо `outlineVariant`. На белой карточке вопроса (S4.6)
+  /// подложка блока с ней сливается — там обводка `hairline`.
+  final Color? borderColor;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.alg;
@@ -33,7 +42,7 @@ class FollowUpBlock extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.containerLow,
         borderRadius: BorderRadius.circular(AlgShapes.radiusField),
-        border: Border.all(color: colors.outlineVariant),
+        border: Border.all(color: borderColor ?? colors.outlineVariant),
       ),
       child: Padding(
         padding: _padding,

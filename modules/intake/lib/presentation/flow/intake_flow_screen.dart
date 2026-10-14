@@ -6,7 +6,7 @@ import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/flow/intake_flow_view.dart';
 import 'package:intake/router/intake_flow_router.dart';
 
-/// Анкета S4.1–S4.5 — один экран (D55): открывает скоуп `IntakeDiModule`
+/// Анкета S4.1–S4.6 — один экран (D55): открывает скоуп `IntakeDiModule`
 /// первым и закрывает последним. Тела шагов живут внутри и делят скоуп —
 /// одну сессию анкеты и один сервис отправки (скоупы считают ссылки).
 class IntakeFlowScreen extends StatelessWidget {

@@ -33,8 +33,12 @@ class TextLink extends StatelessWidget {
     required this.onTap,
     this.size = TextLinkSize.chip,
     this.textAlign = TextAlign.center,
+    this.icon,
     super.key,
   });
+
+  static const double _iconSize = 18;
+  static const double _iconGap = 6;
 
   final String label;
 
@@ -46,10 +50,21 @@ class TextLink extends StatelessWidget {
   /// Выравнивание строк, если подпись перенеслась (крупный шрифт).
   final TextAlign textAlign;
 
+  /// Иконка перед подписью, цветом ссылки: `AlgIcons.openInNew` — ссылка
+  /// уводит из приложения. `null` — только текст.
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.alg;
     final action = onTap;
+    final leading = icon;
+    final color = action == null ? colors.onSurfaceDisabled : colors.accentText;
+    final text = Text(
+      label,
+      textAlign: textAlign,
+      style: size.textStyle.copyWith(color: color),
+    );
 
     return Semantics(
       button: true,
@@ -67,15 +82,18 @@ class TextLink extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: Text(
-              label,
-              textAlign: textAlign,
-              style: size.textStyle.copyWith(
-                color: action == null
-                    ? colors.onSurfaceDisabled
-                    : colors.accentText,
-              ),
-            ),
+            child: leading == null
+                ? text
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      ExcludeSemantics(
+                        child: Icon(leading, size: _iconSize, color: color),
+                      ),
+                      const SizedBox(width: _iconGap),
+                      Flexible(child: text),
+                    ],
+                  ),
           ),
         ),
       ),

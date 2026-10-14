@@ -2,6 +2,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/mapper/facts_patch_mapper.dart';
 import 'package:intake/domain/entities/child_draft.dart';
+import 'package:intake/domain/entities/debtor_draft.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/field_value.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
@@ -346,6 +347,158 @@ void main() {
       );
 
       expect(branch(snapshot(draft), 'enforcement')['status'], 'unknown');
+    });
+  });
+
+  group('О должнике (S4.6, D64)', () {
+    test('все поля шага: значения контракта, «не знаю» — unknown', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.debtor},
+        debtor: DebtorDraft(
+          wanted: YesNoUnknown.no,
+          hidingSigns: HidingSigns.bailiffSaysMissing,
+          employment: Employment.officialAndPension,
+          hasProperty: HasProperty.unknown,
+          newMarriage: YesNoUnknown.yes,
+          spouseProperty: YesNoUnknown.yes,
+          spousePropertyKinds: const [
+            SpousePropertyKind.apartment,
+            SpousePropertyKind.dacha,
+          ],
+          drivesCar: YesNoUnknown.unknown,
+          administrativeStatus: YesNoUnknown.yes,
+          administrativeDate: DateTime.parse('2024-02-20'),
+          worksServed: WorksServed.notAssigned,
+          criminalStatus: YesNoUnknown.no,
+          documentsOnHand: const [
+            DocumentOnHand.openingOrder,
+            DocumentOnHand.complaintsAndReplies,
+          ],
+        ),
+      );
+
+      final patch = snapshot(draft);
+
+      expect(branch(patch, 'debtor_profile'), {
+        'wanted': 'no',
+        'hiding_signs': 'bailiff_says_missing',
+        'employment': 'official_and_pension',
+        'has_property': 'unknown',
+        'new_marriage': 'yes',
+        'spouse_property': 'yes',
+        'spouse_property_kinds': ['apartment', 'dacha'],
+        'drives_car': 'unknown',
+      });
+      expect(branch(patch, 'liability'), {
+        'administrative': {
+          'status': 'yes',
+          'date': '2024-02-20',
+          'works_served': 'not_assigned',
+        },
+        'criminal': {'status': 'no'},
+      });
+      expect(branch(patch, 'bailiff_work'), {
+        'documents_on_hand': ['opening_order', 'complaints_and_replies'],
+      });
+    });
+
+    test('шаг пройден пустым — все поля null: модель уточнит на S7', () {
+      const draft = IntakeDraft(completedSteps: {IntakeStep.debtor});
+
+      final patch = snapshot(draft);
+
+      expect(branch(patch, 'debtor_profile'), {
+        'wanted': null,
+        'hiding_signs': null,
+        'employment': null,
+        'has_property': null,
+        'new_marriage': null,
+        'spouse_property': null,
+        'spouse_property_kinds': null,
+        'drives_car': null,
+      });
+      expect(branch(patch, 'liability'), {
+        'administrative': {'status': null, 'date': null, 'works_served': null},
+        'criminal': {'status': null},
+      });
+      expect(branch(patch, 'bailiff_work'), {'documents_on_hand': null});
+    });
+
+    test('скрытое ветвлением уходит null, а не пропадает (D44, D47)', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.debtor},
+        debtor:
+            DebtorDraft(
+                  wanted: YesNoUnknown.no,
+                  hidingSigns: HidingSigns.selfHiding,
+                  newMarriage: YesNoUnknown.yes,
+                  spouseProperty: YesNoUnknown.yes,
+                  spousePropertyKinds: const [SpousePropertyKind.car],
+                  administrativeStatus: YesNoUnknown.yes,
+                  administrativeDate: DateTime.parse('2024-02-20'),
+                  worksServed: WorksServed.yes,
+                  criminalStatus: YesNoUnknown.yes,
+                )
+                .withWanted(YesNoUnknown.yes)
+                .withNewMarriage(YesNoUnknown.no)
+                .withAdministrative(YesNoUnknown.unknown),
+      );
+
+      final patch = snapshot(draft);
+      final profile = branch(patch, 'debtor_profile');
+
+      expect(profile, containsPair('wanted', 'yes'));
+      expect(profile, containsPair('hiding_signs', null));
+      expect(profile, containsPair('new_marriage', 'no'));
+      expect(profile, containsPair('spouse_property', null));
+      expect(profile, containsPair('spouse_property_kinds', null));
+      expect(branch(patch, 'liability'), {
+        'administrative': {
+          'status': 'unknown',
+          'date': null,
+          'works_served': null,
+        },
+        // 157 УК без 5.35.1 «да» — null, `no` не подставляем.
+        'criminal': {'status': null},
+      });
+    });
+
+    test('«Ничего нет» — пустой список, а не null: модель не переспросит', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.debtor},
+        debtor: const DebtorDraft().withNoDocuments(isNone: true),
+      );
+
+      final work = branch(snapshot(draft), 'bailiff_work');
+
+      expect(work.containsKey('documents_on_hand'), isTrue);
+      expect(work['documents_on_hand'], isEmpty);
+    });
+
+    test('чужие ключи веток патч не трогает — их пишет ход', () {
+      const draft = IntakeDraft(completedSteps: {IntakeStep.debtor});
+
+      final patch = snapshot(draft);
+
+      expect(
+        branch(patch, 'debtor_profile').keys,
+        isNot(contains(anyOf('abroad', 'is_entrepreneur', 'new_children'))),
+      );
+      expect(branch(patch, 'bailiff_work').keys, ['documents_on_hand']);
+      expect(branch(patch, 'liability').keys, ['administrative', 'criminal']);
+    });
+
+    test('непройденный шаг ключей не даёт, даже если ответы есть', () {
+      const draft = IntakeDraft(
+        completedSteps: {IntakeStep.enforcement},
+        debtor: DebtorDraft(employment: Employment.pension),
+      );
+
+      final patch = snapshot(draft);
+
+      expect(patch.containsKey('debtor_profile'), isFalse);
+      expect(patch.containsKey('liability'), isFalse);
+      expect(patch.containsKey('bailiff_work'), isFalse);
     });
   });
 
