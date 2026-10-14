@@ -77,6 +77,40 @@ void main() {
     expect(stored()['value'], containsPair('version', 'v1'));
   });
 
+  test('группа 2 (D66): поля, раскрытие и exclusive переживают кэш', () async {
+    when(remote.get).thenAnswer(
+      (_) async => QuestionBankResponse.fromJson(questionBankGroup2Json),
+    );
+    await repository().get();
+    clearInteractions(remote);
+
+    final bank = await repository().get();
+
+    verifyNever(remote.get);
+    expect(bank['q5_7']?.fields.map((f) => f.key), ['name', 'address']);
+    expect(bank['q5_7']?.isAnswerable, isTrue);
+    expect(
+      bank['q5_9']?.supportedFollowUp,
+      const QuestionFollowUp(
+        onValue: 'yes',
+        kind: QuestionFollowUpKind.yearPeriod,
+      ),
+    );
+    expect(bank['q5_13']?.options.last.exclusive, isTrue);
+  });
+
+  test('кэш до D66 без новых ключей — значения по умолчанию', () async {
+    storage.values[cacheKey] = cachedBank('v0');
+
+    final bank = await repository().get();
+
+    expect(bank['q5_1']?.fields, isEmpty);
+    expect(bank['q5_1']?.followUp, isNull);
+    expect(bank['q5_1']?.options.every((o) => !o.exclusive), isTrue);
+    expect(bank['q5_1']?.isAnswerable, isTrue);
+    expect(bank['q9_1']?.isAnswerable, isFalse);
+  });
+
   test('свежий кэш — сервер не трогаем', () async {
     storage.values[cacheKey] = cachedBank('v0', age: const Duration(hours: 23));
 

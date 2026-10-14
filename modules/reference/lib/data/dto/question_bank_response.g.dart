@@ -35,6 +35,14 @@ QuestionDto _$QuestionDtoFromJson(Map<String, dynamic> json) => QuestionDto(
       .map((e) => QuestionOptionDto.fromJson(e as Map<String, dynamic>))
       .toList(),
   field: json['field'] as String,
+  fields:
+      (json['fields'] as List<dynamic>?)
+          ?.map((e) => QuestionFieldDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
+  followUp: json['follow_up'] == null
+      ? null
+      : QuestionFollowUpDto.fromJson(json['follow_up'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$QuestionDtoToJson(QuestionDto instance) =>
@@ -45,6 +53,8 @@ Map<String, dynamic> _$QuestionDtoToJson(QuestionDto instance) =>
       'type': _$QuestionTypeEnumMap[instance.type]!,
       'options': instance.options.map((e) => e.toJson()).toList(),
       'field': instance.field,
+      'fields': instance.fields.map((e) => e.toJson()).toList(),
+      'follow_up': instance.followUp?.toJson(),
     };
 
 const _$QuestionTypeEnumMap = {
@@ -55,6 +65,7 @@ const _$QuestionTypeEnumMap = {
   QuestionType.date: 'date',
   QuestionType.period: 'period',
   QuestionType.region: 'region',
+  QuestionType.fields: 'fields',
   QuestionType.unknown: 'unknown',
 };
 
@@ -62,7 +73,48 @@ QuestionOptionDto _$QuestionOptionDtoFromJson(Map<String, dynamic> json) =>
     QuestionOptionDto(
       value: json['value'] as String,
       label: json['label'] as String,
+      exclusive: json['exclusive'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$QuestionOptionDtoToJson(QuestionOptionDto instance) =>
-    <String, dynamic>{'value': instance.value, 'label': instance.label};
+    <String, dynamic>{
+      'value': instance.value,
+      'label': instance.label,
+      'exclusive': instance.exclusive,
+    };
+
+QuestionFieldDto _$QuestionFieldDtoFromJson(Map<String, dynamic> json) =>
+    QuestionFieldDto(
+      key: json['key'] as String,
+      label: json['label'] as String,
+      required: json['required'] as bool,
+    );
+
+Map<String, dynamic> _$QuestionFieldDtoToJson(QuestionFieldDto instance) =>
+    <String, dynamic>{
+      'key': instance.key,
+      'label': instance.label,
+      'required': instance.required,
+    };
+
+QuestionFollowUpDto _$QuestionFollowUpDtoFromJson(Map<String, dynamic> json) =>
+    QuestionFollowUpDto(
+      onValue: json['on_value'] as String,
+      type: $enumDecode(
+        _$QuestionFollowUpKindEnumMap,
+        json['type'],
+        unknownValue: QuestionFollowUpKind.unknown,
+      ),
+    );
+
+Map<String, dynamic> _$QuestionFollowUpDtoToJson(
+  QuestionFollowUpDto instance,
+) => <String, dynamic>{
+  'on_value': instance.onValue,
+  'type': _$QuestionFollowUpKindEnumMap[instance.type]!,
+};
+
+const _$QuestionFollowUpKindEnumMap = {
+  QuestionFollowUpKind.yearPeriod: 'year_period',
+  QuestionFollowUpKind.unknown: 'unknown',
+};

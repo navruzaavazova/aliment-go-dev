@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/data_source/turns_remote_data_source.dart';
 import 'package:case_data/data/dto/create_turn_request.dart';
 import 'package:case_data/data/dto/turn_accepted_response.dart';
@@ -182,6 +185,66 @@ void main() {
         });
       },
     );
+
+    test('ответы группы 2 (D66) — объект fields и FollowUpAnswer', () async {
+      whenCreate().thenAnswer(
+        (_) async => const TurnAcceptedResponse(turnId: 'turn-1'),
+      );
+
+      await create(
+        input: const AnswersTurnInput([
+          QuestionAnswer(
+            questionId: 'q5_7',
+            value: FieldsAnswerValue({
+              'name': 'ООО «Ромашка»',
+              'address': null,
+            }),
+          ),
+          QuestionAnswer(
+            questionId: 'q5_9',
+            value: FollowUpAnswerValue(
+              status: 'yes',
+              period: YearPeriod(fromYear: 2022, toYear: 2024),
+            ),
+          ),
+          QuestionAnswer(
+            questionId: 'q5_10',
+            value: FollowUpAnswerValue(status: 'unknown'),
+          ),
+          QuestionAnswer(questionId: 'q5_13', value: StringListAnswerValue([])),
+        ]),
+      );
+
+      final request =
+          verify(
+                () => remote.createTurn(
+                  caseId: caseId,
+                  request: captureAny(named: 'request'),
+                  idempotencyKey: 'key-1',
+                ),
+              ).captured.single
+              as CreateTurnRequest;
+      expect(jsonDecode(jsonEncode(request.toJson())), {
+        'answers': [
+          {
+            'question_id': 'q5_7',
+            'value': {'name': 'ООО «Ромашка»', 'address': null},
+          },
+          {
+            'question_id': 'q5_9',
+            'value': {
+              'status': 'yes',
+              'period': {'from_year': 2022, 'to_year': 2024},
+            },
+          },
+          {
+            'question_id': 'q5_10',
+            'value': {'status': 'unknown', 'period': null},
+          },
+          {'question_id': 'q5_13', 'value': <String>[]},
+        ],
+      });
+    });
 
     test('UnsupportedTurnInput — ArgumentError, запроса нет', () {
       expect(

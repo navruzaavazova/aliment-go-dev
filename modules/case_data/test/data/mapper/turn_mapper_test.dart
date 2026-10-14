@@ -1,6 +1,7 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/dto/turn_response.dart';
 import 'package:case_data/data/mapper/turn_mapper.dart';
+import 'package:case_data/domain/entities/question_answer.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_result.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
@@ -198,6 +199,50 @@ void main() {
       );
     });
 
+    test('ответы группы 2 (D66) — повтор хода разбирает объекты', () {
+      expect(
+        inputOf(const {
+          'answers': [
+            {
+              'question_id': 'q5_7',
+              'value': {'name': 'ООО «Ромашка»', 'address': null},
+            },
+            {
+              'question_id': 'q5_9',
+              'value': {
+                'status': 'yes',
+                'period': {'from_year': 2022, 'to_year': 2024},
+              },
+            },
+            {
+              'question_id': 'q5_10',
+              'value': {'status': 'no', 'period': null},
+            },
+          ],
+        }),
+        const AnswersTurnInput([
+          QuestionAnswer(
+            questionId: 'q5_7',
+            value: FieldsAnswerValue({
+              'name': 'ООО «Ромашка»',
+              'address': null,
+            }),
+          ),
+          QuestionAnswer(
+            questionId: 'q5_9',
+            value: FollowUpAnswerValue(
+              status: 'yes',
+              period: YearPeriod(fromYear: 2022, toYear: 2024),
+            ),
+          ),
+          QuestionAnswer(
+            questionId: 'q5_10',
+            value: FollowUpAnswerValue(status: 'no'),
+          ),
+        ]),
+      );
+    });
+
     final unsupported = <String, Map<String, dynamic>>{
       'ни message, ни answers': const {},
       'пустой answers': const {'answers': <Object>[]},
@@ -211,6 +256,30 @@ void main() {
           {
             'question_id': 'q9_2',
             'value': {'from': '2026-01-01'},
+          },
+        ],
+      },
+      'объект с не-строкой': const {
+        'answers': [
+          {
+            'question_id': 'q5_7',
+            'value': {'name': 1},
+          },
+        ],
+      },
+      'пустой объект': const {
+        'answers': [
+          {'question_id': 'q5_7', 'value': <String, Object?>{}},
+        ],
+      },
+      'раскрытие с периодом не годами': const {
+        'answers': [
+          {
+            'question_id': 'q5_9',
+            'value': {
+              'status': 'yes',
+              'period': {'from': '2022-01-01'},
+            },
           },
         ],
       },

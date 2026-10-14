@@ -12,7 +12,8 @@ class AnswerDto {
 
   final String questionId;
 
-  /// Строка (`single`), список строк (`multi`) или `null`.
+  /// Строка (`single`), список строк (`multi`), объект `fields` или
+  /// `FollowUpAnswer` (D66), `null`.
   final Object? value;
 
   Map<String, dynamic> toJson() => _$AnswerDtoToJson(this);

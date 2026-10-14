@@ -59,3 +59,4 @@ export 'models/situation.dart';
 export 'models/submission.dart';
 export 'models/ufssp.dart';
 export 'models/writ.dart';
+export 'models/year_period.dart';

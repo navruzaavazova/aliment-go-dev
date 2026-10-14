@@ -24,6 +24,11 @@ extension TurnInputMapper on TurnInput {
     value: switch (answer.value) {
       StringAnswerValue(:final value) => value,
       StringListAnswerValue(:final values) => values,
+      FieldsAnswerValue(:final values) => values,
+      FollowUpAnswerValue(:final status, :final period) => {
+        'status': status,
+        'period': period?.toJson(),
+      },
       NullAnswerValue() => null,
     },
   );

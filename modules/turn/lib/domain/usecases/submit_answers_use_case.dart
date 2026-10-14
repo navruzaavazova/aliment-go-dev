@@ -88,7 +88,7 @@ class SubmitAnswersUseCase extends UseCase<String, SubmitAnswersParams> {
       throw ArgumentError.value(question.id, 'choices', 'Нет ответа');
     }
 
-    if (choice.isUnknown || !question.type.isSupported) {
+    if (choice.isUnknown || !question.isAnswerable) {
       final hasUnknown = question.options.any((o) => o.value == _unknown);
 
       return hasUnknown
