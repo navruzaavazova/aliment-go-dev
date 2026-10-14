@@ -9,6 +9,22 @@ import 'package:turn/domain/entities/answers_draft.dart';
 
 import '../../support/memory_storage.dart';
 
+class _FailingSecureStorage extends MemorySecureStorage {
+  @override
+  Future<void> setValue(StorageKey key, String value) async =>
+      throw Exception('keychain locked');
+}
+
+class _CountingSecureStorage extends MemorySecureStorage {
+  int deletes = 0;
+
+  @override
+  Future<void> deleteValue(StorageKey key) async {
+    deletes++;
+    await super.deleteValue(key);
+  }
+}
+
 class _FailingLocalStorage extends MemoryLocalStorage {
   @override
   Future<void> setString(StorageKey key, String value) async =>
@@ -271,5 +287,37 @@ void main() {
       expect(storage.values, isEmpty);
       expect(secure.values, isEmpty);
     });
+
+    test('LocalStorage записался, SecureStorage — нет: выбор без полей, '
+        'в лог только тип', () async {
+      secure = _FailingSecureStorage();
+
+      await repository().saveChoices('turn-1', withFields);
+
+      final draft = await repository().read('turn-1');
+      expect(draft?.choices['q5_7'], const AnswerChoice.fields({}));
+      expect(draft?.choices['q5_9'], withFields['q5_9']);
+      verify(
+        () => logger.error(
+          // Тип, а не сама ошибка: в ней могли быть значения полей.
+          any(that: isA<Type>()),
+          any(),
+          message: 'Поля черновика ответов не записаны',
+        ),
+      ).called(1);
+    });
+
+    test(
+      'первое нажатие без черновика — keychain не трогается лишний раз',
+      () async {
+        final counting = _CountingSecureStorage();
+        secure = counting;
+
+        await repository().saveChoices('turn-1', choices);
+
+        // Только запись: полей нет — ключ стёрт один раз, без чтения хвоста.
+        expect(counting.deletes, 1);
+      },
+    );
   });
 }

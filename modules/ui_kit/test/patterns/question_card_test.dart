@@ -67,6 +67,30 @@ void main() {
       expect(events, ['unknown']);
     });
 
+    testWidgets('без onFieldChanged — ввод заблокирован', (tester) async {
+      await pumpKit(
+        tester,
+        QuestionCard(
+          number: 1,
+          question: 'Работодатель',
+          kind: QuestionCardKind.fields,
+          options: const [],
+          fields: fields(name: 'ООО'),
+          isUnknown: false,
+          unknown: QuestionCardUnknown.toggle,
+          onOptionTap: (_) {},
+          onUnknownTap: () {},
+        ),
+      );
+
+      final inputs = tester.widgetList<AppTextField>(find.byType(AppTextField));
+      expect(inputs.every((field) => field.readOnly), isTrue);
+
+      await tester.enterText(find.byType(TextField).first, 'Другое');
+      await tester.pump();
+      expect(find.text('ООО'), findsOneWidget);
+    });
+
     testWidgets('значение снаружи — поле его перенимает', (tester) async {
       await pumpFields(tester, name: 'ООО «Ромашка»');
       expect(find.text('ООО «Ромашка»'), findsOneWidget);

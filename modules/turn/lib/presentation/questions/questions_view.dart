@@ -343,13 +343,17 @@ class _QuestionItem extends StatelessWidget {
               : QuestionSingleSelected(questionId: id, value: value),
         );
       },
-      onFieldChanged: (index, text) => _send(
-        QuestionFieldChanged(
-          questionId: id,
-          key: question.fields[index].key,
-          text: text,
-        ),
-      ),
+      // Пока ответы уходят, поля не правятся: иначе набранное откатилось бы
+      // к выбору блока.
+      onFieldChanged: onEvent == null
+          ? null
+          : (index, text) => _send(
+              QuestionFieldChanged(
+                questionId: id,
+                key: question.fields[index].key,
+                text: text,
+              ),
+            ),
       onUnknownTap: () => _send(QuestionUnknownTapped(id)),
       onChooseTap: () => _send(QuestionChooseTapped(id)),
     );

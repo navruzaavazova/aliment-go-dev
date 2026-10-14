@@ -54,7 +54,7 @@ class AnswersDraftRepositoryImpl implements AnswersDraftRepository {
 
   @override
   Future<AnswersDraft?> read(String turnId) => _exclusive(() async {
-    final draft = await _load();
+    final draft = await _load(cleanTail: true);
 
     return draft?.turnId == turnId ? draft : null;
   });
@@ -105,10 +105,14 @@ class AnswersDraftRepositoryImpl implements AnswersDraftRepository {
   });
 
   /// Черновик с полями; битый стирается и читается как «черновика нет».
-  Future<AnswersDraft?> _load() async {
+  ///
+  /// Черновика нет — хвост полей в `SecureStorage` стирается только при
+  /// [cleanTail] (чтение на входе в S7): запись и так перепишет или сотрёт
+  /// ключ, лишний поход в keychain на каждое нажатие не нужен.
+  Future<AnswersDraft?> _load({bool cleanTail = false}) async {
     final raw = _localStorage.getString(_key);
     if (raw == null) {
-      await _deleteFields();
+      if (cleanTail) await _deleteFields();
 
       return null;
     }

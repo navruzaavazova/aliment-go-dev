@@ -9,6 +9,10 @@ import 'package:ui_kit/inputs/app_text_field.dart';
 /// черновик восстанавливает его. Такое значение поле перенимает, курсор
 /// ставит в конец; своё же эхо [onChanged] не трогает выделение.
 ///
+/// [onChanged] `null` — ввод заблокирован (`AppTextField.readOnly`): поле
+/// выглядит как обычно, правка не проходит. Иначе набранное, пока ответы
+/// уходят, откатилось бы к значению снаружи.
+///
 /// Только для кита: поля карточки вопроса и периода (`QuestionCard`).
 class ValueTextField extends StatefulWidget {
   const ValueTextField({
@@ -71,6 +75,7 @@ class _ValueTextFieldState extends State<ValueTextField> {
     keyboardType: widget.keyboardType,
     textInputAction: widget.textInputAction,
     inputFormatters: widget.inputFormatters,
+    readOnly: widget.onChanged == null,
     onChanged: widget.onChanged,
   );
 }

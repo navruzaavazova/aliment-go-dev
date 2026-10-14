@@ -312,5 +312,36 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('пока ответы уходят, поля работодателя не правятся', (
+      tester,
+    ) async {
+      harness.whenRound(
+        questions: fixtureGroup2Round,
+        choices: const {
+          'q5_7': AnswerChoice.fields({'name': 'ООО'}),
+          'q5_9': AnswerChoice.values({'no'}),
+          'q5_13': AnswerChoice.values({'none'}),
+        },
+      );
+      final sending = Completer<Result<AppFailure, String>>();
+      when(() => harness.mocks.submit(any())).thenAnswer((_) => sending.future);
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Продолжить'));
+      await tester.pump();
+
+      final inputs = tester.widgetList<AppTextField>(find.byType(AppTextField));
+      expect(inputs.every((field) => field.readOnly), isTrue);
+
+      sending.complete(const Result.failure(NoConnectionFailure()));
+      await tester.pump();
+      expect(
+        tester
+            .widgetList<AppTextField>(find.byType(AppTextField))
+            .every((field) => !field.readOnly),
+        isTrue,
+      );
+    });
   });
 }

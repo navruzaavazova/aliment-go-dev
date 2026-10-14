@@ -115,7 +115,8 @@ class QuestionCard extends StatelessWidget {
   /// Поля [QuestionCardKind.fields].
   final List<QuestionCardField> fields;
 
-  /// Изменено поле с этим индексом в [fields].
+  /// Изменено поле с этим индексом в [fields]. `null` — поля только
+  /// показывают значение: ответы уходят.
   final void Function(int index, String text)? onFieldChanged;
 
   /// Раскрытие под вариантом [followUpIndex] — `QuestionYearPeriodField`.
