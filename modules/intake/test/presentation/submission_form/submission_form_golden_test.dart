@@ -121,6 +121,87 @@ void main() {
 
     await expectGolden('delete_confirm');
   });
+  testWidgets('почтой с идентификатором — ошибка «Нужно 14 цифр» (AG-0026)', (
+    tester,
+  ) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      edit(
+        Submission(
+          templateId: CatalogFixture.calc.id,
+          submittedAt: DateTime(2024, 8, 14),
+          deliveredAt: DateTime(2024, 8, 19),
+          channel: SubmissionChannel.post,
+          trackingNumber: '8008451234',
+        ),
+        CatalogFixture.calc,
+      ),
+    );
+
+    await tester.tap(find.text('Сохранить подачу'));
+    await tester.pumpAndSettle();
+
+    await expectGolden('tracking_error');
+  });
+
+  testWidgets('отказ — вид, номер и суть из списка (AG-0026)', (tester) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      edit(
+        Submission(
+          templateId: CatalogFixture.calc.id,
+          submittedAt: DateTime(2026, 9, 15),
+          deliveredAt: DateTime(2026, 9, 15),
+          channel: SubmissionChannel.inPerson,
+          response: SubmissionResponse.refusal,
+          responseAt: DateTime(2026, 10, 2),
+          responseDocKind: ResponseDocKind.ruling,
+          responseNumber: '77001/26/558812',
+          responseEssence: ResponseEssence.refuseDebtCalc,
+        ),
+        CatalogFixture.calc,
+      ),
+    );
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -700),
+    );
+    await tester.pumpAndSettle();
+
+    await expectGolden('refusal_details');
+  });
+
+  testWidgets('отписка — справка, суть «Иное» с текстом (AG-0026)', (
+    tester,
+  ) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      edit(
+        Submission(
+          templateId: CatalogFixture.complaint.id,
+          submittedAt: DateTime(2026, 9, 15),
+          deliveredAt: DateTime(2026, 9, 15),
+          channel: SubmissionChannel.inPerson,
+          response: SubmissionResponse.formalReply,
+          responseAt: DateTime(2026, 10, 5),
+          responseDocKind: ResponseDocKind.certificate,
+          responseEssence: ResponseEssence.other,
+          responseEssenceText: 'Выход по адресу запланирован',
+        ),
+        CatalogFixture.complaint,
+      ),
+    );
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -900),
+    );
+    await tester.pumpAndSettle();
+
+    await expectGolden('essence_other');
+  });
+
   testWidgets('из плана — лично, сегодня, срок ответа (AG-0022)', (
     tester,
   ) async {

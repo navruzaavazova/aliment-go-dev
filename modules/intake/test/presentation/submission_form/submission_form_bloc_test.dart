@@ -89,7 +89,7 @@ void main() {
       },
     ),
     act: (bloc) => bloc.add(
-      const SubmissionFormDateChangedEvent(
+      const SubmissionFormTextChangedEvent(
         SubmissionField.submittedAt,
         '14.08.2024',
       ),
@@ -98,7 +98,7 @@ void main() {
       SubmissionFormState(
         form: newForm
             .withChannel(SubmissionChannel.post)
-            .withDate(SubmissionField.submittedAt, '14.08.2024'),
+            .withText(SubmissionField.submittedAt, '14.08.2024'),
         source: newArgs.source,
         errors: const {SubmissionField.deliveredAt: IntakeError.dateInvalid},
       ),
@@ -111,7 +111,7 @@ void main() {
     seed: () => SubmissionFormState(
       form: newForm
           .withChannel(SubmissionChannel.post)
-          .withDate(SubmissionField.submittedAt, '14.08.2024'),
+          .withText(SubmissionField.submittedAt, '14.08.2024'),
       source: newArgs.source,
       errors: const {SubmissionField.deliveredAt: IntakeError.dateInvalid},
     ),
@@ -120,7 +120,107 @@ void main() {
     ),
     expect: () => <SubmissionFormState>[
       SubmissionFormState(
-        form: newForm.withDate(SubmissionField.submittedAt, '14.08.2024'),
+        form: newForm.withText(SubmissionField.submittedAt, '14.08.2024'),
+        source: newArgs.source,
+      ),
+    ],
+  );
+
+  blocTest<SubmissionFormBloc, SubmissionFormState>(
+    'идентификатор: правка снимает ошибку; «Лично» — тоже (AG-0026)',
+    build: build,
+    seed: () => SubmissionFormState(
+      form: newForm.withChannel(SubmissionChannel.post),
+      source: newArgs.source,
+      errors: const {
+        SubmissionField.trackingNumber: IntakeError.trackingNumberInvalid,
+      },
+    ),
+    act: (bloc) => bloc
+      ..add(
+        const SubmissionFormTextChangedEvent(
+          SubmissionField.trackingNumber,
+          '80084512345678',
+        ),
+      )
+      ..add(
+        const SubmissionFormChannelChangedEvent(SubmissionChannel.inPerson),
+      ),
+    expect: () => <SubmissionFormState>[
+      SubmissionFormState(
+        form: newForm
+            .withChannel(SubmissionChannel.post)
+            .withText(SubmissionField.trackingNumber, '80084512345678'),
+        source: newArgs.source,
+      ),
+      SubmissionFormState(
+        form: newForm.withText(
+          SubmissionField.trackingNumber,
+          '80084512345678',
+        ),
+        source: newArgs.source,
+      ),
+    ],
+  );
+
+  blocTest<SubmissionFormBloc, SubmissionFormState>(
+    '«Сохранить» почтой с коротким идентификатором — ошибка у поля',
+    build: build,
+    seed: () => SubmissionFormState(
+      form: newForm
+          .withChannel(SubmissionChannel.post)
+          .withText(SubmissionField.submittedAt, '14.08.2024')
+          .withText(SubmissionField.trackingNumber, '8008'),
+      source: newArgs.source,
+    ),
+    act: (bloc) => bloc.add(const SubmissionFormSaveTappedEvent()),
+    expect: () => <SubmissionFormState>[
+      SubmissionFormState(
+        form: newForm
+            .withChannel(SubmissionChannel.post)
+            .withText(SubmissionField.submittedAt, '14.08.2024')
+            .withText(SubmissionField.trackingNumber, '8008'),
+        source: newArgs.source,
+        errors: const {
+          SubmissionField.trackingNumber: IntakeError.trackingNumberInvalid,
+        },
+      ),
+    ],
+  );
+
+  blocTest<SubmissionFormBloc, SubmissionFormState>(
+    'вид ответа: выбор, повторное нажатие снимает; суть и её сброс',
+    build: build,
+    seed: () => SubmissionFormState(
+      form: newForm.withAnswer(formalReply),
+      source: newArgs.source,
+    ),
+    act: (bloc) => bloc
+      ..add(const SubmissionFormDocKindSelectedEvent(ResponseDocKind.notice))
+      ..add(const SubmissionFormDocKindSelectedEvent(null))
+      ..add(
+        const SubmissionFormEssenceSelectedEvent(ResponseEssence.refuseSearch),
+      )
+      ..add(const SubmissionFormEssenceSelectedEvent(null)),
+    expect: () => <SubmissionFormState>[
+      SubmissionFormState(
+        form: newForm
+            .withAnswer(formalReply)
+            .withDocKind(ResponseDocKind.notice),
+        source: newArgs.source,
+      ),
+      SubmissionFormState(
+        form: newForm.withAnswer(formalReply),
+        source: newArgs.source,
+      ),
+      SubmissionFormState(
+        form: newForm
+            .withAnswer(formalReply)
+            .withEssence(ResponseEssence.refuseSearch),
+        source: newArgs.source,
+      ),
+      SubmissionFormState(
+        form: newForm.withAnswer(formalReply),
         source: newArgs.source,
       ),
     ],
@@ -150,7 +250,7 @@ void main() {
     build: build,
     seed: () => SubmissionFormState(
       form: newForm
-          .withDate(SubmissionField.submittedAt, '01.06.2024')
+          .withText(SubmissionField.submittedAt, '01.06.2024')
           .withAnswer((
             response: SubmissionResponse.refusal,
             refusalKind: null,
@@ -174,7 +274,7 @@ void main() {
 
     bloc
       ..add(
-        const SubmissionFormDateChangedEvent(
+        const SubmissionFormTextChangedEvent(
           SubmissionField.submittedAt,
           '01.06.2024',
         ),

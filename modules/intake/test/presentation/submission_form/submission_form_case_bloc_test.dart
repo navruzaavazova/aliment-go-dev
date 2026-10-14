@@ -85,7 +85,7 @@ void main() {
 
       bloc
         ..add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.submittedAt,
             '18.09.2026',
           ),
@@ -110,7 +110,7 @@ void main() {
 
       bloc
         ..add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.submittedAt,
             '18.09.2026',
           ),
@@ -144,7 +144,7 @@ void main() {
       () async {
         final bloc = build(CaseFormFixture.edit())
           ..add(
-            const SubmissionFormDateChangedEvent(
+            const SubmissionFormTextChangedEvent(
               SubmissionField.deliveredAt,
               '04.09.2026',
             ),
@@ -153,7 +153,7 @@ void main() {
         expect(bloc.state.dueCaption, isNull);
 
         bloc.add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.deliveredAt,
             '03.09.2026',
           ),
@@ -219,7 +219,7 @@ void main() {
         expect(bloc.state.dueCaption!.isUnderResponse, isTrue);
 
         bloc.add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.responseAt,
             '11.09.2026',
           ),
@@ -293,7 +293,7 @@ void main() {
           )),
         )
         ..add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.responseAt,
             '15.09.2026',
           ),

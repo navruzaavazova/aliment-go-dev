@@ -59,6 +59,9 @@ void main() {
             response: SubmissionResponse.refusal,
             responseAt: DateTime.parse('2024-09-02'),
             refusalKind: RefusalKind.unmotivated,
+            trackingNumber: '80084512345678',
+            responseDocKind: ResponseDocKind.ruling,
+            responseEssence: ResponseEssence.refuseDebtCalc,
           ),
         ],
       );
@@ -75,6 +78,11 @@ void main() {
       expect(restored.isCompleted(IntakeStep.writ), isTrue);
       expect(restored.isCompleted(IntakeStep.enforcement), isFalse);
       expect(restored.submissions.single.refusalKind, RefusalKind.unmotivated);
+      expect(restored.submissions.single.trackingNumber, '80084512345678');
+      expect(
+        restored.submissions.single.responseEssence,
+        ResponseEssence.refuseDebtCalc,
+      );
     });
 
     test('черновик до AG-0019 без подач — пустой список, а не падение', () {

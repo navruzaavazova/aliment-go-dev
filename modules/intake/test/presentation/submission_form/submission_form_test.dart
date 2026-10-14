@@ -23,8 +23,8 @@ void main() {
     String delivered = '19.08.2024',
   }) => fresh()
       .withChannel(SubmissionChannel.post)
-      .withDate(SubmissionField.submittedAt, sent)
-      .withDate(SubmissionField.deliveredAt, delivered);
+      .withText(SubmissionField.submittedAt, sent)
+      .withText(SubmissionField.deliveredAt, delivered);
 
   const formalReply = (
     response: SubmissionResponse.formalReply,
@@ -98,7 +98,7 @@ void main() {
     test('в пути: ответ не раньше отправки', () {
       final form = post(delivered: '')
           .withAnswer(formalReply)
-          .withDate(SubmissionField.responseAt, '10.08.2024');
+          .withText(SubmissionField.responseAt, '10.08.2024');
 
       expect(form.validate(today: today), {
         SubmissionField.responseAt: IntakeError.responseBeforeDelivered,
@@ -114,11 +114,11 @@ void main() {
     test('ответ раньше вручения; лично — раньше подачи', () {
       final byPost = post()
           .withAnswer(formalReply)
-          .withDate(SubmissionField.responseAt, '18.08.2024');
+          .withText(SubmissionField.responseAt, '18.08.2024');
       final inPerson = fresh()
-          .withDate(SubmissionField.submittedAt, '01.06.2024')
+          .withText(SubmissionField.submittedAt, '01.06.2024')
           .withAnswer(formalReply)
-          .withDate(SubmissionField.responseAt, '31.05.2024');
+          .withText(SubmissionField.responseAt, '31.05.2024');
 
       expect(byPost.validate(today: today), {
         SubmissionField.responseAt: IntakeError.responseBeforeDelivered,
@@ -131,7 +131,7 @@ void main() {
     test('ответ в день вручения — можно', () {
       final form = post()
           .withAnswer(formalReply)
-          .withDate(SubmissionField.responseAt, '19.08.2024');
+          .withText(SubmissionField.responseAt, '19.08.2024');
 
       expect(form.validate(today: today), isEmpty);
     });
@@ -147,7 +147,7 @@ void main() {
 
     test('ответ выбран, «Дата ответа» пустая', () {
       final form = fresh()
-          .withDate(SubmissionField.submittedAt, '01.06.2024')
+          .withText(SubmissionField.submittedAt, '01.06.2024')
           .withAnswer(formalReply);
 
       expect(form.validate(today: today), {
@@ -157,8 +157,8 @@ void main() {
 
     test('«Ответа пока нет» — дату ответа не проверяем, даже введённую', () {
       final form = fresh()
-          .withDate(SubmissionField.submittedAt, '01.06.2024')
-          .withDate(SubmissionField.responseAt, '31.02.2024');
+          .withText(SubmissionField.submittedAt, '01.06.2024')
+          .withText(SubmissionField.responseAt, '31.02.2024');
 
       expect(form.validate(today: today), isEmpty);
     });
@@ -173,7 +173,7 @@ void main() {
 
   group('смена документа', () {
     final refusal = fresh()
-        .withDate(SubmissionField.submittedAt, '01.06.2024')
+        .withText(SubmissionField.submittedAt, '01.06.2024')
         .withAnswer((response: SubmissionResponse.refusal, refusalKind: null));
 
     test('обычный → КоАП: «Отказ» снят, ошибка «выберите вид отказа»', () {
@@ -206,8 +206,8 @@ void main() {
   group('toSubmission', () {
     test('лично: delivered_at = submitted_at, ответа нет — без даты', () {
       final submission = fresh()
-          .withDate(SubmissionField.submittedAt, '01.06.2024')
-          .withDate(SubmissionField.responseAt, '05.06.2024')
+          .withText(SubmissionField.submittedAt, '01.06.2024')
+          .withText(SubmissionField.responseAt, '05.06.2024')
           .toSubmission();
 
       expect(
@@ -228,13 +228,13 @@ void main() {
                 today: today,
               )
               .withChannel(SubmissionChannel.post)
-              .withDate(SubmissionField.submittedAt, '14.08.2024')
-              .withDate(SubmissionField.deliveredAt, '19.08.2024')
+              .withText(SubmissionField.submittedAt, '14.08.2024')
+              .withText(SubmissionField.deliveredAt, '19.08.2024')
               .withAnswer((
                 response: SubmissionResponse.refusal,
                 refusalKind: RefusalKind.motivated,
               ))
-              .withDate(SubmissionField.responseAt, '02.09.2024')
+              .withText(SubmissionField.responseAt, '02.09.2024')
               .toSubmission();
 
       expect(submission.channel, SubmissionChannel.post);
@@ -242,6 +242,211 @@ void main() {
       expect(submission.response, SubmissionResponse.refusal);
       expect(submission.refusalKind, RefusalKind.motivated);
       expect(submission.responseAt, DateTime(2024, 9, 2));
+    });
+  });
+
+  group('реквизиты ответа (AG-0026, D65)', () {
+    const refusal = (response: SubmissionResponse.refusal, refusalKind: null);
+    const fulfilled = (
+      response: SubmissionResponse.fulfilled,
+      refusalKind: null,
+    );
+
+    SubmissionForm refused() => fresh()
+        .withText(SubmissionField.submittedAt, '01.09.2026')
+        .withAnswer(refusal)
+        .withText(SubmissionField.responseAt, '10.09.2026')
+        .withDocKind(ResponseDocKind.ruling)
+        .withText(SubmissionField.responseNumber, ' 77001/26/558812 ')
+        .withEssence(ResponseEssence.other)
+        .withText(SubmissionField.responseEssenceText, 'Выход запланирован');
+
+    test('видимость: идентификатор почтой; вид и суть — отписка и отказ', () {
+      final none = fresh();
+      final postNone = none.withChannel(SubmissionChannel.post);
+      final formal = none.withAnswer(formalReply);
+      final done = none.withAnswer(fulfilled);
+
+      expect(none.showsTrackingNumber, isFalse);
+      expect(postNone.showsTrackingNumber, isTrue);
+      expect(none.showsDocKindAndEssence, isFalse);
+      expect(none.showsResponseNumber, isFalse);
+      expect(formal.showsDocKindAndEssence, isTrue);
+      expect(formal.showsResponseNumber, isTrue);
+      expect(refused().showsDocKindAndEssence, isTrue);
+      expect(done.showsDocKindAndEssence, isFalse);
+      expect(done.showsResponseNumber, isTrue);
+    });
+
+    test('текст сути — только при «Иное»', () {
+      final other = refused();
+
+      expect(other.showsResponseEssenceText, isTrue);
+      expect(
+        other
+            .withEssence(ResponseEssence.refuseSearch)
+            .showsResponseEssenceText,
+        isFalse,
+      );
+      expect(other.withEssence(null).showsResponseEssenceText, isFalse);
+      expect(
+        fresh().withEssence(ResponseEssence.other).showsResponseEssenceText,
+        isFalse,
+      );
+    });
+
+    test('порядок видов и сути — список клиента, «Иное» последним', () {
+      expect(SubmissionForm.docKinds, [
+        ResponseDocKind.ruling,
+        ResponseDocKind.certificate,
+        ResponseDocKind.notice,
+        ResponseDocKind.other,
+      ]);
+      expect(SubmissionForm.essences, hasLength(8));
+      expect(SubmissionForm.essences.last, ResponseEssence.other);
+      expect(SubmissionForm.essences, isNot(contains(ResponseEssence.unknown)));
+    });
+
+    test(
+      'toSubmission: отказ с видом, номером (обрезан) и «Иное» с текстом',
+      () {
+        final submission = refused().toSubmission();
+
+        expect(submission.trackingNumber, isNull);
+        expect(submission.responseDocKind, ResponseDocKind.ruling);
+        expect(submission.responseNumber, '77001/26/558812');
+        expect(submission.responseEssence, ResponseEssence.other);
+        expect(submission.responseEssenceText, 'Выход запланирован');
+      },
+    );
+
+    test('«Ответа пока нет» — вид, номер, суть и текст уходят null', () {
+      final submission = refused().withAnswer((
+        response: SubmissionResponse.none,
+        refusalKind: null,
+      )).toSubmission();
+
+      expect(submission.responseDocKind, isNull);
+      expect(submission.responseNumber, isNull);
+      expect(submission.responseEssence, isNull);
+      expect(submission.responseEssenceText, isNull);
+    });
+
+    test('«выполнено» — номер остаётся, вид, суть и текст null', () {
+      final submission = refused().withAnswer(fulfilled).toSubmission();
+
+      expect(submission.responseNumber, '77001/26/558812');
+      expect(submission.responseDocKind, isNull);
+      expect(submission.responseEssence, isNull);
+      expect(submission.responseEssenceText, isNull);
+    });
+
+    test('суть не «Иное» — текст null, в форме не стёрт', () {
+      final form = refused().withEssence(ResponseEssence.refuseDebtCalc);
+      final submission = form.toSubmission();
+
+      expect(submission.responseEssence, ResponseEssence.refuseDebtCalc);
+      expect(submission.responseEssenceText, isNull);
+      expect(form.responseEssenceText, 'Выход запланирован');
+    });
+
+    test('пустые строки — null, «Иное» без текста допустимо', () {
+      final submission = refused()
+          .withText(SubmissionField.responseNumber, '  ')
+          .withText(SubmissionField.responseEssenceText, '')
+          .toSubmission();
+
+      expect(submission.responseNumber, isNull);
+      expect(submission.responseEssence, ResponseEssence.other);
+      expect(submission.responseEssenceText, isNull);
+      expect(refused().validate(today: today), isEmpty);
+    });
+
+    test('идентификатор: почтой 14 цифр — ок, иначе «Нужно 14 цифр»', () {
+      final valid = post().withText(
+        SubmissionField.trackingNumber,
+        '80084512345678',
+      );
+      final short = post().withText(SubmissionField.trackingNumber, '8008');
+      final empty = post().withText(SubmissionField.trackingNumber, '  ');
+
+      expect(valid.validate(today: today), isEmpty);
+      expect(valid.toSubmission().trackingNumber, '80084512345678');
+      expect(short.validate(today: today), {
+        SubmissionField.trackingNumber: IntakeError.trackingNumberInvalid,
+      });
+      expect(empty.validate(today: today), isEmpty);
+      expect(empty.toSubmission().trackingNumber, isNull);
+    });
+
+    test('лично — идентификатор не проверяется и уходит null', () {
+      final form = post()
+          .withText(SubmissionField.trackingNumber, '8008')
+          .withChannel(SubmissionChannel.inPerson);
+
+      expect(form.validate(today: today), isEmpty);
+      expect(form.toSubmission().trackingNumber, isNull);
+      // Текст в форме на месте: назад «Почтой» — он вернётся.
+      expect(form.trackingNumber, '8008');
+    });
+
+    test('правка: реквизиты подачи в форме, unknown → не выбрано', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(
+          submission: Submission(
+            templateId: CatalogFixture.calc.id,
+            submittedAt: DateTime(2026, 9, 15),
+            deliveredAt: DateTime(2026, 9, 19),
+            channel: SubmissionChannel.post,
+            trackingNumber: '80084512345678',
+            response: SubmissionResponse.formalReply,
+            responseAt: DateTime(2026, 10, 5),
+            responseDocKind: ResponseDocKind.unknown,
+            responseNumber: '12',
+            responseEssence: ResponseEssence.unknown,
+            responseEssenceText: 'текст',
+          ),
+          item: CatalogFixture.calc,
+        ),
+        today: today,
+      );
+
+      expect(form.trackingNumber, '80084512345678');
+      expect(form.responseDocKind, isNull);
+      expect(form.responseNumber, '12');
+      expect(form.responseEssence, isNull);
+      expect(form.responseEssenceText, 'текст');
+    });
+
+    test('старая подача без реквизитов — поля пустые', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(
+          submission: Submission(
+            templateId: CatalogFixture.calc.id,
+            submittedAt: DateTime(2026, 9, 15),
+            channel: SubmissionChannel.inPerson,
+            response: SubmissionResponse.refusal,
+            responseAt: DateTime(2026, 10, 2),
+          ),
+          item: CatalogFixture.calc,
+        ),
+        today: today,
+      );
+
+      expect(form.trackingNumber, isEmpty);
+      expect(form.responseDocKind, isNull);
+      expect(form.responseNumber, isEmpty);
+      expect(form.responseEssence, isNull);
+      expect(form.responseEssenceText, isEmpty);
+    });
+
+    test('смена документа переносит реквизиты', () {
+      final form = refused().withDocument(CatalogFixture.complaint);
+
+      expect(form.responseDocKind, ResponseDocKind.ruling);
+      expect(form.responseNumber, ' 77001/26/558812 ');
+      expect(form.responseEssence, ResponseEssence.other);
+      expect(form.responseEssenceText, 'Выход запланирован');
     });
   });
 
@@ -395,7 +600,7 @@ void main() {
     });
 
     test('дата подачи раньше дня плана — ошибка у поля (ревью)', () {
-      final form = fromPlan().withDate(
+      final form = fromPlan().withText(
         SubmissionField.submittedAt,
         '14.09.2026',
       );
@@ -408,8 +613,8 @@ void main() {
     test('почтой: дата отправки раньше дня плана — ошибка у неё', () {
       final form = fromPlan()
           .withChannel(SubmissionChannel.post)
-          .withDate(SubmissionField.submittedAt, '14.09.2026')
-          .withDate(SubmissionField.deliveredAt, '16.09.2026');
+          .withText(SubmissionField.submittedAt, '14.09.2026')
+          .withText(SubmissionField.deliveredAt, '16.09.2026');
 
       expect(form.validate(today: today), {
         SubmissionField.submittedAt: IntakeError.submittedBeforePlan,
@@ -417,7 +622,7 @@ void main() {
     });
 
     test('в день плана — проходит', () {
-      final form = fromPlan().withDate(
+      final form = fromPlan().withText(
         SubmissionField.submittedAt,
         '15.09.2026',
       );
@@ -437,13 +642,13 @@ void main() {
 
       expect(
         form
-            .withDate(SubmissionField.submittedAt, text(planDay))
+            .withText(SubmissionField.submittedAt, text(planDay))
             .validate(today: today),
         isEmpty,
       );
       expect(
         form
-            .withDate(SubmissionField.submittedAt, text(dayBefore))
+            .withText(SubmissionField.submittedAt, text(dayBefore))
             .validate(today: today),
         {SubmissionField.submittedAt: IntakeError.submittedBeforePlan},
       );
@@ -456,7 +661,7 @@ void main() {
           plan: const SubmissionPlanContext(caseId: PlanFormFixture.caseId),
         ),
         today: today,
-      ).withDate(SubmissionField.submittedAt, '01.01.2026');
+      ).withText(SubmissionField.submittedAt, '01.01.2026');
 
       expect(form.validate(today: today), isEmpty);
     });
@@ -465,7 +670,7 @@ void main() {
       final form = fromPlan();
       final post = form
           .withChannel(SubmissionChannel.post)
-          .withDate(SubmissionField.deliveredAt, '22.09.2026');
+          .withText(SubmissionField.deliveredAt, '22.09.2026');
 
       expect(form.deliveredOn, DateTime(2026, 9, 20));
       expect(post.deliveredOn, DateTime(2026, 9, 22));
@@ -494,7 +699,7 @@ void main() {
     });
 
     test('новая подача — без id', () {
-      final form = fresh().withDate(SubmissionField.submittedAt, '01.06.2024');
+      final form = fresh().withText(SubmissionField.submittedAt, '01.06.2024');
 
       expect(form.toSubmission().id, isNull);
     });

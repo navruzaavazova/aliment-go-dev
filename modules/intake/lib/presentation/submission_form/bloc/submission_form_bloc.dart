@@ -96,18 +96,18 @@ class SubmissionFormBloc
     switch (event) {
       case SubmissionFormChannelChangedEvent(:final channel):
         final next = form.withChannel(channel);
-        // Лично даты вручения нет — и ошибки у неё тоже.
+        // Лично нет даты вручения и идентификатора — и их ошибок тоже.
+        final errors = state.without(SubmissionField.deliveredAt)
+          ..remove(SubmissionField.trackingNumber);
         emit(
           state.copyWith(
             form: next,
-            errors: next.isPost
-                ? state.errors
-                : state.without(SubmissionField.deliveredAt),
+            errors: next.isPost ? state.errors : errors,
             dueCaption: () => _captionOf(next),
           ),
         );
-      case SubmissionFormDateChangedEvent(:final field, :final text):
-        final next = form.withDate(field, text);
+      case SubmissionFormTextChangedEvent(:final field, :final text):
+        final next = form.withText(field, text);
         emit(
           state.copyWith(
             form: next,
@@ -115,10 +115,34 @@ class SubmissionFormBloc
             dueCaption: () => _captionOf(next),
           ),
         );
+      case SubmissionFormDocKindSelectedEvent(:final kind):
+        emit(
+          state.copyWith(
+            form: form.withDocKind(kind),
+            errors: state.without(SubmissionField.responseDocKind),
+          ),
+        );
+      case SubmissionFormEssenceSelectedEvent(:final essence):
+        emit(
+          state.copyWith(
+            form: form.withEssence(essence),
+            errors: state.without(SubmissionField.responseEssence),
+          ),
+        );
       case SubmissionFormAnswerSelectedEvent(:final answer):
         final next = form.withAnswer(answer);
         final errors = state.without(SubmissionField.response);
-        if (!next.showsResponseAt) errors.remove(SubmissionField.responseAt);
+        if (!next.showsResponseAt) {
+          errors
+            ..remove(SubmissionField.responseAt)
+            ..remove(SubmissionField.responseNumber);
+        }
+        if (!next.showsDocKindAndEssence) {
+          errors
+            ..remove(SubmissionField.responseDocKind)
+            ..remove(SubmissionField.responseEssence)
+            ..remove(SubmissionField.responseEssenceText);
+        }
         emit(
           state.copyWith(
             form: next,
@@ -303,8 +327,13 @@ class SubmissionFormBloc
         'submitted_at' => SubmissionField.submittedAt,
         'delivered_at' when isPost => SubmissionField.deliveredAt,
         'delivered_at' => SubmissionField.submittedAt,
+        'tracking_number' => SubmissionField.trackingNumber,
         'response' || 'refusal_kind' => SubmissionField.response,
         'response_at' => SubmissionField.responseAt,
+        'response_doc_kind' => SubmissionField.responseDocKind,
+        'response_number' => SubmissionField.responseNumber,
+        'response_essence' => SubmissionField.responseEssence,
+        'response_essence_text' => SubmissionField.responseEssenceText,
         _ => null,
       };
       if (field != null) fields.putIfAbsent(field, () => path);

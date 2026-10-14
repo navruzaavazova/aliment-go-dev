@@ -14,14 +14,40 @@ final class SubmissionFormChannelChangedEvent extends SubmissionFormEvent {
   List<Object?> get props => <Object?>[channel];
 }
 
-final class SubmissionFormDateChangedEvent extends SubmissionFormEvent {
-  const SubmissionFormDateChangedEvent(this.field, this.text);
+/// Текстовое поле: даты, почтовый идентификатор, номер документа, текст
+/// сути (D65).
+final class SubmissionFormTextChangedEvent extends SubmissionFormEvent {
+  const SubmissionFormTextChangedEvent(this.field, this.text);
 
   final SubmissionField field;
   final String text;
 
   @override
   List<Object?> get props => <Object?>[field, text];
+
+  /// Идентификатор и номер — ПДн: в лог только поле.
+  @override
+  String toString() => 'SubmissionFormTextChangedEvent(${field.name})';
+}
+
+/// Чип «Вид ответа»; `null` — повторное нажатие сняло выбор.
+final class SubmissionFormDocKindSelectedEvent extends SubmissionFormEvent {
+  const SubmissionFormDocKindSelectedEvent(this.kind);
+
+  final ResponseDocKind? kind;
+
+  @override
+  List<Object?> get props => <Object?>[kind];
+}
+
+/// «Суть ответа» из листа; `null` — сброшена крестиком.
+final class SubmissionFormEssenceSelectedEvent extends SubmissionFormEvent {
+  const SubmissionFormEssenceSelectedEvent(this.essence);
+
+  final ResponseEssence? essence;
+
+  @override
+  List<Object?> get props => <Object?>[essence];
 }
 
 /// Строка «ЧТО ПОЛУЧИЛИ В ОТВЕТ».

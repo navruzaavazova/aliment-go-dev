@@ -109,7 +109,7 @@ void main() {
       expect(bloc.state.dueCaption, isNull);
 
       bloc.add(
-        const SubmissionFormDateChangedEvent(
+        const SubmissionFormTextChangedEvent(
           SubmissionField.deliveredAt,
           '25.09.2026',
         ),
@@ -123,7 +123,7 @@ void main() {
     test('лично — от даты подачи; недописанная — без срока', () async {
       final bloc = build()
         ..add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.submittedAt,
             '18.09.20',
           ),
@@ -132,7 +132,7 @@ void main() {
       expect(bloc.state.dueCaption, isNull);
 
       bloc.add(
-        const SubmissionFormDateChangedEvent(
+        const SubmissionFormTextChangedEvent(
           SubmissionField.submittedAt,
           '18.09.2026',
         ),
@@ -166,7 +166,7 @@ void main() {
 
       bloc
         ..add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.submittedAt,
             '14.09.2026',
           ),
@@ -232,7 +232,7 @@ void main() {
       bloc
         ..add(const SubmissionFormChannelChangedEvent(SubmissionChannel.post))
         ..add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.submittedAt,
             '01.09.2026',
           ),
@@ -270,7 +270,7 @@ void main() {
         bloc
           ..add(const SubmissionFormChannelChangedEvent(SubmissionChannel.post))
           ..add(
-            const SubmissionFormDateChangedEvent(
+            const SubmissionFormTextChangedEvent(
               SubmissionField.deliveredAt,
               '20.09.2026',
             ),
@@ -292,7 +292,7 @@ void main() {
 
         // Правка поля снимает и ошибку, и текст сервера.
         bloc.add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.deliveredAt,
             '19.09.2026',
           ),
@@ -371,7 +371,7 @@ void main() {
       bloc
         ..add(const SubmissionFormChannelChangedEvent(SubmissionChannel.post))
         ..add(
-          const SubmissionFormDateChangedEvent(
+          const SubmissionFormTextChangedEvent(
             SubmissionField.deliveredAt,
             '20.09.2026',
           ),
@@ -408,7 +408,7 @@ void main() {
 
     bloc
       ..add(
-        const SubmissionFormDateChangedEvent(
+        const SubmissionFormTextChangedEvent(
           SubmissionField.submittedAt,
           '01.06.2024',
         ),

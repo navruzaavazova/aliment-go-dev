@@ -1918,6 +1918,150 @@ abstract class AppLocalizations {
   /// **'Не удалось сохранить подачу'**
   String get intakeSubmissionRejected;
 
+  /// S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Почтовый идентификатор · необязательно'**
+  String get intakeSubmissionTrackingNumberLabel;
+
+  /// S4.5b (AG-0026): плейсхолдер поля почтового идентификатора. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'14 цифр с чека или уведомления'**
+  String get intakeSubmissionTrackingNumberHint;
+
+  /// S4.5b (AG-0026): идентификатор не пустой и не 14 цифр. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно 14 цифр'**
+  String get intakeErrorTrackingNumberInvalid;
+
+  /// S4.5b (AG-0026, D65): подпись чипов вида документа ответа — при отписке и отказе. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид ответа · необязательно'**
+  String get intakeSubmissionDocKindLabel;
+
+  /// S4.5b: response_doc_kind ruling (ответ клиента 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Постановление'**
+  String get intakeSubmissionDocKindRuling;
+
+  /// S4.5b: response_doc_kind certificate (ответ клиента 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Справка'**
+  String get intakeSubmissionDocKindCertificate;
+
+  /// S4.5b: response_doc_kind notice (ответ клиента 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомление'**
+  String get intakeSubmissionDocKindNotice;
+
+  /// S4.5b: response_doc_kind other. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иной ответ'**
+  String get intakeSubmissionDocKindOther;
+
+  /// S4.5b (AG-0026, D65): подпись поля номера документа ответа — при любом ответе, кроме «Ответа пока нет». Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер документа · необязательно'**
+  String get intakeSubmissionNumberLabel;
+
+  /// S4.5b (AG-0026): плейсхолдер поля номера документа ответа. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, 77001/26/558812'**
+  String get intakeSubmissionNumberHint;
+
+  /// S4.5b (AG-0026, D65): подпись поля сути ответа — при отписке и отказе. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Суть ответа · необязательно'**
+  String get intakeSubmissionEssenceLabel;
+
+  /// S4.5b (AG-0026): пустое поле сути ответа. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите из списка'**
+  String get intakeSubmissionEssenceHint;
+
+  /// S4.5b (AG-0026): заголовок листа выбора сути ответа. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Суть ответа'**
+  String get intakeSubmissionEssenceSheetTitle;
+
+  /// S4.5b (AG-0026): подпись крестика у выбранной сути ответа для скринридера.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить суть ответа'**
+  String get intakeSubmissionEssenceClear;
+
+  /// S4.5b (AG-0026): крестик листа выбора сути ответа для скринридера.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get intakeSubmissionEssenceClose;
+
+  /// S4.5b: response_essence refuse_debt_calc — список клиента 🔒 (ответ 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ в расчёте задолженности'**
+  String get intakeSubmissionEssenceRefuseDebtCalc;
+
+  /// S4.5b: response_essence refuse_account_arrest — список клиента 🔒 (ответ 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ в аресте счетов'**
+  String get intakeSubmissionEssenceRefuseAccountArrest;
+
+  /// S4.5b: response_essence refuse_special_right_limit — список клиента 🔒 (ответ 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ в ограничении специального права'**
+  String get intakeSubmissionEssenceRefuseSpecialRightLimit;
+
+  /// S4.5b: response_essence refuse_accounting_check — список клиента 🔒 (ответ 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ в проверке бухгалтерии'**
+  String get intakeSubmissionEssenceRefuseAccountingCheck;
+
+  /// S4.5b: response_essence refuse_address_visit — список клиента 🔒 (ответ 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ в выходе по адресу'**
+  String get intakeSubmissionEssenceRefuseAddressVisit;
+
+  /// S4.5b: response_essence refuse_search — список клиента 🔒 (ответ 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ в розыске'**
+  String get intakeSubmissionEssenceRefuseSearch;
+
+  /// S4.5b: response_essence refuse_admin_liability — список клиента 🔒 (ответ 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Отказ в привлечении к административной ответственности'**
+  String get intakeSubmissionEssenceRefuseAdminLiability;
+
+  /// S4.5b: response_essence other — свой текст (ответ 10).
+  ///
+  /// In ru, this message translates to:
+  /// **'Иное'**
+  String get intakeSubmissionEssenceOther;
+
+  /// S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», до 300 символов. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Своими словами, что ответил пристав'**
+  String get intakeSubmissionEssenceTextHint;
+
   /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
   ///
   /// In ru, this message translates to:
