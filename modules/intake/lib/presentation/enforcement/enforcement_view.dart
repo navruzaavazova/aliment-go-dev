@@ -228,6 +228,7 @@ class _EnforcementViewState extends State<EnforcementView>
                           alignment: AlignmentDirectional.centerStart,
                           child: TextLink(
                             label: locale.intakeEnforcementFsspLink,
+                            icon: AlgIcons.openInNew,
                             textAlign: TextAlign.start,
                             onTap: () =>
                                 unawaited(widget.links.openFsspDatabase()),

@@ -45,7 +45,7 @@ void main() {
   );
 
   testWidgets('пустой шаг — зависимых вопросов нет', (tester) async {
-    await harness.pumpDebtor(tester, surfaceSize: const Size(402, 1900));
+    await harness.pumpDebtor(tester, surfaceSize: const Size(402, 2100));
 
     await expectGolden('empty');
   });
@@ -53,7 +53,7 @@ void main() {
   testWidgets('всё раскрыто: розыск, брак, 5.35.1, документы', (tester) async {
     await harness.pumpDebtor(
       tester,
-      surfaceSize: const Size(402, 3000),
+      surfaceSize: const Size(402, 3400),
       draft: expanded,
     );
 
@@ -63,7 +63,7 @@ void main() {
   testWidgets('«Ничего нет» и дата в будущем после «Дальше»', (tester) async {
     await harness.pumpDebtor(
       tester,
-      surfaceSize: const Size(402, 2400),
+      surfaceSize: const Size(402, 2700),
       draft: IntakeDraft(
         debtor: DebtorDraft(
           wanted: YesNoUnknown.yes,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alimony_core/alimony_core.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
+import 'package:common_base/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/services/intake_links.dart';
@@ -19,10 +20,10 @@ import 'package:intake/presentation/shared/intake_step_command_handler.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S4.6 — «О должнике» (D64): вопросы группы 1 клиента одной прокручиваемой
-/// страницей. Макета нет — собрано по ТЗ на компонентах кита, как S4.4
-/// (⏳ дизайнеру на сверку): вопрос — подпись и чипы, зависимый вопрос —
-/// `FollowUpBlock` под ответом, который его открыл, множественный выбор —
-/// `ChecklistRow`.
+/// страницей, по макету AG-0025: вопрос — стеклянная карточка с подписью
+/// и чипами, зависимые вопросы — `FollowUpBlock` внутри карточки вопроса,
+/// который их открыл, множественный выбор — `ChecklistRow`. S4.4 карточек
+/// не знает — там вопросы стоят на фоне экрана (⏳ дизайнеру на сверку).
 ///
 /// Обязательных полей нет. Повторное нажатие на выбранный чип снимает ответ:
 /// «ответа нет» (модель уточнит на S7) и «Не знаю» (не уточнит) — разные
@@ -93,131 +94,163 @@ class _DebtorViewState extends State<DebtorView>
                   ),
                 ),
                 SectionCaps(title: locale.intakeDebtorWantedCaps),
-                _ChoiceQuestion<YesNoUnknown>(
-                  title: locale.intakeDebtorWantedQuestion,
-                  options: options.yesNoUnknown,
-                  selected: answers.wanted,
-                  onChanged: (answer) => add(DebtorWantedChangedEvent(answer)),
-                  footer: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextLink(
-                      label: locale.intakeDebtorWantedLink,
-                      textAlign: TextAlign.start,
-                      onTap: () => unawaited(widget.links.openWantedRegistry()),
+                _QuestionCard(
+                  children: <Widget>[
+                    _ChoiceQuestion<YesNoUnknown>(
+                      title: locale.intakeDebtorWantedQuestion,
+                      options: options.yesNoUnknown,
+                      selected: answers.wanted,
+                      onChanged: (answer) =>
+                          add(DebtorWantedChangedEvent(answer)),
+                      footer: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextLink(
+                          label: locale.intakeDebtorWantedLink,
+                          icon: AlgIcons.openInNew,
+                          textAlign: TextAlign.start,
+                          onTap: () =>
+                              unawaited(widget.links.openWantedRegistry()),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (answers.showsHidingSigns)
+                      _ChoiceQuestion<HidingSigns>(
+                        title: locale.intakeDebtorHidingQuestion,
+                        options: options.hidingSigns,
+                        selected: answers.hidingSigns,
+                        isFollowUp: true,
+                        onChanged: (answer) =>
+                            add(DebtorHidingSignsChangedEvent(answer)),
+                      ),
+                  ],
                 ),
-                if (answers.showsHidingSigns)
-                  _ChoiceQuestion<HidingSigns>(
-                    title: locale.intakeDebtorHidingQuestion,
-                    options: options.hidingSigns,
-                    selected: answers.hidingSigns,
-                    isFollowUp: true,
-                    onChanged: (answer) =>
-                        add(DebtorHidingSignsChangedEvent(answer)),
-                  ),
                 SectionCaps(title: locale.intakeDebtorWorkCaps),
-                _ChoiceQuestion<Employment>(
-                  title: locale.intakeDebtorEmploymentQuestion,
-                  options: options.employment,
-                  selected: answers.employment,
-                  onChanged: (answer) =>
-                      add(DebtorEmploymentChangedEvent(answer)),
+                _QuestionCard(
+                  children: <Widget>[
+                    _ChoiceQuestion<Employment>(
+                      title: locale.intakeDebtorEmploymentQuestion,
+                      options: options.employment,
+                      selected: answers.employment,
+                      onChanged: (answer) =>
+                          add(DebtorEmploymentChangedEvent(answer)),
+                    ),
+                  ],
                 ),
-                _ChoiceQuestion<HasProperty>(
-                  title: locale.intakeDebtorPropertyQuestion,
-                  options: options.hasProperty,
-                  selected: answers.hasProperty,
-                  onChanged: (answer) =>
-                      add(DebtorPropertyChangedEvent(answer)),
+                _QuestionCard(
+                  children: <Widget>[
+                    _ChoiceQuestion<HasProperty>(
+                      title: locale.intakeDebtorPropertyQuestion,
+                      options: options.hasProperty,
+                      selected: answers.hasProperty,
+                      onChanged: (answer) =>
+                          add(DebtorPropertyChangedEvent(answer)),
+                    ),
+                  ],
                 ),
                 SectionCaps(title: locale.intakeDebtorFamilyCaps),
-                _ChoiceQuestion<YesNoUnknown>(
-                  title: locale.intakeDebtorMarriageQuestion,
-                  options: options.yesNoUnknown,
-                  selected: answers.newMarriage,
-                  onChanged: (answer) =>
-                      add(DebtorMarriageChangedEvent(answer)),
-                ),
-                if (answers.showsSpouseProperty)
-                  _ChoiceQuestion<YesNoUnknown>(
-                    title: locale.intakeDebtorSpousePropertyQuestion,
-                    options: options.yesNoUnknown,
-                    selected: answers.spouseProperty,
-                    isFollowUp: true,
-                    onChanged: (answer) =>
-                        add(DebtorSpousePropertyChangedEvent(answer)),
-                  ),
-                if (answers.showsSpouseKinds)
-                  FollowUpBlock(
-                    title: locale.intakeDebtorSpouseKindsQuestion,
-                    child: _Checklist<SpousePropertyKind>(
-                      options: options.spouseKinds,
-                      selected: answers.spousePropertyKinds ?? const [],
-                      onToggled: (kind) =>
-                          add(DebtorSpouseKindToggledEvent(kind)),
+                _QuestionCard(
+                  children: <Widget>[
+                    _ChoiceQuestion<YesNoUnknown>(
+                      title: locale.intakeDebtorMarriageQuestion,
+                      options: options.yesNoUnknown,
+                      selected: answers.newMarriage,
+                      onChanged: (answer) =>
+                          add(DebtorMarriageChangedEvent(answer)),
                     ),
-                  ),
-                _ChoiceQuestion<YesNoUnknown>(
-                  title: locale.intakeDebtorDrivesQuestion,
-                  options: options.yesNoUnknown,
-                  selected: answers.drivesCar,
-                  onChanged: (answer) =>
-                      add(DebtorDrivesCarChangedEvent(answer)),
+                    if (answers.showsSpouseProperty)
+                      _ChoiceQuestion<YesNoUnknown>(
+                        title: locale.intakeDebtorSpousePropertyQuestion,
+                        options: options.yesNoUnknown,
+                        selected: answers.spouseProperty,
+                        isFollowUp: true,
+                        onChanged: (answer) =>
+                            add(DebtorSpousePropertyChangedEvent(answer)),
+                      ),
+                    if (answers.showsSpouseKinds)
+                      FollowUpBlock(
+                        title: locale.intakeDebtorSpouseKindsQuestion,
+                        child: _Checklist<SpousePropertyKind>(
+                          options: options.spouseKinds,
+                          selected: answers.spousePropertyKinds ?? const [],
+                          onToggled: (kind) =>
+                              add(DebtorSpouseKindToggledEvent(kind)),
+                        ),
+                      ),
+                  ],
+                ),
+                _QuestionCard(
+                  children: <Widget>[
+                    _ChoiceQuestion<YesNoUnknown>(
+                      title: locale.intakeDebtorDrivesQuestion,
+                      options: options.yesNoUnknown,
+                      selected: answers.drivesCar,
+                      onChanged: (answer) =>
+                          add(DebtorDrivesCarChangedEvent(answer)),
+                    ),
+                  ],
                 ),
                 SectionCaps(title: locale.intakeDebtorLiabilityCaps),
-                _ChoiceQuestion<YesNoUnknown>(
-                  title: locale.intakeDebtorAdministrativeQuestion,
-                  options: options.yesNoUnknown,
-                  selected: answers.administrativeStatus,
-                  onChanged: _selectAdministrative,
+                _QuestionCard(
+                  children: <Widget>[
+                    _ChoiceQuestion<YesNoUnknown>(
+                      title: locale.intakeDebtorAdministrativeQuestion,
+                      options: options.yesNoUnknown,
+                      selected: answers.administrativeStatus,
+                      onChanged: _selectAdministrative,
+                    ),
+                    if (answers.showsAdministrativeDetails) ...<Widget>[
+                      FollowUpBlock(
+                        key: _keys.of(DebtorField.administrativeDate),
+                        title: locale.intakeDebtorAdministrativeDateQuestion,
+                        child: DateField(
+                          controller: _dateController,
+                          textInputAction: TextInputAction.done,
+                          errorText: state
+                              .errorOf(DebtorField.administrativeDate)
+                              ?.textOf(locale),
+                          onChanged: (text) =>
+                              add(DebtorAdministrativeDateChangedEvent(text)),
+                        ),
+                      ),
+                      _ChoiceQuestion<WorksServed>(
+                        title: locale.intakeDebtorWorksQuestion,
+                        options: options.worksServed,
+                        selected: answers.worksServed,
+                        isFollowUp: true,
+                        onChanged: (answer) =>
+                            add(DebtorWorksServedChangedEvent(answer)),
+                      ),
+                      _ChoiceQuestion<YesNoUnknown>(
+                        title: locale.intakeDebtorCriminalQuestion,
+                        options: options.yesNoUnknown,
+                        selected: answers.criminalStatus,
+                        isFollowUp: true,
+                        onChanged: (answer) =>
+                            add(DebtorCriminalChangedEvent(answer)),
+                      ),
+                    ],
+                  ],
                 ),
-                if (answers.showsAdministrativeDetails) ...<Widget>[
-                  FollowUpBlock(
-                    key: _keys.of(DebtorField.administrativeDate),
-                    title: locale.intakeDebtorAdministrativeDateQuestion,
-                    child: DateField(
-                      controller: _dateController,
-                      textInputAction: TextInputAction.done,
-                      errorText: state
-                          .errorOf(DebtorField.administrativeDate)
-                          ?.textOf(locale),
-                      onChanged: (text) =>
-                          add(DebtorAdministrativeDateChangedEvent(text)),
-                    ),
-                  ),
-                  _ChoiceQuestion<WorksServed>(
-                    title: locale.intakeDebtorWorksQuestion,
-                    options: options.worksServed,
-                    selected: answers.worksServed,
-                    isFollowUp: true,
-                    onChanged: (answer) =>
-                        add(DebtorWorksServedChangedEvent(answer)),
-                  ),
-                  _ChoiceQuestion<YesNoUnknown>(
-                    title: locale.intakeDebtorCriminalQuestion,
-                    options: options.yesNoUnknown,
-                    selected: answers.criminalStatus,
-                    isFollowUp: true,
-                    onChanged: (answer) =>
-                        add(DebtorCriminalChangedEvent(answer)),
-                  ),
-                ],
                 SectionCaps(title: locale.intakeDebtorDocumentsCaps),
-                IntakeQuestion(
-                  title: locale.intakeDebtorDocumentsQuestion,
-                  child: _Checklist<DocumentOnHand>(
-                    options: options.documents,
-                    selected: answers.documentsOnHand ?? const [],
-                    onToggled: (document) =>
-                        add(DebtorDocumentToggledEvent(document)),
-                    exclusive: ChecklistRow(
-                      title: locale.intakeDebtorDocumentsNone,
-                      checked: answers.hasNoDocuments,
-                      onChanged: (isNone) =>
-                          add(DebtorNoDocumentsChangedEvent(isNone: isNone)),
+                _QuestionCard(
+                  children: <Widget>[
+                    IntakeQuestion(
+                      title: locale.intakeDebtorDocumentsQuestion,
+                      child: _Checklist<DocumentOnHand>(
+                        options: options.documents,
+                        selected: answers.documentsOnHand ?? const [],
+                        onToggled: (document) =>
+                            add(DebtorDocumentToggledEvent(document)),
+                        exclusive: ChecklistRow(
+                          title: locale.intakeDebtorDocumentsNone,
+                          checked: answers.hasNoDocuments,
+                          onChanged: (isNone) => add(
+                            DebtorNoDocumentsChangedEvent(isNone: isNone),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),
@@ -226,6 +259,28 @@ class _DebtorViewState extends State<DebtorView>
       ),
     );
   }
+}
+
+/// Карточка вопроса: вопрос и зависимые от него — на одной стеклянной
+/// подложке, зависимые встают под ответом, который их открыл (макет AG-0025).
+class _QuestionCard extends StatelessWidget {
+  const _QuestionCard({required this.children});
+
+  static const EdgeInsets _padding = EdgeInsets.all(16);
+
+  /// Промежуток между вопросом и зависимыми блоками.
+  static const double _gap = 12;
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => GlassPanel(
+    padding: _padding,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children.divider(const SizedBox(height: _gap)),
+    ),
+  );
 }
 
 /// Варианты ответов шага в порядке показа — порядке клиента.
