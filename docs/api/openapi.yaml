@@ -1374,6 +1374,15 @@ components:
               properties:
                 name: { type: [string, 'null'], x-pii: true }
                 address: { type: [string, 'null'], x-pii: true }
+            ufssp:
+              type: object
+              description: >
+                ГУФССП региона — адресат жалобы 2-го уровня и заявления о служебной проверке
+                (ответ клиента 3). Название подставляет бэкенд по `region`; без региона — просит
+                полем `missing_fields` на S9, как адрес (AG-0026, D65).
+              properties:
+                name: { type: [string, 'null'], x-pii: true }
+                address: { type: [string, 'null'], x-pii: true }
             bailiff_name: { type: [string, 'null'], x-pii: true }
             osp_head_name: { type: [string, 'null'], x-pii: true }
             ufssp_head_name: { type: [string, 'null'], x-pii: true }
@@ -1581,6 +1590,46 @@ components:
                   Вид отказа у документов по 5.35.1 КоАП и 157 УК (`CatalogItem.category`
                   `koap_5_35_1`, `uk_157`): немотивированный — жалоба по линии ФССП, мотивированное
                   определение — районный суд. Только при `response = refusal`, иначе `null` (D59).
+              tracking_number:
+                type: [string, 'null']
+                pattern: '^\d{14}$'
+                x-pii: true
+                description: >
+                  Почтовый идентификатор отправления — только при `channel = post`, 14 цифр,
+                  необязателен; подставляется в жалобу, в модель не уходит (AG-0026, D65).
+              response_doc_kind:
+                type: [string, 'null']
+                enum: [ruling, certificate, notice, other, null]
+                x-pii: false
+                description: >
+                  Вид документа ответа пристава: постановление · справка · уведомление · иной ответ.
+                  Только при `response` `formal_reply` или `refusal`, иначе `null`; уходит в модель
+                  (AG-0026, D65, ответ клиента 10).
+              response_number:
+                type: [string, 'null']
+                maxLength: 50
+                x-pii: true
+                description: >
+                  Номер документа ответа — при любом `response`, кроме `none`; в жалобу
+                  «Постановление № … от … — отказ в …». В модель не уходит (AG-0026, D65).
+              response_essence:
+                type: [string, 'null']
+                enum: [refuse_debt_calc, refuse_account_arrest, refuse_special_right_limit,
+                       refuse_accounting_check, refuse_address_visit, refuse_search,
+                       refuse_admin_liability, other, null]
+                x-pii: false
+                description: >
+                  Суть ответа из списка клиента (ответ 10): отказ в расчёте задолженности · в аресте
+                  счетов · в ограничении спец. права · в проверке бухгалтерии · в выходе по адресу ·
+                  в розыске · в привлечении к административной ответственности · иное. Только при
+                  `response` `formal_reply` или `refusal`, иначе `null`; уходит в модель (AG-0026, D65).
+              response_essence_text:
+                type: [string, 'null']
+                maxLength: 300
+                x-pii: true
+                description: >
+                  Суть ответа своими словами — только при `response_essence = other`, иначе `null`;
+                  пустой текст при «иное» допустим. В модель не уходит (AG-0026, D65, Q22).
         situation:
           type: object
           properties:
@@ -2013,8 +2062,24 @@ components:
           type: boolean
         kind:
           type: string
-          description: Тип ввода. Неизвестное значение клиент читает как `unknown` и показывает текстовым полем.
-          enum: [text, date, number]
+          description: >
+            Тип ввода. `multiline` — многострочный текст («Новые обстоятельства о должнике»,
+            AG-0026). Неизвестное значение клиент читает как `unknown` и показывает текстовым полем.
+          enum: [text, multiline, date, number]
+        max_length:
+          type: [integer, 'null']
+          description: >
+            Предел длины текста у `text` и `multiline`; `null` — без предела. Клиент режет ввод
+            и показывает счётчик у `multiline` (AG-0026).
+        notice:
+          type: [string, 'null']
+          enum: [ufssp_instruction, document_only, null]
+          description: >
+            Плашка над группой поля на S9 (AG-0026): `ufssp_instruction` — инструкция клиента,
+            где взять адрес и руководителя ГУФССП, с «Открыть сайт»; `document_only` —
+            «Попадёт только в этот документ» у полей, которые не пишутся в `facts`
+            (`transient`). Плашку ставит первое поле группы с `notice`; незнакомое
+            значение — без плашки.
         group:
           type: [string, 'null']
           description: Заголовок группы полей на экране (например «Паспорт взыскателя»); `null` — без группы.

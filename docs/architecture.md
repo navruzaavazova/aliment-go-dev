@@ -194,6 +194,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
     "closed_at": null,
     "region": "77",                // код региона — уходит в модель; S4.4, список субъектов, необязателен (⏳ Q44, Q55 К2)
     "osp": { "name": null, "address": null },          // PII
+    "ufssp": { "name": null, "address": null },        // PII; ГУФССП региона — жалоба 2-го уровня и служебная проверка (AG-0026, D65)
     "bailiff_name": null,          // PII
     "osp_head_name": null,         // PII
     "ufssp_head_name": null,       // PII
@@ -271,10 +272,11 @@ D44, D47), и это сигнал модели, что здесь можно с�
       "response": "none|reply|refusal|formal_reply|fulfilled",
       "response_at": null,
       "refusal_kind": "unmotivated|motivated|null",
-      "postal_id": null,               // AG-0024, PII: при channel = post ⏳ Q55 (12)
-      "response_doc_kind": "order|certificate|notice|other|null",  // AG-0024: при formal_reply / refusal ⏳ Q55 (10)
-      "response_number": null,         // AG-0024, PII: номер постановления, справки
-      "response_summary": null         // AG-0024, PII: «суть» — свободный текст ⏳ Q55 (10), Q22
+      "tracking_number": null,         // AG-0026, PII: почтовый идентификатор, 14 цифр, при channel = post ⏳ Q55 (12)
+      "response_doc_kind": "ruling|certificate|notice|other|null",  // AG-0026: вид документа ответа при formal_reply / refusal, в модель (ответ 10)
+      "response_number": null,         // AG-0026, PII: номер документа ответа при response ≠ none, ≤ 50
+      "response_essence": "refuse_debt_calc|refuse_account_arrest|refuse_special_right_limit|refuse_accounting_check|refuse_address_visit|refuse_search|refuse_admin_liability|other|null",  // AG-0026: суть ответа из списка клиента при formal_reply / refusal, в модель (ответ 10)
+      "response_essence_text": null    // AG-0026, PII: суть своими словами при response_essence = other, ≤ 300 (Q22)
     }
   ],
 
@@ -287,7 +289,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
 
 `submissions[].refusal_kind` — вид отказа у документов по 5.35.1 КоАП и 157 УК (`CatalogItem.category`), только при `response = refusal`, иначе `null`. `bailiff_work.refusals[]` пишет вопрос q8_1 через ход, анкета его не трогает (D59).
 
-AG-0024 (D64, ⏳ Q55): реквизиты ответа (`postal_id`, `response_*`) — для списка отписок в жалобе; в модель уходят только `response` и `response_doc_kind`. Новые обстоятельства о должнике и сведения об имуществе для жалобы в `facts` не пишутся — поля S9, только в документ, как `transient_facts` (D61). Шаг анкеты S4.6 «О должнике» (AG-0025) заполняет `debtor_profile.wanted`, `hiding_signs`, `employment`, `has_property`, `new_marriage`, `spouse_property`, `spouse_property_kinds`, `drives_car`, `liability.administrative` (`status`, `date`, `works_served`), `liability.criminal.status`, `bailiff_work.documents_on_hand`; остальные ключи этих веток пишет ход, патч анкеты их не трогает. У ответов шага три состояния: значение, `unknown` — «не знаю» (модель не спрашивает), `null` — ответа нет или вопрос скрыт ветвлением (модель уточнит). `documents_on_hand`: `null` — ответа нет, `[]` — «Ничего нет». `criminal.status` при `administrative.status` ≠ `yes` — `null`, `no` не подставляется. Снимок анкеты шлёт `null` по каждому пустому полю пройденного шага — ответ, данный на S7, следующая правка анкеты сотрёт (⏳ Q56).
+AG-0026 (D65, ⏳ Q55): реквизиты ответа (`tracking_number`, `response_*`) — для строки жалобы «Постановление № … от … — отказ в …»; в модель уходят только `response`, `response_doc_kind` и `response_essence` — enum без ПДн; номер, идентификатор и текст «иное» `Pseudonymizer.compact()` исключает. Скрытое формой уходит `null` (D64): без ответа — вид, номер, суть, текст; «выполнено» — вид, суть, текст; суть ≠ «иное» — текст; лично — идентификатор. Новые обстоятельства о должнике и сведения об имуществе для жалобы в `facts` не пишутся — поля S9 `transient` с `notice: document_only`, только в `transient_facts` рендера (D61). `enforcement.ufssp` — адрес ГУФССП региона и его название, если бэкенд не подставил его по `region`; руководитель — `ufssp_head_name`; все три — поля S9 жалобы 2-го уровня и заявления о служебной проверке с `notice: ufssp_instruction`, в анкете не спрашиваются (ответ 18). Шаг анкеты S4.6 «О должнике» (AG-0025) заполняет `debtor_profile.wanted`, `hiding_signs`, `employment`, `has_property`, `new_marriage`, `spouse_property`, `spouse_property_kinds`, `drives_car`, `liability.administrative` (`status`, `date`, `works_served`), `liability.criminal.status`, `bailiff_work.documents_on_hand`; остальные ключи этих веток пишет ход, патч анкеты их не трогает. У ответов шага три состояния: значение, `unknown` — «не знаю» (модель не спрашивает), `null` — ответа нет или вопрос скрыт ветвлением (модель уточнит). `documents_on_hand`: `null` — ответа нет, `[]` — «Ничего нет». `criminal.status` при `administrative.status` ≠ `yes` — `null`, `no` не подставляется. Снимок анкеты шлёт `null` по каждому пустому полю пройденного шага — ответ, данный на S7, следующая правка анкеты сотрёт (⏳ Q56).
 
 ### 7.3. Псевдонимизация ✅
 
