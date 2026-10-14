@@ -288,8 +288,7 @@ void main() {
       expect(secure.values, isEmpty);
     });
 
-    test('LocalStorage записался, SecureStorage — нет: выбор без полей, '
-        'в лог только тип', () async {
+    test('SecureStorage не записался — выбор без полей, в лог тип', () async {
       secure = _FailingSecureStorage();
 
       await repository().saveChoices('turn-1', withFields);
