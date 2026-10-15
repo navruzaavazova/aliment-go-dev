@@ -25,7 +25,7 @@ extension TurnMapper on TurnResponse {
 
   /// `TurnRequest` — `oneOf`: ход с ситуацией (`message`) либо ход с ответами
   /// на вопросы (`answers`). Незнакомый вариант и ответы формы, которой клиент
-  /// не отправляет (число, период), — [UnsupportedTurnInput]: повторить такой
+  /// не отправляет (число, `Period`), — [UnsupportedTurnInput]: повторить такой
   /// ход один в один клиент не может.
   TurnInput _input() {
     final message = input['message'];
@@ -59,8 +59,45 @@ extension TurnMapper on TurnResponse {
     final String value => StringAnswerValue(value),
     final List<Object?> values when values.every((v) => v is String) =>
       StringListAnswerValue(List.unmodifiable(values.cast<String>())),
+    final Map<String, Object?> map => _objectAnswerValue(map),
     _ => null,
   };
+
+  /// Ключи, которых нет у ответа `fields`: они у `FollowUpAnswer` и `Period`
+  /// (контракт, `AnswerValue.oneOf`, D66).
+  static const _reservedKeys = {'status', 'period', 'from', 'to'};
+
+  /// Объект ответа (D66): `FollowUpAnswer` — ровно ключи `status` и `period`;
+  /// `fields` — строки и `null`, без ключей [_reservedKeys]. `Period` клиент
+  /// не отправляет — не поднимается.
+  static AnswerValue? _objectAnswerValue(Map<String, Object?> map) {
+    if (map.length == 2 &&
+        map.containsKey('status') &&
+        map.containsKey('period')) {
+      final status = map['status'];
+      final period = map['period'];
+      if (status is! String) return null;
+      if (period == null) return FollowUpAnswerValue(status: status);
+      if (period is! Map<String, Object?> ||
+          period['from_year'] is! int ||
+          period['to_year'] is! int) {
+        return null;
+      }
+
+      return FollowUpAnswerValue(
+        status: status,
+        period: YearPeriod.fromJson(period),
+      );
+    }
+
+    if (map.isEmpty ||
+        map.keys.any(_reservedKeys.contains) ||
+        !map.values.every((v) => v == null || v is String)) {
+      return null;
+    }
+
+    return FieldsAnswerValue(Map.unmodifiable(map.cast<String, String?>()));
+  }
 
   /// `TurnResult` — `oneOf` с дискриминатором `status`: `need_info`, `ready`
   /// и `stop`. Незнакомый вариант и вариант не по схеме —

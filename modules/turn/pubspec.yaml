@@ -13,6 +13,10 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # YearPeriod — период раскрытия на S7 (D66).
+  alimony_core:
+    path: ../alimony_core
+
   # TurnRepository: поллинг, отмена и запуск хода.
   case_data:
     path: ../case_data

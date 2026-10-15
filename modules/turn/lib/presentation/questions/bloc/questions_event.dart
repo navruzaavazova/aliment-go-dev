@@ -19,7 +19,38 @@ final class QuestionSingleSelected extends QuestionsEvent {
   final String value;
 }
 
+/// Поле карточки `fields` изменено (D66).
+final class QuestionFieldChanged extends QuestionsEvent {
+  const QuestionFieldChanged({
+    required this.questionId,
+    required this.key,
+    required this.text,
+  });
+
+  final String questionId;
+
+  /// `key` поля из банка.
+  final String key;
+
+  /// Текст как введён.
+  final String text;
+}
+
+/// Период раскрытия изменён — «С года» и «По год» как введены (D66).
+final class QuestionPeriodChanged extends QuestionsEvent {
+  const QuestionPeriodChanged({
+    required this.questionId,
+    required this.from,
+    required this.to,
+  });
+
+  final String questionId;
+  final String from;
+  final String to;
+}
+
 /// Вариант вопроса с несколькими ответами — отметить или снять.
+/// Исключающий вариант снимает остальные, любой другой — его (D66).
 final class QuestionMultiToggled extends QuestionsEvent {
   const QuestionMultiToggled({required this.questionId, required this.value});
 
@@ -27,7 +58,8 @@ final class QuestionMultiToggled extends QuestionsEvent {
   final String value;
 }
 
-/// «Не знаю».
+/// «Не знаю». У переключателя (поля, «Ничего из этого») повторное
+/// нажатие снимает отметку (D66).
 final class QuestionUnknownTapped extends QuestionsEvent {
   const QuestionUnknownTapped(this.questionId);
 

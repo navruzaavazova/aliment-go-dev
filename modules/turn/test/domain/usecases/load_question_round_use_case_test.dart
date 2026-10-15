@@ -21,6 +21,7 @@ void main() {
   late _MockTurnRepository turns;
   late _MockBankRepository banks;
   late AnswersDraftRepositoryImpl drafts;
+  late MemoryLocalStorage storage;
   late MockLogger logger;
   late LoadQuestionRoundUseCase useCase;
 
@@ -32,8 +33,10 @@ void main() {
     turns = _MockTurnRepository();
     banks = _MockBankRepository();
     logger = MockLogger();
+    storage = MemoryLocalStorage();
     drafts = AnswersDraftRepositoryImpl(
-      localStorage: MemoryLocalStorage(),
+      localStorage: storage,
+      secureStorage: MemorySecureStorage(),
       logger: logger,
     );
     useCase = LoadQuestionRoundUseCase(
@@ -176,5 +179,68 @@ void main() {
       result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
       isA<NoConnectionFailure>(),
     );
+  });
+
+  group('черновик группы 2 (D66)', () {
+    const period = AnswerPeriodDraft(from: '2022', to: '2024');
+
+    Future<Map<String, AnswerChoice>?> choicesFrom(
+      Map<String, AnswerChoice> stored,
+    ) async {
+      whenTurn(result: needInfo(['q5_7', 'q5_9', 'q5_13']));
+      whenBank(bank);
+      await drafts.saveChoices('turn-1', stored);
+
+      return (await load() as QuestionRound?)?.choices;
+    }
+
+    test('поля, период под «Да» и «Ничего из этого» — на месте', () async {
+      const stored = {
+        'q5_7': AnswerChoice.fields({'name': 'ООО «Ромашка»'}),
+        'q5_9': AnswerChoice.values({'yes'}, period: period),
+        'q5_13': AnswerChoice.values({'none'}),
+      };
+
+      expect(await choicesFrom(stored), stored);
+    });
+
+    test('чужая форма по вопросу — отброшена', () async {
+      expect(
+        await choicesFrom(const {
+          // Поле не из банка.
+          'q5_7': AnswerChoice.fields({'inn': '7700000000'}),
+          // Период под «Нет».
+          'q5_9': AnswerChoice.values({'no'}, period: period),
+          // «Ничего из этого» вместе с вариантом.
+          'q5_13': AnswerChoice.values({'none', 'not_driving'}),
+        }),
+        isEmpty,
+      );
+    });
+
+    test(
+      '«Не знаю» ссылкой у раскрытия — отброшено, у полей — на месте',
+      () async {
+        expect(
+          await choicesFrom(const {
+            'q5_7': AnswerChoice.unknown(),
+            'q5_9': AnswerChoice.unknown(),
+          }),
+          const {'q5_7': AnswerChoice.unknown()},
+        );
+      },
+    );
+
+    test('черновик до D66 без period читается', () async {
+      whenTurn(result: needInfo(['q5_1']));
+      whenBank(bank);
+      storage.values['turn_answers_draft'] =
+          '{"turn_id":"turn-1","choices":{"q5_1":'
+          '{"values":["employed"],"isUnknown":false}}}';
+
+      expect((await load() as QuestionRound?)?.choices, const {
+        'q5_1': AnswerChoice.values({'employed'}),
+      });
+    });
   });
 }

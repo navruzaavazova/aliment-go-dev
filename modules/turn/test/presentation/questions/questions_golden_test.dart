@@ -5,10 +5,14 @@ import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
 import 'package:turn/presentation/questions/questions_screen.dart';
 
+import '../../support/questions_fixture.dart';
 import '../../support/questions_harness.dart';
 
 /// Снимки S7 — только светлая тема (D48), корпус макета 402 × 874; раунд
 /// длиннее экрана снимается выше — видна вся лента до липкой панели.
+/// «Да» раскрытия (D66).
+const _yes = {'yes'};
+
 void main() {
   late QuestionsHarness harness;
 
@@ -21,7 +25,7 @@ void main() {
 
   const tall = Size(402, 1400);
 
-  testWidgets('раунд без ответов — «Продолжить» выключена', (tester) async {
+  testWidgets('раунд без ответов — «Продолжить» активна (D66)', (tester) async {
     await harness.pump(tester, surfaceSize: tall);
 
     await expectGolden('empty');
@@ -49,5 +53,40 @@ void main() {
     await harness.pump(tester);
 
     await expectGolden('error');
+  });
+
+  testWidgets('группа 2: поля, раскрытие с периодом, «Ничего из этого»', (
+    tester,
+  ) async {
+    harness.whenRound(
+      questions: fixtureGroup2Round,
+      choices: const {
+        'q5_7': AnswerChoice.fields({'name': 'ООО «СтройМонтаж»'}),
+        'q5_9': AnswerChoice.values(
+          _yes,
+          period: AnswerPeriodDraft(from: '2022', to: '2024'),
+        ),
+        'q5_13': AnswerChoice.values({'none'}),
+      },
+    );
+
+    await harness.pump(tester, surfaceSize: const Size(402, 1600));
+
+    await expectGolden('group2');
+  });
+
+  testWidgets('группа 2: ошибки после «Продолжить»', (tester) async {
+    harness.whenRound(
+      questions: fixtureGroup2Round,
+      choices: const {
+        'q5_9': AnswerChoice.values({'yes'}),
+      },
+    );
+
+    await harness.pump(tester, surfaceSize: const Size(402, 1600));
+    await tester.tap(find.text('Продолжить'));
+    await tester.pumpAndSettle();
+
+    await expectGolden('group2_errors');
   });
 }

@@ -28,6 +28,8 @@ class QuestionDto {
     required this.type,
     required this.options,
     required this.field,
+    this.fields = const [],
+    this.followUp,
   });
 
   factory QuestionDto.fromJson(Map<String, dynamic> json) =>
@@ -43,13 +45,24 @@ class QuestionDto {
   final List<QuestionOptionDto> options;
   final String field;
 
+  /// Нет ключа — пусто: старый кэш и банк до D66.
+  @JsonKey(defaultValue: <QuestionFieldDto>[])
+  final List<QuestionFieldDto> fields;
+
+  @JsonKey(name: 'follow_up')
+  final QuestionFollowUpDto? followUp;
+
   Map<String, dynamic> toJson() => _$QuestionDtoToJson(this);
 }
 
 /// Схема `QuestionOption`.
 @JsonSerializable()
 class QuestionOptionDto {
-  const QuestionOptionDto({required this.value, required this.label});
+  const QuestionOptionDto({
+    required this.value,
+    required this.label,
+    this.exclusive = false,
+  });
 
   factory QuestionOptionDto.fromJson(Map<String, dynamic> json) =>
       _$QuestionOptionDtoFromJson(json);
@@ -57,5 +70,44 @@ class QuestionOptionDto {
   final String value;
   final String label;
 
+  @JsonKey(defaultValue: false)
+  final bool exclusive;
+
   Map<String, dynamic> toJson() => _$QuestionOptionDtoToJson(this);
+}
+
+/// Схема `QuestionField`.
+@JsonSerializable()
+class QuestionFieldDto {
+  const QuestionFieldDto({
+    required this.key,
+    required this.label,
+    required this.required,
+  });
+
+  factory QuestionFieldDto.fromJson(Map<String, dynamic> json) =>
+      _$QuestionFieldDtoFromJson(json);
+
+  final String key;
+  final String label;
+  final bool required;
+
+  Map<String, dynamic> toJson() => _$QuestionFieldDtoToJson(this);
+}
+
+/// Схема `QuestionFollowUp`.
+@JsonSerializable()
+class QuestionFollowUpDto {
+  const QuestionFollowUpDto({required this.onValue, required this.type});
+
+  factory QuestionFollowUpDto.fromJson(Map<String, dynamic> json) =>
+      _$QuestionFollowUpDtoFromJson(json);
+
+  @JsonKey(name: 'on_value')
+  final String onValue;
+
+  @JsonKey(unknownEnumValue: QuestionFollowUpKind.unknown)
+  final QuestionFollowUpKind type;
+
+  Map<String, dynamic> toJson() => _$QuestionFollowUpDtoToJson(this);
 }

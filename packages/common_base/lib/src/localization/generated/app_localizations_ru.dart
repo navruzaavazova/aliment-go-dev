@@ -85,6 +85,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ответ на этот вопрос в приложении пока не ввести. Отметьте «Не знаю» — план учтёт это как допущение';
 
   @override
+  String get kitQuestionPeriod => 'Период';
+
+  @override
+  String get kitQuestionYearFrom => 'С года';
+
+  @override
+  String get kitQuestionYearTo => 'По год';
+
+  @override
+  String get kitQuestionYearHint => 'ГГГГ';
+
+  @override
   String get authWordmark => 'AlimentGo';
 
   @override
@@ -1301,6 +1313,31 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get questionsErrorText =>
       'Проверьте интернет и повторите — ответы, которые вы уже дали, сохранены.';
+
+  @override
+  String get questionsAnswerRequired => 'Выберите ответ';
+
+  @override
+  String get questionsAnswerPeriodMissing =>
+      'Укажите период или выберите «Не знаю»';
+
+  @override
+  String questionsAnswerPeriodInvalid(String year) {
+    return 'Годы — четыре цифры, не позже $year. «С года» — не позже «По год»';
+  }
+
+  @override
+  String get questionsAnswerFieldRequired =>
+      'Заполните поле или нажмите «Не знаю»';
+
+  @override
+  String get questionsAnswerNothingSelected =>
+      'Отметьте вариант или «Ничего из этого»';
+
+  @override
+  String questionsFieldOptional(String label) {
+    return '$label · необязательно';
+  }
 
   @override
   String get stubCaseHubTitle => 'Дело';

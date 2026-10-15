@@ -16,8 +16,27 @@ extension QuestionBankMapper on QuestionBankResponse {
     type: dto.type,
     options: [
       for (final option in dto.options)
-        QuestionOption(value: option.value, label: option.label),
+        QuestionOption(
+          value: option.value,
+          label: option.label,
+          exclusive: option.exclusive,
+        ),
     ],
     field: dto.field,
+    fields: [
+      for (final field in dto.fields)
+        QuestionField(
+          key: field.key,
+          label: field.label,
+          required: field.required,
+        ),
+    ],
+    followUp: switch (dto.followUp) {
+      final followUp? => QuestionFollowUp(
+        onValue: followUp.onValue,
+        kind: followUp.type,
+      ),
+      null => null,
+    },
   );
 }

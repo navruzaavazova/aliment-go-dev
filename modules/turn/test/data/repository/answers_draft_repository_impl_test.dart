@@ -9,14 +9,34 @@ import 'package:turn/domain/entities/answers_draft.dart';
 
 import '../../support/memory_storage.dart';
 
+class _FailingSecureStorage extends MemorySecureStorage {
+  @override
+  Future<void> setValue(StorageKey key, String value) async =>
+      throw Exception('keychain locked');
+}
+
+class _CountingSecureStorage extends MemorySecureStorage {
+  int deletes = 0;
+
+  @override
+  Future<void> deleteValue(StorageKey key) async {
+    deletes++;
+    await super.deleteValue(key);
+  }
+}
+
 class _FailingLocalStorage extends MemoryLocalStorage {
   @override
   Future<void> setString(StorageKey key, String value) async =>
       throw Exception('disk full');
 }
 
+/// «Да» раскрытия (D66).
+const _yes = {'yes'};
+
 void main() {
   late MemoryLocalStorage storage;
+  late MemorySecureStorage secure;
   late MockLogger logger;
 
   final draftKey = TurnStorageKey.answersDraft.key;
@@ -30,11 +50,15 @@ void main() {
 
   setUp(() {
     storage = MemoryLocalStorage();
+    secure = MemorySecureStorage();
     logger = MockLogger();
   });
 
-  AnswersDraftRepositoryImpl repository() =>
-      AnswersDraftRepositoryImpl(localStorage: storage, logger: logger);
+  AnswersDraftRepositoryImpl repository() => AnswersDraftRepositoryImpl(
+    localStorage: storage,
+    secureStorage: secure,
+    logger: logger,
+  );
 
   test('пусто — черновика нет', () async {
     expect(await repository().read('turn-1'), isNull);
@@ -161,8 +185,138 @@ void main() {
     const bankKey = 'turn_question_bank';
     storage.values[bankKey] = '{}';
 
-    await TurnLocalReset(localStorage: storage, logger: logger).clear();
+    await TurnLocalReset(
+      localStorage: storage,
+      secureStorage: secure,
+      logger: logger,
+    ).clear();
 
     expect(storage.values.keys, [bankKey]);
+    expect(secure.values, isEmpty);
+  });
+
+  group('поля карточек — в SecureStorage (D66)', () {
+    final fieldsKey = TurnStorageKey.answerFields.key;
+    const withFields = {
+      'q5_7': AnswerChoice.fields({
+        'name': 'ООО «Ромашка»',
+        'address': 'Москва',
+      }),
+      'q5_9': AnswerChoice.values(
+        _yes,
+        period: AnswerPeriodDraft(from: '2022', to: '2024'),
+      ),
+    };
+
+    test('ПДн в LocalStorage нет, черновик читается целиком', () async {
+      await repository().saveChoices('turn-1', withFields);
+
+      expect(storage.values[draftKey], isNot(contains('Ромашка')));
+      expect(storage.values[draftKey], contains('2022'));
+      expect(secure.values[fieldsKey], contains('Ромашка'));
+      expect(
+        await repository().read('turn-1'),
+        const AnswersDraft(turnId: 'turn-1', choices: withFields),
+      );
+    });
+
+    test('отправка помнит поля: тот же выбор узнаётся', () async {
+      await repository().markSending(
+        const AnswersDraft(
+          turnId: 'turn-1',
+          choices: withFields,
+          idempotencyKey: 'key-1',
+          sentChoices: withFields,
+        ),
+      );
+
+      expect((await repository().read('turn-1'))?.sentChoices, withFields);
+    });
+
+    test('полей не осталось — ключ SecureStorage стёрт', () async {
+      await repository().saveChoices('turn-1', withFields);
+      await repository().saveChoices('turn-1', choices);
+
+      expect(secure.values, isEmpty);
+    });
+
+    test('поля другого хода не поднимаются и стираются', () async {
+      secure.values[fieldsKey] =
+          '{"turn_id":"turn-0","choices":{"q5_7":{"name":"Чужое"}}}';
+      await repository().saveChoices('turn-1', const {
+        'q5_7': AnswerChoice.unknown(),
+      });
+      secure.values[fieldsKey] =
+          '{"turn_id":"turn-0","choices":{"q5_7":{"name":"Чужое"}}}';
+
+      expect((await repository().read('turn-1'))?.choices, const {
+        'q5_7': AnswerChoice.unknown(),
+      });
+      expect(secure.values, isEmpty);
+    });
+
+    test('черновика в LocalStorage нет — хвост полей стирается', () async {
+      secure.values[fieldsKey] =
+          '{"turn_id":"turn-1","choices":{"q5_7":{"name":"ООО"}}}';
+
+      expect(await repository().read('turn-1'), isNull);
+      expect(secure.values, isEmpty);
+    });
+
+    test('битые поля — черновик без полей, в лог только тип', () async {
+      await repository().saveChoices('turn-1', withFields);
+      secure.values[fieldsKey] = '{"turn_id": "turn-1", "choices": [';
+
+      final draft = await repository().read('turn-1');
+
+      expect(draft?.choices['q5_7']?.fieldValues, isEmpty);
+      verify(
+        () => logger.error(
+          FormatException,
+          any(),
+          message: 'Поля черновика ответов не прочитаны',
+        ),
+      ).called(1);
+    });
+
+    test('remove — стёрты оба хранилища', () async {
+      await repository().saveChoices('turn-1', withFields);
+
+      await repository().remove('turn-1');
+
+      expect(storage.values, isEmpty);
+      expect(secure.values, isEmpty);
+    });
+
+    test('SecureStorage не записался — выбор без полей, в лог тип', () async {
+      secure = _FailingSecureStorage();
+
+      await repository().saveChoices('turn-1', withFields);
+
+      final draft = await repository().read('turn-1');
+      expect(draft?.choices['q5_7'], const AnswerChoice.fields({}));
+      expect(draft?.choices['q5_9'], withFields['q5_9']);
+      verify(
+        () => logger.error(
+          // Тип, а не сама ошибка: в ней могли быть значения полей.
+          any(that: isA<Type>()),
+          any(),
+          message: 'Поля черновика ответов не записаны',
+        ),
+      ).called(1);
+    });
+
+    test(
+      'первое нажатие без черновика — keychain не трогается лишний раз',
+      () async {
+        final counting = _CountingSecureStorage();
+        secure = counting;
+
+        await repository().saveChoices('turn-1', choices);
+
+        // Только запись: полей нет — ключ стёрт один раз, без чтения хвоста.
+        expect(counting.deletes, 1);
+      },
+    );
   });
 }

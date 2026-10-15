@@ -22,6 +22,7 @@ export 'cards/glass_panel.dart';
 export 'cards/metric_strip.dart';
 export 'cards/plan_skeleton.dart';
 export 'cards/question_card.dart';
+export 'cards/question_year_period_field.dart';
 export 'cards/requirements_card.dart';
 export 'cards/section_link_card.dart';
 export 'cards/step_card.dart';

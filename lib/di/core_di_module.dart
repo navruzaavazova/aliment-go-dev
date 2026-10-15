@@ -167,9 +167,10 @@ class CoreDiModule extends BaseDiModule {
             uuid: getIt<UuidGenerator>(),
             logger: getIt<Logger>(),
           ),
-          // Черновик ответов S7 (AG-0014).
+          // Черновик ответов S7 (AG-0014); поля работодателя — ПДн (D66).
           TurnLocalReset(
             localStorage: getIt<LocalStorage>(),
+            secureStorage: getIt<SecureStorage>(),
             logger: getIt<Logger>(),
           ),
         ],

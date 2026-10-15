@@ -26,3 +26,29 @@ class MemoryLocalStorage implements LocalStorage {
 }
 
 class MockLogger extends Mock implements Logger {}
+
+/// `SecureStorage` в памяти: поля черновика ответов (D66) гоняются
+/// по-настоящему, с очередью записей.
+class MemorySecureStorage implements SecureStorage {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> getValue(StorageKey key) async => values[key.key];
+
+  @override
+  Future<void> setValue(StorageKey key, String value) async =>
+      values[key.key] = value;
+
+  @override
+  Future<void> deleteValue(StorageKey key) async => values.remove(key.key);
+}
+
+/// Часы с фиксированным «сейчас»: граница года периода не плывёт.
+class FixedClock implements AppClock {
+  const FixedClock(this.moment);
+
+  final DateTime moment;
+
+  @override
+  DateTime now() => moment;
+}

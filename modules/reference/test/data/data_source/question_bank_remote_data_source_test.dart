@@ -52,6 +52,63 @@ void main() {
     expect(ReferenceUrls.questionBank, '/api/v1/question-bank');
   });
 
+  test('группа 2: поля, раскрытие, исключающий вариант (D66)', () async {
+    whenGet().thenAnswer((invocation) async {
+      final parser =
+          invocation.namedArguments[#parser]
+              as DataParser<QuestionBankResponse>;
+
+      return parser.parse(questionBankGroup2Json);
+    });
+
+    final questions = (await dataSource.get()).questions;
+    final employer = questions.first;
+    final sickLeave = questions[1];
+    final exceptions = questions[2];
+
+    expect(employer.type, QuestionType.fields);
+    expect(employer.fields.map((f) => (f.key, f.required)), [
+      ('name', true),
+      ('address', false),
+    ]);
+    expect(employer.followUp, isNull);
+    expect(sickLeave.followUp?.onValue, 'yes');
+    expect(sickLeave.followUp?.type, QuestionFollowUpKind.yearPeriod);
+    expect(sickLeave.fields, isEmpty);
+    expect(exceptions.options.map((o) => o.exclusive), [false, true]);
+  });
+
+  test('незнакомый вид раскрытия — unknown, разбор не падает', () async {
+    whenGet().thenAnswer((invocation) async {
+      final parser =
+          invocation.namedArguments[#parser]
+              as DataParser<QuestionBankResponse>;
+
+      return parser.parse({
+        'version': 'v2',
+        'questions': [
+          {
+            'id': 'q5_9',
+            'block': 'debtor',
+            'text': 'Больничный?',
+            'type': 'single',
+            'options': [
+              {'value': 'yes', 'label': 'Да'},
+            ],
+            'follow_up': {'on_value': 'yes', 'type': 'date_range'},
+            'field': 'debtor_profile.sick_leave',
+            'ask_when': 'always',
+          },
+        ],
+      });
+    });
+
+    expect(
+      (await dataSource.get()).questions.single.followUp?.type,
+      QuestionFollowUpKind.unknown,
+    );
+  });
+
   test('незнакомый тип — unknown, разбор не падает', () async {
     whenGet().thenAnswer((invocation) async {
       final parser =

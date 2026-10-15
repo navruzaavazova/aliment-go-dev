@@ -9,11 +9,13 @@ import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
+import 'package:turn/domain/services/answer_choice_validator.dart';
 import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 import 'package:turn/domain/usecases/save_answers_draft_use_case.dart';
 import 'package:turn/domain/usecases/submit_answers_use_case.dart';
 import 'package:turn/presentation/questions/bloc/questions_bloc.dart';
 
+import '../../../support/memory_storage.dart';
 import '../../../support/questions_fixture.dart';
 
 class _MockLoadRound extends Mock implements LoadQuestionRoundUseCase {}
@@ -57,6 +59,7 @@ void main() {
     loadRound: loadRound,
     saveDraft: saveDraft,
     submitAnswers: submit,
+    clock: FixedClock(DateTime(2026, 10, 14)),
   );
 
   When<FutureOr<Result<AppFailure, QuestionRoundOutcome>>> whenLoad() =>
@@ -83,6 +86,7 @@ void main() {
   QuestionsState loaded([Map<String, AnswerChoice> choices = const {}]) =>
       QuestionsState(
         target: target,
+        currentYear: 2026,
         phase: QuestionsPhase.questions,
         round: 2,
         questions: fixtureRound,
@@ -96,7 +100,7 @@ void main() {
       build: build,
       act: (bloc) => bloc.add(const QuestionsRequested()),
       expect: () => [
-        QuestionsState(target: target),
+        QuestionsState(target: target, currentYear: 2026),
         loaded(const {'q9_1': AnswerChoice.unknown()}),
       ],
     );
@@ -147,8 +151,12 @@ void main() {
         },
         skip: 1,
         expect: () => [
-          QuestionsState(target: target, phase: QuestionsPhase.error),
-          QuestionsState(target: target),
+          QuestionsState(
+            target: target,
+            currentYear: 2026,
+            phase: QuestionsPhase.error,
+          ),
+          QuestionsState(target: target, currentYear: 2026),
           loaded(),
         ],
       );
@@ -243,17 +251,20 @@ void main() {
       ],
     );
 
-    test('«Продолжить» — только когда ответ есть у каждого вопроса', () {
-      expect(loaded().canSubmit, isFalse);
-      expect(
-        loaded(const {
-          'q5_1': AnswerChoice.values({'employed'}),
-          'q7_2': AnswerChoice.unknown(),
-        }).canSubmit,
-        isFalse,
-      );
+    test('«Продолжить» активна всегда, кроме отправки (D66)', () {
+      expect(loaded().canSubmit, isTrue);
       expect(loaded(answered).canSubmit, isTrue);
       expect(loaded(answered).copyWith(isSubmitting: true).canSubmit, isFalse);
+    });
+
+    test('ошибки видны только после «Продолжить»', () {
+      expect(loaded().errors.keys, ['q5_1', 'q7_2', 'q9_1']);
+      expect(loaded().visibleErrors, isEmpty);
+      expect(
+        loaded().copyWith(showErrors: true).visibleErrors,
+        loaded().errors,
+      );
+      expect(loaded(answered).errors, isEmpty);
     });
 
     blocTest<QuestionsBloc, QuestionsState>(
@@ -318,15 +329,27 @@ void main() {
       await bloc.close();
     });
 
-    test('не на все ответили — запроса нет', () async {
-      final bloc = build()
-        ..emit(loaded())
-        ..add(const QuestionsSubmitTapped());
-      await pumpEventQueue();
+    test(
+      'не на все ответили — ошибки, прокрутка к первой, запроса нет',
+      () async {
+        final bloc = build()
+          ..emit(loaded(const {'q5_1': AnswerChoice.unknown()}));
+        final commands = commandsOf(bloc);
 
-      verifyNever(() => submit(any()));
-      await bloc.close();
-    });
+        bloc.add(const QuestionsSubmitTapped());
+        await pumpEventQueue();
+
+        expect(bloc.state.showErrors, isTrue);
+        expect(bloc.state.visibleErrors.keys, ['q7_2', 'q9_1']);
+        expect(commands.single, isA<QuestionsScrollToCommand>());
+        expect(
+          (commands.single as QuestionsScrollToCommand).questionId,
+          'q7_2',
+        );
+        verifyNever(() => submit(any()));
+        await bloc.close();
+      },
+    );
   });
 
   test('«Назад» — к делу', () async {
@@ -338,5 +361,226 @@ void main() {
 
     expect(commands, [isA<QuestionsOpenCaseCommand>()]);
     await bloc.close();
+  });
+
+  group('группа 2 (D66)', () {
+    QuestionsState loaded2([Map<String, AnswerChoice> choices = const {}]) =>
+        QuestionsState(
+          target: target,
+          currentYear: 2026,
+          phase: QuestionsPhase.questions,
+          round: 2,
+          questions: fixtureGroup2Round,
+          choices: choices,
+        );
+
+    const period = AnswerPeriodDraft(from: '2022', to: '2024');
+
+    blocTest<QuestionsBloc, QuestionsState>(
+      'поля: ввод собирается по ключам, всё стёрто — без ответа',
+      build: build,
+      seed: loaded2,
+      act: (bloc) => bloc
+        ..add(
+          const QuestionFieldChanged(
+            questionId: 'q5_7',
+            key: 'name',
+            text: 'ООО',
+          ),
+        )
+        ..add(
+          const QuestionFieldChanged(
+            questionId: 'q5_7',
+            key: 'address',
+            text: 'Москва',
+          ),
+        )
+        ..add(
+          const QuestionFieldChanged(questionId: 'q5_7', key: 'name', text: ''),
+        )
+        ..add(
+          const QuestionFieldChanged(
+            questionId: 'q5_7',
+            key: 'address',
+            text: '',
+          ),
+        ),
+      expect: () => [
+        loaded2(const {
+          'q5_7': AnswerChoice.fields({'name': 'ООО'}),
+        }),
+        loaded2(const {
+          'q5_7': AnswerChoice.fields({'name': 'ООО', 'address': 'Москва'}),
+        }),
+        loaded2(const {
+          'q5_7': AnswerChoice.fields({'address': 'Москва'}),
+        }),
+        loaded2(),
+      ],
+    );
+
+    blocTest<QuestionsBloc, QuestionsState>(
+      'поля: «Не знаю» очищает и выключает ввод, повторное — снимает',
+      build: build,
+      seed: () => loaded2(const {
+        'q5_7': AnswerChoice.fields({'name': 'ООО'}),
+      }),
+      act: (bloc) => bloc
+        ..add(const QuestionUnknownTapped('q5_7'))
+        ..add(
+          const QuestionFieldChanged(
+            questionId: 'q5_7',
+            key: 'name',
+            text: 'X',
+          ),
+        )
+        ..add(const QuestionUnknownTapped('q5_7')),
+      expect: () => [
+        loaded2(const {'q5_7': AnswerChoice.unknown()}),
+        loaded2(),
+      ],
+    );
+
+    blocTest<QuestionsBloc, QuestionsState>(
+      'раскрытие: период под «Да», «Да» ещё раз не стирает, «Нет» — стирает',
+      build: build,
+      seed: () => loaded2(const {
+        'q5_9': AnswerChoice.values({'yes'}),
+      }),
+      act: (bloc) => bloc
+        ..add(
+          const QuestionPeriodChanged(
+            questionId: 'q5_9',
+            from: '2022',
+            to: '2024',
+          ),
+        )
+        ..add(const QuestionSingleSelected(questionId: 'q5_9', value: 'yes'))
+        ..add(const QuestionSingleSelected(questionId: 'q5_9', value: 'no'))
+        ..add(
+          const QuestionPeriodChanged(questionId: 'q5_9', from: '2020', to: ''),
+        ),
+      expect: () => [
+        loaded2(const {
+          'q5_9': AnswerChoice.values({'yes'}, period: period),
+        }),
+        loaded2(const {
+          'q5_9': AnswerChoice.values({'no'}),
+        }),
+      ],
+    );
+
+    blocTest<QuestionsBloc, QuestionsState>(
+      '«Ничего из этого» снимает остальные, любой вариант — его',
+      build: build,
+      seed: () => loaded2(const {
+        'q5_13': AnswerChoice.values({'not_driving', 'disabled_debtor'}),
+      }),
+      act: (bloc) => bloc
+        ..add(const QuestionMultiToggled(questionId: 'q5_13', value: 'none'))
+        ..add(
+          const QuestionMultiToggled(questionId: 'q5_13', value: 'not_driving'),
+        ),
+      expect: () => [
+        loaded2(const {
+          'q5_13': AnswerChoice.values({'none'}),
+        }),
+        loaded2(const {
+          'q5_13': AnswerChoice.values({'not_driving'}),
+        }),
+      ],
+    );
+
+    blocTest<QuestionsBloc, QuestionsState>(
+      '«Ничего из этого» и «Не знаю»: последнее снимает предыдущее; '
+      'при «Не знаю» варианты выключены',
+      build: build,
+      seed: () => loaded2(const {
+        'q5_13': AnswerChoice.values({'none'}),
+      }),
+      act: (bloc) => bloc
+        ..add(const QuestionUnknownTapped('q5_13'))
+        ..add(const QuestionMultiToggled(questionId: 'q5_13', value: 'none'))
+        ..add(const QuestionUnknownTapped('q5_13'))
+        ..add(const QuestionMultiToggled(questionId: 'q5_13', value: 'none')),
+      expect: () => [
+        loaded2(const {'q5_13': AnswerChoice.unknown()}),
+        loaded2(),
+        loaded2(const {
+          'q5_13': AnswerChoice.values({'none'}),
+        }),
+      ],
+    );
+
+    test('ошибки по видам', () {
+      expect(loaded2().errors, const {
+        'q5_7': QuestionAnswerError.requiredFieldEmpty,
+        'q5_9': QuestionAnswerError.notAnswered,
+        'q5_13': QuestionAnswerError.nothingSelected,
+      });
+      expect(
+        loaded2(const {
+          'q5_9': AnswerChoice.values({'yes'}),
+        }).errors['q5_9'],
+        QuestionAnswerError.periodMissing,
+      );
+    });
+
+    test('ввод пишется в черновик с задержкой, нажатие — сразу', () async {
+      final bloc = build()
+        ..emit(loaded2())
+        ..add(
+          const QuestionFieldChanged(
+            questionId: 'q5_7',
+            key: 'name',
+            text: 'О',
+          ),
+        )
+        ..add(
+          const QuestionFieldChanged(
+            questionId: 'q5_7',
+            key: 'name',
+            text: 'ОО',
+          ),
+        );
+      await pumpEventQueue();
+      verifyNever(() => saveDraft(any()));
+
+      await Future<void>.delayed(
+        QuestionsBloc.draftDelay + const Duration(milliseconds: 50),
+      );
+      verify(
+        () => saveDraft(
+          const AnswersDraftInput(
+            turnId: 'turn-1',
+            choices: {
+              'q5_7': AnswerChoice.fields({'name': 'ОО'}),
+            },
+          ),
+        ),
+      ).called(1);
+
+      bloc.add(const QuestionMultiToggled(questionId: 'q5_13', value: 'none'));
+      await pumpEventQueue();
+      verify(() => saveDraft(any())).called(1);
+      await bloc.close();
+    });
+
+    test('ушли раньше задержки — ввод не теряется', () async {
+      final bloc = build()
+        ..emit(loaded2())
+        ..add(
+          const QuestionFieldChanged(
+            questionId: 'q5_7',
+            key: 'name',
+            text: 'ООО',
+          ),
+        );
+      await pumpEventQueue();
+
+      await bloc.close();
+
+      verify(() => saveDraft(any())).called(1);
+    });
   });
 }

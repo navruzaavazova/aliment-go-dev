@@ -39,3 +39,50 @@ const questionBankJson = <String, dynamic>{
     },
   ],
 };
+
+/// Вопросы группы 2 (D66): три новых вида карточки — поля, раскрытие,
+/// исключающий вариант. Формулировки — заглушки.
+const questionBankGroup2Json = <String, dynamic>{
+  'version': 'v2',
+  'questions': [
+    {
+      'id': 'q5_7',
+      'block': 'debtor',
+      'text': 'Работодатель',
+      'type': 'fields',
+      'options': <Object>[],
+      'fields': [
+        {'key': 'name', 'label': 'Название', 'required': true},
+        {'key': 'address', 'label': 'Адрес', 'required': false},
+      ],
+      'follow_up': null,
+      'field': 'debtor.employer',
+      'ask_when': 'if:debtor_profile.employment==official',
+    },
+    {
+      'id': 'q5_9',
+      'block': 'debtor',
+      'text': 'Уходил ли должник на больничный?',
+      'type': 'single',
+      'options': [
+        {'value': 'yes', 'label': 'Да'},
+        {'value': 'no', 'label': 'Нет'},
+      ],
+      'follow_up': {'on_value': 'yes', 'type': 'year_period'},
+      'field': 'debtor_profile.sick_leave',
+      'ask_when': 'if:debtor_profile.employment==official',
+    },
+    {
+      'id': 'q5_13',
+      'block': 'debtor',
+      'text': 'Что из этого относится к должнику?',
+      'type': 'multi',
+      'options': [
+        {'value': 'not_driving', 'label': 'Не управляет ТС'},
+        {'value': 'none', 'label': 'Ничего из этого', 'exclusive': true},
+      ],
+      'field': 'debtor_profile.license_exceptions',
+      'ask_when': 'if:debtor_profile.drives_car==yes',
+    },
+  ],
+};

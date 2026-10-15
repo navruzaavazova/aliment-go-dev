@@ -113,6 +113,22 @@
   "@kitQuestionUnsupported": {
     "description": "QuestionCard (S7): пояснение у вопроса типа, который приложение пока не показывает (текст, число, дата, период, регион) — единственный ответ «Не знаю». Черновик — ⏳ Q36, дизайнер (AG-0014)."
   },
+  "kitQuestionPeriod": "Период",
+  "@kitQuestionPeriod": {
+    "description": "QuestionYearPeriodField (S7): заголовок раскрытия под «Да» — период больничных и вычетов годами (макет AG-0027, D66)."
+  },
+  "kitQuestionYearFrom": "С года",
+  "@kitQuestionYearFrom": {
+    "description": "QuestionYearPeriodField (S7): подпись поля начала периода (макет AG-0027)."
+  },
+  "kitQuestionYearTo": "По год",
+  "@kitQuestionYearTo": {
+    "description": "QuestionYearPeriodField (S7): подпись поля конца периода (макет AG-0027)."
+  },
+  "kitQuestionYearHint": "ГГГГ",
+  "@kitQuestionYearHint": {
+    "description": "QuestionYearPeriodField (S7): подсказка в пустом поле года — четыре цифры (макет AG-0027)."
+  },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
     "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."
@@ -1655,6 +1671,32 @@
   "questionsErrorText": "Проверьте интернет и повторите — ответы, которые вы уже дали, сохранены.",
   "@questionsErrorText": {
     "description": "S7: текст экрана ошибки вопросов. Черновик — ⏳ Q36, дизайнер (AG-0014)."
+  },
+  "questionsAnswerRequired": "Выберите ответ",
+  "@questionsAnswerRequired": {
+    "description": "S7: ошибка у карточки после «Продолжить» — ответа нет (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
+  },
+  "questionsAnswerPeriodMissing": "Укажите период или выберите «Не знаю»",
+  "@questionsAnswerPeriodMissing": {
+    "description": "S7: ошибка раскрытия — «Да» без периода (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
+  },
+  "questionsAnswerPeriodInvalid": "Годы — четыре цифры, не позже {year}. «С года» — не позже «По год»",
+  "@questionsAnswerPeriodInvalid": {
+    "description": "S7: ошибка раскрытия — период не годами: не четыре цифры, позже текущего года, начало позже конца (D66). year — текущий год. Черновик — ⏳ Q59 К6.",
+    "placeholders": {"year": {"type": "String", "example": "2026"}}
+  },
+  "questionsAnswerFieldRequired": "Заполните поле или нажмите «Не знаю»",
+  "@questionsAnswerFieldRequired": {
+    "description": "S7: ошибка под пустым обязательным полем карточки «поля» — название работодателя (D66). Черновик — ⏳ Q59 К6."
+  },
+  "questionsAnswerNothingSelected": "Отметьте вариант или «Ничего из этого»",
+  "@questionsAnswerNothingSelected": {
+    "description": "S7: ошибка вопроса с «Ничего из этого» — ничего не отмечено (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
+  },
+  "questionsFieldOptional": "{label} · необязательно",
+  "@questionsFieldOptional": {
+    "description": "S7: подпись необязательного поля карточки «поля»; label — подпись из банка вопросов (D66).",
+    "placeholders": {"label": {"type": "String"}}
   },
   "stubCaseHubTitle": "Дело",
   "@stubCaseHubTitle": {

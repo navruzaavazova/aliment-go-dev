@@ -220,6 +220,30 @@ abstract class AppLocalizations {
   /// **'Ответ на этот вопрос в приложении пока не ввести. Отметьте «Не знаю» — план учтёт это как допущение'**
   String get kitQuestionUnsupported;
 
+  /// QuestionYearPeriodField (S7): заголовок раскрытия под «Да» — период больничных и вычетов годами (макет AG-0027, D66).
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get kitQuestionPeriod;
+
+  /// QuestionYearPeriodField (S7): подпись поля начала периода (макет AG-0027).
+  ///
+  /// In ru, this message translates to:
+  /// **'С года'**
+  String get kitQuestionYearFrom;
+
+  /// QuestionYearPeriodField (S7): подпись поля конца периода (макет AG-0027).
+  ///
+  /// In ru, this message translates to:
+  /// **'По год'**
+  String get kitQuestionYearTo;
+
+  /// QuestionYearPeriodField (S7): подсказка в пустом поле года — четыре цифры (макет AG-0027).
+  ///
+  /// In ru, this message translates to:
+  /// **'ГГГГ'**
+  String get kitQuestionYearHint;
+
   /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
   ///
   /// In ru, this message translates to:
@@ -2277,6 +2301,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Проверьте интернет и повторите — ответы, которые вы уже дали, сохранены.'**
   String get questionsErrorText;
+
+  /// S7: ошибка у карточки после «Продолжить» — ответа нет (макет AG-0027, D66). Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите ответ'**
+  String get questionsAnswerRequired;
+
+  /// S7: ошибка раскрытия — «Да» без периода (макет AG-0027, D66). Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите период или выберите «Не знаю»'**
+  String get questionsAnswerPeriodMissing;
+
+  /// S7: ошибка раскрытия — период не годами: не четыре цифры, позже текущего года, начало позже конца (D66). year — текущий год. Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Годы — четыре цифры, не позже {year}. «С года» — не позже «По год»'**
+  String questionsAnswerPeriodInvalid(String year);
+
+  /// S7: ошибка под пустым обязательным полем карточки «поля» — название работодателя (D66). Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните поле или нажмите «Не знаю»'**
+  String get questionsAnswerFieldRequired;
+
+  /// S7: ошибка вопроса с «Ничего из этого» — ничего не отмечено (макет AG-0027, D66). Черновик — ⏳ Q59 К6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметьте вариант или «Ничего из этого»'**
+  String get questionsAnswerNothingSelected;
+
+  /// S7: подпись необязательного поля карточки «поля»; label — подпись из банка вопросов (D66).
+  ///
+  /// In ru, this message translates to:
+  /// **'{label} · необязательно'**
+  String questionsFieldOptional(String label);
 
   /// Заглушка хаба дела S3 — куда ведут выходы S6. Черновик. TODO: удалить с приходом фичи дел.
   ///

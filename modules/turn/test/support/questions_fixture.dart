@@ -36,6 +36,54 @@ final QuestionBank fixtureBank = QuestionBank(
       options: [],
       field: 'debt.amount',
     ),
+    // Группа 2 (D66): поля, раскрытие, «Ничего из этого».
+    Question(
+      id: 'q5_7',
+      block: 'debtor',
+      text: 'Работодатель — название, адрес',
+      type: QuestionType.fields,
+      options: [],
+      fields: [
+        QuestionField(key: 'name', label: 'Название', required: true),
+        QuestionField(key: 'address', label: 'Адрес', required: false),
+      ],
+      field: 'debtor.employer',
+    ),
+    Question(
+      id: 'q5_9',
+      block: 'debtor',
+      text: 'Уходил ли должник на больничный?',
+      type: QuestionType.single,
+      options: [
+        QuestionOption(value: 'yes', label: 'Да'),
+        QuestionOption(value: 'no', label: 'Нет'),
+        QuestionOption(value: 'unknown', label: 'Не знаю'),
+      ],
+      followUp: QuestionFollowUp(
+        onValue: 'yes',
+        kind: QuestionFollowUpKind.yearPeriod,
+      ),
+      field: 'debtor_profile.sick_leave',
+    ),
+    Question(
+      id: 'q5_13',
+      block: 'debtor',
+      text: 'Что из этого относится к должнику?',
+      type: QuestionType.multi,
+      options: [
+        QuestionOption(value: 'not_driving', label: 'Не управляет ТС'),
+        QuestionOption(
+          value: 'disabled_debtor',
+          label: 'Инвалид I или II группы',
+        ),
+        QuestionOption(
+          value: 'none',
+          label: 'Ничего из этого',
+          exclusive: true,
+        ),
+      ],
+      field: 'debtor_profile.license_exceptions',
+    ),
   ],
 );
 
@@ -45,4 +93,11 @@ final List<Question> fixtureRound = <Question>[
   fixtureBank['q5_1']!,
   fixtureBank['q7_2']!,
   fixtureBank['q9_1']!,
+];
+
+/// Раунд группы 2 (D66): поля, раскрытие и «Ничего из этого».
+final List<Question> fixtureGroup2Round = <Question>[
+  fixtureBank['q5_7']!,
+  fixtureBank['q5_9']!,
+  fixtureBank['q5_13']!,
 ];

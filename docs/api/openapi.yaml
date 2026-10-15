@@ -638,7 +638,8 @@ paths:
         на вопросы последнего `need_info` — по одному ответу на каждый вопрос
         из `questions`, не больше четырёх (AG-0014). Ответы мержатся
         в `facts` по `field` вопроса (architecture §7.4) и пишутся в
-        `situation.clarifications`. Повтор запроса с тем же `Idempotency-Key` отдаёт
+        `situation.clarifications` (ответ `fields` — без значения, он с ПДн: AG-0027, D66).
+        Повтор запроса с тем же `Idempotency-Key` отдаёт
         тот же ход, а не создаёт второй: на мобильной сети ответ `202` может потеряться.
         Пока у дела есть ход в `processing`, новый не запускается — `409 turn_in_progress`.
         Повтор после `failed` или `cancelled` — новый ход с тем же вводом и новым ключом.
@@ -1131,6 +1132,31 @@ components:
     YesNoUnknown:
       type: [string, 'null']
       enum: ['yes', 'no', unknown, null]
+    YearPeriod:
+      type: object
+      description: >
+        Период годами «2022–2024» — раскрытие вопросов о больничных и вычетах (ответ клиента 7
+        от 11.10.2026; AG-0027, D66). Один год — `from_year` = `to_year`; «по сегодня» нет
+        (⏳ Q59 К3).
+      required: [from_year, to_year]
+      properties:
+        from_year: { type: integer, minimum: 1900 }
+        to_year: { type: integer, minimum: 1900, description: "Не меньше `from_year`, не позже текущего года." }
+      additionalProperties: false
+    FollowUpAnswer:
+      type: object
+      description: >
+        Ответ «да / нет / не знаю» с раскрытием периода под «да» (AG-0027, D66). `period` не `null`
+        только при `status` = `yes`. Поле `facts` с этим объектом заполнено, когда `status` не `null`
+        (architecture §7.7).
+      required: [status, period]
+      properties:
+        status: { type: string, enum: ['yes', 'no', unknown] }
+        period:
+          oneOf:
+            - $ref: '#/components/schemas/YearPeriod'
+            - type: 'null'
+      additionalProperties: false
     Period:
       type: object
       description: >
@@ -1492,6 +1518,43 @@ components:
               items:
                 type: string
                 enum: [car, apartment, house, land, dacha]
+            pension_kind:
+              type: [string, 'null']
+              enum: [old_age, disability, military, null]
+              x-pii: false
+              description: >
+                Вид пенсии — вопрос S7 q5_8 (ответ клиента 5, AG-0027). «Не знаю» в вариантах нет
+                (⏳ Q59 К5): «Не знаю» на S7 уходит `null`.
+            sick_leave:
+              x-pii: false
+              description: Уходил ли должник на больничный, период годами — q5_9 (ответ клиента 7, AG-0027).
+              oneOf:
+                - $ref: '#/components/schemas/FollowUpAnswer'
+                - type: 'null'
+            tax_deductions:
+              x-pii: false
+              description: Получал ли должник налоговые вычеты, период годами — q5_10 (ответ клиента 7, AG-0027).
+              oneOf:
+                - $ref: '#/components/schemas/FollowUpAnswer'
+                - type: 'null'
+            rents_out:
+              $ref: '#/components/schemas/YesNoUnknown'
+              x-pii: false
+              description: Сдаёт ли должник имущество в аренду — q5_11; реквизиты договора — поля S9 (ответ 8, AG-0027).
+            property_other_region:
+              $ref: '#/components/schemas/YesNoUnknown'
+              x-pii: false
+              description: Есть ли имущество в другом регионе — q5_12; адрес — поле S9, PII (AG-0027).
+            license_exceptions:
+              type: [array, 'null']
+              x-pii: false
+              description: >
+                Исключения для ограничения специального права (правило клиента 10, ответ 6) — q5_13.
+                `[]` — «Ничего из этого», `null` — «Не знаю» или не спрашивали. Список клиента 🔒,
+                `value` — предложение фронта (⏳ Q59 К1, К2).
+              items:
+                type: string
+                enum: [debt_under_10k, not_driving, poor_transport_access, driving_main_income, disabled_debtor, disabled_dependent]
             new_children: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
             abroad:
               type: [string, 'null']
@@ -1644,7 +1707,10 @@ components:
               x-pii: false
               description: >
                 Ответы на уточняющие вопросы — их пишет ход с `answers`, клиент не правит.
-                Ответ на вопрос типа `text` — свободный текст, ⏳ Q22.
+                Ответ на вопрос типа `text` — свободный текст, ⏳ Q22. Ответ `fields` (ПДн,
+                AG-0027) пишется без значения — `answer: null`, значение живёт только в поле
+                `facts` вопроса. Валидатор отбрасывает вопрос, чей `question_id` здесь уже есть
+                (architecture §7.7).
               items:
                 type: object
                 required: [question_id, answer]
@@ -1700,7 +1766,15 @@ components:
       description: >
         Форма зависит от `type` вопроса (architecture §7.4): `single`, `text`, `region` —
         строка (для `single` — `value` варианта); `multi` — массив `value`; `number` —
-        число; `date` — дата ISO 8601; `period` — `Period`. «Не знаю» — `unknown`,
+        число; `date` — дата ISO 8601; `period` — `Period`; `fields` — объект по
+        `Question.fields[].key` со значениями `string | null`, «Не знаю» — `null` целиком;
+        `single` с `follow_up` — `FollowUpAnswer`, «Не знаю» — `{status: unknown, period: null}`
+        (AG-0027, D66). У `multi` исключающий вариант (`QuestionOption.exclusive`) в массив не
+        попадает: «Ничего из этого» — `[]`. **ПДн:** у `fields` значения — ПДн (`x-pii: true`,
+        работодатель): бэкенд пишет их только в поле `facts` вопроса, в `situation.clarifications`
+        — без значения, в логи и в модель не отдаёт (architecture §7.3). В `Turn.input` ответ
+        хранится как есть — это ПДн, хранение и логи ⏳ Q59. У остальных форм ПДн нет.
+        «Не знаю» — `unknown`,
         если он есть среди вариантов вопроса, иначе `null`; правило одно для всех типов,
         решает содержимое банка, а не клиент (AG-0014). На практике `unknown` приходит
         от `single`-вопросов, чьё поле `facts` знает такое значение (`debtor_profile.*`),
@@ -1715,6 +1789,19 @@ components:
           items:
             type: string
         - $ref: '#/components/schemas/Period'
+        - $ref: '#/components/schemas/FollowUpAnswer'
+        - type: object
+          description: >
+            Ответ `fields` — ключи из `Question.fields[].key`. Ключи `status`, `period`, `from`,
+            `to` запрещены: иначе объект совпал бы с `FollowUpAnswer` или `Period`, а `oneOf`
+            требует ровно одного совпадения (AG-0027, ревью; D66).
+          x-pii: true
+          minProperties: 1
+          propertyNames:
+            not:
+              enum: [status, period, from, to]
+          additionalProperties:
+            type: [string, 'null']
         - type: 'null'
     TurnAccepted:
       type: object
@@ -2218,12 +2305,30 @@ components:
           type: string
         type:
           type: string
-          enum: [single, multi, text, number, date, period, region]
+          description: >
+            `fields` — несколько текстовых полей в одной карточке (AG-0027, D66). Незнакомое
+            значение клиент показывает карточкой без полей ввода с единственным «Не знаю».
+          enum: [single, multi, text, number, date, period, region, fields]
         options:
           type: array
           description: Варианты для `single` и `multi`; для остальных типов — пусто.
           items:
             $ref: '#/components/schemas/QuestionOption'
+        fields:
+          type: array
+          description: >
+            Поля карточки `fields`, у остальных типов — пусто или нет ключа (AG-0027). `type: fields`
+            с пустым списком клиент показывает как незнакомый тип.
+          items:
+            $ref: '#/components/schemas/QuestionField'
+        follow_up:
+          description: >
+            Раскрытие под вариантом `single` (AG-0027): при выборе `on_value` под ним появляется
+            поле вида `type`, ответ — `FollowUpAnswer`. Незнакомый `type` — вопрос без ввода
+            с единственным «Не знаю», ответ `null` (ревью AG-0027).
+          oneOf:
+            - $ref: '#/components/schemas/QuestionFollowUp'
+            - type: 'null'
         field:
           type: string
           description: Путь в `facts`, куда ложится ответ.
@@ -2239,6 +2344,39 @@ components:
           type: string
         label:
           type: string
+        exclusive:
+          type: boolean
+          default: false
+          description: >
+            Вариант `multi`, который снимает остальные и снимается любым из них — «Ничего из этого»
+            (AG-0027). В ответ не попадает: отмечен он — `[]`.
+    QuestionField:
+      type: object
+      required: [key, label, required]
+      properties:
+        key:
+          type: string
+          description: >
+            Ключ в объекте ответа и в поле `facts` вопроса. Не `status`, `period`, `from`, `to` —
+            ключи других форм `AnswerValue` (D66).
+          not:
+            enum: [status, period, from, to]
+          example: name
+        label:
+          type: string
+          example: Название
+        required:
+          type: boolean
+    QuestionFollowUp:
+      type: object
+      required: [on_value, type]
+      properties:
+        on_value:
+          type: string
+          example: 'yes'
+        type:
+          type: string
+          enum: [year_period]
     QuestionBank:
       type: object
       required: [version, questions]

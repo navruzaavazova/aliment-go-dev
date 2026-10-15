@@ -138,7 +138,9 @@ D44, D47), и это сигнал модели, что здесь можно с�
 разработки, имена и варианты могут измениться. Поля S4.4 (`enforcement.region`, `in_fssp_database`,
 `debt.period`, `calc_date`, `calc_requested`) уже в контракте и коде (AG-0024). Поля шага S4.6
 (`works_served: not_assigned`, `employment: official_and_pension`, `has_property`, `spouse_property`,
-`spouse_property_kinds`) — в контракте и коде с AG-0025.
+`spouse_property_kinds`) — в контракте и коде с AG-0025. Поля вопросов группы 2 на S7
+(`pension_kind`, `sick_leave`, `tax_deductions`, `rents_out`, `property_other_region`,
+`license_exceptions`) — в контракте с AG-0027 (D66).
 
 ```jsonc
 {
@@ -233,12 +235,12 @@ D44, D47), и это сигнал модели, что здесь можно с�
     "has_property": "movable|real|both|no|unknown",          // S4.6, группа 1 №12 (AG-0025)
     "spouse_property": "yes|no|unknown",                     // S4.6 при new_marriage = yes (AG-0025)
     "spouse_property_kinds": ["car|apartment|house|land|dacha"],  // S4.6 при spouse_property = yes, необязательно; null — не отмечено (AG-0025)
-    "pension_kind": null,                                    // AG-0024: S7, варианты ⏳ Q55 (5)
-    "sick_leave": { "status": "yes|no|unknown", "period": null },      // AG-0024: S7 ⏳ Q55 (7)
-    "tax_deductions": { "status": "yes|no|unknown", "period": null },  // AG-0024: S7 ⏳ Q55 (7)
-    "rents_out": "yes|no|unknown",                           // AG-0024: S7
-    "property_other_region": "yes|no|unknown",               // AG-0024: S7; адрес — поле S9, PII
-    "license_exceptions": [],                                // AG-0024: S7, правило 10 ⏳ Q55 (6)
+    "pension_kind": "old_age|disability|military|null",      // S7 q5_8 (ответ 5); «не знаю» — null ⏳ Q59 К5
+    "sick_leave": { "status": "yes|no|unknown", "period": { "from_year": 2022, "to_year": 2024 } },  // S7 q5_9; period только при yes (ответ 7) ⏳ Q59 К3
+    "tax_deductions": { "status": "yes|no|unknown", "period": null },  // S7 q5_10, как sick_leave
+    "rents_out": "yes|no|unknown",                           // S7 q5_11; реквизиты договора — поля S9 (ответ 8)
+    "property_other_region": "yes|no|unknown",               // S7 q5_12; адрес — поле S9, PII
+    "license_exceptions": ["debt_under_10k|not_driving|poor_transport_access|driving_main_income|disabled_debtor|disabled_dependent"],  // S7 q5_13, правило 10 (ответ 6); [] — «ничего из этого», null — «не знаю» ⏳ Q59 К2
     "is_entrepreneur": "ip|llc_director|no|unknown",
     "declared_income": "mrot|below_mrot|minimal|unknown",
     "has_llc_share": "yes|no|unknown",
@@ -302,6 +304,8 @@ AG-0026 (D65, ⏳ Q55): реквизиты ответа (`tracking_number`, `res
 | код региона | паспорт, СНИЛС, ИНН, банковские реквизиты |
 | количество детей, возраст, все ли несовершеннолетние | номер ИП, номер дела, название суда |
 | `employer_known: bool`, `known_addresses_count: int` | название ОСП, ФИО пристава и начальников |
+| `sick_leave`, `tax_deductions` целиком (статус и годы) | название и адрес работодателя (`debtor.employer`) |
+| `clarifications[]`, ответ `fields` — без значения | значение ответа `fields` (AG-0027) |
 | вид имущества и год | марка, госномер, адрес имущества |
 | `submissions[]` с `template_id`, `elapsed_working_days`, `response`, `refusal_kind` | — |
 
@@ -316,8 +320,10 @@ AG-0026 (D65, ⏳ Q55): реквизиты ответа (`tracking_number`, `res
   "id": "q5_1",
   "block": "debtor",
   "text": "Что из себя представляет должник?",
-  "type": "single|multi|text|number|date|period|region",
-  "options": [ { "value": "official", "label": "Работает официально" }, … ],
+  "type": "single|multi|text|number|date|period|region|fields",
+  "options": [ { "value": "official", "label": "Работает официально", "exclusive": false }, … ],
+  "fields": [ { "key": "name", "label": "Название", "required": true }, … ],   // только у type: fields (AG-0027)
+  "follow_up": { "on_value": "yes", "type": "year_period" },                  // раскрытие под вариантом single, иначе null (AG-0027)
   "field": "debtor_profile.employment",   // куда ложится ответ
   "ask_when": "always|if:enforcement.status==active|…"   // подсказка, решает модель
 }
@@ -343,17 +349,25 @@ AG-0026 (D65, ⏳ Q55): реквизиты ответа (`tracking_number`, `res
 11.10.2026): вопросы q1_2, q3_3–q3_5, q4_1–q4_2, q5_1, q5_3–q5_4, q5_6, q6_2–q6_4,
 q7_3 остаются в банке, но их поля приходят из анкеты заполненными — модель их не задаёт (правило ниже),
 а пустые после анкеты уточняет. Новые записи банка — группа 2, id выдаются по нумерации клиента
-после ответа, тексты 🔒:
+после ответа, тексты 🔒. AG-0027 (D66): id временные q5_7…q5_13 (⏳ Q59 К1), формулировки без
+текста клиента — черновики (⏳ Q59 К6):
 
-| Вопрос | `ask_when` | Тип | Поле `facts` |
-|---|---|---|---|
-| работодатель: название, адрес | `debtor_profile.employment` — `official` или `official_and_pension` | `fields` (новый: несколько полей в карточке) | `debtor.employer.*` (PII) |
-| вид пенсии | `employment` — `pension` или `official_and_pension` | `single` | `debtor_profile.pension_kind` |
-| больничные → период | `employment` — `official` или `official_and_pension` | `single` + `follow_up: period` (новое: раскрытие по ответу) | `debtor_profile.sick_leave` |
-| налоговые вычеты → период | `employment` — `official` или `official_and_pension`, или ИП | `single` + `follow_up: period` | `debtor_profile.tax_deductions` |
-| сдаёт ли имущество в аренду | `has_property != no` | `single` | `debtor_profile.rents_out` |
-| имущество в другом регионе | `has_property != no` | `single` | `debtor_profile.property_other_region` |
-| исключения ограничения прав | `drives_car == yes` | `multi` + вариант-исключатель «ничего из этого» (новое) | `debtor_profile.license_exceptions` |
+| id | Вопрос | `ask_when` | Тип | Поле `facts` |
+|---|---|---|---|---|
+| q5_7 | работодатель: название, адрес | `debtor_profile.employment` — `official` или `official_and_pension` | `fields`: `name` (обязательно), `address` | `debtor.employer` (PII) |
+| q5_8 | вид пенсии | `employment` — `pension` или `official_and_pension` | `single` | `debtor_profile.pension_kind` |
+| q5_9 | больничные → период | `employment` — `official` или `official_and_pension` | `single` + `follow_up: {on_value: yes, type: year_period}` | `debtor_profile.sick_leave` |
+| q5_10 | налоговые вычеты → период | `employment` — `official` или `official_and_pension`, или `is_entrepreneur == ip` | `single` + `follow_up` | `debtor_profile.tax_deductions` |
+| q5_11 | сдаёт ли имущество в аренду | `has_property != no` | `single` | `debtor_profile.rents_out` |
+| q5_12 | имущество в другом регионе | `has_property != no` | `single` | `debtor_profile.property_other_region` |
+| q5_13 | исключения ограничения прав | `drives_car == yes` | `multi` + `exclusive` «Ничего из этого» | `debtor_profile.license_exceptions` |
+
+Формы ответов новых видов: `fields` — `{name, address}`, пустое поле — `null`, «Не знаю» — `null`
+целиком; `follow_up` — `{status, period}`, `period` только при `yes`, «Не знаю» —
+`{status: unknown, period: null}` (значимо: по правилу клиента ИИ включает ходатайство о проверке,
+ответ 7); `multi` с исключающим вариантом — массив без него, «Ничего из этого» — `[]`, «Не знаю» —
+`null`. Неизвестный `type` или `follow_up.type` клиент показывает карточкой без ввода с единственным
+«Не знаю» (ответ `null`) — разбор не падает.
 
 `official_and_pension` — «работает официально и получает пенсию» (правило клиента 12, AG-0025):
 значение в поле одно, поэтому условие каждой записи перечисляет его явно — и там, где спрашивают
@@ -364,7 +378,7 @@ q7_3 остаются в банке, но их поля приходят из а
 в банке у них нет: пустое после анкеты модель уточнить не может (как и `has_property` вне q5_3).
 Группа 3 закрывается подачами S4.5 и реквизитами ответа в S4.5b, группа 4 — ⏳ Q55 (14).
 
-Правило для модели: не задавать вопрос, чьё поле уже не `null`. Правило для валидатора: отбрасывать такие вопросы, если модель всё же их вернула.
+Правило для модели: не задавать вопрос, чьё поле уже не `null`. Правило для валидатора: отбрасывать такие вопросы, если модель всё же их вернула. Объект `{status, period}` заполнен, когда `status` не `null`; `[]` — заполненное поле (⏳ Q57). Вопрос, на который в деле уже ответили (`question_id` есть в `situation.clarifications`), не задаётся повторно, даже если поле осталось `null` после «Не знаю» (AG-0027, D66).
 
 ### 7.5. `TurnRequest` / `TurnResult`
 
@@ -455,7 +469,7 @@ q7_3 остаются в банке, но их поля приходят из а
 Выполняется на каждый вызов, до записи в `Turn`:
 
 1. **Схема.** Валидный JSON по схеме `TurnResult`, ровно один вариант статуса. Structured output не отменяет проверку.
-2. **Ссылочная целостность.** Каждый `template_id` ∈ каталог текущей версии. Каждый `question_id` ∈ банк **и** его поле сейчас `null`. `algorithm`, `kind`, `phase`, `code`, `reason_code` — из перечней. `phase: if` ⇔ `condition` не `null`. `deadline.submission_template_id`, если не `null`, ∈ каталог (AG-0015, D54).
+2. **Ссылочная целостность.** Каждый `template_id` ∈ каталог текущей версии. Каждый `question_id` ∈ банк, его поле сейчас `null` (объект `{status, period}` — `status` `null`) **и** его нет в `situation.clarifications` дела — «Не знаю» не спрашивается повторно (AG-0027, D66). `algorithm`, `kind`, `phase`, `code`, `reason_code` — из перечней. `phase: if` ⇔ `condition` не `null`. `deadline.submission_template_id`, если не `null`, ∈ каталог (AG-0015, D54).
 3. **Достаточность для рендера.** По каждому документу — обязательные поля шаблона против `facts` → `missing_fields[]`. Это разметка, не отказ.
 4. **Лимиты.** Вопросов ≤ 4 за раунд, раундов ≤ 3. Третий раунд вернул `need_info` → повторный вызов с требованием `ready` и явными `assumptions`.
 5. **Гигиена.** Свободный текст — только в `summary`, `steps[].body`, `assumptions[]`, `warnings[].text`; длина `body` ≤ 600 символов. Паттерны ФИО/адресов в свободном тексте → флаг «модель выдумала персону».
