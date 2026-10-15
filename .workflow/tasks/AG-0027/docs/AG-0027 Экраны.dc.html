@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.strip{width:402px;box-sizing:border-box;background:var(--olz-background);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:16px 20px 12px}
+.body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap)}
+.bar{padding:12px 20px 16px;border-top:1px solid var(--olz-outline-variant);background:var(--olz-container-low)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.sub{margin:2px 0 0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)}
+.cap{margin:0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.q{padding:14px 15px;display:flex;flex-direction:column;gap:10px}
+.qt{margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.ql{margin:2px 0 -2px;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fpill{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:var(--olz-radius-pill);background:var(--olz-container-high);border:1px solid var(--olz-outline-variant);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-muted)}
+.fpill-on{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary);font:var(--olz-text-chip)}
+.dep{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.dl{display:flex;align-items:flex-start;gap:6px;margin:0;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.ext{display:inline-flex;align-items:center;gap:6px;min-height:var(--olz-min-touch);margin:-10px 0 -12px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.flabel{margin:0 0 6px;font:var(--olz-text-hint);color:var(--olz-on-surface-muted)}
+.fbox{background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-field)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.fv{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface)}
+.fh{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface-muted)}
+.ta{min-height:96px;box-sizing:border-box;padding:14px 16px}
+.cnt{display:flex;justify-content:space-between;margin:6px 4px 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:-6px 0 -4px}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.h2{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.kv-l{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.kv-v{font:var(--olz-text-row-title);color:var(--olz-on-surface);text-align:right;max-width:62%}
+.hair{height:1px;margin-left:14px;background:var(--olz-outline-variant)}
+.unk{display:inline-flex;align-items:center;align-self:flex-start;min-height:var(--olz-min-touch);margin:-6px 0 -10px;padding:0 4px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.unk-on{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;height:36px;padding:0 14px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text);font:var(--olz-text-chip)}
+.err{display:flex;align-items:center;gap:6px;margin:0;font:var(--olz-text-caption);color:var(--olz-error)}
+.sep{height:1px;background:var(--olz-outline-variant);margin:2px 0}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+.k{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-left:6px;border-radius:5px;background:#FFE7C2;color:#8A4B00;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;vertical-align:2px;letter-spacing:0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,402px);gap:24px}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0027 · QuestionCard — уточняющие вопросы S7</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Этап Б: три новых вида карточки для S7 — несколько полей, раскрытие под «да», «Ничего из этого» в множественном выборе; во всех состояниях. Плюс новые вопросы в банке. Исходные кадры — <a href="../../uploads/Alimony/04 Разбор.dc.html#s7">04 · Разбор</a>, <a href="../AG-0011/AG-0011 Экраны.dc.html">AG-0011</a>.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>черновик текста — у клиента такой формулировки нет</span>
+<span>Обновлено по ответам клиента от 11.10.2026 — «ответ №» в подписях</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px">Связанные задачи: <a href="../AG-0024/AG-0024 Экраны.dc.html">AG-0024 · Шапка и S4.4</a> · <a href="../AG-0025/AG-0025 Экраны.dc.html">AG-0025 · S4.6</a> · <a href="../AG-0026/AG-0026 Экраны.dc.html">AG-0026 · S4.5b и S9</a> · <a href="../AG-0027/AG-0027 Экраны.dc.html">AG-0027 · QuestionCard</a></p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#qc">QuestionCard</a>. Длинные шаги нарисованы полосой целиком, без обрезки корпусом.</p>
+
+<section class="sec" id="qc">
+<h2 class="sec-h"><a class="oid" href="#qc">QuestionCard</a>Этап Б · три новых вида</h2>
+<p class="sec-d">S7: ИИ задаёт 1–4 вопроса из банка клиента. Новое в карточке: несколько полей в одной карточке; раскрытие под вариантом «да», чтобы «да» и период не ушли в разные раунды; «Ничего из этого» в множественном выборе снимает остальные отметки. Ошибка — после «Продолжить»: граница карточки error и строка под вариантами. Тексты ошибок — черновики.</p>
+
+<p class="rowcap">1 · НЕСКОЛЬКО ПОЛЕЙ — РАБОТОДАТЕЛЬ · ЗАДАЁМ, ЕСЛИ РАБОТАЕТ ОФИЦИАЛЬНО</p>
+<div class="grid4" style="margin-bottom:32px">
+<div><div class="glass q" style="background:var(--olz-background)"><p class="qt">1 · Работодатель — название, адрес</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Название" hint="ООО «Ромашка»" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес" hint="Город, улица, дом" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<span class="unk">Не знаю</span></div><div class="mono">пусто</div></div>
+<div><div class="glass q" style="background:var(--olz-background)"><p class="qt">1 · Работодатель — название, адрес</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Название" value="ООО «СтройМонтаж»" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес" value="Москва, ул. Лесная, 5" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<span class="unk">Не знаю</span></div><div class="mono">заполнено</div></div>
+<div><div class="glass q" style="background:var(--olz-background)"><p class="qt">1 · Работодатель — название, адрес</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Название" hint="ООО «Ромашка»" state="disabled" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес" hint="Город, улица, дом" state="disabled" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<span class="unk-on"><span class="msr" style="font-size:18px">check</span>Не знаю</span></div><div class="mono">«не знаю» — поля очищены и выключены; повторное нажатие снимает</div></div>
+<div><div class="glass q" style="background:var(--olz-background);border-color:var(--olz-border-error)"><p class="qt">1 · Работодатель — название, адрес</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Название" value="ООО «СтройМонтаж»" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<div class="dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес" hint="Город, улица, дом" state="error" error-text="Укажите адрес или нажмите «Не знаю»" on-change="{{ noop }}" hint-size="100%,100px"></x-import></div>
+<span class="unk">Не знаю</span></div><div class="mono">ошибка — одно поле пустое</div></div>
+</div>
+
+<p class="rowcap">2 · РАСКРЫТИЕ — «ДА» ОТКРЫВАЕТ ПЕРИОД ГОДАМИ (ОТВЕТ 7) </p>
+<div class="grid4" style="margin-bottom:32px">
+<div><div class="glass q" style="background:var(--olz-background);gap:8px"><p class="qt">2 · Уходил ли на больничный?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не знаю" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div><div class="mono">пусто</div></div>
+<div><div class="glass q" style="background:var(--olz-background);gap:8px"><p class="qt">2 · Уходил ли на больничный?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span><span class="dr">Период</span></p><div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="С года" value="2022" input-type="numeric" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="По год" value="2024" input-type="numeric" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не знаю" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div><div class="mono">заполнено — период раскрыт сразу под «Да»; годами — так проще пользователю (ответ 7)</div></div>
+<div><div class="glass q" style="background:var(--olz-background);gap:8px"><p class="qt">2 · Уходил ли на больничный?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не знаю" selected="{{ t }}" hint-size="100%,50px"></x-import>
+</div><div class="mono">«не знаю» — раскрытия нет; ИИ включит ходатайство о проверке на всякий случай (ответ 7)</div></div>
+<div><div class="glass q" style="background:var(--olz-background);gap:8px;border-color:var(--olz-border-error)"><p class="qt">2 · Уходил ли на больничный?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span><span class="dr">Период</span></p><div class="two">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="С года" hint="ГГГГ" state="error" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="По год" hint="ГГГГ" state="error" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<p class="err dr"><span class="msr" style="font-size:16px">error</span>Укажите период или выберите «Не знаю»</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не знаю" selected="{{ f }}" hint-size="100%,50px"></x-import>
+</div><div class="mono">ошибка — «да» без периода. Без ответа совсем: «Выберите ответ» под вариантами</div></div>
+</div>
+
+<p class="rowcap">3 · «НИЧЕГО ИЗ ЭТОГО» — ИСКЛЮЧЕНИЯ ДЛЯ ОГРАНИЧЕНИЯ ПРАВ · ЗАДАЁМ, ЕСЛИ УПРАВЛЯЕТ ТС · СПИСОК ПРАВИЛА 10 (ОТВЕТ 6) </p>
+<div class="grid4">
+<div><div class="glass q" style="background:var(--olz-background);gap:8px"><p class="qt dr">3 · Что из этого относится к должнику?</p><p class="cap dr" style="margin:2px 0 4px">Можно выбрать несколько</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e1 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e2 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e3 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e4 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e5 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e6 }}" hint-size="100%,54px"></x-import>
+<div class="sep"></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ eNone }}" hint-size="100%,54px"></x-import>
+<span class="unk">Не знаю</span></div><div class="mono">пусто. Варианты — полный список правила 10. Взыскатель отмечает сам, ИИ не решает: если должник попадает под исключение, ограничение не налагается (ответ 6)</div></div>
+<div><div class="glass q" style="background:var(--olz-background);gap:8px"><p class="qt dr">3 · Что из этого относится к должнику?</p><p class="cap dr" style="margin:2px 0 4px">Можно выбрать несколько</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e1on }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e2 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e3on }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e4 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e5 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e6 }}" hint-size="100%,54px"></x-import>
+<div class="sep"></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ eNone }}" hint-size="100%,54px"></x-import>
+<span class="unk">Не знаю</span></div><div class="mono">заполнено — два варианта</div></div>
+<div><div class="glass q" style="background:var(--olz-background);gap:8px"><p class="qt dr">3 · Что из этого относится к должнику?</p><p class="cap dr" style="margin:2px 0 4px">Можно выбрать несколько</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e1 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e2 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e3 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e4 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e5 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e6 }}" hint-size="100%,54px"></x-import>
+<div class="sep"></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ eNoneOn }}" hint-size="100%,54px"></x-import>
+<span class="unk">Не знаю</span></div><div class="mono">«ничего из этого» — остальные отметки сняты; отметка любого варианта снимает «ничего из этого»</div></div>
+<div><div class="glass q" style="background:var(--olz-background);gap:8px"><p class="qt dr">3 · Что из этого относится к должнику?</p><p class="cap dr" style="margin:2px 0 4px">Можно выбрать несколько</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e1 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e2 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e3 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e4 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e5 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e6 }}" hint-size="100%,54px"></x-import>
+<div class="sep"></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ eNone }}" hint-size="100%,54px"></x-import>
+<span class="unk-on"><span class="msr" style="font-size:18px">check</span>Не знаю</span></div><div class="mono">«не знаю» — отметки сняты и недоступны до снятия «Не знаю»</div></div>
+<div><div class="glass q" style="background:var(--olz-background);gap:8px;border-color:var(--olz-border-error)"><p class="qt dr">3 · Что из этого относится к должнику?</p><p class="cap dr" style="margin:2px 0 4px">Можно выбрать несколько</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e1 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e2 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e3 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e4 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e5 }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ e6 }}" hint-size="100%,54px"></x-import>
+<div class="sep"></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ChecklistRow" dc-props="{{ eNone }}" hint-size="100%,54px"></x-import>
+<p class="err dr"><span class="msr" style="font-size:16px">error</span>Отметьте вариант или «Ничего из этого»</p>
+<span class="unk">Не знаю</span></div><div class="mono">ошибка — ничего не отмечено</div></div>
+</div>
+<div class="mono" style="max-width:860px;margin-top:24px">Остальные вопросы этапа Б — существующие виды карточки: «Вид пенсии» — один вариант: по старости · по инвалидности · военная (ответ 5). «Сдаёт ли имущество в аренду?» и «Есть ли имущество в другом регионе?» — да / нет / не знаю; реквизиты аренды (номер и дата договора, арендатор, адрес объекта, сумма) и адрес — при подготовке документа, вписывают что знают (ответ 8). «Получал ли налоговые вычеты?» — вид 2, как больничный (ответ 7). Группа 4 — вопросы по блокам клиент пришлёт позже (ответ 14).</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const E3 = 'Должник живёт в местности с плохой транспортной развязкой, и автомобиль — единственный источник обеспечения жизнедеятельности';
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    const ck = (title, checked) => ({ title, checked, onChanged: noop });
+    const tabs = (items, i) => ({ items, selectedIndex: i, onChanged: noop });
+    const enf = ['Возбуждено', 'Не возбуждено', 'Окончено'];
+    const steps = ['Стороны', 'Дети', 'Исполнительный документ', 'Производство и долг', 'О должнике', 'Что уже подавалось'];
+    const v = { t: true, f: false, noop };
+    steps.forEach((s, i) => { v['h' + (i + 1)] = back(s, `Анкета · шаг ${i + 1} из 6`); v['p' + (i + 1)] = { value: (i + 1) / 6 }; });
+    return {
+      ...v,
+      tabsEnf0: tabs(enf, 0), tabsEnf1: tabs(enf, 1), tabsEnf2: tabs(enf, 2),
+      tabsDebtE: tabs(['Точная', 'Примерная'], 0), tabsDebtA: tabs(['Точная', 'Примерная'], 1),
+      tabsChanP: tabs(['Лично под штамп', 'Почтой'], 0), tabsChanM: tabs(['Лично под штамп', 'Почтой'], 1),
+      swOn: { value: true, onChanged: noop }, swOff: { value: false, onChanged: noop },
+      btnNext: btn('Дальше', { variant: 'primary' }),
+      btnSaveSub: btn('Сохранить подачу', { variant: 'primary' }),
+      btnBuild: btn('Собрать документ', { variant: 'primaryGlow' }),
+      btnBuildOff: btn('Собрать документ', { variant: 'primaryGlow', isEnabled: false }),
+      hRegion: back('Регион', 'Производство'),
+      hSub: back('Подача', 'Что уже подавалось'),
+      hDoc: back('Документ', 'Пристав бездействует'),
+      emptyRegion: { illustration: 'search', title: 'Ничего не нашлось', text: 'Проверьте название или введите код региона, например 77.', actionLabel: 'Сбросить поиск', onAction: noop },
+      ibGU: { icon: 'info', tone: 'info', text: 'Где взять: сайт УФССП вашего региона, раздел «Руководство»', actionLabel: 'Открыть сайт', onAction: noop },
+      ibLock: { icon: 'lock', tone: 'neutral', text: 'Попадёт только в этот документ.' },
+      d1: ck('Постановление о возбуждении', false), d1on: ck('Постановление о возбуждении', true),
+      d2: ck('Расчёт задолженности', false), d2on: ck('Расчёт задолженности', true),
+      d3: ck('Постановления об отказе', false),
+      d4: ck('Жалобы и ответы на них', false), d4on: ck('Жалобы и ответы на них', true),
+      d5: ck('Другое', false),
+      e1: ck('Долг по алиментам менее 10 тыс. рублей', false), e1on: ck('Долг по алиментам менее 10 тыс. рублей', true),
+      e2: ck('Не управляет транспортным средством', false),
+      e3: ck(E3, false), e3on: ck(E3, true), e4: ck('Основной доход — водительские права', false), e5: ck('Должник — инвалид I или II группы', false), e6: ck('На иждивении должника гражданин — инвалид I или II группы либо ребёнок-инвалид, транспорт нужен из-за инвалидности', false),
+      eNone: ck('Ничего из этого', false), eNoneOn: ck('Ничего из этого', true),
+    };
+  }
+}
+</script>
+</body>
+</html>
