@@ -15,9 +15,10 @@ part 'submission.g.dart';
 /// идти в жалобу. Сроки в рабочих днях по каждой подаче считает код, в фактах
 /// их нет (D13).
 ///
-/// Реквизиты ответа (D65) — для строки жалобы «Постановление № … от … —
-/// отказ в …»: все необязательны, скрытое формой уходит `null`. В модель
-/// из них уходят только [responseDocKind] и [responseEssence].
+/// Реквизиты ответа (D65, D67) — для строки жалобы «Постановление № … от … —
+/// отказ в …»: почтовый идентификатор почтой обязателен, остальные
+/// необязательны, скрытое формой уходит `null`. В модель из них уходят только
+/// [responseDocKind] и [responseEssence].
 @JsonSerializable(fieldRename: FieldRename.snake)
 class Submission extends Equatable {
   const Submission({
@@ -68,21 +69,24 @@ class Submission extends Equatable {
   @JsonKey(unknownEnumValue: RefusalKind.unknown)
   final RefusalKind? refusalKind;
 
-  /// Почтовый идентификатор отправления, 14 цифр — только почтой; ПДн.
+  /// Почтовый идентификатор отправления, 14 цифр — почтой обязателен (D67),
+  /// лично `null`; ПДн. Подачи до AG-0028 могут быть почтой без него.
   final String? trackingNumber;
 
   /// Вид документа ответа — при отписке и отказе; уходит в модель.
   @JsonKey(unknownEnumValue: ResponseDocKind.unknown)
   final ResponseDocKind? responseDocKind;
 
-  /// Номер документа ответа — при любом ответе, кроме `none`; ПДн.
+  /// Номер документа ответа — при отписке, отказе, уведомлении и «выполнено»;
+  /// у справки номера нет (D67). ПДн.
   final String? responseNumber;
 
   /// Суть ответа из списка клиента — при отписке и отказе; уходит в модель.
   @JsonKey(unknownEnumValue: ResponseEssence.unknown)
   final ResponseEssence? responseEssence;
 
-  /// Суть своими словами — только при [responseEssence] `other`; ПДн.
+  /// Суть своими словами — при [responseEssence] `other`, а у справки
+  /// и уведомления — вместо списка (D67); ПДн.
   final String? responseEssenceText;
 
   Map<String, dynamic> toJson() => _$SubmissionToJson(this);

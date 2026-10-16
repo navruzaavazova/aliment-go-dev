@@ -73,9 +73,10 @@ const _$SubmissionChannelEnumMap = {
 
 const _$SubmissionResponseEnumMap = {
   SubmissionResponse.none: 'none',
-  SubmissionResponse.reply: 'reply',
   SubmissionResponse.refusal: 'refusal',
   SubmissionResponse.formalReply: 'formal_reply',
+  SubmissionResponse.certificate: 'certificate',
+  SubmissionResponse.notice: 'notice',
   SubmissionResponse.fulfilled: 'fulfilled',
   SubmissionResponse.unknown: 'unknown',
 };
@@ -88,8 +89,6 @@ const _$RefusalKindEnumMap = {
 
 const _$ResponseDocKindEnumMap = {
   ResponseDocKind.ruling: 'ruling',
-  ResponseDocKind.certificate: 'certificate',
-  ResponseDocKind.notice: 'notice',
   ResponseDocKind.other: 'other',
   ResponseDocKind.unknown: 'unknown',
 };

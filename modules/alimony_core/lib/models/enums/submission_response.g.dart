@@ -8,9 +8,10 @@ part of 'submission_response.dart';
 
 const _$SubmissionResponseEnumMap = {
   SubmissionResponse.none: 'none',
-  SubmissionResponse.reply: 'reply',
   SubmissionResponse.refusal: 'refusal',
   SubmissionResponse.formalReply: 'formal_reply',
+  SubmissionResponse.certificate: 'certificate',
+  SubmissionResponse.notice: 'notice',
   SubmissionResponse.fulfilled: 'fulfilled',
   SubmissionResponse.unknown: 'unknown',
 };
