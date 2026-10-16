@@ -56,6 +56,7 @@ class IntakeHarness {
     );
     when(mocks.links.openWantedRegistry).thenAnswer((_) async {});
     when(mocks.links.openFsspDatabase).thenAnswer((_) async {});
+    when(() => mocks.links.openRegionSite(any())).thenAnswer((_) async {});
   }
 
   /// Сброс DI — асинхронный: не дождаться его значит получить сброс
@@ -65,6 +66,7 @@ class IntakeHarness {
     BaseDiModule.resetLaunchedScopes();
     registerFallbackValue(const EmptyUseCaseParams());
     registerFallbackValue(<String>{});
+    registerFallbackValue(Uri());
     registerFallbackValue(const IntakeDraft());
     registerFallbackValue(
       const SaveIntakeStepParams(
@@ -106,16 +108,17 @@ class IntakeHarness {
     double textScale = 1,
     Size surfaceSize = intakeSurfaceSize,
     bool disableAnimations = true,
-    bool fillDebtAmount = true,
+    bool fillEnforcement = true,
     bool completeDebtor = true,
   }) async {
-    // Шаг после S4.4 без суммы долга анкета не откроет — вернёт на S4.4
-    // (`IntakeDraft.resumeStep`). Тестам S4.5 сумма не важна, ставим её;
-    // [fillDebtAmount] `false` — проверить сам возврат.
+    // Шаг после S4.4 без суммы долга или региона анкета не откроет — вернёт
+    // на S4.4 (`IntakeDraft.resumeStep`). Тестам S4.5 они не важны, ставим
+    // их; [fillEnforcement] `false` — проверить сам возврат.
+    final isBeyondEnforcement =
+        fillEnforcement && step.index > IntakeStep.enforcement.index;
     final needsDebt =
-        fillDebtAmount &&
-        step.index > IntakeStep.enforcement.index &&
-        draft.enforcement.debtAmount == null;
+        isBeyondEnforcement && draft.enforcement.debtAmount == null;
+    final needsRegion = isBeyondEnforcement && draft.enforcement.region == null;
     // Так же с S4.6: шаг после него без пройденного S4.6 анкета вернёт
     // на S4.6. [completeDebtor] `false` — проверить сам возврат.
     final needsDebtor =
@@ -127,10 +130,11 @@ class IntakeHarness {
       completedSteps: needsDebtor
           ? {...draft.completedSteps, IntakeStep.debtor}
           : null,
-      enforcement: needsDebt
+      enforcement: needsDebt || needsRegion
           ? EnforcementDraft.fromJson({
               ...draft.enforcement.toJson(),
-              'debt_amount': 100000,
+              if (needsDebt) 'debt_amount': 100000,
+              if (needsRegion) 'region': '77',
             })
           : null,
     );

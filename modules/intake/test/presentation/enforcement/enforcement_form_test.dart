@@ -14,6 +14,7 @@ void main() {
     openedAt: '03.06.2024',
     bailiffName: 'Смирнова А. В.',
     ospHeadName: 'Кузнецов П. Р.',
+    region: '77',
     debtAmount: '320 000',
   );
 
@@ -70,18 +71,22 @@ void main() {
   });
 
   group('проверка по «Дальше»', () {
-    test('сумма долга обязательна — «Укажите сумму, можно примерную»', () {
+    test('регион и сумма долга обязательны — ошибки в порядке экрана', () {
       expect(
         const EnforcementForm().validate(today: today),
         <EnforcementField, IntakeError>{
+          EnforcementField.region: IntakeError.regionMissing,
           EnforcementField.debtAmount: IntakeError.debtAmountRequired,
         },
       );
     });
 
-    test('с одной суммой пустой шаг проходит', () {
+    test('с регионом и суммой пустой шаг проходит', () {
       expect(
-        const EnforcementForm(debtAmount: '1').validate(today: today),
+        const EnforcementForm(
+          region: '77',
+          debtAmount: '1',
+        ).validate(today: today),
         isEmpty,
       );
     });
@@ -130,6 +135,7 @@ void main() {
           openedAt: DateTime(2024, 6, 3),
           bailiffName: 'Смирнова А. В.',
           ospHeadName: const FieldFilled('Кузнецов П. Р.'),
+          region: '77',
           debtAmount: 320000,
           debtApproximate: true,
           hasCalcOrder: YesNoUnknown.unknown,
@@ -188,6 +194,7 @@ void main() {
       expect(
         form
             .withText(EnforcementField.debtAmount, '1')
+            .withRegion('77')
             .validate(today: DateTime(2026, 9, 29)),
         isEmpty,
       );
@@ -273,8 +280,22 @@ void main() {
       expect(form.ospName, 'ОСП по ЦАО');
     });
 
-    test('регион необязателен', () {
+    test('регион обязателен при любом статусе (D67)', () {
+      for (final status in EnforcementForm.statuses) {
+        expect(
+          opened.withRegion(null).withStatus(status).validate(today: today),
+          <EnforcementField, IntakeError>{
+            EnforcementField.region: IntakeError.regionMissing,
+          },
+        );
+      }
       expect(opened.validate(today: today), isEmpty);
+    });
+
+    test('сайт управления — по коду региона; без региона — нет (D67)', () {
+      expect(opened.regionSite, Uri.https('r77.fssp.gov.ru'));
+      expect(opened.withRegion(null).regionSite, isNull);
+      expect(opened.withRegion('00').regionSite, isNull);
     });
   });
 

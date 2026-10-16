@@ -139,7 +139,7 @@ void main() {
     });
   });
 
-  group('IntakeDraft.resumeStep — сумма долга обязательна (AG-0024)', () {
+  group('IntakeDraft.resumeStep — сумма долга и регион обязательны', () {
     test('дальше S4.4 без суммы — S4.4', () {
       expect(
         const IntakeDraft(step: IntakeStep.submissions).resumeStep,
@@ -147,13 +147,24 @@ void main() {
       );
     });
 
-    test('дальше S4.4 с суммой — где остановился', () {
+    test('дальше S4.4 с суммой и регионом — где остановился', () {
       expect(
         const IntakeDraft(
           step: IntakeStep.debtor,
-          enforcement: EnforcementDraft(debtAmount: 1),
+          enforcement: EnforcementDraft(debtAmount: 1, region: '77'),
         ).resumeStep,
         IntakeStep.debtor,
+      );
+    });
+
+    test('дальше S4.4 с суммой, но без региона (до AG-0028) — S4.4', () {
+      expect(
+        const IntakeDraft(
+          step: IntakeStep.submissions,
+          completedSteps: {IntakeStep.enforcement, IntakeStep.debtor},
+          enforcement: EnforcementDraft(debtAmount: 1),
+        ).resumeStep,
+        IntakeStep.enforcement,
       );
     });
 
@@ -172,7 +183,7 @@ void main() {
   });
 
   group('IntakeDraft.resumeStep — возврат на S4.6 (AG-0025)', () {
-    const withDebt = EnforcementDraft(debtAmount: 1);
+    const withDebt = EnforcementDraft(debtAmount: 1, region: '77');
     const beforeDebtorStep = {
       IntakeStep.parties,
       IntakeStep.children,
@@ -233,7 +244,7 @@ void main() {
       final draft = IntakeDraft.fromJson(const {
         'step': 'submissions',
         'completed_steps': ['parties', 'children', 'writ', 'enforcement'],
-        'enforcement': {'debt_amount': 100},
+        'enforcement': {'debt_amount': 100, 'region': '77'},
       });
 
       expect(draft.debtor, const DebtorDraft());

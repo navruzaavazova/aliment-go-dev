@@ -1,8 +1,8 @@
 import 'package:common_base/services.dart';
 import 'package:intake/domain/services/intake_links.dart';
 
-/// Реестры ФССП — внешним браузером через `AppUrlLauncher`. Не открылось
-/// (нет браузера) — молча: показать человеку здесь нечего.
+/// Реестры и сайты ФССП — внешним браузером через `AppUrlLauncher`.
+/// Не открылось (нет браузера) — молча: показать человеку здесь нечего.
 class IntakeLinksImpl implements IntakeLinks {
   const IntakeLinksImpl({required this._launcher});
 
@@ -18,4 +18,7 @@ class IntakeLinksImpl implements IntakeLinks {
 
   @override
   Future<void> openFsspDatabase() => _launcher.open(fsspDatabaseUrl);
+
+  @override
+  Future<void> openRegionSite(Uri site) => _launcher.open(site.toString());
 }

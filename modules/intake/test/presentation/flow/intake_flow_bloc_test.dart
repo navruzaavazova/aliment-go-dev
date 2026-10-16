@@ -23,8 +23,8 @@ void main() {
     step: IntakeStep.writ,
     completedSteps: {IntakeStep.parties, IntakeStep.children},
     parties: PartiesDraft(creditorFullName: 'Иванова Мария Сергеевна'),
-    // Сумма долга обязательна: без неё вход дальше S4.4 не пустит.
-    enforcement: EnforcementDraft(debtAmount: 320000),
+    // Сумма долга и регион обязательны: без них вход дальше S4.4 не пустит.
+    enforcement: EnforcementDraft(debtAmount: 320000, region: '77'),
   );
 
   setUpAll(() => registerFallbackValue(const EmptyUseCaseParams()));

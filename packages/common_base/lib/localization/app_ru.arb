@@ -775,7 +775,7 @@
   },
   "intakeEnforcementRegionLabel": "Регион",
   "@intakeEnforcementRegionLabel": {
-    "description": "S4.4: подпись поля региона — первое поле группы ОСП. Макет AG-0024; обязательность ждёт ⏳ Q55 К2."
+    "description": "S4.4: подпись поля региона — первое поле группы ОСП. Макет AG-0024; обязателен — ответ клиента 3.2 (D67)."
   },
   "intakeEnforcementRegionHint": "Выберите регион",
   "@intakeEnforcementRegionHint": {
@@ -784,6 +784,18 @@
   "intakeEnforcementRegionClear": "Сбросить регион",
   "@intakeEnforcementRegionClear": {
     "description": "S4.4: подпись крестика поля региона для скринридера. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024)."
+  },
+  "intakeErrorRegionMissing": "Выберите регион",
+  "@intakeErrorRegionMissing": {
+    "description": "S4.4 (D67): регион не выбран — обязателен по ответу клиента 3.2. Черновик — ⏳ Q55."
+  },
+  "intakeEnforcementOspBanner": "Откройте сайт управления ФССП вашего региона (адрес заканчивается на fssp.gov.ru). Меню → «Руководство» → руководство структурных подразделений: название отдела и ФИО начальника. Меню → «Контакты»: адрес и индекс отдела.",
+  "@intakeEnforcementOspBanner": {
+    "description": "S4.4 (D67): мини-инструкция у полей ОСП под регионом — текст письма от 14.10.2026 (п. 3.2), одобрен клиентом."
+  },
+  "intakeEnforcementOspOpenSite": "Открыть сайт",
+  "@intakeEnforcementOspOpenSite": {
+    "description": "S4.4 (D67): действие плашки ОСП — сайт управления ФССП выбранного региона во внешнем браузере; без региона кнопки нет. Как «Открыть сайт» на S9, черновик ⏳ Q55."
   },
   "intakeEnforcementDebtPeriodLabel": "Период задолженности · необязательно",
   "@intakeEnforcementDebtPeriodLabel": {

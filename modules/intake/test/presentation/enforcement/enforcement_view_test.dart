@@ -5,6 +5,7 @@ import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/presentation/enforcement/enforcement_form.dart';
+import 'package:intake/presentation/shared/intake_block_error.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -168,11 +169,11 @@ void main() {
     );
   });
 
-  testWidgets('шаг с одной суммой проходит «Дальше»', (tester) async {
+  testWidgets('шаг с суммой и регионом проходит «Дальше»', (tester) async {
     await harness.pumpEnforcement(
       tester,
       draft: const IntakeDraft(
-        enforcement: EnforcementDraft(debtAmount: 100000),
+        enforcement: EnforcementDraft(debtAmount: 100000, region: '77'),
       ),
     );
 
@@ -249,6 +250,59 @@ void main() {
 
     expect(find.text('Выберите регион'), findsOneWidget);
     expect(harness.session.formOf<EnforcementForm>()?.region, isNull);
+  });
+
+  testWidgets('без региона по «Дальше» — ошибка у поля, шаг не меняется', (
+    tester,
+  ) async {
+    await harness.pumpEnforcement(
+      tester,
+      draft: const IntakeDraft(
+        enforcement: EnforcementDraft(debtAmount: 100000),
+      ),
+    );
+
+    await tester.tap(find.text('Дальше'));
+    await tester.pumpAndSettle();
+
+    // Подсказка пустого поля и ошибка под ним — один текст (черновик ⏳ Q55).
+    expect(find.text('Выберите регион'), findsNWidgets(2));
+    expect(find.byType(IntakeBlockError), findsOneWidget);
+    expect(harness.stepOf(tester), IntakeStep.enforcement);
+  });
+
+  testWidgets('плашка ОСП: регион выбран — «Открыть сайт» его управления', (
+    tester,
+  ) async {
+    await harness.pumpEnforcement(
+      tester,
+      draft: const IntakeDraft(enforcement: EnforcementDraft(region: '22')),
+    );
+    final open = find.text('Открыть сайт');
+    await tester.ensureVisible(open);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Откройте сайт управления ФССП вашего региона'),
+      findsOneWidget,
+    );
+
+    await tester.tap(open);
+    await tester.pump();
+
+    verify(
+      () => harness.mocks.links.openRegionSite(Uri.https('r22.fssp.gov.ru')),
+    ).called(1);
+  });
+
+  testWidgets('плашка ОСП без региона — инструкция без кнопки', (tester) async {
+    await harness.pumpEnforcement(tester);
+
+    expect(
+      find.textContaining('Откройте сайт управления ФССП вашего региона'),
+      findsOneWidget,
+    );
+    expect(find.text('Открыть сайт'), findsNothing);
   });
 
   testWidgets('регион: «назад» с выбора ничего не меняет', (tester) async {

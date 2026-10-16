@@ -8,6 +8,7 @@ import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/services/intake_links.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/enforcement/enforcement_form.dart';
+import 'package:intake/presentation/shared/intake_block_error.dart';
 import 'package:intake/presentation/shared/intake_choice_chips.dart';
 import 'package:intake/presentation/shared/intake_error_text.dart';
 import 'package:intake/presentation/shared/intake_field_keys.dart';
@@ -26,16 +27,17 @@ import 'package:ui_kit/ui_kit.dart';
 /// Начальник ОСП с «Не знаю» стоит своей строкой, а не парой с приставом,
 /// как в макете: рядом со ссылкой поле из пары не помещается на 360
 /// (⏳ дизайнеру на сверку). Группа ОСП: регион из списка субъектов
-/// (необязателен, ⏳ Q55 К2) и два необязательных поля ручного ввода — отдел
-/// из справочника, как в макете, не делаем (⏳ Q13, D55). «Проверить в базе
-/// ФССП» под вопросом о проверке открывает банк данных исполнительных
-/// производств — адрес из инструкции клиента (AG-0025).
+/// (обязателен, D67), под ним мини-инструкция клиента с «Открыть сайт»
+/// управления региона (без региона — без кнопки), и два необязательных поля
+/// ручного ввода — отдел из справочника, как в макете, не делаем (⏳ Q13,
+/// D55). «Проверить в базе ФССП» под вопросом о проверке открывает банк
+/// данных исполнительных производств — адрес из инструкции клиента (AG-0025).
 class EnforcementView extends StatefulWidget {
   const EnforcementView({required this.router, required this.links, super.key});
 
   final IntakeFlowRouter router;
 
-  /// Внешние переходы — база ФССП.
+  /// Внешние переходы — база ФССП и сайт управления региона.
   final IntakeLinks links;
 
   @override
@@ -238,10 +240,33 @@ class _EnforcementViewState extends State<EnforcementView>
                     ),
                   ),
                 SectionCaps(title: locale.intakeEnforcementOspCaps),
-                _RegionField(
-                  code: form.region,
-                  onTap: () => _pickRegion(form.region),
-                  onClear: () => add(const EnforcementRegionChangedEvent(null)),
+                Column(
+                  key: _keys.of(EnforcementField.region),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _RegionField(
+                      code: form.region,
+                      onTap: () => _pickRegion(form.region),
+                      onClear: () =>
+                          add(const EnforcementRegionChangedEvent(null)),
+                    ),
+                    if (state.errorOf(EnforcementField.region)
+                        case final error?)
+                      IntakeBlockError(error),
+                  ],
+                ),
+                InfoBanner(
+                  icon: AlgIcons.info,
+                  text: locale.intakeEnforcementOspBanner,
+                  actionLabel: form.regionSite == null
+                      ? null
+                      : locale.intakeEnforcementOspOpenSite,
+                  onAction: switch (form.regionSite) {
+                    final site? => () => unawaited(
+                      widget.links.openRegionSite(site),
+                    ),
+                    null => null,
+                  },
                 ),
                 IntakeTextField(
                   key: _keys.of(EnforcementField.ospName),
@@ -405,9 +430,9 @@ class _EnforcementViewState extends State<EnforcementView>
   }
 }
 
-/// Регион: название и код из `RuRegions`, сброс крестиком — регион
-/// необязателен (⏳ Q55 К2). Неизвестный код (список поменялся) показывается
-/// как есть, без названия.
+/// Регион: название и код из `RuRegions`. Обязателен (D67), крестик
+/// оставлен: сброшенный регион «Дальше» не пропустит, ошибка встанет у поля.
+/// Неизвестный код (список поменялся) показывается как есть, без названия.
 class _RegionField extends StatelessWidget {
   const _RegionField({
     required this.code,

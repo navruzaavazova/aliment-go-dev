@@ -84,24 +84,29 @@ void main() {
     await expectGolden('closed');
   });
 
-  testWidgets('не возбуждено · регион не выбран · «не знаю»', (tester) async {
-    await harness.pumpEnforcement(
-      tester,
-      surfaceSize: tall,
-      draft: const IntakeDraft(
-        enforcement: EnforcementDraft(
-          status: EnforcementStatus.notOpened,
-          debtAmount: 50000,
-          debtApproximate: true,
-          hasCalcOrder: YesNoUnknown.unknown,
+  testWidgets(
+    'не возбуждено · регион не выбран — плашка без кнопки · «не знаю»',
+    (tester) async {
+      await harness.pumpEnforcement(
+        tester,
+        surfaceSize: tall,
+        draft: const IntakeDraft(
+          enforcement: EnforcementDraft(
+            status: EnforcementStatus.notOpened,
+            debtAmount: 50000,
+            debtApproximate: true,
+            hasCalcOrder: YesNoUnknown.unknown,
+          ),
         ),
-      ),
-    );
+      );
 
-    await expectGolden('not_opened');
-  });
+      await expectGolden('not_opened');
+    },
+  );
 
-  testWidgets('пустая сумма после «Дальше» — ошибка у поля', (tester) async {
+  testWidgets('без региона и суммы после «Дальше» — ошибки у полей (D67)', (
+    tester,
+  ) async {
     await harness.pumpEnforcement(
       tester,
       surfaceSize: tall,
@@ -113,6 +118,6 @@ void main() {
     await tester.tap(find.text('Дальше'));
     await tester.pumpAndSettle();
 
-    await expectGolden('debt_required');
+    await expectGolden('required');
   });
 }

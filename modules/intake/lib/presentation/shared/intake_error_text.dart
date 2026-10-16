@@ -31,6 +31,7 @@ extension IntakeErrorText on IntakeError {
     IntakeError.responseMissing => locale.intakeErrorResponseMissing,
     IntakeError.refusalKindMissing => locale.intakeErrorRefusalKindMissing,
     IntakeError.submittedBeforePlan => locale.intakeErrorSubmittedBeforePlan,
+    IntakeError.regionMissing => locale.intakeErrorRegionMissing,
     IntakeError.trackingNumberMissing =>
       locale.intakeErrorTrackingNumberMissing,
     IntakeError.trackingNumberInvalid =>

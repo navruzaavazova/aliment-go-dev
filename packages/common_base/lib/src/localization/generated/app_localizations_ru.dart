@@ -613,6 +613,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeEnforcementRegionClear => 'Сбросить регион';
 
   @override
+  String get intakeErrorRegionMissing => 'Выберите регион';
+
+  @override
+  String get intakeEnforcementOspBanner =>
+      'Откройте сайт управления ФССП вашего региона (адрес заканчивается на fssp.gov.ru). Меню → «Руководство» → руководство структурных подразделений: название отдела и ФИО начальника. Меню → «Контакты»: адрес и индекс отдела.';
+
+  @override
+  String get intakeEnforcementOspOpenSite => 'Открыть сайт';
+
+  @override
   String get intakeEnforcementDebtPeriodLabel =>
       'Период задолженности · необязательно';
 
