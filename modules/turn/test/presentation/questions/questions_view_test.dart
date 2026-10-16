@@ -14,6 +14,8 @@ import 'package:ui_kit/ui_kit.dart';
 import '../../support/questions_fixture.dart';
 import '../../support/questions_harness.dart';
 
+const _yes = {'yes'};
+
 void main() {
   late QuestionsHarness harness;
 
@@ -269,9 +271,10 @@ void main() {
         questions: fixtureGroup2Round,
         choices: const {
           'q5_7': AnswerChoice.fields({'name': 'ООО'}),
-          'q5_9': AnswerChoice.values({
-            'yes',
-          }, period: AnswerPeriodDraft(from: '2024', to: '2022')),
+          'q5_9': AnswerChoice.values(
+            _yes,
+            period: AnswerPeriodDraft(from: '2024', to: '2022'),
+          ),
         },
       );
       await harness.pump(tester);

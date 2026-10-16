@@ -24,6 +24,8 @@ class _MockSaveDraft extends Mock implements SaveAnswersDraftUseCase {}
 
 class _MockSubmit extends Mock implements SubmitAnswersUseCase {}
 
+const _yes = {'yes'};
+
 void main() {
   late _MockLoadRound loadRound;
   late _MockSaveDraft saveDraft;
@@ -537,9 +539,10 @@ void main() {
       '«По сегодня» стирает «По год», выключение оставляет его пустым (D67)',
       build: build,
       seed: () => loaded2(const {
-        'q5_9': AnswerChoice.values({
-          'yes',
-        }, period: AnswerPeriodDraft(from: '2022', to: '2024')),
+        'q5_9': AnswerChoice.values(
+          _yes,
+          period: AnswerPeriodDraft(from: '2022', to: '2024'),
+        ),
       }),
       act: (bloc) => bloc
         ..add(
@@ -555,14 +558,16 @@ void main() {
         ),
       expect: () => [
         loaded2(const {
-          'q5_9': AnswerChoice.values({
-            'yes',
-          }, period: AnswerPeriodDraft(from: '2022', toToday: true)),
+          'q5_9': AnswerChoice.values(
+            _yes,
+            period: AnswerPeriodDraft(from: '2022', toToday: true),
+          ),
         }),
         loaded2(const {
-          'q5_9': AnswerChoice.values({
-            'yes',
-          }, period: AnswerPeriodDraft(from: '2022')),
+          'q5_9': AnswerChoice.values(
+            _yes,
+            period: AnswerPeriodDraft(from: '2022'),
+          ),
         }),
       ],
     );
