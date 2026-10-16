@@ -1295,7 +1295,7 @@ Yandex Serverless Containers — стабильнее из РФ, но registry �
   `QuestionOption` — `exclusive` (по умолчанию `false`). Новые схемы `YearPeriod {from_year, to_year}`
   и `FollowUpAnswer {status: yes|no|unknown, period: YearPeriod | null}`. `AnswerValue` получает
   объект `fields` и `FollowUpAnswer`.
-- **Семь записей банка q5_7…q5_13** (architecture §7.4) — id временные, ⏳ Q59 К1. Тексты клиента
+- **Семь записей банка q5_7…q5_13** (architecture §7.4) — id подтверждены, ✅ Q59 К1 (AG-0028). Тексты клиента
   только у больничных и вычетов (ответ 7); остальные формулировки — черновики ⏳ Q59 К6.
 - **Поля `facts`:** `debtor.employer {name, address}` уже был (PII). `debtor_profile` получает
   `pension_kind`, `sick_leave`, `tax_deductions`, `rents_out`, `property_other_region`,
