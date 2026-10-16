@@ -14,6 +14,7 @@ class QuestionCardsSection extends StatelessWidget {
   static void _noopOption(int _) {}
   static void _noopField(int _, String _) {}
   static void _noopText(String _) {}
+  static void _noopBool(bool _) {}
 
   static const String _employer = 'Работодатель — название, адрес';
   static const String _sickLeave = 'Уходил ли должник на больничный?';
@@ -54,8 +55,6 @@ class QuestionCardsSection extends StatelessWidget {
     bool isNoneSelected = false,
   }) => <QuestionCardOption>[
     for (final (index, label) in const [
-      'Долг по алиментам менее 10 тыс. рублей',
-      'Не управляет транспортным средством',
       'Должник живет в местности с плохой транспортной развязкой и '
           'автомобиль для должника – единственный источник обеспечения '
           'жизнедеятельности',
@@ -177,6 +176,29 @@ class QuestionCardsSection extends StatelessWidget {
               to: '2024',
               onFromChanged: _noopText,
               onToChanged: _noopText,
+              onToTodayChanged: _noopBool,
+            ),
+            onOptionTap: _noopOption,
+            onUnknownTap: _noop,
+          ),
+        ),
+        GallerySpecimen(
+          label: 'Раскрытие — «Да», с года по сегодня (D67)',
+          child: QuestionCard(
+            number: 2,
+            question: _sickLeave,
+            kind: QuestionCardKind.single,
+            options: yes,
+            isUnknown: false,
+            unknown: QuestionCardUnknown.none,
+            followUpIndex: _followUpIndex,
+            followUp: const QuestionYearPeriodField(
+              from: '2022',
+              to: '',
+              isToToday: true,
+              onFromChanged: _noopText,
+              onToChanged: _noopText,
+              onToTodayChanged: _noopBool,
             ),
             onOptionTap: _noopOption,
             onUnknownTap: _noop,
@@ -196,7 +218,7 @@ class QuestionCardsSection extends StatelessWidget {
           ),
         ),
         GallerySpecimen(
-          label: 'Раскрытие — ошибка: «Да» без периода',
+          label: 'Раскрытие — ошибка: период не годами',
           child: QuestionCard(
             number: 2,
             question: _sickLeave,
@@ -207,11 +229,14 @@ class QuestionCardsSection extends StatelessWidget {
             isError: true,
             followUpIndex: _followUpIndex,
             followUp: const QuestionYearPeriodField(
-              from: '',
-              to: '',
+              from: '2024',
+              to: '2022',
               onFromChanged: _noopText,
               onToChanged: _noopText,
-              errorText: 'Укажите период или выберите «Не знаю»',
+              onToTodayChanged: _noopBool,
+              errorText:
+                  'Годы — четыре цифры, не позже 2026. «С года» — не позже '
+                  '«По год»',
             ),
             onOptionTap: _noopOption,
             onUnknownTap: _noop,

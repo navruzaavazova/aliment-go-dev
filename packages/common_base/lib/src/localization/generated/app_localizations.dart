@@ -238,6 +238,18 @@ abstract class AppLocalizations {
   /// **'По год'**
   String get kitQuestionYearTo;
 
+  /// QuestionYearPeriodField (S7, D67): переключатель «по сегодня» — to_year null (ответ клиента 3.5, «с 2022 по сегодняшний день»). Как период долга на S4.4.
+  ///
+  /// In ru, this message translates to:
+  /// **'По сегодня'**
+  String get kitQuestionYearToToday;
+
+  /// QuestionYearPeriodField (S7, D67): подсказка в выключенном «По год» при «По сегодня» — как на S4.4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get kitQuestionYearToday;
+
   /// QuestionYearPeriodField (S7): подсказка в пустом поле года — четыре цифры (макет AG-0027).
   ///
   /// In ru, this message translates to:
@@ -2343,12 +2355,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выберите ответ'**
   String get questionsAnswerRequired;
-
-  /// S7: ошибка раскрытия — «Да» без периода (макет AG-0027, D66). Черновик — ⏳ Q59 К6.
-  ///
-  /// In ru, this message translates to:
-  /// **'Укажите период или выберите «Не знаю»'**
-  String get questionsAnswerPeriodMissing;
 
   /// S7: ошибка раскрытия — период не годами: не четыре цифры, позже текущего года, начало позже конца (D66). year — текущий год. Черновик — ⏳ Q59 К6.
   ///

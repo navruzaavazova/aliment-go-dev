@@ -36,17 +36,20 @@ final class QuestionFieldChanged extends QuestionsEvent {
   final String text;
 }
 
-/// Период раскрытия изменён — «С года» и «По год» как введены (D66).
+/// Период раскрытия изменён — «С года» и «По год» как введены (D66),
+/// «По сегодня» (D67).
 final class QuestionPeriodChanged extends QuestionsEvent {
   const QuestionPeriodChanged({
     required this.questionId,
     required this.from,
     required this.to,
+    this.toToday = false,
   });
 
   final String questionId;
   final String from;
   final String to;
+  final bool toToday;
 }
 
 /// Вариант вопроса с несколькими ответами — отметить или снять.

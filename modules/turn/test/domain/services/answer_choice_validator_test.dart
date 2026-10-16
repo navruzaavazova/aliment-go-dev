@@ -20,10 +20,11 @@ void main() {
   QuestionAnswerError? validate(Question question, AnswerChoice? choice) =>
       AnswerChoiceValidator.validate(question, choice, currentYear: year);
 
-  AnswerChoice yes(String from, String to) => AnswerChoice.values(
-    _yes,
-    period: AnswerPeriodDraft(from: from, to: to),
-  );
+  AnswerChoice yes(String from, String to, {bool toToday = false}) =>
+      AnswerChoice.values(
+        _yes,
+        period: AnswerPeriodDraft(from: from, to: to, toToday: toToday),
+      );
 
   group('общее', () {
     test('ответа нет — notAnswered; «Не знаю» — ответ', () {
@@ -72,20 +73,16 @@ void main() {
   });
 
   group('раскрытие', () {
-    test('«Да» без периода или с половиной — periodMissing', () {
-      expect(
-        validate(sickLeave, const AnswerChoice.values({'yes'})),
-        QuestionAnswerError.periodMissing,
-      );
-      expect(
-        validate(sickLeave, yes('2022', '')),
-        QuestionAnswerError.periodMissing,
-      );
+    test('«Да» без периода — ответ полный: период необязателен (D67)', () {
+      expect(validate(sickLeave, const AnswerChoice.values({'yes'})), isNull);
+      expect(validate(sickLeave, yes('', '')), isNull);
     });
 
-    test('годы — периоды ок, один год ок', () {
+    test('годы — период, один год, «с» без «по», «по сегодня» — ок', () {
       expect(validate(sickLeave, yes('2022', '2024')), isNull);
       expect(validate(sickLeave, yes('2026', '2026')), isNull);
+      expect(validate(sickLeave, yes('2022', '')), isNull);
+      expect(validate(sickLeave, yes('2022', '', toToday: true)), isNull);
     });
 
     test('не годами — periodInvalid', () {
@@ -94,6 +91,9 @@ void main() {
         ('2024', '2022'),
         ('2022', '2027'),
         ('1899', '2020'),
+        ('2027', ''),
+        ('', '2024'),
+        ('2022', '24'),
       ]) {
         expect(
           validate(sickLeave, yes(from, to)),
@@ -101,6 +101,11 @@ void main() {
           reason: '$from–$to',
         );
       }
+      expect(
+        validate(sickLeave, yes('', '', toToday: true)),
+        QuestionAnswerError.periodInvalid,
+        reason: 'по сегодня без «с»',
+      );
     });
 
     test('«Нет» и «Не знаю» — без периода', () {
@@ -111,14 +116,23 @@ void main() {
       );
     });
 
-    test('parsePeriod — YearPeriod', () {
+    test('parsePeriod — YearPeriod; один год и «по сегодня» (D67)', () {
+      YearPeriod? parse(AnswerPeriodDraft draft) =>
+          AnswerChoiceValidator.parsePeriod(draft, currentYear: year);
+
       expect(
-        AnswerChoiceValidator.parsePeriod(
-          const AnswerPeriodDraft(from: '2022', to: '2024'),
-          currentYear: year,
-        ),
+        parse(const AnswerPeriodDraft(from: '2022', to: '2024')),
         const YearPeriod(fromYear: 2022, toYear: 2024),
       );
+      expect(
+        parse(const AnswerPeriodDraft(from: '2022')),
+        const YearPeriod(fromYear: 2022, toYear: 2022),
+      );
+      expect(
+        parse(const AnswerPeriodDraft(from: '2022', toToday: true)),
+        const YearPeriod(fromYear: 2022),
+      );
+      expect(parse(const AnswerPeriodDraft()), isNull);
     });
   });
 
@@ -130,7 +144,10 @@ void main() {
     test('отмечено — ответ', () {
       expect(validate(exceptions, const AnswerChoice.values({'none'})), isNull);
       expect(
-        validate(exceptions, const AnswerChoice.values({'not_driving'})),
+        validate(
+          exceptions,
+          const AnswerChoice.values({'driving_main_income'}),
+        ),
         isNull,
       );
       expect(validate(exceptions, const AnswerChoice.unknown()), isNull);

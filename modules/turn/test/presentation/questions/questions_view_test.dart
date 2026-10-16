@@ -269,7 +269,9 @@ void main() {
         questions: fixtureGroup2Round,
         choices: const {
           'q5_7': AnswerChoice.fields({'name': 'ООО'}),
-          'q5_9': AnswerChoice.values({'yes'}),
+          'q5_9': AnswerChoice.values({
+            'yes',
+          }, period: AnswerPeriodDraft(from: '2024', to: '2022')),
         },
       );
       await harness.pump(tester);
@@ -277,10 +279,7 @@ void main() {
       await tester.tap(find.text('Продолжить'));
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Укажите период или выберите «Не знаю»'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Годы — четыре цифры'), findsOneWidget);
       expect(
         find.text('Отметьте вариант или «Ничего из этого»'),
         findsOneWidget,

@@ -94,6 +94,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kitQuestionYearTo => 'По год';
 
   @override
+  String get kitQuestionYearToToday => 'По сегодня';
+
+  @override
+  String get kitQuestionYearToday => 'Сегодня';
+
+  @override
   String get kitQuestionYearHint => 'ГГГГ';
 
   @override
@@ -1335,10 +1341,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get questionsAnswerRequired => 'Выберите ответ';
-
-  @override
-  String get questionsAnswerPeriodMissing =>
-      'Укажите период или выберите «Не знаю»';
 
   @override
   String questionsAnswerPeriodInvalid(String year) {

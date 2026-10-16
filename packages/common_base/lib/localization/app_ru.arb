@@ -125,6 +125,14 @@
   "@kitQuestionYearTo": {
     "description": "QuestionYearPeriodField (S7): подпись поля конца периода (макет AG-0027)."
   },
+  "kitQuestionYearToToday": "По сегодня",
+  "@kitQuestionYearToToday": {
+    "description": "QuestionYearPeriodField (S7, D67): переключатель «по сегодня» — to_year null (ответ клиента 3.5, «с 2022 по сегодняшний день»). Как период долга на S4.4."
+  },
+  "kitQuestionYearToday": "Сегодня",
+  "@kitQuestionYearToday": {
+    "description": "QuestionYearPeriodField (S7, D67): подсказка в выключенном «По год» при «По сегодня» — как на S4.4."
+  },
   "kitQuestionYearHint": "ГГГГ",
   "@kitQuestionYearHint": {
     "description": "QuestionYearPeriodField (S7): подсказка в пустом поле года — четыре цифры (макет AG-0027)."
@@ -1699,10 +1707,6 @@
   "questionsAnswerRequired": "Выберите ответ",
   "@questionsAnswerRequired": {
     "description": "S7: ошибка у карточки после «Продолжить» — ответа нет (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
-  },
-  "questionsAnswerPeriodMissing": "Укажите период или выберите «Не знаю»",
-  "@questionsAnswerPeriodMissing": {
-    "description": "S7: ошибка раскрытия — «Да» без периода (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
   },
   "questionsAnswerPeriodInvalid": "Годы — четыре цифры, не позже {year}. «С года» — не позже «По год»",
   "@questionsAnswerPeriodInvalid": {

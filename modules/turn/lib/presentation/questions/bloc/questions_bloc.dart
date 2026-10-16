@@ -187,7 +187,12 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
       event.questionId,
       AnswerChoice.values(
         current.values,
-        period: AnswerPeriodDraft(from: event.from, to: event.to),
+        // «По сегодня» стирает «По год»: выключили — поле пустое, как на S4.4.
+        period: AnswerPeriodDraft(
+          from: event.from,
+          to: event.toToday ? '' : event.to,
+          toToday: event.toToday,
+        ),
       ),
       isTyping: true,
     );
