@@ -113,7 +113,7 @@ void main() {
       await pumpEventQueue();
 
       expect(bloc.state.tab, SubmissionTab.all);
-      expect(bloc.state.items, hasLength(11));
+      expect(bloc.state.items, hasLength(12));
       await bloc.close();
     });
 

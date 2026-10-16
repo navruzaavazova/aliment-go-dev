@@ -8,8 +8,6 @@ part of 'response_doc_kind.dart';
 
 const _$ResponseDocKindEnumMap = {
   ResponseDocKind.ruling: 'ruling',
-  ResponseDocKind.certificate: 'certificate',
-  ResponseDocKind.notice: 'notice',
   ResponseDocKind.other: 'other',
   ResponseDocKind.unknown: 'unknown',
 };

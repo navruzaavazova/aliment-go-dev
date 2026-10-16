@@ -71,7 +71,10 @@ final QuestionBank fixtureBank = QuestionBank(
       text: 'Что из этого относится к должнику?',
       type: QuestionType.multi,
       options: [
-        QuestionOption(value: 'not_driving', label: 'Не управляет ТС'),
+        QuestionOption(
+          value: 'driving_main_income',
+          label: 'Основной доход — права',
+        ),
         QuestionOption(
           value: 'disabled_debtor',
           label: 'Инвалид I или II группы',

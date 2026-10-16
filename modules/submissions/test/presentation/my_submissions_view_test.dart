@@ -54,7 +54,7 @@ void main() {
 
     expect(find.text(SubmissionsFixture.caseTitle), findsOneWidget);
     expect(find.text('Активные 5'), findsOneWidget);
-    expect(find.text('С ответом 4'), findsOneWidget);
+    expect(find.text('С ответом 5'), findsOneWidget);
     expect(find.text('Все'), findsOneWidget);
     expect(find.text('СРОК ВЫШЕЛ'), findsOneWidget);
     expect(find.text('Отметить подачу'), findsOneWidget);
@@ -64,9 +64,10 @@ void main() {
     harness.whenData(data());
     await harness.pump(tester);
 
-    await tapText(tester, 'С ответом 4');
+    await tapText(tester, 'С ответом 5');
 
     expect(find.text('ОТПИСКА'), findsOneWidget);
+    expect(find.text('УВЕДОМЛЕНИЕ'), findsOneWidget);
     expect(find.text('СРОК ВЫШЕЛ'), findsNothing);
   });
 

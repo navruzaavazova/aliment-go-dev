@@ -64,9 +64,10 @@ class IntakeDraft extends Equatable {
   bool isCompleted(IntakeStep step) => completedSteps.contains(step);
 
   /// Шаг, на котором анкета откроется. Обычно [step], но два возврата:
-  /// - сумма долга обязательна (AG-0024, ответ клиента 17), и черновик,
-  ///   сохранённый дальше S4.4 без неё (дело до AG-0024), открывается
-  ///   на S4.4 — иначе «Готово» на S4.5 увело бы дело дальше без суммы;
+  /// - сумма долга (AG-0024, ответ клиента 17) и регион (D67, ответ
+  ///   клиента 3.2) обязательны, и черновик, сохранённый дальше S4.4 без
+  ///   них (дело до AG-0024 или AG-0028), открывается на S4.4 — иначе
+  ///   «Готово» на S4.5 увело бы дело дальше без них;
   /// - черновик, сохранённый дальше S4.6, когда шага ещё не было (до
   ///   AG-0025), открывается на S4.6 — иначе вопросы группы 1 ушли бы в S7
   ///   и не поместились бы в лимит хода (D64). Шаг пройден — возврата нет,
@@ -74,7 +75,8 @@ class IntakeDraft extends Equatable {
   ///
   /// Сначала S4.4: с него «Дальше» и так ведёт на S4.6.
   IntakeStep get resumeStep {
-    if (_isBeyond(IntakeStep.enforcement) && enforcement.debtAmount == null) {
+    if (_isBeyond(IntakeStep.enforcement) &&
+        (enforcement.debtAmount == null || enforcement.region == null)) {
       return IntakeStep.enforcement;
     }
     if (_isBeyond(IntakeStep.debtor) && !isCompleted(IntakeStep.debtor)) {

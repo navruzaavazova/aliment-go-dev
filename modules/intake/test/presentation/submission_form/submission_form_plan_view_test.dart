@@ -78,6 +78,9 @@ void main() {
     expect(find.text('Дата отправки'), findsOneWidget);
     expect(find.text('Дата вручения'), findsOneWidget);
     expect(find.textContaining('Ответ ждём до'), findsNothing);
+    // Почтой идентификатор обязателен (D67): дата отправки, вручения, он.
+    await tester.enterText(find.byType(EditableText).at(2), '80084512345678');
+    await tester.pumpAndSettle();
 
     await tapText(tester, 'Сохранить подачу');
 

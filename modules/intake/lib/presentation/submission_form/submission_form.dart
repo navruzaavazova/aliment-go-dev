@@ -34,9 +34,10 @@ enum SubmissionField {
 /// вместо «Отказ» — два вида отказа (D59). Отметка из плана ответа не
 /// спрашивает ([asksResponse]): документ только что подан (SPEC AG-0022 §1).
 ///
-/// Реквизиты ответа для жалобы (D65): почтовый идентификатор — почтой;
-/// под «Дата ответа» — вид документа и суть (при отписке и отказе), номер
-/// (при любом ответе). Все необязательны; скрытое уходит `null`.
+/// Реквизиты ответа для жалобы (D65, D67): почтовый идентификатор — почтой,
+/// обязателен; под «Дата ответа» — вид документа и суть списком (при отписке
+/// и отказе), номер (кроме справки), суть текстом у справки и уведомления.
+/// Реквизиты ответа необязательны; скрытое уходит `null`.
 class SubmissionForm extends Equatable {
   const SubmissionForm({
     required this.templateId,
@@ -98,8 +99,8 @@ class SubmissionForm extends Equatable {
       deliveredAt: isPost ? _dateText(submission.deliveredAt) : '',
       trackingNumber: isPost ? submission.trackingNumber ?? '' : '',
       response: switch (submission.response) {
-        // Ответа по существу в форме нет (SPEC §7.1) — ответ не выбран.
-        SubmissionResponse.reply || SubmissionResponse.unknown => null,
+        // Незнакомый ответ (и `reply` до D67) — ответ не выбран.
+        SubmissionResponse.unknown => null,
         final response => response,
       },
       refusalKind: switch (submission.refusalKind) {
@@ -124,11 +125,10 @@ class SubmissionForm extends Equatable {
     );
   }
 
-  /// Виды документа ответа в порядке экрана (ответ клиента 10).
+  /// Виды документа ответа в порядке экрана (ответ клиента 10); справка
+  /// и уведомление — ответы, а не виды (D67).
   static const List<ResponseDocKind> docKinds = <ResponseDocKind>[
     ResponseDocKind.ruling,
-    ResponseDocKind.certificate,
-    ResponseDocKind.notice,
     ResponseDocKind.other,
   ];
 
@@ -239,7 +239,8 @@ class SubmissionForm extends Equatable {
 
   SubmissionAnswer get answer => (response: response, refusalKind: refusalKind);
 
-  /// Ответы в порядке экрана (SPEC §4). `reply` в форме нет (§7.1).
+  /// Ответы в порядке экрана (SPEC §4, ответ клиента 3.7): справка
+  /// и уведомление — перед «Требование выполнено» (D67).
   List<SubmissionAnswer> get answers => <SubmissionAnswer>[
     (response: SubmissionResponse.none, refusalKind: null),
     (response: SubmissionResponse.formalReply, refusalKind: null),
@@ -254,6 +255,8 @@ class SubmissionForm extends Equatable {
       ),
     ] else
       (response: SubmissionResponse.refusal, refusalKind: null),
+    (response: SubmissionResponse.certificate, refusalKind: null),
+    (response: SubmissionResponse.notice, refusalKind: null),
     (response: SubmissionResponse.fulfilled, refusalKind: null),
   ];
 
@@ -264,18 +267,34 @@ class SubmissionForm extends Equatable {
   /// «Почтовый идентификатор» — только почтой.
   bool get showsTrackingNumber => isPost;
 
-  /// «Вид ответа» и «Суть ответа» — при отписке и отказе: у них есть
-  /// документ, на который жалуются.
-  bool get showsDocKindAndEssence =>
+  /// Справка или уведомление — суть у них своими словами, без списка
+  /// и вида документа (ответ клиента 3.7, D67).
+  bool get _isFreeTextAnswer =>
+      response == SubmissionResponse.certificate ||
+      response == SubmissionResponse.notice;
+
+  /// «Вид ответа» — при отписке и отказе: у них есть документ, на который
+  /// жалуются.
+  bool get showsDocKind =>
       response == SubmissionResponse.formalReply ||
       response == SubmissionResponse.refusal;
 
-  /// «Номер документа» — при любом ответе, кроме «Ответа пока нет».
-  bool get showsResponseNumber => showsResponseAt;
+  /// «Суть ответа» списком клиента — там же, где вид.
+  bool get showsEssenceList => showsDocKind;
 
-  /// Текст сути — при сути «Иное».
+  /// «Номер документа» — при любом ответе, кроме «Ответа пока нет»
+  /// и справки: у справки только дата (ответ клиента 3.7).
+  bool get showsResponseNumber =>
+      showsResponseAt && response != SubmissionResponse.certificate;
+
+  /// Текст сути — при сути «Иное» и у справки и уведомления.
   bool get showsResponseEssenceText =>
-      showsDocKindAndEssence && responseEssence == ResponseEssence.other;
+      _isFreeTextAnswer ||
+      showsEssenceList && responseEssence == ResponseEssence.other;
+
+  /// Блок реквизитов под датой ответа — при любом ответе, кроме «Ответа
+  /// пока нет»: у справки в нём только суть.
+  bool get showsResponseDetails => showsResponseAt;
 
   String textOf(SubmissionField field) => switch (field) {
     SubmissionField.submittedAt => submittedAt,
@@ -350,8 +369,9 @@ class SubmissionForm extends Equatable {
 
   /// Ошибки по «Сохранить подачу» в порядке полей (SPEC §5). Скрытые поля
   /// не проверяются: дата вручения лично, дата ответа без ответа. Пустая
-  /// дата вручения почтой — не ошибка: письмо в пути (D63). Реквизиты
-  /// ответа необязательны; идентификатор, если введён, — 14 цифр (D65).
+  /// дата вручения почтой — не ошибка: письмо в пути (D63). Идентификатор
+  /// почтой обязателен, 14 цифр (D67) — и у старой подачи без него, и в
+  /// отметке из плана. Реквизиты ответа необязательны (D65).
   Map<SubmissionField, IntakeError> validate({required DateTime today}) {
     final submittedAtError =
         IntakeInput.dateError(
@@ -411,20 +431,22 @@ class SubmissionForm extends Equatable {
       response: response ?? SubmissionResponse.none,
       responseAt: showsResponseAt ? IntakeInput.date(responseAt) : null,
       refusalKind: isRefusal && isRefusalSplit ? refusalKind : null,
-      responseDocKind: showsDocKindAndEssence ? responseDocKind : null,
+      responseDocKind: showsDocKind ? responseDocKind : null,
       responseNumber: showsResponseNumber ? _nonBlank(responseNumber) : null,
-      responseEssence: showsDocKindAndEssence ? responseEssence : null,
+      responseEssence: showsEssenceList ? responseEssence : null,
       responseEssenceText: showsResponseEssenceText
           ? _nonBlank(responseEssenceText)
           : null,
     );
   }
 
-  /// Идентификатор, если введён, — ровно 14 цифр: письмо в ОСП
-  /// внутреннее, другого формата не бывает (D65).
+  /// Почтой идентификатор обязателен (ответ клиента 3.8, D67) — ровно
+  /// 14 цифр: письмо в ОСП внутреннее, другого формата не бывает (D65).
   IntakeError? _trackingNumberError() {
+    if (!showsTrackingNumber) return null;
+
     final text = trackingNumber.trim();
-    if (!showsTrackingNumber || text.isEmpty) return null;
+    if (text.isEmpty) return IntakeError.trackingNumberMissing;
 
     return _trackingNumberPattern.hasMatch(text)
         ? null

@@ -129,7 +129,7 @@ void main() {
         IntakeStep.enforcement,
         IntakeStep.debtor,
       },
-      enforcement: EnforcementDraft(debtAmount: 100000),
+      enforcement: EnforcementDraft(debtAmount: 100000, region: '77'),
     ),
   );
 
@@ -202,7 +202,7 @@ void main() {
           IntakeStep.writ,
         },
         // Сумма долга обязательна (AG-0024).
-        enforcement: EnforcementDraft(debtAmount: 100000),
+        enforcement: EnforcementDraft(debtAmount: 100000, region: '77'),
       ),
     );
     final router = await pumpToIntake(tester);
@@ -237,7 +237,7 @@ void main() {
           IntakeStep.writ,
           IntakeStep.enforcement,
         },
-        enforcement: EnforcementDraft(debtAmount: 100000),
+        enforcement: EnforcementDraft(debtAmount: 100000, region: '77'),
       ),
     );
     final router = await pumpToIntake(tester);
@@ -310,7 +310,7 @@ void main() {
           IntakeStep.enforcement,
           IntakeStep.debtor,
         },
-        enforcement: EnforcementDraft(debtAmount: 100000),
+        enforcement: EnforcementDraft(debtAmount: 100000, region: '77'),
       ),
     );
     final router = await pumpToIntake(tester);
@@ -401,7 +401,7 @@ void main() {
           IntakeStep.enforcement,
           IntakeStep.debtor,
         },
-        enforcement: EnforcementDraft(debtAmount: 100000),
+        enforcement: EnforcementDraft(debtAmount: 100000, region: '77'),
       ),
     );
     final (_, sync) = (await repository.readForSync())!;
@@ -432,7 +432,7 @@ void main() {
           IntakeStep.enforcement,
           IntakeStep.debtor,
         },
-        enforcement: EnforcementDraft(debtAmount: 100000),
+        enforcement: EnforcementDraft(debtAmount: 100000, region: '77'),
       ),
     );
     final router = await pumpToIntake(tester);

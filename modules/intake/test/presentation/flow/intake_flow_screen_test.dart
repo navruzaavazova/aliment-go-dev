@@ -18,12 +18,12 @@ import '../../support/intake_harness.dart';
 
 /// Анкета одним экраном (D55): шапка и кнопка стоят, меняется тело шага.
 ///
-/// Опорный шаг — S4.4: с одной суммой долга (обязательна, AG-0024) он
-/// проходит «Дальше», следующий — S4.6 «О должнике»; тот проходит пустым,
-/// и за ним — S4.5.
+/// Опорный шаг — S4.4: с суммой долга (обязательна, AG-0024) и регионом
+/// (обязателен, D67) он проходит «Дальше», следующий — S4.6 «О должнике»;
+/// тот проходит пустым, и за ним — S4.5.
 void main() {
   const withDebt = IntakeDraft(
-    enforcement: EnforcementDraft(debtAmount: 100000),
+    enforcement: EnforcementDraft(debtAmount: 100000, region: '77'),
   );
 
   late IntakeHarness harness;
@@ -252,7 +252,7 @@ void main() {
             IntakeStep.enforcement,
           },
         ),
-        fillDebtAmount: false,
+        fillEnforcement: false,
       );
 
       expect(harness.stepOf(tester), IntakeStep.enforcement);
@@ -298,8 +298,11 @@ void main() {
       await harness.pumpStep(
         tester,
         IntakeStep.submissions,
-        draft: const IntakeDraft(completedSteps: beforeDebtorStep),
-        fillDebtAmount: false,
+        draft: const IntakeDraft(
+          completedSteps: beforeDebtorStep,
+          enforcement: EnforcementDraft(region: '77'),
+        ),
+        fillEnforcement: false,
         completeDebtor: false,
       );
       expect(harness.stepOf(tester), IntakeStep.enforcement);

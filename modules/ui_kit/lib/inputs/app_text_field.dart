@@ -45,6 +45,7 @@ class AppTextField extends StatefulWidget {
     this.hint,
     this.state = FieldState.normal,
     this.errorText,
+    this.helperText,
     this.keyboardType,
     this.textInputAction,
     this.prefix,
@@ -69,6 +70,9 @@ class AppTextField extends StatefulWidget {
   static const double defaultHeight = 56;
   static const double _horizontalPadding = 16;
 
+  /// Отступ от коробки до ошибки или подсказки под полем.
+  static const double _belowGap = 6;
+
   /// Промежуток между содержимым и иконками по краям. Публичный: экрану,
   /// который решает, помещается ли значение рядом с суффиксом, нужен тот же
   /// промежуток, что у поля.
@@ -91,6 +95,11 @@ class AppTextField extends StatefulWidget {
   /// Текст ошибки под полем. Показывается, когда он есть, — вне зависимости
   /// от [state]: ошибка без объяснения бесполезна.
   final String? errorText;
+
+  /// Серая подсказка под полем, когда [hint] внутри не помещается: «14 цифр.
+  /// Есть в приложении…». Не ошибка — поле не краснеет; при [errorText]
+  /// не показывается, как у Material: под полем одна строка.
+  final String? helperText;
 
   final TextInputType? keyboardType;
 
@@ -265,11 +274,14 @@ class _AppTextFieldState extends State<AppTextField> {
             ),
           ),
         ),
-        if (widget.errorText != null) ...<Widget>[
-          const SizedBox(height: 6),
+        if (widget.errorText case final error?) ...<Widget>[
+          const SizedBox(height: AppTextField._belowGap),
+          Text(error, style: AlgTypography.hint.copyWith(color: colors.error)),
+        ] else if (widget.helperText case final helper?) ...<Widget>[
+          const SizedBox(height: AppTextField._belowGap),
           Text(
-            widget.errorText ?? '',
-            style: AlgTypography.hint.copyWith(color: colors.error),
+            helper,
+            style: AlgTypography.hint.copyWith(color: colors.onSurfaceMuted),
           ),
         ],
       ],

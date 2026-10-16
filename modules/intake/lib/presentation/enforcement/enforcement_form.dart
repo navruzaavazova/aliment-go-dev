@@ -12,6 +12,10 @@ enum EnforcementField {
   number,
   openedAt,
   closedAt,
+
+  /// Регион — первым в группе ОСП: к нему прокрутка, если он не выбран.
+  /// Поле выбора, текста у него нет.
+  region,
   ospName,
   ospAddress,
   bailiffName,
@@ -30,11 +34,11 @@ enum EnforcementField {
 /// «Окончено» — всё. Смена статуса стирает ввод скрытых полей, а черновик
 /// собирается через `EnforcementDraft.withStatus` (D47).
 ///
-/// Обязательны статус и сумма долга (ответ клиента 17); даты проверяются
-/// по формату и «не позже сегодняшней», сумма — «только цифры». ОСП — два
+/// Обязательны статус, регион (ответ клиента 3.2, D67) и сумма долга (ответ
+/// клиента 17); даты проверяются по формату и «не позже сегодняшней», сумма —
+/// «только цифры». Регион — код из `RuRegions`, при любом статусе. ОСП — два
 /// необязательных поля ручного ввода, название и адрес, при любом статусе;
-/// справочника нет (⏳ Q13, D55). Регион — код из `RuRegions`, необязателен
-/// (⏳ Q55 К2). Пустое уходит как `null`.
+/// справочника нет (⏳ Q13, D55). Пустое уходит как `null`.
 ///
 /// Период долга необязателен, но неполный — ошибка: «по» без «с» — у «с»,
 /// «с» без «по» и без «по сегодня» — у «по». Ветка постановления о расчёте:
@@ -112,8 +116,12 @@ class EnforcementForm extends Equatable
   /// «Проверяли на сайте ФССП?» — да / нет; `unknown` экран не ставит.
   final YesNoUnknown? inFsspDatabase;
 
-  /// Код субъекта РФ; `null` — не выбран.
+  /// Код субъекта РФ; `null` — не выбран, «Дальше» не пустит (D67).
   final String? region;
+
+  /// Сайт управления ФССП региона — «Открыть сайт» у полей ОСП; `null` —
+  /// регион не выбран или его кода нет в `RuRegions`: плашка без кнопки.
+  Uri? get regionSite => FsspRegionSite.url(region);
 
   /// ОСП как введён — название и адрес отдела.
   final String ospName;
@@ -168,6 +176,7 @@ class EnforcementForm extends Equatable
     EnforcementField.ospAddress => ospAddress,
     EnforcementField.bailiffName => bailiffName,
     EnforcementField.ospHeadName => ospHeadName,
+    EnforcementField.region => '',
     EnforcementField.debtAmount => debtAmount,
     EnforcementField.debtPeriodFrom => debtPeriodFrom,
     EnforcementField.debtPeriodTo => debtPeriodTo,
@@ -183,6 +192,8 @@ class EnforcementForm extends Equatable
         EnforcementField.ospAddress => copyWith(ospAddress: value),
         EnforcementField.bailiffName => copyWith(bailiffName: value),
         EnforcementField.ospHeadName => copyWith(ospHeadName: value),
+        // Регион — выбор из списка ([withRegion]), не текст.
+        EnforcementField.region => this,
         EnforcementField.debtAmount => copyWith(debtAmount: value),
         EnforcementField.debtPeriodFrom => copyWith(debtPeriodFrom: value),
         EnforcementField.debtPeriodTo => copyWith(debtPeriodTo: value),
@@ -365,6 +376,7 @@ class EnforcementForm extends Equatable
     return {
       EnforcementField.openedAt: ?openedAtError,
       EnforcementField.closedAt: ?closedAtError,
+      if (region == null) EnforcementField.region: IntakeError.regionMissing,
       EnforcementField.debtAmount: ?IntakeInput.amountError(
         debtAmount,
         whenEmpty: IntakeError.debtAmountRequired,

@@ -94,6 +94,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kitQuestionYearTo => 'По год';
 
   @override
+  String get kitQuestionYearToToday => 'По сегодня';
+
+  @override
+  String get kitQuestionYearToday => 'Сегодня';
+
+  @override
   String get kitQuestionYearHint => 'ГГГГ';
 
   @override
@@ -613,6 +619,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeEnforcementRegionClear => 'Сбросить регион';
 
   @override
+  String get intakeErrorRegionMissing => 'Выберите регион';
+
+  @override
+  String get intakeEnforcementOspBanner =>
+      'Откройте сайт управления ФССП вашего региона (адрес заканчивается на fssp.gov.ru). Меню → «Руководство» → руководство структурных подразделений: название отдела и ФИО начальника. Меню → «Контакты»: адрес и индекс отдела.';
+
+  @override
+  String get intakeEnforcementOspOpenSite => 'Открыть сайт';
+
+  @override
   String get intakeEnforcementDebtPeriodLabel =>
       'Период задолженности · необязательно';
 
@@ -897,6 +913,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionResponseMotivated => 'Мотивированное определение';
 
   @override
+  String get intakeSubmissionResponseCertificate => 'Справка';
+
+  @override
+  String get intakeSubmissionResponseNotice => 'Уведомление';
+
+  @override
   String get intakeSubmissionResponseFulfilled => 'Требование выполнено';
 
   @override
@@ -1006,6 +1028,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionPillMotivated => 'Определение';
 
   @override
+  String get intakeSubmissionPillCertificate => 'Справка';
+
+  @override
+  String get intakeSubmissionPillNotice => 'Уведомление';
+
+  @override
   String get intakeSubmissionPillFulfilled => 'Выполнено';
 
   @override
@@ -1111,12 +1139,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionRejected => 'Не удалось сохранить подачу';
 
   @override
-  String get intakeSubmissionTrackingNumberLabel =>
-      'Почтовый идентификатор · необязательно';
+  String get intakeSubmissionTrackingNumberLabel => 'Почтовый идентификатор';
 
   @override
   String get intakeSubmissionTrackingNumberHint =>
-      '14 цифр с чека или уведомления';
+      '14 цифр. Есть в приложении и на сайте «Почта России», даже если квитанция не сохранилась';
+
+  @override
+  String get intakeErrorTrackingNumberMissing =>
+      'Укажите почтовый идентификатор';
 
   @override
   String get intakeErrorTrackingNumberInvalid => 'Нужно 14 цифр';
@@ -1126,12 +1157,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get intakeSubmissionDocKindRuling => 'Постановление';
-
-  @override
-  String get intakeSubmissionDocKindCertificate => 'Справка';
-
-  @override
-  String get intakeSubmissionDocKindNotice => 'Уведомление';
 
   @override
   String get intakeSubmissionDocKindOther => 'Иной ответ';
@@ -1316,10 +1341,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get questionsAnswerRequired => 'Выберите ответ';
-
-  @override
-  String get questionsAnswerPeriodMissing =>
-      'Укажите период или выберите «Не знаю»';
 
   @override
   String questionsAnswerPeriodInvalid(String year) {
@@ -1977,6 +1998,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String submissionsAnswerCertificate(String date) {
+    return 'справка $date';
+  }
+
+  @override
+  String submissionsAnswerNotice(String date) {
+    return 'уведомление $date';
+  }
+
+  @override
   String submissionsAnswerRefusal(String date) {
     return 'отказ $date';
   }
@@ -2013,7 +2044,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get submissionsStatusFormalReply => 'Отписка';
 
   @override
-  String get submissionsStatusReply => 'Ответ';
+  String get submissionsStatusCertificate => 'Справка';
+
+  @override
+  String get submissionsStatusNotice => 'Уведомление';
 
   @override
   String get submissionsStatusFulfilled => 'Выполнено';
@@ -2095,6 +2129,14 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get submissionsExitFormalReply =>
       'Отписка — основание для жалобы начальнику ОСП.';
+
+  @override
+  String get submissionsExitCertificate =>
+      'Справка — основание для жалобы начальнику ОСП.';
+
+  @override
+  String get submissionsExitNotice =>
+      'Уведомление — основание для жалобы начальнику ОСП.';
 
   @override
   String submissionsExitRefusal(int days) {

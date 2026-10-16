@@ -157,14 +157,39 @@ class SubmissionCardsSection extends StatelessWidget {
         ),
       ),
       const GallerySpecimen(
-        label: 'reply — ОТВЕТ',
+        label: 'closed — справка, выход в плане (D67)',
         child: SubmissionCard(
           title: 'Заявление о ходе производства',
-          subtitle: 'Подано лично 01.07.2026 · ответ 15.07.2026',
+          subtitle: 'Подано лично 01.07.2026 · справка 15.07.2026',
           status: StatusPill(
-            label: 'Ответ',
-            tone: AlgStatusTone.inProgress,
+            label: 'Справка',
+            tone: AlgStatusTone.deadEnd,
             size: StatusPillSize.s28,
+          ),
+          exit: SubmissionCardExit(
+            text:
+                'Справка — основание для жалобы начальнику ОСП. '
+                'Документ добавлен в план.',
+            actionLabel: 'Открыть',
+            onAction: _noop,
+          ),
+          onTap: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'closed — уведомление, выход не в плане (D67)',
+        child: SubmissionCard(
+          title: 'Ходатайство о розыске',
+          subtitle: 'Почтой 01.08.2026 · уведомление 20.08.2026',
+          status: StatusPill(
+            label: 'Уведомление',
+            tone: AlgStatusTone.deadEnd,
+            size: StatusPillSize.s28,
+          ),
+          exit: SubmissionCardExit(
+            text: 'Уведомление — основание для жалобы начальнику ОСП.',
+            actionLabel: 'Открыть',
+            onAction: _noop,
           ),
           onTap: _noop,
         ),

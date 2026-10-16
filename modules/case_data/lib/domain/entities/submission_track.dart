@@ -75,13 +75,10 @@ enum SubmissionTrackState {
   @JsonValue('appeal')
   appeal,
 
-  /// Отписка, отказ без срока или истёкший срок жалобы.
+  /// Отписка, справка, уведомление (D67), отказ без срока или истёкший
+  /// срок жалобы. `reply` удалён из контракта — читается как [unknown].
   @JsonValue('closed')
   closed,
-
-  /// Ответ по существу.
-  @JsonValue('reply')
-  reply,
 
   /// Требование выполнено.
   @JsonValue('fulfilled')

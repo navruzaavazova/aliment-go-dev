@@ -318,11 +318,48 @@ void main() {
       );
     });
 
-    test('«Да» без периода — ArgumentError, запроса нет', () {
+    test('«Да» без периода — period null (D67)', () async {
+      expect(
+        await sent(const {
+          'q5_9': AnswerChoice.values({'yes'}),
+        }),
+        const [
+          QuestionAnswer(
+            questionId: 'q5_9',
+            value: FollowUpAnswerValue(status: 'yes'),
+          ),
+        ],
+      );
+    });
+
+    test('«По сегодня» — to_year null (D67)', () async {
+      expect(
+        await sent(const {
+          'q5_9': AnswerChoice.values(
+            _yes,
+            period: AnswerPeriodDraft(from: '2022', toToday: true),
+          ),
+        }),
+        const [
+          QuestionAnswer(
+            questionId: 'q5_9',
+            value: FollowUpAnswerValue(
+              status: 'yes',
+              period: YearPeriod(fromYear: 2022),
+            ),
+          ),
+        ],
+      );
+    });
+
+    test('период не годами — ArgumentError, запроса нет', () {
       expect(
         () => submit(
           const {
-            'q5_9': AnswerChoice.values({'yes'}),
+            'q5_9': AnswerChoice.values(
+              _yes,
+              period: AnswerPeriodDraft(from: '2024', to: '2022'),
+            ),
           },
           [bank['q5_9']!],
         ),

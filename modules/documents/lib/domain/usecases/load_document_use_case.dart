@@ -15,7 +15,8 @@ import 'package:reference/reference.dart';
 ///   каталог устарел.
 /// - Иначе — что ответил рендер: поля дозаполнения или собранный файл.
 ///   `Plan.missing_fields` не смотрим: он мог устареть. К полям — сайт
-///   ГУФССП по `enforcement.region` дела (`FsspRegionSite`, D65).
+///   ГУФССП по `enforcement.region` дела (`FsspRegionSite`, D65): название
+///   и адрес ГУФССП взыскатель вводит сам, бэкенд их не подставляет (D67).
 /// - У собранного — подача по плану (`PlanSubmissions.latestSince`, D62):
 ///   не раньше дня плана; без `planCreatedAt` подачи нет.
 /// - Документа нет в каталоге — `TemplateNotFoundFailure`: повторять нечего.

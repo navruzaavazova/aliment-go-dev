@@ -158,6 +158,8 @@ void main() {
       expect(AlimonyKind.mixed.wireValue, 'mixed');
       expect(EnforcementStatus.notOpened.wireValue, 'not_opened');
       expect(SubmissionResponse.formalReply.wireValue, 'formal_reply');
+      expect(SubmissionResponse.certificate.wireValue, 'certificate');
+      expect(SubmissionResponse.notice.wireValue, 'notice');
       expect(RefusalKind.unmotivated.wireValue, 'unmotivated');
     });
 

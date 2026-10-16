@@ -78,7 +78,7 @@ const questionBankGroup2Json = <String, dynamic>{
       'text': 'Что из этого относится к должнику?',
       'type': 'multi',
       'options': [
-        {'value': 'not_driving', 'label': 'Не управляет ТС'},
+        {'value': 'driving_main_income', 'label': 'Основной доход — права'},
         {'value': 'none', 'label': 'Ничего из этого', 'exclusive': true},
       ],
       'field': 'debtor_profile.license_exceptions',

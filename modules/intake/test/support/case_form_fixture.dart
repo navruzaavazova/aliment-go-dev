@@ -17,6 +17,7 @@ abstract final class CaseFormFixture {
     submittedAt: DateTime(2026, 9),
     deliveredAt: DateTime(2026, 9, 3),
     channel: SubmissionChannel.post,
+    trackingNumber: '80084512345678',
   );
 
   static final waitingTrack = SubmissionTrack(
@@ -37,6 +38,7 @@ abstract final class CaseFormFixture {
     submittedAt: DateTime(2026, 9),
     deliveredAt: DateTime(2026, 9, 3),
     channel: SubmissionChannel.post,
+    trackingNumber: '80084512345678',
     response: SubmissionResponse.refusal,
     responseAt: DateTime(2026, 9, 10),
   );

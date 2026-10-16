@@ -21,10 +21,12 @@ void main() {
   SubmissionForm post({
     String sent = '14.08.2024',
     String delivered = '19.08.2024',
+    String tracking = '80084512345678',
   }) => fresh()
       .withChannel(SubmissionChannel.post)
       .withText(SubmissionField.submittedAt, sent)
-      .withText(SubmissionField.deliveredAt, delivered);
+      .withText(SubmissionField.deliveredAt, delivered)
+      .withText(SubmissionField.trackingNumber, tracking);
 
   const formalReply = (
     response: SubmissionResponse.formalReply,
@@ -40,11 +42,13 @@ void main() {
       expect(form.showsResponseAt, isFalse);
     });
 
-    test('ответы без «Ответили по существу» — в порядке SPEC §4', () {
+    test('шесть ответов клиента в порядке экрана (D67)', () {
       expect(fresh().answers.map((answer) => answer.response), [
         SubmissionResponse.none,
         SubmissionResponse.formalReply,
         SubmissionResponse.refusal,
+        SubmissionResponse.certificate,
+        SubmissionResponse.notice,
         SubmissionResponse.fulfilled,
       ]);
     });
@@ -62,6 +66,8 @@ void main() {
         RefusalKind.unmotivated,
         RefusalKind.motivated,
         null,
+        null,
+        null,
       ]);
     });
   });
@@ -73,13 +79,18 @@ void main() {
       });
     });
 
-    test('почтой — дата отправки обязательна, вручения может не быть', () {
-      final form = fresh().withChannel(SubmissionChannel.post);
+    test(
+      'почтой — дата отправки и идентификатор обязательны, вручения может не '
+      'быть',
+      () {
+        final form = fresh().withChannel(SubmissionChannel.post);
 
-      expect(form.validate(today: today), {
-        SubmissionField.submittedAt: IntakeError.submittedAtMissing,
-      });
-    });
+        expect(form.validate(today: today), {
+          SubmissionField.submittedAt: IntakeError.submittedAtMissing,
+          SubmissionField.trackingNumber: IntakeError.trackingNumberMissing,
+        });
+      },
+    );
 
     test('почтой без вручения — в пути: delivered_at null (D63)', () {
       final form = post(delivered: '');
@@ -251,6 +262,11 @@ void main() {
       response: SubmissionResponse.fulfilled,
       refusalKind: null,
     );
+    const certificate = (
+      response: SubmissionResponse.certificate,
+      refusalKind: null,
+    );
+    const notice = (response: SubmissionResponse.notice, refusalKind: null);
 
     SubmissionForm refused() => fresh()
         .withText(SubmissionField.submittedAt, '01.09.2026')
@@ -269,16 +285,78 @@ void main() {
 
       expect(none.showsTrackingNumber, isFalse);
       expect(postNone.showsTrackingNumber, isTrue);
-      expect(none.showsDocKindAndEssence, isFalse);
+      expect(none.showsDocKind, isFalse);
+      expect(none.showsEssenceList, isFalse);
       expect(none.showsResponseNumber, isFalse);
-      expect(formal.showsDocKindAndEssence, isTrue);
+      expect(none.showsResponseDetails, isFalse);
+      expect(formal.showsDocKind, isTrue);
+      expect(formal.showsEssenceList, isTrue);
       expect(formal.showsResponseNumber, isTrue);
-      expect(refused().showsDocKindAndEssence, isTrue);
-      expect(done.showsDocKindAndEssence, isFalse);
+      expect(refused().showsDocKind, isTrue);
+      expect(refused().showsEssenceList, isTrue);
+      expect(done.showsDocKind, isFalse);
+      expect(done.showsEssenceList, isFalse);
       expect(done.showsResponseNumber, isTrue);
+      expect(done.showsResponseEssenceText, isFalse);
     });
 
-    test('текст сути — только при «Иное»', () {
+    test('справка — только суть текстом: без номера, вида и списка (D67)', () {
+      final form = fresh().withAnswer(certificate);
+
+      expect(form.showsResponseAt, isTrue);
+      expect(form.showsResponseDetails, isTrue);
+      expect(form.showsResponseNumber, isFalse);
+      expect(form.showsDocKind, isFalse);
+      expect(form.showsEssenceList, isFalse);
+      expect(form.showsResponseEssenceText, isTrue);
+    });
+
+    test('уведомление — номер и суть текстом, без вида и списка (D67)', () {
+      final form = fresh().withAnswer(notice);
+
+      expect(form.showsResponseDetails, isTrue);
+      expect(form.showsResponseNumber, isTrue);
+      expect(form.showsDocKind, isFalse);
+      expect(form.showsEssenceList, isFalse);
+      expect(form.showsResponseEssenceText, isTrue);
+    });
+
+    test('справка стирает номер, вид и список сути; текст остаётся', () {
+      final submission = refused()
+          .withAnswer(certificate)
+          .withText(SubmissionField.responseEssenceText, ' Расчёт позже ')
+          .toSubmission();
+
+      expect(submission.response, SubmissionResponse.certificate);
+      expect(submission.responseAt, DateTime(2026, 9, 10));
+      expect(submission.responseNumber, isNull);
+      expect(submission.responseDocKind, isNull);
+      expect(submission.responseEssence, isNull);
+      expect(submission.responseEssenceText, 'Расчёт позже');
+    });
+
+    test('уведомление стирает вид и список сути; номер и текст остаются', () {
+      final submission = refused().withAnswer(notice).toSubmission();
+
+      expect(submission.response, SubmissionResponse.notice);
+      expect(submission.responseNumber, '77001/26/558812');
+      expect(submission.responseDocKind, isNull);
+      expect(submission.responseEssence, isNull);
+      expect(submission.responseEssenceText, 'Выход запланирован');
+    });
+
+    test('справка и уведомление без сути — проходят', () {
+      final form = fresh()
+          .withText(SubmissionField.submittedAt, '01.09.2026')
+          .withAnswer(certificate)
+          .withText(SubmissionField.responseAt, '10.09.2026');
+
+      expect(form.validate(today: today), isEmpty);
+      expect(form.toSubmission().responseEssenceText, isNull);
+      expect(form.withAnswer(notice).validate(today: today), isEmpty);
+    });
+
+    test('текст сути у отписки и отказа — только при «Иное»', () {
       final other = refused();
 
       expect(other.showsResponseEssenceText, isTrue);
@@ -298,8 +376,6 @@ void main() {
     test('порядок видов и сути — список клиента, «Иное» последним', () {
       expect(SubmissionForm.docKinds, [
         ResponseDocKind.ruling,
-        ResponseDocKind.certificate,
-        ResponseDocKind.notice,
         ResponseDocKind.other,
       ]);
       expect(SubmissionForm.essences, hasLength(8));
@@ -362,26 +438,43 @@ void main() {
       expect(refused().validate(today: today), isEmpty);
     });
 
-    test('идентификатор: почтой 14 цифр — ок, иначе «Нужно 14 цифр»', () {
-      final valid = post().withText(
-        SubmissionField.trackingNumber,
-        '80084512345678',
-      );
-      final short = post().withText(SubmissionField.trackingNumber, '8008');
-      final empty = post().withText(SubmissionField.trackingNumber, '  ');
+    test('идентификатор почтой обязателен: 14 цифр, иначе ошибка (D67)', () {
+      final valid = post();
+      final short = post(tracking: '8008');
+      final empty = post(tracking: '  ');
 
       expect(valid.validate(today: today), isEmpty);
       expect(valid.toSubmission().trackingNumber, '80084512345678');
       expect(short.validate(today: today), {
         SubmissionField.trackingNumber: IntakeError.trackingNumberInvalid,
       });
-      expect(empty.validate(today: today), isEmpty);
-      expect(empty.toSubmission().trackingNumber, isNull);
+      expect(empty.validate(today: today), {
+        SubmissionField.trackingNumber: IntakeError.trackingNumberMissing,
+      });
+    });
+
+    test('правка старой подачи почтой без идентификатора — ошибка', () {
+      final form = SubmissionForm.fromArgs(
+        SubmissionFormArgs.edit(
+          submission: Submission(
+            templateId: CatalogFixture.calc.id,
+            submittedAt: DateTime(2026, 9, 15),
+            deliveredAt: DateTime(2026, 9, 19),
+            channel: SubmissionChannel.post,
+          ),
+          item: CatalogFixture.calc,
+        ),
+        today: today,
+      );
+
+      expect(form.trackingNumber, isEmpty);
+      expect(form.validate(today: today), {
+        SubmissionField.trackingNumber: IntakeError.trackingNumberMissing,
+      });
     });
 
     test('лично — идентификатор не проверяется и уходит null', () {
-      final form = post()
-          .withText(SubmissionField.trackingNumber, '8008')
+      final form = post(tracking: '8008')
           .withChannel(SubmissionChannel.inPerson);
 
       expect(form.validate(today: today), isEmpty);
@@ -477,7 +570,7 @@ void main() {
       expect(form.responseAt, '17.07.2024');
     });
 
-    test('«ответили по существу» — в форме ответа нет, ответ не выбран', () {
+    test('незнакомый ответ (и reply до D67) — ответ не выбран', () {
       final form = SubmissionForm.fromArgs(
         SubmissionFormArgs.edit(
           submission: Submission(
@@ -485,7 +578,7 @@ void main() {
             submittedAt: DateTime(2024, 6),
             deliveredAt: DateTime(2024, 6),
             channel: SubmissionChannel.inPerson,
-            response: SubmissionResponse.reply,
+            response: SubmissionResponse.unknown,
           ),
           item: CatalogFixture.calc,
         ),
@@ -593,11 +686,22 @@ void main() {
       );
     });
 
-    test('почтой без вручения — без ошибок, ответа нет в ошибках', () {
-      final form = fromPlan().withChannel(SubmissionChannel.post);
+    test(
+      'почтой без вручения — только идентификатор, ответа нет в ошибках',
+      () {
+        final form = fromPlan().withChannel(SubmissionChannel.post);
 
-      expect(form.validate(today: today), isEmpty);
-    });
+        expect(form.validate(today: today), {
+          SubmissionField.trackingNumber: IntakeError.trackingNumberMissing,
+        });
+        expect(
+          form
+              .withText(SubmissionField.trackingNumber, '80084512345678')
+              .validate(today: today),
+          isEmpty,
+        );
+      },
+    );
 
     test('дата подачи раньше дня плана — ошибка у поля (ревью)', () {
       final form = fromPlan().withText(
@@ -614,7 +718,8 @@ void main() {
       final form = fromPlan()
           .withChannel(SubmissionChannel.post)
           .withText(SubmissionField.submittedAt, '14.09.2026')
-          .withText(SubmissionField.deliveredAt, '16.09.2026');
+          .withText(SubmissionField.deliveredAt, '16.09.2026')
+          .withText(SubmissionField.trackingNumber, '80084512345678');
 
       expect(form.validate(today: today), {
         SubmissionField.submittedAt: IntakeError.submittedBeforePlan,

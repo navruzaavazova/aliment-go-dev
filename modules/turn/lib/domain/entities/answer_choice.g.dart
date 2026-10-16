@@ -25,7 +25,12 @@ AnswerPeriodDraft _$AnswerPeriodDraftFromJson(Map<String, dynamic> json) =>
     AnswerPeriodDraft(
       from: json['from'] as String? ?? '',
       to: json['to'] as String? ?? '',
+      toToday: json['toToday'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$AnswerPeriodDraftToJson(AnswerPeriodDraft instance) =>
-    <String, dynamic>{'from': instance.from, 'to': instance.to};
+    <String, dynamic>{
+      'from': instance.from,
+      'to': instance.to,
+      'toToday': instance.toToday,
+    };

@@ -8,10 +8,8 @@ enum QuestionAnswerError {
   /// Ответа нет — «Выберите ответ».
   notAnswered,
 
-  /// «Да» без периода — «Укажите период или выберите „Не знаю“».
-  periodMissing,
-
-  /// Период не годами: не четыре цифры, позже текущего года, «с» позже «по».
+  /// Период не годами: не четыре цифры, позже текущего года, «с» позже «по»,
+  /// «по» или «по сегодня» без «с». Пустой период — не ошибка (D67).
   periodInvalid,
 
   /// Обязательное поле `fields` пустое.
@@ -72,20 +70,23 @@ abstract final class AnswerChoiceValidator {
         field.key,
   };
 
-  /// Период как введён → `YearPeriod`; не годами — `null`.
+  /// Период как введён → `YearPeriod` (D67): «с» без «по» — один год,
+  /// «с» и «по сегодня» — `toYear` `null`. Пусто или не годами — `null`:
+  /// что из этого ошибка, решает [validate].
   static YearPeriod? parsePeriod(
     AnswerPeriodDraft? period, {
     required int currentYear,
   }) {
-    if (period == null ||
-        !_year.hasMatch(period.from) ||
-        !_year.hasMatch(period.to)) {
-      return null;
-    }
+    if (period == null || !_year.hasMatch(period.from)) return null;
 
     final from = int.parse(period.from);
+    if (from < _minYear || from > currentYear) return null;
+    if (period.toToday) return YearPeriod(fromYear: from);
+    if (period.to.isEmpty) return YearPeriod(fromYear: from, toYear: from);
+    if (!_year.hasMatch(period.to)) return null;
+
     final to = int.parse(period.to);
-    if (from < _minYear || to > currentYear || from > to) return null;
+    if (to > currentYear || from > to) return null;
 
     return YearPeriod(fromYear: from, toYear: to);
   }
@@ -109,13 +110,13 @@ abstract final class AnswerChoiceValidator {
         : QuestionAnswerError.notAnswered;
   }
 
+  /// Период необязателен (ответ клиента 3.5, D67): пустой — ответ полный,
+  /// введённый — годами.
   static QuestionAnswerError? _periodError(
     AnswerPeriodDraft? period,
     int currentYear,
   ) {
-    if (period == null || period.from.isEmpty || period.to.isEmpty) {
-      return QuestionAnswerError.periodMissing;
-    }
+    if (period == null || period.isEmpty) return null;
 
     return parsePeriod(period, currentYear: currentYear) == null
         ? QuestionAnswerError.periodInvalid

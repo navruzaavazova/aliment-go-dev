@@ -75,11 +75,31 @@ void main() {
     await expectGolden('group2');
   });
 
-  testWidgets('группа 2: ошибки после «Продолжить»', (tester) async {
+  testWidgets('группа 2: «Да» с периодом «по сегодня» (D67)', (tester) async {
     harness.whenRound(
       questions: fixtureGroup2Round,
       choices: const {
-        'q5_9': AnswerChoice.values({'yes'}),
+        'q5_9': AnswerChoice.values(
+          _yes,
+          period: AnswerPeriodDraft(from: '2022', toToday: true),
+        ),
+      },
+    );
+
+    await harness.pump(tester, surfaceSize: const Size(402, 1600));
+
+    await expectGolden('group2_to_today');
+  });
+
+  testWidgets('группа 2: ошибки после «Продолжить»', (tester) async {
+    // «Да» без периода — не ошибка (D67): период перевёрнут.
+    harness.whenRound(
+      questions: fixtureGroup2Round,
+      choices: const {
+        'q5_9': AnswerChoice.values(
+          _yes,
+          period: AnswerPeriodDraft(from: '2024', to: '2022'),
+        ),
       },
     );
 

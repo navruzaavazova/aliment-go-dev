@@ -125,6 +125,14 @@
   "@kitQuestionYearTo": {
     "description": "QuestionYearPeriodField (S7): подпись поля конца периода (макет AG-0027)."
   },
+  "kitQuestionYearToToday": "По сегодня",
+  "@kitQuestionYearToToday": {
+    "description": "QuestionYearPeriodField (S7, D67): переключатель «по сегодня» — to_year null (ответ клиента 3.5, «с 2022 по сегодняшний день»). Как период долга на S4.4."
+  },
+  "kitQuestionYearToday": "Сегодня",
+  "@kitQuestionYearToday": {
+    "description": "QuestionYearPeriodField (S7, D67): подсказка в выключенном «По год» при «По сегодня» — как на S4.4."
+  },
   "kitQuestionYearHint": "ГГГГ",
   "@kitQuestionYearHint": {
     "description": "QuestionYearPeriodField (S7): подсказка в пустом поле года — четыре цифры (макет AG-0027)."
@@ -775,7 +783,7 @@
   },
   "intakeEnforcementRegionLabel": "Регион",
   "@intakeEnforcementRegionLabel": {
-    "description": "S4.4: подпись поля региона — первое поле группы ОСП. Макет AG-0024; обязательность ждёт ⏳ Q55 К2."
+    "description": "S4.4: подпись поля региона — первое поле группы ОСП. Макет AG-0024; обязателен — ответ клиента 3.2 (D67)."
   },
   "intakeEnforcementRegionHint": "Выберите регион",
   "@intakeEnforcementRegionHint": {
@@ -784,6 +792,18 @@
   "intakeEnforcementRegionClear": "Сбросить регион",
   "@intakeEnforcementRegionClear": {
     "description": "S4.4: подпись крестика поля региона для скринридера. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024)."
+  },
+  "intakeErrorRegionMissing": "Выберите регион",
+  "@intakeErrorRegionMissing": {
+    "description": "S4.4 (D67): регион не выбран — обязателен по ответу клиента 3.2. Черновик — ⏳ Q55."
+  },
+  "intakeEnforcementOspBanner": "Откройте сайт управления ФССП вашего региона (адрес заканчивается на fssp.gov.ru). Меню → «Руководство» → руководство структурных подразделений: название отдела и ФИО начальника. Меню → «Контакты»: адрес и индекс отдела.",
+  "@intakeEnforcementOspBanner": {
+    "description": "S4.4 (D67): мини-инструкция у полей ОСП под регионом — текст письма от 14.10.2026 (п. 3.2), одобрен клиентом."
+  },
+  "intakeEnforcementOspOpenSite": "Открыть сайт",
+  "@intakeEnforcementOspOpenSite": {
+    "description": "S4.4 (D67): действие плашки ОСП — сайт управления ФССП выбранного региона во внешнем браузере; без региона кнопки нет. Как «Открыть сайт» на S9, черновик ⏳ Q55."
   },
   "intakeEnforcementDebtPeriodLabel": "Период задолженности · необязательно",
   "@intakeEnforcementDebtPeriodLabel": {
@@ -1137,6 +1157,14 @@
   "@intakeSubmissionResponseMotivated": {
     "description": "Форма подачи S4.5b: refusal + refusal_kind motivated — только 5.35.1 КоАП и 157 УК (D59)."
   },
+  "intakeSubmissionResponseCertificate": "Справка",
+  "@intakeSubmissionResponseCertificate": {
+    "description": "Форма подачи S4.5b: ответ certificate (ответ клиента 3.7 от 14.10.2026, D67)."
+  },
+  "intakeSubmissionResponseNotice": "Уведомление",
+  "@intakeSubmissionResponseNotice": {
+    "description": "Форма подачи S4.5b: ответ notice (ответ клиента 3.7 от 14.10.2026, D67)."
+  },
   "intakeSubmissionResponseFulfilled": "Требование выполнено",
   "@intakeSubmissionResponseFulfilled": {
     "description": "Форма подачи S4.5b: ответ fulfilled."
@@ -1280,6 +1308,14 @@
   "@intakeSubmissionPillMotivated": {
     "description": "S4.5 · пилюля refusal + refusal_kind motivated, тон deadEnd. Нет в словаре статусов — ⏳ Q23."
   },
+  "intakeSubmissionPillCertificate": "Справка",
+  "@intakeSubmissionPillCertificate": {
+    "description": "S4.5 · пилюля ответа certificate, тон deadEnd (D67). Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionPillNotice": "Уведомление",
+  "@intakeSubmissionPillNotice": {
+    "description": "S4.5 · пилюля ответа notice, тон deadEnd (D67). Черновик — ⏳ Q55."
+  },
   "intakeSubmissionPillFulfilled": "Выполнено",
   "@intakeSubmissionPillFulfilled": {
     "description": "S4.5 · пилюля ответа fulfilled, тон done. Нет в словаре статусов — ⏳ Q23."
@@ -1420,13 +1456,17 @@
   "@intakeSubmissionRejected": {
     "description": "S4.5b из S9: тост — 422 не по полям формы, без «Повторить». Черновик — ⏳ Q24 (AG-0022)."
   },
-  "intakeSubmissionTrackingNumberLabel": "Почтовый идентификатор · необязательно",
+  "intakeSubmissionTrackingNumberLabel": "Почтовый идентификатор",
   "@intakeSubmissionTrackingNumberLabel": {
-    "description": "S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами. Черновик — ⏳ Q55."
+    "description": "S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами; обязателен (ответ клиента 3.8, D67)."
   },
-  "intakeSubmissionTrackingNumberHint": "14 цифр с чека или уведомления",
+  "intakeSubmissionTrackingNumberHint": "14 цифр. Есть в приложении и на сайте «Почта России», даже если квитанция не сохранилась",
   "@intakeSubmissionTrackingNumberHint": {
-    "description": "S4.5b (AG-0026): плейсхолдер поля почтового идентификатора. Черновик — ⏳ Q55."
+    "description": "S4.5b (AG-0026, D67): подсказка под полем почтового идентификатора (helperText) — по фразе клиента из ответа 3.8, без ссылки. Черновик — ⏳ Q55."
+  },
+  "intakeErrorTrackingNumberMissing": "Укажите почтовый идентификатор",
+  "@intakeErrorTrackingNumberMissing": {
+    "description": "S4.5b (D67): почтой без идентификатора. Черновик — ⏳ Q55."
   },
   "intakeErrorTrackingNumberInvalid": "Нужно 14 цифр",
   "@intakeErrorTrackingNumberInvalid": {
@@ -1439,14 +1479,6 @@
   "intakeSubmissionDocKindRuling": "Постановление",
   "@intakeSubmissionDocKindRuling": {
     "description": "S4.5b: response_doc_kind ruling (ответ клиента 10)."
-  },
-  "intakeSubmissionDocKindCertificate": "Справка",
-  "@intakeSubmissionDocKindCertificate": {
-    "description": "S4.5b: response_doc_kind certificate (ответ клиента 10)."
-  },
-  "intakeSubmissionDocKindNotice": "Уведомление",
-  "@intakeSubmissionDocKindNotice": {
-    "description": "S4.5b: response_doc_kind notice (ответ клиента 10)."
   },
   "intakeSubmissionDocKindOther": "Иной ответ",
   "@intakeSubmissionDocKindOther": {
@@ -1462,7 +1494,7 @@
   },
   "intakeSubmissionEssenceLabel": "Суть ответа · необязательно",
   "@intakeSubmissionEssenceLabel": {
-    "description": "S4.5b (AG-0026, D65): подпись поля сути ответа — при отписке и отказе. Черновик — ⏳ Q55."
+    "description": "S4.5b (AG-0026, D65): подпись поля сути ответа — списком при отписке и отказе, текстом при справке и уведомлении (D67). Черновик — ⏳ Q55."
   },
   "intakeSubmissionEssenceHint": "Выберите из списка",
   "@intakeSubmissionEssenceHint": {
@@ -1514,7 +1546,7 @@
   },
   "intakeSubmissionEssenceTextHint": "Своими словами, что ответил пристав",
   "@intakeSubmissionEssenceTextHint": {
-    "description": "S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», до 300 символов. Черновик — ⏳ Q55."
+    "description": "S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», у справки и уведомления (D67), до 300 символов. Черновик — ⏳ Q55."
   },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
@@ -1675,10 +1707,6 @@
   "questionsAnswerRequired": "Выберите ответ",
   "@questionsAnswerRequired": {
     "description": "S7: ошибка у карточки после «Продолжить» — ответа нет (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
-  },
-  "questionsAnswerPeriodMissing": "Укажите период или выберите «Не знаю»",
-  "@questionsAnswerPeriodMissing": {
-    "description": "S7: ошибка раскрытия — «Да» без периода (макет AG-0027, D66). Черновик — ⏳ Q59 К6."
   },
   "questionsAnswerPeriodInvalid": "Годы — четыре цифры, не позже {year}. «С года» — не позже «По год»",
   "@questionsAnswerPeriodInvalid": {
@@ -2201,7 +2229,7 @@
   },
   "documentUfsspBanner": "Адрес и руководитель ГУФССП — не те, что у ОСП. Сайт ГУФССП региона (адрес оканчивается на fssp.gov.ru): меню → «Руководство» → «Руководство Главного управления». Адрес — меню → «Контакты» → «Перейти к разделу».",
   "@documentUfsspBanner": {
-    "description": "S9 (AG-0026, D65): плашка над группой полей ГУФССП (notice ufssp_instruction) — сокращённая инструкция клиента (ответ 3). Сокращение — черновик ⏳ Q55."
+    "description": "S9 (AG-0026, D65): плашка над группой полей ГУФССП (notice ufssp_instruction) — сокращённая инструкция клиента (ответ 3); одобрена клиентом (ответ 3.2 от 14.10.2026, D67)."
   },
   "documentUfsspOpenSite": "Открыть сайт",
   "@documentUfsspOpenSite": {
@@ -2397,6 +2425,26 @@
       }
     }
   },
+  "submissionsAnswerCertificate": "справка {date}",
+  "@submissionsAnswerCertificate": {
+    "description": "«Мои подачи» (D67): справка в подзаголовке. Черновик — ⏳ Q55.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
+  "submissionsAnswerNotice": "уведомление {date}",
+  "@submissionsAnswerNotice": {
+    "description": "«Мои подачи» (D67): уведомление в подзаголовке. Черновик — ⏳ Q55.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
   "submissionsAnswerRefusal": "отказ {date}",
   "@submissionsAnswerRefusal": {
     "description": "«Мои подачи» (AG-0023): отказ в подзаголовке.",
@@ -2455,9 +2503,13 @@
   "@submissionsStatusFormalReply": {
     "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
   },
-  "submissionsStatusReply": "Ответ",
-  "@submissionsStatusReply": {
-    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  "submissionsStatusCertificate": "Справка",
+  "@submissionsStatusCertificate": {
+    "description": "«Мои подачи» (D67): статус карточки справки, тон как у отписки (капс поднимает кит). Черновик — ⏳ Q55."
+  },
+  "submissionsStatusNotice": "Уведомление",
+  "@submissionsStatusNotice": {
+    "description": "«Мои подачи» (D67): статус карточки уведомления, тон как у отписки (капс поднимает кит). Черновик — ⏳ Q55."
   },
   "submissionsStatusFulfilled": "Выполнено",
   "@submissionsStatusFulfilled": {
@@ -2584,6 +2636,14 @@
   "submissionsExitFormalReply": "Отписка — основание для жалобы начальнику ОСП.",
   "@submissionsExitFormalReply": {
     "description": "«Мои подачи» (AG-0023): строка-выход «Отписка»."
+  },
+  "submissionsExitCertificate": "Справка — основание для жалобы начальнику ОСП.",
+  "@submissionsExitCertificate": {
+    "description": "«Мои подачи» (D67): строка-выход «Справка» — дальше жалоба начальнику ОСП, как при отписке (ответ клиента 3.7). Черновик — ⏳ Q55."
+  },
+  "submissionsExitNotice": "Уведомление — основание для жалобы начальнику ОСП.",
+  "@submissionsExitNotice": {
+    "description": "«Мои подачи» (D67): строка-выход «Уведомление» — дальше жалоба начальнику ОСП, как при отписке (ответ клиента 3.7). Черновик — ⏳ Q55."
   },
   "submissionsExitRefusal": "{days, plural, one{Жалоба на отказ — в течение {days} рабочего дня.} few{Жалоба на отказ — в течение {days} рабочих дней.} many{Жалоба на отказ — в течение {days} рабочих дней.} other{Жалоба на отказ — в течение {days} рабочих дней.}}",
   "@submissionsExitRefusal": {

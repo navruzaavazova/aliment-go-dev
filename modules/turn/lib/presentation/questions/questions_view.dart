@@ -242,6 +242,7 @@ class _QuestionItem extends StatelessWidget {
     final period = choice?.period;
     final from = period?.from ?? '';
     final to = period?.to ?? '';
+    final toToday = period?.toToday ?? false;
     final followUp = question.supportedFollowUp;
     final kind = switch (question.type) {
       _ when !question.isAnswerable => QuestionCardKind.unsupported,
@@ -306,7 +307,6 @@ class _QuestionItem extends StatelessWidget {
         QuestionAnswerError.nothingSelected =>
           locale.questionsAnswerNothingSelected,
         // У периода и полей строка — под ними, а не под вариантами.
-        QuestionAnswerError.periodMissing ||
         QuestionAnswerError.periodInvalid ||
         QuestionAnswerError.requiredFieldEmpty ||
         null => null,
@@ -316,22 +316,39 @@ class _QuestionItem extends StatelessWidget {
           ? QuestionYearPeriodField(
               from: from,
               to: to,
-              errorText: switch (error) {
-                QuestionAnswerError.periodMissing =>
-                  locale.questionsAnswerPeriodMissing,
-                QuestionAnswerError.periodInvalid =>
-                  locale.questionsAnswerPeriodInvalid('$currentYear'),
-                _ => null,
-              },
+              isToToday: toToday,
+              errorText: error == QuestionAnswerError.periodInvalid
+                  ? locale.questionsAnswerPeriodInvalid('$currentYear')
+                  : null,
               onFromChanged: onEvent == null
                   ? null
                   : (from) => _send(
-                      QuestionPeriodChanged(questionId: id, from: from, to: to),
+                      QuestionPeriodChanged(
+                        questionId: id,
+                        from: from,
+                        to: to,
+                        toToday: toToday,
+                      ),
                     ),
               onToChanged: onEvent == null
                   ? null
                   : (to) => _send(
-                      QuestionPeriodChanged(questionId: id, from: from, to: to),
+                      QuestionPeriodChanged(
+                        questionId: id,
+                        from: from,
+                        to: to,
+                        toToday: toToday,
+                      ),
+                    ),
+              onToTodayChanged: onEvent == null
+                  ? null
+                  : (toToday) => _send(
+                      QuestionPeriodChanged(
+                        questionId: id,
+                        from: from,
+                        to: to,
+                        toToday: toToday,
+                      ),
                     ),
             )
           : null,

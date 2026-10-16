@@ -238,6 +238,18 @@ abstract class AppLocalizations {
   /// **'По год'**
   String get kitQuestionYearTo;
 
+  /// QuestionYearPeriodField (S7, D67): переключатель «по сегодня» — to_year null (ответ клиента 3.5, «с 2022 по сегодняшний день»). Как период долга на S4.4.
+  ///
+  /// In ru, this message translates to:
+  /// **'По сегодня'**
+  String get kitQuestionYearToToday;
+
+  /// QuestionYearPeriodField (S7, D67): подсказка в выключенном «По год» при «По сегодня» — как на S4.4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get kitQuestionYearToday;
+
   /// QuestionYearPeriodField (S7): подсказка в пустом поле года — четыре цифры (макет AG-0027).
   ///
   /// In ru, this message translates to:
@@ -1114,7 +1126,7 @@ abstract class AppLocalizations {
   /// **'Отдел судебных приставов'**
   String get intakeEnforcementOspCaps;
 
-  /// S4.4: подпись поля региона — первое поле группы ОСП. Макет AG-0024; обязательность ждёт ⏳ Q55 К2.
+  /// S4.4: подпись поля региона — первое поле группы ОСП. Макет AG-0024; обязателен — ответ клиента 3.2 (D67).
   ///
   /// In ru, this message translates to:
   /// **'Регион'**
@@ -1131,6 +1143,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сбросить регион'**
   String get intakeEnforcementRegionClear;
+
+  /// S4.4 (D67): регион не выбран — обязателен по ответу клиента 3.2. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите регион'**
+  String get intakeErrorRegionMissing;
+
+  /// S4.4 (D67): мини-инструкция у полей ОСП под регионом — текст письма от 14.10.2026 (п. 3.2), одобрен клиентом.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте сайт управления ФССП вашего региона (адрес заканчивается на fssp.gov.ru). Меню → «Руководство» → руководство структурных подразделений: название отдела и ФИО начальника. Меню → «Контакты»: адрес и индекс отдела.'**
+  String get intakeEnforcementOspBanner;
+
+  /// S4.4 (D67): действие плашки ОСП — сайт управления ФССП выбранного региона во внешнем браузере; без региона кнопки нет. Как «Открыть сайт» на S9, черновик ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть сайт'**
+  String get intakeEnforcementOspOpenSite;
 
   /// S4.4: подпись пары дат периода долга под суммой. Черновик, ⏳ Q55 — у клиента формулировки нет (AG-0024). Формат периода — ⏳ К13.
   ///
@@ -1660,6 +1690,18 @@ abstract class AppLocalizations {
   /// **'Мотивированное определение'**
   String get intakeSubmissionResponseMotivated;
 
+  /// Форма подачи S4.5b: ответ certificate (ответ клиента 3.7 от 14.10.2026, D67).
+  ///
+  /// In ru, this message translates to:
+  /// **'Справка'**
+  String get intakeSubmissionResponseCertificate;
+
+  /// Форма подачи S4.5b: ответ notice (ответ клиента 3.7 от 14.10.2026, D67).
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомление'**
+  String get intakeSubmissionResponseNotice;
+
   /// Форма подачи S4.5b: ответ fulfilled.
   ///
   /// In ru, this message translates to:
@@ -1834,6 +1876,18 @@ abstract class AppLocalizations {
   /// **'Определение'**
   String get intakeSubmissionPillMotivated;
 
+  /// S4.5 · пилюля ответа certificate, тон deadEnd (D67). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справка'**
+  String get intakeSubmissionPillCertificate;
+
+  /// S4.5 · пилюля ответа notice, тон deadEnd (D67). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомление'**
+  String get intakeSubmissionPillNotice;
+
   /// S4.5 · пилюля ответа fulfilled, тон done. Нет в словаре статусов — ⏳ Q23.
   ///
   /// In ru, this message translates to:
@@ -1942,17 +1996,23 @@ abstract class AppLocalizations {
   /// **'Не удалось сохранить подачу'**
   String get intakeSubmissionRejected;
 
-  /// S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами. Черновик — ⏳ Q55.
+  /// S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами; обязателен (ответ клиента 3.8, D67).
   ///
   /// In ru, this message translates to:
-  /// **'Почтовый идентификатор · необязательно'**
+  /// **'Почтовый идентификатор'**
   String get intakeSubmissionTrackingNumberLabel;
 
-  /// S4.5b (AG-0026): плейсхолдер поля почтового идентификатора. Черновик — ⏳ Q55.
+  /// S4.5b (AG-0026, D67): подсказка под полем почтового идентификатора (helperText) — по фразе клиента из ответа 3.8, без ссылки. Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
-  /// **'14 цифр с чека или уведомления'**
+  /// **'14 цифр. Есть в приложении и на сайте «Почта России», даже если квитанция не сохранилась'**
   String get intakeSubmissionTrackingNumberHint;
+
+  /// S4.5b (D67): почтой без идентификатора. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите почтовый идентификатор'**
+  String get intakeErrorTrackingNumberMissing;
 
   /// S4.5b (AG-0026): идентификатор не пустой и не 14 цифр. Черновик — ⏳ Q55.
   ///
@@ -1972,18 +2032,6 @@ abstract class AppLocalizations {
   /// **'Постановление'**
   String get intakeSubmissionDocKindRuling;
 
-  /// S4.5b: response_doc_kind certificate (ответ клиента 10).
-  ///
-  /// In ru, this message translates to:
-  /// **'Справка'**
-  String get intakeSubmissionDocKindCertificate;
-
-  /// S4.5b: response_doc_kind notice (ответ клиента 10).
-  ///
-  /// In ru, this message translates to:
-  /// **'Уведомление'**
-  String get intakeSubmissionDocKindNotice;
-
   /// S4.5b: response_doc_kind other. Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
@@ -2002,7 +2050,7 @@ abstract class AppLocalizations {
   /// **'Например, 77001/26/558812'**
   String get intakeSubmissionNumberHint;
 
-  /// S4.5b (AG-0026, D65): подпись поля сути ответа — при отписке и отказе. Черновик — ⏳ Q55.
+  /// S4.5b (AG-0026, D65): подпись поля сути ответа — списком при отписке и отказе, текстом при справке и уведомлении (D67). Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
   /// **'Суть ответа · необязательно'**
@@ -2080,7 +2128,7 @@ abstract class AppLocalizations {
   /// **'Иное'**
   String get intakeSubmissionEssenceOther;
 
-  /// S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», до 300 символов. Черновик — ⏳ Q55.
+  /// S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», у справки и уведомления (D67), до 300 символов. Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
   /// **'Своими словами, что ответил пристав'**
@@ -2307,12 +2355,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выберите ответ'**
   String get questionsAnswerRequired;
-
-  /// S7: ошибка раскрытия — «Да» без периода (макет AG-0027, D66). Черновик — ⏳ Q59 К6.
-  ///
-  /// In ru, this message translates to:
-  /// **'Укажите период или выберите «Не знаю»'**
-  String get questionsAnswerPeriodMissing;
 
   /// S7: ошибка раскрытия — период не годами: не четыре цифры, позже текущего года, начало позже конца (D66). year — текущий год. Черновик — ⏳ Q59 К6.
   ///
@@ -2932,7 +2974,7 @@ abstract class AppLocalizations {
   /// **'Данные попадут только в этот документ и не сохраняются в приложении.'**
   String get documentPiiBanner;
 
-  /// S9 (AG-0026, D65): плашка над группой полей ГУФССП (notice ufssp_instruction) — сокращённая инструкция клиента (ответ 3). Сокращение — черновик ⏳ Q55.
+  /// S9 (AG-0026, D65): плашка над группой полей ГУФССП (notice ufssp_instruction) — сокращённая инструкция клиента (ответ 3); одобрена клиентом (ответ 3.2 от 14.10.2026, D67).
   ///
   /// In ru, this message translates to:
   /// **'Адрес и руководитель ГУФССП — не те, что у ОСП. Сайт ГУФССП региона (адрес оканчивается на fssp.gov.ru): меню → «Руководство» → «Руководство Главного управления». Адрес — меню → «Контакты» → «Перейти к разделу».'**
@@ -3166,6 +3208,18 @@ abstract class AppLocalizations {
   /// **'ответ {date}'**
   String submissionsAnswerReply(String date);
 
+  /// «Мои подачи» (D67): справка в подзаголовке. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'справка {date}'**
+  String submissionsAnswerCertificate(String date);
+
+  /// «Мои подачи» (D67): уведомление в подзаголовке. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'уведомление {date}'**
+  String submissionsAnswerNotice(String date);
+
   /// «Мои подачи» (AG-0023): отказ в подзаголовке.
   ///
   /// In ru, this message translates to:
@@ -3226,11 +3280,17 @@ abstract class AppLocalizations {
   /// **'Отписка'**
   String get submissionsStatusFormalReply;
 
-  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  /// «Мои подачи» (D67): статус карточки справки, тон как у отписки (капс поднимает кит). Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
-  /// **'Ответ'**
-  String get submissionsStatusReply;
+  /// **'Справка'**
+  String get submissionsStatusCertificate;
+
+  /// «Мои подачи» (D67): статус карточки уведомления, тон как у отписки (капс поднимает кит). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомление'**
+  String get submissionsStatusNotice;
 
   /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
   ///
@@ -3333,6 +3393,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отписка — основание для жалобы начальнику ОСП.'**
   String get submissionsExitFormalReply;
+
+  /// «Мои подачи» (D67): строка-выход «Справка» — дальше жалоба начальнику ОСП, как при отписке (ответ клиента 3.7). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справка — основание для жалобы начальнику ОСП.'**
+  String get submissionsExitCertificate;
+
+  /// «Мои подачи» (D67): строка-выход «Уведомление» — дальше жалоба начальнику ОСП, как при отписке (ответ клиента 3.7). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомление — основание для жалобы начальнику ОСП.'**
+  String get submissionsExitNotice;
 
   /// «Мои подачи» (AG-0023): строка-выход «Отказ».
   ///

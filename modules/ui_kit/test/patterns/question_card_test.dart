@@ -197,6 +197,44 @@ void main() {
       expect(find.text('ГГГГ'), findsNWidgets(2));
     });
 
+    testWidgets('«По сегодня»: строка переключает, «По год» выключено (D67)', (
+      tester,
+    ) async {
+      final toToday = <bool>[];
+      await pumpKit(
+        tester,
+        QuestionYearPeriodField(
+          from: '2022',
+          to: '',
+          onFromChanged: (_) {},
+          onToChanged: (_) {},
+          onToTodayChanged: toToday.add,
+        ),
+      );
+
+      expect(find.byType(AppSwitch), findsOneWidget);
+      await tester.tap(find.text('По сегодня'));
+      expect(toToday, [true]);
+
+      await pumpKit(
+        tester,
+        QuestionYearPeriodField(
+          from: '2022',
+          to: '',
+          isToToday: true,
+          onFromChanged: (_) {},
+          onToChanged: (_) {},
+          onToTodayChanged: toToday.add,
+        ),
+      );
+
+      expect(find.text('Сегодня'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).enabled,
+        isFalse,
+      );
+    });
+
     testWidgets('ошибка — оба поля в ошибке и строка', (tester) async {
       await pumpKit(
         tester,

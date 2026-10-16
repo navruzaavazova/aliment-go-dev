@@ -78,9 +78,10 @@ extension TurnMapper on TurnResponse {
       final period = map['period'];
       if (status is! String) return null;
       if (period == null) return FollowUpAnswerValue(status: status);
+      // `to_year` `null` — «по сегодня» (D67).
       if (period is! Map<String, Object?> ||
           period['from_year'] is! int ||
-          period['to_year'] is! int) {
+          period['to_year'] is! int?) {
         return null;
       }
 

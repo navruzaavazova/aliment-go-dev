@@ -131,17 +131,18 @@ class SubmissionFormBloc
         );
       case SubmissionFormAnswerSelectedEvent(:final answer):
         final next = form.withAnswer(answer);
+        // Ошибки скрытых ответом полей уходят вместе с полями.
         final errors = state.without(SubmissionField.response);
-        if (!next.showsResponseAt) {
-          errors
-            ..remove(SubmissionField.responseAt)
-            ..remove(SubmissionField.responseNumber);
+        if (!next.showsResponseAt) errors.remove(SubmissionField.responseAt);
+        if (!next.showsResponseNumber) {
+          errors.remove(SubmissionField.responseNumber);
         }
-        if (!next.showsDocKindAndEssence) {
-          errors
-            ..remove(SubmissionField.responseDocKind)
-            ..remove(SubmissionField.responseEssence)
-            ..remove(SubmissionField.responseEssenceText);
+        if (!next.showsDocKind) errors.remove(SubmissionField.responseDocKind);
+        if (!next.showsEssenceList) {
+          errors.remove(SubmissionField.responseEssence);
+        }
+        if (!next.showsResponseEssenceText) {
+          errors.remove(SubmissionField.responseEssenceText);
         }
         emit(
           state.copyWith(

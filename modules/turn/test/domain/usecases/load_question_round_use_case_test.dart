@@ -212,7 +212,7 @@ void main() {
           // Период под «Нет».
           'q5_9': AnswerChoice.values({'no'}, period: period),
           // «Ничего из этого» вместе с вариантом.
-          'q5_13': AnswerChoice.values({'none', 'not_driving'}),
+          'q5_13': AnswerChoice.values({'none', 'driving_main_income'}),
         }),
         isEmpty,
       );

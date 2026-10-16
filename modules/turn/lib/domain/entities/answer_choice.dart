@@ -78,22 +78,26 @@ class AnswerChoice extends Equatable {
 }
 
 /// Период раскрытия как введён: «С года» и «По год» — сырой текст,
-/// недописанный год тоже хранится черновиком. В `YearPeriod` его превращает
-/// `AnswerChoiceValidator` при отправке.
+/// недописанный год тоже хранится черновиком; «По сегодня» — [toToday],
+/// «По год» при нём пустое (D67). В `YearPeriod` его превращает
+/// `AnswerChoiceValidator` при отправке. Черновик до AG-0028 ключа
+/// `toToday` не знает — читается выключенным.
 @JsonSerializable()
 class AnswerPeriodDraft extends Equatable {
-  const AnswerPeriodDraft({this.from = '', this.to = ''});
+  const AnswerPeriodDraft({this.from = '', this.to = '', this.toToday = false});
 
   factory AnswerPeriodDraft.fromJson(Map<String, dynamic> json) =>
       _$AnswerPeriodDraftFromJson(json);
 
   final String from;
   final String to;
+  final bool toToday;
 
-  bool get isEmpty => from.isEmpty && to.isEmpty;
+  /// Ничего не введено и «По сегодня» выключено — периода нет (D67).
+  bool get isEmpty => from.isEmpty && to.isEmpty && !toToday;
 
   Map<String, dynamic> toJson() => _$AnswerPeriodDraftToJson(this);
 
   @override
-  List<Object?> get props => [from, to];
+  List<Object?> get props => [from, to, toToday];
 }

@@ -497,6 +497,10 @@ paths:
         `processing` сразу помечает его будущий план устаревшим. Элемент
         `submissions[]` с `id` сохраняет его, без `id` — сервер присваивает новый
         (AG-0023, D63): подачи из анкеты получают `id` так же, как отмеченные с S9.
+        Обязательность `submissions[].tracking_number` при `post` (D67) здесь **не**
+        проверяется — только формат `^\d{14}$`, если он прислан: массив приходит целиком,
+        и старая подача почтой без идентификатора не должна ронять сохранение анкеты.
+        Обязательность проверяют форма S4.5b, `addSubmission` и `updateSubmission`.
       requestBody:
         required: true
         content:
@@ -535,7 +539,7 @@ paths:
         подача «в пути», срок не идёт, дату вручения добавляют потом через
         `updateSubmission` (AG-0023, пересмотр D62). Вход и с S9, и с «Мои подачи»
         (S4.5a → S4.5b). `422` — `template_id` нет в каталоге, лично без `delivered_at`,
-        дата позже сегодня или вручение раньше отправки;
+        почтой без `tracking_number` (D67), дата позже сегодня или вручение раньше отправки;
         `detail.fields` — пути полей. Ключа идемпотентности нет: от двойного тапа
         защищает кнопка в загрузке. Ответ — дело целиком: S8, S9 и «Мои подачи» берут
         из него `facts.submissions` и `submission_tracks` без отдельного `getCase`.
@@ -573,10 +577,10 @@ paths:
         ответ, вид отказа. `id` — из пути, в теле игнорируется. Валидация — как
         у `addSubmission` плюс правила ответа AG-0019 (`response_at` при ответе,
         `refusal_kind` только при `refusal`). План становится устаревшим
-        (`plan_status: stale`), **только если** ответ сменился на `formal_reply` или
-        `refusal`: по нему нужен документ-выход, а перестройки плана по ответу пока
-        нет — человек перезапускает разбор сам. Даты, канал, `reply`, `fulfilled`
-        план не трогают (D62). `404` — нет дела или подачи.
+        (`plan_status: stale`), **только если** ответ сменился на `formal_reply`,
+        `refusal`, `certificate` или `notice`: по нему нужен документ-выход, а перестройки
+        плана по ответу пока нет — человек перезапускает разбор сам. Даты, канал,
+        `fulfilled` план не трогают (D62, D67). `404` — нет дела или подачи.
       requestBody:
         required: true
         content:
@@ -1136,12 +1140,15 @@ components:
       type: object
       description: >
         Период годами «2022–2024» — раскрытие вопросов о больничных и вычетах (ответ клиента 7
-        от 11.10.2026; AG-0027, D66). Один год — `from_year` = `to_year`; «по сегодня» нет
-        (⏳ Q59 К3).
+        от 11.10.2026; AG-0027, D66). Один год — `from_year` = `to_year`; «по сегодня» —
+        `to_year: null` (ответ клиента 3.5 от 14.10.2026; AG-0028, D67).
       required: [from_year, to_year]
       properties:
-        from_year: { type: integer, minimum: 1900 }
-        to_year: { type: integer, minimum: 1900, description: "Не меньше `from_year`, не позже текущего года." }
+        from_year: { type: integer, minimum: 1900, description: "Не позже текущего года." }
+        to_year:
+          type: [integer, 'null']
+          minimum: 1900
+          description: "Не меньше `from_year`, не позже текущего года; `null` — по сегодня."
       additionalProperties: false
     FollowUpAnswer:
       type: object
@@ -1233,14 +1240,15 @@ components:
         submission_id: { type: string, format: uuid, x-pii: false }
         state:
           type: string
-          enum: [waiting, check, overdue, in_transit, appeal, closed, reply, fulfilled, sent]
+          enum: [waiting, check, overdue, in_transit, appeal, closed, fulfilled, sent]
           x-pii: false
           description: >
             `waiting` — ждём ответа, срок идёт; `check` — проверка по 157 УК;
             `overdue` — срок вышел, ответа нет; `in_transit` — почтой, вручения нет;
-            `appeal` — отказ или определение, идёт срок жалобы; `closed` — отписка,
-            отказ без срока или истёкший срок жалобы; `reply` — ответ по существу;
-            `fulfilled` — выполнено; `sent` — второстепенный адресат, сроки не отслеживаем.
+            `appeal` — отказ или определение, идёт срок жалобы; `closed` — отписка, справка,
+            уведомление, отказ без срока или истёкший срок жалобы; у отписки, справки
+            и уведомления выход — `complaint_osp_head` (D67); `fulfilled` — выполнено;
+            `sent` — второстепенный адресат, сроки не отслеживаем. `reply` удалён (D67).
         deadline_kind:
           type: string
           enum: [working_days, calendar_days, none]
@@ -1394,7 +1402,10 @@ components:
             region:
               type: [string, 'null']
               x-pii: false
-              description: Код региона, например `77`; уходит в модель.
+              description: >
+                Код региона, например `77`; уходит в модель. Обязателен в анкете (S4.4, ответ
+                клиента 3.2 от 14.10.2026; D67); `null` — только у дел, заведённых до AG-0028:
+                клиент возвращает такое дело на S4.4.
             osp:
               type: object
               properties:
@@ -1404,8 +1415,9 @@ components:
               type: object
               description: >
                 ГУФССП региона — адресат жалобы 2-го уровня и заявления о служебной проверке
-                (ответ клиента 3). Название подставляет бэкенд по `region`; без региона — просит
-                полем `missing_fields` на S9, как адрес (AG-0026, D65).
+                (ответ клиента 3). Название и адрес вводит взыскатель на S9 полями
+                `missing_fields` с плашкой `ufssp_instruction`; бэкенд название по `region`
+                не подставляет (ответ клиента 3.2 от 14.10.2026; пересмотр D65 в D67).
               properties:
                 name: { type: [string, 'null'], x-pii: true }
                 address: { type: [string, 'null'], x-pii: true }
@@ -1641,9 +1653,13 @@ components:
               channel: { type: string, enum: [in_person, post], x-pii: false }
               response:
                 type: string
-                enum: [none, reply, refusal, formal_reply, fulfilled]
+                enum: [none, refusal, formal_reply, certificate, notice, fulfilled]
                 default: none
                 x-pii: false
+                description: >
+                  Ответ пристава: нет ответа · отказ · отписка · справка · уведомление · выполнено.
+                  Справка и уведомление ведут трек как отписка — `closed`, выход
+                  `complaint_osp_head` (ответ клиента 3.7 от 14.10.2026; D67). `reply` удалён.
               response_at: { type: [string, 'null'], format: date, x-pii: false }
               refusal_kind:
                 type: [string, 'null']
@@ -1658,23 +1674,25 @@ components:
                 pattern: '^\d{14}$'
                 x-pii: true
                 description: >
-                  Почтовый идентификатор отправления — только при `channel = post`, 14 цифр,
-                  необязателен; подставляется в жалобу, в модель не уходит (AG-0026, D65).
+                  Почтовый идентификатор отправления — при `channel = post` обязателен, 14 цифр;
+                  при `in_person` — `null`. Подставляется в жалобу, в модель не уходит (AG-0026,
+                  D65; обязателен — ответ клиента 3.8 от 14.10.2026, D67).
               response_doc_kind:
                 type: [string, 'null']
-                enum: [ruling, certificate, notice, other, null]
+                enum: [ruling, other, null]
                 x-pii: false
                 description: >
-                  Вид документа ответа пристава: постановление · справка · уведомление · иной ответ.
-                  Только при `response` `formal_reply` или `refusal`, иначе `null`; уходит в модель
-                  (AG-0026, D65, ответ клиента 10).
+                  Вид документа ответа пристава: постановление · иной ответ. Только при `response`
+                  `formal_reply` или `refusal`, иначе `null`; уходит в модель (AG-0026, D65, ответ
+                  клиента 10). Справка и уведомление — значения `response` (D67).
               response_number:
                 type: [string, 'null']
                 maxLength: 50
                 x-pii: true
                 description: >
-                  Номер документа ответа — при любом `response`, кроме `none`; в жалобу
-                  «Постановление № … от … — отказ в …». В модель не уходит (AG-0026, D65).
+                  Номер документа ответа — при `response` `formal_reply`, `refusal`, `notice`,
+                  `fulfilled`, иначе `null`: у справки номера нет (ответ клиента 3.7, D67).
+                  В жалобу «Постановление № … от … — отказ в …». В модель не уходит (AG-0026, D65).
               response_essence:
                 type: [string, 'null']
                 enum: [refuse_debt_calc, refuse_account_arrest, refuse_special_right_limit,
@@ -1691,8 +1709,9 @@ components:
                 maxLength: 300
                 x-pii: true
                 description: >
-                  Суть ответа своими словами — только при `response_essence = other`, иначе `null`;
-                  пустой текст при «иное» допустим. В модель не уходит (AG-0026, D65, Q22).
+                  Суть ответа своими словами — при `response_essence = other`, а также при
+                  `response` `certificate` и `notice` (списка сути у них нет, D67), иначе `null`;
+                  пустой текст допустим. В модель не уходит (AG-0026, D65, Q22).
         situation:
           type: object
           properties:

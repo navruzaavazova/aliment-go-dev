@@ -24,6 +24,8 @@ class _MockSaveDraft extends Mock implements SaveAnswersDraftUseCase {}
 
 class _MockSubmit extends Mock implements SubmitAnswersUseCase {}
 
+const _yes = {'yes'};
+
 void main() {
   late _MockLoadRound loadRound;
   late _MockSaveDraft saveDraft;
@@ -474,19 +476,25 @@ void main() {
       '«Ничего из этого» снимает остальные, любой вариант — его',
       build: build,
       seed: () => loaded2(const {
-        'q5_13': AnswerChoice.values({'not_driving', 'disabled_debtor'}),
+        'q5_13': AnswerChoice.values({
+          'driving_main_income',
+          'disabled_debtor',
+        }),
       }),
       act: (bloc) => bloc
         ..add(const QuestionMultiToggled(questionId: 'q5_13', value: 'none'))
         ..add(
-          const QuestionMultiToggled(questionId: 'q5_13', value: 'not_driving'),
+          const QuestionMultiToggled(
+            questionId: 'q5_13',
+            value: 'driving_main_income',
+          ),
         ),
       expect: () => [
         loaded2(const {
           'q5_13': AnswerChoice.values({'none'}),
         }),
         loaded2(const {
-          'q5_13': AnswerChoice.values({'not_driving'}),
+          'q5_13': AnswerChoice.values({'driving_main_income'}),
         }),
       ],
     );
@@ -518,13 +526,51 @@ void main() {
         'q5_9': QuestionAnswerError.notAnswered,
         'q5_13': QuestionAnswerError.nothingSelected,
       });
+      // Период необязателен (D67): «Да» без него — ответ полный.
       expect(
         loaded2(const {
           'q5_9': AnswerChoice.values({'yes'}),
         }).errors['q5_9'],
-        QuestionAnswerError.periodMissing,
+        isNull,
       );
     });
+
+    blocTest<QuestionsBloc, QuestionsState>(
+      '«По сегодня» стирает «По год», выключение оставляет его пустым (D67)',
+      build: build,
+      seed: () => loaded2(const {
+        'q5_9': AnswerChoice.values(
+          _yes,
+          period: AnswerPeriodDraft(from: '2022', to: '2024'),
+        ),
+      }),
+      act: (bloc) => bloc
+        ..add(
+          const QuestionPeriodChanged(
+            questionId: 'q5_9',
+            from: '2022',
+            to: '2024',
+            toToday: true,
+          ),
+        )
+        ..add(
+          const QuestionPeriodChanged(questionId: 'q5_9', from: '2022', to: ''),
+        ),
+      expect: () => [
+        loaded2(const {
+          'q5_9': AnswerChoice.values(
+            _yes,
+            period: AnswerPeriodDraft(from: '2022', toToday: true),
+          ),
+        }),
+        loaded2(const {
+          'q5_9': AnswerChoice.values(
+            _yes,
+            period: AnswerPeriodDraft(from: '2022'),
+          ),
+        }),
+      ],
+    );
 
     test('ввод пишется в черновик с задержкой, нажатие — сразу', () async {
       final bloc = build()

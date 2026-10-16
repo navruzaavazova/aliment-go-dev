@@ -218,6 +218,13 @@ void main() {
               'question_id': 'q5_10',
               'value': {'status': 'no', 'period': null},
             },
+            {
+              'question_id': 'q5_11',
+              'value': {
+                'status': 'yes',
+                'period': {'from_year': 2022, 'to_year': null},
+              },
+            },
           ],
         }),
         const AnswersTurnInput([
@@ -238,6 +245,14 @@ void main() {
           QuestionAnswer(
             questionId: 'q5_10',
             value: FollowUpAnswerValue(status: 'no'),
+          ),
+          // «По сегодня» — to_year null (D67).
+          QuestionAnswer(
+            questionId: 'q5_11',
+            value: FollowUpAnswerValue(
+              status: 'yes',
+              period: YearPeriod(fromYear: 2022),
+            ),
           ),
         ]),
       );

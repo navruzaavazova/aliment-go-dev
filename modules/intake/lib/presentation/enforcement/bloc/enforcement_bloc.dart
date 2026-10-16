@@ -89,7 +89,10 @@ class EnforcementBloc extends BaseBloc<EnforcementEvent, EnforcementState>
       case EnforcementFsspCheckedChangedEvent(:final answer):
         _keep(emit, state.copyWith(form: form.withFsspChecked(answer)));
       case EnforcementRegionChangedEvent(:final code):
-        _keep(emit, state.copyWith(form: form.withRegion(code)));
+        _keep(
+          emit,
+          state.edited(form.withRegion(code), field: EnforcementField.region),
+        );
       case EnforcementPeriodToTodayChangedEvent(:final isToToday):
         _keep(
           emit,

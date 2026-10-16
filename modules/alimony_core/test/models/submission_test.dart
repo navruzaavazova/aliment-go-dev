@@ -81,15 +81,65 @@ void _responseDetailsTests() {
         'submitted_at': '2026-09-03',
         'channel': 'in_person',
         'response': 'formal_reply',
-        'response_doc_kind': 'certificate',
+        'response_doc_kind': 'other',
         'response_essence': 'other',
         'response_essence_text': 'Выход по адресу запланирован',
       });
 
-      expect(other.responseDocKind, ResponseDocKind.certificate);
+      expect(other.responseDocKind, ResponseDocKind.other);
       expect(other.responseEssence, ResponseEssence.other);
       expect(other.responseEssenceText, 'Выход по адресу запланирован');
     });
+
+    test('справка и уведомление — значения response, суть текстом (D67)', () {
+      final certificate = Submission.fromJson(const {
+        'template_id': 'pet_debt_calc',
+        'submitted_at': '2026-09-03',
+        'channel': 'in_person',
+        'response': 'certificate',
+        'response_at': '2026-10-02',
+        'response_essence_text': 'Расчёт будет позже',
+      });
+      final notice = Submission.fromJson(const {
+        'template_id': 'pet_debt_calc',
+        'submitted_at': '2026-09-03',
+        'channel': 'in_person',
+        'response': 'notice',
+        'response_at': '2026-10-02',
+        'response_number': '77001/26/1',
+      });
+
+      expect(certificate.response, SubmissionResponse.certificate);
+      expect(certificate.responseEssenceText, 'Расчёт будет позже');
+      expect(certificate.toJson()['response'], 'certificate');
+      expect(notice.response, SubmissionResponse.notice);
+      expect(notice.responseNumber, '77001/26/1');
+      expect(notice.toJson()['response'], 'notice');
+    });
+
+    test(
+      'старые reply и вид документа certificate | notice → unknown (D67)',
+      () {
+        final parsed = Submission.fromJson(const {
+          'template_id': 'pet_debt_calc',
+          'submitted_at': '2026-09-03',
+          'channel': 'in_person',
+          'response': 'reply',
+          'response_doc_kind': 'certificate',
+        });
+        final notice = Submission.fromJson(const {
+          'template_id': 'pet_debt_calc',
+          'submitted_at': '2026-09-03',
+          'channel': 'in_person',
+          'response': 'formal_reply',
+          'response_doc_kind': 'notice',
+        });
+
+        expect(parsed.response, SubmissionResponse.unknown);
+        expect(parsed.responseDocKind, ResponseDocKind.unknown);
+        expect(notice.responseDocKind, ResponseDocKind.unknown);
+      },
+    );
 
     test('старая подача без новых полей читается, поля — null', () {
       final parsed = Submission.fromJson(const {
@@ -120,7 +170,7 @@ void _responseDetailsTests() {
       expect(parsed.responseEssence, ResponseEssence.unknown);
       expect(ResponseDocKind.unknown.wireValue, isNull);
       expect(ResponseEssence.unknown.wireValue, isNull);
-      expect(ResponseDocKind.notice.wireValue, 'notice');
+      expect(ResponseDocKind.ruling.wireValue, 'ruling');
       expect(ResponseEssence.refuseSearch.wireValue, 'refuse_search');
     });
   });

@@ -31,15 +31,16 @@ void main() {
 
     test('«С ответом»: по дате ответа, новые сверху', () {
       expect(ids(data.answered), [
+        SubmissionsFixture.id(12), // уведомление 20.09
         SubmissionsFixture.id(6), // отписка 15.09
         SubmissionsFixture.id(7), // отказ 01.09
-        SubmissionsFixture.id(8), // ответ 25.08
+        SubmissionsFixture.id(8), // справка 25.08
         SubmissionsFixture.id(9), // выполнено 01.08
       ]);
     });
 
     test('«Все»: все подачи, включая sent и unknown, по дате подачи', () {
-      expect(data.all, hasLength(11));
+      expect(data.all, hasLength(12));
       final dates = [for (final i in data.all) i.submission.submittedAt];
       expect(dates, [...dates]..sort((a, b) => b.compareTo(a)));
       expect(

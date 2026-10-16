@@ -8,7 +8,7 @@ part of 'year_period.dart';
 
 YearPeriod _$YearPeriodFromJson(Map<String, dynamic> json) => YearPeriod(
   fromYear: (json['from_year'] as num).toInt(),
-  toYear: (json['to_year'] as num).toInt(),
+  toYear: (json['to_year'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$YearPeriodToJson(YearPeriod instance) =>

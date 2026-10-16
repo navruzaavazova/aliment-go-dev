@@ -162,15 +162,43 @@ abstract final class SubmissionsFixture {
     ),
   );
 
-  static final reply = (
+  /// Справка — трек как у отписки: `closed`, выход — жалоба начальнику
+  /// ОСП (D67).
+  static final certificate = (
     submission(
       8,
       'pet_base_mock_01',
       DateTime(2026, 8, 5),
-      response: SubmissionResponse.reply,
+      response: SubmissionResponse.certificate,
       responseAt: DateTime(2026, 8, 25),
     ),
-    track(8, SubmissionTrackState.reply, kind: TrackDeadlineKind.none),
+    track(
+      8,
+      SubmissionTrackState.closed,
+      kind: TrackDeadlineKind.none,
+      from: null,
+      total: null,
+      exit: complaint,
+    ),
+  );
+
+  /// Уведомление — как справка (D67).
+  static final notice = (
+    submission(
+      12,
+      'pet_base_mock_02',
+      DateTime(2026, 9, 2),
+      response: SubmissionResponse.notice,
+      responseAt: DateTime(2026, 9, 20),
+    ),
+    track(
+      12,
+      SubmissionTrackState.closed,
+      kind: TrackDeadlineKind.none,
+      from: null,
+      total: null,
+      exit: complaint,
+    ),
   );
 
   static final fulfilled = (
@@ -208,10 +236,11 @@ abstract final class SubmissionsFixture {
     appeal,
     formalReply,
     expired,
-    reply,
+    certificate,
     fulfilled,
     sent,
     unknown,
+    notice,
   ];
 
   static Case caseEntity([List<(Submission, SubmissionTrack)>? pairs]) {

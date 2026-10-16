@@ -108,27 +108,31 @@ void main() {
         expect(session.formOf<EnforcementForm>()?.ospAddress, 'Москва'),
   );
 
-  test('шаг с одной суммой проходит «Дальше» — статус по умолчанию', () async {
-    when(() => mocks.saveStep(any()))
-        .thenAnswer((_) async => const Result<AppFailure, void>.success(null));
-    session.keep(const EnforcementForm(debtAmount: '1'));
-    final bloc = build();
-    final commands = recordCommands(bloc);
+  test(
+    'шаг с суммой и регионом проходит «Дальше» — статус по умолчанию',
+    () async {
+      when(
+        () => mocks.saveStep(any()),
+      ).thenAnswer((_) async => const Result<AppFailure, void>.success(null));
+      session.keep(const EnforcementForm(region: '77', debtAmount: '1'));
+      final bloc = build();
+      final commands = recordCommands(bloc);
 
-    bloc.add(const EnforcementSubmittedEvent());
-    await pumpEventQueue();
+      bloc.add(const EnforcementSubmittedEvent());
+      await pumpEventQueue();
 
-    final params =
-        verify(() => mocks.saveStep(captureAny())).captured.single
-            as SaveIntakeStepParams;
-    expect(params.step, IntakeStep.enforcement);
-    expect(params.draft.enforcement.status, EnforcementStatus.active);
-    expect(commands.single, isA<IntakeStepSavedCommand>());
-    await bloc.close();
-  });
+      final params =
+          verify(() => mocks.saveStep(captureAny())).captured.single
+              as SaveIntakeStepParams;
+      expect(params.step, IntakeStep.enforcement);
+      expect(params.draft.enforcement.status, EnforcementStatus.active);
+      expect(commands.single, isA<IntakeStepSavedCommand>());
+      await bloc.close();
+    },
+  );
 
   test('«Дальше» с неверной суммой — прокрутка к ней', () async {
-    session.keep(const EnforcementForm(debtAmount: '15к'));
+    session.keep(const EnforcementForm(region: '77', debtAmount: '15к'));
     final bloc = build();
     final commands = recordCommands(bloc);
 
@@ -146,6 +150,7 @@ void main() {
   test(
     '«Дальше» с пустой суммой — ошибка, прокрутка, не сохраняется',
     () async {
+      session.keep(const EnforcementForm(region: '77'));
       final bloc = build();
       final commands = recordCommands(bloc);
 
@@ -163,6 +168,44 @@ void main() {
       verifyNever(() => mocks.saveStep(any()));
       await bloc.close();
     },
+  );
+
+  test(
+    '«Дальше» без региона — ошибка у него, прокрутка к нему (D67)',
+    () async {
+      session.keep(const EnforcementForm(debtAmount: '1'));
+      final bloc = build();
+      final commands = recordCommands(bloc);
+
+      bloc.add(const EnforcementSubmittedEvent());
+      await pumpEventQueue();
+
+      expect(
+        bloc.state.errorOf(EnforcementField.region),
+        IntakeError.regionMissing,
+      );
+      expect(
+        (commands.single as IntakeScrollToFieldCommand).field,
+        EnforcementField.region,
+      );
+      verifyNever(() => mocks.saveStep(any()));
+      await bloc.close();
+    },
+  );
+
+  blocTest<EnforcementBloc, EnforcementState>(
+    'выбор региона снимает его ошибку (D67)',
+    build: build,
+    seed: () => const EnforcementState(
+      form: EnforcementForm(debtAmount: '1'),
+      errors: {EnforcementField.region: IntakeError.regionMissing},
+    ),
+    act: (bloc) => bloc.add(const EnforcementRegionChangedEvent('77')),
+    expect: () => const <EnforcementState>[
+      EnforcementState(
+        form: EnforcementForm(region: '77', debtAmount: '1'),
+      ),
+    ],
   );
 
   blocTest<EnforcementBloc, EnforcementState>(

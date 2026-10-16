@@ -107,7 +107,7 @@ void main() {
         submissions: [
           _submission(
             deliveredAt: DateTime(2026, 9),
-            response: SubmissionResponse.reply,
+            response: SubmissionResponse.formalReply,
             responseAt: DateTime(2026, 9, 18),
           ),
         ],
