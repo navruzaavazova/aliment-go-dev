@@ -141,11 +141,11 @@ void main() {
       tester,
       SubmissionFormArgs.create(CatalogFixture.calc),
     );
-    expect(find.text('Почтовый идентификатор · необязательно'), findsNothing);
+    expect(find.text('Почтовый идентификатор'), findsNothing);
 
     await tapText(tester, 'Почтой');
 
-    expect(find.text('Почтовый идентификатор · необязательно'), findsOneWidget);
+    expect(find.text('Почтовый идентификатор'), findsOneWidget);
   });
 
   testWidgets('5.35.1 КоАП — два вида отказа и подпись, «Отказа» нет', (

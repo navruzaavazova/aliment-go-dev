@@ -272,7 +272,7 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
                             when caption.isUnderResponse)
                           _DueCaption(caption),
                         // Реквизитов при «Ответа пока нет» нет — и пустого блока с отступом тоже.
-                        if (form.asksResponse && form.showsResponseNumber)
+                        if (form.asksResponse && form.showsResponseDetails)
                           _ResponseDetails(
                             state: state,
                             keys: _keys,
@@ -434,7 +434,7 @@ class _Channel extends StatelessWidget {
             keys: keys,
             controller: controllerOf(SubmissionField.trackingNumber),
             label: locale.intakeSubmissionTrackingNumberLabel,
-            hint: locale.intakeSubmissionTrackingNumberHint,
+            helperText: locale.intakeSubmissionTrackingNumberHint,
             keyboardType: TextInputType.number,
             inputFormatters: <TextInputFormatter>[
               FilteringTextInputFormatter.digitsOnly,
@@ -509,6 +509,7 @@ class _SubmissionText extends StatelessWidget {
     required this.label,
     required this.onEvent,
     this.hint,
+    this.helperText,
     this.keyboardType,
     this.inputFormatters,
     this.action = TextInputAction.next,
@@ -520,6 +521,9 @@ class _SubmissionText extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final String? hint;
+
+  /// Подсказка под полем — когда в [hint] она не помещается.
+  final String? helperText;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final TextInputAction action;
@@ -535,6 +539,7 @@ class _SubmissionText extends StatelessWidget {
       controller: controller,
       label: label,
       hint: hint,
+      helperText: helperText,
       state: state.isSaving
           ? FieldState.disabled
           : error == null
@@ -602,7 +607,7 @@ class _ResponseDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (form.showsDocKindAndEssence)
+        if (form.showsDocKind)
           Column(
             key: keys.of(SubmissionField.responseDocKind),
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -636,12 +641,12 @@ class _ResponseDetails extends StatelessWidget {
             inputFormatters: const <TextInputFormatter>[
               CodePointLengthFormatter(SubmissionForm.responseNumberMaxLength),
             ],
-            action: form.showsDocKindAndEssence
+            action: form.showsEssenceList || form.showsResponseEssenceText
                 ? TextInputAction.next
                 : TextInputAction.done,
             onEvent: onEvent,
           ),
-        if (form.showsDocKindAndEssence)
+        if (form.showsEssenceList)
           Column(
             key: keys.of(SubmissionField.responseEssence),
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -674,6 +679,10 @@ class _ResponseDetails extends StatelessWidget {
             key: keys.of(SubmissionField.responseEssenceText),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              // Справка и уведомление — суть только текстом, подпись над ним
+              // (D67); при «Иное» подпись у списка выше.
+              if (!form.showsEssenceList)
+                FieldLabel(locale.intakeSubmissionEssenceLabel),
               AppTextArea(
                 controller: controllerOf(SubmissionField.responseEssenceText),
                 maxLength: SubmissionForm.responseEssenceTextMaxLength,

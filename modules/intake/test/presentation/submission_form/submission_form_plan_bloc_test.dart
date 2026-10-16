@@ -148,6 +148,12 @@ void main() {
       stubAdd(Result.success(PlanFormFixture.caseEntity));
       final bloc = build()
         ..add(const SubmissionFormChannelChangedEvent(SubmissionChannel.post))
+        ..add(
+          const SubmissionFormTextChangedEvent(
+            SubmissionField.trackingNumber,
+            '80084512345678',
+          ),
+        )
         ..add(const SubmissionFormSaveTappedEvent());
       await settle();
 
@@ -271,6 +277,12 @@ void main() {
           ..add(const SubmissionFormChannelChangedEvent(SubmissionChannel.post))
           ..add(
             const SubmissionFormTextChangedEvent(
+              SubmissionField.trackingNumber,
+              '80084512345678',
+            ),
+          )
+          ..add(
+            const SubmissionFormTextChangedEvent(
               SubmissionField.deliveredAt,
               '20.09.2026',
             ),
@@ -370,6 +382,12 @@ void main() {
 
       bloc
         ..add(const SubmissionFormChannelChangedEvent(SubmissionChannel.post))
+        ..add(
+          const SubmissionFormTextChangedEvent(
+            SubmissionField.trackingNumber,
+            '80084512345678',
+          ),
+        )
         ..add(
           const SubmissionFormTextChangedEvent(
             SubmissionField.deliveredAt,

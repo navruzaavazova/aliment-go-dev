@@ -30,19 +30,20 @@ abstract final class SubmissionLabels {
           locale.intakeSubmissionResponseRefusal,
         (response: SubmissionResponse.formalReply, refusalKind: _) =>
           locale.intakeSubmissionResponseFormalReply,
+        (response: SubmissionResponse.certificate, refusalKind: _) =>
+          locale.intakeSubmissionResponseCertificate,
+        (response: SubmissionResponse.notice, refusalKind: _) =>
+          locale.intakeSubmissionResponseNotice,
         (response: SubmissionResponse.fulfilled, refusalKind: _) =>
           locale.intakeSubmissionResponseFulfilled,
-        // `reply` и неизвестного в форме нет — как «нет ответа».
+        // Неизвестного в форме нет — как «нет ответа».
         (response: _, refusalKind: _) => locale.intakeSubmissionResponseNone,
       };
 
-  /// Чип вида документа ответа (D65). `unknown` в форме нет.
+  /// Чип вида документа ответа (D65, D67). `unknown` в форме нет.
   static String docKind(AppLocalizations locale, ResponseDocKind kind) =>
       switch (kind) {
         ResponseDocKind.ruling => locale.intakeSubmissionDocKindRuling,
-        ResponseDocKind.certificate =>
-          locale.intakeSubmissionDocKindCertificate,
-        ResponseDocKind.notice => locale.intakeSubmissionDocKindNotice,
         ResponseDocKind.other ||
         ResponseDocKind.unknown => locale.intakeSubmissionDocKindOther,
       };

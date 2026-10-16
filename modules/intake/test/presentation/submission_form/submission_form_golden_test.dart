@@ -172,7 +172,7 @@ void main() {
     await expectGolden('refusal_details');
   });
 
-  testWidgets('отписка — справка, суть «Иное» с текстом (AG-0026)', (
+  testWidgets('отписка — иной ответ, суть «Иное» с текстом (AG-0026)', (
     tester,
   ) async {
     await harness.pumpSubmissionForm(
@@ -185,7 +185,7 @@ void main() {
           channel: SubmissionChannel.inPerson,
           response: SubmissionResponse.formalReply,
           responseAt: DateTime(2026, 10, 5),
-          responseDocKind: ResponseDocKind.certificate,
+          responseDocKind: ResponseDocKind.other,
           responseEssence: ResponseEssence.other,
           responseEssenceText: 'Выход по адресу запланирован',
         ),
@@ -200,6 +200,83 @@ void main() {
     await tester.pumpAndSettle();
 
     await expectGolden('essence_other');
+  });
+
+  testWidgets('справка — дата и суть текстом, без номера и вида (D67)', (
+    tester,
+  ) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      edit(
+        Submission(
+          templateId: CatalogFixture.calc.id,
+          submittedAt: DateTime(2026, 9, 15),
+          deliveredAt: DateTime(2026, 9, 15),
+          channel: SubmissionChannel.inPerson,
+          response: SubmissionResponse.certificate,
+          responseAt: DateTime(2026, 10, 5),
+          responseEssenceText: 'Расчёт задолженности будет позже',
+        ),
+        CatalogFixture.calc,
+      ),
+    );
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -700),
+    );
+    await tester.pumpAndSettle();
+
+    await expectGolden('certificate');
+  });
+
+  testWidgets('уведомление — номер, дата и суть текстом (D67)', (tester) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      edit(
+        Submission(
+          templateId: CatalogFixture.calc.id,
+          submittedAt: DateTime(2026, 9, 15),
+          deliveredAt: DateTime(2026, 9, 15),
+          channel: SubmissionChannel.inPerson,
+          response: SubmissionResponse.notice,
+          responseAt: DateTime(2026, 10, 5),
+          responseNumber: '77001/26/558812',
+          responseEssenceText: 'Исполнительные действия запланированы',
+        ),
+        CatalogFixture.calc,
+      ),
+    );
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -700),
+    );
+    await tester.pumpAndSettle();
+
+    await expectGolden('notice');
+  });
+
+  testWidgets('почтой без идентификатора — ошибка при сохранении (D67)', (
+    tester,
+  ) async {
+    await harness.pumpSubmissionForm(
+      tester,
+      edit(
+        Submission(
+          templateId: CatalogFixture.calc.id,
+          submittedAt: DateTime(2024, 8, 14),
+          deliveredAt: DateTime(2024, 8, 19),
+          channel: SubmissionChannel.post,
+        ),
+        CatalogFixture.calc,
+      ),
+    );
+
+    await tester.tap(find.text('Сохранить подачу'));
+    await tester.pumpAndSettle();
+
+    await expectGolden('tracking_missing');
   });
 
   testWidgets('из плана — лично, сегодня, срок ответа (AG-0022)', (

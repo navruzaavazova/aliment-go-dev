@@ -40,6 +40,17 @@ class InputsSection extends StatelessWidget {
         ),
       ),
       GallerySpecimen(
+        label: 'helperText — подсказка под полем',
+        child: AppTextField(
+          label: 'Почтовый идентификатор',
+          helperText:
+              '14 цифр. Есть в приложении и на сайте «Почта России», даже если '
+              'квитанция не сохранилась',
+          keyboardType: TextInputType.number,
+          controller: TextEditingController(),
+        ),
+      ),
+      GallerySpecimen(
         label: 'FieldState.error + errorText',
         child: AppTextField(
           label: _label,

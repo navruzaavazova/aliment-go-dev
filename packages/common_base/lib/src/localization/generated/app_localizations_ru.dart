@@ -897,6 +897,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionResponseMotivated => 'Мотивированное определение';
 
   @override
+  String get intakeSubmissionResponseCertificate => 'Справка';
+
+  @override
+  String get intakeSubmissionResponseNotice => 'Уведомление';
+
+  @override
   String get intakeSubmissionResponseFulfilled => 'Требование выполнено';
 
   @override
@@ -1006,6 +1012,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionPillMotivated => 'Определение';
 
   @override
+  String get intakeSubmissionPillCertificate => 'Справка';
+
+  @override
+  String get intakeSubmissionPillNotice => 'Уведомление';
+
+  @override
   String get intakeSubmissionPillFulfilled => 'Выполнено';
 
   @override
@@ -1111,12 +1123,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionRejected => 'Не удалось сохранить подачу';
 
   @override
-  String get intakeSubmissionTrackingNumberLabel =>
-      'Почтовый идентификатор · необязательно';
+  String get intakeSubmissionTrackingNumberLabel => 'Почтовый идентификатор';
 
   @override
   String get intakeSubmissionTrackingNumberHint =>
-      '14 цифр с чека или уведомления';
+      '14 цифр. Есть в приложении и на сайте «Почта России», даже если квитанция не сохранилась';
+
+  @override
+  String get intakeErrorTrackingNumberMissing =>
+      'Укажите почтовый идентификатор';
 
   @override
   String get intakeErrorTrackingNumberInvalid => 'Нужно 14 цифр';
@@ -1126,12 +1141,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get intakeSubmissionDocKindRuling => 'Постановление';
-
-  @override
-  String get intakeSubmissionDocKindCertificate => 'Справка';
-
-  @override
-  String get intakeSubmissionDocKindNotice => 'Уведомление';
 
   @override
   String get intakeSubmissionDocKindOther => 'Иной ответ';

@@ -1660,6 +1660,18 @@ abstract class AppLocalizations {
   /// **'Мотивированное определение'**
   String get intakeSubmissionResponseMotivated;
 
+  /// Форма подачи S4.5b: ответ certificate (ответ клиента 3.7 от 14.10.2026, D67).
+  ///
+  /// In ru, this message translates to:
+  /// **'Справка'**
+  String get intakeSubmissionResponseCertificate;
+
+  /// Форма подачи S4.5b: ответ notice (ответ клиента 3.7 от 14.10.2026, D67).
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомление'**
+  String get intakeSubmissionResponseNotice;
+
   /// Форма подачи S4.5b: ответ fulfilled.
   ///
   /// In ru, this message translates to:
@@ -1834,6 +1846,18 @@ abstract class AppLocalizations {
   /// **'Определение'**
   String get intakeSubmissionPillMotivated;
 
+  /// S4.5 · пилюля ответа certificate, тон deadEnd (D67). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справка'**
+  String get intakeSubmissionPillCertificate;
+
+  /// S4.5 · пилюля ответа notice, тон deadEnd (D67). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомление'**
+  String get intakeSubmissionPillNotice;
+
   /// S4.5 · пилюля ответа fulfilled, тон done. Нет в словаре статусов — ⏳ Q23.
   ///
   /// In ru, this message translates to:
@@ -1942,17 +1966,23 @@ abstract class AppLocalizations {
   /// **'Не удалось сохранить подачу'**
   String get intakeSubmissionRejected;
 
-  /// S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами. Черновик — ⏳ Q55.
+  /// S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами; обязателен (ответ клиента 3.8, D67).
   ///
   /// In ru, this message translates to:
-  /// **'Почтовый идентификатор · необязательно'**
+  /// **'Почтовый идентификатор'**
   String get intakeSubmissionTrackingNumberLabel;
 
-  /// S4.5b (AG-0026): плейсхолдер поля почтового идентификатора. Черновик — ⏳ Q55.
+  /// S4.5b (AG-0026, D67): подсказка под полем почтового идентификатора (helperText) — по фразе клиента из ответа 3.8, без ссылки. Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
-  /// **'14 цифр с чека или уведомления'**
+  /// **'14 цифр. Есть в приложении и на сайте «Почта России», даже если квитанция не сохранилась'**
   String get intakeSubmissionTrackingNumberHint;
+
+  /// S4.5b (D67): почтой без идентификатора. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите почтовый идентификатор'**
+  String get intakeErrorTrackingNumberMissing;
 
   /// S4.5b (AG-0026): идентификатор не пустой и не 14 цифр. Черновик — ⏳ Q55.
   ///
@@ -1972,18 +2002,6 @@ abstract class AppLocalizations {
   /// **'Постановление'**
   String get intakeSubmissionDocKindRuling;
 
-  /// S4.5b: response_doc_kind certificate (ответ клиента 10).
-  ///
-  /// In ru, this message translates to:
-  /// **'Справка'**
-  String get intakeSubmissionDocKindCertificate;
-
-  /// S4.5b: response_doc_kind notice (ответ клиента 10).
-  ///
-  /// In ru, this message translates to:
-  /// **'Уведомление'**
-  String get intakeSubmissionDocKindNotice;
-
   /// S4.5b: response_doc_kind other. Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
@@ -2002,7 +2020,7 @@ abstract class AppLocalizations {
   /// **'Например, 77001/26/558812'**
   String get intakeSubmissionNumberHint;
 
-  /// S4.5b (AG-0026, D65): подпись поля сути ответа — при отписке и отказе. Черновик — ⏳ Q55.
+  /// S4.5b (AG-0026, D65): подпись поля сути ответа — списком при отписке и отказе, текстом при справке и уведомлении (D67). Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
   /// **'Суть ответа · необязательно'**
@@ -2080,7 +2098,7 @@ abstract class AppLocalizations {
   /// **'Иное'**
   String get intakeSubmissionEssenceOther;
 
-  /// S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», до 300 символов. Черновик — ⏳ Q55.
+  /// S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», у справки и уведомления (D67), до 300 символов. Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
   /// **'Своими словами, что ответил пристав'**

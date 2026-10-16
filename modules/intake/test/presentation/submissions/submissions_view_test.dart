@@ -101,6 +101,41 @@ void main() {
     expect(find.text('К описанию ситуации'), findsOneWidget);
   });
 
+  testWidgets('справка и уведомление — свои пилюли с датой (D67)', (
+    tester,
+  ) async {
+    await harness.pumpSubmissions(
+      tester,
+      draft: IntakeDraft(
+        submissions: [
+          Submission(
+            templateId: calcId,
+            submittedAt: june1,
+            deliveredAt: june1,
+            channel: SubmissionChannel.inPerson,
+            response: SubmissionResponse.certificate,
+            responseAt: DateTime(2024, 6, 20),
+          ),
+          Submission(
+            templateId: CatalogFixture.complaint.id,
+            submittedAt: june1,
+            deliveredAt: june1,
+            channel: SubmissionChannel.inPerson,
+            response: SubmissionResponse.notice,
+            responseAt: DateTime(2024, 6, 21),
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('СПРАВКА · 20.06.2024'), findsOneWidget);
+    expect(find.text('УВЕДОМЛЕНИЕ · 21.06.2024'), findsOneWidget);
+    for (final pill in tester.widgetList<StatusPill>(find.byType(StatusPill))) {
+      expect(pill.tone, AlgStatusTone.deadEnd);
+    }
+  });
+
   testWidgets('строка → форма правки; удаление последней → «пусто»', (
     tester,
   ) async {

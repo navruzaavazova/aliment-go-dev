@@ -151,6 +151,28 @@ void main() {
       expect(find.text('Введите номер полностью'), findsOneWidget);
     });
 
+    testWidgets('подсказка под полем; ошибка её заменяет', (tester) async {
+      const helper = '14 цифр — есть на чеке';
+
+      await pumpKit(
+        tester,
+        const AppTextField(label: 'Идентификатор', helperText: helper),
+      );
+      expect(find.text(helper), findsOneWidget);
+
+      await pumpKit(
+        tester,
+        const AppTextField(
+          label: 'Идентификатор',
+          helperText: helper,
+          state: FieldState.error,
+          errorText: 'Нужно 14 цифр',
+        ),
+      );
+      expect(find.text(helper), findsNothing);
+      expect(find.text('Нужно 14 цифр'), findsOneWidget);
+    });
+
     testWidgets('фокус переводит поле в focused без внешнего состояния', (
       tester,
     ) async {

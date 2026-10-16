@@ -11,11 +11,11 @@ import 'package:ui_kit/ui_kit.dart';
 extension SubmissionResponseLabel on Submission {
   AlgStatusTone get responseTone => switch (response) {
     SubmissionResponse.formalReply ||
-    SubmissionResponse.refusal => AlgStatusTone.deadEnd,
+    SubmissionResponse.refusal ||
+    SubmissionResponse.certificate ||
+    SubmissionResponse.notice => AlgStatusTone.deadEnd,
     SubmissionResponse.fulfilled => AlgStatusTone.done,
-    // `reply` форма не пишет (SPEC §7.1) — как «нет ответа».
     SubmissionResponse.none ||
-    SubmissionResponse.reply ||
     SubmissionResponse.unknown => AlgStatusTone.inProgress,
   };
 
@@ -26,6 +26,9 @@ extension SubmissionResponseLabel on Submission {
       (SubmissionResponse.refusal, RefusalKind.motivated) =>
         locale.intakeSubmissionPillMotivated,
       (SubmissionResponse.refusal, _) => locale.intakeSubmissionPillRefusal,
+      (SubmissionResponse.certificate, _) =>
+        locale.intakeSubmissionPillCertificate,
+      (SubmissionResponse.notice, _) => locale.intakeSubmissionPillNotice,
       (SubmissionResponse.fulfilled, _) => locale.intakeSubmissionPillFulfilled,
       (_, _) => null,
     };

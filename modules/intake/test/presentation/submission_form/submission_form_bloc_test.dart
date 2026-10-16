@@ -196,7 +196,7 @@ void main() {
       source: newArgs.source,
     ),
     act: (bloc) => bloc
-      ..add(const SubmissionFormDocKindSelectedEvent(ResponseDocKind.notice))
+      ..add(const SubmissionFormDocKindSelectedEvent(ResponseDocKind.other))
       ..add(const SubmissionFormDocKindSelectedEvent(null))
       ..add(
         const SubmissionFormEssenceSelectedEvent(ResponseEssence.refuseSearch),
@@ -206,7 +206,7 @@ void main() {
       SubmissionFormState(
         form: newForm
             .withAnswer(formalReply)
-            .withDocKind(ResponseDocKind.notice),
+            .withDocKind(ResponseDocKind.other),
         source: newArgs.source,
       ),
       SubmissionFormState(
@@ -242,6 +242,41 @@ void main() {
     ),
     expect: () => <SubmissionFormState>[
       SubmissionFormState(form: newForm, source: newArgs.source),
+    ],
+  );
+
+  blocTest<SubmissionFormBloc, SubmissionFormState>(
+    'справка снимает ошибки номера, вида и сути списком; текст — нет (D67)',
+    build: build,
+    seed: () => SubmissionFormState(
+      form: newForm.withAnswer(formalReply),
+      source: newArgs.source,
+      errors: const {
+        SubmissionField.responseAt: IntakeError.rejected,
+        SubmissionField.responseDocKind: IntakeError.rejected,
+        SubmissionField.responseNumber: IntakeError.rejected,
+        SubmissionField.responseEssence: IntakeError.rejected,
+        SubmissionField.responseEssenceText: IntakeError.rejected,
+      },
+    ),
+    act: (bloc) => bloc.add(
+      const SubmissionFormAnswerSelectedEvent((
+        response: SubmissionResponse.certificate,
+        refusalKind: null,
+      )),
+    ),
+    expect: () => <SubmissionFormState>[
+      SubmissionFormState(
+        form: newForm.withAnswer((
+          response: SubmissionResponse.certificate,
+          refusalKind: null,
+        )),
+        source: newArgs.source,
+        errors: const {
+          SubmissionField.responseAt: IntakeError.rejected,
+          SubmissionField.responseEssenceText: IntakeError.rejected,
+        },
+      ),
     ],
   );
 

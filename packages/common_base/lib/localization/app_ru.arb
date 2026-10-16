@@ -1137,6 +1137,14 @@
   "@intakeSubmissionResponseMotivated": {
     "description": "Форма подачи S4.5b: refusal + refusal_kind motivated — только 5.35.1 КоАП и 157 УК (D59)."
   },
+  "intakeSubmissionResponseCertificate": "Справка",
+  "@intakeSubmissionResponseCertificate": {
+    "description": "Форма подачи S4.5b: ответ certificate (ответ клиента 3.7 от 14.10.2026, D67)."
+  },
+  "intakeSubmissionResponseNotice": "Уведомление",
+  "@intakeSubmissionResponseNotice": {
+    "description": "Форма подачи S4.5b: ответ notice (ответ клиента 3.7 от 14.10.2026, D67)."
+  },
   "intakeSubmissionResponseFulfilled": "Требование выполнено",
   "@intakeSubmissionResponseFulfilled": {
     "description": "Форма подачи S4.5b: ответ fulfilled."
@@ -1280,6 +1288,14 @@
   "@intakeSubmissionPillMotivated": {
     "description": "S4.5 · пилюля refusal + refusal_kind motivated, тон deadEnd. Нет в словаре статусов — ⏳ Q23."
   },
+  "intakeSubmissionPillCertificate": "Справка",
+  "@intakeSubmissionPillCertificate": {
+    "description": "S4.5 · пилюля ответа certificate, тон deadEnd (D67). Черновик — ⏳ Q55."
+  },
+  "intakeSubmissionPillNotice": "Уведомление",
+  "@intakeSubmissionPillNotice": {
+    "description": "S4.5 · пилюля ответа notice, тон deadEnd (D67). Черновик — ⏳ Q55."
+  },
   "intakeSubmissionPillFulfilled": "Выполнено",
   "@intakeSubmissionPillFulfilled": {
     "description": "S4.5 · пилюля ответа fulfilled, тон done. Нет в словаре статусов — ⏳ Q23."
@@ -1420,13 +1436,17 @@
   "@intakeSubmissionRejected": {
     "description": "S4.5b из S9: тост — 422 не по полям формы, без «Повторить». Черновик — ⏳ Q24 (AG-0022)."
   },
-  "intakeSubmissionTrackingNumberLabel": "Почтовый идентификатор · необязательно",
+  "intakeSubmissionTrackingNumberLabel": "Почтовый идентификатор",
   "@intakeSubmissionTrackingNumberLabel": {
-    "description": "S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами. Черновик — ⏳ Q55."
+    "description": "S4.5b (AG-0026, D65): подпись поля почтового идентификатора — только почтой, под датами; обязателен (ответ клиента 3.8, D67)."
   },
-  "intakeSubmissionTrackingNumberHint": "14 цифр с чека или уведомления",
+  "intakeSubmissionTrackingNumberHint": "14 цифр. Есть в приложении и на сайте «Почта России», даже если квитанция не сохранилась",
   "@intakeSubmissionTrackingNumberHint": {
-    "description": "S4.5b (AG-0026): плейсхолдер поля почтового идентификатора. Черновик — ⏳ Q55."
+    "description": "S4.5b (AG-0026, D67): подсказка под полем почтового идентификатора (helperText) — по фразе клиента из ответа 3.8, без ссылки. Черновик — ⏳ Q55."
+  },
+  "intakeErrorTrackingNumberMissing": "Укажите почтовый идентификатор",
+  "@intakeErrorTrackingNumberMissing": {
+    "description": "S4.5b (D67): почтой без идентификатора. Черновик — ⏳ Q55."
   },
   "intakeErrorTrackingNumberInvalid": "Нужно 14 цифр",
   "@intakeErrorTrackingNumberInvalid": {
@@ -1439,14 +1459,6 @@
   "intakeSubmissionDocKindRuling": "Постановление",
   "@intakeSubmissionDocKindRuling": {
     "description": "S4.5b: response_doc_kind ruling (ответ клиента 10)."
-  },
-  "intakeSubmissionDocKindCertificate": "Справка",
-  "@intakeSubmissionDocKindCertificate": {
-    "description": "S4.5b: response_doc_kind certificate (ответ клиента 10)."
-  },
-  "intakeSubmissionDocKindNotice": "Уведомление",
-  "@intakeSubmissionDocKindNotice": {
-    "description": "S4.5b: response_doc_kind notice (ответ клиента 10)."
   },
   "intakeSubmissionDocKindOther": "Иной ответ",
   "@intakeSubmissionDocKindOther": {
@@ -1462,7 +1474,7 @@
   },
   "intakeSubmissionEssenceLabel": "Суть ответа · необязательно",
   "@intakeSubmissionEssenceLabel": {
-    "description": "S4.5b (AG-0026, D65): подпись поля сути ответа — при отписке и отказе. Черновик — ⏳ Q55."
+    "description": "S4.5b (AG-0026, D65): подпись поля сути ответа — списком при отписке и отказе, текстом при справке и уведомлении (D67). Черновик — ⏳ Q55."
   },
   "intakeSubmissionEssenceHint": "Выберите из списка",
   "@intakeSubmissionEssenceHint": {
@@ -1514,7 +1526,7 @@
   },
   "intakeSubmissionEssenceTextHint": "Своими словами, что ответил пристав",
   "@intakeSubmissionEssenceTextHint": {
-    "description": "S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», до 300 символов. Черновик — ⏳ Q55."
+    "description": "S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», у справки и уведомления (D67), до 300 символов. Черновик — ⏳ Q55."
   },
   "stubCasesTitle": "Здесь появятся ваши дела",
   "@stubCasesTitle": {
