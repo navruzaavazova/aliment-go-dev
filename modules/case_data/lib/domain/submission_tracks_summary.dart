@@ -49,7 +49,6 @@ class SubmissionTracksSummary {
     SubmissionTrackState.inTransit ||
     SubmissionTrackState.appeal => SubmissionTab.active,
     SubmissionTrackState.closed ||
-    SubmissionTrackState.reply ||
     SubmissionTrackState.fulfilled => SubmissionTab.answered,
     SubmissionTrackState.sent || SubmissionTrackState.unknown => null,
   };

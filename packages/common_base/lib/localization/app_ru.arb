@@ -2421,6 +2421,26 @@
       }
     }
   },
+  "submissionsAnswerCertificate": "справка {date}",
+  "@submissionsAnswerCertificate": {
+    "description": "«Мои подачи» (D67): справка в подзаголовке. Черновик — ⏳ Q55.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
+  "submissionsAnswerNotice": "уведомление {date}",
+  "@submissionsAnswerNotice": {
+    "description": "«Мои подачи» (D67): уведомление в подзаголовке. Черновик — ⏳ Q55.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18.09.2026"
+      }
+    }
+  },
   "submissionsAnswerRefusal": "отказ {date}",
   "@submissionsAnswerRefusal": {
     "description": "«Мои подачи» (AG-0023): отказ в подзаголовке.",
@@ -2479,9 +2499,13 @@
   "@submissionsStatusFormalReply": {
     "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
   },
-  "submissionsStatusReply": "Ответ",
-  "@submissionsStatusReply": {
-    "description": "«Мои подачи» (AG-0023): статус карточки (капс поднимает кит)."
+  "submissionsStatusCertificate": "Справка",
+  "@submissionsStatusCertificate": {
+    "description": "«Мои подачи» (D67): статус карточки справки, тон как у отписки (капс поднимает кит). Черновик — ⏳ Q55."
+  },
+  "submissionsStatusNotice": "Уведомление",
+  "@submissionsStatusNotice": {
+    "description": "«Мои подачи» (D67): статус карточки уведомления, тон как у отписки (капс поднимает кит). Черновик — ⏳ Q55."
   },
   "submissionsStatusFulfilled": "Выполнено",
   "@submissionsStatusFulfilled": {
@@ -2608,6 +2632,14 @@
   "submissionsExitFormalReply": "Отписка — основание для жалобы начальнику ОСП.",
   "@submissionsExitFormalReply": {
     "description": "«Мои подачи» (AG-0023): строка-выход «Отписка»."
+  },
+  "submissionsExitCertificate": "Справка — основание для жалобы начальнику ОСП.",
+  "@submissionsExitCertificate": {
+    "description": "«Мои подачи» (D67): строка-выход «Справка» — дальше жалоба начальнику ОСП, как при отписке (ответ клиента 3.7). Черновик — ⏳ Q55."
+  },
+  "submissionsExitNotice": "Уведомление — основание для жалобы начальнику ОСП.",
+  "@submissionsExitNotice": {
+    "description": "«Мои подачи» (D67): строка-выход «Уведомление» — дальше жалоба начальнику ОСП, как при отписке (ответ клиента 3.7). Черновик — ⏳ Q55."
   },
   "submissionsExitRefusal": "{days, plural, one{Жалоба на отказ — в течение {days} рабочего дня.} few{Жалоба на отказ — в течение {days} рабочих дней.} many{Жалоба на отказ — в течение {days} рабочих дней.} other{Жалоба на отказ — в течение {days} рабочих дней.}}",
   "@submissionsExitRefusal": {

@@ -39,7 +39,6 @@ const _$SubmissionTrackStateEnumMap = {
   SubmissionTrackState.inTransit: 'in_transit',
   SubmissionTrackState.appeal: 'appeal',
   SubmissionTrackState.closed: 'closed',
-  SubmissionTrackState.reply: 'reply',
   SubmissionTrackState.fulfilled: 'fulfilled',
   SubmissionTrackState.sent: 'sent',
   SubmissionTrackState.unknown: 'unknown',

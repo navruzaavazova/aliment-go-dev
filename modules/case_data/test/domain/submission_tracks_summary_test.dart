@@ -58,7 +58,6 @@ void main() {
           SubmissionTrackState.inTransit: SubmissionTab.active,
           SubmissionTrackState.appeal: SubmissionTab.active,
           SubmissionTrackState.closed: SubmissionTab.answered,
-          SubmissionTrackState.reply: SubmissionTab.answered,
           SubmissionTrackState.fulfilled: SubmissionTab.answered,
           SubmissionTrackState.sent: null,
           SubmissionTrackState.unknown: null,

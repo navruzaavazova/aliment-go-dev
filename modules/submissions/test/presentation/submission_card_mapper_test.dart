@@ -232,12 +232,29 @@ void main() {
     );
   });
 
-  test('reply, fulfilled, sent', () {
+  test('справка и уведомление — как отписка, со своими подписями (D67)', () {
     expect(
       view(8).status,
-      const SubmissionStatusView('Ответ', SubmissionStatusKind.neutral),
+      const SubmissionStatusView('Справка', SubmissionStatusKind.error),
     );
-    expect(view(8).exitText, isNull);
+    expect(view(8).subtitle, 'Подано лично 05.08.2026 · справка 25.08.2026');
+    expect(view(8).exitText, 'Справка — основание для жалобы начальнику ОСП.');
+    expect(view(8).exitAction, SubmissionExitAction.open);
+    expect(
+      view(12).status,
+      const SubmissionStatusView('Уведомление', SubmissionStatusKind.error),
+    );
+    expect(
+      view(12).subtitle,
+      'Подано лично 02.09.2026 · уведомление 20.09.2026',
+    );
+    expect(
+      view(12).exitText,
+      'Уведомление — основание для жалобы начальнику ОСП.',
+    );
+  });
+
+  test('fulfilled, sent', () {
     expect(
       view(9).status,
       const SubmissionStatusView('Выполнено', SubmissionStatusKind.success),

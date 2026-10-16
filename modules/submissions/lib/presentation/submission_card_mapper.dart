@@ -49,12 +49,6 @@ class SubmissionCardMapper {
       ),
       SubmissionTrackState.appeal => _appeal(base, item, track),
       SubmissionTrackState.closed => _closed(base, item, track),
-      SubmissionTrackState.reply => base.copyWith(
-        status: _pill(
-          _locale.submissionsStatusReply,
-          SubmissionStatusKind.neutral,
-        ),
-      ),
       SubmissionTrackState.fulfilled => base.copyWith(
         status: _pill(
           _locale.submissionsStatusFulfilled,
@@ -156,25 +150,28 @@ class SubmissionCardMapper {
     );
   }
 
-  /// ОТПИСКА / ОТКАЗ / ОПРЕДЕЛЕНИЕ — срока нет или он истёк.
+  /// ОТПИСКА / СПРАВКА / УВЕДОМЛЕНИЕ / ОТКАЗ / ОПРЕДЕЛЕНИЕ — срока нет
+  /// или он истёк. Справка и уведомление — как отписка (D67).
   SubmissionCardView _closed(
     SubmissionCardView base,
     SubmissionItem item,
     SubmissionTrack track,
   ) {
-    final isFormal = item.submission.response == SubmissionResponse.formalReply;
     final due = _dueText(track);
     final isAppealExpired =
         track.deadlineFrom == TrackDeadlineFrom.refusal ||
         track.deadlineFrom == TrackDeadlineFrom.decision;
+    final noAppealLabel = switch (item.submission.response) {
+      SubmissionResponse.formalReply => _locale.submissionsStatusFormalReply,
+      SubmissionResponse.certificate => _locale.submissionsStatusCertificate,
+      SubmissionResponse.notice => _locale.submissionsStatusNotice,
+      _ => null,
+    };
 
     return base.copyWith(
-      status: isFormal
-          ? _pill(
-              _locale.submissionsStatusFormalReply,
-              SubmissionStatusKind.error,
-            )
-          : _refusalStatus(item),
+      status: noAppealLabel == null
+          ? _refusalStatus(item)
+          : _pill(noAppealLabel, SubmissionStatusKind.error),
       note: isAppealExpired && due != null
           ? _locale.submissionsAppealExpired(due)
           : null,
@@ -216,6 +213,10 @@ class SubmissionCardMapper {
           when submission.refusalKind == RefusalKind.motivated =>
         _locale.submissionsAnswerDecision(date),
       SubmissionResponse.refusal => _locale.submissionsAnswerRefusal(date),
+      SubmissionResponse.certificate => _locale.submissionsAnswerCertificate(
+        date,
+      ),
+      SubmissionResponse.notice => _locale.submissionsAnswerNotice(date),
       SubmissionResponse.none => null,
       _ => _locale.submissionsAnswerReply(date),
     };
@@ -232,7 +233,8 @@ class SubmissionCardMapper {
     SubmissionStatusKind.error,
   );
 
-  /// Текст строки-выхода у отписки и отказа; выхода нет — `null`.
+  /// Текст строки-выхода у отписки, справки, уведомления и отказа; выхода
+  /// нет — `null`.
   String? _exitText(SubmissionItem item) {
     final track = item.track;
     if (track?.exitTemplateId == null) return null;
@@ -241,6 +243,8 @@ class SubmissionCardMapper {
     final kind = submission.refusalKind;
     final text = switch (submission.response) {
       SubmissionResponse.formalReply => _locale.submissionsExitFormalReply,
+      SubmissionResponse.certificate => _locale.submissionsExitCertificate,
+      SubmissionResponse.notice => _locale.submissionsExitNotice,
       SubmissionResponse.refusal when _isUk157(item) =>
         _locale.submissionsExitResolution,
       SubmissionResponse.refusal when kind == RefusalKind.motivated =>

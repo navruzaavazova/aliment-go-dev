@@ -1996,6 +1996,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String submissionsAnswerCertificate(String date) {
+    return 'справка $date';
+  }
+
+  @override
+  String submissionsAnswerNotice(String date) {
+    return 'уведомление $date';
+  }
+
+  @override
   String submissionsAnswerRefusal(String date) {
     return 'отказ $date';
   }
@@ -2032,7 +2042,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get submissionsStatusFormalReply => 'Отписка';
 
   @override
-  String get submissionsStatusReply => 'Ответ';
+  String get submissionsStatusCertificate => 'Справка';
+
+  @override
+  String get submissionsStatusNotice => 'Уведомление';
 
   @override
   String get submissionsStatusFulfilled => 'Выполнено';
@@ -2114,6 +2127,14 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get submissionsExitFormalReply =>
       'Отписка — основание для жалобы начальнику ОСП.';
+
+  @override
+  String get submissionsExitCertificate =>
+      'Справка — основание для жалобы начальнику ОСП.';
+
+  @override
+  String get submissionsExitNotice =>
+      'Уведомление — основание для жалобы начальнику ОСП.';
 
   @override
   String submissionsExitRefusal(int days) {

@@ -3202,6 +3202,18 @@ abstract class AppLocalizations {
   /// **'ответ {date}'**
   String submissionsAnswerReply(String date);
 
+  /// «Мои подачи» (D67): справка в подзаголовке. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'справка {date}'**
+  String submissionsAnswerCertificate(String date);
+
+  /// «Мои подачи» (D67): уведомление в подзаголовке. Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'уведомление {date}'**
+  String submissionsAnswerNotice(String date);
+
   /// «Мои подачи» (AG-0023): отказ в подзаголовке.
   ///
   /// In ru, this message translates to:
@@ -3262,11 +3274,17 @@ abstract class AppLocalizations {
   /// **'Отписка'**
   String get submissionsStatusFormalReply;
 
-  /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
+  /// «Мои подачи» (D67): статус карточки справки, тон как у отписки (капс поднимает кит). Черновик — ⏳ Q55.
   ///
   /// In ru, this message translates to:
-  /// **'Ответ'**
-  String get submissionsStatusReply;
+  /// **'Справка'**
+  String get submissionsStatusCertificate;
+
+  /// «Мои подачи» (D67): статус карточки уведомления, тон как у отписки (капс поднимает кит). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомление'**
+  String get submissionsStatusNotice;
 
   /// «Мои подачи» (AG-0023): статус карточки (капс поднимает кит).
   ///
@@ -3369,6 +3387,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отписка — основание для жалобы начальнику ОСП.'**
   String get submissionsExitFormalReply;
+
+  /// «Мои подачи» (D67): строка-выход «Справка» — дальше жалоба начальнику ОСП, как при отписке (ответ клиента 3.7). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Справка — основание для жалобы начальнику ОСП.'**
+  String get submissionsExitCertificate;
+
+  /// «Мои подачи» (D67): строка-выход «Уведомление» — дальше жалоба начальнику ОСП, как при отписке (ответ клиента 3.7). Черновик — ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомление — основание для жалобы начальнику ОСП.'**
+  String get submissionsExitNotice;
 
   /// «Мои подачи» (AG-0023): строка-выход «Отказ».
   ///
