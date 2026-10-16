@@ -13,8 +13,9 @@ import 'package:ui_kit/ui_kit.dart';
 /// Подписи и подсказки — данные шаблона, не словарь.
 ///
 /// Плашка под заголовком группы — по `notice` первого поля группы с ним
-/// (D65): `ufssp_instruction` — инструкция клиента и «Открыть сайт», если
-/// сайт региона известен ([regionSite]); `document_only` — «Попадёт только
+/// (D65): `ufssp_instruction` — инструкция клиента (одобрена, D67)
+/// и «Открыть сайт», если сайт региона известен ([regionSite]); название
+/// и адрес ГУФССП взыскатель вводит сам; `document_only` — «Попадёт только
 /// в этот документ»; незнакомое — без плашки.
 class DocumentFieldsForm extends StatelessWidget {
   const DocumentFieldsForm({

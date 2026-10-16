@@ -33,9 +33,10 @@ final class DocumentWaiting extends DocumentOutcome {
   });
 }
 
-/// Бэкенд просит дозаполнить [fields]. [regionSite] — сайт ГУФССП по
+/// Бэкенд просит дозаполнить [fields] — у жалоб 2-го уровня среди них
+/// всегда название и адрес ГУФССП (D67). [regionSite] — сайт ГУФССП по
 /// региону дела для плашки `ufssp_instruction` (D65); `null` — региона
-/// нет, кнопки «Открыть сайт» не будет.
+/// нет (дело до AG-0028), кнопки «Открыть сайт» не будет.
 final class DocumentNeedsFields extends DocumentOutcome {
   const DocumentNeedsFields(
     super.passport, {
