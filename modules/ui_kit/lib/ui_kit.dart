@@ -68,6 +68,7 @@ export 'lists/key_value_list.dart';
 export 'lists/link_row.dart';
 export 'lists/section_caps.dart';
 export 'lists/sheet_option_row.dart';
+export 'navigation/root_header.dart';
 export 'navigation/screen_header.dart';
 export 'sheets/action_sheet.dart';
 export 'sheets/option_sheet.dart';

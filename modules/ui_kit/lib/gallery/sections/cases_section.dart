@@ -15,6 +15,7 @@ import 'package:ui_kit/lists/fact_list.dart';
 import 'package:ui_kit/lists/fact_row.dart';
 import 'package:ui_kit/lists/link_row.dart';
 import 'package:ui_kit/lists/section_caps.dart';
+import 'package:ui_kit/navigation/root_header.dart';
 
 /// Секция «Дела» — S2 и S3 (AG-0029, `02 Дела`, `start-2a…2d`): карточка
 /// «Сейчас», карточка дела и её скелет, сводка, «Плана пока нет», секции
@@ -32,6 +33,10 @@ class CasesSection extends StatelessWidget {
   Widget build(BuildContext context) => GallerySection(
     title: 'Дела',
     children: <Widget>[
+      const GallerySpecimen(
+        label: 'RootHeader — «Мои дела» на S2, без «назад»',
+        child: RootHeader(title: 'Мои дела'),
+      ),
       const GallerySpecimen(
         label: 'NowCard regular — tint-primary, «Ещё N» нет',
         child: Column(
