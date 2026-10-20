@@ -7,6 +7,7 @@
 /// `modules/tokens`.
 library;
 
+export 'data/service/case_local_reset.dart';
 export 'di/case_di_module.dart';
 export 'domain/entities/case.dart';
 export 'domain/entities/case_ref.dart';

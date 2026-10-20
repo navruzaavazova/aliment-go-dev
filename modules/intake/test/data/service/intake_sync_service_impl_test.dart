@@ -7,6 +7,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/service/intake_sync_service_impl.dart';
+import 'package:intake/data/storage/intake_storage_key.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
@@ -649,6 +650,167 @@ void main() {
       await subscription.cancel();
 
       expect(events, [caseRef]);
+    });
+  });
+
+  group('LocalIntakeDraftService (D68)', () {
+    final finished = draft.copyWith(
+      step: IntakeStep.submissions,
+      completedSteps: IntakeStep.values.toSet(),
+    );
+
+    test('status — черновика нет: null', () async {
+      expect(await service.status(), isNull);
+    });
+
+    test('status — не закончена и без дела', () async {
+      await draftRepository.save(draft);
+
+      expect(await service.status(), const LocalIntakeDraft(finished: false));
+    });
+
+    test('status — закончена, дело создано', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(finished);
+      await service.sync();
+
+      expect(
+        await service.status(),
+        const LocalIntakeDraft(finished: true, caseId: caseId),
+      );
+    });
+
+    test('status — черновик не прочитался: null и лог', () async {
+      await secureStorage.setValue(IntakeStorageKey.draft, 'не json');
+
+      expect(await service.status(), isNull);
+    });
+
+    test('startNew — черновика нет: Fresh, запросов нет', () async {
+      expect(await service.startNew(), const StartNewFresh());
+      verifyZeroInteractions(caseRepository);
+    });
+
+    test(
+      'startNew — анкета не закончена: Continue, черновик на месте',
+      () async {
+        await draftRepository.save(draft);
+
+        expect(await service.startNew(), const StartNewContinue());
+        expect(await draftRepository.read(), isNotNull);
+        verifyZeroInteractions(caseRepository);
+      },
+    );
+
+    test('startNew — закончена и отправлена: черновик стёрт, Fresh', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(finished);
+      await service.sync();
+      clearInteractions(caseRepository);
+
+      expect(await service.startNew(), const StartNewFresh());
+      expect(await draftRepository.read(), isNull);
+      verifyZeroInteractions(caseRepository);
+    });
+
+    test(
+      'startNew — закончена, не отправлена: досылает, затем Fresh',
+      () async {
+        whenCreate().thenAnswer((_) async => caseWith(caseId));
+        whenPatch().thenAnswer((_) async => caseWith(caseId));
+        await draftRepository.save(draft);
+        await service.sync();
+        await draftRepository.save(finished);
+
+        expect(await service.startNew(), const StartNewFresh());
+        verify(
+          () => caseRepository.patchFacts(
+            caseId: caseId,
+            patch: any(named: 'patch'),
+          ),
+        ).called(1);
+        expect(await draftRepository.read(), isNull);
+      },
+    );
+
+    test('startNew — дела ещё нет: создаёт его, затем Fresh', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(finished);
+
+      expect(await service.startNew(), const StartNewFresh());
+      verify(
+        () => caseRepository.createCase(
+          any(),
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).called(1);
+      expect(await draftRepository.read(), isNull);
+    });
+
+    test('startNew — без сети: Failed, черновик на месте', () async {
+      whenCreate().thenThrow(const NoConnectionFailure());
+      await draftRepository.save(finished);
+
+      expect(
+        await service.startNew(),
+        const StartNewFailed(StartNewFailure.noConnection),
+      );
+      expect(await draftRepository.read(), finished);
+    });
+
+    test('startNew — сервер ответил ошибкой: Failed server', () async {
+      whenCreate().thenThrow(serverFailure(500));
+      await draftRepository.save(finished);
+
+      expect(
+        await service.startNew(),
+        const StartNewFailed(StartNewFailure.server),
+      );
+      expect(await draftRepository.read(), finished);
+    });
+
+    test('startNew — дело удалено: черновик стёрт, Fresh', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      whenPatch().thenThrow(serverFailure(404, 'case_not_found'));
+      await draftRepository.save(draft);
+      await service.sync();
+      await draftRepository.save(finished);
+
+      expect(await service.startNew(), const StartNewFresh());
+      expect(await draftRepository.read(), isNull);
+    });
+
+    test('startNew — гость: анкету не стираем, Continue', () async {
+      when(tokensService.hasLiveSession).thenAnswer((_) async => false);
+      await draftRepository.save(finished);
+
+      expect(await service.startNew(), const StartNewContinue());
+      expect(await draftRepository.read(), finished);
+      verifyZeroInteractions(caseRepository);
+    });
+
+    test('startNew во время отправки — ждёт её, case_id не теряется', () async {
+      final created = Completer<Case>();
+      whenCreate().thenAnswer((_) => created.future);
+      await draftRepository.save(finished);
+      final sending = service.sync();
+
+      final starting = service.startNew();
+      await pumpEventQueue();
+      // POST ещё летит — черновик не тронут.
+      expect(await draftRepository.read(), finished);
+
+      created.complete(caseWith(caseId));
+      await sending;
+
+      expect(await starting, const StartNewFresh());
+      expect(await draftRepository.read(), isNull);
+      verify(
+        () => caseRepository.createCase(
+          any(),
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).called(1);
     });
   });
 }

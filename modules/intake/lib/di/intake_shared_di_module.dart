@@ -11,7 +11,8 @@ import 'package:tokens/tokens.dart';
 /// Часть анкеты, которая живёт весь процесс: отправка черновика (D51).
 ///
 /// Подключается в `dependencies` корня. Отправка одна на приложение:
-/// анкета, перенос после входа и S5 ([PendingCaseService]) делят один
+/// анкета, перенос после входа, S5 ([PendingCaseService]) и список дел
+/// ([LocalIntakeDraftService]) делят один
 /// экземпляр — и одну отправку за раз, иначе параллельные `POST` из разных
 /// скоупов создали бы гонку за ключ идемпотентности (D45).
 ///
@@ -37,12 +38,15 @@ class IntakeSharedDiModule extends BaseDiModule {
         ),
         dispose: (service) => service.dispose(),
       )
-      // Один экземпляр под двумя интерфейсами: анкете — отправка,
-      // ситуации — дело из анкеты.
+      // Один экземпляр под тремя интерфейсами: анкете — отправка,
+      // ситуации — дело из анкеты, списку дел — черновик (D68).
       ..registerLazySingleton<IntakeSyncService>(
         getIt.call<IntakeSyncServiceImpl>,
       )
       ..registerLazySingleton<PendingCaseService>(
+        getIt.call<IntakeSyncServiceImpl>,
+      )
+      ..registerLazySingleton<LocalIntakeDraftService>(
         getIt.call<IntakeSyncServiceImpl>,
       );
   }

@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:case_data/data/storage/case_storage_key.dart';
 import 'package:case_data/domain/services/case_visit_service.dart';
-import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 
@@ -10,9 +9,9 @@ import 'package:core_contracts/core_contracts.dart';
 /// `{case_id: ISO 8601 UTC}`.
 ///
 /// Отметка — удобство, как кэш справочников: битая читается как «отметок
-/// нет» и стирается, сбой записи уходит в лог, а не наверх. Он же
-/// [LocalDataReset]: после выхода из сессии отметки чужие.
-class CaseVisitServiceImpl implements CaseVisitService, LocalDataReset {
+/// нет» и стирается, сбой записи уходит в лог, а не наверх. После выхода
+/// из сессии отметки чужие — их стирает `CaseLocalReset`.
+class CaseVisitServiceImpl implements CaseVisitService {
   const CaseVisitServiceImpl({
     required this._localStorage,
     required this._clock,
@@ -63,7 +62,7 @@ class CaseVisitServiceImpl implements CaseVisitService, LocalDataReset {
     }
   }
 
-  @override
+  /// Стереть все отметки.
   Future<void> clear() async {
     try {
       await _localStorage.remove(_key);

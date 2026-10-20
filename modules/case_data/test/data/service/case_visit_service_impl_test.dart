@@ -1,3 +1,4 @@
+import 'package:case_data/data/service/case_local_reset.dart';
 import 'package:case_data/data/service/case_visit_service_impl.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -105,6 +106,14 @@ void main() {
   test('clear — отметки стёрты', () async {
     await service.markOpened('case-1');
     await service.clear();
+
+    expect(await service.lastOpened(), isEmpty);
+  });
+
+  test('CaseLocalReset — стирает отметки', () async {
+    await service.markOpened('case-1');
+
+    await CaseLocalReset(localStorage: storage, logger: logger).clear();
 
     expect(await service.lastOpened(), isEmpty);
   });

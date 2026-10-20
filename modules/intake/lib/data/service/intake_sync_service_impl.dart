@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/mapper/facts_patch_mapper.dart';
+import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
@@ -26,8 +28,10 @@ import 'package:tokens/tokens.dart';
 /// входа — её отправит слушатель входа.
 ///
 /// Экземпляр один на приложение (корневой скоуп): он же [PendingCaseService]
-/// для ситуации и переноса после входа — одна отправка за раз на всех.
-class IntakeSyncServiceImpl implements IntakeSyncService, PendingCaseService {
+/// для ситуации и переноса после входа и [LocalIntakeDraftService] для списка
+/// дел (D68) — одна отправка и одно стирание черновика за раз на всех.
+class IntakeSyncServiceImpl
+    implements IntakeSyncService, PendingCaseService, LocalIntakeDraftService {
   IntakeSyncServiceImpl({
     required this._caseRepository,
     required this._draftRepository,
@@ -104,10 +108,95 @@ class IntakeSyncServiceImpl implements IntakeSyncService, PendingCaseService {
   }
 
   @override
+  Future<LocalIntakeDraft?> status() async {
+    try {
+      final stored = await _draftRepository.readForSync();
+      if (stored == null) return null;
+
+      final (draft, state) = stored;
+
+      return LocalIntakeDraft(
+        finished: _isFinished(draft.completedSteps),
+        caseId: state.caseId,
+      );
+    } on Object catch (error, stackTrace) {
+      _logger.error(error, stackTrace, message: 'Черновик анкеты не прочитан');
+
+      return null;
+    }
+  }
+
+  /// Черновик один на устройство и после отправки не стирается (D68):
+  /// законченную анкету досылаем и стираем, иначе «Новое дело» открыло бы
+  /// анкету первого дела.
+  ///
+  /// Сначала дожидаемся идущей отправки: стереть черновик посреди `POST`
+  /// значит потерять `case_id`, который она запишет. Стирание — сразу после
+  /// отправки, без нового полёта между ними: анкета в этот момент закрыта,
+  /// записывать в черновик некому.
+  @override
+  Future<StartNewCaseResult> startNew() async {
+    final flight = _flight;
+    if (flight != null) await flight;
+
+    final stored = await _readForStartNew();
+    if (stored == null) return const StartNewFresh();
+
+    final (draft, state) = stored;
+    if (!_isFinished(draft.completedSteps)) return const StartNewContinue();
+
+    if (state.hasPendingChanges || state.caseId == null) {
+      final failure = switch (await sync()) {
+        SyncSynced() || SyncCaseGone() => null,
+        SyncDeferred(:final reason) => reason,
+      };
+
+      switch (failure) {
+        case null || SyncDeferReason.noDraft:
+          break;
+        // Гость: дело без входа не создать, а стирать анкету нельзя —
+        // другого дела у него нет. Открываем её же.
+        case SyncDeferReason.noSession:
+          return const StartNewContinue();
+        case SyncDeferReason.noConnection:
+          return const StartNewFailed(StartNewFailure.noConnection);
+        case SyncDeferReason.server:
+          return const StartNewFailed(StartNewFailure.server);
+        case SyncDeferReason.storage:
+          return const StartNewFailed(StartNewFailure.storage);
+      }
+    }
+
+    try {
+      await _draftRepository.clear();
+    } on Object catch (error, stackTrace) {
+      _logger.error(error, stackTrace, message: 'Черновик анкеты не стёрт');
+
+      return const StartNewFailed(StartNewFailure.storage);
+    }
+
+    return const StartNewFresh();
+  }
+
+  @override
   void dispose() {
     unawaited(_outcomes.close());
     unawaited(_created.close());
   }
+
+  Future<(IntakeDraft, IntakeSyncState)?> _readForStartNew() async {
+    try {
+      return await _draftRepository.readForSync();
+    } on Object catch (error, stackTrace) {
+      _logger.error(error, stackTrace, message: 'Черновик анкеты не прочитан');
+
+      return null;
+    }
+  }
+
+  /// Пройдены все шаги анкеты.
+  static bool _isFinished(Set<IntakeStep> completed) =>
+      completed.containsAll(IntakeStep.values);
 
   /// Отправляет, пока за время запроса появлялось новое. Не ушло —
   /// останавливается: следующий шаг или вход в анкету повторит.
