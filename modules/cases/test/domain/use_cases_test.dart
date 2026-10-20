@@ -1,0 +1,252 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
+import 'package:cases/domain/entities/case_hub_data.dart';
+import 'package:cases/domain/entities/complaint_target.dart';
+import 'package:cases/domain/entities/now_kind.dart';
+import 'package:cases/domain/usecases/load_case_hub_use_case.dart';
+import 'package:cases/domain/usecases/load_cases_use_case.dart';
+import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
+import 'package:cases/domain/usecases/start_new_case_use_case.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:reference/reference.dart';
+import 'package:tokens/tokens.dart';
+
+import '../support/cases_fixture.dart';
+import '../support/result_x.dart';
+
+class _MockCaseRepository extends Mock implements CaseRepository {}
+
+class _MockPlanRepository extends Mock implements PlanRepository {}
+
+class _MockCatalogRepository extends Mock implements CatalogRepository {}
+
+class _MockDraftService extends Mock implements LocalIntakeDraftService {}
+
+class _MockVisitService extends Mock implements CaseVisitService {}
+
+class _MockTokensService extends Mock implements TokensService {}
+
+class _FixedClock implements AppClock {
+  @override
+  DateTime now() => DateTime(2026, 10, 20, 12);
+}
+
+void main() {
+  late _MockCaseRepository caseRepository;
+  late _MockPlanRepository planRepository;
+  late _MockCatalogRepository catalogRepository;
+  late _MockDraftService draftService;
+  late _MockVisitService visitService;
+  late _MockTokensService tokensService;
+
+  setUp(() {
+    caseRepository = _MockCaseRepository();
+    planRepository = _MockPlanRepository();
+    catalogRepository = _MockCatalogRepository();
+    draftService = _MockDraftService();
+    visitService = _MockVisitService();
+    tokensService = _MockTokensService();
+    when(tokensService.hasLiveSession).thenAnswer((_) async => true);
+    when(draftService.status).thenAnswer((_) async => null);
+    when(visitService.lastOpened).thenAnswer((_) async => {});
+    when(() => catalogRepository.get(ensureIds: any(named: 'ensureIds')))
+        .thenAnswer((_) async => Catalog(version: '1', items: const []));
+  });
+
+  group('LoadCasesUseCase', () {
+    LoadCasesUseCase useCase() => LoadCasesUseCase(
+      caseRepository: caseRepository,
+      draftService: draftService,
+      visitService: visitService,
+      tokensService: tokensService,
+    );
+
+    test('с сессией — список, черновик и отметки', () async {
+      when(caseRepository.listCases).thenAnswer(
+        (_) async => [
+          summary('a', kind: NextActionKind.missingData),
+          summary('b', kind: NextActionKind.missingData),
+        ],
+      );
+      when(visitService.lastOpened)
+          .thenAnswer((_) async => {'b': DateTime.utc(2026, 10, 19)});
+
+      final result = await useCase().call(const EmptyUseCaseParams());
+
+      final overview = result.successValue();
+      expect(overview.cases, hasLength(2));
+      expect(overview.now.top?.caseId, 'b');
+      expect(overview.isGuest, isFalse);
+    });
+
+    test('гость — без запроса списка, только черновик', () async {
+      when(tokensService.hasLiveSession).thenAnswer((_) async => false);
+      when(draftService.status)
+          .thenAnswer((_) async => const LocalIntakeDraft(finished: false));
+
+      final result = await useCase().call(const EmptyUseCaseParams());
+
+      final overview = result.successValue();
+      expect(overview.isGuest, isTrue);
+      expect(overview.now.top?.kind, NowKind.intakeUnfinished);
+      verifyNever(caseRepository.listCases);
+    });
+
+    test('ошибка списка — наверх как есть', () async {
+      when(caseRepository.listCases).thenThrow(const NoConnectionFailure());
+
+      final result = await useCase().call(const EmptyUseCaseParams());
+
+      expect(result.failureValue(), isA<NoConnectionFailure>());
+    });
+  });
+
+  test('StartNewCaseUseCase — исход сервиса как есть', () async {
+    when(draftService.startNew).thenAnswer(
+      (_) async => const StartNewFailed(StartNewFailure.noConnection),
+    );
+
+    final result = await StartNewCaseUseCase(draftService: draftService)
+        .call(const EmptyUseCaseParams());
+
+    expect(
+      result.successValue(),
+      const StartNewFailed(StartNewFailure.noConnection),
+    );
+  });
+
+  group('LoadCaseHubUseCase', () {
+    LoadCaseHubUseCase useCase() => LoadCaseHubUseCase(
+      caseRepository: caseRepository,
+      planRepository: planRepository,
+      catalogRepository: catalogRepository,
+      draftService: draftService,
+      resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      clock: _FixedClock(),
+    );
+
+    test('дело и план — состояние plan, каталог по документам', () async {
+      when(() => caseRepository.getCase(caseId: any(named: 'caseId')))
+          .thenAnswer((_) async => caseEntity());
+      when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
+          .thenAnswer((_) async => plan(documents: ['req_a']));
+
+      final result = await useCase().call('case-1');
+
+      expect(result.successValue().kind, CaseHubKind.plan);
+      verify(() => catalogRepository.get(ensureIds: {'req_a'})).called(1);
+    });
+
+    test('plan_not_found — черновик', () async {
+      when(() => caseRepository.getCase(caseId: any(named: 'caseId')))
+          .thenAnswer((_) async => caseEntity());
+      when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
+          .thenThrow(const PlanNotFoundFailure());
+
+      final result = await useCase().call('case-1');
+
+      expect(result.successValue().kind, CaseHubKind.draft);
+    });
+
+    test('case_not_found — наверх', () async {
+      when(() => caseRepository.getCase(caseId: any(named: 'caseId')))
+          .thenThrow(const CaseNotFoundFailure());
+      when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
+          .thenThrow(const CaseNotFoundFailure());
+
+      final result = await useCase().call('case-1');
+
+      expect(result.failureValue(), isA<CaseNotFoundFailure>());
+    });
+
+    test('«Повторить» добирает только недостающее, forget — всё', () async {
+      when(() => caseRepository.getCase(caseId: any(named: 'caseId')))
+          .thenAnswer((_) async => caseEntity());
+      when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
+          .thenThrow(const NoConnectionFailure());
+      final hub = useCase();
+
+      expect(
+        (await hub.call('case-1')).failureValue(),
+        isA<NoConnectionFailure>(),
+      );
+
+      when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
+          .thenAnswer((_) async => plan());
+      expect((await hub.call('case-1')).successValue().kind, CaseHubKind.plan);
+      verify(() => caseRepository.getCase(caseId: 'case-1')).called(1);
+
+      hub.forget();
+      await hub.call('case-1');
+      verify(() => caseRepository.getCase(caseId: 'case-1')).called(1);
+    });
+  });
+
+  group('ResolveComplaintUseCase', () {
+    ResolveComplaintUseCase useCase() =>
+        ResolveComplaintUseCase(planRepository: planRepository);
+
+    test('не в плане — каталог, без запроса плана', () async {
+      final result = await useCase().call(
+        const NowComplaint(
+          caseId: 'case-1',
+          templateId: 'complaint_osp_head',
+          inPlan: false,
+          turnId: 'turn-1',
+        ),
+      );
+
+      expect(
+        result.successValue(),
+        const ComplaintTarget(
+          caseId: 'case-1',
+          templateId: 'complaint_osp_head',
+          turnId: 'turn-1',
+        ),
+      );
+      verifyZeroInteractions(planRepository);
+    });
+
+    test('в плане — шаг с жалобой', () async {
+      when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
+          .thenAnswer(
+            (_) async => plan(
+              steps: [
+                step(1, documents: ['req_a']),
+                step(2, documents: ['complaint_osp_head']),
+              ],
+            ),
+          );
+
+      final result = await useCase().call(
+        const NowComplaint(
+          caseId: 'case-1',
+          templateId: 'complaint_osp_head',
+          inPlan: true,
+        ),
+      );
+
+      final target = result.successValue();
+      expect(target.step?.number, 2);
+      expect(target.step?.title, 'Шаг 2');
+      expect(target.turnId, 'turn-1');
+    });
+
+    test('в плане, но план не пришёл — каталог', () async {
+      when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
+          .thenThrow(const NoConnectionFailure());
+
+      final result = await useCase().call(
+        const NowComplaint(
+          caseId: 'case-1',
+          templateId: 'complaint_osp_head',
+          inPlan: true,
+        ),
+      );
+
+      expect(result.successValue().step, isNull);
+    });
+  });
+}

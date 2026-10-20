@@ -1,0 +1,56 @@
+name: cases
+description: Мои дела (AG-0029) — список дел S2 с карточкой «Сейчас», шит «Ещё N дел» и хаб дела S3.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Модели фактов и плана, DeadlineResolver и календарь — ближайший срок на S3.
+  alimony_core:
+    path: ../alimony_core
+
+  # Список дел, дело, план, отметки «открыто» и черновик анкеты (D68).
+  case_data:
+    path: ../case_data
+
+  # DI-модуль, BaseBloc, словарь, AppDateFormat.
+  common_base:
+    path: ../../packages/common_base
+
+  # UseCase, AppFailure, Result, AppClock.
+  core_contracts:
+    path: ../../packages/core_contracts
+
+  # Каталог документов — названия и «шаблон готовится» для счётчиков S3.
+  reference:
+    path: ../reference
+
+  # Гость или нет — без сессии список дел не запрашивается (D51).
+  tokens:
+    path: ../tokens
+
+  # Компоненты и токены кита.
+  ui_kit:
+    path: ../ui_kit
+
+  # Состояния, события и доменные модели — сравнимые объекты.
+  equatable: 2.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  bloc_test: 10.0.0
+  mocktail: 1.0.5
+
+flutter:
+  # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки
+  # Material; без флага тесты модуля ругаются на рассинхрон с ними.
+  uses-material-design: true
