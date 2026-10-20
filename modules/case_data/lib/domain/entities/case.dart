@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/domain/entities/case_status.dart';
+import 'package:case_data/domain/entities/next_action.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
 import 'package:case_data/domain/entities/submission_track.dart';
 import 'package:equatable/equatable.dart';
@@ -16,6 +17,8 @@ class Case extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     required this.facts,
+    this.activeTurnId,
+    this.nextAction,
     this.submissionTracks = const [],
   });
 
@@ -26,6 +29,13 @@ class Case extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
   final Facts facts;
+
+  /// Ход в `processing`; `null` — разбора нет.
+  final String? activeTurnId;
+
+  /// Старший повод действовать (D68): у дела без плана — откуда S3 знает
+  /// о `stop`; `null` — делать нечего.
+  final NextAction? nextAction;
 
   /// Сроки и состояния подач `facts.submissions` — считает сервер (D63).
   final List<SubmissionTrack> submissionTracks;
@@ -50,6 +60,8 @@ class Case extends Equatable {
     createdAt,
     updatedAt,
     facts,
+    activeTurnId,
+    nextAction,
     submissionTracks,
   ];
 }

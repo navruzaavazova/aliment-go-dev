@@ -1,5 +1,6 @@
 import 'package:case_data/data/dto/case_response.dart';
 import 'package:case_data/data/mapper/case_mapper.dart';
+import 'package:case_data/domain/entities/next_action_kind.dart';
 import 'package:case_data/domain/entities/submission_track.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -95,6 +96,35 @@ void main() {
 
       expect(entity.submissionTracks, isEmpty);
       expect(entity.facts.submissions.single.id, 'sub-1');
+    });
+  });
+
+  group('CaseMapper — active_turn_id и next_action (D68)', () {
+    test('без полей — null', () {
+      final entity = CaseResponse.fromJson(_caseJson()).toEntity();
+
+      expect(entity.activeTurnId, isNull);
+      expect(entity.nextAction, isNull);
+    });
+
+    test('stop без плана — ход стопа', () {
+      final entity = CaseResponse.fromJson({
+        ..._caseJson(),
+        'active_turn_id': 'turn-2',
+        'next_action': {
+          'kind': 'stop',
+          'turn_id': 'turn-1',
+          'submission_id': null,
+          'template_id': null,
+          'in_plan': null,
+          'due_at': null,
+          'documents': null,
+        },
+      }).toEntity();
+
+      expect(entity.activeTurnId, 'turn-2');
+      expect(entity.nextAction?.kind, NextActionKind.stop);
+      expect(entity.nextAction?.turnId, 'turn-1');
     });
   });
 }

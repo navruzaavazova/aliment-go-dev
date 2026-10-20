@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/data/dto/next_action_response.dart';
 import 'package:case_data/data/dto/submission_track_response.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
@@ -21,6 +22,8 @@ class CaseResponse {
     required this.createdAt,
     required this.updatedAt,
     required this.facts,
+    this.activeTurnId,
+    this.nextAction,
     this.submissionTracks = const [],
   });
 
@@ -39,6 +42,12 @@ class CaseResponse {
   final DateTime createdAt;
   final DateTime updatedAt;
   final Facts facts;
+
+  /// Ход в `processing` (AG-0011); `null` — разбора нет.
+  final String? activeTurnId;
+
+  /// Старший повод действовать (D68); у сервера без поля — `null`.
+  final NextActionResponse? nextAction;
 
   /// Сроки подач (D63); у сервера без поля — пусто.
   @JsonKey(defaultValue: <SubmissionTrackResponse>[])
