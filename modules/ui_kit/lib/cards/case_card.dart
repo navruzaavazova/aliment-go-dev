@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+import 'package:ui_kit/cards/glass_panel.dart';
+import 'package:ui_kit/feedback/step_progress.dart';
+import 'package:ui_kit/theme/alg_theme_context.dart';
+import 'package:ui_kit/theme/alg_typography.dart';
+
+/// Карточка дела в списке S2 (`02 Дела`, `start-2a…2d`) и в шите
+/// «Требуют действия» (`start-2c`).
+///
+/// Слоты без домена — что показать по делу, решает фича:
+/// - шапка — [title] `rowStrong` (⏳ Q24: `cardTitle` дизайнера),
+///   [subtitle] `caption muted` (у [isSubtitleError] — `error`), справа
+///   [status] — `StatusPill` или `WaitBadge`;
+/// - полная карточка (одно дело) — [progress] `StepProgress` и мета
+///   [metaStart] слева, [metaEnd] справа; компактная — без них, поля 12;
+/// - [action] — кнопка под шапкой (шит «Ещё N дел»).
+///
+/// Стекло L1; [hasErrorBorder] — граница `borderError` («Срок вышел»
+/// в шите). Нажатие вне кнопки — [onTap].
+class CaseCard extends StatelessWidget {
+  const CaseCard({
+    required this.title,
+    this.subtitle,
+    this.status,
+    this.progress,
+    this.metaStart,
+    this.metaEnd,
+    this.action,
+    this.isCompact = false,
+    this.isSubtitleError = false,
+    this.hasErrorBorder = false,
+    this.onTap,
+    super.key,
+  });
+
+  static const EdgeInsets _padding = EdgeInsets.symmetric(
+    horizontal: 15,
+    vertical: 14,
+  );
+  static const EdgeInsets _compactPadding = EdgeInsets.symmetric(
+    horizontal: 15,
+    vertical: 12,
+  );
+  static const double _headerGap = 10;
+  static const double _subtitleGap = 3;
+  static const double _sectionGap = 10;
+  static const double _actionGap = 12;
+
+  final String title;
+  final String? subtitle;
+
+  /// Справа в шапке; `null` — без статуса.
+  final Widget? status;
+
+  /// Доля 0–1; `null` — полосы нет. Компактная карточка её не рисует.
+  final double? progress;
+
+  final String? metaStart;
+  final String? metaEnd;
+
+  /// `AppButton` `md50` на всю ширину.
+  final Widget? action;
+
+  final bool isCompact;
+  final bool isSubtitleError;
+  final bool hasErrorBorder;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.alg;
+    final caption = subtitle;
+    final badge = status;
+    final value = isCompact ? null : progress;
+    final start = isCompact ? null : metaStart;
+    final end = isCompact ? null : metaEnd;
+    final button = action;
+
+    final card = GlassPanel(
+      padding: isCompact ? _compactPadding : _padding,
+      borderColor: hasErrorBorder ? colors.borderOf(colors.error) : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: AlgTypography.rowStrong.copyWith(
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    if (caption != null) ...<Widget>[
+                      const SizedBox(height: _subtitleGap),
+                      Text(
+                        caption,
+                        style: AlgTypography.caption.copyWith(
+                          color: isSubtitleError
+                              ? colors.error
+                              : colors.onSurfaceMuted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (badge != null) ...<Widget>[
+                const SizedBox(width: _headerGap),
+                badge,
+              ],
+            ],
+          ),
+          if (value != null) ...<Widget>[
+            const SizedBox(height: _sectionGap),
+            StepProgress(value: value),
+          ],
+          if (start != null || end != null) ...<Widget>[
+            const SizedBox(height: _sectionGap),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    start ?? '',
+                    style: AlgTypography.caption.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                if (end != null) ...<Widget>[
+                  const SizedBox(width: _headerGap),
+                  Flexible(
+                    child: Text(
+                      end,
+                      textAlign: TextAlign.end,
+                      style: AlgTypography.caption.copyWith(
+                        color: colors.onSurfaceMuted,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+          if (button != null) ...<Widget>[
+            const SizedBox(height: _actionGap),
+            button,
+          ],
+        ],
+      ),
+    );
+
+    final tap = onTap;
+    if (tap == null) return card;
+
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: tap,
+        behavior: HitTestBehavior.opaque,
+        child: card,
+      ),
+    );
+  }
+}
