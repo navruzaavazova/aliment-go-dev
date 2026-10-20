@@ -1,0 +1,73 @@
+import 'package:equatable/equatable.dart';
+
+/// Черновик анкеты на устройстве — для списка дел и «Нового дела» (D68).
+///
+/// Живёт в домене дела, а не в анкете: о черновике нужно знать списку дел,
+/// а фича от фичи не зависит (D46). Реализация — отправка анкеты, та же,
+/// что `PendingCaseService`: записи в черновик идут одной очередью (D45).
+abstract interface class LocalIntakeDraftService {
+  /// Что с черновиком; `null` — черновика нет. Без сети, исключений
+  /// не бросает: не прочитался — как нет.
+  Future<LocalIntakeDraft?> status();
+
+  /// Подготовить анкету к новому делу. Исключений не бросает.
+  ///
+  /// Черновика нет — [StartNewFresh]. Анкета не закончена —
+  /// [StartNewContinue]: её и продолжаем. Закончена — дослать неотправленное,
+  /// стереть черновик и [StartNewFresh]; дослать не вышло — [StartNewFailed],
+  /// черновик на месте.
+  Future<StartNewCaseResult> startNew();
+}
+
+/// Черновик анкеты: пройдены ли все шаги и создано ли по нему дело.
+class LocalIntakeDraft extends Equatable {
+  const LocalIntakeDraft({required this.finished, this.caseId});
+
+  /// Все шаги анкеты пройдены.
+  final bool finished;
+
+  /// Дело на сервере; `null` — ещё не создано (гость, нет сети).
+  final String? caseId;
+
+  @override
+  List<Object?> get props => [finished, caseId];
+}
+
+/// Чем кончилось [LocalIntakeDraftService.startNew].
+sealed class StartNewCaseResult extends Equatable {
+  const StartNewCaseResult();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// Анкета чистая — открыть её с первого шага.
+final class StartNewFresh extends StartNewCaseResult {
+  const StartNewFresh();
+}
+
+/// Анкета не закончена — открыть её, она продолжит с места остановки.
+final class StartNewContinue extends StartNewCaseResult {
+  const StartNewContinue();
+}
+
+/// Законченную анкету не удалось дослать — черновик не тронут.
+final class StartNewFailed extends StartNewCaseResult {
+  const StartNewFailed(this.reason);
+
+  final StartNewFailure reason;
+
+  @override
+  List<Object?> get props => [reason];
+}
+
+enum StartNewFailure {
+  /// Нет сети или таймаут.
+  noConnection,
+
+  /// Сервер ответил ошибкой.
+  server,
+
+  /// Черновик не прочитался или не записался.
+  storage,
+}

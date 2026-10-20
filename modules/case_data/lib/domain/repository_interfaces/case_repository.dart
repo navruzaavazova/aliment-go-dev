@@ -1,13 +1,20 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/domain/entities/case.dart';
+import 'package:case_data/domain/entities/case_summary.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 
-/// Дело на сервере: создание, правка фактов, чтение и отметка подачи.
+/// Дело на сервере: список, создание, правка фактов, чтение и отметка подачи.
 ///
 /// Ошибки — `AppFailure` (`ServerFailure` с кодом при любом статусе,
 /// кроме 401, — D42); `Result` собирает use case, как и везде в проекте.
 /// 401 сюда не доходит: его разбирают `AuthInterceptor` и `SessionExpiredHandler`.
 abstract interface class CaseRepository {
+  /// `GET /api/v1/cases` — дела пользователя, новые сверху (D68).
+  ///
+  /// Без `facts` и ПДн: у каждого дела — статус и старший повод
+  /// действовать `next_action`. Пусто — пустой список.
+  Future<List<CaseSummary>> listCases();
+
   /// `POST /api/v1/cases` — создать дело сразу с накопленными фактами.
   ///
   /// Анкета зовёт это при первой удачной отправке, а не на входе в первый

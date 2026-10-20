@@ -1,0 +1,111 @@
+import 'package:case_data/data/service/case_visit_service_impl.dart';
+import 'package:common_base/storage.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockLogger extends Mock implements Logger {}
+
+class _FakeLocalStorage implements LocalStorage {
+  final Map<String, String> values = {};
+  bool failWrites = false;
+
+  @override
+  bool? getBool(StorageKey key) => null;
+
+  @override
+  Future<void> setBool(StorageKey key, bool value) async {}
+
+  @override
+  String? getString(StorageKey key) => values[key.key];
+
+  @override
+  Future<void> setString(StorageKey key, String value) async {
+    if (failWrites) throw StateError('disk full');
+    values[key.key] = value;
+  }
+
+  @override
+  Future<void> remove(StorageKey key) async => values.remove(key.key);
+}
+
+class _FixedClock implements AppClock {
+  DateTime moment = DateTime.utc(2026, 10, 20, 9);
+
+  @override
+  DateTime now() => moment;
+}
+
+void main() {
+  late _FakeLocalStorage storage;
+  late _FixedClock clock;
+  late _MockLogger logger;
+  late CaseVisitServiceImpl service;
+
+  setUpAll(() => registerFallbackValue(StackTrace.empty));
+
+  setUp(() {
+    storage = _FakeLocalStorage();
+    clock = _FixedClock();
+    logger = _MockLogger();
+    service = CaseVisitServiceImpl(
+      localStorage: storage,
+      clock: clock,
+      logger: logger,
+    );
+  });
+
+  test('отметок нет — пусто', () async {
+    expect(await service.lastOpened(), isEmpty);
+  });
+
+  test(
+    'отметка — время сейчас, повтор перезаписывает, другие дела целы',
+    () async {
+      await service.markOpened('case-1');
+      clock.moment = DateTime.utc(2026, 10, 20, 10);
+      await service.markOpened('case-2');
+      clock.moment = DateTime.utc(2026, 10, 20, 11);
+      await service.markOpened('case-1');
+
+      expect(await service.lastOpened(), {
+        'case-1': DateTime.utc(2026, 10, 20, 11),
+        'case-2': DateTime.utc(2026, 10, 20, 10),
+      });
+    },
+  );
+
+  test('хранит только id и время', () async {
+    await service.markOpened('case-1');
+
+    expect(storage.values, {
+      'case_visits': '{"case-1":"2026-10-20T09:00:00.000Z"}',
+    });
+  });
+
+  test('битая запись — пусто, лог и стирание', () async {
+    storage.values['case_visits'] = 'не json';
+
+    expect(await service.lastOpened(), isEmpty);
+    expect(storage.values, isEmpty);
+    verify(() => logger.error(any(), any(), message: any(named: 'message')))
+        .called(1);
+  });
+
+  test('сбой записи — лог, не исключение', () async {
+    storage.failWrites = true;
+
+    await service.markOpened('case-1');
+
+    verify(
+      () => logger.error(any(), any(), message: 'Отметка дела не записана'),
+    ).called(1);
+  });
+
+  test('clear — отметки стёрты', () async {
+    await service.markOpened('case-1');
+    await service.clear();
+
+    expect(await service.lastOpened(), isEmpty);
+  });
+}
