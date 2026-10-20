@@ -207,8 +207,8 @@ fvm dart run melos run test        # весь workspace: чистый Dart, Flut
 - [docs/design-documentation.md](docs/design-documentation.md) — карта экранов и состояний
 - [docs/design.md](docs/design.md) — дизайн-система: токены `Alg*`, статусы, каркас экрана, правила компонентов, чек-лист экрана
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — набросок HTTP API основного проекта (AG-0001): каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`); `Remote` и моки — только по `proposed` и `confirmed`
-- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D67) с обоснованиями; не пересматривать молча
-- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q59) и риски
+- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D68) с обоснованиями; не пересматривать молча
+- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q62) и риски
 - [docs/followups.md](docs/followups.md) — отложенные задачи
 - [docs/client/](docs/client/) — материалы клиента как есть, только чтение
 
