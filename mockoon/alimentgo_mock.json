@@ -915,9 +915,299 @@
       "streamingInterval": 0
     },
     {
+      "uuid": "62dfc91a-29b6-4c0d-bad0-ef20419717eb",
+      "type": "http",
+      "documentation": "Список дел S2 (AG-0029, proposed): карточки без `facts`, у каждого дела — `next_action` для «Сейчас» (D68). По умолчанию — все виды повода: шесть `kind`, ожидание (`null`), идущий разбор (`active_turn_id`), черновик и незнакомый `kind` (повода нет). Варианты — флажком «по умолчанию»: 0 дел, 1 дело (`start-2a`), 3 дела (`start-2b`), 401, 500. `id` дел ведут на варианты `GET cases/:case_id` и `…/plan`: `draft` — S3 черновика, `stop` — S3 со stop, `plan-stale` — план устарел, остальные — дело по умолчанию и актуальный план. S8 по `mock-ready`: первые три запроса после старта Mockoon — processing.",
+      "method": "get",
+      "endpoint": "api/v1/cases",
+      "responses": [
+        {
+          "uuid": "a2404f11-b717-4034-85c0-6743efa8948c",
+          "body": "{\n  \"items\": [\n    {\n      \"id\": \"case-overdue\",\n      \"title\": \"Производство не возбуждено\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"response_overdue\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-overdue\",\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": true,\n        \"due_at\": \"2026-09-30\",\n        \"documents\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"case-appeal\",\n      \"title\": \"Отказ в розыске\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"appeal_running\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-appeal\",\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": false,\n        \"due_at\": \"2026-10-30\",\n        \"documents\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"stop\",\n      \"title\": \"Должник за границей\",\n      \"status\": \"draft\",\n      \"plan_status\": \"none\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"stop\",\n        \"turn_id\": \"mock-stop\",\n        \"submission_id\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"documents\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"case-missing\",\n      \"title\": \"Пристав бездействует\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"missing_data\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"documents\": 3\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"2026-10-18T10:00:00+03:00\"\n    },\n    {\n      \"id\": \"case-ready\",\n      \"title\": \"Долг растёт\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"ready_to_submit\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"documents\": 2\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"plan-stale\",\n      \"title\": \"Должник сменил работу\",\n      \"status\": \"active\",\n      \"plan_status\": \"stale\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"plan_stale\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"documents\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"waiting\",\n      \"title\": \"Ждём ответа пристава\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": null,\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"busy\",\n      \"title\": \"Идёт разбор\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": \"mock-slow\",\n      \"next_action\": null,\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"draft\",\n      \"title\": \"Новое дело\",\n      \"status\": \"draft\",\n      \"plan_status\": \"none\",\n      \"active_turn_id\": null,\n      \"next_action\": null,\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"future\",\n      \"title\": \"Повод из будущей версии\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"something_new\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"documents\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Все виды повода — 10 дел (шесть kind, ожидание, разбор, черновик, незнакомый kind)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "d688eb4f-f3a5-42d1-9c4a-c5b92ae84b8a",
+          "body": "{\n  \"items\": [\n    {\n      \"id\": \"case-overdue\",\n      \"title\": \"Производство не возбуждено\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"response_overdue\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-overdue\",\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": true,\n        \"due_at\": \"2026-09-30\",\n        \"documents\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"plan-stale\",\n      \"title\": \"Должник сменил работу\",\n      \"status\": \"active\",\n      \"plan_status\": \"stale\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"plan_stale\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"documents\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"waiting\",\n      \"title\": \"Ждём ответа пристава\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": null,\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "3 дела — срок вышел, план устарел, ожидание (start-2b); флажок «по умолчанию»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "002ec34e-6ccb-485a-90dc-0a20b3fad16d",
+          "body": "{\n  \"items\": [\n    {\n      \"id\": \"case-missing\",\n      \"title\": \"Пристав бездействует\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"missing_data\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"documents\": 3\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"2026-10-18T10:00:00+03:00\"\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "1 дело — нужны данные (start-2a); флажок «по умолчанию»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "34585342-21a8-419b-a47b-1360d7042aa8",
+          "body": "{\n  \"items\": []\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "0 дел — S2 пусто; флажок «по умолчанию»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "32ba1393-a147-4516-8e81-a3671f3aed9d",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "f47bd9d0-d2d9-45bf-be8d-34d0e36543ad",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — «Нет связи» на S2; флажок «по умолчанию»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "4ee6d295-40f1-48d7-b451-95ad370ee218",
+      "type": "http",
+      "documentation": "Текущий план дела S3 (AG-0029, proposed) — тот же план, что в ходе `mock-ready`: S3 берёт сводку, счётчики по `missing_fields` и `turn_id` для S8. По `case_id`: `gone` — 404 case_not_found; `draft`, `stop`, `subs-none` — 404 plan_not_found (S3 черновика и stop); `plan-stale` — `stale: true`, версия 2; остальные — актуальный план.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/plan",
+      "responses": [
+        {
+          "uuid": "367aa3e2-4cdb-47ef-acde-d5974f5f9f8c",
+          "body": "{\n  \"detail\": {\n    \"code\": \"case_not_found\",\n    \"message\": \"Case not found\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "case_not_found — case_id «gone»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "gone",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "6d86f618-42b9-4b23-affc-42b8cd5c8355",
+          "body": "{\n  \"detail\": {\n    \"code\": \"plan_not_found\",\n    \"message\": \"Plan not found\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "plan_not_found — case_id «draft», «stop», «subs-none»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "draft",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "stop",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "subs-none",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a0cd7efb-a8c8-4600-9eaf-613c3f2e6120",
+          "body": "{\n  \"id\": \"0aa00021-0000-4000-8000-000000000001\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"turn_id\": \"mock-ready\",\n  \"version\": 2,\n  \"stale\": true,\n  \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"missing_fields\": {\n    {{#unless (getGlobalVar (concat 'pet_arrest_filled_' (urlParam 'case_id')))}}\"pet_arrest_accounts_property\": [\n      \"debtor_profile.known_property\"\n    ],\n    {{/unless}}\"req_open_enforcement\": [\n      \"creditor.passport\",\n      \"creditor.passport_issued_at\",\n      \"creditor.snils\",\n      \"creditor.bank.account\"\n    ]\n  },\n  \"algorithm\": \"base\",\n  \"summary\": \"Пристав не совершает исполнительных действий. Подаём базовый комплекс ходатайств сразу, одним визитом.\",\n  \"assumptions\": [\n    \"Исходим из того, что должник не работает официально.\"\n  ],\n  \"warnings\": [\n    {\n      \"code\": \"coap_5_35_1\",\n      \"text\": \"Заявление по ст. 5.35.1 КоАП обязательно — долг больше двух месяцев.\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"n\": 1,\n      \"kind\": \"document\",\n      \"phase\": \"now\",\n      \"title\": \"Подайте базовые ходатайства — все сразу\",\n      \"body\": \"3 документа · одним визитом · штамп на каждом\",\n      \"documents\": [\n        \"req_ip_status_info\",\n        \"pet_property_financial_check\",\n        \"pet_arrest_accounts_property\"\n      ],\n      \"condition\": null,\n      \"deadline\": {\n        \"kind\": \"working_days\",\n        \"value\": 16,\n        \"from\": \"delivery\",\n        \"submission_template_id\": null\n      },\n      \"howto_id\": null\n    },\n    {\n      \"n\": 2,\n      \"kind\": \"check\",\n      \"phase\": \"now\",\n      \"title\": \"Проверьте должника в сервисе «Розыск» ФССП\",\n      \"body\": \"Раз в неделю · без документов · 5 минут\",\n      \"documents\": [],\n      \"condition\": null,\n      \"deadline\": null,\n      \"howto_id\": null\n    },\n    {\n      \"n\": 3,\n      \"kind\": \"wait\",\n      \"phase\": \"later\",\n      \"title\": \"Дождитесь ответов на ходатайства\",\n      \"body\": \"Ответ приходит почтой или в ОСП\",\n      \"documents\": [],\n      \"condition\": null,\n      \"deadline\": {\n        \"kind\": \"working_days\",\n        \"value\": 16,\n        \"from\": \"delivery\",\n        \"submission_template_id\": \"req_ip_status_info\"\n      },\n      \"howto_id\": null\n    },\n    {\n      \"n\": 4,\n      \"kind\": \"document\",\n      \"phase\": \"if\",\n      \"title\": \"жалоба начальнику ОСП\",\n      \"body\": \"Жалоба на бездействие по каждому ходатайству без ответа\",\n      \"documents\": [\n        \"complaint_osp_head\",\n        \"complaint_ufssp_head_mock\",\n        \"complaint_service_check_mock\",\n        \"complaint_base_mock_01\"\n      ],\n      \"condition\": {\n        \"text\": \"Пришла отписка или срок истёк\",\n        \"depends_on_step\": 1\n      },\n      \"deadline\": null,\n      \"howto_id\": null\n    },\n    {\n      \"n\": 5,\n      \"kind\": \"document\",\n      \"phase\": \"later\",\n      \"title\": \"Заявление о возбуждении производства (мок S9-pii)\",\n      \"body\": \"Нужны реквизиты взыскателя — вводятся на экране документа\",\n      \"documents\": [\n        \"req_open_enforcement\"\n      ],\n      \"condition\": null,\n      \"deadline\": null,\n      \"howto_id\": null\n    }\n  ],\n  \"documents\": [\n    {\n      \"template_id\": \"req_ip_status_info\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"pet_property_financial_check\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"pet_arrest_accounts_property\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_osp_head\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_ufssp_head_mock\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_service_check_mock\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_base_mock_01\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"req_open_enforcement\",\n      \"required\": true,\n      \"condition\": null\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "План устарел — case_id «plan-stale»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "plan-stale",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "91a01c09-bbb3-4ca2-a011-d470d6ffaf6c",
+          "body": "{\n  \"id\": \"0aa00021-0000-4000-8000-000000000001\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"turn_id\": \"mock-ready\",\n  \"version\": 1,\n  \"stale\": false,\n  \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"missing_fields\": {\n    {{#unless (getGlobalVar (concat 'pet_arrest_filled_' (urlParam 'case_id')))}}\"pet_arrest_accounts_property\": [\n      \"debtor_profile.known_property\"\n    ],\n    {{/unless}}\"req_open_enforcement\": [\n      \"creditor.passport\",\n      \"creditor.passport_issued_at\",\n      \"creditor.snils\",\n      \"creditor.bank.account\"\n    ]\n  },\n  \"algorithm\": \"base\",\n  \"summary\": \"Пристав не совершает исполнительных действий. Подаём базовый комплекс ходатайств сразу, одним визитом.\",\n  \"assumptions\": [\n    \"Исходим из того, что должник не работает официально.\"\n  ],\n  \"warnings\": [\n    {\n      \"code\": \"coap_5_35_1\",\n      \"text\": \"Заявление по ст. 5.35.1 КоАП обязательно — долг больше двух месяцев.\"\n    }\n  ],\n  \"steps\": [\n    {\n      \"n\": 1,\n      \"kind\": \"document\",\n      \"phase\": \"now\",\n      \"title\": \"Подайте базовые ходатайства — все сразу\",\n      \"body\": \"3 документа · одним визитом · штамп на каждом\",\n      \"documents\": [\n        \"req_ip_status_info\",\n        \"pet_property_financial_check\",\n        \"pet_arrest_accounts_property\"\n      ],\n      \"condition\": null,\n      \"deadline\": {\n        \"kind\": \"working_days\",\n        \"value\": 16,\n        \"from\": \"delivery\",\n        \"submission_template_id\": null\n      },\n      \"howto_id\": null\n    },\n    {\n      \"n\": 2,\n      \"kind\": \"check\",\n      \"phase\": \"now\",\n      \"title\": \"Проверьте должника в сервисе «Розыск» ФССП\",\n      \"body\": \"Раз в неделю · без документов · 5 минут\",\n      \"documents\": [],\n      \"condition\": null,\n      \"deadline\": null,\n      \"howto_id\": null\n    },\n    {\n      \"n\": 3,\n      \"kind\": \"wait\",\n      \"phase\": \"later\",\n      \"title\": \"Дождитесь ответов на ходатайства\",\n      \"body\": \"Ответ приходит почтой или в ОСП\",\n      \"documents\": [],\n      \"condition\": null,\n      \"deadline\": {\n        \"kind\": \"working_days\",\n        \"value\": 16,\n        \"from\": \"delivery\",\n        \"submission_template_id\": \"req_ip_status_info\"\n      },\n      \"howto_id\": null\n    },\n    {\n      \"n\": 4,\n      \"kind\": \"document\",\n      \"phase\": \"if\",\n      \"title\": \"жалоба начальнику ОСП\",\n      \"body\": \"Жалоба на бездействие по каждому ходатайству без ответа\",\n      \"documents\": [\n        \"complaint_osp_head\",\n        \"complaint_ufssp_head_mock\",\n        \"complaint_service_check_mock\",\n        \"complaint_base_mock_01\"\n      ],\n      \"condition\": {\n        \"text\": \"Пришла отписка или срок истёк\",\n        \"depends_on_step\": 1\n      },\n      \"deadline\": null,\n      \"howto_id\": null\n    },\n    {\n      \"n\": 5,\n      \"kind\": \"document\",\n      \"phase\": \"later\",\n      \"title\": \"Заявление о возбуждении производства (мок S9-pii)\",\n      \"body\": \"Нужны реквизиты взыскателя — вводятся на экране документа\",\n      \"documents\": [\n        \"req_open_enforcement\"\n      ],\n      \"condition\": null,\n      \"deadline\": null,\n      \"howto_id\": null\n    }\n  ],\n  \"documents\": [\n    {\n      \"template_id\": \"req_ip_status_info\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"pet_property_financial_check\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"pet_arrest_accounts_property\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_osp_head\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_ufssp_head_mock\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_service_check_mock\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_base_mock_01\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"req_open_enforcement\",\n      \"required\": true,\n      \"condition\": null\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Актуальный план (как в ходе mock-ready)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "9ee44691-2527-416e-843b-4ae2dbe17c6e",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "7d84db8b-adeb-459b-b8c9-db4672b6f530",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить ошибку S3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
       "uuid": "52f327c2-ee3d-433b-ac6a-d7050ea20670",
       "type": "http",
-      "documentation": "Дело целиком (AG-0015, proposed) — S8 берёт `title`, `facts.submissions[].delivered_at` и `facts.situation.text`. Подача `req_ip_status_info` вручена 18.09.2026 — от неё S8-wait считает «ОТВЕТ ДО». 404 `case_not_found` — case_id «gone» или флажок «по умолчанию» на этом ответе. AG-0022: подача, отмеченная `POST …/submissions`, дописывается в `submissions` — хранится только последняя по делу. AG-0026: `enforcement.region` = `54` — «Открыть сайт» в плашке ГУФССП на S9 ведёт на r54.fssp.gov.ru; `case_id` = `noregion` — региона нет. AG-0028 (D67): подача `pet_base_mock_01` — справка (`response: certificate`), трек `closed` с выходом `complaint_osp_head`; ответа `reply` и трека `reply` больше нет. Подачи почтой — с `tracking_number`. Правленая подача (`PUT …/submissions/…`) отдаётся с реквизитами ответа AG-0026; справка и уведомление дают трек как у отписки.",
+      "documentation": "Дело целиком (AG-0015, proposed) — S8 берёт `title`, `facts.submissions[].delivered_at` и `facts.situation.text`. Подача `req_ip_status_info` вручена 18.09.2026 — от неё S8-wait считает «ОТВЕТ ДО». 404 `case_not_found` — case_id «gone» или флажок «по умолчанию» на этом ответе. AG-0022: подача, отмеченная `POST …/submissions`, дописывается в `submissions` — хранится только последняя по делу. AG-0026: `enforcement.region` = `54` — «Открыть сайт» в плашке ГУФССП на S9 ведёт на r54.fssp.gov.ru; `case_id` = `noregion` — региона нет. AG-0028 (D67): подача `pet_base_mock_01` — справка (`response: certificate`), трек `closed` с выходом `complaint_osp_head`; ответа `reply` и трека `reply` больше нет. Подачи почтой — с `tracking_number`. Правленая подача (`PUT …/submissions/…`) отдаётся с реквизитами ответа AG-0026; справка и уведомление дают трек как у отписки. AG-0029: `case_id` `draft`, `stop`, `plan-stale` — дела для S3 (черновик, stop с `next_action`, план устарел).",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id",
       "responses": [
@@ -937,6 +1227,87 @@
               "target": "params",
               "modifier": "case_id",
               "value": "gone",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "d7b57412-02eb-4331-b3d9-057dcc9d8e85",
+          "body": "{\n  \"id\": \"draft\",\n  \"title\": \"Новое дело\",\n  \"status\": \"draft\",\n  \"plan_status\": \"none\",\n  \"created_at\": \"2026-09-01T09:00:00+03:00\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {\n    \"schema_version\": 1,\n    \"enforcement\": {\n      \"status\": \"not_opened\",\n      \"region\": \"77\"\n    },\n    \"submissions\": [],\n    \"situation\": {\n      \"text\": \"Пристав полгода ничего не делает, на звонки не отвечает.\",\n      \"clarifications\": []\n    },\n    \"debtor\": {\n      \"full_name\": \"Петров Кирилл Иванович\",\n      \"birth_date\": \"1985-04-02\"\n    }\n  },\n  \"submission_tracks\": [],\n  \"active_turn_id\": null,\n  \"next_action\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "S3 черновик без плана — case_id «draft»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "draft",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "685c0a87-987a-48e8-9cdd-20b77a732d60",
+          "body": "{\n  \"id\": \"stop\",\n  \"title\": \"Должник за границей\",\n  \"status\": \"draft\",\n  \"plan_status\": \"none\",\n  \"created_at\": \"2026-09-01T09:00:00+03:00\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {\n    \"schema_version\": 1,\n    \"enforcement\": {\n      \"status\": \"not_opened\",\n      \"region\": \"77\"\n    },\n    \"submissions\": [],\n    \"situation\": {\n      \"text\": \"Пристав полгода ничего не делает, на звонки не отвечает.\",\n      \"clarifications\": []\n    },\n    \"debtor\": {\n      \"full_name\": \"Петров Кирилл Иванович\",\n      \"birth_date\": \"1985-04-02\"\n    }\n  },\n  \"submission_tracks\": [],\n  \"active_turn_id\": null,\n  \"next_action\": {\n    \"kind\": \"stop\",\n    \"turn_id\": \"mock-stop\",\n    \"submission_id\": null,\n    \"template_id\": null,\n    \"in_plan\": null,\n    \"due_at\": null,\n    \"documents\": null\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "S3 со stop — case_id «stop», next_action stop по mock-stop",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "stop",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "dbce4530-103f-4aa0-bd0c-8ec74b182432",
+          "body": "{\n  \"id\": \"plan-stale\",\n  \"title\": \"Должник сменил работу\",\n  \"status\": \"active\",\n  \"plan_status\": \"stale\",\n  \"created_at\": \"2026-09-01T09:00:00+03:00\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {\n    \"schema_version\": 1,\n    \"enforcement\": {\n      \"status\": \"opened\",\n      \"number\": \"12345/24/77001-ИП\",\n      \"opened_at\": \"2026-03-01\",\n      \"closed_at\": null,\n      \"osp\": {\n        \"name\": \"Тверской ОСП\",\n        \"address\": \"Москва, ул. Тверская, 1\"\n      },\n      \"bailiff_name\": \"Смирнова А. В.\",\n      \"osp_head_name\": null,\n      \"region\": \"77\"\n    },\n    \"submissions\": [],\n    \"situation\": {\n      \"text\": \"Пристав полгода ничего не делает, на звонки не отвечает.\",\n      \"clarifications\": []\n    },\n    \"debtor\": {\n      \"full_name\": \"Петров Кирилл Иванович\",\n      \"birth_date\": \"1985-04-02\"\n    }\n  },\n  \"submission_tracks\": [],\n  \"active_turn_id\": null,\n  \"next_action\": {\n    \"kind\": \"plan_stale\",\n    \"turn_id\": \"mock-ready\",\n    \"submission_id\": null,\n    \"template_id\": null,\n    \"in_plan\": null,\n    \"due_at\": null,\n    \"documents\": null\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "S3 план устарел — case_id «plan-stale»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "plan-stale",
               "invert": false,
               "operator": "equals"
             }
@@ -4139,6 +4510,14 @@
     {
       "type": "route",
       "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20a002"
+    },
+    {
+      "type": "route",
+      "uuid": "62dfc91a-29b6-4c0d-bad0-ef20419717eb"
+    },
+    {
+      "type": "route",
+      "uuid": "4ee6d295-40f1-48d7-b451-95ad370ee218"
     },
     {
       "type": "route",
