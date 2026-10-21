@@ -1229,10 +1229,19 @@ components:
       allOf:
         - $ref: '#/components/schemas/CaseSummary'
         - type: object
-          required: [facts, submission_tracks]
+          required: [facts, submission_tracks, last_turn]
           properties:
             facts:
               $ref: '#/components/schemas/Facts'
+            last_turn:
+              description: >
+                Последний законченный ход дела; `null` — ходов ещё не было. Идущий ход —
+                в `active_turn_id`, не здесь. По нему S3 узнаёт о `stop`, когда `next_action`
+                занят более срочным поводом (жалоба), и открывает S8 stop (AG-0029, ревью).
+                Только чтение, в `facts` нет, в модель не уходит.
+              oneOf:
+                - $ref: '#/components/schemas/LastTurn'
+                - type: 'null'
             submission_tracks:
               type: array
               description: >
@@ -1243,6 +1252,23 @@ components:
                 подпись формы до сохранения (D62).
               items:
                 $ref: '#/components/schemas/SubmissionTrack'
+    LastTurn:
+      type: object
+      x-status: proposed # AG-0029, ревью
+      required: [turn_id, status]
+      description: Последний законченный ход дела (`Case.last_turn`).
+      properties:
+        turn_id:
+          type: string
+          format: uuid
+          x-pii: false
+        status:
+          type: string
+          enum: [need_info, ready, stop, failed, cancelled]
+          x-pii: false
+          description: >
+            Итог хода — как `Turn.status`, без `processing`. Незнакомое значение клиент
+            показывает как `unknown`: `stop` по нему не определяется.
     SubmissionTrack:
       type: object
       x-status: proposed # AG-0023
