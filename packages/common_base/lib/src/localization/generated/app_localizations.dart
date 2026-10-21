@@ -4269,6 +4269,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Дело'**
   String get casesHubFallbackTitle;
+
+  /// S3 (AG-0029, D68): главная кнопка, пока у дела идёт ход (`active_turn_id`) — ведёт на ожидание S6. Текста нет в макете — черновик, ⏳ Q61.
+  ///
+  /// In ru, this message translates to:
+  /// **'Смотреть разбор'**
+  String get casesHubOpenTurn;
+
+  /// S3 (AG-0029): карточка-призыв, пока идёт ход. Текста нет в макете — черновик, ⏳ Q61.
+  ///
+  /// In ru, this message translates to:
+  /// **'Идёт разбор'**
+  String get casesHubProcessingTitle;
+
+  /// S3 (AG-0029): текст карточки-призыва, пока идёт ход. Без обещания результата. Текста нет в макете — черновик, ⏳ Q61.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбираем ситуацию — план появится, когда разбор закончится.'**
+  String get casesHubProcessingText;
 }
 
 class _AppLocalizationsDelegate

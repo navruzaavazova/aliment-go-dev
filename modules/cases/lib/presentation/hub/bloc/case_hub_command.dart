@@ -22,6 +22,13 @@ final class CaseHubOpenSituationCommand extends CaseHubCommand {
   final String? previousText;
 }
 
+/// S6 идущего хода [turnId].
+final class CaseHubOpenTurnCommand extends CaseHubCommand {
+  const CaseHubOpenTurnCommand(this.turnId);
+
+  final String turnId;
+}
+
 final class CaseHubOpenIntakeCommand extends CaseHubCommand {
   const CaseHubOpenIntakeCommand();
 }

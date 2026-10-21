@@ -85,4 +85,7 @@ class _NoopVisits implements CaseVisitService {
 
   @override
   Future<Map<String, DateTime>> lastOpened() async => const {};
+
+  @override
+  Future<void> retainOnly(Set<String> caseIds) async {}
 }

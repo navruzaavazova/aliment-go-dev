@@ -34,16 +34,18 @@ class CaseHubState extends Equatable {
   /// Раскрытые секции фактов.
   final Set<FactSectionKind> expanded;
 
+  /// [error] — обёрткой: успешная загрузка сбрасывает прошлую ошибку
+  /// (`ValueWrapper(null)`), а не оставляет её висеть в `ready`.
   CaseHubState copyWith({
     CaseHubPhase? phase,
     CaseHubData? data,
-    CaseHubError? error,
+    ValueWrapper<CaseHubError>? error,
     Set<FactSectionKind>? expanded,
   }) => CaseHubState(
     caseId: caseId,
     phase: phase ?? this.phase,
     data: data ?? this.data,
-    error: error ?? this.error,
+    error: error == null ? this.error : error.value,
     expanded: expanded ?? this.expanded,
   );
 

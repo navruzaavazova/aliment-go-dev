@@ -26,6 +26,7 @@ CaseHubData hubData({
   Facts? facts,
   bool canFillIntake = false,
   String? stopTurnId,
+  String? activeTurnId,
 }) {
   final hasPlan = kind == CaseHubKind.plan || kind == CaseHubKind.stale;
 
@@ -50,6 +51,7 @@ CaseHubData hubData({
         : null,
     documents: hasPlan ? const DocumentCounts(ready: 6, missing: 3) : null,
     stopTurnId: stopTurnId,
+    activeTurnId: activeTurnId,
     canFillIntake: canFillIntake,
   );
 }

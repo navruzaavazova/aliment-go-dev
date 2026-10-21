@@ -20,6 +20,7 @@ class CasesState extends Equatable {
     this.phase = CasesPhase.loading,
     this.overview,
     this.isStarting = false,
+    this.openingCaseId,
   });
 
   final CasesPhase phase;
@@ -28,18 +29,26 @@ class CasesState extends Equatable {
   /// «Новое дело» досылает законченную анкету — кнопка занята.
   final bool isStarting;
 
+  /// «Открыть жалобу» по делу дотягивает шаг плана — кнопка повода этого
+  /// дела в загрузке.
+  final String? openingCaseId;
+
   bool get isGuest => overview?.isGuest ?? false;
 
   CasesState copyWith({
     CasesPhase? phase,
     CasesOverview? overview,
     bool? isStarting,
+    ValueWrapper<String>? openingCaseId,
   }) => CasesState(
     phase: phase ?? this.phase,
     overview: overview ?? this.overview,
     isStarting: isStarting ?? this.isStarting,
+    openingCaseId: openingCaseId == null
+        ? this.openingCaseId
+        : openingCaseId.value,
   );
 
   @override
-  List<Object?> get props => [phase, overview, isStarting];
+  List<Object?> get props => [phase, overview, isStarting, openingCaseId];
 }

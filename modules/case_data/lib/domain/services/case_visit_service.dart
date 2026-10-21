@@ -10,4 +10,8 @@ abstract interface class CaseVisitService {
 
   /// Отметки по id дела. Нет или не прочитались — пусто.
   Future<Map<String, DateTime>> lastOpened();
+
+  /// Оставить отметки только дел [caseIds] — список с сервера: отметки
+  /// удалённых дел не копятся. Сбой записи не бросает.
+  Future<void> retainOnly(Set<String> caseIds);
 }

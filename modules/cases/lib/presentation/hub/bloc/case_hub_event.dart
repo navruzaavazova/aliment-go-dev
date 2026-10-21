@@ -4,13 +4,19 @@ sealed class CaseHubEvent extends BaseEvent {
   const CaseHubEvent();
 }
 
+/// Загрузка дела. Оба вида — одной очередью: тихий перезапрос сбрасывает
+/// запомненное в use case, и посреди «Повторить» это уронило бы запрос.
+sealed class CaseHubLoadEvent extends CaseHubEvent {
+  const CaseHubLoadEvent();
+}
+
 /// Загрузить: экран открыт или «Повторить».
-final class CaseHubRequested extends CaseHubEvent {
+final class CaseHubRequested extends CaseHubLoadEvent {
   const CaseHubRequested();
 }
 
 /// Вернулись на S3 — тихо перечитать.
-final class CaseHubRefreshed extends CaseHubEvent {
+final class CaseHubRefreshed extends CaseHubLoadEvent {
   const CaseHubRefreshed();
 }
 

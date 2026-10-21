@@ -15,7 +15,10 @@ abstract interface class LocalIntakeDraftService {
   /// Черновика нет — [StartNewFresh]. Анкета не закончена —
   /// [StartNewContinue]: её и продолжаем. Закончена — дослать неотправленное,
   /// стереть черновик и [StartNewFresh]; дослать не вышло — [StartNewFailed],
-  /// черновик на месте.
+  /// черновик на месте. Гость с законченной анкетой — [StartNewLoginRequired]:
+  /// дело без входа не создать, а стирать анкету нельзя (D68). Черновик
+  /// не прочитался — [StartNewFailed] `storage`: поверх него новую анкету
+  /// не начинаем.
   Future<StartNewCaseResult> startNew();
 }
 
@@ -49,6 +52,12 @@ final class StartNewFresh extends StartNewCaseResult {
 /// Анкета не закончена — открыть её, она продолжит с места остановки.
 final class StartNewContinue extends StartNewCaseResult {
   const StartNewContinue();
+}
+
+/// Гость с законченной анкетой: сначала вход, после него анкета уйдёт
+/// на сервер, и «Новое дело» начнёт чистую.
+final class StartNewLoginRequired extends StartNewCaseResult {
+  const StartNewLoginRequired();
 }
 
 /// Законченную анкету не удалось дослать — черновик не тронут.

@@ -53,6 +53,7 @@ abstract final class CaseHubBuilder {
           : _digest(plan, caseEntity.facts, catalog, resolver, today),
       documents: plan == null ? null : _counts(plan, catalog),
       stopTurnId: stopTurnId,
+      activeTurnId: caseEntity.activeTurnId,
       canFillIntake: hasUnfinishedDraft,
     );
   }

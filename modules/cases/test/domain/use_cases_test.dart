@@ -41,6 +41,8 @@ void main() {
   late _MockVisitService visitService;
   late _MockTokensService tokensService;
 
+  setUpAll(() => registerFallbackValue(<String>{}));
+
   setUp(() {
     caseRepository = _MockCaseRepository();
     planRepository = _MockPlanRepository();
@@ -51,6 +53,7 @@ void main() {
     when(tokensService.hasLiveSession).thenAnswer((_) async => true);
     when(draftService.status).thenAnswer((_) async => null);
     when(visitService.lastOpened).thenAnswer((_) async => {});
+    when(() => visitService.retainOnly(any())).thenAnswer((_) async {});
     when(() => catalogRepository.get(ensureIds: any(named: 'ensureIds')))
         .thenAnswer((_) async => Catalog(version: '1', items: const []));
   });
@@ -81,6 +84,15 @@ void main() {
       expect(overview.isGuest, isFalse);
     });
 
+    test('отметки удалённых дел выкидываются по списку сервера', () async {
+      when(caseRepository.listCases)
+          .thenAnswer((_) async => [summary('a'), summary('b')]);
+
+      await useCase().call(const EmptyUseCaseParams());
+
+      verify(() => visitService.retainOnly({'a', 'b'})).called(1);
+    });
+
     test('гость — без запроса списка, только черновик', () async {
       when(tokensService.hasLiveSession).thenAnswer((_) async => false);
       when(draftService.status)
@@ -92,6 +104,7 @@ void main() {
       expect(overview.isGuest, isTrue);
       expect(overview.now.top?.kind, NowKind.intakeUnfinished);
       verifyNever(caseRepository.listCases);
+      verifyNever(() => visitService.retainOnly(any()));
     });
 
     test('ошибка списка — наверх как есть', () async {

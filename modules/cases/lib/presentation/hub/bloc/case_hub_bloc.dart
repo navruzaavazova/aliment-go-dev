@@ -18,6 +18,8 @@ part 'case_hub_state.dart';
 ///   найдено» к списку дел.
 /// - Возврат на S3 — тихо перечитать всё: план и факты могли смениться.
 ///   Сеть пропала — остаётся показанное; `404` — показывается всегда.
+/// - Идёт разбор (`active_turn_id`) — главное действие «Смотреть разбор»
+///   ведёт на S6 этого хода, нового не запускает.
 /// - Главное действие: план есть — «Ситуация изменилась», черновик —
 ///   «Описать ситуацию», устарел — «Обновить план»: всё на S5 с прошлым
 ///   текстом. `stop` — «Что делать дальше», S8 stop.
@@ -27,8 +29,7 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
     with UiCommands<CaseHubCommand> {
   CaseHubBloc({required String caseId, required this._load})
     : super(CaseHubState(caseId: caseId)) {
-    on<CaseHubRequested>(_onRequested, transformer: droppable());
-    on<CaseHubRefreshed>(_onRefreshed, transformer: droppable());
+    on<CaseHubLoadEvent>(_onLoad, transformer: sequential());
     on<CaseHubEvent>(_onEvent);
   }
 
@@ -51,9 +52,12 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
         if (turnId != null) addUiCommand(CaseHubOpenPlanCommand(turnId));
       case CaseHubMainActionTapped():
         if (data == null) return;
+        final activeTurnId = data.activeTurnId;
         final stopTurnId = data.stopTurnId;
         addUiCommand(
-          data.kind == CaseHubKind.stop && stopTurnId != null
+          activeTurnId != null
+              ? CaseHubOpenTurnCommand(activeTurnId)
+              : data.kind == CaseHubKind.stop && stopTurnId != null
               ? CaseHubOpenPlanCommand(stopTurnId)
               : CaseHubOpenSituationCommand(
                   caseTitle: data.title,
@@ -64,26 +68,24 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
         addUiCommand(const CaseHubBackCommand());
       case CaseHubToCasesTapped():
         addUiCommand(const CaseHubToCasesCommand());
-      case CaseHubRequested() || CaseHubRefreshed():
-        // Разбирают свои обработчики.
+      case CaseHubLoadEvent():
+        // Разбирает [_onLoad].
         break;
     }
   }
 
-  Future<void> _onRequested(
-    CaseHubRequested event,
+  Future<void> _onLoad(
+    CaseHubLoadEvent event,
     Emitter<CaseHubState> emit,
   ) async {
-    emit(state.copyWith(phase: CaseHubPhase.loading));
-    await _reload(emit, showErrors: true);
-  }
-
-  Future<void> _onRefreshed(
-    CaseHubRefreshed event,
-    Emitter<CaseHubState> emit,
-  ) async {
-    _load.forget();
-    await _reload(emit, showErrors: state.phase != CaseHubPhase.ready);
+    switch (event) {
+      case CaseHubRequested():
+        emit(state.copyWith(phase: CaseHubPhase.loading));
+        await _reload(emit, showErrors: true);
+      case CaseHubRefreshed():
+        _load.forget();
+        await _reload(emit, showErrors: state.phase != CaseHubPhase.ready);
+    }
   }
 
   Future<void> _reload(
@@ -94,8 +96,13 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
     if (isClosed) return;
 
     result.fold(
-      onSuccess: (data) =>
-          emit(state.copyWith(phase: CaseHubPhase.ready, data: data)),
+      onSuccess: (data) => emit(
+        state.copyWith(
+          phase: CaseHubPhase.ready,
+          data: data,
+          error: const ValueWrapper(null),
+        ),
+      ),
       onFailure: (failure) {
         final error = switch (failure) {
           CaseNotFoundFailure() => CaseHubError.notFound,
@@ -108,7 +115,9 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
             error == CaseHubError.notFound || (showErrors && error != null);
         if (!shows) return;
 
-        emit(state.copyWith(phase: CaseHubPhase.error, error: error));
+        emit(
+          state.copyWith(phase: CaseHubPhase.error, error: ValueWrapper(error)),
+        );
       },
     );
   }

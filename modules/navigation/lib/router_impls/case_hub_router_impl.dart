@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:situation/situation.dart';
 
-/// Выходы с S3 (D68). S8, S5 и анкета — поверх S3: «назад» возвращает
+/// Выходы с S3 (D68). S8, S5, S6 идущего хода и анкета — поверх S3: «назад» возвращает
 /// на хаб, а он перечитывает дело. Ход с S5 сам схлопывает стек (D58).
 class CaseHubRouterImpl implements CaseHubRouter {
   const CaseHubRouterImpl({required this.caseId});
@@ -38,6 +38,16 @@ class CaseHubRouterImpl implements CaseHubRouter {
       ),
     ),
   );
+
+  /// S6 поверх S3: ход сам решит, куда дальше, — его выходы заменяют
+  /// стек на `[список дел, результат]`.
+  @override
+  void openTurn(
+    BuildContext context, {
+    required String caseId,
+    required String turnId,
+  }) =>
+      unawaited(context.router.push(TurnRoute(caseId: caseId, turnId: turnId)));
 
   @override
   void openIntake(BuildContext context) =>

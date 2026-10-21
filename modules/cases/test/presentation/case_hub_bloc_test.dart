@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
 import 'package:cases/domain/fact_sections.dart';
@@ -72,6 +74,45 @@ void main() {
       },
     );
 
+    test('«Повторить» после ошибки — ошибка сброшена', () async {
+      stub(Result.failure(const NoConnectionFailure()));
+      final bloc = CaseHubBloc(caseId: 'case-1', load: load)
+        ..add(const CaseHubRequested());
+      await pumpEventQueue();
+      expect(bloc.state.error, CaseHubError.offline);
+
+      stub(Result.success(hubData()));
+      bloc.add(const CaseHubRequested());
+      await pumpEventQueue();
+
+      expect(bloc.state.phase, CaseHubPhase.ready);
+      expect(bloc.state.error, isNull);
+    });
+
+    test('«Повторить» и возврат одной очередью — второй ждёт первый', () async {
+      final first = Completer<Result<AppFailure, CaseHubData>>();
+      var calls = 0;
+      when(() => load(any())).thenAnswer((_) {
+        calls++;
+
+        return calls == 1
+            ? first.future
+            : Future.value(Result.success(hubData()));
+      });
+      final bloc = CaseHubBloc(caseId: 'case-1', load: load)
+        ..add(const CaseHubRequested())
+        ..add(const CaseHubRefreshed());
+      addTearDown(bloc.close);
+      await pumpEventQueue();
+
+      verifyNever(load.forget);
+      first.complete(Result.success(hubData()));
+      await pumpEventQueue();
+
+      verify(load.forget).called(1);
+      expect(calls, 2);
+    });
+
     test('возврат: дела нет — «Дело не найдено»', () async {
       final bloc = await opened(hubData());
       stub(Result.failure(const CaseNotFoundFailure()));
@@ -105,6 +146,16 @@ void main() {
 
       final command = commands.single as CaseHubOpenSituationCommand;
       expect(command.previousText, 'Пристав бездействует');
+    });
+
+    test('идёт разбор — S6 этого хода, нового не запускаем', () async {
+      final bloc = await opened(hubData(activeTurnId: 'turn-busy'));
+      final commands = record(bloc);
+
+      bloc.add(const CaseHubMainActionTapped());
+      await pumpEventQueue();
+
+      expect((commands.single as CaseHubOpenTurnCommand).turnId, 'turn-busy');
     });
 
     test('stop — S8 хода стопа', () async {

@@ -69,7 +69,8 @@ class CaseDiModule extends BaseDiModule {
       )
       ///
       /// Device
-      ..registerFactory<CaseVisitService>(
+      // Одиночка: очередь записей отметок — у экземпляра.
+      ..registerLazySingleton<CaseVisitService>(
         () => CaseVisitServiceImpl(
           localStorage: getIt<LocalStorage>(),
           clock: const SystemAppClock(),

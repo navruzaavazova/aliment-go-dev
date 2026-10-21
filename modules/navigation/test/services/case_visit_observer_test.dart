@@ -16,6 +16,9 @@ class _RecordingVisits implements CaseVisitService {
 
   @override
   Future<Map<String, DateTime>> lastOpened() async => const {};
+
+  @override
+  Future<void> retainOnly(Set<String> caseIds) async {}
 }
 
 class _FakePendingCase implements PendingCaseService {

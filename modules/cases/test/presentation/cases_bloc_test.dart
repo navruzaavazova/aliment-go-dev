@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/cases_builder.dart';
 import 'package:cases/domain/entities/case_list_item.dart';
@@ -210,6 +212,58 @@ void main() {
     });
   });
 
+  test(
+    'шит: карточка «Закончите анкету» у дела — S3, без дела — анкета',
+    () async {
+      final bloc = await opened(overview([summary('a')]));
+      final commands = record(bloc);
+
+      bloc
+        ..add(
+          const CasesNowCaseTapped(
+            NowItem(kind: NowKind.intakeUnfinished, caseId: 'a'),
+          ),
+        )
+        ..add(
+          const CasesNowCaseTapped(NowItem(kind: NowKind.intakeUnfinished)),
+        );
+      await pumpEventQueue();
+
+      expect((commands.first as CasesOpenCaseCommand).caseId, 'a');
+      expect(commands.last, isA<CasesOpenIntakeCommand>());
+    },
+  );
+
+  test('жалоба: пока дотягивается план, кнопка дела в загрузке', () async {
+    final pending = Completer<Result<AppFailure, ComplaintTarget>>();
+    when(() => resolve(any())).thenAnswer((_) => pending.future);
+    final bloc = await opened(overview([summary('a')]));
+
+    bloc.add(
+      const CasesNowActionTapped(
+        NowItem(
+          kind: NowKind.appealRunning,
+          caseId: 'a',
+          action: NextAction(
+            kind: NextActionKind.appealRunning,
+            templateId: 'complaint_osp_head',
+            inPlan: true,
+          ),
+        ),
+      ),
+    );
+    await pumpEventQueue();
+    expect(bloc.state.openingCaseId, 'a');
+
+    pending.complete(
+      const Result.success(
+        ComplaintTarget(caseId: 'a', templateId: 'complaint_osp_head'),
+      ),
+    );
+    await pumpEventQueue();
+    expect(bloc.state.openingCaseId, isNull);
+  });
+
   test('«Ещё N» — шит со всеми поводами', () async {
     final bloc = await opened(
       overview([
@@ -272,6 +326,12 @@ void main() {
         (commands.single as CasesToastCommand).toast,
         CasesToast.noConnection,
       );
+    });
+
+    test('гость с законченной анкетой — вход', () async {
+      final commands = await tap(const StartNewLoginRequired());
+
+      expect(commands.single, isA<CasesOpenLoginCommand>());
     });
 
     test('сервер — свой тост', () async {

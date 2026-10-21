@@ -25,7 +25,8 @@ part 'cases_state.dart';
 /// - Тихий перезапрос — возврат на S2 и pull-to-refresh: ошибка не
 ///   показывается, остаётся показанный список.
 /// - Действие «Сейчас» и шита ведёт прямо к поводу: жалоба — S9 (шаг
-///   плана добирает [ResolveComplaintUseCase]), stop, «Дозаполнить»,
+///   плана добирает [ResolveComplaintUseCase], кнопка в это время —
+///   в загрузке), stop, «Дозаполнить»,
 ///   «Скачать» — S8, «Обновить план» — S5, «Продолжить» — анкета.
 /// - «Новое дело» — [StartNewCaseUseCase]: анкета продолжается или
 ///   начинается чистой; дослать не вышло — тост, анкета не открывается.
@@ -58,10 +59,12 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
               ? const CasesOpenIntakeCommand()
               : CasesOpenCaseCommand(caseId),
         );
+      // Карточка шита — S3 дела, в том числе у «Закончите анкету»: в
+      // анкету ведёт кнопка. Дела ещё нет — открыть, кроме анкеты, нечего.
       case CasesNowCaseTapped(:final item):
         final caseId = item.caseId;
         addUiCommand(
-          caseId == null || item.kind == NowKind.intakeUnfinished
+          caseId == null
               ? const CasesOpenIntakeCommand()
               : CasesOpenCaseCommand(caseId),
         );
@@ -110,6 +113,8 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
       onSuccess: (outcome) => switch (outcome) {
         StartNewFresh() ||
         StartNewContinue() => addUiCommand(const CasesOpenIntakeCommand()),
+        // Гость с законченной анкетой: дело без входа не создать (D68).
+        StartNewLoginRequired() => addUiCommand(const CasesOpenLoginCommand()),
         StartNewFailed(reason: StartNewFailure.noConnection) => addUiCommand(
           const CasesToastCommand(CasesToast.noConnection),
         ),
@@ -138,7 +143,12 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
 
     switch (item.kind) {
       case NowKind.responseOverdue || NowKind.appealRunning:
+        // Пока дотягивается шаг плана, кнопка повода — в загрузке.
+        emit(state.copyWith(openingCaseId: ValueWrapper(caseId)));
         await _openComplaint(caseId, action);
+        if (!isClosed) {
+          emit(state.copyWith(openingCaseId: const ValueWrapper(null)));
+        }
       case NowKind.stop || NowKind.missingData || NowKind.readyToSubmit:
         final turnId = action?.turnId;
         addUiCommand(

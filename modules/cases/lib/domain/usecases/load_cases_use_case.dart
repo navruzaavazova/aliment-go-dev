@@ -41,9 +41,13 @@ class LoadCasesUseCase extends UseCase<CasesOverview, EmptyUseCaseParams> {
     final cases = _caseRepository.listCases();
     final draft = _draftService.status();
     final lastOpened = _visitService.lastOpened();
+    final list = await cases;
+
+    // Список с сервера — полный: отметки удалённых дел больше не нужны.
+    await _visitService.retainOnly({for (final summary in list) summary.id});
 
     return CasesBuilder.build(
-      cases: await cases,
+      cases: list,
       draft: await draft,
       lastOpened: await lastOpened,
       isGuest: false,

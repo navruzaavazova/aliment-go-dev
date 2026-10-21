@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
+import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
@@ -35,7 +36,8 @@ class _CreateMarkFailingRepository implements IntakeDraftRepository {
   Future<IntakeDraft?> read() => _inner.read();
 
   @override
-  Future<(IntakeDraft, IntakeSyncState)?> readForSync() => _inner.readForSync();
+  Future<(IntakeDraft, IntakeSyncState)?> readForSync({bool strict = false}) =>
+      _inner.readForSync(strict: strict);
 
   @override
   Future<void> save(IntakeDraft draft) => _inner.save(draft);
@@ -59,6 +61,13 @@ class _CreateMarkFailingRepository implements IntakeDraftRepository {
 
   @override
   Future<void> clear() => _inner.clear();
+}
+
+/// Хранилище, которое не открывается на чтение (keychain недоступен).
+class _UnreadableSecureStorage extends MemorySecureStorage {
+  @override
+  Future<String?> getValue(StorageKey key) async =>
+      throw Exception('keychain locked');
 }
 
 void main() {
@@ -691,6 +700,32 @@ void main() {
       verifyZeroInteractions(caseRepository);
     });
 
+    test('startNew — хранилище не открылось: Failed storage', () async {
+      final unreadable = IntakeSyncServiceImpl(
+        caseRepository: caseRepository,
+        draftRepository: IntakeDraftRepositoryImpl(
+          secureStorage: _UnreadableSecureStorage(),
+          localStorage: MemoryLocalStorage(),
+          uuid: SequentialUuid(),
+          logger: logger,
+        ),
+        tokensService: tokensService,
+        logger: logger,
+      );
+      addTearDown(unreadable.dispose);
+
+      expect(
+        await unreadable.startNew(),
+        const StartNewFailed(StartNewFailure.storage),
+      );
+    });
+
+    test('startNew — битый черновик стёрт: Fresh', () async {
+      await secureStorage.setValue(IntakeStorageKey.draft, 'не json');
+
+      expect(await service.startNew(), const StartNewFresh());
+    });
+
     test(
       'startNew — анкета не закончена: Continue, черновик на месте',
       () async {
@@ -780,11 +815,11 @@ void main() {
       expect(await draftRepository.read(), isNull);
     });
 
-    test('startNew — гость: анкету не стираем, Continue', () async {
+    test('startNew — гость: анкету не стираем, сначала вход', () async {
       when(tokensService.hasLiveSession).thenAnswer((_) async => false);
       await draftRepository.save(finished);
 
-      expect(await service.startNew(), const StartNewContinue());
+      expect(await service.startNew(), const StartNewLoginRequired());
       expect(await draftRepository.read(), finished);
       verifyZeroInteractions(caseRepository);
     });

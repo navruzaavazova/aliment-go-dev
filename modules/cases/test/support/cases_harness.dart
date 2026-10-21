@@ -80,6 +80,13 @@ class FakeCaseHubRouter implements CaseHubRouter {
   }) => calls.add('situation:$caseId:$previousText');
 
   @override
+  void openTurn(
+    BuildContext context, {
+    required String caseId,
+    required String turnId,
+  }) => calls.add('turn:$caseId:$turnId');
+
+  @override
   void openIntake(BuildContext context) => calls.add('intake');
 
   @override

@@ -14,7 +14,10 @@ abstract interface class IntakeDraftRepository {
   Future<IntakeDraft?> read();
 
   /// Черновик и состояние его отправки одним чтением — снимок для отправки.
-  Future<(IntakeDraft, IntakeSyncState)?> readForSync();
+  ///
+  /// [strict] — хранилище не открылось: `IntakeDraftNotReadFailure`, а не
+  /// «черновика нет». Битый и чужой черновик и при нём — `null`.
+  Future<(IntakeDraft, IntakeSyncState)?> readForSync({bool strict = false});
 
   /// Сохранить черновик шага. Состояние отправки берётся из хранилища,
   /// а не у вызывающего: ревизия растёт, черновик помечается неотправленным.

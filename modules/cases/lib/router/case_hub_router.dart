@@ -18,6 +18,13 @@ abstract interface class CaseHubRouter {
     String? previousText,
   });
 
+  /// Ожидание S6 идущего хода [turnId] — «Смотреть разбор».
+  void openTurn(
+    BuildContext context, {
+    required String caseId,
+    required String turnId,
+  });
+
   /// Анкета дела — «Заполнить» (D68).
   void openIntake(BuildContext context);
 

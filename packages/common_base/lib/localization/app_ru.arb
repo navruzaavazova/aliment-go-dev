@@ -3440,5 +3440,17 @@
   "casesHubFallbackTitle": "Дело",
   "@casesHubFallbackTitle": {
     "description": "S3 (AG-0029): заголовок шапки, пока дело грузится или не загрузилось; подзаголовок — «Мои дела». Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubOpenTurn": "Смотреть разбор",
+  "@casesHubOpenTurn": {
+    "description": "S3 (AG-0029, D68): главная кнопка, пока у дела идёт ход (`active_turn_id`) — ведёт на ожидание S6. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubProcessingTitle": "Идёт разбор",
+  "@casesHubProcessingTitle": {
+    "description": "S3 (AG-0029): карточка-призыв, пока идёт ход. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubProcessingText": "Разбираем ситуацию — план появится, когда разбор закончится.",
+  "@casesHubProcessingText": {
+    "description": "S3 (AG-0029): текст карточки-призыва, пока идёт ход. Без обещания результата. Текста нет в макете — черновик, ⏳ Q61."
   }
 }

@@ -33,6 +33,8 @@ class CaseHubView extends StatelessWidget {
           caseTitle: caseTitle,
           previousText: previousText,
         );
+      case CaseHubOpenTurnCommand(:final turnId):
+        router.openTurn(context, caseId: caseId, turnId: turnId);
       case CaseHubOpenIntakeCommand():
         router.openIntake(context);
       case CaseHubBackCommand():
@@ -122,6 +124,7 @@ class _MainAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.locale;
     final (label, icon) = switch (data.kind) {
+      _ when data.isProcessing => (locale.casesHubOpenTurn, AlgIcons.schedule),
       CaseHubKind.plan => (locale.casesHubSituationChanged, AlgIcons.edit),
       CaseHubKind.draft => (locale.casesHubDescribe, AlgIcons.chatBubble),
       CaseHubKind.stale => (locale.casesHubUpdatePlan, AlgIcons.refresh),
@@ -135,7 +138,7 @@ class _MainAction extends StatelessWidget {
         variant: ButtonVariant.primaryGlow,
         leading: icon,
       ),
-      caption: data.kind == CaseHubKind.plan
+      caption: data.kind == CaseHubKind.plan && !data.isProcessing
           ? locale.casesHubSituationCaption
           : null,
     );
@@ -243,7 +246,14 @@ class _Hub extends StatelessWidget {
           detail: HubTexts.enforcementValue(context, facts),
         ),
         const SizedBox(height: AlgLayout.screenGap),
-        if (data.kind == CaseHubKind.draft) ...<Widget>[
+        if (data.isProcessing) ...<Widget>[
+          CallToPlan(
+            title: locale.casesHubProcessingTitle,
+            text: locale.casesHubProcessingText,
+            icon: AlgIcons.schedule,
+          ),
+          const SizedBox(height: AlgLayout.screenGap),
+        ] else if (data.kind == CaseHubKind.draft) ...<Widget>[
           CallToPlan(
             title: locale.casesHubNoPlanTitle,
             text: locale.casesHubNoPlanText,

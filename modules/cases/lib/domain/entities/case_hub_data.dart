@@ -33,6 +33,7 @@ class CaseHubData extends Equatable {
     this.plan,
     this.documents,
     this.stopTurnId,
+    this.activeTurnId,
     this.canFillIntake = false,
   });
 
@@ -59,6 +60,12 @@ class CaseHubData extends Equatable {
   /// Ход со `stop` — его открывает «Что делать дальше».
   final String? stopTurnId;
 
+  /// Идёт разбор — главное действие ведёт на ожидание S6 этого хода,
+  /// а не запускает новый (followups §11).
+  final String? activeTurnId;
+
+  bool get isProcessing => activeTurnId != null;
+
   /// Анкета этого дела — на устройстве и не закончена: у незаполненных
   /// секций — «Заполнить» (D68).
   final bool canFillIntake;
@@ -75,6 +82,7 @@ class CaseHubData extends Equatable {
     plan,
     documents,
     stopTurnId,
+    activeTurnId,
     canFillIntake,
   ];
 }

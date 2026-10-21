@@ -173,6 +173,24 @@ void main() {
     );
   });
 
+  test('идущий ход дела — в данных S3', () {
+    final data = build(
+      entity: Case(
+        id: 'case-1',
+        title: 'Дело',
+        status: CaseStatus.active,
+        planStatus: PlanStatus.none,
+        createdAt: DateTime.utc(2026, 9),
+        updatedAt: DateTime.utc(2026, 10),
+        facts: const Facts(),
+        activeTurnId: 'turn-busy',
+      ),
+    );
+
+    expect(data.activeTurnId, 'turn-busy');
+    expect(data.isProcessing, isTrue);
+  });
+
   test('«Заполнить» — только у дела из незаконченной анкеты', () {
     expect(
       build(draft: const LocalIntakeDraft(finished: false, caseId: 'case-1'))

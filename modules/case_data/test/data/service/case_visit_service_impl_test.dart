@@ -103,6 +103,35 @@ void main() {
     ).called(1);
   });
 
+  test('две отметки одновременно — обе на месте', () async {
+    await Future.wait([
+      service.markOpened('case-1'),
+      service.markOpened('case-2'),
+    ]);
+
+    expect((await service.lastOpened()).keys, {'case-1', 'case-2'});
+  });
+
+  test('retainOnly — отметки удалённых дел выкинуты', () async {
+    await service.markOpened('case-1');
+    await service.markOpened('gone');
+
+    await service.retainOnly({'case-1', 'case-3'});
+
+    expect((await service.lastOpened()).keys, {'case-1'});
+  });
+
+  test('retainOnly — выкидывать нечего, записи нет', () async {
+    await service.markOpened('case-1');
+    storage.failWrites = true;
+
+    await service.retainOnly({'case-1'});
+
+    verifyNever(
+      () => logger.error(any(), any(), message: 'Отметки дел не почищены'),
+    );
+  });
+
   test('clear — отметки стёрты', () async {
     await service.markOpened('case-1');
     await service.clear();

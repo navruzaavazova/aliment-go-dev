@@ -107,6 +107,7 @@ class _CasesViewState extends State<CasesView>
                         CasesPhase.offline => _Offline(onEvent: add),
                         CasesPhase.list when overview != null => _List(
                           overview: overview,
+                          openingCaseId: state.openingCaseId,
                           onEvent: add,
                         ),
                         CasesPhase.list => const _Loading(),
@@ -253,9 +254,16 @@ class _LoginLink extends StatelessWidget {
 }
 
 class _List extends StatelessWidget {
-  const _List({required this.overview, required this.onEvent});
+  const _List({
+    required this.overview,
+    required this.openingCaseId,
+    required this.onEvent,
+  });
 
   final CasesOverview overview;
+
+  /// Дело, чья жалоба открывается, — кнопка «Сейчас» в загрузке.
+  final String? openingCaseId;
   final ValueChanged<CasesEvent> onEvent;
 
   @override
@@ -283,6 +291,7 @@ class _List extends StatelessWidget {
             _Now(
               item: now,
               moreCount: overview.now.moreCount,
+              isOpening: now.caseId != null && now.caseId == openingCaseId,
               onEvent: onEvent,
             ),
             const SizedBox(height: AlgLayout.screenGap),
@@ -304,11 +313,13 @@ class _Now extends StatelessWidget {
   const _Now({
     required this.item,
     required this.moreCount,
+    required this.isOpening,
     required this.onEvent,
   });
 
   final NowItem item;
   final int moreCount;
+  final bool isOpening;
   final ValueChanged<CasesEvent> onEvent;
 
   @override
@@ -323,6 +334,7 @@ class _Now extends StatelessWidget {
         label: texts.action,
         onTap: () => onEvent(CasesNowActionTapped(item)),
         size: ButtonSize.md50,
+        isLoading: isOpening,
       ),
       moreLabel: moreCount > 0 ? context.locale.casesNowMore(moreCount) : null,
       onMore: moreCount > 0 ? () => onEvent(const CasesMoreTapped()) : null,

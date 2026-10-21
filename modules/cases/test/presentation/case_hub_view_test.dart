@@ -120,6 +120,18 @@ void main() {
     expect(harness.hubRouter.calls, ['plan:case-1:stop']);
   });
 
+  testWidgets('идёт разбор — «Смотреть разбор» ведёт на S6', (tester) async {
+    whenData(hubData(kind: CaseHubKind.draft, activeTurnId: 'turn-busy'));
+
+    await harness.pumpHub(tester);
+
+    expect(find.text('Идёт разбор'), findsOneWidget);
+    expect(find.text('Описать ситуацию'), findsNothing);
+    await tapText(tester, 'Смотреть разбор');
+
+    expect(harness.hubRouter.calls, ['turn:case-1:turn-busy']);
+  });
+
   testWidgets('факт раскрывается — строки «ключ — значение»', (tester) async {
     whenData(hubData());
 

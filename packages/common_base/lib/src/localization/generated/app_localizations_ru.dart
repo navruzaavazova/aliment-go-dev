@@ -2770,4 +2770,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get casesHubFallbackTitle => 'Дело';
+
+  @override
+  String get casesHubOpenTurn => 'Смотреть разбор';
+
+  @override
+  String get casesHubProcessingTitle => 'Идёт разбор';
+
+  @override
+  String get casesHubProcessingText =>
+      'Разбираем ситуацию — план появится, когда разбор закончится.';
 }

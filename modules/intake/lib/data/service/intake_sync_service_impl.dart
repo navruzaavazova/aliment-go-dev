@@ -7,6 +7,7 @@ import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
+import 'package:intake/domain/failures/intake_failure.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:network/network.dart';
@@ -139,7 +140,13 @@ class IntakeSyncServiceImpl
     final flight = _flight;
     if (flight != null) await flight;
 
-    final stored = await _readForStartNew();
+    final (IntakeDraft, IntakeSyncState)? stored;
+    try {
+      stored = await _draftRepository.readForSync(strict: true);
+    } on IntakeDraftNotReadFailure {
+      // Черновик, может быть, цел — новую анкету поверх него не начинаем.
+      return const StartNewFailed(StartNewFailure.storage);
+    }
     if (stored == null) return const StartNewFresh();
 
     final (draft, state) = stored;
@@ -155,9 +162,9 @@ class IntakeSyncServiceImpl
         case null || SyncDeferReason.noDraft:
           break;
         // Гость: дело без входа не создать, а стирать анкету нельзя —
-        // другого дела у него нет. Открываем её же.
+        // другого дела у него нет. Сначала вход (D68).
         case SyncDeferReason.noSession:
-          return const StartNewContinue();
+          return const StartNewLoginRequired();
         case SyncDeferReason.noConnection:
           return const StartNewFailed(StartNewFailure.noConnection);
         case SyncDeferReason.server:
@@ -182,16 +189,6 @@ class IntakeSyncServiceImpl
   void dispose() {
     unawaited(_outcomes.close());
     unawaited(_created.close());
-  }
-
-  Future<(IntakeDraft, IntakeSyncState)?> _readForStartNew() async {
-    try {
-      return await _draftRepository.readForSync();
-    } on Object catch (error, stackTrace) {
-      _logger.error(error, stackTrace, message: 'Черновик анкеты не прочитан');
-
-      return null;
-    }
   }
 
   /// Пройдены все шаги анкеты.
