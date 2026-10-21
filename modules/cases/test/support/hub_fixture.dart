@@ -1,0 +1,55 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:cases/domain/entities/case_hub_data.dart';
+import 'package:cases/domain/entities/case_pill_kind.dart';
+import 'package:reference/reference.dart';
+
+/// Факты S3 с заполненными сторонами, производством и долгом.
+final hubFacts = Facts(
+  creditor: const Creditor(fullName: 'Иванова Анна Петровна'),
+  debtor: Debtor(
+    fullName: 'Иванов Павел Андреевич',
+    birthDate: DateTime(1986, 3, 14),
+  ),
+  enforcement: const Enforcement(
+    status: EnforcementStatus.active,
+    number: '12345/26/77001-ИП',
+    region: '77',
+    osp: Osp(name: 'Тверской ОСП'),
+  ),
+  debt: Debt(amount: 320000, calcDate: DateTime(2026, 9)),
+  situation: const Situation(text: 'Пристав бездействует'),
+);
+
+/// Данные S3 по [kind]; план — у `plan` и `stale`.
+CaseHubData hubData({
+  CaseHubKind kind = CaseHubKind.plan,
+  Facts? facts,
+  bool canFillIntake = false,
+  String? stopTurnId,
+}) {
+  final hasPlan = kind == CaseHubKind.plan || kind == CaseHubKind.stale;
+
+  return CaseHubData(
+    caseId: 'case-1',
+    title: 'Пристав бездействует',
+    kind: kind,
+    facts: facts ?? hubFacts,
+    updatedAt: DateTime(2026, 9, 18),
+    catalog: Catalog(version: '1', items: const []),
+    pill: kind == CaseHubKind.draft ? CasePillKind.draft : null,
+    plan: hasPlan
+        ? PlanDigest(
+            turnId: 'turn-1',
+            summary: 'Подаём базовый комплекс ходатайств.',
+            stepCount: 10,
+            documentCount: 14,
+            nearestDeadline: DateTime(2026, 10, 12),
+            version: 2,
+            createdAt: DateTime(2026, 9, 18),
+          )
+        : null,
+    documents: hasPlan ? const DocumentCounts(ready: 6, missing: 3) : null,
+    stopTurnId: stopTurnId,
+    canFillIntake: canFillIntake,
+  );
+}

@@ -4299,6 +4299,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Попробуйте ещё раз через минуту.'**
   String get casesHubServerText;
+
+  /// S3 (AG-0029): заголовок шапки, пока дело грузится или не загрузилось; подзаголовок — «Мои дела». Текста нет в макете — черновик, ⏳ Q61.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело'**
+  String get casesHubFallbackTitle;
 }
 
 class _AppLocalizationsDelegate

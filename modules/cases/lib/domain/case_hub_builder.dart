@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
+import 'package:cases/domain/case_pill.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
 import 'package:reference/reference.dart';
 
@@ -36,18 +37,23 @@ abstract final class CaseHubBuilder {
         ? CaseHubKind.stale
         : CaseHubKind.plan;
 
+    final hasUnfinishedDraft =
+        draft != null && !draft.finished && draft.caseId == caseEntity.id;
+
     return CaseHubData(
       caseId: caseEntity.id,
       title: caseEntity.title,
       kind: kind,
       facts: caseEntity.facts,
+      updatedAt: caseEntity.updatedAt,
+      catalog: catalog,
+      pill: CasePill.ofCase(caseEntity, hasUnfinishedDraft: hasUnfinishedDraft),
       plan: plan == null
           ? null
           : _digest(plan, caseEntity.facts, catalog, resolver, today),
       documents: plan == null ? null : _counts(plan, catalog),
       stopTurnId: stopTurnId,
-      canFillIntake:
-          draft != null && !draft.finished && draft.caseId == caseEntity.id,
+      canFillIntake: hasUnfinishedDraft,
     );
   }
 

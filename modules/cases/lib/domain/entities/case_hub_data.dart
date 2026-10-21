@@ -1,5 +1,7 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:cases/domain/entities/case_pill_kind.dart';
 import 'package:equatable/equatable.dart';
+import 'package:reference/reference.dart';
 
 /// Состояние хаба S3 (D68, `02 Дела`).
 enum CaseHubKind {
@@ -25,6 +27,9 @@ class CaseHubData extends Equatable {
     required this.title,
     required this.kind,
     required this.facts,
+    required this.updatedAt,
+    required this.catalog,
+    this.pill,
     this.plan,
     this.documents,
     this.stopTurnId,
@@ -35,6 +40,15 @@ class CaseHubData extends Equatable {
   final String title;
   final CaseHubKind kind;
   final Facts facts;
+
+  /// Последнее изменение дела — дата в плашке «план устарел».
+  final DateTime updatedAt;
+
+  /// Каталог — названия прошлых подач в фактах.
+  final Catalog catalog;
+
+  /// Статус в сводке; `null` — без пилюли.
+  final CasePillKind? pill;
 
   /// Сводка плана; `null` — плана нет.
   final PlanDigest? plan;
@@ -55,6 +69,9 @@ class CaseHubData extends Equatable {
     title,
     kind,
     facts,
+    updatedAt,
+    catalog,
+    pill,
     plan,
     documents,
     stopTurnId,

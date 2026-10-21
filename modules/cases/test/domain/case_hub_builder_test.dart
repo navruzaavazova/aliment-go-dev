@@ -2,6 +2,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/case_hub_builder.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
+import 'package:cases/domain/entities/case_pill_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:reference/reference.dart';
@@ -154,6 +155,22 @@ void main() {
     );
 
     expect(data.plan?.nearestDeadline, DateTime(2026, 10, 25));
+  });
+
+  test('пилюля сводки — как у карточки дела', () {
+    expect(build(value: plan(stale: true)).pill, isNull);
+    expect(
+      build(
+        entity: caseEntity(planStatus: PlanStatus.stale),
+        value: plan(),
+      ).pill,
+      CasePillKind.planStale,
+    );
+    expect(
+      build(draft: const LocalIntakeDraft(finished: false, caseId: 'case-1'))
+          .pill,
+      CasePillKind.draft,
+    );
   });
 
   test('«Заполнить» — только у дела из незаконченной анкеты', () {

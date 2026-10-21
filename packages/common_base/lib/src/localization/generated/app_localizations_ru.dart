@@ -2786,4 +2786,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get casesHubServerText => 'Попробуйте ещё раз через минуту.';
+
+  @override
+  String get casesHubFallbackTitle => 'Дело';
 }

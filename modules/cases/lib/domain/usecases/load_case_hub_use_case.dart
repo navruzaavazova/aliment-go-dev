@@ -6,7 +6,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:reference/reference.dart';
 
 /// S3: дело, план и черновик анкеты — параллельно, затем каталог по
-/// документам плана (D68).
+/// документам плана и прошлым подачам (D68).
 ///
 /// - `404 plan_not_found` — плана нет: S3 черновика или `stop`.
 ///   `404 case_not_found` — `CaseNotFoundFailure`, повторять нечего.
@@ -56,6 +56,8 @@ class LoadCaseHubUseCase extends UseCase<CaseHubData, String> {
       ensureIds: {
         if (plan != null)
           for (final document in plan.documents) document.templateId,
+        for (final submission in caseEntity.facts.submissions)
+          submission.templateId,
       },
     );
 

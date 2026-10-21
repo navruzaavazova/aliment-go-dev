@@ -11,10 +11,34 @@ abstract final class CasePill {
   static CasePillKind? of(
     CaseSummary summary, {
     required bool hasUnfinishedDraft,
-  }) {
-    if (summary.activeTurnId != null) return CasePillKind.processing;
+  }) => _of(
+    activeTurnId: summary.activeTurnId,
+    action: summary.nextAction,
+    status: summary.status,
+    planStatus: summary.planStatus,
+    hasUnfinishedDraft: hasUnfinishedDraft,
+  );
 
-    final byAction = switch (summary.nextAction?.kind) {
+  /// Та же пилюля для дела целиком — статус в сводке S3.
+  static CasePillKind? ofCase(Case value, {required bool hasUnfinishedDraft}) =>
+      _of(
+        activeTurnId: value.activeTurnId,
+        action: value.nextAction,
+        status: value.status,
+        planStatus: value.planStatus,
+        hasUnfinishedDraft: hasUnfinishedDraft,
+      );
+
+  static CasePillKind? _of({
+    required String? activeTurnId,
+    required NextAction? action,
+    required CaseStatus status,
+    required PlanStatus planStatus,
+    required bool hasUnfinishedDraft,
+  }) {
+    if (activeTurnId != null) return CasePillKind.processing;
+
+    final byAction = switch (action?.kind) {
       NextActionKind.responseOverdue => CasePillKind.responseOverdue,
       NextActionKind.appealRunning => CasePillKind.appealRunning,
       NextActionKind.stop => CasePillKind.stop,
@@ -25,12 +49,10 @@ abstract final class CasePill {
     };
     if (byAction != null) return byAction;
 
-    if (hasUnfinishedDraft || summary.status == CaseStatus.draft) {
+    if (hasUnfinishedDraft || status == CaseStatus.draft) {
       return CasePillKind.draft;
     }
 
-    return summary.planStatus == PlanStatus.stale
-        ? CasePillKind.planStale
-        : null;
+    return planStatus == PlanStatus.stale ? CasePillKind.planStale : null;
   }
 }

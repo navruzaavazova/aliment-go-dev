@@ -1,0 +1,166 @@
+import 'dart:async';
+
+import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
+import 'package:cases/domain/entities/case_hub_data.dart';
+import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:ui_kit/ui_kit.dart';
+
+import '../support/cases_harness.dart';
+import '../support/hub_fixture.dart';
+
+void main() {
+  late CasesHarness harness;
+
+  setUp(() async => harness = await CasesHarness.setUp());
+
+  void whenData(CaseHubData data) =>
+      when(() => harness.loadHub(any()))
+          .thenAnswer((_) async => Result.success(data));
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    final target = find.text(text).last;
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('загрузка — шапка «Дело», скелеты', (tester) async {
+    final pending = Completer<Result<AppFailure, CaseHubData>>();
+    when(() => harness.loadHub(any())).thenAnswer((_) => pending.future);
+
+    await harness.pumpHub(tester, settle: false);
+
+    expect(find.text('Дело'), findsOneWidget);
+    expect(find.byType(CaseCardSkeleton), findsNWidgets(2));
+    pending.complete(Result.success(hubData()));
+  });
+
+  testWidgets('план есть — сводка, план, документы, «Ситуация изменилась»', (
+    tester,
+  ) async {
+    whenData(hubData());
+
+    await harness.pumpHub(tester);
+
+    expect(find.text('Пристав бездействует'), findsOneWidget);
+    expect(find.text('план от 18 сентября'), findsOneWidget);
+    expect(find.text('Иванов Павел Андреевич'), findsOneWidget);
+    expect(find.text('320 000 ₽'), findsOneWidget);
+    expect(find.text('ИП возбуждено'), findsOneWidget);
+    expect(find.text('ТЕКУЩИЙ ПЛАН'), findsOneWidget);
+    expect(find.text('ДОКУМЕНТЫ · 9'), findsOneWidget);
+    expect(find.text('Ситуация изменилась'), findsOneWidget);
+
+    await tapText(tester, 'Открыть план');
+    await tapText(tester, 'Все документы');
+    await tapText(tester, 'Ситуация изменилась');
+
+    expect(harness.hubRouter.calls, [
+      'plan:case-1:turn-1',
+      'plan:case-1:turn-1',
+      'situation:case-1:Пристав бездействует',
+    ]);
+  });
+
+  testWidgets('черновик — «Плана пока нет», «Описать ситуацию»', (
+    tester,
+  ) async {
+    whenData(hubData(kind: CaseHubKind.draft, facts: const Facts()));
+
+    await harness.pumpHub(tester);
+
+    expect(find.text('Плана пока нет'), findsOneWidget);
+    expect(find.text('ТЕКУЩИЙ ПЛАН'), findsNothing);
+    expect(find.text('Описать ситуацию'), findsOneWidget);
+    // Чужой черновик — «Заполнить» нет.
+    expect(find.text('ЗАПОЛНИТЬ'), findsNothing);
+    expect(find.text('Не заполнено'), findsNWidgets(5));
+  });
+
+  testWidgets('черновик из анкеты на устройстве — «Заполнить» ведёт в анкету', (
+    tester,
+  ) async {
+    whenData(
+      hubData(
+        kind: CaseHubKind.draft,
+        facts: const Facts(),
+        canFillIntake: true,
+      ),
+    );
+
+    await harness.pumpHub(tester);
+    await tapText(tester, 'ЗАПОЛНИТЬ');
+
+    expect(harness.hubRouter.calls, ['intake']);
+  });
+
+  testWidgets('план устарел — плашка, прежний план, «Обновить план»', (
+    tester,
+  ) async {
+    whenData(hubData(kind: CaseHubKind.stale));
+
+    await harness.pumpHub(tester);
+
+    expect(find.textContaining('Факты изменились 18 сентября'), findsOneWidget);
+    expect(find.text('Открыть прежний план'), findsOneWidget);
+    expect(find.text('Обновить план'), findsOneWidget);
+  });
+
+  testWidgets('stop — «Что делать дальше» ведёт на S8 стопа', (tester) async {
+    whenData(hubData(kind: CaseHubKind.stop, stopTurnId: 'stop'));
+
+    await harness.pumpHub(tester);
+
+    expect(find.text('Разбор остановлен'), findsWidgets);
+    await tapText(tester, 'Что делать дальше');
+
+    expect(harness.hubRouter.calls, ['plan:case-1:stop']);
+  });
+
+  testWidgets('факт раскрывается — строки «ключ — значение»', (tester) async {
+    whenData(hubData());
+
+    await harness.pumpHub(tester);
+    await tapText(tester, 'Производство и долг');
+
+    expect(find.byType(FactExpanded), findsOneWidget);
+    expect(find.text('Номер ИП'), findsOneWidget);
+    expect(find.text('Тверской ОСП'), findsWidgets);
+  });
+
+  testWidgets('дело не найдено — «К списку дел»', (tester) async {
+    when(() => harness.loadHub(any()))
+        .thenAnswer((_) async => Result.failure(const CaseNotFoundFailure()));
+
+    await harness.pumpHub(tester);
+    await tapText(tester, 'К списку дел');
+
+    expect(harness.hubRouter.calls, ['cases']);
+  });
+
+  testWidgets('нет сети — «Повторить» перезапрашивает', (tester) async {
+    when(() => harness.loadHub(any()))
+        .thenAnswer((_) async => Result.failure(const NoConnectionFailure()));
+
+    await harness.pumpHub(tester);
+    expect(find.text('Нет связи'), findsOneWidget);
+
+    whenData(hubData());
+    await tapText(tester, 'Повторить');
+
+    expect(find.text('ТЕКУЩИЙ ПЛАН'), findsOneWidget);
+  });
+
+  testWidgets('«назад» — на S2', (tester) async {
+    whenData(hubData());
+
+    await harness.pumpHub(tester);
+    await tester.tap(find.byIcon(AlgIcons.arrowBack));
+    await tester.pumpAndSettle();
+
+    expect(harness.hubRouter.calls, ['back']);
+  });
+}

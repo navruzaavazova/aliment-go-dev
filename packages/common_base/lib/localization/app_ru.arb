@@ -3460,5 +3460,9 @@
   "casesHubServerText": "Попробуйте ещё раз через минуту.",
   "@casesHubServerText": {
     "description": "S3 (AG-0029): 5xx — текст."
+  },
+  "casesHubFallbackTitle": "Дело",
+  "@casesHubFallbackTitle": {
+    "description": "S3 (AG-0029): заголовок шапки, пока дело грузится или не загрузилось; подзаголовок — «Мои дела». Текста нет в макете — черновик, ⏳ Q61."
   }
 }
