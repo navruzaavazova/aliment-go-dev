@@ -101,8 +101,8 @@
   true`), под `Expanded` со скроллом. Так панель едет над клавиатурой: на S5 «Разобрать ситуацию»
   видна при открытом поле. Над клавиатурой системной зоны нет — под кнопкой только 12.
   В `Scaffold.bottomNavigationBar` панель не кладут: там она остаётся под клавиатурой.
-- Корневой экран (список дел): вместо `ScreenHeader` — заголовок `display` слева и `IconCircleButton`
-  справа, поля шапки `AlgLayout.rootHeaderPadding` (8 · 20 · 12).
+- Корневой экран (список дел): вместо `ScreenHeader` — `RootHeader`: заголовок `display` слева и `IconCircleButton`
+  справа (с S11), поля шапки `AlgLayout.rootHeaderPadding` (8 · 20 · 12).
 - Остальные экраны — `ScreenHeader` (вариант `back`) с подзаголовком-контекстом: «Анкета · шаг 2 из 6»,
   «Иванов П. А. · план от 18 сентября».
 - Экран без `ScreenHeader` с названием (вход, регистрация, документ) — название первым блоком
@@ -176,18 +176,20 @@
 
 | Паттерн | Состав | Где |
 |---|---|---|
-| `CaseCard` | заголовок, мета `caption`, статус справа, `StepProgress`, «N из 16 рабочих дней» / «ответ до …», пилюли-счётчики. Стиль заголовка — ⏳ Q24 (`cardTitle` у дизайнера и в olamiz разный) | S2 |
-| `CaseSummaryCard` | должник + статус, ниже `MetricStrip` через грань, поля −15 до краёв | S3 |
-| `FactRow` | название `rowStrong` + сводка `caption` + `expand_more`. Незаполненный: `edit_note` слева и пилюля «Заполнить» вместо шеврона | S3 |
-| `FactExpanded` | область на `neutralTintFill`, ключ слева фикс. 112 (`caption`), значение `rowTitle`, замыкает ссылка «Изменить» — тач-зона 48, а не 44 из макета (⏳ Q24) | S3 |
-| `HistoryTimeline` | точка 8: последнее событие `primary`, остальные `onSurfaceDisabled`. Линии между точками нет. Два события + `LinkRow` «Вся история» | S3 |
-| `CallToPlan` | сплошной `tintOf(primary)` + `borderOf(primary)`, иконка `chat_bubble`, прогресс анкеты | S3 черновик |
+| `CaseCard` | стекло; заголовок `rowStrong` (⏳ Q24 — `cardTitle` дизайнера), подпись `caption muted` (`isSubtitleError` — `error`), статус справа (`StatusPill` 28 или `WaitBadge`); полная — `StepProgress` и мета слева/справа, `isCompact` — без них, поля 12; `action` — кнопка под шапкой (шит «Требуют действия»), `hasErrorBorder` — `borderOf(error)`. Пилюли-счётчики из макета — AG-0030. `CaseCardSkeleton` — загрузка S2, полная и компактная | S2, шит «Ещё N дел». ✅ AG-0029 |
+| `NowCard` | «Сейчас» над списком дел: `regular` — сплошной `tintOf(primary)` + `borderOf(primary)`; `urgent` — стекло + `borderOf(error)` и иконка `error` 20 слева. Заголовок `h2`, текст `row onSurfaceVariant`, кнопка `primary md50`; `moreLabel` — «Ещё N дел требуют действия» `caption accentText` с `chevron_right`, тач-зона 48. Капс «СЕЙЧАС» — снаружи, `SectionCaps` | S2. ✅ AG-0029 |
+| `RootHeader` | шапка корневого экрана: заголовок `display` слева, справа `trailing` (профиль — с S11), поля `AlgLayout.rootHeaderPadding` | S2. ✅ AG-0029 |
+| `CaseSummaryCard` | должник `rowStrong` + подпись + статус; под гранью до краёв — две ячейки: число `metric` (долг, «—» приглушён) и строка `rowTitle` (производство), подписи `caption muted` | S3. ✅ AG-0029 |
+| `FactRow` | название `rowStrong` + сводка `caption` + `expand_more`, ≥ 56. Незаполненный (`FactRow.unfilled`): `edit_note` слева и пилюля «Заполнить» вместо шеврона. Строки — в `FactList`: одно стекло, волосяные линии между строками | S3. ✅ AG-0029 |
+| `FactExpanded` | область на `neutralTintFill`, шапка с `expand_less` (тач-зона 48), ключ слева фикс. 112 (`caption`), значение `rowTitle`. Ссылки «Изменить» нет — правка фактов с S3 отдельной задачей (followups §22) | S3. ✅ AG-0029 |
+| `HistoryTimeline` | точка 8: последнее событие `primary`, остальные `onSurfaceDisabled`. Линии между точками нет. Два события + `LinkRow` «Вся история» | S3 — не сделано: истории нет на бэкенде (followups §22) |
+| `CallToPlan` | сплошной `tintOf(primary)` + `borderOf(primary)`, иконка `chat_bubble` (у stop — своя), заголовок `rowStrong`, текст `row`; прогресс анкеты — необязательный (пока не передаётся, followups §22) | S3 черновик и stop. ✅ AG-0029 |
 | `SituationField` | min-height 200, `fieldFilled`, интерлиньяж 1.45, фокус: граница 2 `primary` + свечение 20 / .11. Под полем счётчик и подсказка, ниже чипы | S5 |
 | `PlanSkeleton` | скелет будущего плана + список стадий `check_circle` → `Spinner` → `radio_button_unchecked` | S6. ✅ AG-0013 — только скелет (три шага, третий номер приглушён); список стадий не делается, пока нет подписей под `stage` (⏳ Q33) |
 | `QuestionCard` | «N · вопрос» `rowStrong`, `SheetOptionRow` или `ChecklistRow`, «Не знаю» текстовой ссылкой (тач 48). Отмеченное «Не знаю» — как у `UnknownAnswerField`: варианты гаснут (`isMuted`), но нажимаются, под ними приглушённое «Не знаю» и ссылка «Выбрать» (⏳ Q36). Тип без поля — пояснение и только «Не знаю». **AG-0027 (D66):** вид `fields` — поля `AppTextField` (`QuestionCardField`: подпись, значение, предел, ошибка); `followUp` — виджет под вариантом `followUpIndex`; `QuestionCardOption.isExclusive` — вариант в конце за разделителем `outlineVariant`; «Не знаю» по `QuestionCardUnknown`: `link` (как было), `toggle` — ссылка с галкой, повторное нажатие снимает, варианты и поля выключены, `none` — ссылки нет. Ошибка: `isError` — граница `error`, `errorText` — `QuestionErrorText` (иконка `error` 16 и `caption` цветом `error`) под вариантами. Значение полей приходит снаружи, контроллер внутри (`ValueTextField`) | S7. ✅ AG-0014, AG-0027 |
 | `QuestionYearPeriodField` | Период годами под «Да»: `FollowUpBlock` «Период», два поля «С года» · «По год» в ряд, цифры, не больше четырёх, подсказка «ГГГГ»; строка «По сегодня» с `AppSwitch` (как на S4.4): включена — «По год» выключено и пусто с подсказкой «Сегодня» (D67); `errorText` — оба поля `error` и `QuestionErrorText` под ними | S7. ✅ AG-0027, «По сегодня» — AG-0028 |
 | `StepCard` | номер в круге 28 (`tintOf(primary)`; нейтральный — для «потом», `isMuted`), заголовок `rowStrong`, мета `caption`, слот `badge` (`WaitBadge`), внутри `DocRow` с волосяными линиями. Трекинга внутри нет. Всегда раскрыт — сворачивания в макете нет | S8. ✅ AG-0015 |
-| `SummaryCard` | резюме на стекле: текст `row` `onSurfaceVariant`, под волосяной линией `MetricStrip` до краёв | S8. ✅ AG-0015 |
+| `SummaryCard` | резюме на стекле: текст `row` `onSurfaceVariant`, под волосяной линией `MetricStrip` до краёв. На S3 (AG-0029): текст и метрики необязательны, `link` — `LinkRow` под волосяной линией («Открыть план», «Все документы»), `isTextMuted` — план устарел | S8. ✅ AG-0015; S3 — ✅ AG-0029 |
 | `WarningCard` | предупреждения на стекле: на строку — `gavel` 18 `accentText` + текст `rowTitle` | S8. ✅ AG-0015 |
 | `ExplanationCard` | капс-заголовок внутри карточки + текст `row` `onSurfaceVariant` | S8-stop «Почему останавливаемся». ✅ AG-0015 |
 | `ConditionRow` | условный шаг свёрнутой строкой: «**{условие}** → {что делаем}, N документов», `row`, условие — `onSurface` 600. На стекле; `onTint` — `neutralTintFill` + `outlineVariant` (план без документов). Не нажимается | S8. ✅ AG-0015 |
