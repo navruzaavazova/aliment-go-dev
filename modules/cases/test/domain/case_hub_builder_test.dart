@@ -98,6 +98,43 @@ void main() {
       expect(data.stopTurnId, 'turn-stop');
     });
 
+    test('stop за жалобой — по last_turn, не по next_action', () {
+      final data = build(
+        entity: caseEntity(
+          nextAction: const NextAction(
+            kind: NextActionKind.responseOverdue,
+            templateId: 'complaint_osp_head',
+          ),
+          lastTurn: const LastTurn(
+            turnId: 'turn-stop',
+            status: TurnStatus.stop,
+          ),
+        ),
+      );
+
+      expect(data.kind, CaseHubKind.stop);
+      expect(data.stopTurnId, 'turn-stop');
+    });
+
+    test('last_turn не stop — next_action stop не считается', () {
+      final data = build(
+        entity: caseEntity(
+          nextAction: const NextAction(
+            kind: NextActionKind.stop,
+            turnId: 'old-stop',
+          ),
+          lastTurn: const LastTurn(
+            turnId: 'turn-ready',
+            status: TurnStatus.ready,
+          ),
+        ),
+        value: plan(),
+      );
+
+      expect(data.kind, CaseHubKind.plan);
+      expect(data.stopTurnId, isNull);
+    });
+
     test('stop без хода — как черновик', () {
       final data = build(
         entity: caseEntity(

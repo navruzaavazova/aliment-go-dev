@@ -1,7 +1,9 @@
 import 'package:case_data/data/dto/case_response.dart';
 import 'package:case_data/data/mapper/case_mapper.dart';
+import 'package:case_data/domain/entities/last_turn.dart';
 import 'package:case_data/domain/entities/next_action_kind.dart';
 import 'package:case_data/domain/entities/submission_track.dart';
+import 'package:case_data/domain/entities/turn_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _caseJson({List<Map<String, dynamic>>? tracks}) => {
@@ -105,6 +107,24 @@ void main() {
 
       expect(entity.activeTurnId, isNull);
       expect(entity.nextAction, isNull);
+      expect(entity.lastTurn, isNull);
+    });
+
+    test('last_turn — ход и итог, незнакомый итог — unknown', () {
+      final stop = CaseResponse.fromJson({
+        ..._caseJson(),
+        'last_turn': {'turn_id': 'turn-stop', 'status': 'stop'},
+      }).toEntity();
+      final future = CaseResponse.fromJson({
+        ..._caseJson(),
+        'last_turn': {'turn_id': 'turn-x', 'status': 'paused'},
+      }).toEntity();
+
+      expect(
+        stop.lastTurn,
+        const LastTurn(turnId: 'turn-stop', status: TurnStatus.stop),
+      );
+      expect(future.lastTurn?.status, TurnStatus.unknown);
     });
 
     test('stop без плана — ход стопа', () {

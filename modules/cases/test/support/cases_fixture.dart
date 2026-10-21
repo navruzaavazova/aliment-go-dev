@@ -26,6 +26,7 @@ Case caseEntity({
   String id = 'case-1',
   PlanStatus planStatus = PlanStatus.actual,
   NextAction? nextAction,
+  LastTurn? lastTurn,
   Facts facts = const Facts(),
 }) => Case(
   id: id,
@@ -36,6 +37,7 @@ Case caseEntity({
   updatedAt: DateTime.utc(2026, 10),
   facts: facts,
   nextAction: nextAction,
+  lastTurn: lastTurn,
 );
 
 /// План из JSON контракта: документы и шаги — по аргументам.

@@ -6,8 +6,10 @@ import 'package:reference/reference.dart';
 
 /// Дело, план и каталог → [CaseHubData] (D68).
 ///
-/// - Состояние: последний ход `stop` (по `next_action`) — `stop`, если
-///   известен его ход; плана нет — `draft`; план `stale` или дело с
+/// - Состояние: последний ход `stop` — `stop` с его ходом. Ход — из
+///   `last_turn`: `next_action` отдаёт один старший повод, и жалоба прячет
+///   за собой `stop` (ревью AG-0029); без `last_turn` — по `next_action`.
+///   Плана нет — `draft`; план `stale` или дело с
 ///   `plan_status: stale` — `stale`; иначе `plan`.
 /// - Документы — по `Plan.documents`, известным каталогу: без шаблона
 ///   («шаблон готовится») не считаются; с `missing_fields` — «нужны
@@ -23,9 +25,7 @@ abstract final class CaseHubBuilder {
     required DeadlineResolver resolver,
     required DateTime today,
   }) {
-    final stopTurnId = caseEntity.nextAction?.kind == NextActionKind.stop
-        ? caseEntity.nextAction?.turnId
-        : null;
+    final stopTurnId = _stopTurnId(caseEntity);
     final isStale =
         plan != null &&
         (plan.stale || caseEntity.planStatus == PlanStatus.stale);
@@ -56,6 +56,17 @@ abstract final class CaseHubBuilder {
       activeTurnId: caseEntity.activeTurnId,
       canFillIntake: hasUnfinishedDraft,
     );
+  }
+
+  static String? _stopTurnId(Case caseEntity) {
+    final lastTurn = caseEntity.lastTurn;
+    if (lastTurn != null) {
+      return lastTurn.status == TurnStatus.stop ? lastTurn.turnId : null;
+    }
+
+    final action = caseEntity.nextAction;
+
+    return action?.kind == NextActionKind.stop ? action?.turnId : null;
   }
 
   static PlanDigest _digest(

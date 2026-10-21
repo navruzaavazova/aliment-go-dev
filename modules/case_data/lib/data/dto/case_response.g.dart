@@ -28,6 +28,9 @@ CaseResponse _$CaseResponseFromJson(Map<String, dynamic> json) => CaseResponse(
       : NextActionResponse.fromJson(
           json['next_action'] as Map<String, dynamic>,
         ),
+  lastTurn: json['last_turn'] == null
+      ? null
+      : LastTurnResponse.fromJson(json['last_turn'] as Map<String, dynamic>),
   submissionTracks:
       (json['submission_tracks'] as List<dynamic>?)
           ?.map(

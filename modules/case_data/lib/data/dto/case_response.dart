@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/data/dto/last_turn_response.dart';
 import 'package:case_data/data/dto/next_action_response.dart';
 import 'package:case_data/data/dto/submission_track_response.dart';
 import 'package:case_data/domain/entities/case_status.dart';
@@ -24,6 +25,7 @@ class CaseResponse {
     required this.facts,
     this.activeTurnId,
     this.nextAction,
+    this.lastTurn,
     this.submissionTracks = const [],
   });
 
@@ -48,6 +50,9 @@ class CaseResponse {
 
   /// Старший повод действовать (D68); у сервера без поля — `null`.
   final NextActionResponse? nextAction;
+
+  /// Последний законченный ход (D68); у сервера без поля — `null`.
+  final LastTurnResponse? lastTurn;
 
   /// Сроки подач (D63); у сервера без поля — пусто.
   @JsonKey(defaultValue: <SubmissionTrackResponse>[])

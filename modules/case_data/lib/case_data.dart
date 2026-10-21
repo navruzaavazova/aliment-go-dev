@@ -14,6 +14,7 @@ export 'domain/entities/case_ref.dart';
 export 'domain/entities/case_status.dart';
 export 'domain/entities/case_summary.dart';
 export 'domain/entities/facts_patch.dart';
+export 'domain/entities/last_turn.dart';
 export 'domain/entities/missing_field.dart';
 export 'domain/entities/next_action.dart';
 export 'domain/entities/next_action_kind.dart';
