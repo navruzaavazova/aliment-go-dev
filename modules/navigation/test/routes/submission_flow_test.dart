@@ -45,7 +45,7 @@ void main() {
     await tester.enterText(find.byType(EditableText).first, '01062024');
     await tapText(tester, 'Сохранить подачу');
 
-    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name]);
     expect(
       await result,
       SubmissionSaved(
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(stackOf(router), <String?>[
-      CasesStubRoute.name,
+      CasesRoute.name,
       SubmissionDocumentPickerRoute.name,
     ]);
   });
@@ -102,7 +102,7 @@ void main() {
     await tapText(tester, FakeCatalogRepository.koap.title);
 
     expect(stackOf(router), <String?>[
-      CasesStubRoute.name,
+      CasesRoute.name,
       SubmissionDocumentPickerRoute.name,
       SubmissionFormRoute.name,
     ]);
@@ -132,7 +132,7 @@ void main() {
     await tapText(tester, 'Удалить подачу');
     await tapText(tester, 'Удалить');
 
-    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name]);
     expect(await result, const SubmissionDeleted());
   });
 }

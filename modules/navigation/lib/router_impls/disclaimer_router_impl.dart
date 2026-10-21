@@ -19,7 +19,7 @@ class DisclaimerRouterImpl implements DisclaimerRouter {
   @override
   void goToIntake(BuildContext context) => unawaited(
     context.router.replaceAll(<PageRouteInfo>[
-      const CasesStubRoute(),
+      const CasesRoute(),
       const IntakeFlowRoute(),
     ]),
   );
@@ -27,7 +27,7 @@ class DisclaimerRouterImpl implements DisclaimerRouter {
   @override
   void goToLogin(BuildContext context) => unawaited(
     context.router.replaceAll(<PageRouteInfo>[
-      const CasesStubRoute(),
+      const CasesRoute(),
       LoginRoute(),
     ]),
   );

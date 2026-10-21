@@ -2134,24 +2134,6 @@ abstract class AppLocalizations {
   /// **'Своими словами, что ответил пристав'**
   String get intakeSubmissionEssenceTextHint;
 
-  /// Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
-  ///
-  /// In ru, this message translates to:
-  /// **'Здесь появятся ваши дела'**
-  String get stubCasesTitle;
-
-  /// Пояснение заглушки списка дел S2. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
-  ///
-  /// In ru, this message translates to:
-  /// **'Заполните анкету — приложение предложит план шагов и подготовит документы'**
-  String get stubCasesText;
-
-  /// Действие заглушки списка дел S2 — ведёт в анкету через гвард входа. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой.
-  ///
-  /// In ru, this message translates to:
-  /// **'Заполнить анкету'**
-  String get stubCasesAction;
-
   /// S5 (SPEC модуля 04 §3): заголовок шапки.
   ///
   /// In ru, this message translates to:
@@ -2379,24 +2361,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{label} · необязательно'**
   String questionsFieldOptional(String label);
-
-  /// Заглушка хаба дела S3 — куда ведут выходы S6. Черновик. TODO: удалить с приходом фичи дел.
-  ///
-  /// In ru, this message translates to:
-  /// **'Дело'**
-  String get stubCaseHubTitle;
-
-  /// Заглушка S3 — пояснение. Черновик. TODO: удалить с приходом фичи дел.
-  ///
-  /// In ru, this message translates to:
-  /// **'Экран дела появится вместе со списком дел'**
-  String get stubCaseHubText;
-
-  /// Выход заглушек S3, S7 и S8 — на список дел: пустое состояние без выхода — дефект. Черновик.
-  ///
-  /// In ru, this message translates to:
-  /// **'К списку дел'**
-  String get stubBackToCases;
 
   /// S8: название алгоритма `base` в шапке. В макете — только это (SPEC AG-0015 §3); остальные пять — черновики, ⏳ Q39.
   ///

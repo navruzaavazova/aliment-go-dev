@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:common_base/di.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:network/network.dart';
@@ -84,6 +85,10 @@ class _CycleServer extends Fake implements RestClientService {
     CancelToken? cancelToken,
     DataParser<T>? parser,
   }) async {
+    if (!url.endsWith('/question-bank')) {
+      return casesScreensGet(url, parser) ??
+          (throw const NoConnectionFailure());
+    }
     bankCalls++;
 
     return parser!.parse(_bank);
@@ -138,10 +143,7 @@ void main() {
     unawaited(router.push(TurnRoute(caseId: 'case-1', turnId: 'turn-1')));
     await frames(tester);
 
-    expect(stackOf(router), <String?>[
-      CasesStubRoute.name,
-      QuestionsRoute.name,
-    ]);
+    expect(stackOf(router), <String?>[CasesRoute.name, QuestionsRoute.name]);
     final args = router.current.args! as QuestionsRouteArgs;
     expect(args.turnId, 'turn-1');
     expect(find.text('Уточнение 1 из 3'), findsOneWidget);
@@ -161,7 +163,7 @@ void main() {
         {'question_id': 'q9_1', 'value': null},
       ],
     });
-    expect(stackOf(router), <String?>[CasesStubRoute.name, TurnRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name, TurnRoute.name]);
     expect((router.current.args! as TurnRouteArgs).turnId, 'turn-2');
   });
 
@@ -175,9 +177,6 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(stackOf(router), <String?>[
-      CasesStubRoute.name,
-      CaseHubStubRoute.name,
-    ]);
+    expect(stackOf(router), <String?>[CasesRoute.name, CaseHubRoute.name]);
   });
 }

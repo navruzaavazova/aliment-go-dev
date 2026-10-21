@@ -1548,18 +1548,6 @@
   "@intakeSubmissionEssenceTextHint": {
     "description": "S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», у справки и уведомления (D67), до 300 символов. Черновик — ⏳ Q55."
   },
-  "stubCasesTitle": "Здесь появятся ваши дела",
-  "@stubCasesTitle": {
-    "description": "Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
-  },
-  "stubCasesText": "Заполните анкету — приложение предложит план шагов и подготовит документы",
-  "@stubCasesText": {
-    "description": "Пояснение заглушки списка дел S2. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
-  },
-  "stubCasesAction": "Заполнить анкету",
-  "@stubCasesAction": {
-    "description": "Действие заглушки списка дел S2 — ведёт в анкету через гвард входа. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
-  },
   "situationTitle": "Опишите ситуацию",
   "@situationTitle": {
     "description": "S5 (SPEC модуля 04 §3): заголовок шапки."
@@ -1725,18 +1713,6 @@
   "@questionsFieldOptional": {
     "description": "S7: подпись необязательного поля карточки «поля»; label — подпись из банка вопросов (D66).",
     "placeholders": {"label": {"type": "String"}}
-  },
-  "stubCaseHubTitle": "Дело",
-  "@stubCaseHubTitle": {
-    "description": "Заглушка хаба дела S3 — куда ведут выходы S6. Черновик. TODO: удалить с приходом фичи дел."
-  },
-  "stubCaseHubText": "Экран дела появится вместе со списком дел",
-  "@stubCaseHubText": {
-    "description": "Заглушка S3 — пояснение. Черновик. TODO: удалить с приходом фичи дел."
-  },
-  "stubBackToCases": "К списку дел",
-  "@stubBackToCases": {
-    "description": "Выход заглушек S3, S7 и S8 — на список дел: пустое состояние без выхода — дефект. Черновик."
   },
   "planAlgorithmBase": "Пристав бездействует",
   "@planAlgorithmBase": {

@@ -25,10 +25,10 @@ class IntakeFlowRouterImpl implements IntakeFlowRouter {
       IntakeDialogs.showCaseGone(context);
 
   /// Список дел лежит под анкетой всегда (S1.4, S2): `navigate` снимает
-  /// анкету и всё, что над ней, включая заглушку ситуации.
+  /// анкету и всё, что над ней, включая ситуацию.
   @override
   void leaveToCases(BuildContext context) =>
-      unawaited(context.router.root.navigate(const CasesStubRoute()));
+      unawaited(context.router.root.navigate(const CasesRoute()));
 
   /// Выбор документа без текущего: он сам откроет форму и закроется с её
   /// итогом.

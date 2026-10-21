@@ -24,8 +24,8 @@ class PlanRouterImpl implements PlanRouter {
   @override
   void openCase(BuildContext context) => unawaited(
     context.router.root.replaceAll(<PageRouteInfo>[
-      const CasesStubRoute(),
-      CaseHubStubRoute(caseId: caseId),
+      const CasesRoute(),
+      CaseHubRoute(caseId: caseId),
     ]),
   );
 

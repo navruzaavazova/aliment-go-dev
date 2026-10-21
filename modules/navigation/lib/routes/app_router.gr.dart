@@ -27,31 +27,31 @@ class AccountCreatedRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [CaseHubStubScreenWrapper]
-class CaseHubStubRoute extends PageRouteInfo<CaseHubStubRouteArgs> {
-  CaseHubStubRoute({
+/// [CaseHubScreenWrapper]
+class CaseHubRoute extends PageRouteInfo<CaseHubRouteArgs> {
+  CaseHubRoute({
     required String caseId,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
-         CaseHubStubRoute.name,
-         args: CaseHubStubRouteArgs(caseId: caseId, key: key),
+         CaseHubRoute.name,
+         args: CaseHubRouteArgs(caseId: caseId, key: key),
          initialChildren: children,
        );
 
-  static const String name = 'CaseHubStubRoute';
+  static const String name = 'CaseHubRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<CaseHubStubRouteArgs>();
-      return CaseHubStubScreenWrapper(caseId: args.caseId, key: args.key);
+      final args = data.argsAs<CaseHubRouteArgs>();
+      return CaseHubScreenWrapper(caseId: args.caseId, key: args.key);
     },
   );
 }
 
-class CaseHubStubRouteArgs {
-  const CaseHubStubRouteArgs({required this.caseId, this.key});
+class CaseHubRouteArgs {
+  const CaseHubRouteArgs({required this.caseId, this.key});
 
   final String caseId;
 
@@ -59,13 +59,13 @@ class CaseHubStubRouteArgs {
 
   @override
   String toString() {
-    return 'CaseHubStubRouteArgs{caseId: $caseId, key: $key}';
+    return 'CaseHubRouteArgs{caseId: $caseId, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    if (other is! CaseHubStubRouteArgs) return false;
+    if (other is! CaseHubRouteArgs) return false;
     return caseId == other.caseId && key == other.key;
   }
 
@@ -74,17 +74,17 @@ class CaseHubStubRouteArgs {
 }
 
 /// generated route for
-/// [CasesStubScreenWrapper]
-class CasesStubRoute extends PageRouteInfo<void> {
-  const CasesStubRoute({List<PageRouteInfo>? children})
-    : super(CasesStubRoute.name, initialChildren: children);
+/// [CasesScreenWrapper]
+class CasesRoute extends PageRouteInfo<void> {
+  const CasesRoute({List<PageRouteInfo>? children})
+    : super(CasesRoute.name, initialChildren: children);
 
-  static const String name = 'CasesStubRoute';
+  static const String name = 'CasesRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const CasesStubScreenWrapper();
+      return const CasesScreenWrapper();
     },
   );
 }

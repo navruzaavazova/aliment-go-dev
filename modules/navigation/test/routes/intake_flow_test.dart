@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
@@ -20,6 +22,17 @@ import '../support/pump_navigation.dart';
 /// удалённое на другом устройстве, — 404 с кодом `case_not_found`.
 /// Без [failure] — отвечает делом с фактами из запроса.
 class _CasesServer extends Fake implements RestClientService {
+  /// S2 и S3 (AG-0029): дел нет, плана нет; остальное — «нет сети».
+  @override
+  Future<T> get<T>(
+    String url, {
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    DataParser<T>? parser,
+  }) =>
+      casesScreensGet(url, parser) ?? Future.error(const NoConnectionFailure());
+
   AppFailure? failure = const NoConnectionFailure();
   int requests = 0;
 
@@ -103,12 +116,6 @@ void main() {
     logger: GetIt.instance<Logger>(),
   );
 
-  /// «Заполнить анкету» на списке дел.
-  Future<void> openIntake(WidgetTester tester) async {
-    await tester.tap(find.text('Заполнить анкету'));
-    await tester.pumpAndSettle();
-  }
-
   /// Первый запуск: старт → S0 → анкета поверх списка дел (D51).
   Future<AppRouter> pumpToIntake(WidgetTester tester) async {
     final router = await pumpNavigation(tester);
@@ -160,7 +167,7 @@ void main() {
     // С S4.1 — молча из анкеты.
     await tapBack(tester);
 
-    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name]);
   });
 
   testIntake('системная «назад» между шагами — анкета остаётся роутом', (
@@ -187,7 +194,7 @@ void main() {
     // С S4.1 системная «назад» снимает саму анкету.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name]);
   });
 
   testIntake('S4.4 «Дальше» — S4.6, с него — S4.5; роут тот же', (
@@ -255,9 +262,11 @@ void main() {
     await tapBack(tester);
     await tapBack(tester);
     await tapBack(tester);
-    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name]);
 
-    await openIntake(tester);
+    // Анкета не закончена — на S2 «Закончите анкету» (D68).
+    await tester.tap(find.text('Продолжить'));
+    await tester.pumpAndSettle();
     expect(intakeStepOf(tester), IntakeStep.submissions);
   });
 
@@ -319,7 +328,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(stackOf(router), <String?>[
-      CasesStubRoute.name,
+      CasesRoute.name,
       IntakeFlowRoute.name,
       SituationRoute.name,
     ]);
@@ -439,10 +448,12 @@ void main() {
     await tester.tap(find.text('Ничего не подавали — к ситуации'));
     await tester.pumpAndSettle();
 
-    // Ушли на список дел и вошли снова.
-    await router.navigate(const CasesStubRoute());
+    // Ушли на список дел и вошли в анкету снова. Роутом, а не «Новым
+    // делом»: законченную анкету оно досылает и начинает чистую (D68).
+    await router.navigate(const CasesRoute());
     await tester.pumpAndSettle();
-    await openIntake(tester);
+    unawaited(router.push(const IntakeFlowRoute()));
+    await tester.pumpAndSettle();
 
     expect(intakeStepOf(tester), IntakeStep.submissions);
     expect(
@@ -475,7 +486,7 @@ void main() {
     await tester.tap(find.text('Понятно'));
     await tester.pumpAndSettle();
 
-    expect(stackOf(router), <String?>[CasesStubRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name]);
     expect(await drafts().read(), isNull);
   });
 
@@ -532,7 +543,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
+        CasesRoute.name,
         IntakeFlowRoute.name,
         SituationRoute.name,
       ]);

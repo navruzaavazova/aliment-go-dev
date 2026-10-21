@@ -10,8 +10,8 @@ import 'package:intake/intake.dart';
 import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/transitions/root_transitions.dart';
 import 'package:navigation/screen_wrappers/account_created_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/case_hub_stub_screen_wrapper.dart';
-import 'package:navigation/screen_wrappers/cases_stub_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/case_hub_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/cases_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/disclaimer_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/document_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/intake_flow_screen_wrapper.dart';
@@ -43,7 +43,7 @@ part 'app_router.gr.dart';
 /// Дальше граф публичный (гостевой режим, D51): гость заполняет анкету
 /// `/intake` и описывает ситуацию `/situation` без аккаунта — всё на
 /// устройстве. [AuthGuard] стоит там, где нужны серверные данные: ход
-/// `/turn`, а с приходом фич — S3, S8–S11. Аккаунт на S5 спрашивает стена
+/// `/turn`, хаб дела S3, S8–S11. Аккаунт на S5 спрашивает стена
 /// аккаунта, а не гвард: после входа человек возвращается на S5 с текстом.
 ///
 /// Анкета `/intake` — один роут без детей (D55): шаги меняются внутри
@@ -99,7 +99,7 @@ class AppRouter extends RootStackRouter {
       customRouteBuilder: RootTransitions.slideUp,
     ),
     CustomRoute<void>(
-      page: CasesStubRoute.page,
+      page: CasesRoute.page,
       path: '/cases',
       customRouteBuilder: RootTransitions.fadeIn,
     ),
@@ -120,9 +120,9 @@ class AppRouter extends RootStackRouter {
       path: '/turn',
       guards: <AutoRouteGuard>[authGuard],
     ),
-    // TODO(Javoh): заглушка хаба дела S3 — до фичи `cases`.
+    // Хаб дела S3 (AG-0029): S8, S5 и анкета — поверх него.
     AutoRoute(
-      page: CaseHubStubRoute.page,
+      page: CaseHubRoute.page,
       path: '/case',
       guards: <AutoRouteGuard>[authGuard],
     ),

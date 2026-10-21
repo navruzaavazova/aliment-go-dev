@@ -15,7 +15,7 @@ class AccountCreatedRouterImpl implements AccountCreatedRouter {
   @override
   void goToIntake(BuildContext context) => unawaited(
     context.router.replaceAll(<PageRouteInfo>[
-      const CasesStubRoute(),
+      const CasesRoute(),
       const IntakeFlowRoute(),
     ]),
   );

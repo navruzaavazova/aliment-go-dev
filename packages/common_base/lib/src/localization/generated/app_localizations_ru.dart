@@ -1217,16 +1217,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Своими словами, что ответил пристав';
 
   @override
-  String get stubCasesTitle => 'Здесь появятся ваши дела';
-
-  @override
-  String get stubCasesText =>
-      'Заполните анкету — приложение предложит план шагов и подготовит документы';
-
-  @override
-  String get stubCasesAction => 'Заполнить анкету';
-
-  @override
   String get situationTitle => 'Опишите ситуацию';
 
   @override
@@ -1359,15 +1349,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String questionsFieldOptional(String label) {
     return '$label · необязательно';
   }
-
-  @override
-  String get stubCaseHubTitle => 'Дело';
-
-  @override
-  String get stubCaseHubText => 'Экран дела появится вместе со списком дел';
-
-  @override
-  String get stubBackToCases => 'К списку дел';
 
   @override
   String get planAlgorithmBase => 'Пристав бездействует';
