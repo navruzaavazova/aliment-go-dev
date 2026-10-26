@@ -1,9 +1,12 @@
+import 'package:case_data/domain/entities/case_digest.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/next_action.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
 import 'package:equatable/equatable.dart';
 
-/// Карточка дела в списке S2 — `CaseSummary` контракта, без `facts` и ПДн.
+/// Карточка дела в списке S2 — `CaseSummary` контракта, без `facts`.
+///
+/// ПДн — только `digest.debtorShortName` (D69): сводку не логировать.
 class CaseSummary extends Equatable {
   const CaseSummary({
     required this.id,
@@ -14,6 +17,7 @@ class CaseSummary extends Equatable {
     required this.updatedAt,
     this.activeTurnId,
     this.nextAction,
+    this.digest = CaseDigest.empty,
   });
 
   final String id;
@@ -27,6 +31,9 @@ class CaseSummary extends Equatable {
   /// Старший повод действовать (D68); `null` — делать нечего.
   final NextAction? nextAction;
 
+  /// Сводка для карточки (D69).
+  final CaseDigest digest;
+
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -38,6 +45,7 @@ class CaseSummary extends Equatable {
     planStatus,
     activeTurnId,
     nextAction,
+    digest,
     createdAt,
     updatedAt,
   ];

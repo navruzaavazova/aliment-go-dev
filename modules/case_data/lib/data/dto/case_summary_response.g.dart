@@ -28,6 +28,9 @@ CaseSummaryResponse _$CaseSummaryResponseFromJson(Map<String, dynamic> json) =>
           : NextActionResponse.fromJson(
               json['next_action'] as Map<String, dynamic>,
             ),
+      digest: json['digest'] == null
+          ? null
+          : CaseDigestResponse.fromJson(json['digest'] as Map<String, dynamic>),
     );
 
 const _$CaseStatusEnumMap = {

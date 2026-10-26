@@ -1,3 +1,4 @@
+import 'package:case_data/data/dto/case_digest_response.dart';
 import 'package:case_data/data/dto/next_action_response.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
@@ -20,6 +21,7 @@ class CaseSummaryResponse {
     required this.updatedAt,
     this.activeTurnId,
     this.nextAction,
+    this.digest,
   });
 
   factory CaseSummaryResponse.fromJson(Map<String, dynamic> json) =>
@@ -39,6 +41,9 @@ class CaseSummaryResponse {
   /// Поле обязательное, но `null` — «делать нечего»; у сервера без поля —
   /// тоже `null`, а не падение.
   final NextActionResponse? nextAction;
+
+  /// Обязательное (D69); у сервера без поля — пустая сводка.
+  final CaseDigestResponse? digest;
 
   final DateTime createdAt;
   final DateTime updatedAt;
