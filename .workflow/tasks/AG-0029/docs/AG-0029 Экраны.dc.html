@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 34px;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:8px var(--olz-screen-padding) 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hdr-b{flex:none;padding:4px var(--olz-screen-padding) 12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding) 120px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-error{background:var(--olz-tint-error);border:1px solid var(--olz-border-error);color:var(--olz-error)}
+.badge-wait{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.h2{margin:0;font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface)}
+.case{display:flex;flex-direction:column;gap:10px;padding:14px 15px}
+.ctt{margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)}
+.t{margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.s{margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.ml{font:var(--olz-text-caption);color:var(--olz-on-surface-variant)}
+.mr{font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.metric{margin:0;font:var(--olz-text-metric);color:var(--olz-on-surface)}
+.mcap{margin:2px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.hair{height:1px;background:var(--olz-outline-variant)}
+.lrow{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;font:var(--olz-text-row-title);color:var(--olz-accent-text)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.doc{display:flex;align-items:center;gap:10px;min-height:40px}
+.doc-t{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.now{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);border-radius:var(--olz-radius-card);padding:14px 15px}
+.now-err{background:var(--olz-glass);border:1px solid var(--olz-border-error);border-radius:var(--olz-radius-card);padding:14px 15px}
+.panel{box-sizing:border-box;padding:18px;background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-card)}
+.r{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:16px;padding:10px 20px;border-top:1px solid var(--olz-outline-variant);font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.r b{font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0029 · Стартовый экран</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Что пользователь с планом видит при запуске. Сейчас всегда список дел S2, план — третьим экраном. Три варианта, каждый в двух кадрах: одно дело и три дела. Ниже — вход по пушу и возврат после сворачивания, они одинаковы для всех вариантов.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#cmp">Сравнение</a> · <a href="#v1">1 Одно дело → S3</a> · <a href="#v2">2 «Сейчас» над списком</a> · <a href="#v3">3 Сразу план</a> · <a href="#push">Пуш</a> · <a href="#restore">Возврат</a>. Исходный S2 — <a href="../../uploads/Alimony/02 Дела.dc.html#s2">02 Дела</a>. Спецификация: SPEC.md.</p>
+
+<section class="sec" id="cmp">
+<h2 class="sec-h"><a class="oid" href="#cmp">cmp</a>Сравнение</h2>
+<div style="max-width:1100px;background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-card);overflow:hidden">
+<div class="r" style="border-top:0;background:var(--olz-neutral-tint-fill)"><span></span><b>1 · Одно дело → S3</b><b>2 · «Сейчас» над списком</b><b>3 · Сразу план</b></div>
+<div class="r"><b>До плана</b><span>1 нажатие при одном деле, 2 при нескольких</span><span>1 нажатие — из карточки «Сейчас»</span><span>0 — план и есть старт</span></div>
+<div class="r"><b>Одно дело</b><span>S3 корневой, список не показываем</span><span>карточка «Сейчас» + одна карточка дела — частичный повтор</span><span>S8, переключатель с одним делом</span></div>
+<div class="r"><b>Несколько дел</b><span>S2 как сейчас</span><span>самое срочное дело сверху, остальные списком</span><span>последнее открытое; срочное в другом деле можно не заметить</span></div>
+<div class="r"><b>Новые экраны</b><span>S3 с корневой шапкой</span><span>карточка «Сейчас»</span><span>S8 с корневой шапкой, шит дел</span></div>
+<div class="r"><b>Риск</b><span>второе дело меняет старт — скачок навигации</span><span>ещё один блок на S2</span><span>«Мои подачи» и факты дальше от старта</span></div>
+<div class="r"><b>Предложение</b><span></span><span style="color:var(--olz-success);font-weight:600">выбран 20.10.2026 — срочное видно всегда, структура не меняется от числа дел</span><span></span></div>
+</div>
+</section>
+
+<section class="sec" id="v1">
+<h2 class="sec-h"><a class="oid" href="#v1">1</a>Одно дело → сразу S3 · отклонён</h2>
+<p class="sec-d">При одном деле корнем становится хаб дела: шапка корневая — название дела слева, аватар справа, «назад» нет. Новое дело — строкой в конце хаба. Появилось второе дело — корнем снова становится S2.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)">Пристав бездействует</p><p class="s">Иванов П. А. · план от 18 сентября</p></div><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<div class="glass" style="padding:14px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Иванов Павел Андреевич</p><p class="s">род. 14.03.1986 · Москва</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+<div style="display:flex;margin:12px -15px -4px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">320 000 ₽</p><p class="mcap">долг на 1 сентября</p></div>
+<div style="flex:1;padding:0 15px;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">ИП возбуждено</p><p class="mcap">Тверской ОСП</p></div>
+</div>
+</div>
+<div class="glass"><div class="kv"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">schedule</span><div style="flex:1;min-width:0"><p class="t">Мои подачи</p><p class="s">5 ждут ответа · ближайший 12 октября</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div></div>
+<p class="caps">ТЕКУЩИЙ ПЛАН</p>
+<div class="glass">
+<div style="padding:14px 15px 12px"><p style="margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Пристав не совершает исполнительных действий. Подаём базовый комплекс ходатайств сразу, одним визитом.</p></div>
+<div style="display:flex;padding:0 0 12px">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">10</p><p class="mcap">шагов</p></div>
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">14</p><p class="mcap">документов</p></div>
+<div style="flex:1.1;padding:0 15px"><p class="metric" style="color:var(--olz-accent-text);white-space:nowrap">12 окт</p><p class="mcap">ближайший срок</p></div>
+</div>
+<div class="hair"></div>
+<div class="lrow"><span style="flex:1">Открыть план</span><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">версия 2</span><span class="msr" style="font-size:20px">chevron_right</span></div>
+</div>
+<p class="caps">ДОКУМЕНТЫ · 14</p>
+<div class="glass"><div class="lrow"><span style="flex:1">Все документы</span><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">3 ждут данных</span><span class="msr" style="font-size:20px">chevron_right</span></div></div>
+<div class="glass"><div class="lrow"><span class="msr" style="font-size:20px">add</span><span style="flex:1">Завести ещё одно дело</span></div></div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSituation }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">start-1a · одно дело. S3 корневой: аватар вместо «назад», «Мои подачи» поднята к сводке, факты и история ниже прокрутки</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<div class="glass case" style="border-color:var(--olz-border-error)">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Производство не возбуждено</p><p class="s">Петров К. И. · заявление от 08.09.2026</p></div><span class="pill pill-error" style="height:28px">СРОК ВЫШЕЛ</span></div>
+<p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">Ответа нет в срок — можно жаловаться начальнику ОСП.</p>
+</div>
+<div class="glass case">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · долг 320 000 ₽ · Москва</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr31 }}" hint-size="100%,4px"></x-import>
+<div style="display:flex;justify-content:space-between;gap:12px"><span class="ml">5 из 16 рабочих дней</span><span class="mr">ответ до 12 октября</span></div>
+</div>
+<div class="glass case">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Новое дело</p><p class="s">Сидоров А. В. · приказ от 01.10.2026</p></div><span class="pill pill-primary" style="height:28px">ЧЕРНОВИК</span></div>
+<p style="margin:0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)">Анкета: 2 из 6 шагов.</p>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCase }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">start-1b · три дела. S2 как сейчас, срочное дело сверху (порядок — AG-0030)</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="v2">
+<h2 class="sec-h"><a class="oid" href="#v2">2</a>«Сейчас» над списком<span style="display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm);background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)">ВЫБРАН</span></h2>
+<p class="sec-d">S2 остаётся корнем всегда. Над списком — одна карточка «Сейчас»: самое срочное действие по всем делам и кнопка, которая ведёт прямо к нему. Ждать нечего и делать нечего — карточки нет, остаётся список.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<p class="caps" style="margin-top:0">СЕЙЧАС</p>
+<div class="now">
+<p style="margin:0;font:var(--olz-text-h2);color:var(--olz-on-surface)">Дозаполните 3 документа и подайте комплекс</p>
+<p style="margin:6px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Пристав бездействует · шаг 1 из 10. Два документа уже готовы.</p>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnToDocs }}" hint-size="100%,50px"></x-import></div>
+</div>
+<p class="caps">ДЕЛА · 1</p>
+<div class="glass case">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · долг 320 000 ₽ · Москва</p></div><span class="pill pill-primary" style="height:28px">НУЖНЫ ДАННЫЕ</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr10 }}" hint-size="100%,4px"></x-import>
+<div style="display:flex;justify-content:space-between;gap:12px"><span class="ml">шаг 1 из 10</span><span class="mr">2 документа готовы</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCaseSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">start-2a · одно дело. «Сейчас» → S3.D с фильтром «Нужны данные». Карточка дела полная, с прогрессом. «Новое дело» уходит в secondary — главное действие в карточке</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<p class="caps" style="margin-top:0">СЕЙЧАС</p>
+<div class="now-err">
+<div style="display:flex;align-items:flex-start;gap:10px"><span class="msr" style="font-size:20px;color:var(--olz-error);flex:none;margin-top:2px">error</span><div style="flex:1;min-width:0">
+<p style="margin:0;font:var(--olz-text-h2);color:var(--olz-on-surface)">Пристав не ответил в срок</p>
+<p style="margin:6px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Производство не возбуждено · Петров К. И. Срок вышел 30 сентября — можно жаловаться начальнику ОСП.</p></div></div>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+<div style="display:flex;align-items:center;justify-content:center;gap:2px;min-height:44px;margin:4px 0 -8px;font:var(--olz-text-caption);color:var(--olz-accent-text)"><span>Ещё 1 дело требует действия</span><span class="msr" style="font-size:18px">chevron_right</span></div>
+</div>
+<p class="caps">ДЕЛА · 3</p>
+<div class="glass case" style="padding:12px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Производство не возбуждено</p><p class="s">Петров К. И.</p></div><span class="pill pill-error" style="height:28px">СРОК ВЫШЕЛ</span></div>
+</div>
+<div class="glass case" style="padding:12px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · 3 документа ждут данных</p></div><span class="pill pill-primary" style="height:28px">НУЖНЫ ДАННЫЕ</span></div>
+</div>
+<div class="glass case" style="padding:12px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Новое дело</p><p class="s">Сидоров А. В. · анкета 2 из 6</p></div><span class="pill pill-neutral" style="height:28px">ЧЕРНОВИК</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCaseSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">start-2b · три дела. «Сейчас» — по самому срочному делу; при равном уровне — последнее открытое. «Ещё 1 дело» → шит start-2c. Карточки дел компактные, без прогресса</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div style="position:absolute;inset:0;background:color-mix(in srgb,var(--olz-background) 40%,#000)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:10px var(--olz-screen-padding) 42px;border-radius:var(--olz-radius-sheet) var(--olz-radius-sheet) 0 0;background:var(--olz-container-low)">
+<div style="width:36px;height:5px;border-radius:3px;background:var(--olz-outline);margin:0 auto 14px"></div>
+<p style="margin:0 0 12px;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)">Требуют действия · 2</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="glass" style="padding:12px 14px 14px;border-color:var(--olz-border-error)">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="t">Производство не возбуждено</p><p class="s" style="color:var(--olz-error)">Петров К. И. · срок ответа вышел</p></div><span class="pill pill-error">СРОК ВЫШЕЛ</span></div>
+<div style="margin-top:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="glass" style="padding:12px 14px 14px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="t">Пристав бездействует</p><p class="s">Иванов П. А. · 3 документа ждут данных</p></div><span class="pill pill-primary">НУЖНЫ ДАННЫЕ</span></div>
+<div style="margin-top:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnToDocsSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono">start-2c · шит «Ещё N дел». Все дела с действием по приоритету §3, первым — то, что в «Сейчас». Кнопка ведёт прямо к действию, нажатие на карточку — в S3</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<p class="caps" style="margin-top:0">СЕЙЧАС</p>
+<div class="now">
+<p style="margin:0;font:var(--olz-text-h2);color:var(--olz-on-surface)">Закончите анкету</p>
+<p style="margin:6px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Сидоров А. В. · заполнено 2 из 6 шагов. Продолжите с шага «Должник», введённое сохранено.</p>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnContinue }}" hint-size="100%,50px"></x-import></div>
+</div>
+<p class="caps">ДЕЛА · 1</p>
+<div class="glass case">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Новое дело</p><p class="s">Сидоров А. В. · приказ от 01.10.2026</p></div><span class="pill pill-neutral" style="height:28px">ЧЕРНОВИК</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr33 }}" hint-size="100%,4px"></x-import>
+<div style="display:flex;justify-content:space-between;gap:12px"><span class="ml">анкета 2 из 6</span><span class="mr">изменено вчера</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCaseSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">start-2d · черновик после возврата ≥ 24 ч. Пилюля «Черновик» на карточке, в «Сейчас» — «Продолжить» (уровень 4, наравне с «Дозаполнить»). Кнопка открывает форму с места остановки</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="v3">
+<h2 class="sec-h"><a class="oid" href="#v3">3</a>Сразу план последнего дела · отклонён</h2>
+<p class="sec-d">Старт — S8 дела, которое открывали последним. Название дела в шапке нажимается и открывает шит с делами. Список S2 как отдельный экран исчезает. Хаб S3 — по кнопке «О деле».</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:4px"><p style="margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)">Пристав бездействует</p><span class="msr" style="font-size:22px;color:var(--olz-on-surface-muted)">expand_more</span></div><p class="s">Иванов П. А. · план, версия 2</p></div><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<div class="glass" style="padding:14px 15px">
+<p style="margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Пристав не совершает исполнительных действий. Подаём базовый комплекс ходатайств сразу, одним визитом.</p>
+<div style="display:flex;margin:12px -15px -4px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">10</p><p class="mcap">шагов</p></div>
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">14</p><p class="mcap">документов</p></div>
+<div style="flex:1.1;padding:0 15px"><p class="metric" style="color:var(--olz-accent-text);white-space:nowrap">12 окт</p><p class="mcap">ближайший срок</p></div>
+</div>
+</div>
+<div style="display:flex;gap:10px">
+<div class="glass" style="flex:1"><div class="lrow" style="padding:0 12px"><span class="msr" style="font-size:20px">folder_open</span><span style="flex:1">О деле</span></div></div>
+<div class="glass" style="flex:1"><div class="lrow" style="padding:0 12px"><span class="msr" style="font-size:20px">schedule</span><span style="flex:1">Мои подачи</span></div></div>
+</div>
+<p class="caps">СЕЙЧАС · 2 ШАГА</p>
+<div class="glass" style="padding:12px 14px 14px">
+<div style="display:flex;align-items:flex-start;gap:12px"><span class="num">1</span><div style="flex:1;min-width:0"><p class="t">Подайте базовые ходатайства — все сразу</p><p class="s">5 документов · одним визитом · штамп на каждом</p></div></div>
+<div style="display:flex;flex-direction:column;border-top:1px solid var(--olz-outline-variant);margin-top:12px">
+<div class="doc" style="border-bottom:1px solid var(--olz-outline-variant)"><span class="msr" style="font-size:18px;color:var(--olz-success);flex:none;font-variation-settings:'FILL' 1">check_circle</span><span class="doc-t">Заявление о ходе производства</span><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">download</span></div>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text);flex:none">edit_note</span><span class="doc-t">Арест счетов и имущества</span><span class="pill pill-primary">НУЖНЫ ДАННЫЕ</span></div>
+</div>
+</div>
+</div>
+<div class="sticky" style="display:flex;gap:10px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSituationS8 }}" style="flex:0 0 auto;min-width:max-content" hint-size="176px,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDownloadAll }}" style="flex:1;min-width:0" hint-size="100%,54px"></x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">start-3a · S8 корневой. «О деле» → S3, «Мои подачи» → AG-0023. Название в шапке → шит дел</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div style="position:absolute;inset:0;background:color-mix(in srgb,var(--olz-background) 40%,#000)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:10px var(--olz-screen-padding) 42px;border-radius:var(--olz-radius-sheet) var(--olz-radius-sheet) 0 0;background:var(--olz-container-low)">
+<div style="width:36px;height:5px;border-radius:3px;background:var(--olz-outline);margin:0 auto 14px"></div>
+<p style="margin:0 0 12px;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)">Ваши дела</p>
+<div class="glass" style="overflow:hidden">
+<div class="kv"><div style="flex:1;min-width:0"><p class="t">Пристав бездействует</p><p class="s">Иванов П. А. · ждём ответ до 12 октября</p></div><span class="msr" style="font-size:22px;color:var(--olz-primary)">check</span></div>
+<div class="hair"></div>
+<div class="kv"><div style="flex:1;min-width:0"><p class="t">Производство не возбуждено</p><p class="s" style="color:var(--olz-error)">Петров К. И. · срок ответа вышел</p></div><span class="pill pill-error">СРОК ВЫШЕЛ</span></div>
+<div class="hair"></div>
+<div class="kv"><div style="flex:1;min-width:0"><p class="t">Новое дело</p><p class="s">Сидоров А. В. · черновик, анкета 2 из 6</p></div></div>
+</div>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCaseSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div>
+</x-import>
+<div class="mono">start-3b · шит дел. Выбор → S8 этого дела, у черновика → S3. Срочное в другом деле видно только здесь — главный минус варианта</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="push">
+<h2 class="sec-h"><a class="oid" href="#push">push</a>Вход по пушу о сроке</h2>
+<p class="sec-d">Одинаково для всех вариантов. Пуш открывает «Мои подачи» этого дела, нужная карточка подсвечена и стоит первой. Стек под ним достраивается: «назад» ведёт в дело, оттуда — на стартовый экран варианта. Тексты пушей — открытый вопрос §9.11.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr-b">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrSubs }}" hint-size="100%,46px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsActive }}" style="margin-top:12px" hint-size="100%,36px"></x-import>
+</div>
+<div class="scroll">
+<div class="glass" style="padding:12px 14px 14px;border-color:var(--olz-border-error);box-shadow:0 0 0 3px var(--olz-tint-error)">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><p class="t">Заявление о ходе производства</p><p class="s">Подано лично 08.09.2026</p></div><span class="pill pill-error" style="height:28px">СРОК ВЫШЕЛ</span></div>
+<div style="margin-top:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr100 }}" hint-size="100%,4px"></x-import></div>
+<div style="display:flex;justify-content:space-between;margin-top:8px;gap:10px"><span class="ml">16 из 16 рабочих дней</span><span class="mr" style="color:var(--olz-error)">ответ был нужен до 30 сентября</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)"><span class="msr" style="font-size:18px;color:var(--olz-error);flex:none;margin-top:1px">arrow_forward</span><p style="flex:1;margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">Ответа нет в срок — основание для жалобы начальнику ОСП.</p></div>
+<div style="margin-top:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="glass" style="padding:12px 14px 14px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><p class="t">Ограничение выезда</p><p class="s">Почтой · отправлено 05.10.2026</p></div><span class="pill pill-neutral" style="height:28px">В ПУТИ</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnMark }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">start-push · пуш «Пристав не ответил в срок» → «Мои подачи», карточка подсвечена 3 с. Назад → S3 → старт</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="restore">
+<h2 class="sec-h"><a class="oid" href="#restore">restore</a>Возврат после сворачивания</h2>
+<p class="sec-d">Правило, а не отдельный экран. Пользователь чаще всего уходит из приложения на середине действия: скачал документ, пошёл подавать, вернулся отметить.</p>
+<div class="row" style="gap:24px">
+<div class="panel" style="width:330px"><p class="t">Меньше 24 часов</p><p style="margin:6px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty">Тот же экран и прокрутка. Введённое в поля S9 и S4.5b сохранено. Если за это время изменился статус подачи — тост поверх.</p></div>
+<div class="panel" style="width:330px"><p class="t">24 часа и больше</p><p style="margin:6px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty">Стартовый экран S2. Незаконченная форма остаётся черновиком: пилюля на карточке дела и «Продолжить» в «Сейчас» — см. <a href="#v2">start-2d</a>.</p></div>
+<div class="panel" style="width:330px"><p class="t">Приложение выгружено системой</p><p style="margin:6px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty">Как «24 часа и больше». Если сессия истекла — S1.1 с тостом (AG-0006, п. 10), после входа — стартовый экран.</p></div>
+</div>
+<div class="mono" style="max-width:none">start-restore</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    return {
+      btnProfile: { icon: 'person', variant: 'surface', onTap: noop, ariaLabel: 'Профиль' },
+      btnSituation: { label: 'Ситуация изменилась', leading: 'edit', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      btnSituationS8: { label: 'Ситуация изменилась', variant: 'secondary', size: 'lg54', onTap: noop },
+      btnDownloadAll: { label: 'Скачать все', leading: 'download', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      btnNewCase: { label: 'Новое дело', leading: 'add', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      btnNewCaseSec: { label: 'Новое дело', leading: 'add', variant: 'secondary', size: 'md50', onTap: noop },
+      btnToDocs: { label: 'Дозаполнить', variant: 'primary', size: 'md50', onTap: noop },
+      btnToDocsSec: { label: 'Дозаполнить', variant: 'secondary', size: 'md50', onTap: noop },
+      btnContinue: { label: 'Продолжить', variant: 'primary', size: 'md50', onTap: noop },
+      btnComplaint: { label: 'Открыть жалобу', variant: 'primary', size: 'md50', onTap: noop },
+      btnMark: { label: 'Отметить подачу', leading: 'event_available', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      hdrSubs: { variant: 'back', title: 'Мои подачи', subtitle: 'Производство не возбуждено', onLeadingTap: noop },
+      tabsActive: { items: ['Активные 2', 'С ответом', 'Все'], selectedIndex: 0, onChanged: noop },
+      pr31: { value: 0.31 }, pr100: { value: 1 }, pr10: { value: 0.1 }, pr33: { value: 0.33 },
+    };
+  }
+}
+</script>
+</body>
+</html>
