@@ -5,10 +5,10 @@ import 'package:ui_kit/theme/alg_shapes.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
 
-/// Тон карточки «Сейчас» (SPEC AG-0029 §3).
+/// Тон карточки «Сейчас» (SPEC AG-0029 §3, AG-0030 §1).
 enum NowCardTone {
-  /// Срок вышел, идёт срок жалобы, `stop`: стекло, граница `borderError`,
-  /// иконка `error` слева.
+  /// Срок вышел, пришёл ответ-выход, `stop`: стекло, граница `borderError`,
+  /// иконка слева в цвете `error` (`NowCard.icon`).
   urgent,
 
   /// Нужны данные, готово к подаче, план устарел: сплошной
@@ -29,6 +29,7 @@ class NowCard extends StatelessWidget {
     required this.text,
     required this.action,
     this.tone = NowCardTone.regular,
+    this.icon = AlgIcons.error,
     this.moreLabel,
     this.onMore,
     super.key,
@@ -59,6 +60,11 @@ class NowCard extends StatelessWidget {
   final Widget action;
 
   final NowCardTone tone;
+
+  /// Иконка [NowCardTone.urgent]: `error`, `markEmailUnread`, `gavel` —
+  /// какую, решает фича. У `regular` не рисуется.
+  final IconData icon;
+
   final String? moreLabel;
   final VoidCallback? onMore;
 
@@ -90,11 +96,7 @@ class NowCard extends StatelessWidget {
             children: <Widget>[
               Padding(
                 padding: const EdgeInsets.only(top: _iconTop),
-                child: Icon(
-                  AlgIcons.error,
-                  size: _iconSize,
-                  color: colors.error,
-                ),
+                child: Icon(icon, size: _iconSize, color: colors.error),
               ),
               const SizedBox(width: _iconGap),
               Expanded(child: texts),

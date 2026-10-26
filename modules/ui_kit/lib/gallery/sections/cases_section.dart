@@ -16,10 +16,11 @@ import 'package:ui_kit/lists/fact_row.dart';
 import 'package:ui_kit/lists/link_row.dart';
 import 'package:ui_kit/lists/section_caps.dart';
 import 'package:ui_kit/navigation/root_header.dart';
+import 'package:ui_kit/theme/alg_icons.dart';
 
-/// Секция «Дела» — S2 и S3 (AG-0029, `02 Дела`, `start-2a…2d`): карточка
-/// «Сейчас», карточка дела и её скелет, сводка, «Плана пока нет», секции
-/// плана и документов, факты. Своя, а не в «Доменных паттернах»: снимок
+/// Секция «Дела» — S2 и S3 (AG-0029, `02 Дела`, `start-2a…2d`; AG-0030
+/// `card-*`): карточка «Сейчас», карточка дела во всех состояниях и её
+/// скелет, сводка, «Плана пока нет», секции плана и документов, факты. Своя, а не в «Доменных паттернах»: снимок
 /// паттернов не растёт с каждой фичей.
 class CasesSection extends StatelessWidget {
   const CasesSection({this.animate = true, super.key});
@@ -74,29 +75,165 @@ class CasesSection extends StatelessWidget {
         ),
       ),
       const GallerySpecimen(
-        label: 'CaseCard полная — одно дело, прогресс и мета',
+        label: 'NowCard urgent — отказ: иконка mark_email_unread',
+        child: NowCard(
+          tone: NowCardTone.urgent,
+          icon: AlgIcons.markEmailUnread,
+          title: 'Пришёл отказ — жалобу до 22 октября',
+          text:
+              'Пристав бездействует · Иванов П. А. Жалоба на отказ — '
+              'в течение 10 рабочих дней. Документ добавлен в план.',
+          action: AppButton(
+            label: 'Открыть жалобу',
+            onTap: _noop,
+            size: ButtonSize.md50,
+          ),
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'CaseCard полная · ждём ответ — прогресс, мета, «N подач»',
         child: CaseCard(
           title: 'Пристав бездействует',
-          subtitle: 'Иванов П. А. · долг 320 000 ₽ · Москва',
-          status: StatusPill(
-            label: 'Нужны данные',
-            tone: AlgStatusTone.needsUser,
-            size: StatusPillSize.s28,
-          ),
-          progress: 0.1,
-          metaStart: 'шаг 1 из 10',
-          metaEnd: '2 документа готовы',
+          subtitle: 'Иванов П. А. · 3 подачи',
+          status: WaitBadge(label: 'Ждём ответ'),
+          progress: 5 / 16,
+          metaStart: '5 из 16 рабочих дней',
+          metaEnd: 'ответ до 12 октября',
           onTap: _noop,
         ),
       ),
       const GallerySpecimen(
-        label: 'CaseCard компактная — 2+ дела; черновик и ЖДЁМ',
+        label: 'CaseCard полная · определение — «N из 10 суток»',
+        child: CaseCard(
+          title: 'Должник скрывает доход',
+          subtitle: 'Петров К. И. · 2 подачи',
+          status: StatusPill(
+            label: 'Определение',
+            tone: AlgStatusTone.deadEnd,
+            size: StatusPillSize.s28,
+          ),
+          progress: 0.4,
+          metaStart: '4 из 10 суток',
+          metaEnd: 'жалобу до 15 октября',
+          onTap: _noop,
+        ),
+      ),
+      const GallerySpecimen(
+        label:
+            'CaseCard компактная — card-overdue, card-refusal, card-fields, '
+            'card-ready, card-stale, card-stop',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             CaseCard(
+              title: 'Производство не возбуждено',
+              subtitle: 'Петров К. И. · ответа нет с 30 сентября',
+              status: StatusPill(
+                label: 'Срок вышел',
+                tone: AlgStatusTone.deadEnd,
+                size: StatusPillSize.s28,
+              ),
+              counters: <String>['1 жалоба', '2 ждут данных'],
+              isCompact: true,
+              isSubtitleError: true,
+              hasErrorBorder: true,
+              onTap: _noop,
+            ),
+            SizedBox(height: 10),
+            CaseCard(
+              title: 'Пристав бездействует',
+              subtitle: 'Иванов П. А. · жалобу до 22 октября',
+              status: StatusPill(
+                label: 'Отказ',
+                tone: AlgStatusTone.deadEnd,
+                size: StatusPillSize.s28,
+              ),
+              isCompact: true,
+              onTap: _noop,
+            ),
+            SizedBox(height: 10),
+            CaseCard(
+              title: 'Исполнительный лист не принят',
+              subtitle: 'Белов С. Р. · 3 документа ждут данных',
+              status: StatusPill(
+                label: 'Нужны данные',
+                tone: AlgStatusTone.needsUser,
+                size: StatusPillSize.s28,
+              ),
+              counters: <String>['План устарел'],
+              isCompact: true,
+              onTap: _noop,
+            ),
+            SizedBox(height: 10),
+            CaseCard(
+              title: 'Долг растёт',
+              subtitle: 'Орлов Д. В. · 5 документов не поданы',
+              status: StatusPill(
+                label: 'К подаче',
+                tone: AlgStatusTone.done,
+                size: StatusPillSize.s28,
+              ),
+              counters: <String>['2 ждут ответа'],
+              isCompact: true,
+              onTap: _noop,
+            ),
+            SizedBox(height: 10),
+            CaseCard(
+              title: 'Работодатель не удерживает',
+              subtitle: 'Смирнов А. А. · факты изменились 18 сентября',
+              status: StatusPill(
+                label: 'План устарел',
+                tone: AlgStatusTone.inProgress,
+                size: StatusPillSize.s28,
+              ),
+              isCompact: true,
+              onTap: _noop,
+            ),
+            SizedBox(height: 10),
+            CaseCard(
+              title: 'Должник за границей',
+              subtitle: 'Козлов И. П. · дальше нужен юрист',
+              status: StatusPill(
+                label: 'Нужен юрист',
+                tone: AlgStatusTone.deadEnd,
+                size: StatusPillSize.s28,
+              ),
+              isCompact: true,
+              onTap: _noop,
+            ),
+          ],
+        ),
+      ),
+      const GallerySpecimen(
+        label:
+            'CaseCard компактная — card-analyzing, card-wait, card-draft, '
+            'card-guest',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            CaseCard(
+              title: 'Новое обстоятельство',
+              subtitle: 'Фёдоров Н. С. · собираем план',
+              status: StatusPill(
+                label: 'Идёт разбор',
+                tone: AlgStatusTone.inProgress,
+                size: StatusPillSize.s28,
+              ),
+              isCompact: true,
+              onTap: _noop,
+            ),
+            SizedBox(height: 10),
+            CaseCard(
+              title: 'Производство не возбуждено',
+              subtitle: 'Петров К. И. · письма в пути · срок не идёт',
+              status: WaitBadge(label: 'Ждём ответ'),
+              isCompact: true,
+              onTap: _noop,
+            ),
+            SizedBox(height: 10),
+            CaseCard(
               title: 'Новое дело',
-              subtitle: 'Сидоров А. В. · анкета 2 из 6',
+              subtitle: 'Сидоров А. В. · анкета 2 из 6 · плана нет',
               status: StatusPill(
                 label: 'Черновик',
                 tone: AlgStatusTone.inProgress,
@@ -107,8 +244,14 @@ class CasesSection extends StatelessWidget {
             ),
             SizedBox(height: 10),
             CaseCard(
-              title: 'Производство не возбуждено',
-              status: WaitBadge(label: 'Ждём ответ'),
+              eyebrow: 'Последнее изменённое',
+              title: 'Исполнительный лист не принят',
+              subtitle: 'Белов С. Р. · 4 документа ждут данных',
+              status: StatusPill(
+                label: 'Нужны данные',
+                tone: AlgStatusTone.needsUser,
+                size: StatusPillSize.s28,
+              ),
               isCompact: true,
               onTap: _noop,
             ),

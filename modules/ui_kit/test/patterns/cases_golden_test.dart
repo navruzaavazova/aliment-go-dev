@@ -11,7 +11,7 @@ void main() {
       await pumpKit(
         tester,
         const SingleChildScrollView(child: CasesSection(animate: false)),
-        surfaceSize: const Size(390, 3600),
+        surfaceSize: const Size(390, 4700),
       );
 
       await expectLater(
@@ -45,8 +45,10 @@ void main() {
             ),
             SizedBox(height: 10),
             CaseCard(
+              eyebrow: 'Последнее изменённое',
               title: long,
               subtitle: long,
+              counters: <String>['12 жалоб', '11 ждут данных'],
               status: StatusPill(
                 label: 'Нужны данные',
                 tone: AlgStatusTone.needsUser,
@@ -68,7 +70,7 @@ void main() {
             ),
           ],
         ),
-        surfaceSize: const Size(360, 1100),
+        surfaceSize: const Size(360, 1200),
         padding: const EdgeInsets.all(16),
       );
 

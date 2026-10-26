@@ -35,6 +35,36 @@ void main() {
       expect(find.byType(GlassPanel), findsOneWidget);
     });
 
+    testWidgets('urgent — иконка от фичи (AG-0030)', (tester) async {
+      await pumpKit(
+        tester,
+        const NowCard(
+          tone: NowCardTone.urgent,
+          icon: AlgIcons.markEmailUnread,
+          title: 'Заголовок',
+          text: 'Текст',
+          action: button,
+        ),
+      );
+
+      expect(find.byIcon(AlgIcons.markEmailUnread), findsOneWidget);
+      expect(find.byIcon(AlgIcons.error), findsNothing);
+    });
+
+    testWidgets('regular — иконку не рисует, даже если задана', (tester) async {
+      await pumpKit(
+        tester,
+        const NowCard(
+          icon: AlgIcons.gavel,
+          title: 'Заголовок',
+          text: 'Текст',
+          action: button,
+        ),
+      );
+
+      expect(find.byIcon(AlgIcons.gavel), findsNothing);
+    });
+
     testWidgets('«Ещё N» нажимается и выше 48', (tester) async {
       var taps = 0;
       await pumpKit(
@@ -97,6 +127,50 @@ void main() {
 
       expect(find.byType(StepProgress), findsNothing);
       expect(find.text('шаг 1 из 10'), findsNothing);
+    });
+
+    testWidgets('счётчики — пилюли 24 neutral капсом, и у компактной', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const CaseCard(
+          title: 'Дело',
+          counters: <String>['1 жалоба', '2 ждут данных'],
+          isCompact: true,
+        ),
+      );
+
+      final pills = tester.widgetList<StatusPill>(find.byType(StatusPill));
+      expect(pills.map((pill) => pill.label), ['1 жалоба', '2 ждут данных']);
+      expect(pills.every((pill) => pill.size == StatusPillSize.s24), isTrue);
+      expect(
+        pills.every((pill) => pill.tone == AlgStatusTone.inProgress),
+        isTrue,
+      );
+      expect(find.text('1 ЖАЛОБА'), findsOneWidget);
+    });
+
+    testWidgets('без счётчиков и пометки — их нет', (tester) async {
+      await pumpKit(tester, const CaseCard(title: 'Дело'));
+
+      expect(find.byType(StatusPill), findsNothing);
+      expect(find.byIcon(AlgIcons.history), findsNothing);
+    });
+
+    testWidgets('пометка над заголовком — history и капс', (tester) async {
+      await pumpKit(
+        tester,
+        const CaseCard(eyebrow: 'Последнее изменённое', title: 'Дело'),
+      );
+
+      expect(find.byIcon(AlgIcons.history), findsOneWidget);
+      expect(find.text('ПОСЛЕДНЕЕ ИЗМЕНЁННОЕ'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('ПОСЛЕДНЕЕ ИЗМЕНЁННОЕ')).dy,
+        lessThan(tester.getTopLeft(find.text('Дело')).dy),
+      );
+      expect(find.bySemanticsLabel('Последнее изменённое'), findsOneWidget);
     });
 
     testWidgets('нажатие на карточку и на кнопку — разные', (tester) async {

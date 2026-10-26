@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/badges/alg_status_tone.dart';
+import 'package:ui_kit/badges/status_pill.dart';
 import 'package:ui_kit/cards/glass_panel.dart';
 import 'package:ui_kit/feedback/step_progress.dart';
+import 'package:ui_kit/theme/alg_icons.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
 
-/// Карточка дела в списке S2 (`02 Дела`, `start-2a…2d`) и в шите
-/// «Требуют действия» (`start-2c`).
+/// Карточка дела в списке S2 (`02 Дела`, `start-2a…2d`, AG-0030 `card-*`)
+/// и в шите «Требуют действия» (`start-2c`).
 ///
 /// Слоты без домена — что показать по делу, решает фича:
+/// - [eyebrow] — строка над шапкой: `history` 14 и `caps accentText`
+///   («Последнее изменённое», AG-0030 `card-guest`);
 /// - шапка — [title] `rowStrong` (⏳ Q24: `cardTitle` дизайнера),
 ///   [subtitle] `caption muted` (у [isSubtitleError] — `error`), справа
 ///   [status] — `StatusPill` или `WaitBadge`;
+/// - [counters] — пилюли-счётчики 24 neutral под шапкой, с переносом;
+///   сколько и какие — решает фича (AG-0030 SPEC §2), рисуются у обеих;
 /// - полная карточка (одно дело) — [progress] `StepProgress` и мета
 ///   [metaStart] слева, [metaEnd] справа; компактная — без них, поля 12;
 /// - [action] — кнопка под шапкой (шит «Ещё N дел»).
@@ -20,8 +27,10 @@ import 'package:ui_kit/theme/alg_typography.dart';
 class CaseCard extends StatelessWidget {
   const CaseCard({
     required this.title,
+    this.eyebrow,
     this.subtitle,
     this.status,
+    this.counters = const <String>[],
     this.progress,
     this.metaStart,
     this.metaEnd,
@@ -45,12 +54,23 @@ class CaseCard extends StatelessWidget {
   static const double _subtitleGap = 3;
   static const double _sectionGap = 10;
   static const double _actionGap = 12;
+  static const double _eyebrowGap = 6;
+  static const double _eyebrowIconSize = 14;
+  static const double _eyebrowIconGap = 5;
+  static const double _counterGap = 6;
 
   final String title;
+
+  /// Строка над шапкой в sentence case — капс рисует карточка; `null` — нет.
+  final String? eyebrow;
+
   final String? subtitle;
 
   /// Справа в шапке; `null` — без статуса.
   final Widget? status;
+
+  /// Подписи счётчиков в sentence case; пусто — счётчиков нет.
+  final List<String> counters;
 
   /// Доля 0–1; `null` — полосы нет. Компактная карточка её не рисует.
   final double? progress;
@@ -75,6 +95,7 @@ class CaseCard extends StatelessWidget {
     final start = isCompact ? null : metaStart;
     final end = isCompact ? null : metaEnd;
     final button = action;
+    final mark = eyebrow;
 
     final card = GlassPanel(
       padding: isCompact ? _compactPadding : _padding,
@@ -82,6 +103,31 @@ class CaseCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (mark != null) ...<Widget>[
+            Semantics(
+              label: mark,
+              excludeSemantics: true,
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    AlgIcons.history,
+                    size: _eyebrowIconSize,
+                    color: colors.accentText,
+                  ),
+                  const SizedBox(width: _eyebrowIconGap),
+                  Flexible(
+                    child: Text(
+                      mark.toUpperCase(),
+                      style: AlgTypography.caps.copyWith(
+                        color: colors.accentText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: _eyebrowGap),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -115,6 +161,17 @@ class CaseCard extends StatelessWidget {
               ],
             ],
           ),
+          if (counters.isNotEmpty) ...<Widget>[
+            const SizedBox(height: _sectionGap),
+            Wrap(
+              spacing: _counterGap,
+              runSpacing: _counterGap,
+              children: <Widget>[
+                for (final counter in counters)
+                  StatusPill(label: counter, tone: AlgStatusTone.inProgress),
+              ],
+            ),
+          ],
           if (value != null) ...<Widget>[
             const SizedBox(height: _sectionGap),
             StepProgress(value: value),
