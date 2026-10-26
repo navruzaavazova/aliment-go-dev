@@ -3,7 +3,8 @@ import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 
-/// Отметки «последнее открытое» стираются вместе с сессией: следующему
+/// Отметки «последнее открытое» и пометки «перенесено из гостя» (D69)
+/// стираются вместе с сессией: следующему
 /// человеку на устройстве чужие дела ни к чему (D68).
 ///
 /// Собирается в корне приложения из его хранилищ. Образец — `IntakeLocalReset`.

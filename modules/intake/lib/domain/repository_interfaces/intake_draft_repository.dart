@@ -31,6 +31,10 @@ abstract interface class IntakeDraftRepository {
   /// до запроса (`IntakeSyncState.createSent`).
   Future<void> markCreateSent({required String idempotencyKey});
 
+  /// Отправка черновика с ключом [idempotencyKey] упёрлась в отсутствие
+  /// сессии, дела ещё нет (`IntakeSyncState.startedAsGuest`, D69).
+  Future<void> markStartedAsGuest({required String idempotencyKey});
+
   /// Сервер принял ревизию [revision] черновика с ключом [idempotencyKey]
   /// в дело [sentCase].
   ///

@@ -22,18 +22,23 @@ abstract interface class LocalIntakeDraftService {
   Future<StartNewCaseResult> startNew();
 }
 
-/// Черновик анкеты: пройдены ли все шаги и создано ли по нему дело.
+/// Черновик анкеты: пройдены ли все шаги, на каком шаге она откроется
+/// и создано ли по нему дело.
 class LocalIntakeDraft extends Equatable {
-  const LocalIntakeDraft({required this.finished, this.caseId});
+  const LocalIntakeDraft({required this.finished, this.step = 1, this.caseId});
 
   /// Все шаги анкеты пройдены.
   final bool finished;
+
+  /// Номер шага 1–6, на котором анкета откроется, в порядке прохождения
+  /// (S4.6 пятым) — «анкета N из 6» на карточке дела (D69).
+  final int step;
 
   /// Дело на сервере; `null` — ещё не создано (гость, нет сети).
   final String? caseId;
 
   @override
-  List<Object?> get props => [finished, caseId];
+  List<Object?> get props => [finished, step, caseId];
 }
 
 /// Чем кончилось [LocalIntakeDraftService.startNew].

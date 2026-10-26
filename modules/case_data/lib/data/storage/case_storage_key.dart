@@ -4,7 +4,11 @@ import 'package:common_base/storage.dart';
 enum CaseStorageKey implements StorageKey {
   /// Отметки «последнее открытое» — `LocalStorage`: id дела и время,
   /// ПДн нет (D68).
-  visits('case_visits');
+  visits('case_visits'),
+
+  /// Дела, перенесённые из гостевого режима и ещё не открытые, —
+  /// `LocalStorage`: только id (D69).
+  transferred('case_transferred');
 
   const CaseStorageKey(this.key);
 

@@ -16,8 +16,8 @@ import 'package:tokens/tokens.dart';
 /// экземпляр — и одну отправку за раз, иначе параллельные `POST` из разных
 /// скоупов создали бы гонку за ключ идемпотентности (D45).
 ///
-/// Из корневого скоупа берутся `CaseRepository` (`CaseDiModule` — тоже
-/// в корне), хранилища, `UuidGenerator`, `TokensService` и `Logger`.
+/// Из корневого скоупа берутся `CaseRepository` и `CaseVisitService`
+/// (`CaseDiModule` — тоже в корне), хранилища, `UuidGenerator`, `TokensService` и `Logger`.
 class IntakeSharedDiModule extends BaseDiModule {
   const IntakeSharedDiModule();
 
@@ -34,6 +34,7 @@ class IntakeSharedDiModule extends BaseDiModule {
             logger: getIt<Logger>(),
           ),
           tokensService: getIt<TokensService>(),
+          visitService: getIt<CaseVisitService>(),
           logger: getIt<Logger>(),
         ),
         dispose: (service) => service.dispose(),

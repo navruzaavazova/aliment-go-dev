@@ -146,4 +146,84 @@ void main() {
 
     expect(await service.lastOpened(), isEmpty);
   });
+
+  group('пометка «перенесено из гостя» (D69)', () {
+    test('нет — пусто', () async {
+      expect(await service.transferred(), isEmpty);
+    });
+
+    test('markTransferred — хранит только id', () async {
+      await service.markTransferred('case-1');
+      await service.markTransferred('case-1');
+
+      expect(await service.transferred(), {'case-1'});
+      expect(storage.values['case_transferred'], '["case-1"]');
+    });
+
+    test('clearTransferred — снята, последняя — запись стёрта', () async {
+      await service.markTransferred('case-1');
+      await service.markTransferred('case-2');
+
+      await service.clearTransferred('case-1');
+      expect(await service.transferred(), {'case-2'});
+
+      await service.clearTransferred('case-2');
+      expect(storage.values.containsKey('case_transferred'), isFalse);
+    });
+
+    test('отметка «открыто» пометку не снимает', () async {
+      await service.markTransferred('case-1');
+      await service.markOpened('case-1');
+
+      expect(await service.transferred(), {'case-1'});
+    });
+
+    test('две пометки одновременно — обе на месте', () async {
+      await Future.wait([
+        service.markTransferred('case-1'),
+        service.markTransferred('case-2'),
+      ]);
+
+      expect(await service.transferred(), {'case-1', 'case-2'});
+    });
+
+    test('битая запись — пусто, лог и стирание', () async {
+      storage.values['case_transferred'] = '{not json';
+
+      expect(await service.transferred(), isEmpty);
+      expect(storage.values.containsKey('case_transferred'), isFalse);
+      verify(
+        () => logger.error(any(), any(), message: 'Пометки дел не разобраны'),
+      ).called(1);
+    });
+
+    test('сбой записи — лог, не исключение', () async {
+      storage.failWrites = true;
+
+      await service.markTransferred('case-1');
+
+      verify(
+        () => logger.error(any(), any(), message: 'Пометка дела не записана'),
+      ).called(1);
+    });
+
+    test('retainOnly — пометки удалённых дел выкинуты', () async {
+      await service.markTransferred('case-1');
+      await service.markTransferred('gone');
+
+      await service.retainOnly({'case-1'});
+
+      expect(await service.transferred(), {'case-1'});
+    });
+
+    test('clear и CaseLocalReset — пометки стёрты', () async {
+      await service.markTransferred('case-1');
+      await service.clear();
+      expect(await service.transferred(), isEmpty);
+
+      await service.markTransferred('case-2');
+      await CaseLocalReset(localStorage: storage, logger: logger).clear();
+      expect(await service.transferred(), isEmpty);
+    });
+  });
 }

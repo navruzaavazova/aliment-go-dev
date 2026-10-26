@@ -10,6 +10,7 @@ import 'package:situation/situation.dart';
 
 class _RecordingVisits implements CaseVisitService {
   final List<String> marked = <String>[];
+  final List<String> cleared = <String>[];
 
   @override
   Future<void> markOpened(String caseId) async => marked.add(caseId);
@@ -19,6 +20,15 @@ class _RecordingVisits implements CaseVisitService {
 
   @override
   Future<void> retainOnly(Set<String> caseIds) async {}
+
+  @override
+  Future<void> markTransferred(String caseId) async {}
+
+  @override
+  Future<Set<String>> transferred() async => const {};
+
+  @override
+  Future<void> clearTransferred(String caseId) async => cleared.add(caseId);
 }
 
 class _FakePendingCase implements PendingCaseService {
@@ -81,6 +91,16 @@ void main() {
       );
 
       expect(visits.marked, isEmpty);
+      expect(visits.cleared, isEmpty);
+    });
+
+    test('дело открыто — отметка и снятие гостевой пометки (D69)', () {
+      final visits = _RecordingVisits();
+
+      CaseVisitObserver(visits: visits).opened('a');
+
+      expect(visits.marked, ['a']);
+      expect(visits.cleared, ['a']);
     });
   });
 

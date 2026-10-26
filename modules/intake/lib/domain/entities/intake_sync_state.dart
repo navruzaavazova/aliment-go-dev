@@ -16,6 +16,7 @@ class IntakeSyncState extends Equatable {
     this.createSent = false,
     this.hasPendingChanges = false,
     this.revision = 0,
+    this.startedAsGuest = false,
   });
 
   factory IntakeSyncState.fromJson(Map<String, dynamic> json) =>
@@ -51,12 +52,19 @@ class IntakeSyncState extends Equatable {
   /// отправленным шаг, сохранённый позже.
   final int revision;
 
+  /// Отправка упиралась в отсутствие сессии, пока дела не было: анкету
+  /// начали гостем (D51). Дело, созданное по такому черновику, — «перенесено
+  /// из гостя», на S2 у него «ПОСЛЕДНЕЕ ИЗМЕНЁННОЕ» (D69). Конверты до
+  /// AG-0030 поля не несут — `false`.
+  final bool startedAsGuest;
+
   IntakeSyncState copyWith({
     String? caseId,
     String? caseTitle,
     bool? createSent,
     bool? hasPendingChanges,
     int? revision,
+    bool? startedAsGuest,
   }) => IntakeSyncState(
     idempotencyKey: idempotencyKey,
     caseId: caseId ?? this.caseId,
@@ -64,6 +72,7 @@ class IntakeSyncState extends Equatable {
     createSent: createSent ?? this.createSent,
     hasPendingChanges: hasPendingChanges ?? this.hasPendingChanges,
     revision: revision ?? this.revision,
+    startedAsGuest: startedAsGuest ?? this.startedAsGuest,
   );
 
   Map<String, dynamic> toJson() => _$IntakeSyncStateToJson(this);
@@ -76,5 +85,6 @@ class IntakeSyncState extends Equatable {
     createSent,
     hasPendingChanges,
     revision,
+    startedAsGuest,
   ];
 }

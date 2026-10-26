@@ -26,7 +26,8 @@ import 'package:tokens/tokens.dart';
 ///
 /// Без сессии запросов нет (гость, D51): `401` увёл бы в
 /// `SessionExpiredHandler`, а тот стирает черновики. Анкета уйдёт после
-/// входа — её отправит слушатель входа.
+/// входа — её отправит слушатель входа. Черновик помечается начатым гостем,
+/// и созданное по нему дело — перенесённым (`CaseVisitService`, D69).
 ///
 /// Экземпляр один на приложение (корневой скоуп): он же [PendingCaseService]
 /// для ситуации и переноса после входа и [LocalIntakeDraftService] для списка
@@ -37,6 +38,7 @@ class IntakeSyncServiceImpl
     required this._caseRepository,
     required this._draftRepository,
     required this._tokensService,
+    required this._visitService,
     required this._logger,
     this._mapper = const FactsPatchMapper(),
   });
@@ -44,6 +46,7 @@ class IntakeSyncServiceImpl
   final CaseRepository _caseRepository;
   final IntakeDraftRepository _draftRepository;
   final TokensService _tokensService;
+  final CaseVisitService _visitService;
   final Logger _logger;
   final FactsPatchMapper _mapper;
 
@@ -118,6 +121,7 @@ class IntakeSyncServiceImpl
 
       return LocalIntakeDraft(
         finished: _isFinished(draft.completedSteps),
+        step: draft.resumeStep.number,
         caseId: state.caseId,
       );
     } on Object catch (error, stackTrace) {
@@ -254,6 +258,10 @@ class IntakeSyncServiceImpl
     // Гость — до любой записи и запроса: признак «POST уходит» без запроса
     // сделал бы первый настоящий POST повтором.
     if (!await _tokensService.hasLiveSession()) {
+      if (caseId == null && !state.startedAsGuest) {
+        await _markStartedAsGuest(state);
+      }
+
       return _deferred(state, SyncDeferReason.noSession);
     }
 
@@ -272,6 +280,13 @@ class IntakeSyncServiceImpl
           : await _caseRepository.patchFacts(caseId: caseId, patch: snapshot);
 
       final isMarked = await _markSent(state, result, applied: !isCreateRetry);
+
+      // Дело по анкете гостя — «перенесено» до первого открытия (D69).
+      // Повтор POST после потерянного ответа пометит то же дело ещё раз —
+      // пометка — множество, дубля не будет.
+      if (caseId == null && state.startedAsGuest) {
+        await _visitService.markTransferred(result.id);
+      }
 
       // Повтор отдал дело со старыми фактами — снимок досылается сразу,
       // не дожидаясь следующего шага. Не записался `case_id` — не крутимся:
@@ -377,6 +392,22 @@ class IntakeSyncServiceImpl
       );
 
       return false;
+    }
+  }
+
+  /// Пометка — удобство: не записалась — дело просто не получит
+  /// «ПОСЛЕДНЕЕ ИЗМЕНЁННОЕ», отправка идёт дальше.
+  Future<void> _markStartedAsGuest(IntakeSyncState state) async {
+    try {
+      await _draftRepository.markStartedAsGuest(
+        idempotencyKey: state.idempotencyKey,
+      );
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        error,
+        stackTrace,
+        message: 'Не записано, что анкету начали гостем',
+      );
     }
   }
 

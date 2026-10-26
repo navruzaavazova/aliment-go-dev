@@ -118,6 +118,13 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
       _updateSync(idempotencyKey, (sync) => sync.copyWith(createSent: true));
 
   @override
+  Future<void> markStartedAsGuest({required String idempotencyKey}) =>
+      _updateSync(
+        idempotencyKey,
+        (sync) => sync.copyWith(startedAsGuest: true),
+      );
+
+  @override
   Future<void> markSent({
     required String idempotencyKey,
     required int revision,

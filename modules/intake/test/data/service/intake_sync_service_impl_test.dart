@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/service/intake_sync_service_impl.dart';
 import 'package:intake/data/storage/intake_storage_key.dart';
+import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
@@ -25,6 +26,8 @@ import '../../support/memory_storage.dart';
 class _MockCaseRepository extends Mock implements CaseRepository {}
 
 class _MockTokensService extends Mock implements TokensService {}
+
+class _MockCaseVisitService extends Mock implements CaseVisitService {}
 
 /// Настоящий репозиторий, у которого не записывается признак «POST уходит».
 class _CreateMarkFailingRepository implements IntakeDraftRepository {
@@ -44,6 +47,10 @@ class _CreateMarkFailingRepository implements IntakeDraftRepository {
 
   @override
   Future<void> markCreateSent({required String idempotencyKey}) async =>
+      throw Exception('keychain');
+
+  @override
+  Future<void> markStartedAsGuest({required String idempotencyKey}) async =>
       throw Exception('keychain');
 
   @override
@@ -73,6 +80,7 @@ class _UnreadableSecureStorage extends MemorySecureStorage {
 void main() {
   late _MockCaseRepository caseRepository;
   late _MockTokensService tokensService;
+  late _MockCaseVisitService visitService;
   late IntakeDraftRepositoryImpl draftRepository;
   late MemorySecureStorage secureStorage;
   late MockLogger logger;
@@ -124,6 +132,8 @@ void main() {
     caseRepository = _MockCaseRepository();
     tokensService = _MockTokensService();
     when(tokensService.hasLiveSession).thenAnswer((_) async => true);
+    visitService = _MockCaseVisitService();
+    when(() => visitService.markTransferred(any())).thenAnswer((_) async {});
     secureStorage = MemorySecureStorage();
     logger = MockLogger();
     draftRepository = IntakeDraftRepositoryImpl(
@@ -136,6 +146,7 @@ void main() {
       caseRepository: caseRepository,
       draftRepository: draftRepository,
       tokensService: tokensService,
+      visitService: visitService,
       logger: logger,
     );
   });
@@ -310,6 +321,15 @@ void main() {
       expect(sync.hasPendingChanges, isFalse);
     });
 
+    test('дело под аккаунтом — не перенесено (D69)', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(draft);
+
+      await service.sync();
+
+      verifyNever(() => visitService.markTransferred(any()));
+    });
+
     test('первый удачный POST — без лишнего PATCH', () async {
       whenCreate().thenAnswer((_) async => caseWith(caseId));
 
@@ -330,6 +350,7 @@ void main() {
         caseRepository: caseRepository,
         draftRepository: failing,
         tokensService: tokensService,
+        visitService: visitService,
         logger: logger,
       );
       await draftRepository.save(draft);
@@ -568,6 +589,68 @@ void main() {
       ).called(1);
     });
 
+    test('без сессии — черновик помечен начатым гостем (D69)', () async {
+      await draftRepository.save(draft);
+
+      await service.sync();
+
+      final (_, sync) = (await draftRepository.readForSync())!;
+      expect(sync.startedAsGuest, isTrue);
+    });
+
+    test('гость → вход → дело создано: перенесено (D69)', () async {
+      await draftRepository.save(draft);
+      await service.sync();
+      when(tokensService.hasLiveSession).thenAnswer((_) async => true);
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+
+      await service.sync();
+
+      verify(() => visitService.markTransferred(caseId)).called(1);
+    });
+
+    test('перенос не дошёл с первой попытки — пометка при удачной', () async {
+      await draftRepository.save(draft);
+      await service.sync();
+      when(tokensService.hasLiveSession).thenAnswer((_) async => true);
+      whenCreate().thenThrow(const NoConnectionFailure());
+
+      await service.sync();
+      verifyNever(() => visitService.markTransferred(any()));
+
+      // Повтор POST — следом PATCH со снимком (D45).
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      whenPatch().thenAnswer((_) async => caseWith(caseId));
+      await service.sync();
+
+      verify(() => visitService.markTransferred(caseId)).called(1);
+    });
+
+    test('пометка гостя не записалась — лог, отправка не падает', () async {
+      final failing = _CreateMarkFailingRepository(draftRepository);
+      final guarded = IntakeSyncServiceImpl(
+        caseRepository: caseRepository,
+        draftRepository: failing,
+        tokensService: tokensService,
+        visitService: visitService,
+        logger: logger,
+      );
+      addTearDown(guarded.dispose);
+      await draftRepository.save(draft);
+
+      expect(
+        await guarded.sync(),
+        const SyncDeferred(reason: SyncDeferReason.noSession),
+      );
+      verify(
+        () => logger.error(
+          any(),
+          any(),
+          message: 'Не записано, что анкету начали гостем',
+        ),
+      ).called(1);
+    });
+
     test('ensureCreated без сессии — failed(noSession)', () async {
       await draftRepository.save(draft);
 
@@ -668,6 +751,33 @@ void main() {
       completedSteps: IntakeStep.values.toSet(),
     );
 
+    test('status — шаг 1–6 по resumeStep, S4.6 пятым (D69)', () async {
+      const numbers = {
+        IntakeStep.parties: 1,
+        IntakeStep.children: 2,
+        IntakeStep.writ: 3,
+        IntakeStep.enforcement: 4,
+        IntakeStep.debtor: 5,
+        IntakeStep.submissions: 6,
+      };
+
+      for (final MapEntry(key: step, value: number) in numbers.entries) {
+        await draftRepository.save(
+          IntakeDraft(
+            step: step,
+            completedSteps: {
+              for (final done in IntakeStep.values)
+                if (done.index < step.index) done,
+            },
+            enforcement: const EnforcementDraft(debtAmount: 1000, region: '77'),
+          ),
+        );
+
+        expect((await service.status())?.step, number, reason: step.name);
+        await draftRepository.clear();
+      }
+    });
+
     test('status — черновика нет: null', () async {
       expect(await service.status(), isNull);
     });
@@ -685,7 +795,8 @@ void main() {
 
       expect(
         await service.status(),
-        const LocalIntakeDraft(finished: true, caseId: caseId),
+        // Без суммы долга анкета открылась бы на S4.4 — шаг 4.
+        const LocalIntakeDraft(finished: true, step: 4, caseId: caseId),
       );
     });
 
@@ -710,6 +821,7 @@ void main() {
           logger: logger,
         ),
         tokensService: tokensService,
+        visitService: visitService,
         logger: logger,
       );
       addTearDown(unreadable.dispose);

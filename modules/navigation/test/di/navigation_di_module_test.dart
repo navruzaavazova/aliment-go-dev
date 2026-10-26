@@ -88,4 +88,13 @@ class _NoopVisits implements CaseVisitService {
 
   @override
   Future<void> retainOnly(Set<String> caseIds) async {}
+
+  @override
+  Future<void> markTransferred(String caseId) async {}
+
+  @override
+  Future<Set<String>> transferred() async => const {};
+
+  @override
+  Future<void> clearTransferred(String caseId) async {}
 }

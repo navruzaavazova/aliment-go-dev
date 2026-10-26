@@ -6,8 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:navigation/routes/app_router.dart';
 
 /// Отметка «последнее открытое» (D68): S3, S8 и S9 дела показались — дело
-/// открыто. Одна точка вместо правок в `plan` и `documents`; роуты без
-/// `caseId` и прочие экраны не трогает.
+/// открыто, и пометка «перенесено из гостя» снята (D69). Одна точка вместо
+/// правок в `plan` и `documents`; роуты без `caseId` и прочие экраны
+/// не трогает.
 class CaseVisitObserver extends AutoRouterObserver {
   CaseVisitObserver({required this.visits});
 
@@ -24,7 +25,14 @@ class CaseVisitObserver extends AutoRouterObserver {
 
   void _mark(Route<dynamic> route) {
     final caseId = caseIdOf(route.data?.args);
-    if (caseId != null) unawaited(visits.markOpened(caseId));
+    if (caseId != null) opened(caseId);
+  }
+
+  /// Дело [caseId] открыто.
+  @visibleForTesting
+  void opened(String caseId) {
+    unawaited(visits.markOpened(caseId));
+    unawaited(visits.clearTransferred(caseId));
   }
 
   /// Дело экрана, который считается «открыть дело»; иначе `null`.
