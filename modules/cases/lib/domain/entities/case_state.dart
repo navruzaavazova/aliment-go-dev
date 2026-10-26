@@ -36,6 +36,19 @@ class CaseState extends Equatable {
 
   final List<CaseCounter> counters;
 
+  /// Как подписать выход — одно правило для карточки и «Сейчас»:
+  /// истёк срок жалобы → отписка (справка, уведомление) → отказ или
+  /// определение с идущим сроком → без срока (отказ по 157 УК). Не выход —
+  /// `null`.
+  AppealVariant? get appealVariant => switch ((appealDeadline, appealExit)) {
+    (null, _) || (_, null) => null,
+    (AppealDeadline.expired, _) => AppealVariant.expired,
+    (_, AppealExit.formalReply) => AppealVariant.formalReply,
+    (AppealDeadline.running, AppealExit.ruling) => AppealVariant.ruling,
+    (AppealDeadline.running, AppealExit.refusal) => AppealVariant.refusal,
+    (AppealDeadline.none, _) => AppealVariant.noDeadline,
+  };
+
   @override
   List<Object?> get props => [
     kind,
@@ -90,6 +103,25 @@ enum CaseStateKind {
 /// Что пришло в ответ у [CaseStateKind.appeal] — пилюля карточки.
 /// Справка и уведомление — как отписка (Д-96 б); незнакомое — отказ (D69).
 enum AppealExit { refusal, ruling, formalReply }
+
+/// Подпись и текст «Сейчас» выхода (Д-96, Д-97) — [CaseState.appealVariant].
+enum AppealVariant {
+  /// Отказ, срок жалобы идёт — «жалобу до D».
+  refusal,
+
+  /// Определение, срок идёт — «жалобу в суд до D».
+  ruling,
+
+  /// Отписка, справка, уведомление — «жалоба добавлена в план» или
+  /// «можно обжаловать».
+  formalReply,
+
+  /// Отказ без срока (157 УК) — «жалоба без срока».
+  noDeadline,
+
+  /// Срок жалобы истёк — «срок жалобы истёк D».
+  expired,
+}
 
 /// Срок жалобы у [CaseStateKind.appeal].
 enum AppealDeadline {

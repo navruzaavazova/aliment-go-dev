@@ -93,6 +93,14 @@ void main() {
         .called(1);
   });
 
+  test('битые отметки — гостевые пометки не стираются', () async {
+    await service.markTransferred('case-1');
+    storage.values['case_visits'] = 'не json';
+
+    expect(await service.lastOpened(), isEmpty);
+    expect(await service.transferred(), {'case-1'});
+  });
+
   test('сбой записи — лог, не исключение', () async {
     storage.failWrites = true;
 

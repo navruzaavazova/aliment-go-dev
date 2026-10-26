@@ -141,7 +141,8 @@ class CaseVisitServiceImpl implements CaseVisitService {
       };
     } on Object catch (error, stackTrace) {
       _logger.error(error, stackTrace, message: 'Отметки дел не разобраны');
-      await clear();
+      // Только свой ключ: гостевые пометки лежат отдельно и целы.
+      await _remove(_key, failure: 'Отметки дел не стёрты');
 
       return {};
     }

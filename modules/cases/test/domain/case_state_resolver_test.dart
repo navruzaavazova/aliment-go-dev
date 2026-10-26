@@ -205,6 +205,54 @@ void main() {
     });
   });
 
+  group('Вид подписи выхода — appealVariant (ревью)', () {
+    AppealVariant? variant(NextAction action) =>
+        resolve(summary('a', action: action)).appealVariant;
+
+    test('истёк срок — expired при любом виде', () {
+      expect(
+        variant(
+          appeal(reason: ExitReason.formalReply, dueAt: DateTime(2026, 10, 2)),
+        ),
+        AppealVariant.expired,
+      );
+    });
+
+    test('отписка со сроком — всё равно отписка', () {
+      expect(
+        variant(
+          appeal(reason: ExitReason.notice, dueAt: DateTime(2026, 10, 25)),
+        ),
+        AppealVariant.formalReply,
+      );
+    });
+
+    test('идёт срок — отказ или определение; без срока — noDeadline', () {
+      expect(
+        variant(appeal(dueAt: DateTime(2026, 10, 25))),
+        AppealVariant.refusal,
+      );
+      expect(
+        variant(
+          appeal(reason: ExitReason.ruling, dueAt: DateTime(2026, 10, 25)),
+        ),
+        AppealVariant.ruling,
+      );
+      expect(variant(appeal()), AppealVariant.noDeadline);
+      expect(
+        variant(appeal(reason: ExitReason.ruling)),
+        AppealVariant.noDeadline,
+      );
+    });
+
+    test('не выход — null', () {
+      expect(
+        resolve(summary('a', kind: NextActionKind.stop)).appealVariant,
+        isNull,
+      );
+    });
+  });
+
   group('Счётчики (SPEC §2, Д-95)', () {
     test('по приоритету, не больше двух, главное — не счётчик', () {
       final state = resolve(

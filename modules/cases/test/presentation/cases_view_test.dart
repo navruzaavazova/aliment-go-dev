@@ -247,6 +247,35 @@ void main() {
     }
   });
 
+  testWidgets('отписка со сроком — отписка и в карточке, и в «Сейчас»', (
+    tester,
+  ) async {
+    whenOverview(
+      overview([
+        summary(
+          'a',
+          action: appeal(
+            reason: ExitReason.formalReply,
+            dueAt: DateTime(2026, 10, 25),
+          ),
+          digest: digest(),
+        ),
+        summary('b'),
+      ]),
+    );
+
+    await harness.pumpCases(tester);
+
+    expect(
+      tester.widget<NowCard>(find.byType(NowCard)).title,
+      'Пришла отписка',
+    );
+    expect(
+      (await cardOf(tester, 'Дело a')).subtitle,
+      'Иванов П. А. · жалоба добавлена в план',
+    );
+  });
+
   testWidgets('счётчики: не больше двух, по приоритету (SPEC §2)', (
     tester,
   ) async {

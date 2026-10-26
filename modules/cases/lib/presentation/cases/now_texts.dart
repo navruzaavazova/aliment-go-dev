@@ -115,38 +115,46 @@ class NowTexts {
           ),
           label: locale.casesActionUpdatePlan,
         );
+      // В «Сейчас» только уровни 1–6 (`NowPicker`); сюда не попадаем.
+      // В release — не падение S2, а строка карточки и S3 по нажатию,
+      // как в `CasesBloc._onNowAction`.
       case CaseStateKind.analyzing ||
           CaseStateKind.awaitingReply ||
           CaseStateKind.draft:
-        throw StateError('В «Сейчас» только уровни 1–6 — NowPicker');
+        assert(false, 'В «Сейчас» только уровни 1–6 — NowPicker');
+
+        return build(
+          title: short,
+          text: subject,
+          label: locale.casesHubOpenPlan,
+        );
     }
   }
 
-  /// Заголовок и текст выхода: истёк срок — Д-97; идёт — отказ или
-  /// определение; без срока — отписка (справка, уведомление) или отказ
-  /// по 157 УК (Д-96).
+  /// Заголовок и текст выхода — по [CaseState.appealVariant], тому же
+  /// правилу, что подпись карточки (Д-96, Д-97).
   static (String, String) _appeal(
     AppLocalizations locale,
     CaseState state,
     String subject,
     DateTime? due,
     String Function(DateTime) date,
-  ) => switch ((state.appealDeadline, state.appealExit, due)) {
-    (AppealDeadline.expired, _, final value?) => (
+  ) => switch ((state.appealVariant, due)) {
+    (AppealVariant.expired, final value?) => (
       locale.casesNowExpiredTitle(date(value)),
       locale.casesNowExpiredText(subject),
     ),
-    (AppealDeadline.running, AppealExit.ruling, final value?) => (
+    (AppealVariant.formalReply, _) => (
+      locale.casesNowFormalReplyTitle,
+      locale.casesNowFormalReplyText(subject),
+    ),
+    (AppealVariant.ruling, final value?) => (
       locale.casesNowRulingTitle(date(value)),
       locale.casesNowRulingText(subject),
     ),
-    (AppealDeadline.running, AppealExit.refusal, final value?) => (
+    (AppealVariant.refusal, final value?) => (
       locale.casesNowRefusalTitle(date(value)),
       locale.casesNowRefusalText(subject),
-    ),
-    (_, AppealExit.formalReply, _) => (
-      locale.casesNowFormalReplyTitle,
-      locale.casesNowFormalReplyText(subject),
     ),
     _ => (
       locale.casesNowNoDeadlineTitle,

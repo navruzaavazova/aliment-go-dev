@@ -95,16 +95,16 @@ class CaseCardMapper {
     final due = action?.dueAt;
     final date = due == null ? null : _date(due);
 
-    return switch ((state.appealDeadline, state.appealExit, date)) {
-      (AppealDeadline.expired, _, final text?) =>
-        _locale.casesLineAppealExpired(text),
-      (AppealDeadline.running, AppealExit.ruling, final text?) =>
-        _locale.casesLineRuling(text),
-      (AppealDeadline.running, _, final text?) => _locale.casesLineAppeal(text),
-      (_, AppealExit.formalReply, _) =>
+    return switch ((state.appealVariant, date)) {
+      (AppealVariant.expired, final text?) => _locale.casesLineAppealExpired(
+        text,
+      ),
+      (AppealVariant.formalReply, _) =>
         action?.inPlan ?? false
             ? _locale.casesLineFormalReplyInPlan
             : _locale.casesLineFormalReplyNotInPlan,
+      (AppealVariant.ruling, final text?) => _locale.casesLineRuling(text),
+      (AppealVariant.refusal, final text?) => _locale.casesLineAppeal(text),
       _ => _locale.casesLineAppealNoDeadline,
     };
   }
