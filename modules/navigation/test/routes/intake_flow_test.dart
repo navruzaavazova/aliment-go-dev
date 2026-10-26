@@ -264,8 +264,9 @@ void main() {
     await tapBack(tester);
     expect(stackOf(router), <String?>[CasesRoute.name]);
 
-    // Анкета не закончена — на S2 «Закончите анкету» (D68).
-    await tester.tap(find.text('Продолжить'));
+    // Анкета не закончена — на S2 карточка-черновик с шагом ведёт
+    // в анкету (D69: «Закончите анкету» в «Сейчас» больше нет).
+    await tester.tap(find.text('анкета 6 из 6 · плана нет'));
     await tester.pumpAndSettle();
     expect(intakeStepOf(tester), IntakeStep.submissions);
   });
