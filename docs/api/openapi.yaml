@@ -1189,7 +1189,7 @@ components:
     # --- Дело -----------------------------------------------------------------
     CaseSummary:
       type: object
-      required: [id, title, status, plan_status, next_action, created_at, updated_at]
+      required: [id, title, status, plan_status, next_action, digest, created_at, updated_at]
       properties:
         id:
           type: string
@@ -1213,12 +1213,17 @@ components:
             разбор» и возвращают на поллинг S6 после ухода с экрана (AG-0011).
         next_action:
           description: >
-            Старший повод действовать по делу — для карточки «Сейчас» на S2 (AG-0029).
-            `null` — делать нечего: черновик, ожидание ответа, идёт разбор. Считает сервер
-            на дату запроса; только чтение, в `facts` нет, в модель не уходит.
+            Старший повод действовать по делу — для карточки «Сейчас» на S2 (AG-0029)
+            и главного состояния карточки дела (AG-0030). `null` — делать нечего: черновик,
+            ожидание ответа. Пока идёт ход (`active_turn_id`), поводы от плана — `stop`,
+            `missing_data`, `ready_to_submit`, `plan_stale` — не отдаются: план пересобирается;
+            поводы от подач — `response_overdue`, `appeal_running` — остаются (AG-0030, Д-93).
+            Считает сервер на дату запроса; только чтение, в `facts` нет, в модель не уходит.
           oneOf:
             - $ref: '#/components/schemas/NextAction'
             - type: 'null'
+        digest:
+          $ref: '#/components/schemas/CaseDigest'
         created_at:
           type: string
           format: date-time
@@ -1320,8 +1325,8 @@ components:
             со шагом плана, иначе — на S9 шаблона из каталога (SPEC §3.2).
     NextAction:
       type: object
-      x-status: proposed # AG-0029
-      required: [kind, turn_id, submission_id, template_id, in_plan, due_at, documents]
+      x-status: proposed # AG-0029, AG-0030
+      required: [kind, turn_id, submission_id, exit_reason, response_at, template_id, in_plan, due_at, deadline_kind, deadline_total, elapsed, documents]
       description: >
         Повод действовать по делу (SPEC AG-0029 §3). В одном деле несколько поводов —
         сервер отдаёт старший по `kind`; несколько подач с вышедшим сроком — с самым
@@ -1334,8 +1339,11 @@ components:
           x-pii: false
           description: >
             По убыванию срочности: `response_overdue` — срок ответа по подаче вышел
-            (`SubmissionTrack.state: overdue`); `appeal_running` — отказ или определение,
-            срок жалобы идёт (`appeal`); `stop` — последний ход закончился `stop`;
+            (`SubmissionTrack.state: overdue`); `appeal_running` — у подачи есть документ-выход,
+            жалоба не подана: отказ или определение со сроком жалобы (`appeal`), а также
+            `closed` с выходом — отписка, справка, уведомление, отказ без срока или с истёкшим
+            сроком (AG-0030); повод снимается, когда в деле есть подача с
+            `template_id = exit_template_id` после `response_at`; `stop` — последний ход закончился `stop`;
             `missing_data` — документам плана не хватает данных (`Plan.missing_fields`);
             `ready_to_submit` — готовые документы плана не поданы; `plan_stale` — план устарел.
             Порядок ждёт подтверждения клиента (AG-0029, К-2).
@@ -1351,6 +1359,22 @@ components:
           format: uuid
           x-pii: false
           description: Подача — для `response_overdue` и `appeal_running`.
+        exit_reason:
+          type: [string, 'null']
+          enum: [refusal, ruling, formal_reply, certificate, notice, null]
+          x-pii: false
+          description: >
+            Что пришло в ответ — для `appeal_running` (AG-0030): из `submissions[].response`
+            и `refusal_kind` — отказ, мотивированное определение (`refusal_kind: motivated`),
+            отписка, справка, уведомление. По нему карточка дела и «Сейчас» выбирают пилюлю
+            и текст. Незнакомое значение клиент показывает как отказ.
+        response_at:
+          type: [string, 'null']
+          format: date
+          x-pii: false
+          description: >
+            Дата ответа пристава — для `appeal_running`: сортировка дел без срока жалобы
+            на S2 (AG-0030 SPEC §3).
         template_id:
           oneOf:
             - $ref: '#/components/schemas/TemplateId'
@@ -1371,7 +1395,25 @@ components:
           x-pii: false
           description: >
             `response_overdue` — когда вышел срок ответа; `appeal_running` — последний
-            день срока жалобы.
+            день срока жалобы; `null` — у ответа срока жалобы нет (отписка, справка,
+            уведомление, отказ без срока); дата раньше дня запроса — срок жалобы истёк (AG-0030).
+        deadline_kind:
+          type: [string, 'null']
+          enum: [working_days, calendar_days, null]
+          x-pii: false
+          description: >
+            Вид срока жалобы — для `appeal_running` с идущим сроком: прогресс полной карточки
+            «N из 10 рабочих дней» / «N из 10 суток» (AG-0030); иначе `null`.
+        deadline_total:
+          type: [integer, 'null']
+          minimum: 1
+          x-pii: false
+          description: Длина срока жалобы — как `deadline_kind`.
+        elapsed:
+          type: [integer, 'null']
+          minimum: 0
+          x-pii: false
+          description: Прошло дней срока жалобы на дату запроса — как `deadline_kind`.
         documents:
           type: [integer, 'null']
           minimum: 1
@@ -1379,6 +1421,82 @@ components:
           description: >
             `missing_data` — сколько документов плана ждут данных; `ready_to_submit` —
             сколько готовых не подано.
+    CaseDigest:
+      type: object
+      x-status: proposed # AG-0030
+      required: [debtor_short_name, submissions, counts, nearest_reply, facts_updated_at]
+      description: >
+        Сводка дела для карточки на S2 (AG-0030): подпись, пилюли-счётчики, прогресс срока.
+        Считает сервер на дату запроса; только чтение, в `facts` нет, в модель не уходит.
+        У черновика — нули и `null`. Главное состояние карточки — `next_action`, счётчики —
+        остальные состояния того же дела.
+      properties:
+        debtor_short_name:
+          type: [string, 'null']
+          x-pii: true
+          description: >
+            «Фамилия И. О.» из `facts.debtor.full_name`; `null` — имя не заполнено.
+            Единственное ПДн списка дел: в модель не уходит, в логи prod не пишется.
+        submissions:
+          type: integer
+          minimum: 0
+          x-pii: false
+          description: Сколько подач в деле (`facts.submissions[]`) — «· N подач» у полной карточки.
+        counts:
+          type: object
+          required: [appeals, missing_data, ready_to_submit, awaiting_reply]
+          properties:
+            appeals:
+              type: integer
+              minimum: 0
+              x-pii: false
+              description: >
+                Подачи с документом-выходом, жалоба не подана — как `appeal_running`
+                (счётчик «N ЖАЛОБ», AG-0030).
+            missing_data:
+              type: integer
+              minimum: 0
+              x-pii: false
+              description: >
+                Документы текущего плана с `missing_fields`; `0`, пока идёт ход.
+            ready_to_submit:
+              type: integer
+              minimum: 0
+              x-pii: false
+              description: >
+                Готовые документы текущего плана без подачи; `0`, пока идёт ход.
+            awaiting_reply:
+              type: integer
+              minimum: 0
+              x-pii: false
+              description: Подачи в `waiting`, `check`, `in_transit`.
+        nearest_reply:
+          description: >
+            Ближайший срок ответа среди подач `waiting` и `check` — подпись «ответ до D»
+            и прогресс «N из M» у полной карточки; `null` — таких подач нет (в том числе
+            когда все ждущие — `in_transit`).
+          oneOf:
+            - $ref: '#/components/schemas/NearestReply'
+            - type: 'null'
+        facts_updated_at:
+          type: [string, 'null']
+          format: date-time
+          x-pii: false
+          description: >
+            Последнее изменение `facts` — «факты изменились D» у `plan_status: stale`.
+    NearestReply:
+      type: object
+      x-status: proposed # AG-0030
+      required: [submission_id, due_at, deadline_kind, deadline_total, elapsed]
+      properties:
+        submission_id: { type: string, format: uuid, x-pii: false }
+        due_at: { type: string, format: date, x-pii: false }
+        deadline_kind:
+          type: string
+          enum: [working_days, calendar_days]
+          x-pii: false
+        deadline_total: { type: integer, minimum: 1, x-pii: false }
+        elapsed: { type: integer, minimum: 0, x-pii: false }
     CaseList:
       type: object
       required: [items]
