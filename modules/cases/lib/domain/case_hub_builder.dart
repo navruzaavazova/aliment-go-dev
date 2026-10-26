@@ -1,6 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
-import 'package:cases/domain/case_pill.dart';
+import 'package:cases/domain/case_state_resolver.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
 import 'package:reference/reference.dart';
 
@@ -47,7 +47,7 @@ abstract final class CaseHubBuilder {
       facts: caseEntity.facts,
       updatedAt: caseEntity.updatedAt,
       catalog: catalog,
-      pill: CasePill.ofCase(caseEntity, hasUnfinishedDraft: hasUnfinishedDraft),
+      state: CaseStateResolver.ofCase(caseEntity, draft: draft, today: today),
       plan: plan == null
           ? null
           : _digest(plan, caseEntity.facts, catalog, resolver, today),

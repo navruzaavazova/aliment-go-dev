@@ -2298,16 +2298,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get casesPillOverdue => 'Срок вышел';
 
   @override
-  String get casesPillAppeal => 'Жалоба';
-
-  @override
-  String get casesPillStop => 'Стоп';
-
-  @override
   String get casesPillMissingData => 'Нужны данные';
 
   @override
-  String get casesPillReady => 'Готово к подаче';
+  String get casesPillReady => 'К подаче';
 
   @override
   String get casesPillStale => 'План устарел';
@@ -2319,34 +2313,292 @@ class AppLocalizationsRu extends AppLocalizations {
   String get casesNowOverdueTitle => 'Пристав не ответил в срок';
 
   @override
-  String casesNowOverdueText(String caseTitle, String date) {
-    return '$caseTitle. Срок вышел $date — можно подать жалобу.';
+  String get casesPillRefusal => 'Отказ';
+
+  @override
+  String get casesPillRuling => 'Определение';
+
+  @override
+  String get casesPillFormalReply => 'Отписка';
+
+  @override
+  String get casesPillLawyer => 'Нужен юрист';
+
+  @override
+  String get casesPillWaiting => 'Ждём ответ';
+
+  @override
+  String get casesGuestMark => 'Последнее изменённое';
+
+  @override
+  String casesLineOverdue(String date) {
+    return 'ответа нет с $date';
   }
 
   @override
-  String casesNowOverdueTextNoDate(String caseTitle) {
-    return '$caseTitle. Срок ответа вышел — можно подать жалобу.';
+  String get casesLineOverdueNoDate => 'срок ответа вышел';
+
+  @override
+  String casesLineAppeal(String date) {
+    return 'жалобу до $date';
   }
 
   @override
-  String casesNowAppealTitle(String date) {
-    return 'Жалоба до $date';
+  String casesLineRuling(String date) {
+    return 'жалобу в суд до $date';
   }
 
   @override
-  String get casesNowAppealTitleNoDate => 'Можно подать жалобу';
+  String get casesLineFormalReplyInPlan => 'жалоба добавлена в план';
 
   @override
-  String casesNowAppealText(String caseTitle) {
-    return '$caseTitle. Пристав отказал или вынес определение — срок жалобы идёт.';
+  String get casesLineFormalReplyNotInPlan => 'можно обжаловать';
+
+  @override
+  String get casesLineAppealNoDeadline => 'жалоба без срока';
+
+  @override
+  String casesLineAppealExpired(String date) {
+    return 'срок жалобы истёк $date';
   }
 
   @override
-  String get casesNowStopTitle => 'Разбор остановлен';
+  String get casesLineStop => 'дальше нужен юрист';
 
   @override
-  String casesNowStopText(String caseTitle) {
-    return '$caseTitle. Посмотрите, что делать дальше.';
+  String casesLineMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count документа ждут данных',
+      many: '$count документов ждут данных',
+      few: '$count документа ждут данных',
+      one: '$count документ ждёт данных',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get casesLineMissingNoCount => 'документы ждут данных';
+
+  @override
+  String casesLineReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count документа не поданы',
+      many: '$count документов не поданы',
+      few: '$count документа не поданы',
+      one: '$count документ не подан',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get casesLineReadyNoCount => 'документы не поданы';
+
+  @override
+  String casesLineStale(String date) {
+    return 'факты изменились $date';
+  }
+
+  @override
+  String get casesLineAnalyzing => 'собираем план';
+
+  @override
+  String casesLineAwaiting(String date) {
+    return 'ответ до $date';
+  }
+
+  @override
+  String casesLineInTransit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'письма в пути · срок не идёт',
+      one: 'письмо в пути · срок не идёт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String casesLineDraftStep(int step, int total) {
+    return 'анкета $step из $total · плана нет';
+  }
+
+  @override
+  String get casesLineDraftElsewhere =>
+      'анкета на другом устройстве · плана нет';
+
+  @override
+  String get casesLineDraftNoPlan => 'плана нет';
+
+  @override
+  String casesLineSubmissions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count подачи',
+      many: '$count подач',
+      few: '$count подачи',
+      one: '$count подача',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String casesCounterAppeals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count жалобы',
+      many: '$count жалоб',
+      few: '$count жалобы',
+      one: '$count жалоба',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String casesCounterMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут данных',
+      many: '$count ждут данных',
+      few: '$count ждут данных',
+      one: '$count ждёт данных',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String casesCounterReady(int count) {
+    return '$count к подаче';
+  }
+
+  @override
+  String casesCounterAwaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ждут ответа',
+      many: '$count ждут ответа',
+      few: '$count ждут ответа',
+      one: '$count ждёт ответа',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String casesNowOverdueText(String subject, String date) {
+    return '$subject. Срок вышел $date — можно жаловаться начальнику ОСП.';
+  }
+
+  @override
+  String casesNowOverdueTextNoDate(String subject) {
+    return '$subject. Срок ответа вышел — можно жаловаться начальнику ОСП.';
+  }
+
+  @override
+  String casesNowRefusalTitle(String date) {
+    return 'Пришёл отказ — жалобу до $date';
+  }
+
+  @override
+  String casesNowRefusalText(String subject) {
+    return '$subject. Жалоба на отказ — в течение 10 рабочих дней.';
+  }
+
+  @override
+  String casesNowRulingTitle(String date) {
+    return 'Пришло определение — жалобу в суд до $date';
+  }
+
+  @override
+  String casesNowRulingText(String subject) {
+    return '$subject. Срок в сутках, выходные считаются.';
+  }
+
+  @override
+  String get casesNowFormalReplyTitle => 'Пришла отписка';
+
+  @override
+  String casesNowFormalReplyText(String subject) {
+    return '$subject. Отписка — основание для жалобы начальнику ОСП.';
+  }
+
+  @override
+  String get casesNowNoDeadlineTitle => 'Пришёл отказ';
+
+  @override
+  String casesNowNoDeadlineText(String subject) {
+    return '$subject. Обжаловать можно в любое время — прокурору или в суд.';
+  }
+
+  @override
+  String casesNowExpiredTitle(String date) {
+    return 'Срок жалобы истёк $date';
+  }
+
+  @override
+  String casesNowExpiredText(String subject) {
+    return '$subject. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.';
+  }
+
+  @override
+  String get casesNowInPlan => 'Документ добавлен в план.';
+
+  @override
+  String get casesNowLawyerTitle => 'Дальше — с юристом';
+
+  @override
+  String casesNowLawyerText(String subject) {
+    return '$subject. Ситуация выходит за рамки плана. Покажем, к кому обратиться.';
+  }
+
+  @override
+  String casesNowSubject(String subject) {
+    return '$subject.';
+  }
+
+  @override
+  String casesNowMissingReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count документа уже готовы.',
+      many: '$count документов уже готовы.',
+      few: '$count документа уже готовы.',
+      one: '$count документ уже готов.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String casesNowSubmitTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Подайте $count готовых документа',
+      many: 'Подайте $count готовых документов',
+      few: 'Подайте $count готовых документа',
+      one: 'Подайте $count готовый документ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String casesNowSubmitText(String subject) {
+    return '$subject. Скачайте, подайте и отметьте дату — с неё начнём считать срок.';
+  }
+
+  @override
+  String get casesNowUpdateTitle => 'Обновите план';
+
+  @override
+  String casesNowUpdateText(String subject, String date) {
+    return '$subject. Факты изменились $date — план собран до этого. Пересобрать займёт около 20 секунд.';
   }
 
   @override
@@ -2366,45 +2618,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get casesNowMissingTitleNoCount => 'Дозаполните документы';
 
   @override
-  String casesNowMissingText(String caseTitle) {
-    return '$caseTitle. Без этих данных документы не собрать.';
-  }
-
-  @override
-  String get casesNowIntakeTitle => 'Закончите анкету';
-
-  @override
-  String get casesNowIntakeText =>
-      'Введённое сохранено — продолжите с места остановки.';
-
-  @override
-  String casesNowReadyTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count документа готовы к подаче',
-      many: '$count документов готовы к подаче',
-      few: '$count документа готовы к подаче',
-      one: '$count документ готов к подаче',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get casesNowReadyTitleNoCount => 'Документы готовы к подаче';
-
-  @override
-  String casesNowReadyText(String caseTitle) {
-    return '$caseTitle. Скачайте и подайте их.';
-  }
-
-  @override
-  String get casesNowStaleTitle => 'План устарел';
-
-  @override
-  String casesNowStaleText(String caseTitle) {
-    return '$caseTitle. Факты изменились после того, как план собран.';
-  }
 
   @override
   String casesNowMore(int count) {
@@ -2429,9 +2643,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get casesActionFillIn => 'Дозаполнить';
 
   @override
-  String get casesActionContinue => 'Продолжить';
-
-  @override
   String get casesActionDownload => 'Скачать';
 
   @override
@@ -2441,58 +2652,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String casesSheetTitle(int count) {
     return 'Требуют действия · $count';
   }
-
-  @override
-  String get casesShortOverdue => 'срок ответа вышел';
-
-  @override
-  String casesShortAppeal(String date) {
-    return 'жалоба до $date';
-  }
-
-  @override
-  String get casesShortAppealNoDate => 'срок жалобы идёт';
-
-  @override
-  String get casesShortStop => 'разбор остановлен';
-
-  @override
-  String casesShortMissing(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count документа ждут данных',
-      many: '$count документов ждут данных',
-      few: '$count документа ждут данных',
-      one: '$count документ ждёт данных',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get casesShortMissingNoCount => 'документы ждут данных';
-
-  @override
-  String get casesShortIntake => 'анкета не закончена';
-
-  @override
-  String casesShortReady(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count документа готовы',
-      many: '$count документов готовы',
-      few: '$count документа готовы',
-      one: '$count документ готов',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get casesShortReadyNoCount => 'документы готовы';
-
-  @override
-  String get casesShortStale => 'план устарел';
 
   @override
   String casesHubSubtitlePlan(String date) {

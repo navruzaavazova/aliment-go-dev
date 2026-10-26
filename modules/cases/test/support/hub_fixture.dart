@@ -1,6 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
-import 'package:cases/domain/entities/case_pill_kind.dart';
+import 'package:cases/domain/entities/case_state.dart';
 import 'package:reference/reference.dart';
 
 /// Факты S3 с заполненными сторонами, производством и долгом.
@@ -37,7 +37,12 @@ CaseHubData hubData({
     facts: facts ?? hubFacts,
     updatedAt: DateTime(2026, 9, 18),
     catalog: Catalog(version: '1', items: const []),
-    pill: kind == CaseHubKind.draft ? CasePillKind.draft : null,
+    state: kind == CaseHubKind.draft
+        ? const CaseState(
+            kind: CaseStateKind.draft,
+            draftVariant: DraftVariant.elsewhere,
+          )
+        : const CaseState(),
     plan: hasPlan
         ? PlanDigest(
             turnId: 'turn-1',

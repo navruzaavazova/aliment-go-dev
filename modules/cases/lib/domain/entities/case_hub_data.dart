@@ -1,5 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
-import 'package:cases/domain/entities/case_pill_kind.dart';
+import 'package:cases/domain/entities/case_state.dart';
 import 'package:equatable/equatable.dart';
 import 'package:reference/reference.dart';
 
@@ -29,7 +29,7 @@ class CaseHubData extends Equatable {
     required this.facts,
     required this.updatedAt,
     required this.catalog,
-    this.pill,
+    this.state = const CaseState(),
     this.plan,
     this.documents,
     this.stopTurnId,
@@ -48,8 +48,9 @@ class CaseHubData extends Equatable {
   /// Каталог — названия прошлых подач в фактах.
   final Catalog catalog;
 
-  /// Статус в сводке; `null` — без пилюли.
-  final CasePillKind? pill;
+  /// Главное состояние — пилюля сводки, как на карточке S2 (П-2, D69);
+  /// без `kind` — без пилюли.
+  final CaseState state;
 
   /// Сводка плана; `null` — плана нет.
   final PlanDigest? plan;
@@ -78,7 +79,7 @@ class CaseHubData extends Equatable {
     facts,
     updatedAt,
     catalog,
-    pill,
+    state,
     plan,
     documents,
     stopTurnId,

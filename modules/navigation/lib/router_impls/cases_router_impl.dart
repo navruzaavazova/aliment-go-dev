@@ -17,6 +17,14 @@ class CasesRouterImpl implements CasesRouter {
       unawaited(context.router.push(CaseHubRoute(caseId: caseId)));
 
   @override
+  void openTurn(
+    BuildContext context, {
+    required String caseId,
+    required String turnId,
+  }) =>
+      unawaited(context.router.push(TurnRoute(caseId: caseId, turnId: turnId)));
+
+  @override
   void openPlan(
     BuildContext context, {
     required String caseId,

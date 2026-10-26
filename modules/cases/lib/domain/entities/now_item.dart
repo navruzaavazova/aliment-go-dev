@@ -1,25 +1,33 @@
 import 'package:case_data/case_data.dart';
-import 'package:cases/domain/entities/now_kind.dart';
+import 'package:cases/domain/entities/case_state.dart';
 import 'package:equatable/equatable.dart';
 
-/// Повод действовать по одному делу — строка «Сейчас» и шита «Ещё N дел».
-///
-/// [caseId] и [caseTitle] — `null` у анкеты, по которой дело ещё не создано
-/// (гость, нет сети). [action] — серверный повод; у «Закончите анкету»
-/// его нет.
+/// Дело с поводом действовать (уровни 1–6) — карточка «Сейчас» и строка
+/// шита «Ещё N дел».
 class NowItem extends Equatable {
-  const NowItem({required this.kind, this.caseId, this.caseTitle, this.action});
+  const NowItem({
+    required this.summary,
+    required this.kind,
+    required this.state,
+  });
 
-  final NowKind kind;
-  final String? caseId;
-  final String? caseTitle;
-  final NextAction? action;
+  final CaseSummary summary;
+
+  /// Уровень 1–6 — главное состояние [state].
+  final CaseStateKind kind;
+
+  /// Главное состояние — из `CaseStateResolver`.
+  final CaseState state;
+
+  String get caseId => summary.id;
+  String get caseTitle => summary.title;
+  NextAction? get action => summary.nextAction;
 
   @override
-  List<Object?> get props => [kind, caseId, caseTitle, action];
+  List<Object?> get props => [summary, kind, state];
 }
 
-/// Что показать над списком: [all] — дела с поводом по приоритету,
+/// Что показать над списком: [all] — дела с поводом в порядке списка,
 /// первое — карточка «Сейчас».
 class NowSelection extends Equatable {
   const NowSelection(this.all);

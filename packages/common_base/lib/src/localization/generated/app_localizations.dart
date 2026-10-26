@@ -3580,7 +3580,7 @@ abstract class AppLocalizations {
   /// **'{first} · {second}'**
   String casesJoin(String first, String second);
 
-  /// Пилюля карточки дела (AG-0029): ход в processing. Текста нет в макете — черновик, ⏳ Q61.
+  /// Пилюля карточки дела (AG-0030, Д-93): идёт ход модели.
   ///
   /// In ru, this message translates to:
   /// **'Идёт разбор'**
@@ -3592,28 +3592,16 @@ abstract class AppLocalizations {
   /// **'Срок вышел'**
   String get casesPillOverdue;
 
-  /// Пилюля карточки дела (AG-0029): отказ или определение, срок жалобы идёт. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'Жалоба'**
-  String get casesPillAppeal;
-
-  /// Пилюля карточки дела (AG-0029): последний ход — stop. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'Стоп'**
-  String get casesPillStop;
-
   /// Пилюля карточки дела (AG-0029, start-2a).
   ///
   /// In ru, this message translates to:
   /// **'Нужны данные'**
   String get casesPillMissingData;
 
-  /// Пилюля карточки дела (AG-0029): документы готовы, не поданы. Текста нет в макете — черновик, ⏳ Q61.
+  /// Пилюля карточки дела (AG-0030 SPEC §1 #5): документы готовы, не поданы.
   ///
   /// In ru, this message translates to:
-  /// **'Готово к подаче'**
+  /// **'К подаче'**
   String get casesPillReady;
 
   /// Пилюля карточки дела (AG-0029, S3 «план устарел»).
@@ -3634,47 +3622,317 @@ abstract class AppLocalizations {
   /// **'Пристав не ответил в срок'**
   String get casesNowOverdueTitle;
 
-  /// «Сейчас» (AG-0029): срок ответа вышел — текст. В макете адресат жалобы назван («начальнику ОСП»), сервер его не отдаёт. Текста нет в макете — черновик, ⏳ Q61.
+  /// Пилюля карточки дела (AG-0030 SPEC §1 #2): ответ-выход — отказ, в том числе по 157 УК и с истёкшим сроком жалобы.
   ///
   /// In ru, this message translates to:
-  /// **'{caseTitle}. Срок вышел {date} — можно подать жалобу.'**
-  String casesNowOverdueText(String caseTitle, String date);
+  /// **'Отказ'**
+  String get casesPillRefusal;
 
-  /// «Сейчас» (AG-0029): срок ответа вышел, даты нет — текст. Текста нет в макете — черновик, ⏳ Q61.
+  /// Пилюля карточки дела (AG-0030 SPEC §1 #2, Д-96 а): мотивированное определение.
   ///
   /// In ru, this message translates to:
-  /// **'{caseTitle}. Срок ответа вышел — можно подать жалобу.'**
-  String casesNowOverdueTextNoDate(String caseTitle);
+  /// **'Определение'**
+  String get casesPillRuling;
 
-  /// «Сейчас» (AG-0029, SPEC §3 п. 2): отказ или определение — заголовок. Текста нет в макете — черновик, ⏳ Q61.
+  /// Пилюля карточки дела (AG-0030 SPEC §1 #2, Д-96 б): отписка, справка, уведомление.
   ///
   /// In ru, this message translates to:
-  /// **'Жалоба до {date}'**
-  String casesNowAppealTitle(String date);
+  /// **'Отписка'**
+  String get casesPillFormalReply;
 
-  /// «Сейчас» (AG-0029): отказ или определение, даты нет — заголовок. Текста нет в макете — черновик, ⏳ Q61.
+  /// Пилюля карточки дела (AG-0030 SPEC §1 #3): последний ход — stop.
   ///
   /// In ru, this message translates to:
-  /// **'Можно подать жалобу'**
-  String get casesNowAppealTitleNoDate;
+  /// **'Нужен юрист'**
+  String get casesPillLawyer;
 
-  /// «Сейчас» (AG-0029): отказ или определение — текст. Текста нет в макете — черновик, ⏳ Q61.
+  /// Пилюля карточки дела (AG-0030 SPEC §1 #7): WaitBadge — ждём ответа по подачам.
   ///
   /// In ru, this message translates to:
-  /// **'{caseTitle}. Пристав отказал или вынес определение — срок жалобы идёт.'**
-  String casesNowAppealText(String caseTitle);
+  /// **'Ждём ответ'**
+  String get casesPillWaiting;
 
-  /// «Сейчас» (AG-0029, SPEC §3 п. 3): stop — заголовок. Текста нет в макете — черновик, ⏳ Q61.
+  /// Карточка дела (AG-0030 SPEC §2.1): дело перенесено из гостевого режима, до первого открытия. Капс рисует карточка.
   ///
   /// In ru, this message translates to:
-  /// **'Разбор остановлен'**
-  String get casesNowStopTitle;
+  /// **'Последнее изменённое'**
+  String get casesGuestMark;
 
-  /// «Сейчас» (AG-0029): stop — текст. Текста нет в макете — черновик, ⏳ Q61.
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): срок вышел.
   ///
   /// In ru, this message translates to:
-  /// **'{caseTitle}. Посмотрите, что делать дальше.'**
-  String casesNowStopText(String caseTitle);
+  /// **'ответа нет с {date}'**
+  String casesLineOverdue(String date);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): срок вышел, даты нет. Текст AG-0029 (шит) — черновик, ⏳ Q61.
+  ///
+  /// In ru, this message translates to:
+  /// **'срок ответа вышел'**
+  String get casesLineOverdueNoDate;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): отказ, срок жалобы идёт; мета полной карточки у отказа и определения (Д-96 а).
+  ///
+  /// In ru, this message translates to:
+  /// **'жалобу до {date}'**
+  String casesLineAppeal(String date);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-96 а): определение.
+  ///
+  /// In ru, this message translates to:
+  /// **'жалобу в суд до {date}'**
+  String casesLineRuling(String date);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): отписка, справка, уведомление — жалоба в плане.
+  ///
+  /// In ru, this message translates to:
+  /// **'жалоба добавлена в план'**
+  String get casesLineFormalReplyInPlan;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-96 г): отписка, справка, уведомление — жалобы нет в плане.
+  ///
+  /// In ru, this message translates to:
+  /// **'можно обжаловать'**
+  String get casesLineFormalReplyNotInPlan;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК. ⚖ сверить с клиентом, ⏳ Q60 К-5.
+  ///
+  /// In ru, this message translates to:
+  /// **'жалоба без срока'**
+  String get casesLineAppealNoDeadline;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-97): срок жалобы истёк. ⚖ ⏳ Q60 К-5.
+  ///
+  /// In ru, this message translates to:
+  /// **'срок жалобы истёк {date}'**
+  String casesLineAppealExpired(String date);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): stop.
+  ///
+  /// In ru, this message translates to:
+  /// **'дальше нужен юрист'**
+  String get casesLineStop;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-99): нужны данные.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} документ ждёт данных} few{{count} документа ждут данных} many{{count} документов ждут данных} other{{count} документа ждут данных}}'**
+  String casesLineMissing(int count);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): нужны данные, числа нет. Текст AG-0029 — черновик, ⏳ Q61.
+  ///
+  /// In ru, this message translates to:
+  /// **'документы ждут данных'**
+  String get casesLineMissingNoCount;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-99): к подаче.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} документ не подан} few{{count} документа не поданы} many{{count} документов не поданы} other{{count} документа не поданы}}'**
+  String casesLineReady(int count);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): к подаче, числа нет. Черновик по SPEC §5, ⏳ Q63.
+  ///
+  /// In ru, this message translates to:
+  /// **'документы не поданы'**
+  String get casesLineReadyNoCount;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): план устарел.
+  ///
+  /// In ru, this message translates to:
+  /// **'факты изменились {date}'**
+  String casesLineStale(String date);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-93): идёт разбор.
+  ///
+  /// In ru, this message translates to:
+  /// **'собираем план'**
+  String get casesLineAnalyzing;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): ждём ответ — ближайший срок; мета полной карточки.
+  ///
+  /// In ru, this message translates to:
+  /// **'ответ до {date}'**
+  String casesLineAwaiting(String date);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-101): ждём ответ, все подачи в пути; count — подачи в ожидании.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =1{письмо в пути · срок не идёт} other{письма в пути · срок не идёт}}'**
+  String casesLineInTransit(int count);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): черновик, анкета на устройстве.
+  ///
+  /// In ru, this message translates to:
+  /// **'анкета {step} из {total} · плана нет'**
+  String casesLineDraftStep(int step, int total);
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-98): черновик без анкеты на этом устройстве.
+  ///
+  /// In ru, this message translates to:
+  /// **'анкета на другом устройстве · плана нет'**
+  String get casesLineDraftElsewhere;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): анкета закончена, плана и хода нет. Черновик, ⏳ Q63 Д-102.
+  ///
+  /// In ru, this message translates to:
+  /// **'плана нет'**
+  String get casesLineDraftNoPlan;
+
+  /// Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5 §2, Д-94): полная карточка ждём ответ и выход — «{должник} · N подач».
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} подача} few{{count} подачи} many{{count} подач} other{{count} подачи}}'**
+  String casesLineSubmissions(int count);
+
+  /// Пилюля-счётчик карточки дела (AG-0030 SPEC §2, Д-95), капс рисует пилюля: выходы без поданной жалобы.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} жалоба} few{{count} жалобы} many{{count} жалоб} other{{count} жалобы}}'**
+  String casesCounterAppeals(int count);
+
+  /// Пилюля-счётчик карточки дела (AG-0030 SPEC §2, Д-95), капс рисует пилюля: документы ждут данных.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} ждёт данных} few{{count} ждут данных} many{{count} ждут данных} other{{count} ждут данных}}'**
+  String casesCounterMissing(int count);
+
+  /// Пилюля-счётчик карточки дела (AG-0030 SPEC §2, Д-95), капс рисует пилюля: готовые документы не поданы.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} к подаче'**
+  String casesCounterReady(int count);
+
+  /// Пилюля-счётчик карточки дела (AG-0030 SPEC §2, Д-95), капс рисует пилюля: подачи ждут ответа.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} ждёт ответа} few{{count} ждут ответа} many{{count} ждут ответа} other{{count} ждут ответа}}'**
+  String casesCounterAwaiting(int count);
+
+  /// «Сейчас» (AG-0030 SPEC §5): срок вышел — текст; subject — дело · должник.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Срок вышел {date} — можно жаловаться начальнику ОСП.'**
+  String casesNowOverdueText(String subject, String date);
+
+  /// «Сейчас» (AG-0030 SPEC §5): срок вышел, даты нет — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Срок ответа вышел — можно жаловаться начальнику ОСП.'**
+  String casesNowOverdueTextNoDate(String subject);
+
+  /// «Сейчас» (AG-0030 SPEC §5): отказ, срок жалобы идёт — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришёл отказ — жалобу до {date}'**
+  String casesNowRefusalTitle(String date);
+
+  /// «Сейчас» (AG-0030 SPEC §5): отказ — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Жалоба на отказ — в течение 10 рабочих дней.'**
+  String casesNowRefusalText(String subject);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришло определение — жалобу в суд до {date}'**
+  String casesNowRulingTitle(String date);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Срок в сутках, выходные считаются.'**
+  String casesNowRulingText(String subject);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка, справка, уведомление — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришла отписка'**
+  String get casesNowFormalReplyTitle;
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Отписка — основание для жалобы начальнику ОСП.'**
+  String casesNowFormalReplyText(String subject);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК без срока — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пришёл отказ'**
+  String get casesNowNoDeadlineTitle;
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Обжаловать можно в любое время — прокурору или в суд.'**
+  String casesNowNoDeadlineText(String subject);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок жалобы истёк {date}'**
+  String casesNowExpiredTitle(String date);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.'**
+  String casesNowExpiredText(String subject);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 г): выход есть в плане — последняя фраза текста.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документ добавлен в план.'**
+  String get casesNowInPlan;
+
+  /// «Сейчас» (AG-0030 SPEC §5): stop — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дальше — с юристом'**
+  String get casesNowLawyerTitle;
+
+  /// «Сейчас» (AG-0030 SPEC §5): stop — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Ситуация выходит за рамки плана. Покажем, к кому обратиться.'**
+  String casesNowLawyerText(String subject);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-99): нужны данные при 0 готовых — текст без второй фразы.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}.'**
+  String casesNowSubject(String subject);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-99): нужны данные — вторая фраза, при 0 опускается.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} документ уже готов.} few{{count} документа уже готовы.} many{{count} документов уже готовы.} other{{count} документа уже готовы.}}'**
+  String casesNowMissingReady(int count);
+
+  /// «Сейчас» (AG-0030 SPEC §5, Д-99): к подаче — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Подайте {count} готовый документ} few{Подайте {count} готовых документа} many{Подайте {count} готовых документов} other{Подайте {count} готовых документа}}'**
+  String casesNowSubmitTitle(int count);
+
+  /// «Сейчас» (AG-0030 SPEC §5): к подаче — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Скачайте, подайте и отметьте дату — с неё начнём считать срок.'**
+  String casesNowSubmitText(String subject);
+
+  /// «Сейчас» (AG-0030 SPEC §5): план устарел — заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновите план'**
+  String get casesNowUpdateTitle;
+
+  /// «Сейчас» (AG-0030 SPEC §5): план устарел — текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'{subject}. Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.'**
+  String casesNowUpdateText(String subject, String date);
 
   /// «Сейчас» (AG-0029, start-2a): документы ждут данных — заголовок. В макете — «…и подайте комплекс»: зависит от плана.
   ///
@@ -3688,53 +3946,11 @@ abstract class AppLocalizations {
   /// **'Дозаполните документы'**
   String get casesNowMissingTitleNoCount;
 
-  /// «Сейчас» (AG-0029): документы ждут данных — текст. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'{caseTitle}. Без этих данных документы не собрать.'**
-  String casesNowMissingText(String caseTitle);
-
-  /// «Сейчас» (AG-0029, start-2d): анкета не закончена — заголовок.
-  ///
-  /// In ru, this message translates to:
-  /// **'Закончите анкету'**
-  String get casesNowIntakeTitle;
-
-  /// «Сейчас» (AG-0029, start-2d): анкета не закончена — текст. В макете — ФИО и шаг, их список дел не знает. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'Введённое сохранено — продолжите с места остановки.'**
-  String get casesNowIntakeText;
-
-  /// «Сейчас» (AG-0029, SPEC §3 п. 5): документы готовы, не поданы — заголовок. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'{count, plural, one{{count} документ готов к подаче} few{{count} документа готовы к подаче} many{{count} документов готовы к подаче} other{{count} документа готовы к подаче}}'**
-  String casesNowReadyTitle(int count);
-
   /// «Сейчас» (AG-0029): документы готовы, число неизвестно — заголовок. Текста нет в макете — черновик, ⏳ Q61.
   ///
   /// In ru, this message translates to:
   /// **'Документы готовы к подаче'**
   String get casesNowReadyTitleNoCount;
-
-  /// «Сейчас» (AG-0029): документы готовы — текст. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'{caseTitle}. Скачайте и подайте их.'**
-  String casesNowReadyText(String caseTitle);
-
-  /// «Сейчас» (AG-0029, SPEC §3 п. 6): план устарел — заголовок. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'План устарел'**
-  String get casesNowStaleTitle;
-
-  /// «Сейчас» (AG-0029): план устарел — текст. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'{caseTitle}. Факты изменились после того, как план собран.'**
-  String casesNowStaleText(String caseTitle);
 
   /// «Сейчас» (AG-0029, start-2b): строка под кнопкой, открывает шит.
   ///
@@ -3760,12 +3976,6 @@ abstract class AppLocalizations {
   /// **'Дозаполнить'**
   String get casesActionFillIn;
 
-  /// «Сейчас» и шит (AG-0029, start-2d): кнопка — анкета с места остановки.
-  ///
-  /// In ru, this message translates to:
-  /// **'Продолжить'**
-  String get casesActionContinue;
-
   /// «Сейчас» и шит (AG-0029, SPEC §3 п. 5): кнопка — S8.
   ///
   /// In ru, this message translates to:
@@ -3783,66 +3993,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Требуют действия · {count}'**
   String casesSheetTitle(int count);
-
-  /// Шит «Ещё N дел» (AG-0029, start-2c): короткая подпись повода.
-  ///
-  /// In ru, this message translates to:
-  /// **'срок ответа вышел'**
-  String get casesShortOverdue;
-
-  /// Шит «Ещё N дел» (AG-0029): короткая подпись — отказ или определение. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'жалоба до {date}'**
-  String casesShortAppeal(String date);
-
-  /// Шит «Ещё N дел» (AG-0029): короткая подпись — отказ или определение, даты нет. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'срок жалобы идёт'**
-  String get casesShortAppealNoDate;
-
-  /// Шит «Ещё N дел» (AG-0029): короткая подпись — stop. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'разбор остановлен'**
-  String get casesShortStop;
-
-  /// Шит «Ещё N дел» (AG-0029, start-2c): короткая подпись — нужны данные.
-  ///
-  /// In ru, this message translates to:
-  /// **'{count, plural, one{{count} документ ждёт данных} few{{count} документа ждут данных} many{{count} документов ждут данных} other{{count} документа ждут данных}}'**
-  String casesShortMissing(int count);
-
-  /// Шит «Ещё N дел» (AG-0029): короткая подпись — нужны данные, число неизвестно. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'документы ждут данных'**
-  String get casesShortMissingNoCount;
-
-  /// Шит «Ещё N дел» (AG-0029): короткая подпись — анкета. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'анкета не закончена'**
-  String get casesShortIntake;
-
-  /// Шит «Ещё N дел» (AG-0029): короткая подпись — готово к подаче. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'{count, plural, one{{count} документ готов} few{{count} документа готовы} many{{count} документов готовы} other{{count} документа готовы}}'**
-  String casesShortReady(int count);
-
-  /// Шит «Ещё N дел» (AG-0029): короткая подпись — готово, число неизвестно. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'документы готовы'**
-  String get casesShortReadyNoCount;
-
-  /// Шит «Ещё N дел» (AG-0029): короткая подпись — план устарел. Текста нет в макете — черновик, ⏳ Q61.
-  ///
-  /// In ru, this message translates to:
-  /// **'план устарел'**
-  String get casesShortStale;
 
   /// S3 (AG-0029, «02 Дела»): подзаголовок шапки — дата плана.
   ///

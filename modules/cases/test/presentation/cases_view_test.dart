@@ -4,6 +4,7 @@ import 'package:case_data/case_data.dart';
 import 'package:cases/domain/cases_builder.dart';
 import 'package:cases/domain/entities/cases_overview.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -19,11 +20,13 @@ void main() {
   CasesOverview overview(
     List<CaseSummary> cases, {
     LocalIntakeDraft? draft,
+    Set<String> transferred = const <String>{},
     bool isGuest = false,
   }) => CasesBuilder.build(
     cases: cases,
     draft: draft,
-    lastOpened: const {},
+    transferred: transferred,
+    today: DateTime(2026, 10, 20),
     isGuest: isGuest,
   );
 
@@ -89,6 +92,27 @@ void main() {
     expect(find.text('Дело a'), findsOneWidget);
   });
 
+  NextAction overdue({String? templateId = 'complaint_osp_head'}) => NextAction(
+    kind: NextActionKind.responseOverdue,
+    turnId: 't1',
+    templateId: templateId,
+    inPlan: true,
+    dueAt: DateTime(2026, 9, 30),
+  );
+
+  Future<CaseCard> cardOf(WidgetTester tester, String title) async {
+    final text = find.text(title);
+    await tester.scrollUntilVisible(
+      text,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    return tester.widget<CaseCard>(
+      find.ancestor(of: text, matching: find.byType(CaseCard)).first,
+    );
+  }
+
   testWidgets('одно дело без повода — полная карточка, без «Сейчас»', (
     tester,
   ) async {
@@ -105,9 +129,396 @@ void main() {
     expect(button.variant, ButtonVariant.primaryGlow);
   });
 
-  testWidgets('«Сейчас»: нужны данные — заголовок, кнопка ведёт на S8', (
+  testWidgets('баннера «План устарел» на S2 нет (SPEC §4)', (tester) async {
+    whenOverview(overview([summary('a', kind: NextActionKind.planStale)]));
+
+    await harness.pumpCases(tester);
+
+    expect(find.byType(InfoBanner), findsNothing);
+    expect(find.text('Обновите план'), findsOneWidget);
+  });
+
+  testWidgets('карточка во всех состояниях — пилюля и подпись (SPEC §1, §5)', (
     tester,
   ) async {
+    final debtor = digest();
+    whenOverview(
+      overview([
+        summary('overdue', action: overdue(), digest: debtor),
+        summary(
+          'refusal',
+          action: appeal(dueAt: DateTime(2026, 10, 22)),
+          digest: debtor,
+        ),
+        summary(
+          'ruling',
+          action: appeal(
+            reason: ExitReason.ruling,
+            dueAt: DateTime(2026, 10, 25),
+          ),
+          digest: debtor,
+        ),
+        summary(
+          'reply',
+          action: appeal(reason: ExitReason.certificate),
+          digest: debtor,
+        ),
+        summary(
+          'reply-out',
+          action: appeal(reason: ExitReason.formalReply, inPlan: false),
+          digest: debtor,
+        ),
+        summary('uk157', action: appeal(), digest: debtor),
+        summary(
+          'expired',
+          action: appeal(dueAt: DateTime(2026, 10, 10)),
+          digest: debtor,
+        ),
+        summary('stop', kind: NextActionKind.stop, digest: debtor),
+        summary(
+          'fields',
+          action: const NextAction(
+            kind: NextActionKind.missingData,
+            documents: 3,
+          ),
+          digest: debtor,
+        ),
+        summary(
+          'ready',
+          action: const NextAction(
+            kind: NextActionKind.readyToSubmit,
+            documents: 5,
+          ),
+          digest: debtor,
+        ),
+        summary(
+          'stale',
+          kind: NextActionKind.planStale,
+          digest: digest(factsUpdatedAt: DateTime(2026, 9, 18, 12)),
+        ),
+        summary('busy', activeTurnId: 'turn-2', digest: debtor),
+        summary(
+          'wait',
+          digest: digest(
+            awaitingReply: 1,
+            nearestReply: nearestReply(DateTime(2026, 10, 12)),
+          ),
+        ),
+        summary('transit', digest: digest(awaitingReply: 1)),
+        summary(
+          'draft',
+          status: CaseStatus.draft,
+          digest: digest(debtor: null),
+        ),
+      ]),
+    );
+
+    await harness.pumpCases(tester);
+
+    const expected = {
+      'overdue': ('СРОК ВЫШЕЛ', 'Иванов П. А. · ответа нет с 30 сентября'),
+      'refusal': ('ОТКАЗ', 'Иванов П. А. · жалобу до 22 октября'),
+      'ruling': ('ОПРЕДЕЛЕНИЕ', 'Иванов П. А. · жалобу в суд до 25 октября'),
+      'reply': ('ОТПИСКА', 'Иванов П. А. · жалоба добавлена в план'),
+      'reply-out': ('ОТПИСКА', 'Иванов П. А. · можно обжаловать'),
+      'uk157': ('ОТКАЗ', 'Иванов П. А. · жалоба без срока'),
+      'expired': ('ОТКАЗ', 'Иванов П. А. · срок жалобы истёк 10 октября'),
+      'stop': ('НУЖЕН ЮРИСТ', 'Иванов П. А. · дальше нужен юрист'),
+      'fields': ('НУЖНЫ ДАННЫЕ', 'Иванов П. А. · 3 документа ждут данных'),
+      'ready': ('К ПОДАЧЕ', 'Иванов П. А. · 5 документов не поданы'),
+      'stale': ('ПЛАН УСТАРЕЛ', 'Иванов П. А. · факты изменились 18 сентября'),
+      'busy': ('ИДЁТ РАЗБОР', 'Иванов П. А. · собираем план'),
+      'wait': ('ЖДЁМ ОТВЕТ', 'Иванов П. А. · ответ до 12 октября'),
+      'transit': ('ЖДЁМ ОТВЕТ', 'Иванов П. А. · письмо в пути · срок не идёт'),
+      'draft': ('ЧЕРНОВИК', 'анкета на другом устройстве · плана нет'),
+    };
+
+    for (final MapEntry(:key, value: (pill, subtitle)) in expected.entries) {
+      final card = await cardOf(tester, 'Дело $key');
+      expect(card.subtitle, subtitle, reason: key);
+      expect(card.isCompact, isTrue, reason: key);
+      expect(
+        find.descendant(of: find.byWidget(card), matching: find.text(pill)),
+        findsOneWidget,
+        reason: key,
+      );
+      expect(card.hasErrorBorder, key == 'overdue', reason: key);
+      expect(card.isSubtitleError, key == 'overdue', reason: key);
+    }
+  });
+
+  testWidgets('счётчики: не больше двух, по приоритету (SPEC §2)', (
+    tester,
+  ) async {
+    whenOverview(
+      overview([
+        summary(
+          'a',
+          action: overdue(),
+          planStatus: PlanStatus.stale,
+          digest: digest(appeals: 1, missingData: 2, awaitingReply: 1),
+        ),
+        summary('b', kind: NextActionKind.stop, digest: digest(appeals: 2)),
+      ]),
+    );
+
+    await harness.pumpCases(tester);
+
+    expect((await cardOf(tester, 'Дело a')).counters, [
+      '1 жалоба',
+      '2 ждут данных',
+    ]);
+    expect((await cardOf(tester, 'Дело b')).counters, isEmpty);
+  });
+
+  testWidgets('полная · ждём ответ — прогресс, мета и «N подач» (Д-94)', (
+    tester,
+  ) async {
+    whenOverview(
+      overview([
+        summary(
+          'a',
+          digest: digest(
+            submissions: 3,
+            awaitingReply: 2,
+            nearestReply: nearestReply(DateTime(2026, 10, 12)),
+          ),
+        ),
+      ]),
+    );
+
+    await harness.pumpCases(tester);
+
+    final card = await cardOf(tester, 'Дело a');
+    expect(card.isCompact, isFalse);
+    expect(card.subtitle, 'Иванов П. А. · 3 подачи');
+    expect(card.progress, 5 / 16);
+    expect(card.metaStart, '5 из 16 рабочих дней');
+    expect(card.metaEnd, 'ответ до 12 октября');
+    expect(find.byType(WaitBadge), findsOneWidget);
+  });
+
+  testWidgets('полная · определение — «N из 10 суток» и «жалобу до»', (
+    tester,
+  ) async {
+    whenOverview(
+      overview([
+        summary(
+          'a',
+          action: appeal(
+            reason: ExitReason.ruling,
+            dueAt: DateTime(2026, 10, 25),
+            deadlineKind: TrackDeadlineKind.calendarDays,
+            deadlineTotal: 10,
+            elapsed: 4,
+          ),
+          digest: digest(submissions: 1),
+        ),
+      ]),
+    );
+
+    await harness.pumpCases(tester);
+
+    final card = await cardOf(tester, 'Дело a');
+    expect(card.subtitle, 'Иванов П. А. · 1 подача');
+    expect(card.metaStart, '4 из 10 суток');
+    expect(card.metaEnd, 'жалобу до 25 октября');
+  });
+
+  testWidgets('полная · все письма в пути и нужны данные — без прогресса', (
+    tester,
+  ) async {
+    whenOverview(
+      overview([
+        summary('a', digest: digest(awaitingReply: 2, submissions: 2)),
+      ]),
+    );
+
+    await harness.pumpCases(tester);
+
+    final card = await cardOf(tester, 'Дело a');
+    expect(card.subtitle, 'Иванов П. А. · письма в пути · срок не идёт');
+    expect(card.progress, isNull);
+    expect(card.metaStart, isNull);
+  });
+
+  testWidgets('должника нет — подпись без «{должник} ·»', (tester) async {
+    whenOverview(
+      overview([
+        summary('a', kind: NextActionKind.stop, digest: digest(debtor: null)),
+      ]),
+    );
+
+    await harness.pumpCases(tester);
+
+    expect((await cardOf(tester, 'Дело a')).subtitle, 'дальше нужен юрист');
+  });
+
+  testWidgets('перенесённое из гостя — «Последнее изменённое»', (tester) async {
+    whenOverview(overview([summary('a'), summary('b')], transferred: {'a'}));
+
+    await harness.pumpCases(tester);
+
+    expect((await cardOf(tester, 'Дело a')).eyebrow, 'Последнее изменённое');
+    expect((await cardOf(tester, 'Дело b')).eyebrow, isNull);
+  });
+
+  group('«Сейчас» по уровням (SPEC §5)', () {
+    Future<NowCard> pumpNow(WidgetTester tester, CaseSummary value) async {
+      whenOverview(overview([value]));
+      await harness.pumpCases(tester);
+
+      return tester.widget<NowCard>(find.byType(NowCard));
+    }
+
+    final cases =
+        <String, (CaseSummary, String, String, NowCardTone, IconData)>{
+          'overdue': (
+            summary('a', action: overdue(), digest: digest()),
+            'Пристав не ответил в срок',
+            'Дело a · Иванов П. А. Срок вышел 30 сентября — можно жаловаться '
+                'начальнику ОСП.',
+            NowCardTone.urgent,
+            AlgIcons.error,
+          ),
+          'refusal': (
+            summary(
+              'a',
+              action: appeal(dueAt: DateTime(2026, 10, 22)),
+              digest: digest(),
+            ),
+            'Пришёл отказ — жалобу до 22 октября',
+            'Дело a · Иванов П. А. Жалоба на отказ — в течение 10 рабочих '
+                'дней. Документ добавлен в план.',
+            NowCardTone.urgent,
+            AlgIcons.markEmailUnread,
+          ),
+          'ruling': (
+            summary(
+              'a',
+              action: appeal(
+                reason: ExitReason.ruling,
+                dueAt: DateTime(2026, 10, 25),
+              ),
+              digest: digest(),
+            ),
+            'Пришло определение — жалобу в суд до 25 октября',
+            'Дело a · Иванов П. А. Срок в сутках, выходные считаются. '
+                'Документ добавлен в план.',
+            NowCardTone.urgent,
+            AlgIcons.markEmailUnread,
+          ),
+          'отписка не в плане': (
+            summary(
+              'a',
+              action: appeal(reason: ExitReason.notice, inPlan: false),
+              digest: digest(),
+            ),
+            'Пришла отписка',
+            'Дело a · Иванов П. А. Отписка — основание для жалобы начальнику '
+                'ОСП.',
+            NowCardTone.urgent,
+            AlgIcons.markEmailUnread,
+          ),
+          '157 УК': (
+            summary('a', action: appeal(), digest: digest()),
+            'Пришёл отказ',
+            'Дело a · Иванов П. А. Обжаловать можно в любое время — прокурору '
+                'или в суд. Документ добавлен в план.',
+            NowCardTone.urgent,
+            AlgIcons.markEmailUnread,
+          ),
+          'срок жалобы истёк': (
+            summary(
+              'a',
+              action: appeal(dueAt: DateTime(2026, 10, 10)),
+              digest: digest(),
+            ),
+            'Срок жалобы истёк 10 октября',
+            'Дело a · Иванов П. А. Жалобу всё ещё можно подать — вместе '
+                'с просьбой восстановить срок. Документ добавлен в план.',
+            NowCardTone.urgent,
+            AlgIcons.markEmailUnread,
+          ),
+          'stop': (
+            summary('a', kind: NextActionKind.stop, digest: digest()),
+            'Дальше — с юристом',
+            'Дело a · Иванов П. А. Ситуация выходит за рамки плана. Покажем, '
+                'к кому обратиться.',
+            NowCardTone.urgent,
+            AlgIcons.gavel,
+          ),
+          'нужны данные': (
+            summary(
+              'a',
+              action: const NextAction(
+                kind: NextActionKind.missingData,
+                documents: 3,
+              ),
+              digest: digest(readyToSubmit: 2),
+            ),
+            'Дозаполните 3 документа',
+            'Дело a · Иванов П. А. 2 документа уже готовы.',
+            NowCardTone.regular,
+            AlgIcons.error,
+          ),
+          'нужны данные, готовых нет': (
+            summary(
+              'a',
+              action: const NextAction(
+                kind: NextActionKind.missingData,
+                documents: 1,
+              ),
+              digest: digest(debtor: null),
+            ),
+            'Дозаполните 1 документ',
+            'Дело a.',
+            NowCardTone.regular,
+            AlgIcons.error,
+          ),
+          'к подаче': (
+            summary(
+              'a',
+              action: const NextAction(
+                kind: NextActionKind.readyToSubmit,
+                documents: 5,
+              ),
+              digest: digest(),
+            ),
+            'Подайте 5 готовых документов',
+            'Дело a · Иванов П. А. Скачайте, подайте и отметьте дату — с неё '
+                'начнём считать срок.',
+            NowCardTone.regular,
+            AlgIcons.error,
+          ),
+          'план устарел': (
+            summary(
+              'a',
+              kind: NextActionKind.planStale,
+              digest: digest(factsUpdatedAt: DateTime(2026, 9, 18, 12)),
+            ),
+            'Обновите план',
+            'Дело a · Иванов П. А. Факты изменились 18 сентября — план собран '
+                'до этого. Пересобрать займёт около 20 секунд.',
+            NowCardTone.regular,
+            AlgIcons.error,
+          ),
+        };
+
+    for (final MapEntry(:key, value: (value, title, text, tone, icon))
+        in cases.entries) {
+      testWidgets(key, (tester) async {
+        final card = await pumpNow(tester, value);
+
+        expect(card.title, title);
+        expect(card.text, text);
+        expect(card.tone, tone);
+        if (tone == NowCardTone.urgent) expect(card.icon, icon);
+      });
+    }
+  });
+
+  testWidgets('«Сейчас»: нужны данные — кнопка ведёт на S8', (tester) async {
     whenOverview(
       overview([
         summary(
@@ -124,8 +535,6 @@ void main() {
     await harness.pumpCases(tester);
 
     expect(find.text('СЕЙЧАС'), findsOneWidget);
-    expect(find.text('Дозаполните 3 документа'), findsOneWidget);
-    expect(find.text('НУЖНЫ ДАННЫЕ'), findsOneWidget);
     final button = tester.widget<AppButton>(
       find.widgetWithText(AppButton, 'Новое дело'),
     );
@@ -136,39 +545,47 @@ void main() {
     expect(harness.router.calls, ['plan:a:t1']);
   });
 
-  testWidgets('несколько дел — компактные карточки, «Ещё N» и шит', (
+  testWidgets('несколько дел — порядок списка, «Ещё N» и шит (П-1, П-5)', (
     tester,
   ) async {
     whenOverview(
       overview([
-        summary(
-          'a',
-          action: const NextAction(
-            kind: NextActionKind.responseOverdue,
-            templateId: 'complaint_osp_head',
-          ),
-        ),
-        summary('b', kind: NextActionKind.planStale),
         summary('c'),
+        summary('b', kind: NextActionKind.planStale),
+        summary('a', action: overdue(), digest: digest()),
+        summary('w', digest: digest(awaitingReply: 1)),
       ]),
     );
 
     await harness.pumpCases(tester);
 
-    expect(find.byIcon(AlgIcons.error), findsOneWidget);
-    expect(find.text('Пристав не ответил в срок'), findsOneWidget);
     expect(
       tester
           .widgetList<CaseCard>(find.byType(CaseCard))
-          .every((card) => card.isCompact),
-      isTrue,
+          .map((card) => card.title),
+      ['Дело a', 'Дело b', 'Дело w', 'Дело c'],
+    );
+    expect(
+      tester.widget<NowCard>(find.byType(NowCard)).title,
+      'Пристав не ответил в срок',
     );
 
     await tapText(tester, 'Ещё 1 дело требует действия');
 
     expect(find.text('Требуют действия · 2'), findsOneWidget);
-    expect(find.text('срок ответа вышел'), findsOneWidget);
-    expect(find.text('план устарел'), findsOneWidget);
+    final sheetCards = tester
+        .widgetList<CaseCard>(
+          find.descendant(
+            of: find.byType(SheetFrame),
+            matching: find.byType(CaseCard),
+          ),
+        )
+        .toList();
+    expect(sheetCards.map((card) => card.subtitle), [
+      'ответа нет с 30 сентября',
+      'факты изменились 1 октября',
+    ]);
+    expect(sheetCards.map((card) => card.hasErrorBorder), [true, false]);
 
     await tapText(tester, 'Обновить план');
 
@@ -185,35 +602,82 @@ void main() {
 
     await harness.pumpCases(tester);
     await tapText(tester, 'Ещё 1 дело требует действия');
-    await tapText(tester, 'план устарел');
+    await tapText(tester, 'факты изменились 1 октября');
 
     expect(harness.router.calls, ['case:b']);
   });
 
-  testWidgets('анкета без дела — «Закончите анкету» и карточка-черновик', (
+  testWidgets('анкета без дела — черновик с шагом, «Сейчас» нет', (
     tester,
   ) async {
     whenOverview(
-      overview(const [], draft: const LocalIntakeDraft(finished: false)),
+      overview(
+        const [],
+        draft: const LocalIntakeDraft(finished: false, step: 2),
+      ),
     );
 
     await harness.pumpCases(tester);
 
-    expect(find.text('Закончите анкету'), findsOneWidget);
+    expect(find.byType(NowCard), findsNothing);
     expect(find.text('ЧЕРНОВИК'), findsOneWidget);
+    expect(find.text('анкета 2 из 6 · плана нет'), findsOneWidget);
 
-    await tapText(tester, 'Продолжить');
+    await tapText(tester, 'анкета 2 из 6 · плана нет');
 
     expect(harness.router.calls, ['intake']);
   });
 
-  testWidgets('карточка дела — S3', (tester) async {
-    whenOverview(overview([summary('a')]));
+  testWidgets('карточка дела — S3, идёт разбор — S6', (tester) async {
+    whenOverview(
+      overview([summary('a'), summary('b', activeTurnId: 'turn-2')]),
+    );
 
     await harness.pumpCases(tester);
     await tapText(tester, 'Дело a');
+    await tapText(tester, 'Дело b');
 
-    expect(harness.router.calls, ['case:a']);
+    expect(harness.router.calls, ['case:a', 'turn:b:turn-2']);
+  });
+
+  testWidgets('360 × 640 и удвоенное название — без переполнения', (
+    tester,
+  ) async {
+    const long =
+        'Пристав бездействует, производство не возбуждено, должник скрывает '
+        'доход и не платит алименты уже полгода';
+    whenOverview(
+      overview(
+        [
+          CaseSummary(
+            id: 'a',
+            title: '$long $long',
+            status: CaseStatus.active,
+            planStatus: PlanStatus.stale,
+            nextAction: overdue(),
+            digest: digest(
+              debtor: 'Константинопольский-Преображенский А. А.',
+              appeals: 12,
+              missingData: 11,
+            ),
+            createdAt: DateTime.utc(2026, 9),
+            updatedAt: DateTime.utc(2026, 10),
+          ),
+          summary('b', digest: digest(awaitingReply: 1)),
+        ],
+        transferred: {'a'},
+      ),
+    );
+
+    await harness.pumpCases(tester);
+    tester.view.physicalSize = const Size(360, 640);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect((await cardOf(tester, '$long $long')).counters, [
+      '12 жалоб',
+      '11 ждут данных',
+    ]);
   });
 
   testWidgets('«Новое дело» без сети — тост, анкета не открывается', (

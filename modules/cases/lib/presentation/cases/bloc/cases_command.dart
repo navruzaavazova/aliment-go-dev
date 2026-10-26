@@ -10,6 +10,14 @@ final class CasesOpenCaseCommand extends CasesCommand {
   final String caseId;
 }
 
+/// «Идёт разбор» — ожидание S6 хода (Д-93).
+final class CasesOpenTurnCommand extends CasesCommand {
+  const CasesOpenTurnCommand({required this.caseId, required this.turnId});
+
+  final String caseId;
+  final String turnId;
+}
+
 final class CasesOpenPlanCommand extends CasesCommand {
   const CasesOpenPlanCommand({required this.caseId, required this.turnId});
 

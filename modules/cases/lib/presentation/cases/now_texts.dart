@@ -1,11 +1,13 @@
+import 'package:cases/domain/entities/case_state.dart';
 import 'package:cases/domain/entities/now_item.dart';
-import 'package:cases/domain/entities/now_kind.dart';
+import 'package:cases/presentation/cases/case_card_mapper.dart';
 import 'package:common_base/localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// Подписи повода «Сейчас» (D68): карточка, кнопка и короткая подпись шита.
-/// Тексты уровней 2, 3, 5, 6 — черновики (⏳ Q61).
+/// Тексты «Сейчас» (AG-0030 SPEC §5, ANSWERS Д-96…Д-100): карточка, кнопка
+/// и подпись шита. Иконка и стекло — у уровней 1–3, у 4–6 — `tint-primary`
+/// без иконки. «Документ добавлен в план.» — только если выход в плане.
 class NowTexts {
   const NowTexts({
     required this.title,
@@ -13,92 +15,157 @@ class NowTexts {
     required this.action,
     required this.short,
     required this.tone,
+    required this.icon,
+    required this.hasError,
   });
 
   factory NowTexts.of(BuildContext context, NowItem item) {
     final locale = context.locale;
-    final caseTitle = item.caseTitle ?? locale.casesDraftTitle;
-    final due = item.action?.dueAt;
-    final date = due == null
-        ? null
-        : AppDateFormat.dayMonth(due, Localizations.localeOf(context));
-    final count = item.action?.documents;
+    final dateLocale = Localizations.localeOf(context);
+    String date(DateTime value) => AppDateFormat.dayMonth(value, dateLocale);
 
-    return switch (item.kind) {
-      NowKind.responseOverdue => NowTexts(
-        title: locale.casesNowOverdueTitle,
-        text: date == null
-            ? locale.casesNowOverdueTextNoDate(caseTitle)
-            : locale.casesNowOverdueText(caseTitle, date),
-        action: locale.casesActionComplaint,
-        short: locale.casesShortOverdue,
-        tone: NowCardTone.urgent,
-      ),
-      NowKind.appealRunning => NowTexts(
-        title: date == null
-            ? locale.casesNowAppealTitleNoDate
-            : locale.casesNowAppealTitle(date),
-        text: locale.casesNowAppealText(caseTitle),
-        action: locale.casesActionComplaint,
-        short: date == null
-            ? locale.casesShortAppealNoDate
-            : locale.casesShortAppeal(date),
-        tone: NowCardTone.urgent,
-      ),
-      NowKind.stop => NowTexts(
-        title: locale.casesNowStopTitle,
-        text: locale.casesNowStopText(caseTitle),
-        action: locale.casesActionStop,
-        short: locale.casesShortStop,
-        tone: NowCardTone.urgent,
-      ),
-      NowKind.missingData => NowTexts(
-        title: count == null
-            ? locale.casesNowMissingTitleNoCount
-            : locale.casesNowMissingTitle(count),
-        text: locale.casesNowMissingText(caseTitle),
-        action: locale.casesActionFillIn,
-        short: count == null
-            ? locale.casesShortMissingNoCount
-            : locale.casesShortMissing(count),
-        tone: NowCardTone.regular,
-      ),
-      NowKind.intakeUnfinished => NowTexts(
-        title: locale.casesNowIntakeTitle,
-        text: locale.casesNowIntakeText,
-        action: locale.casesActionContinue,
-        short: locale.casesShortIntake,
-        tone: NowCardTone.regular,
-      ),
-      NowKind.readyToSubmit => NowTexts(
-        title: count == null
-            ? locale.casesNowReadyTitleNoCount
-            : locale.casesNowReadyTitle(count),
-        text: locale.casesNowReadyText(caseTitle),
-        action: locale.casesActionDownload,
-        short: count == null
-            ? locale.casesShortReadyNoCount
-            : locale.casesShortReady(count),
-        tone: NowCardTone.regular,
-      ),
-      NowKind.planStale => NowTexts(
-        title: locale.casesNowStaleTitle,
-        text: locale.casesNowStaleText(caseTitle),
-        action: locale.casesActionUpdatePlan,
-        short: locale.casesShortStale,
-        tone: NowCardTone.regular,
-      ),
-    };
+    final summary = item.summary;
+    final action = item.action;
+    final debtor = summary.digest.debtorShortName;
+    final joined = debtor == null
+        ? item.caseTitle
+        : locale.casesJoin(item.caseTitle, debtor);
+    // Шаблоны ставят точку после «{дело} · {должник}», а инициалы уже
+    // кончаются точкой: «Иванов П. А.» — без второй.
+    final subject = joined.endsWith('.')
+        ? joined.substring(0, joined.length - 1)
+        : joined;
+    final counts = summary.digest.counts;
+    final due = action?.dueAt;
+    final short =
+        CaseCardMapper(locale, dateLocale).mainLine(summary, item.state) ?? '';
+
+    NowTexts build({
+      required String title,
+      required String text,
+      required String label,
+      IconData icon = AlgIcons.error,
+    }) => NowTexts(
+      title: title,
+      text: text,
+      action: label,
+      short: short,
+      tone: item.kind.isUrgent ? NowCardTone.urgent : NowCardTone.regular,
+      icon: icon,
+      hasError: item.kind == CaseStateKind.overdue,
+    );
+
+    switch (item.kind) {
+      case CaseStateKind.overdue:
+        return build(
+          title: locale.casesNowOverdueTitle,
+          text: due == null
+              ? locale.casesNowOverdueTextNoDate(subject)
+              : locale.casesNowOverdueText(subject, date(due)),
+          label: locale.casesActionComplaint,
+        );
+      case CaseStateKind.appeal:
+        final (title, text) = _appeal(locale, item.state, subject, due, date);
+
+        return build(
+          title: title,
+          text: action?.inPlan ?? false
+              ? '$text ${locale.casesNowInPlan}'
+              : text,
+          label: locale.casesActionComplaint,
+          icon: AlgIcons.markEmailUnread,
+        );
+      case CaseStateKind.stop:
+        return build(
+          title: locale.casesNowLawyerTitle,
+          text: locale.casesNowLawyerText(subject),
+          label: locale.casesActionStop,
+          icon: AlgIcons.gavel,
+        );
+      case CaseStateKind.needsFields:
+        final count = action?.documents ?? counts.missingData;
+        final ready = counts.readyToSubmit;
+
+        return build(
+          title: count > 0
+              ? locale.casesNowMissingTitle(count)
+              : locale.casesNowMissingTitleNoCount,
+          text: ready > 0
+              ? '${locale.casesNowSubject(subject)} '
+                    '${locale.casesNowMissingReady(ready)}'
+              : locale.casesNowSubject(subject),
+          label: locale.casesActionFillIn,
+        );
+      case CaseStateKind.ready:
+        final count = action?.documents ?? counts.readyToSubmit;
+
+        return build(
+          title: count > 0
+              ? locale.casesNowSubmitTitle(count)
+              : locale.casesNowReadyTitleNoCount,
+          text: locale.casesNowSubmitText(subject),
+          label: locale.casesActionDownload,
+        );
+      case CaseStateKind.planStale:
+        return build(
+          title: locale.casesNowUpdateTitle,
+          text: locale.casesNowUpdateText(
+            subject,
+            date(CaseCardMapper.factsChangedAt(summary)),
+          ),
+          label: locale.casesActionUpdatePlan,
+        );
+      case CaseStateKind.analyzing ||
+          CaseStateKind.awaitingReply ||
+          CaseStateKind.draft:
+        throw StateError('В «Сейчас» только уровни 1–6 — NowPicker');
+    }
   }
+
+  /// Заголовок и текст выхода: истёк срок — Д-97; идёт — отказ или
+  /// определение; без срока — отписка (справка, уведомление) или отказ
+  /// по 157 УК (Д-96).
+  static (String, String) _appeal(
+    AppLocalizations locale,
+    CaseState state,
+    String subject,
+    DateTime? due,
+    String Function(DateTime) date,
+  ) => switch ((state.appealDeadline, state.appealExit, due)) {
+    (AppealDeadline.expired, _, final value?) => (
+      locale.casesNowExpiredTitle(date(value)),
+      locale.casesNowExpiredText(subject),
+    ),
+    (AppealDeadline.running, AppealExit.ruling, final value?) => (
+      locale.casesNowRulingTitle(date(value)),
+      locale.casesNowRulingText(subject),
+    ),
+    (AppealDeadline.running, AppealExit.refusal, final value?) => (
+      locale.casesNowRefusalTitle(date(value)),
+      locale.casesNowRefusalText(subject),
+    ),
+    (_, AppealExit.formalReply, _) => (
+      locale.casesNowFormalReplyTitle,
+      locale.casesNowFormalReplyText(subject),
+    ),
+    _ => (
+      locale.casesNowNoDeadlineTitle,
+      locale.casesNowNoDeadlineText(subject),
+    ),
+  };
 
   final String title;
   final String text;
   final String action;
 
-  /// Подпись карточки шита «Ещё N дел» (Д-82).
+  /// Подпись карточки шита «Ещё N дел» — главная строка без должника (П-5).
   final String short;
 
   final NowCardTone tone;
 
-  bool get isUrgent => tone == NowCardTone.urgent;
+  /// Иконка у [NowCardTone.urgent]: `error`, `markEmailUnread`, `gavel`.
+  final IconData icon;
+
+  /// Срок вышел: подпись `error` и граница `borderError` в шите.
+  final bool hasError;
 }

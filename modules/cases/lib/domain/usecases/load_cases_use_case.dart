@@ -4,11 +4,12 @@ import 'package:cases/domain/entities/cases_overview.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:tokens/tokens.dart';
 
-/// S2: список дел, черновик анкеты и отметки «открыто» — параллельно (D68).
+/// S2: список дел, черновик анкеты и гостевые пометки — параллельно (D68,
+/// D69). «Сегодня» — для истёкшего срока жалобы.
 ///
 /// Гость — без запроса: дел на сервере у него нет, а `401` увёл бы
 /// в обработчик сессии, который стирает черновики (D51). Черновик
-/// и отметки исключений не бросают; ошибка списка — наверх, экран
+/// и пометки исключений не бросают; ошибка списка — наверх, экран
 /// показывает «Нет связи». Кэша нет (followups §18).
 class LoadCasesUseCase extends UseCase<CasesOverview, EmptyUseCaseParams> {
   const LoadCasesUseCase({
@@ -16,12 +17,14 @@ class LoadCasesUseCase extends UseCase<CasesOverview, EmptyUseCaseParams> {
     required this._draftService,
     required this._visitService,
     required this._tokensService,
+    required this._clock,
   });
 
   final CaseRepository _caseRepository;
   final LocalIntakeDraftService _draftService;
   final CaseVisitService _visitService;
   final TokensService _tokensService;
+  final AppClock _clock;
 
   @override
   Future<CasesOverview> makeRequest(EmptyUseCaseParams params) async {
@@ -31,16 +34,17 @@ class LoadCasesUseCase extends UseCase<CasesOverview, EmptyUseCaseParams> {
       return CasesBuilder.build(
         cases: const [],
         draft: await _draftService.status(),
-        lastOpened: const {},
+        transferred: const {},
+        today: _clock.today(),
         isGuest: true,
       );
     }
 
-    // Все три уходят сразу; черновик и отметки не бросают — ждать их
+    // Все три уходят сразу; черновик и пометки не бросают — ждать их
     // по очереди безопасно, ошибка списка не потеряется.
     final cases = _caseRepository.listCases();
     final draft = _draftService.status();
-    final lastOpened = _visitService.lastOpened();
+    final transferred = _visitService.transferred();
     final list = await cases;
 
     // Список с сервера — полный: отметки удалённых дел больше не нужны.
@@ -49,7 +53,8 @@ class LoadCasesUseCase extends UseCase<CasesOverview, EmptyUseCaseParams> {
     return CasesBuilder.build(
       cases: list,
       draft: await draft,
-      lastOpened: await lastOpened,
+      transferred: await transferred,
+      today: _clock.today(),
       isGuest: false,
     );
   }

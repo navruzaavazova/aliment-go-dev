@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_list_item.dart';
+import 'package:cases/domain/entities/case_state.dart';
 import 'package:cases/domain/entities/cases_overview.dart';
 import 'package:cases/domain/entities/complaint_target.dart';
 import 'package:cases/domain/entities/now_item.dart';
-import 'package:cases/domain/entities/now_kind.dart';
 import 'package:cases/domain/usecases/load_cases_use_case.dart';
 import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
 import 'package:cases/domain/usecases/start_new_case_use_case.dart';
@@ -17,7 +17,7 @@ part 'cases_command.dart';
 part 'cases_event.dart';
 part 'cases_state.dart';
 
-/// Список дел S2 с карточкой «Сейчас» (D68, SPEC AG-0029 §3).
+/// Список дел S2 с карточкой «Сейчас» (D68, D69).
 ///
 /// - Загрузка — [LoadCasesUseCase]: скелеты, затем список, пусто или «Нет
 ///   связи» (нет сети и `5xx` — одно состояние, кэша нет). `401` —
@@ -26,8 +26,9 @@ part 'cases_state.dart';
 ///   показывается, остаётся показанный список.
 /// - Действие «Сейчас» и шита ведёт прямо к поводу: жалоба — S9 (шаг
 ///   плана добирает [ResolveComplaintUseCase], кнопка в это время —
-///   в загрузке), stop, «Дозаполнить»,
-///   «Скачать» — S8, «Обновить план» — S5, «Продолжить» — анкета.
+///   в загрузке), stop, «Дозаполнить», «Скачать» — S8, «Обновить план» — S5.
+/// - Карточка дела — S3; «Идёт разбор» — S6 хода; черновик с анкетой
+///   на устройстве и анкета без дела — анкета (SPEC §1, Д-98).
 /// - «Новое дело» — [StartNewCaseUseCase]: анкета продолжается или
 ///   начинается чистой; дослать не вышло — тост, анкета не открывается.
 class CasesBloc extends BaseBloc<CasesEvent, CasesState>
@@ -53,21 +54,9 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
   void _onEvent(CasesEvent event, Emitter<CasesState> emit) {
     switch (event) {
       case CasesCaseTapped(:final item):
-        final caseId = item.summary?.id;
-        addUiCommand(
-          caseId == null
-              ? const CasesOpenIntakeCommand()
-              : CasesOpenCaseCommand(caseId),
-        );
-      // Карточка шита — S3 дела, в том числе у «Закончите анкету»: в
-      // анкету ведёт кнопка. Дела ещё нет — открыть, кроме анкеты, нечего.
+        addUiCommand(_openCard(item));
       case CasesNowCaseTapped(:final item):
-        final caseId = item.caseId;
-        addUiCommand(
-          caseId == null
-              ? const CasesOpenIntakeCommand()
-              : CasesOpenCaseCommand(caseId),
-        );
+        addUiCommand(CasesOpenCaseCommand(item.caseId));
       case CasesMoreTapped():
         final items = state.overview?.now.all ?? const <NowItem>[];
         if (items.length > 1) addUiCommand(CasesShowSheetCommand(items));
@@ -80,6 +69,24 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
         // Разбирают свои обработчики.
         break;
     }
+  }
+
+  static CasesCommand _openCard(CaseListItem item) {
+    final summary = item.summary;
+    if (summary == null) return const CasesOpenIntakeCommand();
+
+    final turnId = summary.activeTurnId;
+    final state = item.state;
+
+    return switch (state.kind) {
+      CaseStateKind.analyzing when turnId != null => CasesOpenTurnCommand(
+        caseId: summary.id,
+        turnId: turnId,
+      ),
+      CaseStateKind.draft when state.draftVariant == DraftVariant.step =>
+        const CasesOpenIntakeCommand(),
+      _ => CasesOpenCaseCommand(summary.id),
+    };
   }
 
   Future<void> _onRequested(
@@ -135,36 +142,32 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
     final caseId = item.caseId;
     final action = item.action;
 
-    if (item.kind == NowKind.intakeUnfinished || caseId == null) {
-      addUiCommand(const CasesOpenIntakeCommand());
-
-      return;
-    }
-
     switch (item.kind) {
-      case NowKind.responseOverdue || NowKind.appealRunning:
+      case CaseStateKind.overdue || CaseStateKind.appeal:
         // Пока дотягивается шаг плана, кнопка повода — в загрузке.
         emit(state.copyWith(openingCaseId: ValueWrapper(caseId)));
         await _openComplaint(caseId, action);
         if (!isClosed) {
           emit(state.copyWith(openingCaseId: const ValueWrapper(null)));
         }
-      case NowKind.stop || NowKind.missingData || NowKind.readyToSubmit:
+      case CaseStateKind.stop ||
+          CaseStateKind.needsFields ||
+          CaseStateKind.ready:
         final turnId = action?.turnId;
         addUiCommand(
           turnId == null
               ? CasesOpenCaseCommand(caseId)
               : CasesOpenPlanCommand(caseId: caseId, turnId: turnId),
         );
-      case NowKind.planStale:
+      case CaseStateKind.planStale:
         addUiCommand(
-          CasesOpenSituationCommand(
-            caseId: caseId,
-            caseTitle: item.caseTitle ?? '',
-          ),
+          CasesOpenSituationCommand(caseId: caseId, caseTitle: item.caseTitle),
         );
-      case NowKind.intakeUnfinished:
-        addUiCommand(const CasesOpenIntakeCommand());
+      // В «Сейчас» их нет (`NowPicker`) — на всякий случай S3.
+      case CaseStateKind.analyzing ||
+          CaseStateKind.awaitingReply ||
+          CaseStateKind.draft:
+        addUiCommand(CasesOpenCaseCommand(caseId));
     }
   }
 

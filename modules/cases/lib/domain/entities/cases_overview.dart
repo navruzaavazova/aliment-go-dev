@@ -10,7 +10,8 @@ class CasesOverview extends Equatable {
     required this.isGuest,
   });
 
-  /// В порядке сервера (новые сверху); анкета без дела — первой.
+  /// В порядке S2 (`CaseOrder`, SPEC AG-0030 §3): срочное сверху,
+  /// черновики в конце.
   final List<CaseListItem> cases;
   final NowSelection now;
   final bool isGuest;

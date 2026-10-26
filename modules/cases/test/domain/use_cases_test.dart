@@ -1,8 +1,8 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
+import 'package:cases/domain/entities/case_state.dart';
 import 'package:cases/domain/entities/complaint_target.dart';
-import 'package:cases/domain/entities/now_kind.dart';
 import 'package:cases/domain/usecases/load_case_hub_use_case.dart';
 import 'package:cases/domain/usecases/load_cases_use_case.dart';
 import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
@@ -52,7 +52,7 @@ void main() {
     tokensService = _MockTokensService();
     when(tokensService.hasLiveSession).thenAnswer((_) async => true);
     when(draftService.status).thenAnswer((_) async => null);
-    when(visitService.lastOpened).thenAnswer((_) async => {});
+    when(visitService.transferred).thenAnswer((_) async => {});
     when(() => visitService.retainOnly(any())).thenAnswer((_) async {});
     when(() => catalogRepository.get(ensureIds: any(named: 'ensureIds')))
         .thenAnswer((_) async => Catalog(version: '1', items: const []));
@@ -64,24 +64,43 @@ void main() {
       draftService: draftService,
       visitService: visitService,
       tokensService: tokensService,
+      clock: _FixedClock(),
     );
 
-    test('с сессией — список, черновик и отметки', () async {
+    test('с сессией — список, черновик и гостевые пометки', () async {
       when(caseRepository.listCases).thenAnswer(
         (_) async => [
           summary('a', kind: NextActionKind.missingData),
           summary('b', kind: NextActionKind.missingData),
         ],
       );
-      when(visitService.lastOpened)
-          .thenAnswer((_) async => {'b': DateTime.utc(2026, 10, 19)});
+      when(visitService.transferred).thenAnswer((_) async => {'b'});
 
       final result = await useCase().call(const EmptyUseCaseParams());
 
       final overview = result.successValue();
       expect(overview.cases, hasLength(2));
-      expect(overview.now.top?.caseId, 'b');
+      expect(overview.now.top?.caseId, 'a');
+      expect(
+        overview.cases.where((item) => item.isTransferred).single.summary?.id,
+        'b',
+      );
       expect(overview.isGuest, isFalse);
+    });
+
+    test('срок жалобы истёк — по часам, а не по серверу', () async {
+      when(caseRepository.listCases).thenAnswer(
+        (_) async => [
+          summary('a', action: appeal(dueAt: DateTime(2026, 10, 19))),
+        ],
+      );
+
+      final result = await useCase().call(const EmptyUseCaseParams());
+
+      expect(
+        result.successValue().cases.single.state.appealDeadline,
+        AppealDeadline.expired,
+      );
     });
 
     test('отметки удалённых дел выкидываются по списку сервера', () async {
@@ -102,8 +121,10 @@ void main() {
 
       final overview = result.successValue();
       expect(overview.isGuest, isTrue);
-      expect(overview.now.top?.kind, NowKind.intakeUnfinished);
+      expect(overview.cases.single.isLocalDraft, isTrue);
+      expect(overview.now.top, isNull);
       verifyNever(caseRepository.listCases);
+      verifyNever(visitService.transferred);
       verifyNever(() => visitService.retainOnly(any()));
     });
 

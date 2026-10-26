@@ -4,6 +4,7 @@ import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
 import 'package:cases/domain/usecases/start_new_case_use_case.dart';
 import 'package:cases/presentation/cases/bloc/cases_bloc.dart';
 import 'package:common_base/di.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:tokens/tokens.dart';
 
 /// DI списка дел S2. Скоуп — экрана.
@@ -25,6 +26,7 @@ class CasesDiModule extends BaseDiModule {
           draftService: getIt<LocalIntakeDraftService>(),
           visitService: getIt<CaseVisitService>(),
           tokensService: getIt<TokensService>(),
+          clock: const SystemAppClock(),
         ),
       )
       ..registerFactory(

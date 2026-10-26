@@ -7,6 +7,13 @@ abstract interface class CasesRouter {
   /// Хаб дела S3.
   void openCase(BuildContext context, {required String caseId});
 
+  /// Ожидание S6 идущего хода [turnId] — карточка «Идёт разбор» (D69).
+  void openTurn(
+    BuildContext context, {
+    required String caseId,
+    required String turnId,
+  });
+
   /// План S8 хода [turnId]: «Дозаполнить», «Скачать», «Что делать дальше».
   void openPlan(
     BuildContext context, {

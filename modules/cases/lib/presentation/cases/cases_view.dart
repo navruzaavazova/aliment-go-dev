@@ -4,10 +4,11 @@ import 'package:cases/domain/entities/case_list_item.dart';
 import 'package:cases/domain/entities/cases_overview.dart';
 import 'package:cases/domain/entities/now_item.dart';
 import 'package:cases/presentation/cases/bloc/cases_bloc.dart';
+import 'package:cases/presentation/cases/case_card_mapper.dart';
 import 'package:cases/presentation/cases/cases_sheet.dart';
 import 'package:cases/presentation/cases/cases_sheet_choice.dart';
 import 'package:cases/presentation/cases/now_texts.dart';
-import 'package:cases/presentation/widgets/case_pill_view.dart';
+import 'package:cases/presentation/widgets/case_state_pill.dart';
 import 'package:cases/presentation/widgets/on_return.dart';
 import 'package:cases/router/cases_router.dart';
 import 'package:common_base/bloc.dart';
@@ -15,11 +16,12 @@ import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// Список дел S2 (D68, «02 Дела», `start-2a…2d`): корень приложения при
-/// любом числе дел. Шапка «Мои дела», над списком — «Сейчас» с самым
-/// срочным действием, «ДЕЛА · N»: одно дело — полная карточка, 2+ —
-/// компактные; «Новое дело» в нижней панели — `secondary md50`, когда
-/// есть «Сейчас». Состояния: загрузка, пусто, «Нет связи», гость.
+/// Список дел S2 (D68, D69, «02 Дела», `start-2a…2d`, AG-0030 `s2-sorted`):
+/// корень приложения при любом числе дел. Шапка «Мои дела», над списком —
+/// «Сейчас» с самым срочным действием, «ДЕЛА · N» в порядке `CaseOrder`:
+/// одно дело — полная карточка, 2+ — компактные; «Новое дело» в нижней
+/// панели — `secondary md50`, когда есть «Сейчас». Баннера «План устарел»
+/// нет (SPEC §4). Состояния: загрузка, пусто, «Нет связи», гость.
 ///
 /// Возврат на экран и pull-to-refresh — тихий перезапрос.
 class CasesView extends StatefulWidget {
@@ -42,6 +44,8 @@ class _CasesViewState extends State<CasesView>
     switch (command) {
       case CasesOpenCaseCommand(:final caseId):
         router.openCase(context, caseId: caseId);
+      case CasesOpenTurnCommand(:final caseId, :final turnId):
+        router.openTurn(context, caseId: caseId, turnId: turnId);
       case CasesOpenPlanCommand(:final caseId, :final turnId):
         router.openPlan(context, caseId: caseId, turnId: turnId);
       case CasesOpenComplaintCommand(:final target):
@@ -291,7 +295,7 @@ class _List extends StatelessWidget {
             _Now(
               item: now,
               moreCount: overview.now.moreCount,
-              isOpening: now.caseId != null && now.caseId == openingCaseId,
+              isOpening: now.caseId == openingCaseId,
               onEvent: onEvent,
             ),
             const SizedBox(height: AlgLayout.screenGap),
@@ -328,6 +332,7 @@ class _Now extends StatelessWidget {
 
     return NowCard(
       tone: texts.tone,
+      icon: texts.icon,
       title: texts.title,
       text: texts.text,
       action: AppButton(
@@ -342,8 +347,8 @@ class _Now extends StatelessWidget {
   }
 }
 
-/// Карточка дела — минимум до AG-0030: заголовок и пилюля, подпись
-/// и прогресс пустые.
+/// Карточка дела во всех состояниях (AG-0030 SPEC §2): пилюля, подпись,
+/// счётчики; у полной — прогресс срока; у гостевого — пометка.
 class _Case extends StatelessWidget {
   const _Case({
     required this.item,
@@ -357,12 +362,23 @@ class _Case extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pill = item.pill;
+    final view = CaseCardMapper(
+      context.locale,
+      Localizations.localeOf(context),
+    ).map(item, isFull: !isCompact);
 
     return CaseCard(
-      title: item.summary?.title ?? context.locale.casesDraftTitle,
-      status: pill == null ? null : CasePillView(kind: pill),
+      eyebrow: view.eyebrow,
+      title: view.title,
+      subtitle: view.subtitle,
+      status: CaseStatePill.of(context, item.state),
+      counters: view.counters,
+      progress: view.progress,
+      metaStart: view.metaStart,
+      metaEnd: view.metaEnd,
       isCompact: isCompact,
+      isSubtitleError: view.hasError,
+      hasErrorBorder: view.hasError,
       onTap: () => onEvent(CasesCaseTapped(item)),
     );
   }

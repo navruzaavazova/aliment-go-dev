@@ -2,7 +2,7 @@ import 'package:cases/domain/entities/case_hub_data.dart';
 import 'package:cases/domain/fact_sections.dart';
 import 'package:cases/presentation/hub/bloc/case_hub_bloc.dart';
 import 'package:cases/presentation/hub/hub_texts.dart';
-import 'package:cases/presentation/widgets/case_pill_view.dart';
+import 'package:cases/presentation/widgets/case_state_pill.dart';
 import 'package:cases/presentation/widgets/on_return.dart';
 import 'package:cases/router/case_hub_router.dart';
 import 'package:common_base/bloc.dart';
@@ -219,7 +219,6 @@ class _Hub extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.locale;
     final facts = data.facts;
-    final pill = data.pill;
     final plan = data.plan;
     final documents = data.documents;
     final isStale = data.kind == CaseHubKind.stale;
@@ -241,7 +240,7 @@ class _Hub extends StatelessWidget {
         CaseSummaryCard(
           title: facts.debtor?.fullName ?? locale.casesHubDebtorUnknown,
           subtitle: HubTexts.debtorSubtitle(context, facts),
-          status: pill == null ? null : CasePillView(kind: pill),
+          status: CaseStatePill.of(context, data.state),
           metric: HubTexts.debtValue(context, facts),
           detail: HubTexts.enforcementValue(context, facts),
         ),

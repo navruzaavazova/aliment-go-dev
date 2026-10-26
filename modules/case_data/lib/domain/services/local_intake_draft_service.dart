@@ -27,6 +27,9 @@ abstract interface class LocalIntakeDraftService {
 class LocalIntakeDraft extends Equatable {
   const LocalIntakeDraft({required this.finished, this.step = 1, this.caseId});
 
+  /// Шагов в анкете (S4.1–S4.6) — «анкета N из 6».
+  static const int stepCount = 6;
+
   /// Все шаги анкеты пройдены.
   final bool finished;
 

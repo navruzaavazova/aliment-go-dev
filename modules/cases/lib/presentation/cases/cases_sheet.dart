@@ -5,9 +5,10 @@ import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// Шит «Требуют действия · N» (`start-2c`, D68): все дела с поводом по
-/// приоритету, первое — то, что в «Сейчас». У карточки — короткая подпись
-/// и кнопка действия; у первой кнопка основная, у остальных — `secondary`.
+/// Шит «Требуют действия · N» (`start-2c`, D68, D69): дела уровней 1–6
+/// в порядке списка, первое — то, что в «Сейчас». У карточки — главная
+/// строка подписи без должника (П-5) и кнопка действия; у первой кнопка
+/// основная, у остальных — `secondary`. Граница `error` — у «Срок вышел».
 class CasesSheet extends StatelessWidget {
   const CasesSheet({required this.items, super.key});
 
@@ -54,11 +55,11 @@ class _SheetCard extends StatelessWidget {
     final navigator = Navigator.of(context);
 
     return CaseCard(
-      title: item.caseTitle ?? context.locale.casesDraftTitle,
+      title: item.caseTitle,
       subtitle: texts.short,
       isCompact: true,
-      isSubtitleError: texts.isUrgent,
-      hasErrorBorder: texts.isUrgent,
+      isSubtitleError: texts.hasError,
+      hasErrorBorder: texts.hasError,
       action: AppButton(
         label: texts.action,
         onTap: () => navigator.pop(CasesSheetAction(item)),

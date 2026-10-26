@@ -36,6 +36,13 @@ class FakeCasesRouter implements CasesRouter {
       calls.add('case:$caseId');
 
   @override
+  void openTurn(
+    BuildContext context, {
+    required String caseId,
+    required String turnId,
+  }) => calls.add('turn:$caseId:$turnId');
+
+  @override
   void openPlan(
     BuildContext context, {
     required String caseId,

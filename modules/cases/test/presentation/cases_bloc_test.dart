@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:case_data/case_data.dart';
+import 'package:cases/domain/case_state_resolver.dart';
 import 'package:cases/domain/cases_builder.dart';
 import 'package:cases/domain/entities/case_list_item.dart';
 import 'package:cases/domain/entities/cases_overview.dart';
 import 'package:cases/domain/entities/complaint_target.dart';
 import 'package:cases/domain/entities/now_item.dart';
-import 'package:cases/domain/entities/now_kind.dart';
 import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
 import 'package:cases/presentation/cases/bloc/cases_bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -17,6 +17,7 @@ import '../support/cases_fixture.dart';
 import '../support/cases_harness.dart';
 
 void main() {
+  final today = DateTime(2026, 10, 20);
   late MockLoadCases load;
   late MockStartNewCase startNew;
   late MockResolveComplaint resolve;
@@ -25,9 +26,22 @@ void main() {
       CasesBuilder.build(
         cases: cases,
         draft: null,
-        lastOpened: const {},
+        transferred: const <String>{},
+        today: today,
         isGuest: isGuest,
       );
+
+  CaseListItem card(CaseSummary value, {LocalIntakeDraft? draft}) =>
+      CaseListItem(
+        summary: value,
+        state: CaseStateResolver.resolve(value, draft: draft, today: today),
+      );
+
+  NowItem now(CaseSummary value) {
+    final state = card(value).state;
+
+    return NowItem(summary: value, kind: state.kind!, state: state);
+  }
 
   setUpAll(() {
     registerFallbackValue(const EmptyUseCaseParams());
@@ -134,10 +148,14 @@ void main() {
 
     test('нужны данные — S8 хода плана', () async {
       final commands = await tap(
-        const NowItem(
-          kind: NowKind.missingData,
-          caseId: 'a',
-          action: NextAction(kind: NextActionKind.missingData, turnId: 't1'),
+        now(
+          summary(
+            'a',
+            action: const NextAction(
+              kind: NextActionKind.missingData,
+              turnId: 't1',
+            ),
+          ),
         ),
       );
 
@@ -147,10 +165,11 @@ void main() {
 
     test('stop — S8 хода стопа', () async {
       final commands = await tap(
-        const NowItem(
-          kind: NowKind.stop,
-          caseId: 'a',
-          action: NextAction(kind: NextActionKind.stop, turnId: 'stop'),
+        now(
+          summary(
+            'a',
+            action: const NextAction(kind: NextActionKind.stop, turnId: 'stop'),
+          ),
         ),
       );
 
@@ -159,11 +178,7 @@ void main() {
 
     test('без хода — S3 дела', () async {
       final commands = await tap(
-        const NowItem(
-          kind: NowKind.readyToSubmit,
-          caseId: 'a',
-          action: NextAction(kind: NextActionKind.readyToSubmit),
-        ),
+        now(summary('a', kind: NextActionKind.readyToSubmit)),
       );
 
       expect((commands.single as CasesOpenCaseCommand).caseId, 'a');
@@ -171,16 +186,13 @@ void main() {
 
     test('план устарел — S5', () async {
       final commands = await tap(
-        const NowItem(kind: NowKind.planStale, caseId: 'a', caseTitle: 'А'),
+        now(summary('a', kind: NextActionKind.planStale)),
       );
 
-      expect(commands.single, isA<CasesOpenSituationCommand>());
-    });
-
-    test('анкета — анкета', () async {
-      final commands = await tap(const NowItem(kind: NowKind.intakeUnfinished));
-
-      expect(commands.single, isA<CasesOpenIntakeCommand>());
+      expect(
+        (commands.single as CasesOpenSituationCommand).caseTitle,
+        'Дело a',
+      );
     });
 
     test('жалоба — цель от ResolveComplaintUseCase', () async {
@@ -197,13 +209,14 @@ void main() {
           .thenAnswer((_) async => Result.success(target));
 
       final commands = await tap(
-        const NowItem(
-          kind: NowKind.responseOverdue,
-          caseId: 'a',
-          action: NextAction(
-            kind: NextActionKind.responseOverdue,
-            templateId: 'complaint_osp_head',
-            inPlan: true,
+        now(
+          summary(
+            'a',
+            action: const NextAction(
+              kind: NextActionKind.responseOverdue,
+              templateId: 'complaint_osp_head',
+              inPlan: true,
+            ),
           ),
         ),
       );
@@ -212,46 +225,24 @@ void main() {
     });
   });
 
-  test(
-    'шит: карточка «Закончите анкету» у дела — S3, без дела — анкета',
-    () async {
-      final bloc = await opened(overview([summary('a')]));
-      final commands = record(bloc);
+  test('шит: карточка вне кнопки — S3 дела', () async {
+    final bloc = await opened(overview([summary('a')]));
+    final commands = record(bloc);
 
-      bloc
-        ..add(
-          const CasesNowCaseTapped(
-            NowItem(kind: NowKind.intakeUnfinished, caseId: 'a'),
-          ),
-        )
-        ..add(
-          const CasesNowCaseTapped(NowItem(kind: NowKind.intakeUnfinished)),
-        );
-      await pumpEventQueue();
+    bloc.add(
+      CasesNowCaseTapped(now(summary('a', kind: NextActionKind.missingData))),
+    );
+    await pumpEventQueue();
 
-      expect((commands.first as CasesOpenCaseCommand).caseId, 'a');
-      expect(commands.last, isA<CasesOpenIntakeCommand>());
-    },
-  );
+    expect((commands.single as CasesOpenCaseCommand).caseId, 'a');
+  });
 
   test('жалоба: пока дотягивается план, кнопка дела в загрузке', () async {
     final pending = Completer<Result<AppFailure, ComplaintTarget>>();
     when(() => resolve(any())).thenAnswer((_) => pending.future);
     final bloc = await opened(overview([summary('a')]));
 
-    bloc.add(
-      const CasesNowActionTapped(
-        NowItem(
-          kind: NowKind.appealRunning,
-          caseId: 'a',
-          action: NextAction(
-            kind: NextActionKind.appealRunning,
-            templateId: 'complaint_osp_head',
-            inPlan: true,
-          ),
-        ),
-      ),
-    );
+    bloc.add(CasesNowActionTapped(now(summary('a', action: appeal()))));
     await pumpEventQueue();
     expect(bloc.state.openingCaseId, 'a');
 
@@ -279,17 +270,69 @@ void main() {
     expect((commands.single as CasesShowSheetCommand).items, hasLength(2));
   });
 
-  test('карточка дела — S3, анкета без дела — анкета', () async {
-    final bloc = await opened(overview([summary('a')]));
-    final commands = record(bloc);
+  group('карточка дела', () {
+    Future<CasesCommand> tap(CaseListItem item) async {
+      final bloc = await opened(overview([summary('a')]));
+      final commands = record(bloc);
+      bloc.add(CasesCaseTapped(item));
+      await pumpEventQueue();
 
-    bloc
-      ..add(CasesCaseTapped(CaseListItem(summary: summary('a'))))
-      ..add(const CasesCaseTapped(CaseListItem.localDraft()));
-    await pumpEventQueue();
+      return commands.single;
+    }
 
-    expect(commands.first, isA<CasesOpenCaseCommand>());
-    expect(commands.last, isA<CasesOpenIntakeCommand>());
+    test('любое состояние — S3', () async {
+      for (final value in [
+        summary('a', kind: NextActionKind.responseOverdue),
+        summary('a', kind: NextActionKind.missingData),
+        summary('a', digest: digest(awaitingReply: 1)),
+      ]) {
+        expect((await tap(card(value)) as CasesOpenCaseCommand).caseId, 'a');
+      }
+    });
+
+    test('идёт разбор — S6 хода (Д-93)', () async {
+      final command = await tap(
+        card(summary('a', activeTurnId: 'turn-2')),
+      ) as CasesOpenTurnCommand;
+
+      expect((command.caseId, command.turnId), ('a', 'turn-2'));
+    });
+
+    test('черновик с анкетой на устройстве — анкета', () async {
+      final command = await tap(
+        card(
+          summary('a', status: CaseStatus.draft),
+          draft: const LocalIntakeDraft(finished: false, caseId: 'a'),
+        ),
+      );
+
+      expect(command, isA<CasesOpenIntakeCommand>());
+    });
+
+    test('черновик с другого устройства и «плана нет» — S3 (Д-98)', () async {
+      expect(
+        await tap(card(summary('a', status: CaseStatus.draft))),
+        isA<CasesOpenCaseCommand>(),
+      );
+      expect(
+        await tap(
+          card(
+            summary('a', status: CaseStatus.draft),
+            draft: const LocalIntakeDraft(finished: true, caseId: 'a'),
+          ),
+        ),
+        isA<CasesOpenCaseCommand>(),
+      );
+    });
+
+    test('анкета без дела — анкета', () async {
+      expect(
+        await tap(
+          CaseListItem.localDraft(const LocalIntakeDraft(finished: false)),
+        ),
+        isA<CasesOpenIntakeCommand>(),
+      );
+    });
   });
 
   group('«Новое дело»', () {
