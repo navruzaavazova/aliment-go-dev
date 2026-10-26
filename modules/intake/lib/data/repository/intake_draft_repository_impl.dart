@@ -58,7 +58,15 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
   Future<IntakeDraft?> read() async => (await _readValid())?.draft;
 
   @override
-  Future<(IntakeDraft, IntakeSyncState)?> readForSync() async {
+  Future<(IntakeDraft, IntakeSyncState)?> readForSync({
+    bool strict = false,
+  }) async {
+    if (strict) {
+      final unreadable = (await _load()).unreadable;
+      if (unreadable != null) {
+        throw IntakeDraftNotReadFailure(cause: unreadable);
+      }
+    }
     final envelope = await _readValid();
 
     return envelope == null ? null : (envelope.draft, envelope.sync);
@@ -108,6 +116,13 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
   @override
   Future<void> markCreateSent({required String idempotencyKey}) =>
       _updateSync(idempotencyKey, (sync) => sync.copyWith(createSent: true));
+
+  @override
+  Future<void> markStartedAsGuest({required String idempotencyKey}) =>
+      _updateSync(
+        idempotencyKey,
+        (sync) => sync.copyWith(startedAsGuest: true),
+      );
 
   @override
   Future<void> markSent({

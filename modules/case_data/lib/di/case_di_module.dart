@@ -1,13 +1,19 @@
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/data_source/documents_remote_data_source.dart';
+import 'package:case_data/data/data_source/plan_remote_data_source.dart';
 import 'package:case_data/data/data_source/turns_remote_data_source.dart';
 import 'package:case_data/data/repository/case_repository_impl.dart';
 import 'package:case_data/data/repository/document_repository_impl.dart';
+import 'package:case_data/data/repository/plan_repository_impl.dart';
 import 'package:case_data/data/repository/turn_repository_impl.dart';
+import 'package:case_data/data/service/case_visit_service_impl.dart';
 import 'package:case_data/domain/repository_interfaces/case_repository.dart';
 import 'package:case_data/domain/repository_interfaces/document_repository.dart';
+import 'package:case_data/domain/repository_interfaces/plan_repository.dart';
 import 'package:case_data/domain/repository_interfaces/turn_repository.dart';
+import 'package:case_data/domain/services/case_visit_service.dart';
 import 'package:common_base/di.dart';
+import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:network/network.dart';
 
@@ -16,7 +22,8 @@ import 'package:network/network.dart';
 /// любой фичи (D51). Регистрации — фабрики без состояния.
 ///
 /// Из корневого скоупа берётся `RestClientService` с `AuthInterceptor`:
-/// эндпоинты `cases`, `turns` и `documents` требуют токен.
+/// эндпоинты `cases`, `turns`, `plan` и `documents` требуют токен.
+/// Отметки «последнее открытое» — в `LocalStorage` корня (D68).
 class CaseDiModule extends BaseDiModule {
   const CaseDiModule();
 
@@ -51,6 +58,23 @@ class CaseDiModule extends BaseDiModule {
         () => DocumentRepositoryImpl(
           remoteDataSource: getIt<DocumentsRemoteDataSource>(),
           fileDownloader: getIt<FileDownloader>(),
+        ),
+      )
+      ..registerFactory<PlanRemoteDataSource>(
+        () => PlanRemoteDataSourceImpl(restClient: getIt<RestClientService>()),
+      )
+      ..registerFactory<PlanRepository>(
+        () =>
+            PlanRepositoryImpl(remoteDataSource: getIt<PlanRemoteDataSource>()),
+      )
+      ///
+      /// Device
+      // Одиночка: очередь записей отметок — у экземпляра.
+      ..registerLazySingleton<CaseVisitService>(
+        () => CaseVisitServiceImpl(
+          localStorage: getIt<LocalStorage>(),
+          clock: const SystemAppClock(),
+          logger: getIt<Logger>(),
         ),
       );
   }

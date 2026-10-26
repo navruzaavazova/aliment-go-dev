@@ -1548,18 +1548,6 @@
   "@intakeSubmissionEssenceTextHint": {
     "description": "S4.5b (AG-0026): плейсхолдер поля текста сути при «Иное», у справки и уведомления (D67), до 300 символов. Черновик — ⏳ Q55."
   },
-  "stubCasesTitle": "Здесь появятся ваши дела",
-  "@stubCasesTitle": {
-    "description": "Заголовок заглушки списка дел S2 до появления фичи cases. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
-  },
-  "stubCasesText": "Заполните анкету — приложение предложит план шагов и подготовит документы",
-  "@stubCasesText": {
-    "description": "Пояснение заглушки списка дел S2. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
-  },
-  "stubCasesAction": "Заполнить анкету",
-  "@stubCasesAction": {
-    "description": "Действие заглушки списка дел S2 — ведёт в анкету через гвард входа. Черновик — ⏳ Q24 (5). TODO: удалить вместе с заглушкой."
-  },
   "situationTitle": "Опишите ситуацию",
   "@situationTitle": {
     "description": "S5 (SPEC модуля 04 §3): заголовок шапки."
@@ -1725,18 +1713,6 @@
   "@questionsFieldOptional": {
     "description": "S7: подпись необязательного поля карточки «поля»; label — подпись из банка вопросов (D66).",
     "placeholders": {"label": {"type": "String"}}
-  },
-  "stubCaseHubTitle": "Дело",
-  "@stubCaseHubTitle": {
-    "description": "Заглушка хаба дела S3 — куда ведут выходы S6. Черновик. TODO: удалить с приходом фичи дел."
-  },
-  "stubCaseHubText": "Экран дела появится вместе со списком дел",
-  "@stubCaseHubText": {
-    "description": "Заглушка S3 — пояснение. Черновик. TODO: удалить с приходом фичи дел."
-  },
-  "stubBackToCases": "К списку дел",
-  "@stubBackToCases": {
-    "description": "Выход заглушек S3, S7 и S8 — на список дел: пустое состояние без выхода — дефект. Черновик."
   },
   "planAlgorithmBase": "Пристав бездействует",
   "@planAlgorithmBase": {
@@ -2775,5 +2751,927 @@
   "documentSubmissionsOpen": "Открыть",
   "@documentSubmissionsOpen": {
     "description": "S9-submitted: действие плашки «Мои подачи»."
+  },
+  "casesTitle": "Мои дела",
+  "@casesTitle": {
+    "description": "S2 (AG-0029): заголовок корневого экрана."
+  },
+  "casesNowCaps": "Сейчас",
+  "@casesNowCaps": {
+    "description": "S2 (AG-0029): капс над карточкой «Сейчас». В sentence case — капсом его делает SectionCaps."
+  },
+  "casesListCaps": "Дела",
+  "@casesListCaps": {
+    "description": "S2 (AG-0029): капс над списком дел, счётчик добавляет SectionCaps — «ДЕЛА · 3»."
+  },
+  "casesNewCase": "Новое дело",
+  "@casesNewCase": {
+    "description": "S2 (AG-0029): кнопка в нижней панели."
+  },
+  "casesDraftTitle": "Новое дело",
+  "@casesDraftTitle": {
+    "description": "S2 (AG-0029): заголовок карточки анкеты, по которой дело ещё не создано."
+  },
+  "casesEmptyTitle": "Пока нет ни одного дела",
+  "@casesEmptyTitle": {
+    "description": "S2 пусто (AG-0029, «02 Дела»): заголовок."
+  },
+  "casesEmptyText": "Заведите дело: короткая анкета, описание ситуации — и через минуту у вас план с документами.",
+  "@casesEmptyText": {
+    "description": "S2 пусто (AG-0029, «02 Дела»): текст."
+  },
+  "casesEmptyAction": "Завести первое дело",
+  "@casesEmptyAction": {
+    "description": "S2 пусто (AG-0029, «02 Дела»): действие, ведёт в анкету."
+  },
+  "casesRequirementsTitle": "Что понадобится",
+  "@casesRequirementsTitle": {
+    "description": "S2 пусто (AG-0029): заголовок карточки. В sentence case — капсом его делает карточка."
+  },
+  "casesRequirementWrit": "Исполнительный лист или судебный приказ",
+  "@casesRequirementWrit": {
+    "description": "S2 пусто (AG-0029): строка карточки «Что понадобится»."
+  },
+  "casesRequirementDebtor": "ФИО и дата рождения должника",
+  "@casesRequirementDebtor": {
+    "description": "S2 пусто (AG-0029): строка карточки «Что понадобится»."
+  },
+  "casesRequirementCase": "Номер производства, если возбуждено",
+  "@casesRequirementCase": {
+    "description": "S2 пусто (AG-0029): строка карточки «Что понадобится»."
+  },
+  "casesOfflineTitle": "Нет связи",
+  "@casesOfflineTitle": {
+    "description": "S2 (AG-0029): нет сети или 5xx, кэша нет — заголовок."
+  },
+  "casesOfflineText": "Дела загрузятся, когда интернет вернётся.",
+  "@casesOfflineText": {
+    "description": "S2 (AG-0029): нет сети или 5xx — текст. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesStartFailedToast": "Не удалось начать новое дело. Попробуйте ещё раз",
+  "@casesStartFailedToast": {
+    "description": "S2 (AG-0029): «Новое дело» — законченную анкету не удалось дослать (сервер, хранилище). Нет сети — commonNoConnection. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesJoin": "{first} · {second}",
+  "@casesJoin": {
+    "description": "S2, S3 (AG-0029): две части подписи через точку.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "casesPillProcessing": "Идёт разбор",
+  "@casesPillProcessing": {
+    "description": "Пилюля карточки дела (AG-0030, Д-93): идёт ход модели."
+  },
+  "casesPillOverdue": "Срок вышел",
+  "@casesPillOverdue": {
+    "description": "Пилюля карточки дела (AG-0029, start-2b): срок ответа вышел."
+  },
+  "casesPillMissingData": "Нужны данные",
+  "@casesPillMissingData": {
+    "description": "Пилюля карточки дела (AG-0029, start-2a)."
+  },
+  "casesPillReady": "К подаче",
+  "@casesPillReady": {
+    "description": "Пилюля карточки дела (AG-0030 SPEC §1 #5): документы готовы, не поданы."
+  },
+  "casesPillStale": "План устарел",
+  "@casesPillStale": {
+    "description": "Пилюля карточки дела (AG-0029, S3 «план устарел»)."
+  },
+  "casesPillDraft": "Черновик",
+  "@casesPillDraft": {
+    "description": "Пилюля карточки дела (AG-0029, start-2d)."
+  },
+  "casesNowOverdueTitle": "Пристав не ответил в срок",
+  "@casesNowOverdueTitle": {
+    "description": "«Сейчас» (AG-0029, start-2b): срок ответа вышел — заголовок."
+  },
+  "casesPillRefusal": "Отказ",
+  "@casesPillRefusal": {
+    "description": "Пилюля карточки дела (AG-0030 SPEC §1 #2): ответ-выход — отказ, в том числе по 157 УК и с истёкшим сроком жалобы."
+  },
+  "casesPillRuling": "Определение",
+  "@casesPillRuling": {
+    "description": "Пилюля карточки дела (AG-0030 SPEC §1 #2, Д-96 а): мотивированное определение."
+  },
+  "casesPillFormalReply": "Отписка",
+  "@casesPillFormalReply": {
+    "description": "Пилюля карточки дела (AG-0030 SPEC §1 #2, Д-96 б): отписка, справка, уведомление."
+  },
+  "casesPillLawyer": "Нужен юрист",
+  "@casesPillLawyer": {
+    "description": "Пилюля карточки дела (AG-0030 SPEC §1 #3): последний ход — stop."
+  },
+  "casesPillWaiting": "Ждём ответ",
+  "@casesPillWaiting": {
+    "description": "Пилюля карточки дела (AG-0030 SPEC §1 #7): WaitBadge — ждём ответа по подачам."
+  },
+  "casesGuestMark": "Последнее изменённое",
+  "@casesGuestMark": {
+    "description": "Карточка дела (AG-0030 SPEC §2.1): дело перенесено из гостевого режима, до первого открытия. Капс рисует карточка."
+  },
+  "casesLineOverdue": "ответа нет с {date}",
+  "@casesLineOverdue": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): срок вышел.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "30 сентября"
+      }
+    }
+  },
+  "casesLineOverdueNoDate": "срок ответа вышел",
+  "@casesLineOverdueNoDate": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): срок вышел, даты нет. Текст AG-0029 (шит) — черновик, ⏳ Q61."
+  },
+  "casesLineAppeal": "жалобу до {date}",
+  "@casesLineAppeal": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): отказ, срок жалобы идёт; мета полной карточки у отказа и определения (Д-96 а).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "22 октября"
+      }
+    }
+  },
+  "casesLineRuling": "жалобу в суд до {date}",
+  "@casesLineRuling": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-96 а): определение.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15 октября"
+      }
+    }
+  },
+  "casesLineFormalReplyInPlan": "жалоба добавлена в план",
+  "@casesLineFormalReplyInPlan": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): отписка, справка, уведомление — жалоба в плане."
+  },
+  "casesLineFormalReplyNotInPlan": "можно обжаловать",
+  "@casesLineFormalReplyNotInPlan": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-96 г): отписка, справка, уведомление — жалобы нет в плане."
+  },
+  "casesLineAppealNoDeadline": "жалоба без срока",
+  "@casesLineAppealNoDeadline": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК. ⚖ сверить с клиентом, ⏳ Q60 К-5."
+  },
+  "casesLineAppealExpired": "срок жалобы истёк {date}",
+  "@casesLineAppealExpired": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-97): срок жалобы истёк. ⚖ ⏳ Q60 К-5.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "30 сентября"
+      }
+    }
+  },
+  "casesLineStop": "дальше нужен юрист",
+  "@casesLineStop": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): stop."
+  },
+  "casesLineMissing": "{count, plural, one{{count} документ ждёт данных} few{{count} документа ждут данных} many{{count} документов ждут данных} other{{count} документа ждут данных}}",
+  "@casesLineMissing": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-99): нужны данные.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesLineMissingNoCount": "документы ждут данных",
+  "@casesLineMissingNoCount": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): нужны данные, числа нет. Текст AG-0029 — черновик, ⏳ Q61."
+  },
+  "casesLineReady": "{count, plural, one{{count} документ не подан} few{{count} документа не поданы} many{{count} документов не поданы} other{{count} документа не поданы}}",
+  "@casesLineReady": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-99): к подаче.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesLineReadyNoCount": "документы не поданы",
+  "@casesLineReadyNoCount": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): к подаче, числа нет. Черновик по SPEC §5, ⏳ Q63."
+  },
+  "casesLineStale": "факты изменились {date}",
+  "@casesLineStale": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): план устарел.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18 сентября"
+      }
+    }
+  },
+  "casesLineAnalyzing": "собираем план",
+  "@casesLineAnalyzing": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-93): идёт разбор."
+  },
+  "casesLineAwaiting": "ответ до {date}",
+  "@casesLineAwaiting": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): ждём ответ — ближайший срок; мета полной карточки.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 октября"
+      }
+    }
+  },
+  "casesLineInTransit": "{count, plural, =1{письмо в пути · срок не идёт} other{письма в пути · срок не идёт}}",
+  "@casesLineInTransit": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-101): ждём ответ, все подачи в пути; count — подачи в ожидании.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesLineDraftStep": "анкета {step} из {total} · плана нет",
+  "@casesLineDraftStep": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): черновик, анкета на устройстве.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "casesLineDraftElsewhere": "анкета на другом устройстве · плана нет",
+  "@casesLineDraftElsewhere": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5, Д-98): черновик без анкеты на этом устройстве."
+  },
+  "casesLineDraftNoPlan": "плана нет",
+  "@casesLineDraftNoPlan": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5): анкета закончена, плана и хода нет. Черновик, ⏳ Q63 Д-102."
+  },
+  "casesLineSubmissions": "{count, plural, one{{count} подача} few{{count} подачи} many{{count} подач} other{{count} подачи}}",
+  "@casesLineSubmissions": {
+    "description": "Подпись карточки дела после «{должник} ·» (AG-0030 SPEC §5 §2, Д-94): полная карточка ждём ответ и выход — «{должник} · N подач».",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesCounterAppeals": "{count, plural, one{{count} жалоба} few{{count} жалобы} many{{count} жалоб} other{{count} жалобы}}",
+  "@casesCounterAppeals": {
+    "description": "Пилюля-счётчик карточки дела (AG-0030 SPEC §2, Д-95), капс рисует пилюля: выходы без поданной жалобы.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesCounterMissing": "{count, plural, one{{count} ждёт данных} few{{count} ждут данных} many{{count} ждут данных} other{{count} ждут данных}}",
+  "@casesCounterMissing": {
+    "description": "Пилюля-счётчик карточки дела (AG-0030 SPEC §2, Д-95), капс рисует пилюля: документы ждут данных.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesCounterReady": "{count} к подаче",
+  "@casesCounterReady": {
+    "description": "Пилюля-счётчик карточки дела (AG-0030 SPEC §2, Д-95), капс рисует пилюля: готовые документы не поданы.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesCounterAwaiting": "{count, plural, one{{count} ждёт ответа} few{{count} ждут ответа} many{{count} ждут ответа} other{{count} ждут ответа}}",
+  "@casesCounterAwaiting": {
+    "description": "Пилюля-счётчик карточки дела (AG-0030 SPEC §2, Д-95), капс рисует пилюля: подачи ждут ответа.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesNowOverdueText": "{subject}. Срок вышел {date} — можно жаловаться начальнику ОСП.",
+  "@casesNowOverdueText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5): срок вышел — текст; subject — дело · должник.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      },
+      "date": {
+        "type": "String",
+        "example": "30 сентября"
+      }
+    }
+  },
+  "casesNowOverdueTextNoDate": "{subject}. Срок ответа вышел — можно жаловаться начальнику ОСП.",
+  "@casesNowOverdueTextNoDate": {
+    "description": "«Сейчас» (AG-0030 SPEC §5): срок вышел, даты нет — текст.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      }
+    }
+  },
+  "casesNowRefusalTitle": "Пришёл отказ — жалобу до {date}",
+  "@casesNowRefusalTitle": {
+    "description": "«Сейчас» (AG-0030 SPEC §5): отказ, срок жалобы идёт — заголовок.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "22 октября"
+      }
+    }
+  },
+  "casesNowRefusalText": "{subject}. Жалоба на отказ — в течение 10 рабочих дней.",
+  "@casesNowRefusalText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5): отказ — текст.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      }
+    }
+  },
+  "casesNowRulingTitle": "Пришло определение — жалобу в суд до {date}",
+  "@casesNowRulingTitle": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — заголовок.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "15 октября"
+      }
+    }
+  },
+  "casesNowRulingText": "{subject}. Срок в сутках, выходные считаются.",
+  "@casesNowRulingText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — текст.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      }
+    }
+  },
+  "casesNowFormalReplyTitle": "Пришла отписка",
+  "@casesNowFormalReplyTitle": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка, справка, уведомление — заголовок."
+  },
+  "casesNowFormalReplyText": "{subject}. Отписка — основание для жалобы начальнику ОСП.",
+  "@casesNowFormalReplyText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка — текст.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      }
+    }
+  },
+  "casesNowNoDeadlineTitle": "Пришёл отказ",
+  "@casesNowNoDeadlineTitle": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК без срока — заголовок."
+  },
+  "casesNowNoDeadlineText": "{subject}. Обжаловать можно в любое время — прокурору или в суд.",
+  "@casesNowNoDeadlineText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      }
+    }
+  },
+  "casesNowExpiredTitle": "Срок жалобы истёк {date}",
+  "@casesNowExpiredTitle": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — заголовок.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "30 сентября"
+      }
+    }
+  },
+  "casesNowExpiredText": "{subject}. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.",
+  "@casesNowExpiredText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      }
+    }
+  },
+  "casesNowInPlan": "Документ добавлен в план.",
+  "@casesNowInPlan": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 г): выход есть в плане — последняя фраза текста."
+  },
+  "casesNowLawyerTitle": "Дальше — с юристом",
+  "@casesNowLawyerTitle": {
+    "description": "«Сейчас» (AG-0030 SPEC §5): stop — заголовок."
+  },
+  "casesNowLawyerText": "{subject}. Ситуация выходит за рамки плана. Покажем, к кому обратиться.",
+  "@casesNowLawyerText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5): stop — текст.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      }
+    }
+  },
+  "casesNowSubject": "{subject}.",
+  "@casesNowSubject": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-99): нужны данные при 0 готовых — текст без второй фразы.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      }
+    }
+  },
+  "casesNowMissingReady": "{count, plural, one{{count} документ уже готов.} few{{count} документа уже готовы.} many{{count} документов уже готовы.} other{{count} документа уже готовы.}}",
+  "@casesNowMissingReady": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-99): нужны данные — вторая фраза, при 0 опускается.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesNowSubmitTitle": "{count, plural, one{Подайте {count} готовый документ} few{Подайте {count} готовых документа} many{Подайте {count} готовых документов} other{Подайте {count} готовых документа}}",
+  "@casesNowSubmitTitle": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-99): к подаче — заголовок.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesNowSubmitText": "{subject}. Скачайте, подайте и отметьте дату — с неё начнём считать срок.",
+  "@casesNowSubmitText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5): к подаче — текст.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      }
+    }
+  },
+  "casesNowUpdateTitle": "Обновите план",
+  "@casesNowUpdateTitle": {
+    "description": "«Сейчас» (AG-0030 SPEC §5): план устарел — заголовок."
+  },
+  "casesNowUpdateText": "{subject}. Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.",
+  "@casesNowUpdateText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5): план устарел — текст.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Пристав бездействует · Иванов П. А."
+      },
+      "date": {
+        "type": "String",
+        "example": "18 сентября"
+      }
+    }
+  },
+  "casesNowMissingTitle": "{count, plural, one{Дозаполните {count} документ} few{Дозаполните {count} документа} many{Дозаполните {count} документов} other{Дозаполните {count} документа}}",
+  "@casesNowMissingTitle": {
+    "description": "«Сейчас» (AG-0029, start-2a): документы ждут данных — заголовок. В макете — «…и подайте комплекс»: зависит от плана.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesNowMissingTitleNoCount": "Дозаполните документы",
+  "@casesNowMissingTitleNoCount": {
+    "description": "«Сейчас» (AG-0029): документы ждут данных, число неизвестно — заголовок. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesNowReadyTitleNoCount": "Документы готовы к подаче",
+  "@casesNowReadyTitleNoCount": {
+    "description": "«Сейчас» (AG-0029): документы готовы, число неизвестно — заголовок. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesNowMore": "{count, plural, one{Ещё {count} дело требует действия} few{Ещё {count} дела требуют действия} many{Ещё {count} дел требуют действия} other{Ещё {count} дела требуют действия}}",
+  "@casesNowMore": {
+    "description": "«Сейчас» (AG-0029, start-2b): строка под кнопкой, открывает шит.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesActionComplaint": "Открыть жалобу",
+  "@casesActionComplaint": {
+    "description": "«Сейчас» и шит (AG-0029): кнопка — S9 жалобы."
+  },
+  "casesActionStop": "Что делать дальше",
+  "@casesActionStop": {
+    "description": "«Сейчас» и шит (AG-0029, SPEC §3 п. 3): кнопка — S8 stop."
+  },
+  "casesActionFillIn": "Дозаполнить",
+  "@casesActionFillIn": {
+    "description": "«Сейчас» и шит (AG-0029): кнопка — S8."
+  },
+  "casesActionDownload": "Скачать",
+  "@casesActionDownload": {
+    "description": "«Сейчас» и шит (AG-0029, SPEC §3 п. 5): кнопка — S8."
+  },
+  "casesActionUpdatePlan": "Обновить план",
+  "@casesActionUpdatePlan": {
+    "description": "«Сейчас» и шит (AG-0029, SPEC §3 п. 6): кнопка — S5."
+  },
+  "casesSheetTitle": "Требуют действия · {count}",
+  "@casesSheetTitle": {
+    "description": "Шит «Ещё N дел» (AG-0029, start-2c): заголовок.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesHubSubtitlePlan": "план от {date}",
+  "@casesHubSubtitlePlan": {
+    "description": "S3 (AG-0029, «02 Дела»): подзаголовок шапки — дата плана.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18 сентября"
+      }
+    }
+  },
+  "casesHubSubtitleDraft": "черновик",
+  "@casesHubSubtitleDraft": {
+    "description": "S3 (AG-0029, «02 Дела»): подзаголовок шапки — плана нет."
+  },
+  "casesHubSubtitleStop": "разбор остановлен",
+  "@casesHubSubtitleStop": {
+    "description": "S3 (AG-0029): подзаголовок шапки — stop. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubDebtorUnknown": "Должник не указан",
+  "@casesHubDebtorUnknown": {
+    "description": "S3 (AG-0029): сводка — ФИО должника нет. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubDebtorBorn": "род. {date}",
+  "@casesHubDebtorBorn": {
+    "description": "S3 (AG-0029, «02 Дела»): сводка — дата рождения должника.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "casesRubles": "{amount} ₽",
+  "@casesRubles": {
+    "description": "S3 (AG-0029): сумма в рублях, цифры с пробелами.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "casesHubDebtAt": "долг на {date}",
+  "@casesHubDebtAt": {
+    "description": "S3 (AG-0029, «02 Дела»): подпись суммы долга с датой расчёта.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "casesHubDebt": "долг",
+  "@casesHubDebt": {
+    "description": "S3 (AG-0029): подпись суммы долга без даты. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubDebtUnknown": "долг не рассчитан",
+  "@casesHubDebtUnknown": {
+    "description": "S3 черновик (AG-0029, «02 Дела»): подпись «—» вместо суммы."
+  },
+  "casesHubIpNumber": "№ {number}",
+  "@casesHubIpNumber": {
+    "description": "S3 (AG-0029, «02 Дела»): номер производства.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "casesHubWritFrom": "{type} от {date}",
+  "@casesHubWritFrom": {
+    "description": "S3 (AG-0029, «02 Дела»): исполнительный документ с датой.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "casesEnforcementActive": "ИП возбуждено",
+  "@casesEnforcementActive": {
+    "description": "S3 (AG-0029, «02 Дела»): статус производства."
+  },
+  "casesEnforcementNotOpened": "ИП не возбуждено",
+  "@casesEnforcementNotOpened": {
+    "description": "S3 (AG-0029, «02 Дела»): статус производства."
+  },
+  "casesEnforcementClosed": "ИП окончено",
+  "@casesEnforcementClosed": {
+    "description": "S3 (AG-0029): статус производства. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesEnforcementUnknown": "Статус ИП неизвестен",
+  "@casesEnforcementUnknown": {
+    "description": "S3 (AG-0029): статус производства — «не знаю» или не заполнен. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesWritList": "Исполнительный лист",
+  "@casesWritList": {
+    "description": "S3 (AG-0029): вид исполнительного документа (лист → court_decision, Q28)."
+  },
+  "casesWritOrder": "Судебный приказ",
+  "@casesWritOrder": {
+    "description": "S3 (AG-0029): вид исполнительного документа."
+  },
+  "casesHubPlanCaps": "Текущий план",
+  "@casesHubPlanCaps": {
+    "description": "S3 (AG-0029, «02 Дела»): капс секции."
+  },
+  "casesHubSteps": "{count, plural, one{шаг} few{шага} many{шагов} other{шага}}",
+  "@casesHubSteps": {
+    "description": "S3 (AG-0029): подпись числа шагов в метрике.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesHubDocuments": "{count, plural, one{документ} few{документа} many{документов} other{документа}}",
+  "@casesHubDocuments": {
+    "description": "S3 (AG-0029): подпись числа документов в метрике.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesHubNearest": "ближайший срок",
+  "@casesHubNearest": {
+    "description": "S3 (AG-0029, «02 Дела»): подпись метрики."
+  },
+  "casesHubOpenPlan": "Открыть план",
+  "@casesHubOpenPlan": {
+    "description": "S3 (AG-0029, «02 Дела»): строка-переход на S8."
+  },
+  "casesHubPlanMeta": "версия {version} · {date}",
+  "@casesHubPlanMeta": {
+    "description": "S3 (AG-0029, «02 Дела»): мета строки «Открыть план».",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "casesHubOpenOldPlan": "Открыть прежний план",
+  "@casesHubOpenOldPlan": {
+    "description": "S3 план устарел (AG-0029, «02 Дела»): строка-переход на S8."
+  },
+  "casesHubPlanVersion": "версия {version}",
+  "@casesHubPlanVersion": {
+    "description": "S3 план устарел (AG-0029): мета строки.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "casesHubStaleBanner": "Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.",
+  "@casesHubStaleBanner": {
+    "description": "S3 план устарел (AG-0029, «02 Дела»): плашка. Дата — последнее изменение дела.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "casesHubStaleBannerAction": "Обновить",
+  "@casesHubStaleBannerAction": {
+    "description": "S3 план устарел (AG-0029): действие плашки — S5."
+  },
+  "casesHubDocumentsCaps": "Документы",
+  "@casesHubDocumentsCaps": {
+    "description": "S3 (AG-0029): капс секции, счётчик добавляет SectionCaps."
+  },
+  "casesHubReady": "готовы",
+  "@casesHubReady": {
+    "description": "S3 (AG-0029, «02 Дела»): счётчик документов."
+  },
+  "casesHubMissing": "нужны данные",
+  "@casesHubMissing": {
+    "description": "S3 (AG-0029, «02 Дела»): счётчик документов."
+  },
+  "casesHubAllDocuments": "Все документы",
+  "@casesHubAllDocuments": {
+    "description": "S3 (AG-0029): строка-переход на S8 (S3.D нет, Д-87)."
+  },
+  "casesHubNoPlanTitle": "Плана пока нет",
+  "@casesHubNoPlanTitle": {
+    "description": "S3 черновик (AG-0029, «02 Дела»): карточка-призыв."
+  },
+  "casesHubNoPlanText": "Опишите, что происходит, — через минуту будет план с документами.",
+  "@casesHubNoPlanText": {
+    "description": "S3 черновик (AG-0029, «02 Дела»): текст карточки-призыва."
+  },
+  "casesHubStopTitle": "Разбор остановлен",
+  "@casesHubStopTitle": {
+    "description": "S3 stop (AG-0029): карточка-призыв. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubStopText": "План по этой ситуации не собран. Посмотрите, что делать дальше.",
+  "@casesHubStopText": {
+    "description": "S3 stop (AG-0029): текст карточки-призыва. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubSituationChanged": "Ситуация изменилась",
+  "@casesHubSituationChanged": {
+    "description": "S3 план есть (AG-0029, «02 Дела»): главная кнопка — S5."
+  },
+  "casesHubSituationCaption": "Расскажите, что изменилось — план пересоберём под новые факты",
+  "@casesHubSituationCaption": {
+    "description": "S3 план есть (AG-0029, «02 Дела»): подсказка под главной кнопкой."
+  },
+  "casesHubDescribe": "Описать ситуацию",
+  "@casesHubDescribe": {
+    "description": "S3 черновик (AG-0029, «02 Дела»): главная кнопка — S5."
+  },
+  "casesHubUpdatePlan": "Обновить план",
+  "@casesHubUpdatePlan": {
+    "description": "S3 план устарел (AG-0029, «02 Дела»): главная кнопка — S5."
+  },
+  "casesHubWhatNext": "Что делать дальше",
+  "@casesHubWhatNext": {
+    "description": "S3 stop (AG-0029): главная кнопка — S8 stop."
+  },
+  "casesHubFactsCaps": "Факты дела",
+  "@casesHubFactsCaps": {
+    "description": "S3 (AG-0029, «02 Дела»): капс секции."
+  },
+  "casesFactParties": "Стороны",
+  "@casesFactParties": {
+    "description": "S3 (AG-0029, «02 Дела»): секция фактов."
+  },
+  "casesFactPartiesSummary": "должник {name}",
+  "@casesFactPartiesSummary": {
+    "description": "S3 (AG-0029): сводка секции «Стороны». В макете — «Вы — взыскатель · должник …». Текста нет в макете — черновик, ⏳ Q61.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "casesFactCreditor": "Взыскатель",
+  "@casesFactCreditor": {
+    "description": "S3 (AG-0029): ключ строки фактов."
+  },
+  "casesFactDebtor": "Должник",
+  "@casesFactDebtor": {
+    "description": "S3 (AG-0029): ключ строки фактов."
+  },
+  "casesFactBirthDate": "Дата рождения",
+  "@casesFactBirthDate": {
+    "description": "S3 (AG-0029): ключ строки фактов."
+  },
+  "casesFactChildren": "Дети",
+  "@casesFactChildren": {
+    "description": "S3 (AG-0029, «02 Дела»): секция фактов."
+  },
+  "casesFactChildrenSummary": "{count, plural, one{Один ребёнок} few{{count} ребёнка} many{{count} детей} other{{count} ребёнка}}",
+  "@casesFactChildrenSummary": {
+    "description": "S3 (AG-0029): сводка секции «Дети». В макете — «Двое · 2014 и 2019 г. р.». Текста нет в макете — черновик, ⏳ Q61.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesFactWrit": "Исполнительный документ",
+  "@casesFactWrit": {
+    "description": "S3 (AG-0029, «02 Дела»): секция фактов."
+  },
+  "casesFactWritType": "Вид",
+  "@casesFactWritType": {
+    "description": "S3 (AG-0029): ключ строки фактов."
+  },
+  "casesFactNumber": "Номер",
+  "@casesFactNumber": {
+    "description": "S3 (AG-0029): ключ строки фактов."
+  },
+  "casesFactIssuedBy": "Кем выдан",
+  "@casesFactIssuedBy": {
+    "description": "S3 (AG-0029): ключ строки фактов."
+  },
+  "casesFactIssuedAt": "Дата выдачи",
+  "@casesFactIssuedAt": {
+    "description": "S3 (AG-0029): ключ строки фактов."
+  },
+  "casesFactEnforcement": "Производство и долг",
+  "@casesFactEnforcement": {
+    "description": "S3 (AG-0029, «02 Дела»): секция фактов."
+  },
+  "casesFactStatus": "Статус",
+  "@casesFactStatus": {
+    "description": "S3 (AG-0029): ключ строки фактов."
+  },
+  "casesFactIpNumber": "Номер ИП",
+  "@casesFactIpNumber": {
+    "description": "S3 (AG-0029, «02 Дела»): ключ строки фактов."
+  },
+  "casesFactOsp": "Отдел",
+  "@casesFactOsp": {
+    "description": "S3 (AG-0029): ключ строки фактов."
+  },
+  "casesFactBailiff": "Пристав",
+  "@casesFactBailiff": {
+    "description": "S3 (AG-0029, «02 Дела»): ключ строки фактов."
+  },
+  "casesFactDebt": "Долг",
+  "@casesFactDebt": {
+    "description": "S3 (AG-0029, «02 Дела»): ключ строки фактов."
+  },
+  "casesFactSubmissions": "Прошлые подачи",
+  "@casesFactSubmissions": {
+    "description": "S3 (AG-0029, «02 Дела»): секция фактов."
+  },
+  "casesFactSubmissionsSummary": "{count, plural, one{{count} подача} few{{count} подачи} many{{count} подач} other{{count} подачи}}",
+  "@casesFactSubmissionsSummary": {
+    "description": "S3 (AG-0029): сводка секции «Прошлые подачи». Текста нет в макете — черновик, ⏳ Q61.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesFactEmpty": "Не заполнено",
+  "@casesFactEmpty": {
+    "description": "S3 (AG-0029): сводка пустой секции фактов. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesFactFill": "Заполнить",
+  "@casesFactFill": {
+    "description": "S3 черновик (AG-0029, «02 Дела»): пилюля пустой секции — анкета."
+  },
+  "casesHubNotFoundTitle": "Дело не найдено",
+  "@casesHubNotFoundTitle": {
+    "description": "S3 (AG-0029): 404 — заголовок."
+  },
+  "casesHubNotFoundText": "Его удалили или открыли по старой ссылке.",
+  "@casesHubNotFoundText": {
+    "description": "S3 (AG-0029): 404 — текст."
+  },
+  "casesHubNotFoundAction": "К списку дел",
+  "@casesHubNotFoundAction": {
+    "description": "S3 (AG-0029): 404 — действие, ведёт на S2."
+  },
+  "casesHubOfflineTitle": "Нет связи",
+  "@casesHubOfflineTitle": {
+    "description": "S3 (AG-0029): нет сети — заголовок."
+  },
+  "casesHubOfflineText": "Дело загрузится, когда интернет вернётся.",
+  "@casesHubOfflineText": {
+    "description": "S3 (AG-0029): нет сети — текст. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubServerTitle": "Не удалось загрузить дело",
+  "@casesHubServerTitle": {
+    "description": "S3 (AG-0029): 5xx — заголовок. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubServerText": "Попробуйте ещё раз через минуту.",
+  "@casesHubServerText": {
+    "description": "S3 (AG-0029): 5xx — текст."
+  },
+  "casesHubFallbackTitle": "Дело",
+  "@casesHubFallbackTitle": {
+    "description": "S3 (AG-0029): заголовок шапки, пока дело грузится или не загрузилось; подзаголовок — «Мои дела». Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubOpenTurn": "Смотреть разбор",
+  "@casesHubOpenTurn": {
+    "description": "S3 (AG-0029, D68): главная кнопка, пока у дела идёт ход (`active_turn_id`) — ведёт на ожидание S6. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubProcessingTitle": "Идёт разбор",
+  "@casesHubProcessingTitle": {
+    "description": "S3 (AG-0029): карточка-призыв, пока идёт ход. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "casesHubProcessingText": "Разбираем ситуацию — план появится, когда разбор закончится.",
+  "@casesHubProcessingText": {
+    "description": "S3 (AG-0029): текст карточки-призыва, пока идёт ход. Без обещания результата. Текста нет в макете — черновик, ⏳ Q61."
   }
 }

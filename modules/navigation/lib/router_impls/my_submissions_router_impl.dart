@@ -87,15 +87,15 @@ class MySubmissionsRouterImpl implements MySubmissionsRouter {
 
   @override
   void toCases(BuildContext context) => unawaited(
-    context.router.root.replaceAll(<PageRouteInfo>[const CasesStubRoute()]),
+    context.router.root.replaceAll(<PageRouteInfo>[const CasesRoute()]),
   );
 
   static SubmissionsFormOutcome? _outcomeOf(SubmissionFormResult? result) =>
       switch (result) {
         SubmissionAdded(:final caseEntity) ||
-        SubmissionUpdated(:final caseEntity) => SubmissionsCaseChanged(
-          caseEntity,
-        ),
+        SubmissionUpdated(
+          :final caseEntity,
+        ) => SubmissionsCaseChanged(caseEntity),
         SubmissionRemoved(:final caseEntity) => SubmissionsSubmissionRemoved(
           caseEntity,
         ),

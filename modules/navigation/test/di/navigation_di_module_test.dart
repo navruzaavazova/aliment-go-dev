@@ -1,3 +1,4 @@
+import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -29,6 +30,8 @@ void main() {
       // Список чистильщиков локальных данных собирает корень приложения;
       // навигации важно только, что он резолвится.
       ..registerLazySingleton<List<LocalDataReset>>(() => const [])
+      // Наблюдатель отметок «открыто» строится вместе с конфигом (D68).
+      ..registerLazySingleton<CaseVisitService>(_NoopVisits.new)
       ..registerLazySingleton<GlobalKey<NavigatorState>>(
         GlobalKey<NavigatorState>.new,
       );
@@ -74,4 +77,24 @@ void main() {
       expect(() => router.addListener(() {}), throwsFlutterError);
     });
   });
+}
+
+class _NoopVisits implements CaseVisitService {
+  @override
+  Future<void> markOpened(String caseId) async {}
+
+  @override
+  Future<Map<String, DateTime>> lastOpened() async => const {};
+
+  @override
+  Future<void> retainOnly(Set<String> caseIds) async {}
+
+  @override
+  Future<void> markTransferred(String caseId) async {}
+
+  @override
+  Future<Set<String>> transferred() async => const {};
+
+  @override
+  Future<void> clearTransferred(String caseId) async {}
 }

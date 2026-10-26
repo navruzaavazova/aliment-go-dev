@@ -14,6 +14,7 @@ IntakeSyncState _$IntakeSyncStateFromJson(Map<String, dynamic> json) =>
       createSent: json['create_sent'] as bool? ?? false,
       hasPendingChanges: json['has_pending_changes'] as bool? ?? false,
       revision: (json['revision'] as num?)?.toInt() ?? 0,
+      startedAsGuest: json['started_as_guest'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$IntakeSyncStateToJson(IntakeSyncState instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$IntakeSyncStateToJson(IntakeSyncState instance) =>
       'create_sent': instance.createSent,
       'has_pending_changes': instance.hasPendingChanges,
       'revision': instance.revision,
+      'started_as_guest': instance.startedAsGuest,
     };

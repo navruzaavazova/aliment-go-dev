@@ -34,13 +34,10 @@ void main() {
       stubSession(tokensService, isLive: false);
 
       final router = await pumpToCases(tester);
-      await tester.tap(find.text('Заполнить анкету'));
+      await tester.tap(find.text('Завести первое дело'));
       await tester.pumpAndSettle();
 
-      expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
-        IntakeFlowRoute.name,
-      ]);
+      expect(stackOf(router), <String?>[CasesRoute.name, IntakeFlowRoute.name]);
       expect(intakeStepOf(tester), IntakeStep.parties);
     });
 
@@ -53,7 +50,7 @@ void main() {
 
       // Ход в стек не встал: гвард отменил переход и поднял вход.
       expect(find.byType(LoginScreen), findsOneWidget);
-      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name, LoginRoute.name]);
     });
 
     testWidgets('S2 гостю — «У меня уже есть аккаунт» ведёт на вход', (
@@ -64,7 +61,7 @@ void main() {
       final router = await pumpToCases(tester);
       await openLoginFromCases(tester);
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name, LoginRoute.name]);
       expect((router.current.args! as LoginRouteArgs).exit, AuthExit.home);
     });
 
@@ -73,7 +70,7 @@ void main() {
 
       await pumpToCases(tester);
 
-      expect(find.text('Заполнить анкету'), findsOneWidget);
+      expect(find.text('Завести первое дело'), findsOneWidget);
       expect(find.text('У меня уже есть аккаунт'), findsNothing);
     });
 
@@ -91,7 +88,7 @@ void main() {
       const LoginRouterImpl().goBack(context);
       await tester.pumpAndSettle();
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name]);
     });
 
     testWidgets('вход удался — стек гостя схлопывается', (tester) async {
@@ -103,7 +100,7 @@ void main() {
       const LoginRouterImpl().goToHome(contextOf<LoginScreen>(tester));
       await tester.pumpAndSettle();
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name]);
     });
   });
 
@@ -124,7 +121,7 @@ void main() {
     }
 
     const back = AuthExit.back;
-    const wallStack = <String?>[CasesStubRoute.name, SituationRoute.name];
+    const wallStack = <String?>[CasesRoute.name, SituationRoute.name];
 
     final VerifyEmailArgs args = VerifyEmailArgs(
       email: Email.tryParse('user@mail.ru')!,
@@ -220,7 +217,7 @@ void main() {
           .goToHome(contextOf<LoginScreen>(tester));
       await tester.pumpAndSettle();
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name]);
     });
   });
 
@@ -240,7 +237,7 @@ void main() {
       const LoginRouterImpl().goToRegister(contextOf<LoginScreen>(tester));
       await tester.pumpAndSettle();
       expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
+        CasesRoute.name,
         LoginRoute.name,
         RegisterRoute.name,
       ]);
@@ -252,7 +249,7 @@ void main() {
       await tester.pumpAndSettle();
       // «Назад» с кода возвращает на регистрацию с полями (SPEC §2).
       expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
+        CasesRoute.name,
         LoginRoute.name,
         RegisterRoute.name,
         VerifyEmailRoute.name,
@@ -273,10 +270,7 @@ void main() {
         contextOf<AccountCreatedScreen>(tester),
       );
       await tester.pumpAndSettle();
-      expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
-        IntakeFlowRoute.name,
-      ]);
+      expect(stackOf(router), <String?>[CasesRoute.name, IntakeFlowRoute.name]);
       // Черновика нет — анкета открылась на первом шаге.
       expect(intakeStepOf(tester), IntakeStep.parties);
     });
@@ -300,7 +294,7 @@ void main() {
 
       expect(find.byType(RegisterScreen), findsOneWidget);
       expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
+        CasesRoute.name,
         LoginRoute.name,
         RegisterRoute.name,
       ]);
@@ -322,7 +316,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
+        CasesRoute.name,
         LoginRoute.name,
         PasswordResetRoute.name,
       ]);
@@ -341,7 +335,7 @@ void main() {
       await sent;
 
       // Диалог закрыт, S1.5 снят: выход у «Ссылка отправлена» один.
-      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name, LoginRoute.name]);
     });
   });
 
@@ -352,7 +346,7 @@ void main() {
       stubSession(tokensService, isLive: true);
 
       final router = await pumpToCases(tester);
-      await tester.tap(find.text('Заполнить анкету'));
+      await tester.tap(find.text('Завести первое дело'));
       await tester.pumpAndSettle();
 
       await SessionExpiredHandler(

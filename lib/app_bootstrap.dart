@@ -95,6 +95,11 @@ abstract final class AppBootstrap {
     );
     await BaseDiModule.initDi(_coreModule);
 
+    // Возврат в приложение (D68): сброс на старт после 24 ч в фоне
+    // и отметка «открыто» у дела из анкеты. Снимает их сброс DI.
+    _coreModule.get<BackgroundResetObserver>().attach();
+    _coreModule.get<CreatedCaseVisitMarker>().attach();
+
     // Сохранённый конфиг существует только для дебаг-сборок: в prod его
     // не читаем вовсе, а `HttpOverrides.global` в свежем процессе и так null.
     final debugConfig = _isDebugAvailable

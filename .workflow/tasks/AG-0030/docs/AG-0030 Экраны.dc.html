@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid,.st:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,370px);gap:28px 24px}
+.st{display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}
+.st-h{display:flex;align-items:center;gap:8px;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.bed{box-sizing:border-box;padding:16px var(--olz-screen-padding);background:var(--olz-background);border-radius:var(--olz-radius-card);display:flex;flex-direction:column;gap:var(--olz-grid-gap)}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 0;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:8px var(--olz-screen-padding) 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding) 120px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.p28{height:28px}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-error{background:var(--olz-tint-error);border:1px solid var(--olz-border-error);color:var(--olz-error)}
+.pill-success{background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)}
+.badge-wait{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.h2{margin:0;font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface)}
+.case{display:flex;flex-direction:column;gap:10px;padding:12px 15px}
+.full{padding:14px 15px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ctt{margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)}
+.s{margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.s-err{margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-error)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.ml{font:var(--olz-text-caption);color:var(--olz-on-surface-variant)}
+.mr{font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.mark{display:flex;align-items:center;gap:5px;margin:0 0 -4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-accent-text)}
+.now{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);border-radius:var(--olz-radius-card);padding:14px 15px}
+.now-err{background:var(--olz-glass);border:1px solid var(--olz-border-error);border-radius:var(--olz-radius-card);padding:14px 15px}
+.nt{margin:0;font:var(--olz-text-h2);color:var(--olz-on-surface)}
+.nd{margin:6px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.none{padding:14px 15px;border:1px dashed var(--olz-outline);border-radius:var(--olz-radius-card);font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.r{display:grid;grid-template-columns:40px 170px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px;padding:10px 20px;border-top:1px solid var(--olz-outline-variant);font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.r b{font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0030 · Карточка дела и порядок списка</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Сейчас на S2 два вида карточки: «Ждём ответ» и «Черновик». Карточка не говорит, что срок вышел или нужно действие. Здесь — все состояния CaseCard, общий с «Сейчас» приоритет и порядок списка. Старт — вариант 2 <a href="../AG-0029/AG-0029 Экраны.dc.html#v2">AG-0029</a>.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#prio">Приоритет</a> · <a href="#card">Состояния карточки</a> · <a href="#s2-sorted">S2 с пятью делами</a> · <a href="#s2-stale">План устарел: баннер или состояние</a>. Спецификация: SPEC.md.</p>
+
+<section class="sec" id="prio">
+<h2 class="sec-h"><a class="oid" href="#prio">prio</a>Приоритет — один для карточки, «Сейчас» и списка</h2>
+<p class="sec-d">Карточка показывает одно, самое срочное состояние дела: его пилюля справа, его строка в подписи. Остальные состояния того же дела — пилюлями-счётчиками ниже. Список сортируется по тому же порядку.</p>
+<div style="max-width:1100px;background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-card);overflow:hidden">
+<div class="r" style="border-top:0;background:var(--olz-neutral-tint-fill)"><b>#</b><b>Состояние</b><b>Подпись карточки</b><b>Пилюля</b><b>«Сейчас»</b></div>
+<div class="r"><b>1</b><span>Срок вышел</span><span>ответа нет с 30 сентября</span><span>СРОК ВЫШЕЛ · error, граница error</span><span>Открыть жалобу</span></div>
+<div class="r"><b>2</b><span>Отказ / отписка</span><span>жалобу до 22 октября · без срока — после дел со сроком</span><span>ОТКАЗ / ОПРЕДЕЛЕНИЕ / ОТПИСКА · error</span><span>Открыть жалобу</span></div>
+<div class="r"><b>3</b><span>Stop</span><span>дальше нужен юрист</span><span>НУЖЕН ЮРИСТ · error</span><span>Что делать дальше</span></div>
+<div class="r"><b>4</b><span>Нужны данные</span><span>3 документа ждут данных</span><span>НУЖНЫ ДАННЫЕ · primary</span><span>Дозаполнить</span></div>
+<div class="r"><b>5</b><span>Готовы, не поданы</span><span>5 документов не поданы</span><span>К ПОДАЧЕ · success</span><span>Скачать</span></div>
+<div class="r"><b>6</b><span>План устарел</span><span>факты новее плана</span><span>ПЛАН УСТАРЕЛ · neutral</span><span>Обновить план</span></div>
+<div class="r"><b>—</b><span>Идёт разбор</span><span>собираем план</span><span>ИДЁТ РАЗБОР · neutral</span><span>— карточки нет; 3–6 не считаем</span></div>
+<div class="r"><b>7</b><span>Ждём ответ</span><span>ответ до 12 октября</span><span>ЖДЁМ ОТВЕТ · WaitBadge</span><span>— карточки нет</span></div>
+<div class="r"><b>8</b><span>Черновик</span><span>анкета 2 из 6 · плана нет</span><span>ЧЕРНОВИК · neutral</span><span>— карточки нет</span></div>
+<div class="r"><b>+</b><span>Гостевое дело</span><span>пометка над заголовком, до первого открытия</span><span>не меняет пилюлю</span><span>по состоянию дела</span></div>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:10px 0 0;max-width:1100px">Stop (#3) добавлен в «Сейчас» — в AG-0029 §3 его не было. Внутри одного уровня — по ближайшему сроку, без срока — по дате изменения, новые сверху. Черновики всегда в конце.</p>
+</section>
+
+<section class="sec" id="card">
+<h2 class="sec-h"><a class="oid" href="#card">card</a>CaseCard · 10 состояний</h2>
+<p class="sec-d">Сверху — компактная карточка, как в списке из двух и больше дел: заголовок, подпись, статус, счётчики. Снизу — что эта карточка даёт в «Сейчас», если она самая срочная. Кнопок на самой карточке нет: нажатие ведёт в дело (S3), действие — в «Сейчас».</p>
+<div class="grid">
+
+<div class="st" id="card-wait">
+<div class="st-h"><a class="oid" href="#card-wait">card-wait</a>Ждём ответ</div>
+<div class="bed">
+<p class="caps" style="margin-top:0">ОДНО ДЕЛО · ПОЛНАЯ</p>
+<div class="glass case full">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · 5 подач</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr31 }}" hint-size="100%,4px"></x-import>
+<div style="display:flex;justify-content:space-between;gap:12px"><span class="ml">5 из 16 рабочих дней</span><span class="mr">ответ до 12 октября</span></div>
+</div>
+<p class="caps">2+ ДЕЛ · КОМПАКТНАЯ</p>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · ответ до 12 октября</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+</div>
+<p class="caps">ВСЕ ПОДАЧИ В ПУТИ</p>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · письмо в пути · срок не идёт</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="none">Карточки нет — срок виден на карточке дела.</div>
+</div>
+<div class="mono">Подпись — ближайший срок среди подач дела. Прогресс — только когда дело одно. Все в пути — без прогресса и «· N подач», на полной та же подпись</div>
+</div>
+
+<div class="st" id="card-overdue">
+<div class="st-h"><a class="oid" href="#card-overdue">card-overdue</a>Срок вышел</div>
+<div class="bed">
+<div class="glass case" style="border-color:var(--olz-border-error)">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Производство не возбуждено</p><p class="s-err">Петров К. И. · ответа нет с 30 сентября</p></div><span class="pill pill-error p28">СРОК ВЫШЕЛ</span></div>
+<div class="pills"><span class="pill pill-neutral">2 ЖДУТ ДАННЫХ</span><span class="pill pill-neutral">1 ЖДЁТ ОТВЕТА</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="now-err">
+<div style="display:flex;align-items:flex-start;gap:10px"><span class="msr" style="font-size:20px;color:var(--olz-error);flex:none;margin-top:2px">error</span><div style="flex:1;min-width:0">
+<p class="nt">Пристав не ответил в срок</p>
+<p class="nd">Производство не возбуждено · Петров К. И. Срок вышел 30 сентября — можно жаловаться начальнику ОСП.</p></div></div>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div>
+<div class="mono">Граница error, как у SubmissionCard overdue. Подпись в error — единственное состояние с цветной подписью</div>
+</div>
+
+<div class="st" id="card-refusal">
+<div class="st-h"><a class="oid" href="#card-refusal">card-refusal</a>Отказ / отписка</div>
+<div class="bed">
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Арест имущества</p><p class="s">Козлов Д. С. · жалобу до 22 октября</p></div><span class="pill pill-error p28">ОТКАЗ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Розыск должника</p><p class="s">Орлов В. Н. · жалоба добавлена в план</p></div><span class="pill pill-error p28">ОТПИСКА</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Привод должника</p><p class="s">Новиков Е. Г. · жалобу в суд до 9 октября</p></div><span class="pill pill-error p28">ОПРЕДЕЛЕНИЕ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Уклонение от уплаты</p><p class="s">Зайцев М. Ю. · жалоба без срока</p></div><span class="pill pill-error p28">ОТКАЗ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Ограничение выезда</p><p class="s">Попов Р. Т. · срок жалобы истёк 3 октября</p></div><span class="pill pill-error p28">ОТКАЗ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Запрос в банк</p><p class="s">Морозов А. К. · можно обжаловать</p></div><span class="pill pill-error p28">ОТПИСКА</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="now-err">
+<div style="display:flex;align-items:flex-start;gap:10px"><span class="msr" style="font-size:20px;color:var(--olz-error);flex:none;margin-top:2px">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="nt">Пришёл отказ — жалобу до 22 октября</p>
+<p class="nd">Арест имущества · Козлов Д. С. Жалоба на отказ — в течение 10 рабочих дней. Документ добавлен в план.</p></div></div>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div>
+<p class="caps">СЕЙЧАС · СРОК ЖАЛОБЫ ИСТЁК</p>
+<div class="now-err">
+<div style="display:flex;align-items:flex-start;gap:10px"><span class="msr" style="font-size:20px;color:var(--olz-error);flex:none;margin-top:2px">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="nt">Срок жалобы истёк 3 октября</p>
+<p class="nd">Ограничение выезда · Попов Р. Т. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.</p></div></div>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div>
+<div class="mono">Сверху вниз: отказ, отписка, определение (10 суток), отказ по 157 УК без срока, срок истёк ⚖, выход не в плане. Справка и уведомление — ОТПИСКА. Без срока — после дел со сроком</div>
+</div>
+
+<div class="st" id="card-stop">
+<div class="st-h"><a class="oid" href="#card-stop">card-stop</a>Stop · нужен юрист</div>
+<div class="bed">
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Должник за границей</p><p class="s">Фёдоров И. Л. · дальше нужен юрист</p></div><span class="pill pill-error p28">НУЖЕН ЮРИСТ</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="now-err">
+<div style="display:flex;align-items:flex-start;gap:10px"><span class="msr" style="font-size:20px;color:var(--olz-error);flex:none;margin-top:2px">gavel</span><div style="flex:1;min-width:0">
+<p class="nt">Дальше — с юристом</p>
+<p class="nd">Должник за границей · Фёдоров И. Л. Ситуация выходит за рамки плана. Покажем, к кому обратиться.</p></div></div>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnStop }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div>
+<div class="mono">Счётчиков нет: план у stop не работает. «Что делать дальше» → S8 stop с двумя выходами (AG-0005, правило 5)</div>
+</div>
+
+<div class="st" id="card-fields">
+<div class="st-h"><a class="oid" href="#card-fields">card-fields</a>Нужны данные</div>
+<div class="bed">
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · 3 документа ждут данных</p></div><span class="pill pill-primary p28">НУЖНЫ ДАННЫЕ</span></div>
+<div class="pills"><span class="pill pill-neutral">2 К ПОДАЧЕ</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="now">
+<p class="nt">Дозаполните 3 документа</p>
+<p class="nd">Пристав бездействует · Иванов П. А. Два документа уже готовы.</p>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnFill }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div>
+<div class="mono">Число — документы needs_fields по AG-0028 §1. «Дозаполнить» → S3.D, группа «Нужны данные»</div>
+</div>
+
+<div class="st" id="card-ready">
+<div class="st-h"><a class="oid" href="#card-ready">card-ready</a>Готовы, не поданы</div>
+<div class="bed">
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Долг вырос</p><p class="s">Смирнов О. Е. · 5 документов не поданы</p></div><span class="pill pill-success p28">К ПОДАЧЕ</span></div>
+<div class="pills"><span class="pill pill-neutral">2 ЖДУТ ОТВЕТА</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="now">
+<p class="nt">Подайте 5 готовых документов</p>
+<p class="nd">Долг вырос · Смирнов О. Е. Скачайте, подайте и отметьте дату — с неё начнём считать срок.</p>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDownload }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div>
+<div class="mono">Состояние снимается отметкой подачи (AG-0022). «Скачать» → AG-0017</div>
+</div>
+
+<div class="st" id="card-stale">
+<div class="st-h"><a class="oid" href="#card-stale">card-stale</a>План устарел</div>
+<div class="bed">
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · факты изменились 18 сентября</p></div><span class="pill pill-neutral p28">ПЛАН УСТАРЕЛ</span></div>
+<div class="pills"><span class="pill pill-neutral">3 ЖДУТ ОТВЕТА</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="now">
+<p class="nt">Обновите план</p>
+<p class="nd">Пристав бездействует · Иванов П. А. Факты изменились 18 сентября — план собран до этого. Пересобрать займёт около 20 секунд.</p>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRebuild }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div>
+<div class="mono">Заменяет баннер S2 — см. <a href="#s2-stale">s2-stale</a>. «Обновить план» → S5</div>
+</div>
+
+<div class="st" id="card-analyzing">
+<div class="st-h"><a class="oid" href="#card-analyzing">card-analyzing</a>Идёт разбор</div>
+<div class="bed">
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · собираем план</p></div><span class="pill pill-neutral p28">ИДЁТ РАЗБОР</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="none">Карточки нет, в «Ещё N дел» не входит. Нажатие → S6, после 45 с — S6-slow.</div>
+</div>
+<div class="mono">Пока идёт ход модели, состояния 3–6 и их счётчики не считаем — план пересобирается. 1–2 остаются выше. Место — между 6 и 7</div>
+</div>
+
+<div class="st" id="card-draft">
+<div class="st-h"><a class="oid" href="#card-draft">card-draft</a>Черновик</div>
+<div class="bed">
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Новое дело</p><p class="s">Сидоров А. В. · анкета 2 из 6 · плана нет</p></div><span class="pill pill-neutral p28">ЧЕРНОВИК</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<p class="caps">С ДРУГОГО УСТРОЙСТВА</p>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Новое дело</p><p class="s">Сидоров А. В. · анкета на другом устройстве · плана нет</p></div><span class="pill pill-neutral p28">ЧЕРНОВИК</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="none">Карточки нет. Нажатие → шаг анкеты, на котором остановились; с другого устройства — S3 черновика.</div>
+</div>
+<div class="mono">Всегда в конце списка. Пилюля neutral, как в выбранном start-2b: черновик не должен спорить со срочными</div>
+</div>
+
+<div class="st" id="card-guest">
+<div class="st-h"><a class="oid" href="#card-guest">card-guest</a>Гостевое после регистрации</div>
+<div class="bed">
+<div class="glass case">
+<p class="mark"><span class="msr" style="font-size:14px">history</span>ПОСЛЕДНЕЕ ИЗМЕНЁННОЕ</p>
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Исполнительный лист не принят</p><p class="s">Белов С. Р. · 4 документа ждут данных</p></div><span class="pill pill-primary p28">НУЖНЫ ДАННЫЕ</span></div>
+</div>
+<p class="caps">СЕЙЧАС</p>
+<div class="none">По состоянию дела, как у любого другого. Пометка на «Сейчас» не влияет.</div>
+</div>
+<div class="mono">Пометка над заголовком, caps accentText. Снимается при первом открытии дела. Место в списке — по состоянию</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s2-sorted">
+<h2 class="sec-h"><a class="oid" href="#s2-sorted">s2-sorted</a>S2 · пять дел по приоритету</h2>
+<p class="sec-d">«Сейчас» — по самому срочному делу. Под ним список в том же порядке: срок вышел, отказ, нужны данные, ждём ответ, черновик. Остальные состояния дела — пилюли-счётчики по приоритету, в том числе ЖАЛОБА и ПЛАН УСТАРЕЛ (без числа).</p>
+<div class="row">
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<p class="caps" style="margin-top:0">СЕЙЧАС</p>
+<div class="now-err">
+<div style="display:flex;align-items:flex-start;gap:10px"><span class="msr" style="font-size:20px;color:var(--olz-error);flex:none;margin-top:2px">error</span><div style="flex:1;min-width:0">
+<p class="nt">Пристав не ответил в срок</p>
+<p class="nd">Производство не возбуждено · Петров К. И. Срок вышел 30 сентября.</p></div></div>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+<p style="margin:10px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Ещё 2 дела требуют действия</p>
+</div>
+<p class="caps">ДЕЛА · 5</p>
+<div class="glass case" style="border-color:var(--olz-border-error)">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Производство не возбуждено</p><p class="s-err">Петров К. И. · ответа нет с 30 сентября</p></div><span class="pill pill-error p28">СРОК ВЫШЕЛ</span></div>
+<div class="pills"><span class="pill pill-neutral">1 ЖАЛОБА</span><span class="pill pill-neutral">2 ЖДУТ ДАННЫХ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Арест имущества</p><p class="s">Козлов Д. С. · жалобу до 22 октября</p></div><span class="pill pill-error p28">ОТКАЗ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · 3 документа ждут данных</p></div><span class="pill pill-primary p28">НУЖНЫ ДАННЫЕ</span></div>
+<div class="pills"><span class="pill pill-neutral">ПЛАН УСТАРЕЛ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Долг вырос</p><p class="s">Смирнов О. Е. · ответ до 28 октября</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Новое дело</p><p class="s">Сидоров А. В. · анкета 2 из 6</p></div><span class="pill pill-neutral p28">ЧЕРНОВИК</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCaseSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">s2-sorted · «Ещё 2 дела» — отказ и нужны данные; ожидание и черновик в счёт не идут</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="s2-stale">
+<h2 class="sec-h"><a class="oid" href="#s2-stale">s2-stale</a>План устарел · баннер против состояния карточки</h2>
+<p class="sec-d">Слева — как сейчас: InfoBanner над списком. Справа — без баннера: текст баннера переезжает в «Сейчас», на карточке остаётся пилюля. Предлагаем правый: с «Сейчас» баннер повторял бы ту же мысль вторым блоком, а при более срочном деле спорил бы с ним за верх экрана.</p>
+<div class="row">
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ bannerPlanStale }}" hint-size="100%,72px"></x-import>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · факты изменились 18 сентября</p></div><span class="pill pill-neutral p28">ПЛАН УСТАРЕЛ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Долг вырос</p><p class="s">Смирнов О. Е. · ответ до 28 октября</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCase }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">A · баннер. Действия в баннере нет — нужно открыть дело и найти «Обновить» на S3</div>
+</div>
+<div>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<p class="caps" style="margin-top:0">СЕЙЧАС</p>
+<div class="now">
+<p class="nt">Обновите план</p>
+<p class="nd">Пристав бездействует · Иванов П. А. Факты изменились 18 сентября — план собран до этого. Пересобрать займёт около 20 секунд.</p>
+<div style="margin-top:14px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRebuild }}" hint-size="100%,50px"></x-import></div>
+</div>
+<p class="caps">ДЕЛА · 2</p>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · факты изменились 18 сентября</p></div><span class="pill pill-neutral p28">ПЛАН УСТАРЕЛ</span></div>
+</div>
+<div class="glass case">
+<div class="top"><div style="flex:1;min-width:0"><p class="ctt">Долг вырос</p><p class="s">Смирнов О. Е. · ответ до 28 октября</p></div><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCaseSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">B · состояние (предлагаем). «Обновить план» в одно нажатие; при более срочном деле — пилюля на карточке и «Ещё N дел»</div>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    return {
+      btnProfile: { icon: 'person', variant: 'surface', onTap: noop, ariaLabel: 'Профиль' },
+      btnNewCase: { label: 'Новое дело', leading: 'add', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      btnNewCaseSec: { label: 'Новое дело', leading: 'add', variant: 'secondary', size: 'md50', onTap: noop },
+      btnComplaint: { label: 'Открыть жалобу', variant: 'primary', size: 'md50', onTap: noop },
+      btnStop: { label: 'Что делать дальше', variant: 'primary', size: 'md50', onTap: noop },
+      btnFill: { label: 'Дозаполнить', variant: 'primary', size: 'md50', onTap: noop },
+      btnDownload: { label: 'Скачать', leading: 'download', variant: 'primary', size: 'md50', onTap: noop },
+      btnRebuild: { label: 'Обновить план', leading: 'refresh', variant: 'primary', size: 'md50', onTap: noop },
+      bannerPlanStale: { icon: 'info', tone: 'info', text: 'Вы обновили факты по делу Иванова — план устарел. Пересобрать займёт около 20 секунд.' },
+      pr31: { value: 0.31 },
+    };
+  }
+}
+</script>
+</body>
+</html>

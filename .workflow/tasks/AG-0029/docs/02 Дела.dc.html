@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 34px;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:8px var(--olz-screen-padding) 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding);display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.badge-wait{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.doc{display:flex;align-items:center;gap:10px;min-height:40px}
+.doc-t{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface)}
+.sk{border-radius:6px;background:linear-gradient(90deg,var(--olz-shimmer-base) 0%,var(--olz-shimmer-hi) 45%,var(--olz-shimmer-base) 90%);background-size:220% 100%;animation:olz-shimmer var(--olz-duration-shimmer) linear infinite}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.h2{margin:0;font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface)}
+.case{display:flex;flex-direction:column;gap:10px;padding:14px 15px}
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.hair{height:1px;background:var(--olz-outline-variant)}
+.kv{display:flex;align-items:flex-start;gap:12px;padding:7px 0}
+.kv-l{flex:none;width:112px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);padding-top:2px}
+.kv-v{flex:1;min-width:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)}
+.frow{display:flex;align-items:center;gap:12px;min-height:56px;padding:11px 14px}
+.lrow{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;font:var(--olz-text-row-title);color:var(--olz-accent-text)}
+.metric{margin:0;font:var(--olz-text-metric);color:var(--olz-on-surface)}
+.mcap{margin:2px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.edit{display:inline-flex;align-items:center;gap:6px;min-height:44px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.fpill{display:inline-flex;align-items:center;height:48px;padding:0 18px;border-radius:var(--olz-radius-pill);background:var(--olz-container-high);border:1px solid var(--olz-outline-variant);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-muted)}
+.fpill-on{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary);font:var(--olz-text-chip)}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">02 · Дела</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Экраны S2 и S3. Карточка дела отвечает на два вопроса: что сейчас и когда ближайший срок. Хаб дела собирает под сводкой четыре секции и одно главное действие.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px">Другие группы: <a href="00 Карта экранов.dc.html">карта экранов</a> · <a href="01 Онбординг и вход.dc.html">01 Вход</a> · <a href="03 Анкета.dc.html">03 Анкета</a> · <a href="04 Разбор.dc.html">04 Разбор</a> · <a href="05 План.dc.html">05 План</a> · <a href="06 Документы и подачи.dc.html">06 Документы</a> · <a href="Alimony UI Kit.dc.html">UI-кит</a></p>
+
+<section class="sec" id="s2">
+<h2 class="sec-h"><a class="oid" href="#s2">S2</a>Список дел · 4 состояния</h2>
+<p class="sec-d">Список, пусто, загрузка, нет сети. Скелетон повторяет геометрию карточки — прыжка при появлении данных нет. Офлайн не тупик: сохранённые дела открываются без сети.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr">
+<p class="h2">Мои дела</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import>
+</div>
+<div class="scroll">
+<div class="glass case">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+<div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)">Пристав бездействует</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Иванов П. А. · долг 320 000 ₽ · Москва</p></div>
+<span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr31 }}" hint-size="100%,4px"></x-import>
+<div style="display:flex;justify-content:space-between;gap:12px"><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">5 из 16 рабочих дней</span><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">ответ до 12 октября</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill pill-primary">2 ДОКУМЕНТА ГОТОВЫ</span><span class="pill pill-neutral">ШАГ 2 ИЗ 10</span></div>
+</div>
+<div class="glass case">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+<div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)">Производство не возбуждено</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Петров К. И. · приказ от 04.02.2026</p></div>
+<span class="pill pill-primary" style="height:28px">ЧЕРНОВИК</span>
+</div>
+<p style="margin:0;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant)">Анкета заполнена на 3 из 5 шагов. Опишите ситуацию — и получите план.</p>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ bannerPlanStale }}" hint-size="100%,72px"></x-import>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCase }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S2 · список</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 var(--olz-screen-padding) 60px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.EmptyState" dc-props="{{ emptyCases }}" hint-size="100%,260px"></x-import>
+<div class="glass" style="margin-top:22px;padding:14px 15px">
+<p class="caps" style="margin:0 0 8px">ЧТО ПОНАДОБИТСЯ</p>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">gavel</span><span class="doc-t">Исполнительный лист или судебный приказ</span></div>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">person</span><span class="doc-t">ФИО и дата рождения должника</span></div>
+<div class="doc"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">receipt_long</span><span class="doc-t">Номер производства, если возбуждено</span></div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono">S2 · пусто</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<div class="glass case"><div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1;display:flex;flex-direction:column;gap:7px"><span class="sk" style="width:64%;height:14px"></span><span class="sk" style="width:82%;height:11px"></span></div><span class="sk" style="width:96px;height:26px"></span></div><span class="sk" style="height:4px;border-radius:2px"></span><div style="display:flex;justify-content:space-between"><span class="sk" style="width:120px;height:11px"></span><span class="sk" style="width:90px;height:11px"></span></div></div>
+<div class="glass case"><div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1;display:flex;flex-direction:column;gap:7px"><span class="sk" style="width:52%;height:14px"></span><span class="sk" style="width:70%;height:11px"></span></div><span class="sk" style="width:80px;height:26px"></span></div><span class="sk" style="width:88%;height:11px"></span></div>
+<div class="glass case"><div style="display:flex;justify-content:space-between;gap:10px"><div style="flex:1;display:flex;flex-direction:column;gap:7px"><span class="sk" style="width:58%;height:14px"></span><span class="sk" style="width:64%;height:11px"></span></div><span class="sk" style="width:88px;height:26px"></span></div><span class="sk" style="width:76%;height:11px"></span></div>
+</div>
+</div>
+</x-import>
+<div class="mono">S2 · загрузка</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 var(--olz-screen-padding) 60px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.EmptyState" dc-props="{{ emptyOffline }}" hint-size="100%,300px"></x-import>
+</div>
+<div style="position:absolute;left:var(--olz-screen-padding);right:var(--olz-screen-padding);bottom:52px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.Toast" dc-props="{{ toastOffline }}" hint-size="100%,50px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">S2 · нет сети</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="s3">
+<h2 class="sec-h"><a class="oid" href="#s3">S3</a>Дело · хаб · 3 состояния</h2>
+<p class="sec-d">Сводка сверху отвечает, про кого дело и сколько должны. Ниже четыре секции: текущий план, документы, факты анкеты, история. Главное действие всегда одно и зависит от состояния: «Ситуация изменилась» → S5, в черновике — «Описать ситуацию», в устаревшем — «Обновить план». Полоска устаревания — <span style="font:12px ui-monospace,Menlo,monospace">tint-primary</span>, а не жёлтый: жёлтый в этом приложении занят ожиданием ответа пристава.</p>
+<div class="row">
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrCase }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+
+<div class="glass" style="padding:14px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+<div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)">Иванов Павел Андреевич</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">род. 14.03.1986 · Москва</p></div>
+<span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ЖДЁМ ОТВЕТ</span>
+</div>
+<div style="display:flex;margin:12px -15px -4px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">320 000 ₽</p><p class="mcap">долг на 1 сентября</p></div>
+<div style="flex:1;padding:0 15px;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">ИП возбуждено</p><p class="mcap">№ 12345/26/77001-ИП · Тверской ОСП</p></div>
+</div>
+</div>
+
+<p class="caps">ТЕКУЩИЙ ПЛАН</p>
+<div class="glass">
+<div style="padding:14px 15px 12px">
+<p style="margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Пристав не совершает исполнительных действий. Подаём базовый комплекс ходатайств сразу, одним визитом.</p>
+</div>
+<div style="display:flex;padding:0 0 12px">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">10</p><p class="mcap">шагов</p></div>
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">14</p><p class="mcap">документов</p></div>
+<div style="flex:1.1;padding:0 15px"><p class="metric" style="color:var(--olz-accent-text);white-space:nowrap">12 окт</p><p class="mcap">ближайший срок</p></div>
+</div>
+<div class="hair"></div>
+<div class="lrow"><span style="flex:1">Открыть план</span><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">версия 2 · 18 сентября</span><span class="msr" style="font-size:20px">chevron_right</span></div>
+</div>
+
+<p class="caps">ДОКУМЕНТЫ · 14</p>
+<div class="glass">
+<div style="display:flex;padding:12px 0">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric" style="color:var(--olz-success)">6</p><p class="mcap">готовы</p></div>
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric" style="color:var(--olz-accent-text)">3</p><p class="mcap">нужны данные</p></div>
+<div style="flex:1;padding:0 15px"><p class="metric" style="color:var(--olz-on-surface-muted)">5</p><p class="mcap">в работе</p></div>
+</div>
+<div class="hair"></div>
+<div class="lrow"><span style="flex:1">Все документы</span><span class="msr" style="font-size:20px">chevron_right</span></div>
+</div>
+
+<p class="caps">ФАКТЫ ДЕЛА</p>
+<div class="glass" style="overflow:hidden">
+<div class="frow"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Стороны</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Вы — взыскатель · должник Иванов П. А.</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Дети</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Двое · 2014 и 2019 г. р.</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Производство и долг</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">№ 12345/26/77001-ИП · долг 320 000 ₽</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Исполнительный документ</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Судебный приказ от 12.01.2026</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Прошлые подачи</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Одно заявление · получена отписка</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+</div>
+
+<p class="caps">ИСТОРИЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="frow" style="align-items:flex-start;min-height:0;padding-top:13px;padding-bottom:9px"><span style="flex:none;width:8px;height:8px;border-radius:4px;background:var(--olz-primary);margin-top:6px"></span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">План пересобран · версия 2</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">18 сентября · после трёх уточняющих вопросов</p></div></div>
+<div class="frow" style="align-items:flex-start;min-height:0;padding-top:0;padding-bottom:13px"><span style="flex:none;width:8px;height:8px;border-radius:4px;background:var(--olz-on-surface-disabled);margin-top:6px"></span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">Подано 5 документов</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">18 сентября · лично, штамп на каждом</p></div></div>
+<div class="hair"></div>
+<div class="lrow"><span style="flex:1">Вся история</span><span class="msr" style="font-size:20px">chevron_right</span></div>
+</div>
+
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSituation }}" hint-size="100%,54px"></x-import>
+<p style="margin:8px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Расскажите, что изменилось — план пересоберём под новые факты</p>
+</div>
+</div>
+</x-import>
+<div class="mono">S3 · план есть</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrCase }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+
+<p class="caps" style="margin-top:0">ФАКТЫ ДЕЛА · РАСКРЫТЫЙ БЛОК</p>
+<div class="glass" style="overflow:hidden">
+<div style="padding:11px 14px 6px;background:var(--olz-neutral-tint-fill)">
+<div style="display:flex;align-items:center;gap:12px;min-height:34px"><p style="flex:1;margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Производство и долг</p><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_less</span></div>
+<div class="kv"><span class="kv-l">Номер ИП</span><span class="kv-v">12345/26/77001-ИП от 04.03.2026</span></div>
+<div class="kv"><span class="kv-l">Пристав</span><span class="kv-v">Смирнова А. В., Тверской ОСП</span></div>
+<div class="kv"><span class="kv-l">Долг</span><span class="kv-v">320 000 ₽ на 01.09.2026 · растёт</span></div>
+<div class="kv" style="padding-bottom:0"><span class="kv-l">Удержания</span><span class="kv-v">Не поступали с марта 2026</span></div>
+<span class="edit"><span class="msr" style="font-size:18px">edit</span>Изменить</span>
+</div>
+</div>
+
+<p class="caps">ИСТОРИЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="frow" style="align-items:flex-start;min-height:0;padding-top:13px;padding-bottom:9px"><span style="flex:none;width:8px;height:8px;border-radius:4px;background:var(--olz-primary);margin-top:6px"></span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">План пересобран · версия 2</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">18 сентября · после трёх уточняющих вопросов</p></div></div>
+<div class="frow" style="align-items:flex-start;min-height:0;padding-top:0;padding-bottom:13px"><span style="flex:none;width:8px;height:8px;border-radius:4px;background:var(--olz-on-surface-disabled);margin-top:6px"></span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">Подано 5 документов</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">18 сентября · лично, штамп на каждом</p></div></div>
+<div class="hair"></div>
+<div class="lrow"><span style="flex:1">Вся история</span><span class="msr" style="font-size:20px">chevron_right</span></div>
+</div>
+
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSituation }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">S3 · факты и история · прокрутка вниз</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrEditFact }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ bannerEditFact }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsEnfEdit }}" hint-size="100%,36px"></x-import>
+<div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Номер ИП" value="12345/26/77001-ИП" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Возбуждено" value="04.03.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+</div>
+<div>
+<p style="margin:0 0 6px;font:var(--olz-text-hint);color:var(--olz-on-surface-muted)">Отдел судебных приставов · из справочника</p>
+<div style="background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-field)">
+<div style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">location_on</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface)">Тверской ОСП ГУФССП по Москве</p><p style="margin:2px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">77 · Москва · ул. Долгоруковская, 33</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+</div>
+</div>
+<p class="caps">ЗАДОЛЖЕННОСТЬ</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Сумма, ₽" value="412 000" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SegmentedTabs" dc-props="{{ tabsDebtEdit }}" style="padding-bottom:10px" hint-size="170px,36px"></x-import>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:0 2px"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">history</span><p style="margin:0;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">Было 320 000 ₽ на 01.09.2026</p></div>
+<p style="margin:2px 0 -4px;font:var(--olz-text-label);color:var(--olz-on-surface)">Удержания поступают?</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span><span class="fpill">Не знаю</span></div>
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSaveFact }}" hint-size="100%,54px"></x-import>
+<p style="margin:8px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Вернётесь в дело — там будет кнопка «Обновить план»</p>
+</div>
+</div>
+</x-import>
+<div class="mono">S3 → правка факта · S4.4 без шагов анкеты</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrDraft }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+
+<div class="glass" style="padding:14px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+<div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)">Петров Кирилл Иванович</p></div>
+<span class="pill pill-primary" style="height:28px">ЧЕРНОВИК</span>
+</div>
+<div style="display:flex;margin:12px -15px -4px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric" style="color:var(--olz-on-surface-muted)">—</p><p class="mcap">долг не рассчитан</p></div>
+<div style="flex:1;padding:0 15px;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">ИП не возбуждено</p><p class="mcap">Приказ от 04.02.2026 на руках</p></div>
+</div>
+</div>
+
+<div style="background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);border-radius:var(--olz-radius-card);padding:14px 15px">
+<div style="display:flex;align-items:flex-start;gap:10px"><span class="msr" style="font-size:20px;color:var(--olz-accent-text);flex:none">chat_bubble</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Плана пока нет</p><p style="margin:4px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Опишите, что происходит, — через минуту будет план с документами.</p></div></div>
+<div style="margin-top:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ prIntake }}" hint-size="100%,4px"></x-import></div>
+<p style="margin:8px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">Анкета: 3 из 5 шагов</p>
+</div>
+
+<p class="caps">ФАКТЫ ДЕЛА</p>
+<div class="glass" style="overflow:hidden">
+<div class="frow" style="min-height:48px"><span class="msr" style="font-size:18px;color:var(--olz-success);font-variation-settings:'FILL' 1">check_circle</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Стороны, дети, исполнительный документ</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">edit_note</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Производство и долг</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Нужно для расчёта задолженности</p></div><span class="pill pill-primary">ЗАПОЛНИТЬ</span></div>
+<div class="hair"></div>
+<div class="frow"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">edit_note</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Прошлые подачи</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Если ничего не подавали — так и отметьте</p></div><span class="pill pill-primary">ЗАПОЛНИТЬ</span></div>
+</div>
+
+<p class="caps">ИСТОРИЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="frow" style="min-height:48px"><span style="flex:none;width:8px;height:8px;border-radius:4px;background:var(--olz-on-surface-disabled)"></span><p style="flex:1;margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">Дело создано · 14 сентября</p></div>
+</div>
+
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDescribe }}" hint-size="100%,54px"></x-import>
+
+</div>
+</div>
+</x-import>
+<div class="mono">S3 · черновик без плана</div>
+</div>
+
+<div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrCase }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ bannerStale }}" hint-size="100%,80px"></x-import>
+
+<div class="glass" style="padding:14px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+<div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)">Иванов Павел Андреевич</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">род. 14.03.1986 · Москва</p></div>
+<span class="pill pill-neutral" style="height:28px">ПЛАН УСТАРЕЛ</span>
+</div>
+<div style="display:flex;margin:12px -15px -4px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">412 000 ₽</p><p class="mcap">долг на 18 сентября</p></div>
+<div style="flex:1;padding:0 15px;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">ИП возбуждено</p><p class="mcap">№ 12345/26/77001-ИП · Тверской ОСП</p></div>
+</div>
+</div>
+
+<p class="caps">ТЕКУЩИЙ ПЛАН</p>
+<div class="glass">
+<div style="padding:14px 15px 12px">
+<p style="margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-muted)">Пристав не совершает исполнительных действий. Подаём базовый комплекс ходатайств сразу, одним визитом.</p>
+</div>
+<div class="hair"></div>
+<div class="lrow"><span style="flex:1;color:var(--olz-on-surface-variant)">Открыть прежний план</span><span style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">версия 2</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+</div>
+
+<p class="caps">ЧТО ИЗМЕНИЛОСЬ</p>
+<div class="glass" style="overflow:hidden">
+<div class="frow"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)">edit</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Долг 320 000 → 412 000 ₽, удержания прекратились</p><p style="margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Производство и долг · 18 сентября</p></div></div>
+</div>
+
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRebuild }}" hint-size="100%,54px"></x-import>
+<div style="margin-top:2px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSituationText }}" hint-size="100%,46px"></x-import></div>
+</div>
+</div>
+</x-import>
+<div class="mono">S3 · план устарел</div>
+</div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    return {
+      btnProfile: { icon: 'person', variant: 'surface', onTap: noop, ariaLabel: 'Профиль' },
+      btnNewCase: { label: 'Новое дело', leading: 'add', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      pr31: { value: 0.31 },
+      bannerPlanStale: { icon: 'info', tone: 'info', text: 'Вы обновили факты по делу Иванова — план устарел. Пересобрать займёт около 20 секунд.', actionLabel: 'Пересобрать', onAction: noop },
+      emptyCases: { illustration: 'search', title: 'Пока нет ни одного дела', text: 'Заведите дело: короткая анкета, описание ситуации — и через минуту у вас план с документами.', actionLabel: 'Завести первое дело', onAction: noop },
+      emptyOffline: { illustration: 'offline', title: 'Нет соединения', text: 'Проверьте интернет и повторите. Дела, которые уже открывали, доступны без сети.', actionLabel: 'Повторить', onAction: noop, secondaryLabel: 'Открыть сохранённые', onSecondary: noop },
+      toastOffline: { icon: 'cloud_off', tone: 'neutral', text: 'Работаем без сети. Показаны сохранённые дела.' },
+      hdrCase: { variant: 'back', title: 'Пристав бездействует', subtitle: 'Иванов П. А. · план от 18 сентября', onLeadingTap: noop },
+      hdrDraft: { variant: 'back', title: 'Производство не возбуждено', subtitle: 'Петров К. И. · черновик', onLeadingTap: noop },
+      btnSituation: { label: 'Ситуация изменилась', leading: 'edit', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      btnDescribe: { label: 'Описать ситуацию', leading: 'chat_bubble', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      btnRebuild: { label: 'Обновить план', leading: 'refresh', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      btnSituationText: { label: 'Ситуация изменилась', variant: 'secondary', size: 'md50', onTap: noop },
+      bannerStale: { icon: 'info', tone: 'info', text: 'Факты изменились 18 сентября — план собран до этого. Пересобрать займёт около 20 секунд.', actionLabel: 'Обновить', onAction: noop },
+      prIntake: { value: 0.6 },
+      hdrEditFact: { variant: 'back', title: 'Производство и долг', subtitle: 'Дело Иванова · правка факта', onLeadingTap: noop },
+      bannerEditFact: { icon: 'info', tone: 'info', text: 'Правка меняет факты дела. План, собранный по прежним данным, пометим как устаревший.' },
+      tabsEnfEdit: { items: ['Возбуждено', 'Не возбуждено', 'Окончено'], selectedIndex: 0, onChanged: noop },
+      tabsDebtEdit: { items: ['Растёт', 'Зафиксирован'], selectedIndex: 0, onChanged: noop },
+      btnSaveFact: { label: 'Сохранить', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+    };
+  }
+}
+</script>
+</body>
+</html>

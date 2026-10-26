@@ -1,8 +1,10 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/mapper/case_mapper.dart';
+import 'package:case_data/data/mapper/case_summary_mapper.dart';
 import 'package:case_data/data/mapper/field_validation_mapper.dart';
 import 'package:case_data/domain/entities/case.dart';
+import 'package:case_data/domain/entities/case_summary.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
 import 'package:case_data/domain/failures/submission_gone_failure.dart';
@@ -24,6 +26,13 @@ class CaseRepositoryImpl implements CaseRepository {
   final CasesRemoteDataSource _remoteDataSource;
 
   static const _notFound = 404;
+
+  @override
+  Future<List<CaseSummary>> listCases() async {
+    final response = await _remoteDataSource.listCases();
+
+    return [for (final item in response) item.toEntity()];
+  }
 
   @override
   Future<Case> createCase(

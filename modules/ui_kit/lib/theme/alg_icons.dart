@@ -75,6 +75,10 @@ abstract final class AlgIcons {
   /// тон `error`).
   static const IconData error = Symbols.error_rounded;
 
+  /// Пришёл ответ-выход: отказ, определение, отписка — «Сейчас» на S2
+  /// (AG-0030 SPEC §1).
+  static const IconData markEmailUnread = Symbols.mark_email_unread_rounded;
+
   // --- Действия ---
 
   /// Изменить.

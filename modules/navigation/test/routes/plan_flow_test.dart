@@ -168,7 +168,11 @@ class _ResultServer extends Fake implements RestClientService {
     Options? options,
     CancelToken? cancelToken,
     DataParser<T>? parser,
-  }) async => parser!.parse(url.endsWith('/catalog') ? _catalog : _case());
+  }) =>
+      casesScreensGet(url, parser) ??
+      Future.value(
+        parser!.parse(url.endsWith('/catalog') ? _catalog : _case()),
+      );
 
   @override
   Future<T> post<T>(
@@ -257,7 +261,7 @@ void main() {
     unawaited(router.push(TurnRoute(caseId: 'case-1', turnId: 'turn-ready')));
     await frames(tester);
 
-    expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name, PlanRoute.name]);
     expect((router.current.args! as PlanRouteArgs).turnId, 'turn-ready');
     expect(find.text('Пристав бездействует'), findsOneWidget);
     expect(find.text('Заявление о ходе производства'), findsOneWidget);
@@ -265,10 +269,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(stackOf(router), <String?>[
-      CasesStubRoute.name,
-      CaseHubStubRoute.name,
-    ]);
+    expect(stackOf(router), <String?>[CasesRoute.name, CaseHubRoute.name]);
   });
 
   testWidgets('S8 → S9 → «Сформировать» → назад: план перечитан (D61)', (
@@ -280,7 +281,7 @@ void main() {
     await frames(tester);
 
     expect(stackOf(router), <String?>[
-      CasesStubRoute.name,
+      CasesRoute.name,
       PlanRoute.name,
       DocumentRoute.name,
     ]);
@@ -303,7 +304,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await frames(tester);
 
-    expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name, PlanRoute.name]);
     expect(server.turnRequests, turnRequests + 1);
     expect(find.text('Пристав бездействует.'), findsOneWidget);
   });
@@ -323,7 +324,7 @@ void main() {
       await frames(tester);
 
       expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
+        CasesRoute.name,
         PlanRoute.name,
         DocumentRoute.name,
         SubmissionFormRoute.name,
@@ -335,7 +336,7 @@ void main() {
       await frames(tester);
 
       expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
+        CasesRoute.name,
         PlanRoute.name,
         DocumentRoute.name,
       ]);
@@ -350,7 +351,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await frames(tester);
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name, PlanRoute.name]);
       expect(find.text('ПОДАНО'), findsOneWidget);
       await tester.pumpAndSettle(const Duration(seconds: 4));
     },
@@ -368,7 +369,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await frames(tester);
 
-    expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name, PlanRoute.name]);
     expect(server.turnRequests, turnRequests);
   });
 
@@ -387,7 +388,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(stackOf(router), <String?>[
-          CasesStubRoute.name,
+          CasesRoute.name,
           PlanRoute.name,
           SituationRoute.name,
         ]);
@@ -402,7 +403,7 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
 
-        expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+        expect(stackOf(router), <String?>[CasesRoute.name, PlanRoute.name]);
         expect(find.text(button), findsOneWidget);
       });
     }
@@ -429,7 +430,7 @@ void main() {
       await frames(tester);
 
       expect(server.bodies.single, const {'message': message});
-      expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name, PlanRoute.name]);
       expect((router.current.args! as PlanRouteArgs).turnId, 'turn-v2');
       expect(
         find.text('Должник работает — обращаем взыскание на зарплату.'),
@@ -440,10 +441,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
-      expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
-        CaseHubStubRoute.name,
-      ]);
+      expect(stackOf(router), <String?>[CasesRoute.name, CaseHubRoute.name]);
     });
   });
 
@@ -481,7 +479,7 @@ void main() {
       await frames(tester);
 
       expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
+        CasesRoute.name,
         PlanRoute.name,
         MySubmissionsRoute.name,
       ]);
@@ -505,7 +503,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await frames(tester);
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name, PlanRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name, PlanRoute.name]);
       // Ничего не меняли — план не перечитан.
       expect(server.turnRequests, turnRequests);
     });

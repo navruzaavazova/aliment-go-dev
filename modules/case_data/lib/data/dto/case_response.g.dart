@@ -22,6 +22,15 @@ CaseResponse _$CaseResponseFromJson(Map<String, dynamic> json) => CaseResponse(
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
   facts: Facts.fromJson(json['facts'] as Map<String, dynamic>),
+  activeTurnId: json['active_turn_id'] as String?,
+  nextAction: json['next_action'] == null
+      ? null
+      : NextActionResponse.fromJson(
+          json['next_action'] as Map<String, dynamic>,
+        ),
+  lastTurn: json['last_turn'] == null
+      ? null
+      : LastTurnResponse.fromJson(json['last_turn'] as Map<String, dynamic>),
   submissionTracks:
       (json['submission_tracks'] as List<dynamic>?)
           ?.map(

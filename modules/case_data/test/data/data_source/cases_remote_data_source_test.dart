@@ -1,6 +1,7 @@
 import 'package:case_data/data/case_urls.dart';
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/dto/case_response.dart';
+import 'package:case_data/data/dto/case_summary_response.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -205,6 +206,63 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('listCases (D68)', () {
+    test('GET списка — дела из items', () async {
+      when(
+        () => restClient.get<List<CaseSummaryResponse>>(
+          any(),
+          parser: any(named: 'parser'),
+        ),
+      ).thenAnswer((invocation) async {
+        final parser =
+            invocation.namedArguments[#parser]
+                as DataParser<List<CaseSummaryResponse>>;
+
+        return parser.parse({
+          'items': [
+            {
+              'id': caseId,
+              'title': 'Дело о взыскании алиментов',
+              'status': 'draft',
+              'plan_status': 'none',
+              'active_turn_id': null,
+              'next_action': null,
+              'created_at': '2026-01-01T00:00:00Z',
+              'updated_at': '2026-01-02T00:00:00Z',
+            },
+          ],
+        });
+      });
+
+      final response = await dataSource.listCases();
+
+      expect(response.single.id, caseId);
+      verify(
+        () => restClient.get<List<CaseSummaryResponse>>(
+          CaseUrls.cases,
+          parser: any(named: 'parser'),
+        ),
+      ).called(1);
+    });
+
+    test('пусто — пустой список', () async {
+      when(
+        () => restClient.get<List<CaseSummaryResponse>>(
+          any(),
+          parser: any(named: 'parser'),
+        ),
+      ).thenAnswer((invocation) async {
+        final parser =
+            invocation.namedArguments[#parser]
+                as DataParser<List<CaseSummaryResponse>>;
+
+        return parser.parse({'items': <Object>[]});
+      });
+
+      expect(await dataSource.listCases(), isEmpty);
     });
   });
 

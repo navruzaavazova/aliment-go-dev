@@ -14,7 +14,10 @@ abstract interface class IntakeDraftRepository {
   Future<IntakeDraft?> read();
 
   /// Черновик и состояние его отправки одним чтением — снимок для отправки.
-  Future<(IntakeDraft, IntakeSyncState)?> readForSync();
+  ///
+  /// [strict] — хранилище не открылось: `IntakeDraftNotReadFailure`, а не
+  /// «черновика нет». Битый и чужой черновик и при нём — `null`.
+  Future<(IntakeDraft, IntakeSyncState)?> readForSync({bool strict = false});
 
   /// Сохранить черновик шага. Состояние отправки берётся из хранилища,
   /// а не у вызывающего: ревизия растёт, черновик помечается неотправленным.
@@ -27,6 +30,10 @@ abstract interface class IntakeDraftRepository {
   /// `POST /cases` с ключом [idempotencyKey] сейчас уйдёт — запомнить это
   /// до запроса (`IntakeSyncState.createSent`).
   Future<void> markCreateSent({required String idempotencyKey});
+
+  /// Отправка черновика с ключом [idempotencyKey] упёрлась в отсутствие
+  /// сессии, дела ещё нет (`IntakeSyncState.startedAsGuest`, D69).
+  Future<void> markStartedAsGuest({required String idempotencyKey});
 
   /// Сервер принял ревизию [revision] черновика с ключом [idempotencyKey]
   /// в дело [sentCase].

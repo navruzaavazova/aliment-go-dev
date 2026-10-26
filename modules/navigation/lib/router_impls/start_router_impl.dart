@@ -15,7 +15,6 @@ class StartRouterImpl implements StartRouter {
       unawaited(context.router.replace(const DisclaimerRoute()));
 
   @override
-  void goToHome(BuildContext context) => unawaited(
-    context.router.replaceAll(<PageRouteInfo>[const CasesStubRoute()]),
-  );
+  void goToHome(BuildContext context) =>
+      unawaited(context.router.replaceAll(<PageRouteInfo>[const CasesRoute()]));
 }

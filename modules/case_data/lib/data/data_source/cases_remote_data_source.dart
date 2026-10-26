@@ -1,5 +1,6 @@
 import 'package:case_data/data/case_urls.dart';
 import 'package:case_data/data/dto/case_response.dart';
+import 'package:case_data/data/dto/case_summary_response.dart';
 import 'package:case_data/data/idempotency.dart';
 import 'package:network/network.dart';
 
@@ -7,6 +8,9 @@ import 'package:network/network.dart';
 /// ответ с `detail.code` — `ServerFailure<ServerError>` при любом статусе,
 /// кроме 401 (D42).
 abstract interface class CasesRemoteDataSource {
+  /// `GET` [CaseUrls.cases] — карточки дел без `facts` (D68).
+  Future<List<CaseSummaryResponse>> listCases();
+
   /// `POST` [CaseUrls.cases] с первыми фактами дела и `Idempotency-Key`.
   Future<CaseResponse> createCase(
     Map<String, Object?> facts, {
@@ -49,12 +53,20 @@ class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
   final RestClientService _restClient;
 
   static const _case = ObjectParser(CaseResponse.fromJson);
+  static const _cases = ListParser(
+    CaseSummaryResponse.fromJson,
+    forKey: 'items',
+  );
 
   /// Тип тела патча по RFC 7396 — его ждёт контракт
   /// (`requestBody.content: application/merge-patch+json`).
   static final _mergePatch = Options(
     contentType: 'application/merge-patch+json',
   );
+
+  @override
+  Future<List<CaseSummaryResponse>> listCases() =>
+      _restClient.get(CaseUrls.cases, parser: _cases);
 
   @override
   Future<CaseResponse> createCase(

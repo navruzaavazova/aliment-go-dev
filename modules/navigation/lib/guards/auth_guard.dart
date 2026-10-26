@@ -29,10 +29,6 @@ class AuthGuard extends AutoRouteGuard {
 
   final TokensService _tokensService;
 
-  /// Жива ли сессия — та же проверка, что у перехода. Для экранов вне
-  /// гвардов, которым нужно знать, гость ли человек (заглушка S2).
-  Future<bool> hasSession() => _tokensService.hasLiveSession();
-
   @override
   Future<void> onNavigation(
     NavigationResolver resolver,

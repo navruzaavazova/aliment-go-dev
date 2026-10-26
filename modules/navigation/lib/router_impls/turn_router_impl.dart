@@ -9,9 +9,6 @@ import 'package:turn/turn.dart';
 /// Выходы с S6. Все они заменяют стек на `[список дел, экран результата]`:
 /// назад к ожиданию закончившегося хода не возвращаются, а под результатом
 /// лежит список дел — выход есть всегда.
-///
-/// Экран S3 пока заглушка, поэтому все выходы собраны здесь: когда он
-/// появится, правится один файл.
 class TurnRouterImpl implements TurnRouter {
   const TurnRouterImpl({required this.caseId});
 
@@ -33,7 +30,7 @@ class TurnRouterImpl implements TurnRouter {
       TurnStatus.cancelled ||
       TurnStatus.failed ||
       TurnStatus.processing ||
-      TurnStatus.unknown => CaseHubStubRoute(caseId: caseId),
+      TurnStatus.unknown => CaseHubRoute(caseId: caseId),
     };
 
     _replaceWith(context, result);
@@ -41,12 +38,9 @@ class TurnRouterImpl implements TurnRouter {
 
   @override
   void openCase(BuildContext context) =>
-      _replaceWith(context, CaseHubStubRoute(caseId: caseId));
+      _replaceWith(context, CaseHubRoute(caseId: caseId));
 
   void _replaceWith(BuildContext context, PageRouteInfo route) => unawaited(
-    context.router.root.replaceAll(<PageRouteInfo>[
-      const CasesStubRoute(),
-      route,
-    ]),
+    context.router.root.replaceAll(<PageRouteInfo>[const CasesRoute(), route]),
   );
 }

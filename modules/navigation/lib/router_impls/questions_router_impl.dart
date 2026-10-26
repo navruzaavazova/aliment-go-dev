@@ -18,12 +18,9 @@ class QuestionsRouterImpl implements QuestionsRouter {
 
   @override
   void openCase(BuildContext context) =>
-      _replaceWith(context, CaseHubStubRoute(caseId: caseId));
+      _replaceWith(context, CaseHubRoute(caseId: caseId));
 
   void _replaceWith(BuildContext context, PageRouteInfo route) => unawaited(
-    context.router.root.replaceAll(<PageRouteInfo>[
-      const CasesStubRoute(),
-      route,
-    ]),
+    context.router.root.replaceAll(<PageRouteInfo>[const CasesRoute(), route]),
   );
 }

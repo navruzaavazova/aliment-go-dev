@@ -23,7 +23,39 @@ import 'package:ui_kit/ui_kit.dart';
 
 class MockTokensService extends Mock implements TokensService {}
 
-class MockRestClientService extends Mock implements RestClientService {}
+/// Сервер по умолчанию: S2 и S3 получают пустой список дел и «плана нет»
+/// ([casesScreensGet]), остальное — «нет сети». Файлы, которым нужен
+/// сервер, регистрируют свой.
+class DefaultTestServer extends Fake implements RestClientService {
+  @override
+  Future<T> get<T>(
+    String url, {
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    DataParser<T>? parser,
+  }) =>
+      casesScreensGet(url, parser) ?? Future.error(const NoConnectionFailure());
+}
+
+/// Ответы списка дел S2 и плана S3 (AG-0029) для фейковых серверов тестов
+/// навигации: дел нет, плана нет — тесты проверяют переходы, а не данные.
+/// `null` — адрес не их.
+Future<T>? casesScreensGet<T>(String url, DataParser<T>? parser) {
+  if (url == '/api/v1/cases') {
+    return Future.value(parser!.parse(<String, dynamic>{'items': <Object>[]}));
+  }
+  if (url.endsWith('/plan')) {
+    return Future.error(
+      const ServerFailure<ServerError>(
+        statusCode: 404,
+        model: ServerError(code: 'plan_not_found', message: 'No plan'),
+      ),
+    );
+  }
+
+  return null;
+}
 
 class MockAppUrlLauncher extends Mock implements AppUrlLauncher {}
 
@@ -97,7 +129,7 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
 
   GetIt.instance
     ..registerLazySingleton<TokensService>(() => tokensService)
-    ..registerLazySingleton<RestClientService>(MockRestClientService.new)
+    ..registerLazySingleton<RestClientService>(DefaultTestServer.new)
     ..registerLazySingleton<AppUrlLauncher>(MockAppUrlLauncher.new)
     // Скачивание документов с S8 (AG-0017): переходы его не вызывают.
     ..registerLazySingleton<FileDownloader>(MockFileDownloader.new)
@@ -150,7 +182,7 @@ Future<AppRouter> pumpToCases(
   return router;
 }
 
-/// «У меня уже есть аккаунт» на заглушке S2 — вход для гостя.
+/// «У меня уже есть аккаунт» на S2 — вход для гостя.
 Future<void> openLoginFromCases(WidgetTester tester) async {
   await tester.tap(find.text('У меня уже есть аккаунт'));
   await tester.pumpAndSettle();

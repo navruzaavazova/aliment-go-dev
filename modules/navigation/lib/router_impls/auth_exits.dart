@@ -18,7 +18,7 @@ extension AuthExits on StackRouter {
       return;
     }
 
-    unawaited(replaceAll(<PageRouteInfo>[const CasesStubRoute()]));
+    unawaited(replaceAll(<PageRouteInfo>[const CasesRoute()]));
   }
 
   /// На вход с той же целью: вход в стеке — снять всё над ним; нет
@@ -37,9 +37,7 @@ extension AuthExits on StackRouter {
       return;
     }
 
-    unawaited(
-      replaceAll(<PageRouteInfo>[const CasesStubRoute(), LoginRoute()]),
-    );
+    unawaited(replaceAll(<PageRouteInfo>[const CasesRoute(), LoginRoute()]));
   }
 
   bool _has(String name) => stackData.any((route) => route.name == name);

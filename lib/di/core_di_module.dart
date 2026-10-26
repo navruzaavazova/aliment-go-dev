@@ -173,6 +173,11 @@ class CoreDiModule extends BaseDiModule {
             secureStorage: getIt<SecureStorage>(),
             logger: getIt<Logger>(),
           ),
+          // Отметки «последнее открытое» (D68).
+          CaseLocalReset(
+            localStorage: getIt<LocalStorage>(),
+            logger: getIt<Logger>(),
+          ),
         ],
       )
       // Кому сообщить о входе: анкета гостя уходит на сервер (D51).

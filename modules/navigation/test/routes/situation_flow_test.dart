@@ -28,6 +28,17 @@ const situationText =
 /// `POST /cases` (дело из анкеты, D51) — [caseFailure] или дело `case-9`;
 /// `GET …/turns/{id}` — идущий ход: S6 после перехода его поллит.
 class _TurnsServer extends Fake implements RestClientService {
+  /// S2 и S3 (AG-0029): дел нет, плана нет; остальное — «нет сети».
+  @override
+  Future<T> get<T>(
+    String url, {
+    Map<String, dynamic>? params,
+    Options? options,
+    CancelToken? cancelToken,
+    DataParser<T>? parser,
+  }) =>
+      casesScreensGet(url, parser) ?? Future.error(const NoConnectionFailure());
+
   AppFailure? failure;
   AppFailure? caseFailure;
   String turnId = 'turn-1';
@@ -157,7 +168,7 @@ void main() {
 
     await analyze(tester);
 
-    expect(stackOf(router), <String?>[CasesStubRoute.name, TurnRoute.name]);
+    expect(stackOf(router), <String?>[CasesRoute.name, TurnRoute.name]);
     final args = router.current.args! as TurnRouteArgs;
     expect(args.caseId, 'case-1');
     expect(args.turnId, 'turn-1');
@@ -168,10 +179,7 @@ void main() {
     for (var frame = 0; frame < 6; frame++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
-    expect(stackOf(router), <String?>[
-      CasesStubRoute.name,
-      CaseHubStubRoute.name,
-    ]);
+    expect(stackOf(router), <String?>[CasesRoute.name, CaseHubRoute.name]);
   });
 
   testWidgets('409 turn_in_progress — к идущему ходу', (tester) async {
@@ -310,10 +318,7 @@ void main() {
           .goToHome(contextOf<LoginScreen>(tester));
       await tester.pumpAndSettle();
 
-      expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
-        SituationRoute.name,
-      ]);
+      expect(stackOf(router), <String?>[CasesRoute.name, SituationRoute.name]);
       expect(find.text(situationText), findsOneWidget);
       expect(server.bodies, isEmpty);
     });
@@ -338,8 +343,8 @@ void main() {
       await router.maybePop();
       await tester.pumpAndSettle();
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name]);
-      expect(find.text('Заполнить анкету'), findsOneWidget);
+      expect(stackOf(router), <String?>[CasesRoute.name]);
+      expect(find.text('Мои дела'), findsOneWidget);
       expect(find.text('У меня уже есть аккаунт'), findsNothing);
     });
 
@@ -362,10 +367,7 @@ void main() {
           .goToAccountCreated(contextOf<VerifyEmailScreen>(tester));
       await tester.pumpAndSettle();
 
-      expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
-        SituationRoute.name,
-      ]);
+      expect(stackOf(router), <String?>[CasesRoute.name, SituationRoute.name]);
       expect(find.byType(AccountCreatedScreen), findsNothing);
       expect(find.text(situationText), findsOneWidget);
     });
@@ -380,7 +382,7 @@ void main() {
 
       expect(server.urls.first, isNot(endsWith('/turns')));
       expect(server.urls.last, endsWith('/case-9/turns'));
-      expect(stackOf(router), <String?>[CasesStubRoute.name, TurnRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name, TurnRoute.name]);
       expect((router.current.args! as TurnRouteArgs).caseId, 'case-9');
     });
 

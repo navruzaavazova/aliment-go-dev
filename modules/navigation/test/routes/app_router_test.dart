@@ -55,7 +55,7 @@ void main() {
       // Серверные данные: ход и то, что после него, — гостю не показываем.
       const protected = <String>[
         TurnRoute.name,
-        CaseHubStubRoute.name,
+        CaseHubRoute.name,
         QuestionsRoute.name,
         PlanRoute.name,
         DocumentRoute.name,
@@ -111,10 +111,7 @@ void main() {
       await tester.pumpAndSettle();
       await acceptDisclaimer(tester);
 
-      expect(stackOf(router), <String?>[
-        CasesStubRoute.name,
-        IntakeFlowRoute.name,
-      ]);
+      expect(stackOf(router), <String?>[CasesRoute.name, IntakeFlowRoute.name]);
       expect(intakeStepOf(tester), IntakeStep.parties);
     });
 
@@ -125,7 +122,7 @@ void main() {
 
       final router = await pumpToCases(tester);
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name]);
     });
 
     testWidgets('новая версия текста S0 — после согласия список дел', (
@@ -139,7 +136,7 @@ void main() {
       expect(stackOf(router), <String?>[DisclaimerRoute.name]);
       await acceptDisclaimer(tester);
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name]);
     });
 
     testWidgets('S0 «У меня уже есть аккаунт» — вход над списком дел', (
@@ -158,7 +155,7 @@ void main() {
       await tester.tap(find.text(locale.commonHaveAccount));
       await tester.pumpAndSettle();
 
-      expect(stackOf(router), <String?>[CasesStubRoute.name, LoginRoute.name]);
+      expect(stackOf(router), <String?>[CasesRoute.name, LoginRoute.name]);
       expect((router.current.args! as LoginRouteArgs).exit, AuthExit.home);
     });
   });

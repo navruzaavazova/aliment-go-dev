@@ -1,9 +1,11 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/dto/case_response.dart';
+import 'package:case_data/data/dto/case_summary_response.dart';
 import 'package:case_data/data/repository/case_repository_impl.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
+import 'package:case_data/domain/entities/next_action_kind.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
 import 'package:case_data/domain/failures/field_validation_failure.dart';
@@ -48,6 +50,58 @@ void main() {
   setUp(() {
     remote = _MockRemoteDataSource();
     repository = CaseRepositoryImpl(remoteDataSource: remote);
+  });
+
+  group('listCases (D68)', () {
+    test('карточки дел — в порядке сервера, с поводом', () async {
+      when(() => remote.listCases()).thenAnswer(
+        (_) async => [
+          CaseSummaryResponse.fromJson(const {
+            'id': 'case-2',
+            'title': 'Второе дело',
+            'status': 'active',
+            'plan_status': 'stale',
+            'active_turn_id': null,
+            'next_action': {
+              'kind': 'plan_stale',
+              'turn_id': 'turn-2',
+              'submission_id': null,
+              'template_id': null,
+              'in_plan': null,
+              'due_at': null,
+              'documents': null,
+            },
+            'created_at': '2026-10-01T00:00:00Z',
+            'updated_at': '2026-10-03T00:00:00Z',
+          }),
+          CaseSummaryResponse.fromJson(const {
+            'id': caseId,
+            'title': 'Дело о взыскании алиментов',
+            'status': 'draft',
+            'plan_status': 'none',
+            'active_turn_id': null,
+            'next_action': null,
+            'created_at': '2026-01-01T00:00:00Z',
+            'updated_at': '2026-01-02T00:00:00Z',
+          }),
+        ],
+      );
+
+      final result = await repository.listCases();
+
+      expect(result.map((item) => item.id), ['case-2', caseId]);
+      expect(result.first.nextAction?.kind, NextActionKind.planStale);
+      expect(result.last.nextAction, isNull);
+    });
+
+    test('ошибки — как пришли', () async {
+      when(() => remote.listCases()).thenThrow(const NoConnectionFailure());
+
+      await expectLater(
+        repository.listCases(),
+        throwsA(isA<NoConnectionFailure>()),
+      );
+    });
   });
 
   test('createCase — патч уходит как факты, ответ становится делом', () async {

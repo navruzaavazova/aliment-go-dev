@@ -16,6 +16,7 @@ workspace:
   - packages/common_base
   - modules/alimony_core
   - modules/case_data
+  - modules/cases
   - modules/reference
   - modules/plan
   - modules/documents
@@ -44,6 +45,8 @@ dependencies:
     path: modules/alimony_core
   case_data:
     path: modules/case_data
+  cases:
+    path: modules/cases
   reference:
     path: modules/reference
   plan:

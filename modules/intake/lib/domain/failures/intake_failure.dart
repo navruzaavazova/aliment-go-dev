@@ -24,3 +24,18 @@ final class IntakeDraftNotSavedFailure extends IntakeFailure {
   @override
   List<Object?> get props => [message, cause];
 }
+
+/// Хранилище черновика не открылось на чтение — черновик, может быть, цел.
+/// Только для строгого чтения (`readForSync(strict: true)`): «Новое дело»
+/// не начинает анкету поверх непрочитанного черновика (D68).
+final class IntakeDraftNotReadFailure extends IntakeFailure {
+  const IntakeDraftNotReadFailure({
+    required this.cause,
+    super.message = 'Intake draft not read',
+  });
+
+  final Object cause;
+
+  @override
+  List<Object?> get props => [message, cause];
+}
