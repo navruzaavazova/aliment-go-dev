@@ -15,10 +15,12 @@ class StartView extends StatelessWidget {
     switch (command) {
       case StartResolvedCommand(:final target):
         switch (target) {
-          case StartTarget.disclaimer:
+          case StartDisclaimer():
             router.goToDisclaimer(context);
-          case StartTarget.home:
+          case StartHome():
             router.goToHome(context);
+          case StartSessionExpired(:final email):
+            router.goToSessionExpired(context, email: email);
         }
     }
   }

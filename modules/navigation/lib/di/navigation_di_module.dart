@@ -76,7 +76,10 @@ class NavigationDiModule extends BaseDiModule {
       ..registerLazySingleton<SessionLifecycleService>(
         () => SessionExpiredHandler(
           router: () => getIt<AppRouter>(),
-          localData: getIt<List<LocalDataReset>>(),
+          accounts: getIt<SessionAccountService>(),
+          // Кэш списка дел стирается сразу (Д-104) — подключается вместе
+          // с кэшем; остальное ждёт сверки аккаунта на входе (D70).
+          immediate: const <LocalDataReset>[],
           logger: getIt<Logger>(),
         ),
       );

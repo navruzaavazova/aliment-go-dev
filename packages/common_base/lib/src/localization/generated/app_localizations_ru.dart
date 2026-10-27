@@ -2952,4 +2952,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appUpdateGooglePlay => 'Обновить в Google Play';
+
+  @override
+  String get authLoginSessionExpired => 'Сеанс закончился. Войдите ещё раз';
 }

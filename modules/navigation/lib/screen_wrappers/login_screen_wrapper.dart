@@ -2,16 +2,29 @@ import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:navigation/router_impls/login_router_impl.dart';
+import 'package:navigation/routes/session_expiry.dart';
 
 /// Враппер S1.1 — входа по e-mail и паролю. [exit] — куда после входа
-/// (D51): аргумент роутера, экран его не видит.
+/// (D51): аргумент роутера, экран его не видит. [expiry] — на вход увела
+/// истёкшая сессия (D70): экрану — почта и тост, роутеру — куда вернуться.
 @RoutePage()
 class LoginScreenWrapper extends StatelessWidget {
-  const LoginScreenWrapper({this.exit = AuthExit.home, super.key});
+  const LoginScreenWrapper({this.exit = AuthExit.home, this.expiry, super.key});
 
   final AuthExit exit;
+  final SessionExpiry? expiry;
 
   @override
-  Widget build(BuildContext context) =>
-      LoginScreen(router: LoginRouterImpl(exit: exit));
+  Widget build(BuildContext context) {
+    final expiry = this.expiry;
+
+    return LoginScreen(
+      router: LoginRouterImpl(
+        exit: exit,
+        resumeTo: expiry?.stack ?? const <PageRouteInfo>[],
+      ),
+      initialEmail: expiry?.email,
+      isSessionExpired: expiry != null,
+    );
+  }
 }

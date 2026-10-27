@@ -12,7 +12,9 @@ abstract interface class LoginRouter {
   void goBack(BuildContext context);
 
   /// Вход удался — список дел; назад на вход не возвращаются.
-  void goToHome(BuildContext context);
+  /// [resumesSession] — тот же человек после 401 в течение суток: туда,
+  /// где кончилась сессия, если роутер это место помнит (D70).
+  void goToHome(BuildContext context, {required bool resumesSession});
 
   /// «Создать аккаунт» — S1.2 поверх входа.
   void goToRegister(BuildContext context);

@@ -146,6 +146,16 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
         privacyPolicyUrl: 'https://alimentgo.example/privacy',
       ),
     )
+    // Сверка входа после 401 (D70) — настоящая, на памяти: тесты входа
+    // проверяют и возврат, и стирание.
+    ..registerLazySingleton<SessionAccountService>(
+      () => SessionAccountServiceImpl(
+        storage: GetIt.instance<SecureStorage>(),
+        localData: const <LocalDataReset>[],
+        clock: const SystemAppClock(),
+        logger: GetIt.instance<Logger>(),
+      ),
+    )
     ..registerLazySingleton<List<SessionOpenedListener>>(
       () => <SessionOpenedListener>[
         IntakeSessionOpenedListener(

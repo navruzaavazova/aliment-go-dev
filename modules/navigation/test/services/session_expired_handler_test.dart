@@ -1,13 +1,12 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:common_base/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:navigation/routes/app_router.dart';
 import 'package:navigation/services/session_expired_handler.dart';
+import 'package:tokens/tokens.dart';
 
 import '../support/pump_navigation.dart';
 
-class _MockAppRouter extends Mock implements AppRouter {}
+class _MockAccounts extends Mock implements SessionAccountService {}
 
 class _SpyLocalData implements LocalDataReset {
   bool cleared = false;
@@ -21,39 +20,51 @@ class _FailingLocalData implements LocalDataReset {
   Future<void> clear() async => throw Exception('keychain locked');
 }
 
+/// Стек и увод на вход — в `auth_flow_test` на настоящем графе; здесь —
+/// что стирается и что запоминается.
 void main() {
-  late _MockAppRouter router;
+  late MockTokensService tokensService;
+  late _MockAccounts accounts;
 
-  setUpAll(() => registerFallbackValue(<PageRouteInfo>[]));
-
-  setUp(() {
-    router = _MockAppRouter();
-    when(() => router.replaceAll(any())).thenAnswer((_) async {});
+  setUp(() async {
+    tokensService = MockTokensService();
+    await setUpNavigationDi(tokensService);
+    stubSession(tokensService, isLive: true);
+    accounts = _MockAccounts();
+    when(accounts.markExpired).thenAnswer((_) async => 'anna@mail.ru');
   });
 
-  SessionExpiredHandler handler(List<LocalDataReset> localData) =>
-      SessionExpiredHandler(
-        router: () => router,
-        localData: localData,
-        logger: MockLogger(),
-      );
+  testWidgets('сразу стирается только кэш списка, сессия запомнена', (
+    tester,
+  ) async {
+    final cache = _SpyLocalData();
+    final router = await pumpToCases(tester);
 
-  test('локальные данные фич стираются до увода на вход', () async {
-    final data = _SpyLocalData();
+    await SessionExpiredHandler(
+      router: () => router,
+      accounts: accounts,
+      immediate: [cache],
+      logger: MockLogger(),
+    ).onSessionExpired();
 
-    await handler([data]).onSessionExpired();
-
-    expect(data.cleared, isTrue);
-    verify(() => router.replaceAll(any())).called(1);
+    expect(cache.cleared, isTrue);
+    verify(accounts.markExpired).called(1);
   });
 
-  test('сбой чистки увод на вход не отменяет', () async {
+  testWidgets('сбой чистки увод на вход не отменяет', (tester) async {
     final second = _SpyLocalData();
+    final router = await pumpToCases(tester);
 
-    await handler([_FailingLocalData(), second]).onSessionExpired();
+    await SessionExpiredHandler(
+      router: () => router,
+      accounts: accounts,
+      immediate: [_FailingLocalData(), second],
+      logger: MockLogger(),
+    ).onSessionExpired();
+    await tester.pumpAndSettle();
 
     // Упавший участник не мешает ни остальным, ни переходу.
     expect(second.cleared, isTrue);
-    verify(() => router.replaceAll(any())).called(1);
+    expect(router.current.name, 'LoginRoute');
   });
 }

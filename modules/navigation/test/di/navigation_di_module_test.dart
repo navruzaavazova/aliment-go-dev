@@ -30,6 +30,7 @@ void main() {
       // Список чистильщиков локальных данных собирает корень приложения;
       // навигации важно только, что он резолвится.
       ..registerLazySingleton<List<LocalDataReset>>(() => const [])
+      ..registerLazySingleton<SessionAccountService>(_NoopAccounts.new)
       // Наблюдатель отметок «открыто» строится вместе с конфигом (D68).
       ..registerLazySingleton<CaseVisitService>(_NoopVisits.new)
       ..registerLazySingleton<GlobalKey<NavigatorState>>(
@@ -97,4 +98,15 @@ class _NoopVisits implements CaseVisitService {
 
   @override
   Future<void> clearTransferred(String caseId) async {}
+}
+
+class _NoopAccounts implements SessionAccountService {
+  @override
+  Future<String?> markExpired() async => null;
+
+  @override
+  Future<ExpiredSession?> pendingExpired() async => null;
+
+  @override
+  Future<PreviousSession> settle(String email) async => PreviousSession.none;
 }

@@ -7,6 +7,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tokens/tokens.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../support/auth_harness.dart';
@@ -39,7 +40,7 @@ void main() {
   AppButton button(WidgetTester tester, String label) =>
       tester.widget<AppButton>(find.widgetWithText(AppButton, label));
 
-  void stubLogin(Result<AppFailure, void> result) =>
+  void stubLogin(Result<AppFailure, PreviousSession> result) =>
       when(() => harness.mocks.login(any())).thenAnswer((_) async => result);
 
   Future<void> fill(
@@ -138,7 +139,7 @@ void main() {
     });
 
     testWidgets('успех — список дел', (tester) async {
-      stubLogin(const Result.success(null));
+      stubLogin(const Result.success(PreviousSession.none));
       await harness.pumpLogin(tester);
       await fill(tester);
 
@@ -149,10 +150,50 @@ void main() {
       expect(harness.loginRouter.calls, <String>['home']);
     });
 
+    testWidgets('после 401: почта подставлена, пароль пуст, тост (D70)', (
+      tester,
+    ) async {
+      await harness.pumpLogin(
+        tester,
+        initialEmail: 'm.ivanova@mail.ru',
+        isSessionExpired: true,
+      );
+      await tester.pump();
+
+      expect(find.text('m.ivanova@mail.ru'), findsOneWidget);
+      expect(input(tester, 'Пароль').controller?.text, isEmpty);
+      expect(find.text('Сеанс закончился. Войдите ещё раз'), findsOneWidget);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/login_session_expired.png'),
+      );
+      await dismissToast(tester);
+    });
+
+    testWidgets('после 401: хватает пароля, тот же человек — назад (D70)', (
+      tester,
+    ) async {
+      stubLogin(const Result.success(PreviousSession.resumed));
+      await harness.pumpLogin(tester, initialEmail: 'm.ivanova@mail.ru');
+
+      await tester.enterText(field('Пароль'), testPassword.value);
+      await tester.pump();
+      await tester.tap(find.text(submit));
+      await tester.pump();
+      await tester.pump();
+
+      verify(
+        () => harness.mocks.login(
+          LoginParams(email: testEmail, password: testPassword),
+        ),
+      ).called(1);
+      expect(harness.loginRouter.calls, <String>['resume']);
+    });
+
     testWidgets('в полёте поля заблокированы, кнопка в загрузке', (
       tester,
     ) async {
-      final pending = Completer<Result<AppFailure, void>>();
+      final pending = Completer<Result<AppFailure, PreviousSession>>();
       when(() => harness.mocks.login(any())).thenAnswer((_) => pending.future);
       await harness.pumpLogin(tester);
       await fill(tester);

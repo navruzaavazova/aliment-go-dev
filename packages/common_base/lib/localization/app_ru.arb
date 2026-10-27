@@ -3689,5 +3689,9 @@
   "appUpdateGooglePlay": "Обновить в Google Play",
   "@appUpdateGooglePlay": {
     "description": "Блок обязательного обновления (AG-0031): кнопка на Android, SPEC §5, кадр `update`."
+  },
+  "authLoginSessionExpired": "Сеанс закончился. Войдите ещё раз",
+  "@authLoginSessionExpired": {
+    "description": "S1.1 (AG-0031, D70): тост `neutral lock` при открытии входа после 401 — refresh мёртв. SPEC AG-0031 §5, AG-0006 п. 10."
   }
 }

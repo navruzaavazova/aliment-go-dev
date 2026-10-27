@@ -3,6 +3,7 @@ import 'package:auth/domain/usecases/login_use_case.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tokens/tokens.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/mocks.dart';
@@ -24,7 +25,8 @@ void main() {
       repository: repository,
       sessionOpener: sessionOpener,
     );
-    when(() => sessionOpener.open(any())).thenAnswer((_) async {});
+    when(() => sessionOpener.open(any(), email: any(named: 'email')))
+        .thenAnswer((_) async => PreviousSession.resumed);
   });
 
   final params = LoginParams(email: testEmail, password: testPassword);
@@ -37,8 +39,13 @@ void main() {
 
       final result = await useCase(params);
 
-      expect(result, const Result<AppFailure, void>.success(null));
-      verify(() => sessionOpener.open(testToken)).called(1);
+      expect(
+        result,
+        const Result<AppFailure, PreviousSession>.success(
+          PreviousSession.resumed,
+        ),
+      );
+      verify(() => sessionOpener.open(testToken, email: testEmail)).called(1);
     });
 
     test('неверная пара: сессия не открывается, ошибка в Result', () async {
@@ -52,8 +59,11 @@ void main() {
 
       final result = await useCase(params);
 
-      expect(result, const Result<AppFailure, void>.failure(failure));
-      verifyNever(() => sessionOpener.open(any()));
+      expect(
+        result,
+        const Result<AppFailure, PreviousSession>.failure(failure),
+      );
+      verifyNever(() => sessionOpener.open(any(), email: any(named: 'email')));
     });
 
     test('пароль в параметрах не печатается', () {

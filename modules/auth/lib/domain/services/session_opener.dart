@@ -1,20 +1,23 @@
+import 'package:auth/domain/entities/email.dart';
 import 'package:auth/domain/repository_interfaces/registration_draft_repository.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:tokens/tokens.dart';
 
 /// Общий хвост входа и подтверждения почты: пара токенов — в хранилище,
-/// черновик регистрации больше не нужен, слушатели входа оповещены
-/// (перенос анкеты гостя в аккаунт, D51).
+/// сверка с истёкшей сессией, черновик регистрации больше не нужен,
+/// слушатели входа оповещены (перенос анкеты гостя в аккаунт, D51).
 class SessionOpener {
   const SessionOpener({
     required this._tokensService,
+    required this._accounts,
     required this._draftRepository,
     required this._listeners,
     required this._logger,
   });
 
   final TokensService _tokensService;
+  final SessionAccountService _accounts;
   final RegistrationDraftRepository _draftRepository;
   final List<SessionOpenedListener> _listeners;
   final Logger _logger;
@@ -24,10 +27,14 @@ class SessionOpener {
   /// Отдельного типа нет намеренно: пароль у пользователя есть, и войти
   /// заново он может всегда.
   ///
+  /// Сверка с истёкшей сессией (D70) — до слушателей: вошёл другой
+  /// аккаунт — данные предыдущего стираются раньше, чем слушатель перенесёт
+  /// его анкету в новый аккаунт. Итог — для выхода с экрана входа.
+  ///
   /// Черновик регистрации чистится молча: сбой его чистки сессию не отменяет.
   /// Слушатели зовутся только после сохранённой пары и не ожидаются: их
   /// работа — фон, а сбой слушателя вход не отменяет.
-  Future<void> open(AuthToken token) async {
+  Future<PreviousSession> open(AuthToken token, {required Email email}) async {
     try {
       await _tokensService.saveAuthToken(token);
     } on Object catch (error, stackTrace) {
@@ -36,6 +43,8 @@ class SessionOpener {
 
       throw UnhandledFailure(error, stackTrace);
     }
+
+    final previous = await _accounts.settle(email.value);
 
     try {
       await _draftRepository.clear();
@@ -58,5 +67,7 @@ class SessionOpener {
         );
       }
     }
+
+    return previous;
   }
 }

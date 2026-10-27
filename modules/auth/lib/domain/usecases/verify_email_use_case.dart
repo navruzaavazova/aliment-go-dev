@@ -21,7 +21,9 @@ class VerifyEmailUseCase extends UseCase<void, VerifyEmailParams> {
       code: params.code,
     );
 
-    await _sessionOpener.open(token);
+    // Новый аккаунт: вернуться в чужую истёкшую сессию нельзя — итог
+    // сверки выходу не нужен, а стирание сверка делает сама.
+    await _sessionOpener.open(token, email: params.email);
   }
 }
 

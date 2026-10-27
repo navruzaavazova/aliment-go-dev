@@ -1,11 +1,14 @@
 import 'package:common_base/di.dart';
+import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:network/network.dart';
 import 'package:tokens/data/data_source/tokens_remote_data_source.dart';
 import 'package:tokens/data/interceptors/auth_interceptor.dart';
+import 'package:tokens/data/service/session_account_service_impl.dart';
 import 'package:tokens/data/service/tokens_service_impl.dart';
 import 'package:tokens/data/storage/token_pair_storage.dart';
+import 'package:tokens/domain/services/session_account_service.dart';
 import 'package:tokens/domain/services/session_lifecycle_service.dart';
 import 'package:tokens/domain/services/tokens_service.dart';
 
@@ -48,6 +51,16 @@ class TokensDiModule extends BaseDiModule {
           storage: getIt<TokenPairStorage>(),
           remoteDataSource: getIt<TokensRemoteDataSource>(),
           sessionLifecycle: getIt<SessionLifecycleService>(),
+          logger: getIt<Logger>(),
+        ),
+      )
+      // Чья сессия и сверка входа после 401 (D70). Что стирать — список
+      // корня приложения: модуль токенов фич не знает.
+      ..registerLazySingleton<SessionAccountService>(
+        () => SessionAccountServiceImpl(
+          storage: getIt<SecureStorage>(),
+          localData: getIt<List<LocalDataReset>>(),
+          clock: const SystemAppClock(),
           logger: getIt<Logger>(),
         ),
       )

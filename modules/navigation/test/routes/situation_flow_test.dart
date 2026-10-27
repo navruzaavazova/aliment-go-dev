@@ -315,7 +315,7 @@ void main() {
 
       stubSession(tokensService, isLive: true);
       const LoginRouterImpl(exit: back)
-          .goToHome(contextOf<LoginScreen>(tester));
+          .goToHome(contextOf<LoginScreen>(tester), resumesSession: false);
       await tester.pumpAndSettle();
 
       expect(stackOf(router), <String?>[CasesRoute.name, SituationRoute.name]);
@@ -337,7 +337,7 @@ void main() {
       await tester.pumpAndSettle();
       stubSession(tokensService, isLive: true);
       const LoginRouterImpl(exit: back)
-          .goToHome(contextOf<LoginScreen>(tester));
+          .goToHome(contextOf<LoginScreen>(tester), resumesSession: false);
       await tester.pumpAndSettle();
 
       await router.maybePop();

@@ -11,4 +11,8 @@ abstract interface class StartRouter {
 
   /// Согласие есть — список дел: и гость, и вошедший.
   void goToHome(BuildContext context);
+
+  /// Сессия истекла и ждёт входа (D70) — S1.1 с почтой и тостом, без
+  /// гостевого режима.
+  void goToSessionExpired(BuildContext context, {required String? email});
 }

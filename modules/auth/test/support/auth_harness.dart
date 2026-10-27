@@ -69,9 +69,16 @@ class AuthHarness {
     Brightness brightness = Brightness.light,
     double textScale = 1,
     Size surfaceSize = authSurfaceSize,
+    String? initialEmail,
+    bool isSessionExpired = false,
   }) => pumpAuth(
     tester,
-    LoginScreen(router: loginRouter, module: module),
+    LoginScreen(
+      router: loginRouter,
+      initialEmail: initialEmail,
+      isSessionExpired: isSessionExpired,
+      module: module,
+    ),
     brightness: brightness,
     textScale: textScale,
     surfaceSize: surfaceSize,

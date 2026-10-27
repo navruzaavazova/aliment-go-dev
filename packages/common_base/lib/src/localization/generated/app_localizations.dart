@@ -4461,6 +4461,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Обновить в Google Play'**
   String get appUpdateGooglePlay;
+
+  /// S1.1 (AG-0031, D70): тост `neutral lock` при открытии входа после 401 — refresh мёртв. SPEC AG-0031 §5, AG-0006 п. 10.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сеанс закончился. Войдите ещё раз'**
+  String get authLoginSessionExpired;
 }
 
 class _AppLocalizationsDelegate

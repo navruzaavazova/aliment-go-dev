@@ -18,9 +18,20 @@ import 'package:ui_kit/ui_kit.dart';
 /// Контроллеры полей живут здесь: блок держит значения для правил,
 /// а сам текст поля — забота экрана. Ошибка пароля не стирает введённое.
 class LoginView extends StatefulWidget {
-  const LoginView({required this.router, super.key});
+  const LoginView({
+    required this.router,
+    this.initialEmail,
+    this.isSessionExpired = false,
+    super.key,
+  });
 
   final LoginRouter router;
+
+  /// Текст поля почты при открытии; в блок его кладёт экран.
+  final String? initialEmail;
+
+  /// Тост «Сеанс закончился» при открытии (D70).
+  final bool isSessionExpired;
 
   @override
   State<LoginView> createState() => _LoginViewState();
@@ -28,9 +39,27 @@ class LoginView extends StatefulWidget {
 
 class _LoginViewState extends State<LoginView>
     with AddEventStateful<LoginView, LoginBloc, LoginEvent> {
-  final TextEditingController _email = TextEditingController();
+  late final TextEditingController _email = TextEditingController(
+    text: widget.initialEmail,
+  );
   final TextEditingController _password = TextEditingController();
   final FocusNode _passwordFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isSessionExpired) {
+      // После кадра: тосту нужен оверлей, а экран ещё не встал.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+
+        Toast(
+          icon: AlgIcons.lock,
+          text: context.locale.authLoginSessionExpired,
+        ).show(context);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -44,8 +73,8 @@ class _LoginViewState extends State<LoginView>
     final router = widget.router;
 
     switch (command) {
-      case LoginSucceededCommand():
-        router.goToHome(context);
+      case LoginSucceededCommand(:final resumesSession):
+        router.goToHome(context, resumesSession: resumesSession);
       case LoginEmailNotVerifiedCommand(:final args):
         router.goToVerifyEmail(context, args);
       case LoginMailFailedCommand():
