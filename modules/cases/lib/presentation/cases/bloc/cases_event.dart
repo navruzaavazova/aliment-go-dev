@@ -138,9 +138,15 @@ final class CasesRemovalUndone extends CasesEvent {
   List<Object?> get props => [removal];
 }
 
-/// Тост удаления закрылся без «Отменить» — удаление уходит.
+/// Тост удаления закрылся без «Отменить» — уходит его удаление; у других
+/// удалений свои тосты (вытеснение тоста — тоже закрытие).
 final class CasesRemovalToastClosed extends CasesEvent {
-  const CasesRemovalToastClosed();
+  const CasesRemovalToastClosed(this.removal);
+
+  final CaseRemoval removal;
+
+  @override
+  List<Object?> get props => [removal];
 }
 
 /// Удаление не ушло — карточка вернулась (сигнал очереди).

@@ -48,9 +48,11 @@ class FakeRemovalQueue implements CaseRemovalQueue {
   bool undo(CaseRemoval removal) => waiting.remove(removal);
 
   @override
-  Future<void> flush() async {
-    final batch = waiting.toList();
-    waiting.clear();
+  Future<void> flush({CaseRemoval? only}) async {
+    final batch = only == null
+        ? waiting.toList()
+        : [if (waiting.contains(only)) only];
+    waiting.removeAll(batch);
     for (final removal in batch) {
       sent.add(removal);
       if (failing.contains(removal)) _failures.add(removal);

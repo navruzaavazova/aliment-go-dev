@@ -61,12 +61,21 @@ class CaseRemovalQueueImpl implements CaseRemovalQueue {
   }
 
   @override
-  bool undo(CaseRemoval removal) => _waiting.remove(removal);
+  bool undo(CaseRemoval removal) {
+    final isUndone = _waiting.remove(removal);
+    // Отменить уже нечего: удаление ушло. Карточка останется скрытой,
+    // пока список не придёт без неё.
+    if (!isUndone) _logger.warning('«Отменить» опоздало: удаление уже ушло');
+
+    return isUndone;
+  }
 
   @override
-  Future<void> flush() async {
-    final batch = _waiting.toList();
-    _waiting.clear();
+  Future<void> flush({CaseRemoval? only}) async {
+    final batch = only == null
+        ? _waiting.toList()
+        : [if (_waiting.contains(only)) only];
+    _waiting.removeAll(batch);
     _sending.addAll(batch);
 
     await Future.wait(batch.map(_send));

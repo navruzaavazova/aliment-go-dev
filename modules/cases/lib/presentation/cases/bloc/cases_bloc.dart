@@ -208,7 +208,8 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
     CasesRemovalToastClosed event,
     Emitter<CasesState> emit,
   ) async {
-    await _removals.flush();
+    // Только своё: у удаления, поставленного следом, ещё висит «Отменить».
+    await _removals.flush(only: event.removal);
     if (isClosed) return;
 
     // Карточка остаётся скрытой, пока список не придёт без неё.

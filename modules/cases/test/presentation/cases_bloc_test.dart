@@ -522,11 +522,33 @@ void main() {
       await pumpEventQueue();
       stubLoad(Result.success(overview([summary('b')])));
 
-      bloc.add(const CasesRemovalToastClosed());
+      bloc.add(const CasesRemovalToastClosed(CaseDeletion('a')));
       await pumpEventQueue();
 
       expect(removals.sent, [const CaseDeletion('a')]);
       expect(bloc.state.visible?.cases.map((item) => item.summary?.id), ['b']);
+    });
+
+    test('два удаления подряд: закрылся тост первого — второе ждёт', () async {
+      final bloc = await opened(overview([summary('a'), summary('b')]));
+      bloc
+        ..add(const CasesDeleteConfirmed(CaseDeletion('a')))
+        ..add(const CasesDeleteConfirmed(CaseDeletion('b')));
+      await pumpEventQueue();
+      stubLoad(Result.success(overview([summary('b')])));
+
+      // Тост B вытеснил тост A — A уходит, B нет.
+      bloc.add(const CasesRemovalToastClosed(CaseDeletion('a')));
+      await pumpEventQueue();
+
+      expect(removals.sent, [const CaseDeletion('a')]);
+      expect(bloc.state.visible?.cases, isEmpty);
+
+      bloc.add(const CasesRemovalUndone(CaseDeletion('b')));
+      await pumpEventQueue();
+
+      expect(bloc.state.visible?.cases.map((item) => item.summary?.id), ['b']);
+      expect(removals.sent, [const CaseDeletion('a')]);
     });
 
     test('удалено последнее — пусто, пока висит тост', () async {
@@ -545,7 +567,7 @@ void main() {
       bloc.add(const CasesDeleteConfirmed(CaseDeletion('a')));
       await pumpEventQueue();
 
-      bloc.add(const CasesRemovalToastClosed());
+      bloc.add(const CasesRemovalToastClosed(CaseDeletion('a')));
       await pumpEventQueue();
 
       expect(bloc.state.visible?.cases, hasLength(1));

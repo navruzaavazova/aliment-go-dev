@@ -200,7 +200,7 @@ class _CasesViewState extends State<CasesView>
       duration: _removalToastDuration,
       onDismissed: () {
         _isRemovalToastShown = false;
-        if (!bloc.isClosed) bloc.add(const CasesRemovalToastClosed());
+        if (!bloc.isClosed) bloc.add(CasesRemovalToastClosed(removal));
       },
     );
   }

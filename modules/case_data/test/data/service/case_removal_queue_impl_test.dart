@@ -135,4 +135,16 @@ void main() {
 
     expect(events, [first]);
   });
+
+  test('закрылся тост одного — уходит только оно, второе ждёт', () async {
+    queue
+      ..schedule(first)
+      ..schedule(second);
+
+    await queue.flush(only: first);
+
+    verify(() => repository.deleteCase(caseId: 'case-1')).called(1);
+    verifyNever(() => repository.deleteCase(caseId: 'case-2'));
+    expect(queue.undo(second), isTrue);
+  });
 }

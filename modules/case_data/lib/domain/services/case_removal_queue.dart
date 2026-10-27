@@ -28,6 +28,8 @@ abstract interface class CaseRemovalQueue {
   /// «Отменить» — `true`, если удаление ещё не ушло.
   bool undo(CaseRemoval removal);
 
-  /// Отправить всё, что ждёт. Не бросает: сбои — в [failures].
-  Future<void> flush();
+  /// Отправить всё, что ждёт, — или только [only]: закрылся тост этого
+  /// удаления, а у следующего «Отменить» ещё висит. Не бросает: сбои —
+  /// в [failures].
+  Future<void> flush({CaseRemoval? only});
 }
