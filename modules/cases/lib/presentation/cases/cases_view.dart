@@ -1,8 +1,13 @@
 import 'dart:async';
 
+import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_list_item.dart';
 import 'package:cases/domain/entities/cases_overview.dart';
 import 'package:cases/domain/entities/now_item.dart';
+import 'package:cases/presentation/actions/case_actions_sheet.dart';
+import 'package:cases/presentation/actions/case_dialogs.dart';
+import 'package:cases/presentation/actions/rename/bloc/rename_case_bloc.dart';
+import 'package:cases/presentation/actions/rename/rename_case_sheet.dart';
 import 'package:cases/presentation/cases/bloc/cases_bloc.dart';
 import 'package:cases/presentation/cases/case_card_mapper.dart';
 import 'package:cases/presentation/cases/cases_sheet.dart';
@@ -25,9 +30,12 @@ import 'package:ui_kit/ui_kit.dart';
 ///
 /// Возврат на экран и pull-to-refresh — тихий перезапрос.
 class CasesView extends StatefulWidget {
-  const CasesView({required this.router, super.key});
+  const CasesView({required this.router, required this.renameBloc, super.key});
 
   final CasesRouter router;
+
+  /// Блок шита переименования — фабрика из `_screen.dart` (AG-0031).
+  final RenameCaseBloc Function(CaseSummary summary) renameBloc;
 
   @override
   State<CasesView> createState() => _CasesViewState();
@@ -37,6 +45,28 @@ class _CasesViewState extends State<CasesView>
     with AddEventStateful<CasesView, CasesBloc, CasesEvent> {
   /// Липкая панель: тосты встают над ней.
   final GlobalKey _actionsKey = GlobalKey();
+
+  /// Висит тост удаления: уходя с S2, его снимаем — «Отменить» только здесь.
+  bool _isRemovalToastShown = false;
+
+  @override
+  void dispose() {
+    if (_isRemovalToastShown) Toast.dismissCurrent();
+    super.dispose();
+  }
+
+  void _showToast(
+    BuildContext context,
+    Toast toast, {
+    VoidCallback? onDismissed,
+    Duration duration = Toast.displayDuration,
+  }) => toast.show(
+    context,
+    position: ToastPosition.bottom,
+    bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
+    duration: duration,
+    onDismissed: onDismissed,
+  );
 
   Future<void> _onCommand(BuildContext context, CasesCommand command) async {
     final router = widget.router;
@@ -105,7 +135,101 @@ class _CasesViewState extends State<CasesView>
           position: ToastPosition.bottom,
           bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
         );
+      case CasesShowActionsCommand(
+        :final menu,
+        :final summary,
+        :final draftStep,
+      ):
+        final action = await CaseActionsSheet.show(context, menu);
+        if (action == null || !mounted) return;
+        add(CasesActionChosen(action, summary: summary, draftStep: draftStep));
+      case CasesConfirmDeleteCommand(
+        :final removal,
+        :final details,
+        :final summary,
+      ):
+        final isConfirmed = summary == null
+            ? await CaseDialogs.confirmDeleteDraft(context, details: details)
+            : await CaseDialogs.confirmDelete(
+                context,
+                title: summary.displayTitle,
+                details: details,
+              );
+        if (isConfirmed && mounted) add(CasesDeleteConfirmed(removal));
+      case CasesConfirmArchiveCommand(:final caseId):
+        final isConfirmed = await CaseDialogs.confirmArchive(context);
+        if (isConfirmed && mounted) add(CasesArchiveConfirmed(caseId));
+      case CasesOpenRenameCommand(:final summary):
+        final outcome = await RenameCaseSheet.show(
+          context,
+          createBloc: () => widget.renameBloc(summary),
+        );
+        // Название из ответа видно после перезапроса; завершили на другом
+        // устройстве — дело переедет в «Завершённые» им же.
+        if (outcome != null && mounted) {
+          add(const CasesRefreshed(isUserInitiated: false));
+        }
+      case CasesRemovalToastCommand(:final removal):
+        _showRemovalToast(context, removal);
+      case CasesActionToastCommand(:final toast, :final retry):
+        _showToast(context, _actionToast(context, toast, retry));
     }
+  }
+
+  /// «Дело удалено · Отменить», 5 с (SPEC §3). Закрылся без «Отменить» —
+  /// удаление уходит; блок к этому моменту может быть закрыт (ушли с S2),
+  /// тогда очередь уже отправила его сама.
+  void _showRemovalToast(BuildContext context, CaseRemoval removal) {
+    final bloc = context.read<CasesBloc>();
+    final locale = context.locale;
+    _isRemovalToastShown = true;
+
+    _showToast(
+      context,
+      Toast(
+        icon: AlgIcons.delete,
+        text: removal is DraftDeletion
+            ? locale.caseDraftDeletedToast
+            : locale.caseDeletedToast,
+        actionLabel: locale.caseUndo,
+        onAction: () {
+          _isRemovalToastShown = false;
+          if (!bloc.isClosed) bloc.add(CasesRemovalUndone(removal));
+        },
+      ),
+      duration: _removalToastDuration,
+      onDismissed: () {
+        _isRemovalToastShown = false;
+        if (!bloc.isClosed) bloc.add(const CasesRemovalToastClosed());
+      },
+    );
+  }
+
+  static const Duration _removalToastDuration = Duration(seconds: 5);
+
+  Toast _actionToast(
+    BuildContext context,
+    CasesActionToast toast,
+    CasesEvent? retry,
+  ) {
+    final locale = context.locale;
+    final isSuccess =
+        toast == CasesActionToast.archived ||
+        toast == CasesActionToast.restored;
+
+    return Toast(
+      icon: isSuccess ? AlgIcons.checkCircle : AlgIcons.error,
+      tone: isSuccess ? ToastTone.success : ToastTone.error,
+      text: switch (toast) {
+        CasesActionToast.archived => locale.caseArchivedToast,
+        CasesActionToast.restored => locale.caseRestoredToast,
+        CasesActionToast.archiveFailed => locale.caseArchiveFailed,
+        CasesActionToast.restoreFailed => locale.caseRestoreFailed,
+        CasesActionToast.deleteFailed => locale.caseDeleteFailed,
+      },
+      actionLabel: retry == null ? null : locale.commonRetry,
+      onAction: retry == null ? null : () => add(retry),
+    );
   }
 
   @override
@@ -116,7 +240,9 @@ class _CasesViewState extends State<CasesView>
           onReturn: () => add(const CasesRefreshed(isUserInitiated: false)),
           child: BlocBuilder<CasesBloc, CasesState>(
             builder: (context, state) {
-              final overview = state.overview;
+              // Видимое — без дел, которые ждут удаления (AG-0031).
+              final overview = state.visible;
+              final phase = state.shownPhase;
               final hasNow = overview?.now.top != null;
 
               return Scaffold(
@@ -128,7 +254,7 @@ class _CasesViewState extends State<CasesView>
                       child: RootHeader(title: context.locale.casesTitle),
                     ),
                     Expanded(
-                      child: switch (state.phase) {
+                      child: switch (phase) {
                         CasesPhase.loading => const _Loading(),
                         CasesPhase.empty => _Empty(
                           isGuest: state.isGuest,
@@ -147,12 +273,13 @@ class _CasesViewState extends State<CasesView>
                         CasesPhase.list when overview != null => _List(
                           overview: overview,
                           openingCaseId: state.openingCaseId,
+                          isArchivedExpanded: state.isArchivedExpanded,
                           onEvent: add,
                         ),
                         CasesPhase.list => const _Loading(),
                       },
                     ),
-                    if (state.phase == CasesPhase.list)
+                    if (phase == CasesPhase.list)
                       StickyActionBar(
                         key: _actionsKey,
                         // При «Сейчас» — `secondary md50`: главное действие
@@ -303,6 +430,7 @@ class _List extends StatelessWidget {
   const _List({
     required this.overview,
     required this.openingCaseId,
+    required this.isArchivedExpanded,
     required this.onEvent,
   });
 
@@ -310,6 +438,7 @@ class _List extends StatelessWidget {
 
   /// Дело, чья жалоба открывается, — кнопка «Сейчас» в загрузке.
   final String? openingCaseId;
+  final bool isArchivedExpanded;
   final ValueChanged<CasesEvent> onEvent;
 
   @override
@@ -342,12 +471,28 @@ class _List extends StatelessWidget {
             ),
             const SizedBox(height: AlgLayout.screenGap),
           ],
-          SectionCaps(title: locale.casesListCaps, count: cases.length),
-          const SizedBox(height: AlgLayout.titleGapTop),
-          for (final (index, item) in cases.indexed) ...<Widget>[
-            if (index > 0) const SizedBox(height: AlgLayout.screenGap),
-            _Case(item: item, isCompact: isCompact, onEvent: onEvent),
+          if (overview.isOnlyArchived)
+            // Д-105: дел в работе нет, завершённые есть.
+            EmptyState(
+              title: locale.casesNoActiveTitle,
+              text: locale.casesNoActiveText,
+            )
+          else ...<Widget>[
+            SectionCaps(title: locale.casesListCaps, count: cases.length),
+            const SizedBox(height: AlgLayout.titleGapTop),
+            for (final (index, item) in cases.indexed) ...<Widget>[
+              if (index > 0) const SizedBox(height: AlgLayout.screenGap),
+              _Case(item: item, isCompact: isCompact, onEvent: onEvent),
+            ],
           ],
+          if (overview.archived.isNotEmpty)
+            _Archived(
+              cases: overview.archived,
+              // При одних завершённых — раскрыты всегда (Д-105).
+              isExpanded: overview.isOnlyArchived || isArchivedExpanded,
+              isCollapsible: !overview.isOnlyArchived,
+              onEvent: onEvent,
+            ),
           if (overview.isGuest) _LoginLink(onEvent: onEvent),
         ],
       ),
@@ -422,6 +567,84 @@ class _Case extends StatelessWidget {
       isSubtitleError: view.hasError,
       hasErrorBorder: view.hasError,
       onTap: () => onEvent(CasesCaseTapped(item)),
+      // Шит «Действия с делом» — у любой карточки списка (Д-106).
+      onLongPress: () => onEvent(
+        CasesActionsRequested(
+          summary: item.summary,
+          draftStep: item.state.draftStep,
+        ),
+      ),
     );
+  }
+}
+
+/// «Завершённые · N» (SPEC AG-0031 §4): по дате завершения, приглушённые
+/// компактные карточки с пилюлей «Завершено».
+class _Archived extends StatelessWidget {
+  const _Archived({
+    required this.cases,
+    required this.isExpanded,
+    required this.isCollapsible,
+    required this.onEvent,
+  });
+
+  final List<CaseSummary> cases;
+  final bool isExpanded;
+  final bool isCollapsible;
+  final ValueChanged<CasesEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final appLocale = Localizations.localeOf(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const SizedBox(height: AlgLayout.titleGapTop),
+        CollapsibleSectionHeader(
+          title: locale.casesArchivedSection,
+          count: cases.length,
+          isExpanded: isExpanded,
+          onTap: isCollapsible
+              ? () => onEvent(const CasesArchivedToggled())
+              : null,
+        ),
+        if (isExpanded)
+          for (final (index, summary) in cases.indexed) ...<Widget>[
+            if (index > 0) const SizedBox(height: AlgLayout.screenGap),
+            CaseCard(
+              title: summary.displayTitle,
+              subtitle: _subtitle(locale, appLocale, summary),
+              status: StatusPill(
+                label: locale.casesPillArchived,
+                tone: AlgStatusTone.inProgress,
+                size: StatusPillSize.s28,
+              ),
+              isCompact: true,
+              isMuted: true,
+              onTap: () => onEvent(CasesArchivedTapped(summary.id)),
+              onLongPress: () =>
+                  onEvent(CasesActionsRequested(summary: summary)),
+            ),
+          ],
+      ],
+    );
+  }
+
+  static String? _subtitle(
+    AppLocalizations locale,
+    Locale appLocale,
+    CaseSummary summary,
+  ) {
+    final archivedAt = summary.archivedAt;
+    final debtor = summary.digest.debtorShortName;
+    if (archivedAt == null) return debtor;
+
+    final date = AppDateFormat.dayMonth(archivedAt.toLocal(), appLocale);
+
+    return debtor == null
+        ? locale.casesLineArchivedNoDebtor(date)
+        : locale.casesLineArchived(debtor, date);
   }
 }

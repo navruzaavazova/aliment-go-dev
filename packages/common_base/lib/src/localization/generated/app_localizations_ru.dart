@@ -2968,4 +2968,185 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authLoginSessionExpired => 'Сеанс закончился. Войдите ещё раз';
+
+  @override
+  String get commonCancel => 'Отмена';
+
+  @override
+  String get commonCaseArchivedElsewhere =>
+      'Дело завершили на другом устройстве — изменения не сохранились';
+
+  @override
+  String get caseActionsRename => 'Переименовать';
+
+  @override
+  String get caseActionsArchive => 'Завершить дело';
+
+  @override
+  String get caseActionsArchiveWait => 'Дождитесь, пока соберём план';
+
+  @override
+  String get caseActionsRestore => 'Вернуть в работу';
+
+  @override
+  String get caseActionsDelete => 'Удалить дело';
+
+  @override
+  String get caseActionsDeleteDraft => 'Удалить анкету';
+
+  @override
+  String get caseActionsNewCase => 'Новое дело';
+
+  @override
+  String caseActionsDraftStep(int step, int total) {
+    return 'анкета, $step из $total шагов';
+  }
+
+  @override
+  String get caseRenameTitle => 'Название дела';
+
+  @override
+  String get caseRenameLabel => 'Название';
+
+  @override
+  String get caseRenameHelper =>
+      'Видно только вам. План и документы не меняются.';
+
+  @override
+  String get caseRenameRestore => 'Вернуть название из плана';
+
+  @override
+  String get caseRenameSave => 'Сохранить';
+
+  @override
+  String get caseRenameFailed => 'Не удалось сохранить название';
+
+  @override
+  String get caseDeleteTitle => 'Удалить дело?';
+
+  @override
+  String caseDeleteText(String title) {
+    return '«$title» удалится вместе со всем, что в нём есть. Сроки перестанем считать, напоминаний не будет.';
+  }
+
+  @override
+  String caseDeletePlanVersion(int version) {
+    return 'План, версия $version';
+  }
+
+  @override
+  String caseDeleteDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count документа',
+      many: '$count документов',
+      few: '$count документа',
+      one: '$count документ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caseDeleteSubmissions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count подачи и их сроки',
+      many: '$count подач и их сроки',
+      few: '$count подачи и их сроки',
+      one: '$count подача и её сроки',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caseDeleteHistory => 'История и факты дела';
+
+  @override
+  String caseDeleteDraftRow(int step, int total) {
+    return 'Анкета, $step из $total шагов';
+  }
+
+  @override
+  String get caseDeleteFootnote => 'Скачанные .docx на телефоне останутся.';
+
+  @override
+  String get caseDeleteAction => 'Удалить';
+
+  @override
+  String get caseDeleteDraftTitle => 'Удалить анкету?';
+
+  @override
+  String get caseDeleteDraftText =>
+      'Анкета сохранена только на этом телефоне. После удаления заполнять придётся заново.';
+
+  @override
+  String get caseDeletedToast => 'Дело удалено';
+
+  @override
+  String get caseDraftDeletedToast => 'Анкета удалена';
+
+  @override
+  String get caseUndo => 'Отменить';
+
+  @override
+  String get caseDeleteFailed => 'Не удалось удалить дело';
+
+  @override
+  String get caseArchiveTitle => 'Завершить дело?';
+
+  @override
+  String get caseArchiveText =>
+      'Отметьте, если взыскание закончилось: долг погашен, ребёнок вырос или вы договорились. Дело уйдёт в «Завершённые».';
+
+  @override
+  String get caseArchiveNote =>
+      'План, документы и история сохранятся. Сроки и напоминания остановим. Вернуть в работу можно в любой момент.';
+
+  @override
+  String get caseArchiveAction => 'Завершить';
+
+  @override
+  String get caseArchivedToast => 'Дело завершено';
+
+  @override
+  String get caseArchiveFailed => 'Не удалось завершить дело';
+
+  @override
+  String get caseRestoredToast => 'Дело снова в работе';
+
+  @override
+  String get caseRestoreFailed => 'Не удалось вернуть дело в работу';
+
+  @override
+  String get casesArchivedSection => 'Завершённые';
+
+  @override
+  String get casesPillArchived => 'Завершено';
+
+  @override
+  String casesLineArchived(String debtor, String date) {
+    return '$debtor · завершено $date';
+  }
+
+  @override
+  String casesLineArchivedNoDebtor(String date) {
+    return 'завершено $date';
+  }
+
+  @override
+  String get casesNoActiveTitle => 'Дел в работе нет';
+
+  @override
+  String get casesNoActiveText =>
+      'Завершённые — ниже. Если долг снова появился, верните дело в работу или заведите новое.';
+
+  @override
+  String get casesHubActions => 'Действия с делом';
+
+  @override
+  String casesArchivedBanner(String date) {
+    return 'Дело завершено $date. Сроки не считаем, напоминаний нет.';
+  }
 }

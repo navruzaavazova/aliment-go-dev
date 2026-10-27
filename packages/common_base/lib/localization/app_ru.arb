@@ -3709,5 +3709,247 @@
   "authLoginSessionExpired": "Сеанс закончился. Войдите ещё раз",
   "@authLoginSessionExpired": {
     "description": "S1.1 (AG-0031, D70): тост `neutral lock` при открытии входа после 401 — refresh мёртв. SPEC AG-0031 §5, AG-0006 п. 10."
+  },
+  "commonCancel": "Отмена",
+  "@commonCancel": {
+    "description": "Общее (AG-0031): «Отмена» `text` в диалоге-вопросе."
+  },
+  "commonCaseArchivedElsewhere": "Дело завершили на другом устройстве — изменения не сохранились",
+  "@commonCaseArchivedElsewhere": {
+    "description": "Общее (AG-0031, Д-112): `Toast error` на `409 case_archived` — форма закрывается, экран перечитывает дело."
+  },
+  "caseActionsRename": "Переименовать",
+  "@caseActionsRename": {
+    "description": "Шит «Действия с делом» (AG-0031): пункт. SPEC AG-0031 §1, §6."
+  },
+  "caseActionsArchive": "Завершить дело",
+  "@caseActionsArchive": {
+    "description": "Шит «Действия с делом» (AG-0031): пункт. SPEC AG-0031 §1, §6."
+  },
+  "caseActionsArchiveWait": "Дождитесь, пока соберём план",
+  "@caseActionsArchiveWait": {
+    "description": "Шит (AG-0031, Д-108): подпись неактивного «Завершить дело», пока идёт разбор."
+  },
+  "caseActionsRestore": "Вернуть в работу",
+  "@caseActionsRestore": {
+    "description": "Шит и липкая кнопка S3 завершённого дела (AG-0031). SPEC AG-0031 §4, §6."
+  },
+  "caseActionsDelete": "Удалить дело",
+  "@caseActionsDelete": {
+    "description": "Шит «Действия с делом» (AG-0031): пункт, `error`, последним. SPEC AG-0031 §1, §6."
+  },
+  "caseActionsDeleteDraft": "Удалить анкету",
+  "@caseActionsDeleteDraft": {
+    "description": "Шит анкеты без дела (AG-0031, Д-107): единственный пункт."
+  },
+  "caseActionsNewCase": "Новое дело",
+  "@caseActionsNewCase": {
+    "description": "Шит анкеты без дела (AG-0031, Д-107): заголовок."
+  },
+  "caseActionsDraftStep": "анкета, {step} из {total} шагов",
+  "@caseActionsDraftStep": {
+    "description": "Шит анкеты без дела (AG-0031, Д-107): подпись под заголовком.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "caseRenameTitle": "Название дела",
+  "@caseRenameTitle": {
+    "description": "Шит переименования (AG-0031): заголовок. SPEC AG-0031 §2, §6."
+  },
+  "caseRenameLabel": "Название",
+  "@caseRenameLabel": {
+    "description": "Шит переименования (AG-0031): подпись поля. SPEC AG-0031 §2."
+  },
+  "caseRenameHelper": "Видно только вам. План и документы не меняются.",
+  "@caseRenameHelper": {
+    "description": "Шит переименования (AG-0031): подсказка под полем. SPEC AG-0031 §2, §6."
+  },
+  "caseRenameRestore": "Вернуть название из плана",
+  "@caseRenameRestore": {
+    "description": "Шит переименования (AG-0031): ссылка, только при своём названии. SPEC AG-0031 §2, §6."
+  },
+  "caseRenameSave": "Сохранить",
+  "@caseRenameSave": {
+    "description": "Шит переименования (AG-0031): кнопка `primaryGlow lg54`. SPEC AG-0031 §2."
+  },
+  "caseRenameFailed": "Не удалось сохранить название",
+  "@caseRenameFailed": {
+    "description": "Шит переименования (AG-0031, Д-109): `Toast error` с «Повторить», шит не закрывается."
+  },
+  "caseDeleteTitle": "Удалить дело?",
+  "@caseDeleteTitle": {
+    "description": "Диалог удаления (AG-0031). SPEC AG-0031 §3, §6."
+  },
+  "caseDeleteText": "«{title}» удалится вместе со всем, что в нём есть. Сроки перестанем считать, напоминаний не будет.",
+  "@caseDeleteText": {
+    "description": "Диалог удаления (AG-0031): текст. SPEC AG-0031 §6.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "caseDeletePlanVersion": "План, версия {version}",
+  "@caseDeletePlanVersion": {
+    "description": "Диалог удаления (AG-0031): строка плашки. SPEC AG-0031 §3.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "caseDeleteDocuments": "{count, plural, one{{count} документ} few{{count} документа} many{{count} документов} other{{count} документа}}",
+  "@caseDeleteDocuments": {
+    "description": "Диалог удаления (AG-0031): строка плашки «N документов». SPEC AG-0031 §3.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "caseDeleteSubmissions": "{count, plural, one{{count} подача и её сроки} few{{count} подачи и их сроки} many{{count} подач и их сроки} other{{count} подачи и их сроки}}",
+  "@caseDeleteSubmissions": {
+    "description": "Диалог удаления (AG-0031): строка плашки «N подач и их сроки», склонение по числу. SPEC AG-0031 §3.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "caseDeleteHistory": "История и факты дела",
+  "@caseDeleteHistory": {
+    "description": "Диалог удаления (AG-0031): строка плашки. SPEC AG-0031 §3."
+  },
+  "caseDeleteDraftRow": "Анкета, {step} из {total} шагов",
+  "@caseDeleteDraftRow": {
+    "description": "Диалог удаления черновика и анкеты без дела (AG-0031): строка плашки. SPEC AG-0031 §3.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "caseDeleteFootnote": "Скачанные .docx на телефоне останутся.",
+  "@caseDeleteFootnote": {
+    "description": "Диалог удаления дела (AG-0031): сноска. SPEC AG-0031 §6."
+  },
+  "caseDeleteAction": "Удалить",
+  "@caseDeleteAction": {
+    "description": "Диалоги удаления (AG-0031): кнопка `destructive`. SPEC AG-0031 §3."
+  },
+  "caseDeleteDraftTitle": "Удалить анкету?",
+  "@caseDeleteDraftTitle": {
+    "description": "Диалог удаления анкеты без дела (AG-0031, Д-107): заголовок."
+  },
+  "caseDeleteDraftText": "Анкета сохранена только на этом телефоне. После удаления заполнять придётся заново.",
+  "@caseDeleteDraftText": {
+    "description": "Диалог удаления анкеты без дела (AG-0031, Д-107): текст."
+  },
+  "caseDeletedToast": "Дело удалено",
+  "@caseDeletedToast": {
+    "description": "S2 (AG-0031): `Toast neutral delete` с «Отменить», 5 с. SPEC AG-0031 §3."
+  },
+  "caseDraftDeletedToast": "Анкета удалена",
+  "@caseDraftDeletedToast": {
+    "description": "S2 (AG-0031, Д-107): `Toast neutral delete` с «Отменить», 5 с."
+  },
+  "caseUndo": "Отменить",
+  "@caseUndo": {
+    "description": "S2 (AG-0031): действие тоста удаления. SPEC AG-0031 §3."
+  },
+  "caseDeleteFailed": "Не удалось удалить дело",
+  "@caseDeleteFailed": {
+    "description": "S2 (AG-0031): `Toast error` с «Повторить», карточка вернулась. SPEC AG-0031 §3, §6."
+  },
+  "caseArchiveTitle": "Завершить дело?",
+  "@caseArchiveTitle": {
+    "description": "Диалог завершения (AG-0031). SPEC AG-0031 §4, §6."
+  },
+  "caseArchiveText": "Отметьте, если взыскание закончилось: долг погашен, ребёнок вырос или вы договорились. Дело уйдёт в «Завершённые».",
+  "@caseArchiveText": {
+    "description": "Диалог завершения (AG-0031): первый абзац. SPEC AG-0031 §6."
+  },
+  "caseArchiveNote": "План, документы и история сохранятся. Сроки и напоминания остановим. Вернуть в работу можно в любой момент.",
+  "@caseArchiveNote": {
+    "description": "Диалог завершения (AG-0031): второй абзац. SPEC AG-0031 §6."
+  },
+  "caseArchiveAction": "Завершить",
+  "@caseArchiveAction": {
+    "description": "Диалог завершения (AG-0031): кнопка `primary md50`. SPEC AG-0031 §4."
+  },
+  "caseArchivedToast": "Дело завершено",
+  "@caseArchivedToast": {
+    "description": "S2 (AG-0031): `Toast success` после завершения. SPEC AG-0031 §4, §6."
+  },
+  "caseArchiveFailed": "Не удалось завершить дело",
+  "@caseArchiveFailed": {
+    "description": "AG-0031 (Д-109): `Toast error` с «Повторить», дело в работе."
+  },
+  "caseRestoredToast": "Дело снова в работе",
+  "@caseRestoredToast": {
+    "description": "S3 (AG-0031): `Toast success` после «Вернуть в работу». SPEC AG-0031 §4, §6."
+  },
+  "caseRestoreFailed": "Не удалось вернуть дело в работу",
+  "@caseRestoreFailed": {
+    "description": "S3 (AG-0031, Д-109): `Toast error` с «Повторить», S3 остаётся только для чтения."
+  },
+  "casesArchivedSection": "Завершённые",
+  "@casesArchivedSection": {
+    "description": "S2 (AG-0031): раздел внизу списка, со счётчиком. SPEC AG-0031 §4."
+  },
+  "casesPillArchived": "Завершено",
+  "@casesPillArchived": {
+    "description": "S2, S3 (AG-0031): пилюля neutral завершённого дела. SPEC AG-0031 §4."
+  },
+  "casesLineArchived": "{debtor} · завершено {date}",
+  "@casesLineArchived": {
+    "description": "S2 (AG-0031): подпись карточки завершённого дела. SPEC AG-0031 §4.",
+    "placeholders": {
+      "debtor": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "casesLineArchivedNoDebtor": "завершено {date}",
+  "@casesLineArchivedNoDebtor": {
+    "description": "S2 (AG-0031): подпись завершённого дела без имени должника — по образцу «{должник} · завершено D».",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "casesNoActiveTitle": "Дел в работе нет",
+  "@casesNoActiveTitle": {
+    "description": "S2 (AG-0031, Д-105): `EmptyState search`, есть только завершённые."
+  },
+  "casesNoActiveText": "Завершённые — ниже. Если долг снова появился, верните дело в работу или заведите новое.",
+  "@casesNoActiveText": {
+    "description": "S2 (AG-0031, Д-105): текст `EmptyState`."
+  },
+  "casesHubActions": "Действия с делом",
+  "@casesHubActions": {
+    "description": "S3 (AG-0031): подпись `more_horiz` для скринридера. SPEC AG-0031 §1."
+  },
+  "casesArchivedBanner": "Дело завершено {date}. Сроки не считаем, напоминаний нет.",
+  "@casesArchivedBanner": {
+    "description": "S3, S8 (AG-0031): `InfoBanner surface task_alt`. SPEC AG-0031 §4, §6.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

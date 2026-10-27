@@ -1,3 +1,4 @@
+import 'package:case_data/case_data.dart';
 import 'package:cases/di/case_hub_di_module.dart';
 import 'package:cases/di/cases_di_module.dart';
 import 'package:cases/domain/entities/complaint_target.dart';
@@ -5,6 +6,7 @@ import 'package:cases/domain/usecases/load_case_hub_use_case.dart';
 import 'package:cases/domain/usecases/load_cases_use_case.dart';
 import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
 import 'package:cases/domain/usecases/start_new_case_use_case.dart';
+import 'package:cases/presentation/actions/rename/bloc/rename_case_bloc.dart';
 import 'package:cases/presentation/cases/bloc/cases_bloc.dart';
 import 'package:cases/presentation/cases/cases_screen.dart';
 import 'package:cases/presentation/hub/bloc/case_hub_bloc.dart';
@@ -18,6 +20,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
+
+import 'cases_fakes.dart';
+
+export 'cases_fakes.dart';
 
 class MockLoadCases extends Mock implements LoadCasesUseCase {}
 
@@ -104,16 +110,44 @@ class FakeCaseHubRouter implements CaseHubRouter {
 }
 
 class CasesTestDiModule extends CasesDiModule {
-  const CasesTestDiModule(this.load, this.startNew, this.resolve);
+  const CasesTestDiModule(
+    this.load,
+    this.startNew,
+    this.resolve, {
+    required this.setArchived,
+    required this.rename,
+    required this.removals,
+    required this.prefs,
+  });
 
   final MockLoadCases load;
   final MockStartNewCase startNew;
   final MockResolveComplaint resolve;
+  final MockSetArchived setArchived;
+  final MockRenameCase rename;
+  final FakeRemovalQueue removals;
+  final FakeCasesPrefs prefs;
 
   @override
-  void initModule(GetIt getIt) => getIt.registerFactory(
-    () => CasesBloc(load: load, startNew: startNew, resolveComplaint: resolve),
-  );
+  void initModule(GetIt getIt) => getIt
+    ..registerFactory(
+      () => CasesBloc(
+        load: load,
+        startNew: startNew,
+        resolveComplaint: resolve,
+        setArchived: setArchived,
+        removals: removals,
+        prefs: prefs,
+      ),
+    )
+    ..registerFactoryParam<RenameCaseBloc, CaseSummary, void>(
+      (summary, _) => RenameCaseBloc(
+        caseId: summary.id,
+        rename: rename,
+        title: summary.displayTitle,
+        hasCustomTitle: summary.customTitle != null,
+      ),
+    );
 }
 
 class CaseHubTestDiModule extends CaseHubDiModule {
@@ -145,6 +179,10 @@ class CasesHarness {
   final MockStartNewCase startNew = MockStartNewCase();
   final MockResolveComplaint resolve = MockResolveComplaint();
   final MockLoadCaseHub loadHub = MockLoadCaseHub();
+  final MockSetArchived setArchived = MockSetArchived();
+  final MockRenameCase rename = MockRenameCase();
+  final FakeRemovalQueue removals = FakeRemovalQueue();
+  final FakeCasesPrefs prefs = FakeCasesPrefs();
   final FakeCasesRouter router = FakeCasesRouter();
   final FakeCaseHubRouter hubRouter = FakeCaseHubRouter();
 
@@ -152,7 +190,15 @@ class CasesHarness {
     tester,
     CasesScreen(
       router: router,
-      module: CasesTestDiModule(load, startNew, resolve),
+      module: CasesTestDiModule(
+        load,
+        startNew,
+        resolve,
+        setArchived: setArchived,
+        rename: rename,
+        removals: removals,
+        prefs: prefs,
+      ),
     ),
     settle: settle,
   );

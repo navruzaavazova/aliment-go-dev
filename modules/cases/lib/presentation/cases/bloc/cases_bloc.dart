@@ -1,13 +1,19 @@
 import 'dart:async';
 
 import 'package:case_data/case_data.dart';
+import 'package:cases/domain/case_actions_resolver.dart';
+import 'package:cases/domain/entities/case_action.dart';
+import 'package:cases/domain/entities/case_actions_menu.dart';
 import 'package:cases/domain/entities/case_list_item.dart';
 import 'package:cases/domain/entities/case_state.dart';
 import 'package:cases/domain/entities/cases_overview.dart';
 import 'package:cases/domain/entities/complaint_target.dart';
 import 'package:cases/domain/entities/now_item.dart';
+import 'package:cases/domain/entities/removal_details.dart';
+import 'package:cases/domain/repository_interfaces/cases_prefs_repository.dart';
 import 'package:cases/domain/usecases/load_cases_use_case.dart';
 import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
+import 'package:cases/domain/usecases/set_case_archived_use_case.dart';
 import 'package:cases/domain/usecases/start_new_case_use_case.dart';
 import 'package:common_base/bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -31,25 +37,60 @@ part 'cases_state.dart';
 ///   на устройстве и анкета без дела — анкета (SPEC §1, Д-98).
 /// - «Новое дело» — [StartNewCaseUseCase]: анкета продолжается или
 ///   начинается чистой; дослать не вышло — тост, анкета не открывается.
+/// - Действия с делом (AG-0031): долгое нажатие — шит; удаление —
+///   [CaseRemovalQueue]: карточка скрыта, пока висит тост «Отменить»,
+///   запрос уходит, когда тост закрылся или блок закрыт (ушли с S2);
+///   завершение и возврат — [SetCaseArchivedUseCase], затем тихий перезапрос.
 class CasesBloc extends BaseBloc<CasesEvent, CasesState>
     with UiCommands<CasesCommand> {
   CasesBloc({
     required this._load,
     required this._startNew,
     required this._resolveComplaint,
-  }) : super(const CasesState()) {
+    required this._setArchived,
+    required this._removals,
+    required this._prefs,
+  }) : super(CasesState(isArchivedExpanded: !_prefs.isArchivedCollapsed)) {
+    _removalFailures = _removals.failures.listen(
+      (removal) => add(CasesRemovalFailed(removal)),
+    );
     on<CasesRequested>(_onRequested, transformer: droppable());
     // Не droppable: у pull-to-refresh свой `done` — потерянное событие
     // оставило бы индикатор крутиться.
     on<CasesRefreshed>(_onRefreshed, transformer: sequential());
     on<CasesNewCaseTapped>(_onNewCase, transformer: droppable());
     on<CasesNowActionTapped>(_onNowAction, transformer: droppable());
+    on<CasesArchiveConfirmed>(
+      (event, emit) => _setArchivedTo(emit, event.caseId, isArchived: true),
+      transformer: droppable(),
+    );
+    on<CasesRestoreRequested>(
+      (event, emit) => _setArchivedTo(emit, event.caseId, isArchived: false),
+      transformer: droppable(),
+    );
+    on<CasesRemovalToastClosed>(_onRemovalToastClosed);
+    on<CasesRemovalRetried>(_onRemovalRetried);
     on<CasesEvent>(_onEvent);
   }
 
   final LoadCasesUseCase _load;
   final StartNewCaseUseCase _startNew;
   final ResolveComplaintUseCase _resolveComplaint;
+  final SetCaseArchivedUseCase _setArchived;
+  final CaseRemovalQueue _removals;
+  final CasesPrefsRepository _prefs;
+
+  late final StreamSubscription<CaseRemoval> _removalFailures;
+
+  /// Ушли с S2 — то, что ждёт удаления, уходит сейчас: «Отменить» уже
+  /// никто не нажмёт (SPEC §3).
+  @override
+  Future<void> close() async {
+    await _removalFailures.cancel();
+    unawaited(_removals.flush());
+
+    return super.close();
+  }
 
   void _onEvent(CasesEvent event, Emitter<CasesState> emit) {
     switch (event) {
@@ -62,13 +103,158 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
         if (items.length > 1) addUiCommand(CasesShowSheetCommand(items));
       case CasesLoginTapped():
         addUiCommand(const CasesOpenLoginCommand());
+      case CasesArchivedTapped(:final caseId):
+        addUiCommand(CasesOpenCaseCommand(caseId));
+      case CasesArchivedToggled():
+        final isExpanded = !state.isArchivedExpanded;
+        emit(state.copyWith(isArchivedExpanded: isExpanded));
+        unawaited(_prefs.setArchivedCollapsed(isCollapsed: !isExpanded));
+      case CasesActionsRequested(:final summary, :final draftStep):
+        _showActions(summary, draftStep);
+      case CasesActionChosen(:final action, :final summary, :final draftStep):
+        _onActionChosen(action, summary, draftStep);
+      case CasesDeleteConfirmed(:final removal):
+        _removals.schedule(removal);
+        emit(_withHidden(state));
+        addUiCommand(CasesRemovalToastCommand(removal));
+      case CasesRemovalUndone(:final removal):
+        _removals.undo(removal);
+        emit(_withHidden(state));
+      case CasesRemovalFailed(:final removal):
+        emit(_withHidden(state));
+        if (removal is CaseDeletion) {
+          addUiCommand(
+            CasesActionToastCommand(
+              CasesActionToast.deleteFailed,
+              retry: CasesRemovalRetried(removal),
+            ),
+          );
+        }
       case CasesRequested() ||
           CasesRefreshed() ||
           CasesNewCaseTapped() ||
-          CasesNowActionTapped():
+          CasesNowActionTapped() ||
+          CasesArchiveConfirmed() ||
+          CasesRestoreRequested() ||
+          CasesRemovalToastClosed() ||
+          CasesRemovalRetried():
         // Разбирают свои обработчики.
         break;
     }
+  }
+
+  /// Скрытые карточки — из очереди: она одна на процесс и знает, что ещё
+  /// ждёт удаления, даже если S2 открыли заново.
+  CasesState _withHidden(CasesState from) => from.copyWith(
+    hiddenCaseIds: _removals.pendingCaseIds,
+    isDraftHidden: _removals.isDraftPending,
+  );
+
+  void _showActions(CaseSummary? summary, int? draftStep) {
+    final menu = switch ((summary, draftStep)) {
+      (final summary?, _) => CaseActionsResolver.forCase(summary),
+      (null, final step?) => CaseActionsResolver.forLocalDraft(step: step),
+      (null, null) => null,
+    };
+    if (menu == null) return;
+
+    addUiCommand(
+      CasesShowActionsCommand(menu, summary: summary, draftStep: draftStep),
+    );
+  }
+
+  void _onActionChosen(
+    CaseAction action,
+    CaseSummary? summary,
+    int? draftStep,
+  ) {
+    switch ((action, summary)) {
+      case (CaseAction.rename, final summary?):
+        addUiCommand(CasesOpenRenameCommand(summary));
+      case (CaseAction.archive, final summary?):
+        addUiCommand(CasesConfirmArchiveCommand(summary.id));
+      case (CaseAction.restore, final summary?):
+        add(CasesRestoreRequested(summary.id));
+      case (CaseAction.delete, final summary?):
+        addUiCommand(
+          CasesConfirmDeleteCommand(
+            CaseDeletion(summary.id),
+            RemovalDetails.of(summary, draftStep: draftStep),
+            summary: summary,
+          ),
+        );
+      case (CaseAction.deleteDraft, null) when draftStep != null:
+        addUiCommand(
+          CasesConfirmDeleteCommand(
+            const DraftDeletion(),
+            RemovalDetails.ofLocalDraft(step: draftStep),
+          ),
+        );
+      // Пункт без дела, к которому он относится, — так шит не строится.
+      case _:
+        break;
+    }
+  }
+
+  Future<void> _onRemovalToastClosed(
+    CasesRemovalToastClosed event,
+    Emitter<CasesState> emit,
+  ) async {
+    await _removals.flush();
+    if (isClosed) return;
+
+    // Карточка остаётся скрытой, пока список не придёт без неё.
+    await _reload(emit, showErrors: false, isUserInitiated: false);
+  }
+
+  Future<void> _onRemovalRetried(
+    CasesRemovalRetried event,
+    Emitter<CasesState> emit,
+  ) async {
+    _removals.schedule(event.removal);
+    emit(_withHidden(state));
+    await _onRemovalToastClosed(const CasesRemovalToastClosed(), emit);
+  }
+
+  /// Завершить или вернуть в работу (SPEC §4, Д-109). Успех — тост
+  /// и тихий перезапрос: дело переезжает между разделами. Идёт ход
+  /// (`409 turn_in_progress`) — тост ошибки и перезапрос: пункт станет
+  /// неактивным. Уже в нужном статусе (`409 case_archived`) — перезапрос.
+  Future<void> _setArchivedTo(
+    Emitter<CasesState> emit,
+    String caseId, {
+    required bool isArchived,
+  }) async {
+    final result = await _setArchived(
+      SetCaseArchivedParams(caseId: caseId, isArchived: isArchived),
+    );
+    if (isClosed) return;
+
+    final retry = isArchived
+        ? CasesArchiveConfirmed(caseId)
+        : CasesRestoreRequested(caseId);
+    final toast = result.fold<CasesActionToastCommand?>(
+      onSuccess: (_) => CasesActionToastCommand(
+        isArchived ? CasesActionToast.archived : CasesActionToast.restored,
+      ),
+      onFailure: (failure) => switch (failure) {
+        CaseArchivedFailure() => null,
+        // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
+        UnauthorizedFailure() || RequestCancelledFailure() => null,
+        TurnInProgressFailure() => const CasesActionToastCommand(
+          CasesActionToast.archiveFailed,
+        ),
+        _ => CasesActionToastCommand(
+          isArchived
+              ? CasesActionToast.archiveFailed
+              : CasesActionToast.restoreFailed,
+          retry: retry,
+        ),
+      },
+    );
+    if (toast != null) addUiCommand(toast);
+
+    await _reload(emit, showErrors: false, isUserInitiated: false);
   }
 
   static CasesCommand _openCard(CaseListItem item) {
@@ -223,9 +409,11 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
       onSuccess: (overview) {
         final wasStale = state.overview?.isStale ?? false;
         emit(
-          state.copyWith(
-            phase: overview.isEmpty ? CasesPhase.empty : CasesPhase.list,
-            overview: overview,
+          _withHidden(
+            state.copyWith(
+              phase: overview.isEmpty ? CasesPhase.empty : CasesPhase.list,
+              overview: overview,
+            ),
           ),
         );
         // Список из кэша (Д-104): тост — на первом показе и когда человек

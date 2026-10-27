@@ -20,7 +20,7 @@ class NowItem extends Equatable {
   final CaseState state;
 
   String get caseId => summary.id;
-  String get caseTitle => summary.title;
+  String get caseTitle => summary.displayTitle;
   NextAction? get action => summary.nextAction;
 
   @override

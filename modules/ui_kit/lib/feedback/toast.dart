@@ -81,6 +81,10 @@ class Toast extends StatelessWidget {
   /// Текущий показанный тост: один на приложение, следующий снимает его.
   static _ToastEntry? _current;
 
+  /// Снять показанный тост, как если бы истекло время: экран, к которому
+  /// относилось его действие, закрыт (AG-0031: «Отменить» — только на S2).
+  static void dismissCurrent() => _current?.dismiss();
+
   final IconData icon;
   final String text;
   final ToastTone tone;

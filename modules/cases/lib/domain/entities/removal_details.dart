@@ -13,10 +13,11 @@ class RemovalDetails extends Equatable {
   });
 
   /// Из сводки дела (`digest`, AG-0031) — одна и на S2, и на S3.
-  /// У черновика с анкетой на устройстве — одна строка «Анкета, N из 6».
-  factory RemovalDetails.of(CaseSummary summary, {LocalIntakeDraft? draft}) {
-    if (summary.status == CaseStatus.draft && draft?.caseId == summary.id) {
-      return RemovalDetails(draftStep: draft?.step);
+  /// У черновика с анкетой на устройстве ([draftStep]) — одна строка
+  /// «Анкета, N из 6».
+  factory RemovalDetails.of(CaseSummary summary, {int? draftStep}) {
+    if (summary.status == CaseStatus.draft && draftStep != null) {
+      return RemovalDetails(draftStep: draftStep);
     }
 
     final digest = summary.digest;
@@ -30,8 +31,8 @@ class RemovalDetails extends Equatable {
   }
 
   /// Анкета без дела (Д-107): «Анкета, N из 6 шагов».
-  factory RemovalDetails.ofLocalDraft(LocalIntakeDraft draft) =>
-      RemovalDetails(draftStep: draft.step);
+  factory RemovalDetails.ofLocalDraft({required int step}) =>
+      RemovalDetails(draftStep: step);
 
   /// «План, версия N»; `null` — плана нет.
   final int? planVersion;

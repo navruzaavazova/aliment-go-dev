@@ -62,9 +62,7 @@ void main() {
     });
 
     test('анкета без дела: «Новое дело», шаг, «Удалить анкету» (Д-107)', () {
-      final menu = CaseActionsResolver.forLocalDraft(
-        const LocalIntakeDraft(finished: false, step: 3),
-      );
+      final menu = CaseActionsResolver.forLocalDraft(step: 3);
 
       expect(menu.caseTitle, isNull);
       expect(menu.draftStep, 3);
@@ -104,7 +102,7 @@ void main() {
     test('черновик с анкетой на устройстве — одна строка анкеты', () {
       final details = RemovalDetails.of(
         summary('a', status: CaseStatus.draft),
-        draft: const LocalIntakeDraft(finished: false, step: 4, caseId: 'a'),
+        draftStep: 4,
       );
 
       expect(details, const RemovalDetails(draftStep: 4));
@@ -112,9 +110,7 @@ void main() {
 
     test('анкета без дела — шаг', () {
       expect(
-        RemovalDetails.ofLocalDraft(
-          const LocalIntakeDraft(finished: false, step: 2),
-        ),
+        RemovalDetails.ofLocalDraft(step: 2),
         const RemovalDetails(draftStep: 2),
       );
     });

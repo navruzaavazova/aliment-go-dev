@@ -156,6 +156,8 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
         logger: GetIt.instance<Logger>(),
       ),
     )
+    // Что стирать вместе с удалённым делом (AG-0031) — переходам не важно.
+    ..registerLazySingleton<List<CaseLocalData>>(() => const <CaseLocalData>[])
     ..registerLazySingleton<List<SessionOpenedListener>>(
       () => <SessionOpenedListener>[
         IntakeSessionOpenedListener(

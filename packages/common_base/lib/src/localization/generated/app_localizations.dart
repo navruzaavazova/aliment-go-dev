@@ -4491,6 +4491,288 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сеанс закончился. Войдите ещё раз'**
   String get authLoginSessionExpired;
+
+  /// Общее (AG-0031): «Отмена» `text` в диалоге-вопросе.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get commonCancel;
+
+  /// Общее (AG-0031, Д-112): `Toast error` на `409 case_archived` — форма закрывается, экран перечитывает дело.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело завершили на другом устройстве — изменения не сохранились'**
+  String get commonCaseArchivedElsewhere;
+
+  /// Шит «Действия с делом» (AG-0031): пункт. SPEC AG-0031 §1, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать'**
+  String get caseActionsRename;
+
+  /// Шит «Действия с делом» (AG-0031): пункт. SPEC AG-0031 §1, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить дело'**
+  String get caseActionsArchive;
+
+  /// Шит (AG-0031, Д-108): подпись неактивного «Завершить дело», пока идёт разбор.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дождитесь, пока соберём план'**
+  String get caseActionsArchiveWait;
+
+  /// Шит и липкая кнопка S3 завершённого дела (AG-0031). SPEC AG-0031 §4, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть в работу'**
+  String get caseActionsRestore;
+
+  /// Шит «Действия с делом» (AG-0031): пункт, `error`, последним. SPEC AG-0031 §1, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить дело'**
+  String get caseActionsDelete;
+
+  /// Шит анкеты без дела (AG-0031, Д-107): единственный пункт.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить анкету'**
+  String get caseActionsDeleteDraft;
+
+  /// Шит анкеты без дела (AG-0031, Д-107): заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое дело'**
+  String get caseActionsNewCase;
+
+  /// Шит анкеты без дела (AG-0031, Д-107): подпись под заголовком.
+  ///
+  /// In ru, this message translates to:
+  /// **'анкета, {step} из {total} шагов'**
+  String caseActionsDraftStep(int step, int total);
+
+  /// Шит переименования (AG-0031): заголовок. SPEC AG-0031 §2, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название дела'**
+  String get caseRenameTitle;
+
+  /// Шит переименования (AG-0031): подпись поля. SPEC AG-0031 §2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get caseRenameLabel;
+
+  /// Шит переименования (AG-0031): подсказка под полем. SPEC AG-0031 §2, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видно только вам. План и документы не меняются.'**
+  String get caseRenameHelper;
+
+  /// Шит переименования (AG-0031): ссылка, только при своём названии. SPEC AG-0031 §2, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть название из плана'**
+  String get caseRenameRestore;
+
+  /// Шит переименования (AG-0031): кнопка `primaryGlow lg54`. SPEC AG-0031 §2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get caseRenameSave;
+
+  /// Шит переименования (AG-0031, Д-109): `Toast error` с «Повторить», шит не закрывается.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить название'**
+  String get caseRenameFailed;
+
+  /// Диалог удаления (AG-0031). SPEC AG-0031 §3, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить дело?'**
+  String get caseDeleteTitle;
+
+  /// Диалог удаления (AG-0031): текст. SPEC AG-0031 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{title}» удалится вместе со всем, что в нём есть. Сроки перестанем считать, напоминаний не будет.'**
+  String caseDeleteText(String title);
+
+  /// Диалог удаления (AG-0031): строка плашки. SPEC AG-0031 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'План, версия {version}'**
+  String caseDeletePlanVersion(int version);
+
+  /// Диалог удаления (AG-0031): строка плашки «N документов». SPEC AG-0031 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} документ} few{{count} документа} many{{count} документов} other{{count} документа}}'**
+  String caseDeleteDocuments(int count);
+
+  /// Диалог удаления (AG-0031): строка плашки «N подач и их сроки», склонение по числу. SPEC AG-0031 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} подача и её сроки} few{{count} подачи и их сроки} many{{count} подач и их сроки} other{{count} подачи и их сроки}}'**
+  String caseDeleteSubmissions(int count);
+
+  /// Диалог удаления (AG-0031): строка плашки. SPEC AG-0031 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'История и факты дела'**
+  String get caseDeleteHistory;
+
+  /// Диалог удаления черновика и анкеты без дела (AG-0031): строка плашки. SPEC AG-0031 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета, {step} из {total} шагов'**
+  String caseDeleteDraftRow(int step, int total);
+
+  /// Диалог удаления дела (AG-0031): сноска. SPEC AG-0031 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачанные .docx на телефоне останутся.'**
+  String get caseDeleteFootnote;
+
+  /// Диалоги удаления (AG-0031): кнопка `destructive`. SPEC AG-0031 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get caseDeleteAction;
+
+  /// Диалог удаления анкеты без дела (AG-0031, Д-107): заголовок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить анкету?'**
+  String get caseDeleteDraftTitle;
+
+  /// Диалог удаления анкеты без дела (AG-0031, Д-107): текст.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета сохранена только на этом телефоне. После удаления заполнять придётся заново.'**
+  String get caseDeleteDraftText;
+
+  /// S2 (AG-0031): `Toast neutral delete` с «Отменить», 5 с. SPEC AG-0031 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело удалено'**
+  String get caseDeletedToast;
+
+  /// S2 (AG-0031, Д-107): `Toast neutral delete` с «Отменить», 5 с.
+  ///
+  /// In ru, this message translates to:
+  /// **'Анкета удалена'**
+  String get caseDraftDeletedToast;
+
+  /// S2 (AG-0031): действие тоста удаления. SPEC AG-0031 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get caseUndo;
+
+  /// S2 (AG-0031): `Toast error` с «Повторить», карточка вернулась. SPEC AG-0031 §3, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось удалить дело'**
+  String get caseDeleteFailed;
+
+  /// Диалог завершения (AG-0031). SPEC AG-0031 §4, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить дело?'**
+  String get caseArchiveTitle;
+
+  /// Диалог завершения (AG-0031): первый абзац. SPEC AG-0031 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметьте, если взыскание закончилось: долг погашен, ребёнок вырос или вы договорились. Дело уйдёт в «Завершённые».'**
+  String get caseArchiveText;
+
+  /// Диалог завершения (AG-0031): второй абзац. SPEC AG-0031 §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'План, документы и история сохранятся. Сроки и напоминания остановим. Вернуть в работу можно в любой момент.'**
+  String get caseArchiveNote;
+
+  /// Диалог завершения (AG-0031): кнопка `primary md50`. SPEC AG-0031 §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить'**
+  String get caseArchiveAction;
+
+  /// S2 (AG-0031): `Toast success` после завершения. SPEC AG-0031 §4, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело завершено'**
+  String get caseArchivedToast;
+
+  /// AG-0031 (Д-109): `Toast error` с «Повторить», дело в работе.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось завершить дело'**
+  String get caseArchiveFailed;
+
+  /// S3 (AG-0031): `Toast success` после «Вернуть в работу». SPEC AG-0031 §4, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело снова в работе'**
+  String get caseRestoredToast;
+
+  /// S3 (AG-0031, Д-109): `Toast error` с «Повторить», S3 остаётся только для чтения.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось вернуть дело в работу'**
+  String get caseRestoreFailed;
+
+  /// S2 (AG-0031): раздел внизу списка, со счётчиком. SPEC AG-0031 §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершённые'**
+  String get casesArchivedSection;
+
+  /// S2, S3 (AG-0031): пилюля neutral завершённого дела. SPEC AG-0031 §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершено'**
+  String get casesPillArchived;
+
+  /// S2 (AG-0031): подпись карточки завершённого дела. SPEC AG-0031 §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'{debtor} · завершено {date}'**
+  String casesLineArchived(String debtor, String date);
+
+  /// S2 (AG-0031): подпись завершённого дела без имени должника — по образцу «{должник} · завершено D».
+  ///
+  /// In ru, this message translates to:
+  /// **'завершено {date}'**
+  String casesLineArchivedNoDebtor(String date);
+
+  /// S2 (AG-0031, Д-105): `EmptyState search`, есть только завершённые.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дел в работе нет'**
+  String get casesNoActiveTitle;
+
+  /// S2 (AG-0031, Д-105): текст `EmptyState`.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершённые — ниже. Если долг снова появился, верните дело в работу или заведите новое.'**
+  String get casesNoActiveText;
+
+  /// S3 (AG-0031): подпись `more_horiz` для скринридера. SPEC AG-0031 §1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с делом'**
+  String get casesHubActions;
+
+  /// S3, S8 (AG-0031): `InfoBanner surface task_alt`. SPEC AG-0031 §4, §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело завершено {date}. Сроки не считаем, напоминаний нет.'**
+  String casesArchivedBanner(String date);
 }
 
 class _AppLocalizationsDelegate
