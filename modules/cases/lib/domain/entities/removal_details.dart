@@ -14,7 +14,7 @@ class RemovalDetails extends Equatable {
 
   /// Из сводки дела (`digest`, AG-0031) — одна и на S2, и на S3.
   /// У черновика с анкетой на устройстве ([draftStep]) — одна строка
-  /// «Анкета, N из 6».
+  /// «Анкета, N из 6». Черновик без анкеты здесь — как дело (⏳ Д-118).
   factory RemovalDetails.of(CaseSummary summary, {int? draftStep}) {
     if (summary.status == CaseStatus.draft && draftStep != null) {
       return RemovalDetails(draftStep: draftStep);

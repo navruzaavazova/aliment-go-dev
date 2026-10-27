@@ -24,6 +24,7 @@ abstract final class CaseActionsResolver {
         CaseActionItem(CaseAction.restore),
         CaseActionItem(CaseAction.delete),
       ],
+      // С идущим разбором — так же, без неактивного «Завершить» (⏳ Д-117).
       CaseSummary(status: CaseStatus.draft) => const [
         CaseActionItem(CaseAction.rename),
         CaseActionItem(CaseAction.delete),

@@ -24,7 +24,7 @@ class SubmissionCardMapper {
   final Locale _dateLocale;
 
   /// [isReadOnly] — дело завершено (AG-0031, Д-111): без ссылок, выхода
-  /// и жалобы; у подачи со сроком справа «срок не идёт», прогресс — как
+  /// и жалобы (выход «Открыть» на S9 тоже — ⏳ Д-116); у подачи со сроком справа «срок не идёт», прогресс — как
   /// прислал сервер (на дату завершения).
   SubmissionCardView map(SubmissionItem item, {bool isReadOnly = false}) {
     final view = _map(item);
