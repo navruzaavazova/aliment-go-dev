@@ -23,7 +23,30 @@ class SubmissionCardMapper {
   final AppLocalizations _locale;
   final Locale _dateLocale;
 
-  SubmissionCardView map(SubmissionItem item) {
+  /// [isReadOnly] — дело завершено (AG-0031, Д-111): без ссылок, выхода
+  /// и жалобы; у подачи со сроком справа «срок не идёт», прогресс — как
+  /// прислал сервер (на дату завершения).
+  SubmissionCardView map(SubmissionItem item, {bool isReadOnly = false}) {
+    final view = _map(item);
+
+    return isReadOnly ? _readOnly(view) : view;
+  }
+
+  SubmissionCardView _readOnly(SubmissionCardView view) => SubmissionCardView(
+    title: view.title,
+    subtitle: view.subtitle,
+    status: view.status,
+    progress: view.progress,
+    metaStart: view.metaStart,
+    metaEnd: view.progress == null
+        ? view.metaEnd
+        : _locale.submissionsDeadlineFrozen,
+    isMetaStartStrong: view.isMetaStartStrong,
+    note: view.note,
+    hasErrorBorder: view.hasErrorBorder,
+  );
+
+  SubmissionCardView _map(SubmissionItem item) {
     final base = SubmissionCardView(
       title:
           item.document?.title ??

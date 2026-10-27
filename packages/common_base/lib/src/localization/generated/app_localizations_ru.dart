@@ -3164,4 +3164,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String casesHubArchivedSubmissions(int count) {
     return 'Мои подачи · $count';
   }
+
+  @override
+  String get submissionsDeadlineFrozen => 'срок не идёт';
 }

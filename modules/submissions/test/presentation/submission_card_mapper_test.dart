@@ -281,4 +281,28 @@ void main() {
       'gone_doc — документа нет в каталоге',
     );
   });
+
+  group('завершённое дело — только чтение (AG-0031, Д-111)', () {
+    SubmissionCardView readOnly(int n) =>
+        mapper.map(data.itemOf(SubmissionsFixture.id(n))!, isReadOnly: true);
+
+    test('у подачи со сроком — «срок не идёт», прогресс как пришёл', () {
+      final waiting = readOnly(1);
+
+      expect(waiting.metaEnd, 'срок не идёт');
+      expect(waiting.progress, view(1).progress);
+      expect(waiting.metaStart, view(1).metaStart);
+    });
+
+    test('без ссылок, выхода и жалобы', () {
+      for (final item in data.all) {
+        final card = mapper.map(item, isReadOnly: true);
+
+        expect(card.link, SubmissionCardLink.none);
+        expect(card.exitAction, SubmissionExitAction.none);
+        expect(card.exitText, isNull);
+        expect(card.isMetaEndError, isFalse);
+      }
+    });
+  });
 }

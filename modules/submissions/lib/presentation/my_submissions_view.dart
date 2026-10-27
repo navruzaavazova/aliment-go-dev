@@ -104,15 +104,17 @@ class _MySubmissionsViewState extends State<MySubmissionsView>
                 bottom: false,
                 child: ScreenHeader(
                   title: context.locale.submissionsTitle,
-                  subtitle:
-                      state.data?.caseEntity.title ?? state.target.caseTitle,
+                  subtitle: _subtitle(context, state),
                   onLeadingTap: () => add(const MySubmissionsBackTapped()),
                 ),
               ),
               Expanded(
                 child: switch (state.phase) {
                   MySubmissionsPhase.loading => const _Loading(),
-                  MySubmissionsPhase.empty => _Empty(onEvent: add),
+                  MySubmissionsPhase.empty => _Empty(
+                    isReadOnly: state.isReadOnly,
+                    onEvent: add,
+                  ),
                   MySubmissionsPhase.error => _Error(
                     error: state.error ?? MySubmissionsError.server,
                     onEvent: add,
@@ -120,7 +122,8 @@ class _MySubmissionsViewState extends State<MySubmissionsView>
                   MySubmissionsPhase.list => _List(state: state, onEvent: add),
                 },
               ),
-              if (state.phase == MySubmissionsPhase.list)
+              // Завершённое дело — без «Отметить подачу» (Д-111).
+              if (state.phase == MySubmissionsPhase.list && !state.isReadOnly)
                 StickyActionBar(
                   key: _actionsKey,
                   action: AppButton(
@@ -136,6 +139,27 @@ class _MySubmissionsViewState extends State<MySubmissionsView>
       ),
     ),
   );
+}
+
+/// Подзаголовок: дело; у завершённого — «{должник} · завершено D»
+/// (кадр `s7-closed`).
+String _subtitle(BuildContext context, MySubmissionsState state) {
+  final caseEntity = state.data?.caseEntity;
+  final archivedAt = state.archivedAt;
+  if (caseEntity == null || archivedAt == null) {
+    return caseEntity?.displayTitle ?? state.target.caseTitle;
+  }
+
+  final locale = context.locale;
+  final date = AppDateFormat.dayMonth(
+    archivedAt.toLocal(),
+    Localizations.localeOf(context),
+  );
+  final debtor = caseEntity.digest.debtorShortName;
+
+  return debtor == null
+      ? locale.casesLineArchivedNoDebtor(date)
+      : locale.casesLineArchived(debtor, date);
 }
 
 /// Скелеты трёх карточек — без вкладок и липкой кнопки.
@@ -160,8 +184,9 @@ class _Loading extends StatelessWidget {
 
 /// Подач нет — без вкладок и липкой кнопки, действие в пустом состоянии.
 class _Empty extends StatelessWidget {
-  const _Empty({required this.onEvent});
+  const _Empty({required this.isReadOnly, required this.onEvent});
 
+  final bool isReadOnly;
   final ValueChanged<MySubmissionsEvent> onEvent;
 
   @override
@@ -175,8 +200,10 @@ class _Empty extends StatelessWidget {
           child: EmptyState(
             title: locale.submissionsEmptyTitle,
             text: locale.submissionsEmptyText,
-            actionLabel: locale.submissionsMark,
-            onAction: () => onEvent(const MySubmissionsMarkTapped()),
+            actionLabel: isReadOnly ? null : locale.submissionsMark,
+            onAction: isReadOnly
+                ? null
+                : () => onEvent(const MySubmissionsMarkTapped()),
           ),
         ),
       ),
@@ -263,11 +290,28 @@ class _List extends StatelessWidget {
       };
     }
 
+    final archivedAt = state.archivedAt;
+    final topPadding = AlgLayout.scrollPadding.copyWith(bottom: 0);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (archivedAt != null)
+          Padding(
+            padding: topPadding,
+            child: InfoBanner(
+              icon: AlgIcons.taskAlt,
+              tone: BannerTone.surface,
+              text: locale.casesArchivedBanner(
+                AppDateFormat.dayMonth(
+                  archivedAt.toLocal(),
+                  Localizations.localeOf(context),
+                ),
+              ),
+            ),
+          ),
         Padding(
-          padding: AlgLayout.scrollPadding.copyWith(bottom: 0),
+          padding: topPadding,
           child: SegmentedTabs(
             items: <String>[for (final tab in _tabs) label(tab)],
             selectedIndex: _tabs.indexOf(state.tab),
@@ -278,7 +322,11 @@ class _List extends StatelessWidget {
         Expanded(
           child: items.isEmpty
               ? _EmptyTab(tab: state.tab)
-              : _Cards(items: items, onEvent: onEvent),
+              : _Cards(
+                  items: items,
+                  isReadOnly: state.isReadOnly,
+                  onEvent: onEvent,
+                ),
         ),
       ],
     );
@@ -286,9 +334,14 @@ class _List extends StatelessWidget {
 }
 
 class _Cards extends StatelessWidget {
-  const _Cards({required this.items, required this.onEvent});
+  const _Cards({
+    required this.items,
+    required this.isReadOnly,
+    required this.onEvent,
+  });
 
   final List<SubmissionItem> items;
+  final bool isReadOnly;
   final ValueChanged<MySubmissionsEvent> onEvent;
 
   @override
@@ -296,8 +349,11 @@ class _Cards extends StatelessWidget {
     padding: AlgLayout.scrollPadding.copyWith(bottom: AlgLayout.screenGap),
     itemCount: items.length,
     separatorBuilder: (_, _) => const SizedBox(height: AlgLayout.screenGap),
-    itemBuilder: (context, index) =>
-        SubmissionTile(item: items[index], onEvent: onEvent),
+    itemBuilder: (context, index) => SubmissionTile(
+      item: items[index],
+      isReadOnly: isReadOnly,
+      onEvent: onEvent,
+    ),
   );
 }
 

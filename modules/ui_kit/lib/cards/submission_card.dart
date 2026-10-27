@@ -151,7 +151,9 @@ class SubmissionCard extends StatelessWidget {
                   ),
                 if (end != null) ...<Widget>[
                   const SizedBox(width: _headerGap),
+                  // Tight: короткая мета («срок не идёт») тоже у правого края.
                   Flexible(
+                    fit: FlexFit.tight,
                     child: Text(
                       end,
                       textAlign: TextAlign.end,

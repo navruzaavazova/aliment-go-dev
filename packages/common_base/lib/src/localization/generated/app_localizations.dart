@@ -4791,6 +4791,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Мои подачи · {count}'**
   String casesHubArchivedSubmissions(int count);
+
+  /// «Мои подачи» завершённого дела (AG-0031, Д-111, кадр `s7-closed`): справа у подачи со сроком вместо даты.
+  ///
+  /// In ru, this message translates to:
+  /// **'срок не идёт'**
+  String get submissionsDeadlineFrozen;
 }
 
 class _AppLocalizationsDelegate
