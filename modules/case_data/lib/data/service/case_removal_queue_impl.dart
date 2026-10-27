@@ -85,10 +85,11 @@ class CaseRemovalQueueImpl implements CaseRemovalQueue {
     try {
       switch (removal) {
         case CaseDeletion(:final caseId):
-          await _repository().deleteCase(caseId: caseId);
-          await _forget(caseId);
+          await _delete(caseId);
+        // Пока ждали, анкета создала дело — удаляется оно.
         case DraftDeletion():
-          await _drafts.discard();
+          final caseId = await _drafts.discard();
+          if (caseId != null) await _delete(caseId);
       }
     } on Object catch (error, stackTrace) {
       _logger.error(error, stackTrace, message: 'Удаление не ушло');
@@ -96,6 +97,11 @@ class CaseRemovalQueueImpl implements CaseRemovalQueue {
     } finally {
       _sending.remove(removal);
     }
+  }
+
+  Future<void> _delete(String caseId) async {
+    await _repository().deleteCase(caseId: caseId);
+    await _forget(caseId);
   }
 
   Future<void> _forget(String caseId) async {

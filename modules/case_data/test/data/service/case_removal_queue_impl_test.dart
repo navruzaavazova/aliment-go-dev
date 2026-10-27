@@ -42,7 +42,7 @@ void main() {
     );
     when(() => repository.deleteCase(caseId: any(named: 'caseId')))
         .thenAnswer((_) async {});
-    when(drafts.discard).thenAnswer((_) async {});
+    when(drafts.discard).thenAnswer((_) async => null);
   });
 
   tearDown(() => queue.dispose());
@@ -116,6 +116,16 @@ void main() {
     verify(drafts.discard).called(1);
     verifyNever(() => repository.deleteCase(caseId: any(named: 'caseId')));
     expect(queue.isDraftPending, isFalse);
+  });
+
+  test('анкета успела создать дело — удаляется дело', () async {
+    when(drafts.discard).thenAnswer((_) async => 'case-9');
+    queue.schedule(const DraftDeletion());
+
+    await queue.flush();
+
+    verify(() => repository.deleteCase(caseId: 'case-9')).called(1);
+    expect(localData.forgotten, ['case-9']);
   });
 
   test('два flush подряд — одно удаление уходит один раз', () async {

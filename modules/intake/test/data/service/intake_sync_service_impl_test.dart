@@ -801,9 +801,23 @@ void main() {
     test('discard — анкета без дела стёрта (Д-107)', () async {
       await draftRepository.save(draft);
 
-      await service.discard();
+      expect(await service.discard(), isNull);
 
       expect(await service.status(), isNull);
+    });
+
+    test('discard во время POST — черновик цел, case_id наружу', () async {
+      final created = Completer<Case>();
+      whenCreate().thenAnswer((_) => created.future);
+      await draftRepository.save(draft);
+      final sending = service.sync();
+
+      final discarding = service.discard();
+      created.complete(caseWith(caseId));
+      await sending;
+
+      expect(await discarding, caseId);
+      expect((await service.status())?.caseId, caseId);
     });
 
     test('status — черновика нет: null', () async {
