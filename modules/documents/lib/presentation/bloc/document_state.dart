@@ -45,6 +45,7 @@ class DocumentState extends Equatable {
     this.submissionDue,
     this.caseTitle,
     this.regionSite,
+    this.isReadOnly = false,
   }) : fields = List.unmodifiable(fields),
        texts = Map.unmodifiable(texts),
        problems = Map.unmodifiable(problems),
@@ -100,12 +101,22 @@ class DocumentState extends Equatable {
   /// (D65); `null` — региона нет, кнопки нет.
   final Uri? regionSite;
 
+  /// Дело завершено (AG-0031, Д-111): без «Отметить»; поля дела не
+  /// дозаполняются — только реквизиты взыскателя, их в деле нет.
+  final bool isReadOnly;
+
+  /// Поле только для чтения: у завершённого дела всё, кроме `transient`.
+  bool isFieldLocked(MissingField field) => isReadOnly && !field.isTransient;
+
   /// S9-submitted: документ собран и подан по этому плану.
   bool get isSubmitted => phase == DocumentPhase.ready && submission != null;
 
   /// Плашка «Отметить» на S9-ready: собран, не подан и не «из каталога».
   bool get canMark =>
-      phase == DocumentPhase.ready && !isSubmitted && !target.isFromCatalog;
+      phase == DocumentPhase.ready &&
+      !isSubmitted &&
+      !target.isFromCatalog &&
+      !isReadOnly;
 
   /// Срок шага для плашки «Отметить» (SPEC AG-0023 §6.1): рабочие дни или
   /// сутки от вручения; шага без срока — «сохраним в «Мои подачи»»;
@@ -127,7 +138,11 @@ class DocumentState extends Equatable {
   int get missingCount => fields.where((field) => field.isRequired).length;
 
   /// Все обязательные поля чем-то заполнены — «Сформировать» включена.
-  bool get canBuild => DocumentFields.hasAllRequired(fields, texts);
+  /// У завершённого дела пустое обязательное поле дела не заполнить —
+  /// «Собрать» неактивна (подсказка — ⏳ Д-113).
+  bool get canBuild =>
+      DocumentFields.hasAllRequired(fields, texts) &&
+      !fields.any((field) => field.isRequired && isFieldLocked(field));
 
   /// Документ просит реквизиты взыскателя — плашка «не сохраняются» (S9-pii).
   /// Новые обстоятельства тоже `transient`, но у них своя плашка
@@ -147,6 +162,7 @@ class DocumentState extends Equatable {
     CatalogItem? item,
     String? caseTitle,
     Uri? Function()? regionSite,
+    bool? isReadOnly,
   }) => DocumentState(
     target: target,
     phase: phase ?? this.phase,
@@ -165,6 +181,7 @@ class DocumentState extends Equatable {
     submissionDue: submissionDue,
     caseTitle: caseTitle ?? this.caseTitle,
     regionSite: regionSite == null ? this.regionSite : regionSite(),
+    isReadOnly: isReadOnly ?? this.isReadOnly,
   );
 
   /// Собрано: файл есть, байтов ещё нет.
@@ -184,6 +201,7 @@ class DocumentState extends Equatable {
     submissionDue: submissionDue,
     caseTitle: caseTitle,
     regionSite: regionSite,
+    isReadOnly: isReadOnly,
   );
 
   /// Подача по плану и срок ответа по ней; `null` — не подан.
@@ -206,6 +224,7 @@ class DocumentState extends Equatable {
         submissionDue: submission == null ? null : due,
         caseTitle: caseTitle,
         regionSite: regionSite,
+        isReadOnly: isReadOnly,
       );
 
   /// Байты файла и действие с ним.
@@ -230,6 +249,7 @@ class DocumentState extends Equatable {
     submissionDue: submissionDue,
     caseTitle: caseTitle,
     regionSite: regionSite,
+    isReadOnly: isReadOnly,
   );
 
   @override
@@ -251,6 +271,7 @@ class DocumentState extends Equatable {
     submissionDue,
     caseTitle,
     regionSite,
+    isReadOnly,
   ];
 
   /// Без значений полей, файла и дат подачи: в них ПДн и реквизиты (D61).

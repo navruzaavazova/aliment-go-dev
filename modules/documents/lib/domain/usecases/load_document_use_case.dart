@@ -47,17 +47,24 @@ class LoadDocumentUseCase extends UseCase<DocumentOutcome, DocumentTarget> {
       return DocumentWaiting(
         _passport(item, caseEntity),
         item: item,
-        caseTitle: caseEntity.title,
+        caseTitle: caseEntity.displayTitle,
+        isArchived: caseEntity.isArchived,
       );
     }
 
     final (caseEntity, rendered) = await _loadCaseAndRender(params);
     final passport = _passport(item, caseEntity);
-    final caseTitle = caseEntity.title;
+    final caseTitle = caseEntity.displayTitle;
+    final isArchived = caseEntity.isArchived;
 
     switch (rendered) {
       case null:
-        return DocumentWaiting(passport, item: item, caseTitle: caseTitle);
+        return DocumentWaiting(
+          passport,
+          item: item,
+          caseTitle: caseTitle,
+          isArchived: isArchived,
+        );
       case RenderedDocumentMissingFields(:final fields):
         return DocumentNeedsFields(
           passport,
@@ -65,6 +72,7 @@ class LoadDocumentUseCase extends UseCase<DocumentOutcome, DocumentTarget> {
           caseTitle: caseTitle,
           fields: fields,
           regionSite: FsspRegionSite.url(caseEntity.facts.enforcement?.region),
+          isArchived: isArchived,
         );
       case RenderedDocumentReady(:final documentId, :final file):
         final submission = _planSubmission(params, caseEntity);
@@ -76,6 +84,7 @@ class LoadDocumentUseCase extends UseCase<DocumentOutcome, DocumentTarget> {
           file: DocumentFile(documentId: documentId, link: file),
           submission: submission,
           track: caseEntity.trackOf(submission?.id),
+          isArchived: isArchived,
         );
     }
   }

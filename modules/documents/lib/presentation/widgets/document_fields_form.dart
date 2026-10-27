@@ -26,6 +26,7 @@ class DocumentFieldsForm extends StatelessWidget {
     required this.isLocked,
     required this.onOpenRegionSite,
     this.regionSite,
+    this.isFieldLocked = _noneLocked,
     super.key,
   });
 
@@ -44,6 +45,12 @@ class DocumentFieldsForm extends StatelessWidget {
 
   /// S9-building: поля заблокированы.
   final bool isLocked;
+
+  /// Поле только для чтения: у завершённого дела — всё, кроме реквизитов
+  /// взыскателя (AG-0031, Д-111).
+  final bool Function(MissingField field) isFieldLocked;
+
+  static bool _noneLocked(MissingField _) => false;
 
   static const double _noteGap = 6;
 
@@ -67,14 +74,13 @@ class DocumentFieldsForm extends StatelessWidget {
         final banner = _groupBanner(context, _noticeOf(index));
         if (banner != null) children.add(banner);
       }
-      children.add(
-        _Field(
-          field: field,
-          problem: problems[field.field],
-          controller: controllerOf(field.field),
-          onChanged: (text) => onChanged(field.field, text),
-        ),
+      final input = _Field(
+        field: field,
+        problem: problems[field.field],
+        controller: controllerOf(field.field),
+        onChanged: (text) => onChanged(field.field, text),
       );
+      children.add(isFieldLocked(field) ? IgnorePointer(child: input) : input);
     }
 
     return AbsorbPointer(

@@ -91,7 +91,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     result.fold(
       onSuccess: (outcome) => switch (outcome) {
         DocumentWaiting(:final passport, :final item, :final caseTitle) => emit(
-          state.copyWith(
+          _readOnlyOf(outcome).copyWith(
             phase: DocumentPhase.wait,
             passport: passport,
             item: item,
@@ -106,7 +106,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
           :final regionSite,
         ) =>
           emit(
-            state.copyWith(
+            _readOnlyOf(outcome).copyWith(
               phase: DocumentPhase.fill,
               passport: passport,
               item: item,
@@ -124,7 +124,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
           :final track,
         ) =>
           emit(
-            state
+            _readOnlyOf(outcome)
                 .copyWith(passport: passport, item: item, caseTitle: caseTitle)
                 .withFile(file)
                 .withSubmission(submission, due: track?.dueAt),
@@ -347,6 +347,10 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
 
     addUiCommand(DocumentFileFailedToast(kind));
   }
+
+  /// Завершённое дело — только чтение (AG-0031, Д-111).
+  DocumentState _readOnlyOf(DocumentOutcome outcome) =>
+      state.copyWith(isReadOnly: outcome.isArchived);
 
   void _onMarkTapped(DocumentMarkTapped event, Emitter<DocumentState> emit) {
     final item = state.item;

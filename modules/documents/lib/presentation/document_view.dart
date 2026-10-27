@@ -374,6 +374,7 @@ class _DocumentContent extends StatelessWidget {
               onChanged: (field, text) =>
                   onEvent(DocumentFieldChanged(field: field, text: text)),
               isLocked: phase == DocumentPhase.building,
+              isFieldLocked: state.isFieldLocked,
               regionSite: state.regionSite,
               onOpenRegionSite: onOpenRegionSite,
             ),
@@ -398,7 +399,8 @@ class _DocumentContent extends StatelessWidget {
               actionLabel: locale.documentSubmissionsOpen,
               onAction: () => onEvent(const DocumentSubmissionsTapped()),
             ),
-          if (state.isSubmitted)
+          // Завершённое дело — без «Отметить» (Д-111).
+          if (state.isSubmitted && !state.isReadOnly)
             TextLink(
               label: locale.documentMarkAgain,
               onTap: () => onEvent(const DocumentMarkTapped()),
