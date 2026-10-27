@@ -104,6 +104,66 @@ void main() {
     verifyNever(() => catalog.get(ensureIds: any(named: 'ensureIds')));
   });
 
+  group('завершённое дело — только чтение (AG-0031)', () {
+    final archivedAt = DateTime.utc(2026, 10, 12);
+
+    void whenCaseWith(CaseStatus status, {DateTime? archivedAt}) {
+      final base = PlanFixture.caseEntity();
+      when(() => cases.getCase(caseId: any(named: 'caseId'))).thenAnswer(
+        (_) async => Case(
+          id: base.id,
+          title: base.title,
+          status: status,
+          planStatus: base.planStatus,
+          createdAt: base.createdAt,
+          updatedAt: DateTime.utc(2026, 10, 20),
+          facts: base.facts,
+          archivedAt: archivedAt,
+        ),
+      );
+    }
+
+    test('ready — дата завершения из archived_at', () async {
+      whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
+      whenCaseWith(CaseStatus.archived, archivedAt: archivedAt);
+
+      final data = (success(await useCase(target)) as PlanReady).data;
+
+      expect(data.archivedAt, archivedAt);
+      expect(data.isArchived, isTrue);
+    });
+
+    test('без archived_at — дата последней правки', () async {
+      whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
+      whenCaseWith(CaseStatus.archived);
+
+      final data = (success(await useCase(target)) as PlanReady).data;
+
+      expect(data.archivedAt, DateTime.utc(2026, 10, 20));
+    });
+
+    test('stop — дата завершения в итоге', () async {
+      whenTurn(
+        const StopTurnResult(StopReason.abroad),
+        status: TurnStatus.stop,
+      );
+      whenCaseWith(CaseStatus.archived, archivedAt: archivedAt);
+
+      final outcome = success(await useCase(target)) as PlanStopped;
+
+      expect(outcome.archivedAt, archivedAt);
+    });
+
+    test('незнакомый статус — в работе, archived_at не смотрим', () async {
+      whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
+      whenCaseWith(CaseStatus.unknown, archivedAt: archivedAt);
+
+      final data = (success(await useCase(target)) as PlanReady).data;
+
+      expect(data.isArchived, isFalse);
+    });
+  });
+
   test('ход не ready и не stop — PlanNotAvailable', () async {
     for (final result in <TurnResult?>[
       null,

@@ -325,6 +325,15 @@ void main() {
         ).thenAnswer((_) async => const Result.failure(CaseArchivedFailure()));
         final bloc = await arrestFill();
         clearInteractions(mocks.loadDocument);
+        mocks.whenLoaded(
+          const DocumentNeedsFields(
+            DocumentFixture.passport,
+            fields: DocumentFixture.arrestFields,
+            item: DocumentFixture.item,
+            caseTitle: DocumentFixture.caseTitle,
+            isArchived: true,
+          ),
+        );
         final commands = <DocumentCommand>[];
         final sub = bloc.uiCommandsStream.listen(commands.add);
         addTearDown(sub.cancel);
@@ -337,6 +346,7 @@ void main() {
         expect(commands.first, isA<DocumentCaseArchivedToast>());
         verify(() => mocks.loadDocument(any())).called(1);
         expect(bloc.state.changed, isTrue);
+        expect(bloc.state.isReadOnly, isTrue);
       },
     );
 

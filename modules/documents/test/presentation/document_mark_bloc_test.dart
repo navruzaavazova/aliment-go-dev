@@ -350,6 +350,15 @@ void main() {
       () async {
         final (bloc, _) = await opened(rendered());
         clearInteractions(mocks.loadDocument);
+        mocks.whenLoaded(
+          DocumentRendered(
+            DocumentFixture.passport,
+            item: DocumentFixture.item,
+            caseTitle: DocumentFixture.caseTitle,
+            file: DocumentFixture.file,
+            isArchived: true,
+          ),
+        );
 
         bloc.add(const DocumentMarkFinished(SubmissionMarkCaseArchived()));
         await settle();
@@ -357,6 +366,7 @@ void main() {
         verify(() => mocks.loadDocument(any())).called(1);
         // S8 под S9 перечитается.
         expect(bloc.state.changed, isTrue);
+        expect(bloc.state.isReadOnly, isTrue);
       },
     );
 

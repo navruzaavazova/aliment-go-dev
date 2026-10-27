@@ -290,10 +290,11 @@ abstract final class DocumentFixture {
     Enforcement? enforcement,
     List<Submission> submissions = const [],
     List<SubmissionTrack> tracks = const [],
+    CaseStatus status = CaseStatus.active,
   }) => Case(
     id: caseId,
     title: 'Иванов И. И.',
-    status: CaseStatus.active,
+    status: status,
     planStatus: PlanStatus.actual,
     createdAt: DateTime.utc(2026, 9),
     updatedAt: DateTime.utc(2026, 10),

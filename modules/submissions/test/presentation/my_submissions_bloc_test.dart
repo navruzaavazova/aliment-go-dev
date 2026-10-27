@@ -251,6 +251,11 @@ void main() {
     test('завершили на другом устройстве — перечитать дело (Д-112)', () async {
       final bloc = await opened();
       clearInteractions(load);
+      stub(
+        Result.success(
+          data(SubmissionsFixture.caseEntity(null, CaseStatus.archived)),
+        ),
+      );
 
       bloc.add(const MySubmissionsFormFinished(SubmissionsCaseArchived()));
       await pumpEventQueue();
@@ -258,6 +263,7 @@ void main() {
       verify(() => load.forgetCase()).called(1);
       verify(() => load(any())).called(1);
       expect(bloc.state.changed, isTrue);
+      expect(bloc.state.isReadOnly, isTrue);
       await bloc.close();
     });
 
