@@ -49,7 +49,12 @@ class CaseListCache {
           CaseSummaryResponse.fromJson(item as Map<String, dynamic>),
       ];
     } on Object catch (error, stackTrace) {
-      _logger.error(error, stackTrace, message: 'Кэш списка дел не прочитан');
+      // Только тип: `FormatException` несёт кусок строки — имя должника.
+      _logger.error(
+        error.runtimeType,
+        stackTrace,
+        message: 'Кэш списка дел не прочитан',
+      );
 
       return null;
     }

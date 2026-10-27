@@ -57,7 +57,12 @@ class SessionAccountServiceImpl implements SessionAccountService {
     try {
       expired = await _readExpired();
     } on Object catch (error, stackTrace) {
-      _logger.error(error, stackTrace, message: 'Истёкшая сессия не прочитана');
+      // Только тип: `FormatException` несёт кусок строки — почту.
+      _logger.error(
+        error.runtimeType,
+        stackTrace,
+        message: 'Истёкшая сессия не прочитана',
+      );
       await _reset();
 
       return null;
@@ -84,7 +89,11 @@ class SessionAccountServiceImpl implements SessionAccountService {
         _ => PreviousSession.reset,
       };
     } on Object catch (error, stackTrace) {
-      _logger.error(error, stackTrace, message: 'Сверка входа не удалась');
+      _logger.error(
+        error.runtimeType,
+        stackTrace,
+        message: 'Сверка входа не удалась',
+      );
       await _reset();
       await _remember(account);
 
