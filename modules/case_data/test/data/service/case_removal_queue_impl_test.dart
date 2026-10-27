@@ -125,4 +125,14 @@ void main() {
 
     verify(() => repository.deleteCase(caseId: 'case-1')).called(1);
   });
+
+  test('постановка в очередь — событие для S2', () async {
+    final events = <CaseRemoval>[];
+    queue.scheduled.listen(events.add);
+
+    queue.schedule(first);
+    await pumpEventQueue();
+
+    expect(events, [first]);
+  });
 }

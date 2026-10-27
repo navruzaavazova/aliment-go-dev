@@ -1,8 +1,13 @@
 import 'package:case_data/case_data.dart';
+import 'package:cases/domain/case_actions_resolver.dart';
+import 'package:cases/domain/entities/case_action.dart';
+import 'package:cases/domain/entities/case_actions_menu.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
+import 'package:cases/domain/entities/removal_details.dart';
 import 'package:cases/domain/fact_sections.dart';
 import 'package:cases/domain/failures/case_hub_offline_failure.dart';
 import 'package:cases/domain/usecases/load_case_hub_use_case.dart';
+import 'package:cases/domain/usecases/set_case_archived_use_case.dart';
 import 'package:common_base/bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
@@ -26,15 +31,32 @@ part 'case_hub_state.dart';
 ///   текстом. `stop` — «Что делать дальше», S8 stop.
 /// - «Открыть план» и «Все документы» — S8 по ходу плана (S3.D нет).
 ///   «Заполнить» — анкета, только у дела из её черновика.
+/// - Действия с делом (AG-0031) — шит из `more_horiz`, как на S2. Удаление
+///   уходит в общую очередь и уводит на S2: тост «Отменить» там. Завершение —
+///   тост и на S2. Завершённое дело — только чтение, «Вернуть в работу».
 class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
     with UiCommands<CaseHubCommand> {
-  CaseHubBloc({required String caseId, required this._load})
-    : super(CaseHubState(caseId: caseId)) {
+  CaseHubBloc({
+    required String caseId,
+    required this._load,
+    required this._setArchived,
+    required this._removals,
+  }) : super(CaseHubState(caseId: caseId)) {
     on<CaseHubLoadEvent>(_onLoad, transformer: sequential());
+    on<CaseHubArchiveConfirmed>(
+      (_, emit) => _setArchivedTo(emit, isArchived: true),
+      transformer: droppable(),
+    );
+    on<CaseHubRestoreTapped>(
+      (_, emit) => _setArchivedTo(emit, isArchived: false),
+      transformer: droppable(),
+    );
     on<CaseHubEvent>(_onEvent);
   }
 
   final LoadCaseHubUseCase _load;
+  final SetCaseArchivedUseCase _setArchived;
+  final CaseRemovalQueue _removals;
 
   void _onEvent(CaseHubEvent event, Emitter<CaseHubState> emit) {
     final data = state.data;
@@ -69,10 +91,117 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
         addUiCommand(const CaseHubBackCommand());
       case CaseHubToCasesTapped():
         addUiCommand(const CaseHubToCasesCommand());
-      case CaseHubLoadEvent():
-        // Разбирает [_onLoad].
+      case CaseHubActionsTapped():
+        final summary = data?.summary;
+        if (summary != null) {
+          addUiCommand(
+            CaseHubShowActionsCommand(CaseActionsResolver.forCase(summary)),
+          );
+        }
+      case CaseHubActionChosen(:final action):
+        _onActionChosen(action, data);
+      case CaseHubDeleteConfirmed():
+        _removals.schedule(CaseDeletion(state.caseId));
+        addUiCommand(const CaseHubBackCommand());
+      case CaseHubSubmissionsTapped():
+        if (data == null) return;
+        addUiCommand(
+          CaseHubOpenSubmissionsCommand(
+            caseTitle: data.title,
+            turnId: data.plan?.turnId,
+          ),
+        );
+      case CaseHubLoadEvent() ||
+          CaseHubArchiveConfirmed() ||
+          CaseHubRestoreTapped():
+        // Разбирают свои обработчики.
         break;
     }
+  }
+
+  void _onActionChosen(CaseAction action, CaseHubData? data) {
+    final summary = data?.summary;
+    if (summary == null) return;
+
+    switch (action) {
+      case CaseAction.rename:
+        addUiCommand(CaseHubOpenRenameCommand(summary));
+      case CaseAction.archive:
+        addUiCommand(const CaseHubConfirmArchiveCommand());
+      case CaseAction.restore:
+        add(const CaseHubRestoreTapped());
+      case CaseAction.delete:
+        addUiCommand(
+          CaseHubConfirmDeleteCommand(
+            summary,
+            RemovalDetails.of(summary, draftStep: data?.state.draftStep),
+          ),
+        );
+      // Анкеты без дела на S3 нет.
+      case CaseAction.deleteDraft:
+        break;
+    }
+  }
+
+  /// Завершить — тост и на S2, дело уходит в «Завершённые». Вернуть —
+  /// кнопка в загрузке, тост, S3 перечитывается. Ошибка — тост «Повторить»
+  /// (Д-109); идёт ход или статус уже другой (`409`) — перечитать.
+  Future<void> _setArchivedTo(
+    Emitter<CaseHubState> emit, {
+    required bool isArchived,
+  }) async {
+    if (!isArchived) emit(state.copyWith(isRestoring: true));
+    final result = await _setArchived(
+      SetCaseArchivedParams(caseId: state.caseId, isArchived: isArchived),
+    );
+    if (isClosed) return;
+    emit(state.copyWith(isRestoring: false));
+
+    final failedToast = isArchived
+        ? CaseHubActionToast.archiveFailed
+        : CaseHubActionToast.restoreFailed;
+    final reread = result.fold(
+      onSuccess: (_) {
+        addUiCommand(
+          CaseHubActionToastCommand(
+            isArchived
+                ? CaseHubActionToast.archived
+                : CaseHubActionToast.restored,
+          ),
+        );
+        if (isArchived) addUiCommand(const CaseHubBackCommand());
+
+        return !isArchived;
+      },
+      onFailure: (failure) {
+        switch (failure) {
+          case CaseArchivedFailure():
+            break;
+          case TurnInProgressFailure():
+            addUiCommand(CaseHubActionToastCommand(failedToast));
+          // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
+          case UnauthorizedFailure() || RequestCancelledFailure():
+            return false;
+          default:
+            addUiCommand(
+              CaseHubActionToastCommand(
+                failedToast,
+                retry: isArchived
+                    ? const CaseHubArchiveConfirmed()
+                    : const CaseHubRestoreTapped(),
+              ),
+            );
+
+            return false;
+        }
+
+        return true;
+      },
+    );
+    if (!reread) return;
+
+    _load.forget();
+    await _reload(emit, showErrors: false);
   }
 
   Future<void> _onLoad(

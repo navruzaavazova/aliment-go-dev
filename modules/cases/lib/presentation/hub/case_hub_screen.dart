@@ -1,4 +1,5 @@
 import 'package:cases/di/case_hub_di_module.dart';
+import 'package:cases/presentation/actions/rename/bloc/rename_case_bloc.dart';
 import 'package:cases/presentation/hub/bloc/case_hub_bloc.dart';
 import 'package:cases/presentation/hub/case_hub_view.dart';
 import 'package:cases/router/case_hub_router.dart';
@@ -26,7 +27,11 @@ class CaseHubScreen extends StatelessWidget {
       create: (_) =>
           module.get<CaseHubBloc>(param1: caseId)
             ..add(const CaseHubRequested()),
-      child: CaseHubView(router: router),
+      child: CaseHubView(
+        router: router,
+        // Шит переименования — свой блок; контейнер трогают только здесь.
+        renameBloc: (summary) => module.get<RenameCaseBloc>(param1: summary),
+      ),
     ),
   );
 }

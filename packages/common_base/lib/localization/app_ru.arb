@@ -3951,5 +3951,32 @@
         "type": "String"
       }
     }
+  },
+  "casesHubArchivedPlan": "План · версия {version}",
+  "@casesHubArchivedPlan": {
+    "description": "S3 завершённого дела (AG-0031, кадр `s3-closed`): строка → S8.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "casesHubArchivedDocuments": "Документы · {count}",
+  "@casesHubArchivedDocuments": {
+    "description": "S3 завершённого дела (AG-0031, кадр `s3-closed`): строка → S8.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "casesHubArchivedSubmissions": "Мои подачи · {count}",
+  "@casesHubArchivedSubmissions": {
+    "description": "S3 завершённого дела (AG-0031, кадр `s3-closed`): строка → «Мои подачи».",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

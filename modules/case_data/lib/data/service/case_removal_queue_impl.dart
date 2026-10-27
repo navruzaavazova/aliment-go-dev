@@ -34,6 +34,8 @@ class CaseRemovalQueueImpl implements CaseRemovalQueue {
 
   final StreamController<CaseRemoval> _failures =
       StreamController<CaseRemoval>.broadcast();
+  final StreamController<CaseRemoval> _scheduled =
+      StreamController<CaseRemoval>.broadcast();
 
   @override
   Set<String> get pendingCaseIds => {
@@ -50,7 +52,13 @@ class CaseRemovalQueueImpl implements CaseRemovalQueue {
   Stream<CaseRemoval> get failures => _failures.stream;
 
   @override
-  void schedule(CaseRemoval removal) => _waiting.add(removal);
+  Stream<CaseRemoval> get scheduled => _scheduled.stream;
+
+  @override
+  void schedule(CaseRemoval removal) {
+    _waiting.add(removal);
+    if (!_scheduled.isClosed) _scheduled.add(removal);
+  }
 
   @override
   bool undo(CaseRemoval removal) => _waiting.remove(removal);
@@ -97,5 +105,8 @@ class CaseRemovalQueueImpl implements CaseRemovalQueue {
     }
   }
 
-  Future<void> dispose() => _failures.close();
+  Future<void> dispose() async {
+    await _failures.close();
+    await _scheduled.close();
+  }
 }

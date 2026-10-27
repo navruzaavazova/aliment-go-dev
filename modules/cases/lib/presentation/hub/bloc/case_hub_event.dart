@@ -53,3 +53,38 @@ final class CaseHubBackTapped extends CaseHubEvent {
 final class CaseHubToCasesTapped extends CaseHubEvent {
   const CaseHubToCasesTapped();
 }
+
+/// `more_horiz` в шапке — шит «Действия с делом» (AG-0031).
+final class CaseHubActionsTapped extends CaseHubEvent {
+  const CaseHubActionsTapped();
+}
+
+final class CaseHubActionChosen extends CaseHubEvent {
+  const CaseHubActionChosen(this.action);
+
+  final CaseAction action;
+
+  @override
+  List<Object?> get props => [action];
+}
+
+/// «Удалить» в диалоге — удаление в очередь, назад на S2: тост «Отменить»
+/// показывает S2 (SPEC §3).
+final class CaseHubDeleteConfirmed extends CaseHubEvent {
+  const CaseHubDeleteConfirmed();
+}
+
+/// «Завершить» в диалоге — и «Повторить».
+final class CaseHubArchiveConfirmed extends CaseHubEvent {
+  const CaseHubArchiveConfirmed();
+}
+
+/// «Вернуть в работу» — без диалога (SPEC §4); и «Повторить».
+final class CaseHubRestoreTapped extends CaseHubEvent {
+  const CaseHubRestoreTapped();
+}
+
+/// «Мои подачи» у завершённого дела.
+final class CaseHubSubmissionsTapped extends CaseHubEvent {
+  const CaseHubSubmissionsTapped();
+}

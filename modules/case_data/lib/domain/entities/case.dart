@@ -1,6 +1,7 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/domain/entities/case_digest.dart';
 import 'package:case_data/domain/entities/case_status.dart';
+import 'package:case_data/domain/entities/case_summary.dart';
 import 'package:case_data/domain/entities/last_turn.dart';
 import 'package:case_data/domain/entities/next_action.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
@@ -59,6 +60,22 @@ class Case extends Equatable {
 
   /// Завершено — только чтение (AG-0031).
   bool get isArchived => status.isArchived;
+
+  /// То же дело карточкой списка — шит действий и плашка удаления на S3
+  /// строятся так же, как на S2 (AG-0031).
+  CaseSummary get summary => CaseSummary(
+    id: id,
+    title: title,
+    customTitle: customTitle,
+    status: status,
+    archivedAt: archivedAt,
+    planStatus: planStatus,
+    activeTurnId: activeTurnId,
+    nextAction: nextAction,
+    digest: digest,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
 
   /// Последний законченный ход (D68): по нему S3 видит `stop`, даже когда
   /// `next_action` занят жалобой. `null` — ходов не было.

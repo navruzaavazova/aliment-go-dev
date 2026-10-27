@@ -40,3 +40,45 @@ final class CaseHubBackCommand extends CaseHubCommand {
 final class CaseHubToCasesCommand extends CaseHubCommand {
   const CaseHubToCasesCommand();
 }
+
+final class CaseHubShowActionsCommand extends CaseHubCommand {
+  const CaseHubShowActionsCommand(this.menu);
+
+  final CaseActionsMenu menu;
+}
+
+final class CaseHubConfirmDeleteCommand extends CaseHubCommand {
+  const CaseHubConfirmDeleteCommand(this.summary, this.details);
+
+  final CaseSummary summary;
+  final RemovalDetails details;
+}
+
+final class CaseHubConfirmArchiveCommand extends CaseHubCommand {
+  const CaseHubConfirmArchiveCommand();
+}
+
+final class CaseHubOpenRenameCommand extends CaseHubCommand {
+  const CaseHubOpenRenameCommand(this.summary);
+
+  final CaseSummary summary;
+}
+
+final class CaseHubOpenSubmissionsCommand extends CaseHubCommand {
+  const CaseHubOpenSubmissionsCommand({required this.caseTitle, this.turnId});
+
+  final String caseTitle;
+  final String? turnId;
+}
+
+/// Итоги завершения и возврата (SPEC AG-0031 §4, Д-109).
+enum CaseHubActionToast { archived, restored, archiveFailed, restoreFailed }
+
+final class CaseHubActionToastCommand extends CaseHubCommand {
+  const CaseHubActionToastCommand(this.toast, {this.retry});
+
+  final CaseHubActionToast toast;
+
+  /// «Повторить»; `null` — без действия.
+  final CaseHubEvent? retry;
+}

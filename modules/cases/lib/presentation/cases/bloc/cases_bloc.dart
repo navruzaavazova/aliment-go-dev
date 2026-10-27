@@ -54,6 +54,10 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
     _removalFailures = _removals.failures.listen(
       (removal) => add(CasesRemovalFailed(removal)),
     );
+    // Удаление с S3 ставит в очередь S3, а тост «Отменить» — здесь.
+    _removalScheduled = _removals.scheduled.listen(
+      (removal) => add(CasesRemovalScheduled(removal)),
+    );
     on<CasesRequested>(_onRequested, transformer: droppable());
     // Не droppable: у pull-to-refresh свой `done` — потерянное событие
     // оставило бы индикатор крутиться.
@@ -81,12 +85,14 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
   final CasesPrefsRepository _prefs;
 
   late final StreamSubscription<CaseRemoval> _removalFailures;
+  late final StreamSubscription<CaseRemoval> _removalScheduled;
 
   /// Ушли с S2 — то, что ждёт удаления, уходит сейчас: «Отменить» уже
   /// никто не нажмёт (SPEC §3).
   @override
   Future<void> close() async {
     await _removalFailures.cancel();
+    await _removalScheduled.cancel();
     unawaited(_removals.flush());
 
     return super.close();
@@ -114,7 +120,9 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
       case CasesActionChosen(:final action, :final summary, :final draftStep):
         _onActionChosen(action, summary, draftStep);
       case CasesDeleteConfirmed(:final removal):
+        // Карточку и тост — по событию очереди, как и удаление с S3.
         _removals.schedule(removal);
+      case CasesRemovalScheduled(:final removal):
         emit(_withHidden(state));
         addUiCommand(CasesRemovalToastCommand(removal));
       case CasesRemovalUndone(:final removal):
@@ -207,14 +215,11 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
     await _reload(emit, showErrors: false, isUserInitiated: false);
   }
 
+  /// «Повторить» — снова в очередь, с тем же тостом «Отменить».
   Future<void> _onRemovalRetried(
     CasesRemovalRetried event,
     Emitter<CasesState> emit,
-  ) async {
-    _removals.schedule(event.removal);
-    emit(_withHidden(state));
-    await _onRemovalToastClosed(const CasesRemovalToastClosed(), emit);
-  }
+  ) async => _removals.schedule(event.removal);
 
   /// Завершить или вернуть в работу (SPEC §4, Д-109). Успех — тост
   /// и тихий перезапрос: дело переезжает между разделами. Идёт ход

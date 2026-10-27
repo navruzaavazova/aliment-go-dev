@@ -4773,6 +4773,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Дело завершено {date}. Сроки не считаем, напоминаний нет.'**
   String casesArchivedBanner(String date);
+
+  /// S3 завершённого дела (AG-0031, кадр `s3-closed`): строка → S8.
+  ///
+  /// In ru, this message translates to:
+  /// **'План · версия {version}'**
+  String casesHubArchivedPlan(int version);
+
+  /// S3 завершённого дела (AG-0031, кадр `s3-closed`): строка → S8.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы · {count}'**
+  String casesHubArchivedDocuments(int count);
+
+  /// S3 завершённого дела (AG-0031, кадр `s3-closed`): строка → «Мои подачи».
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои подачи · {count}'**
+  String casesHubArchivedSubmissions(int count);
 }
 
 class _AppLocalizationsDelegate

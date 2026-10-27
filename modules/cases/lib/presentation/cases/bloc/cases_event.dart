@@ -118,6 +118,16 @@ final class CasesDeleteConfirmed extends CasesEvent {
   List<Object?> get props => [removal];
 }
 
+/// Удаление встало в очередь — здесь или на S3: скрыть карточку, тост.
+final class CasesRemovalScheduled extends CasesEvent {
+  const CasesRemovalScheduled(this.removal);
+
+  final CaseRemoval removal;
+
+  @override
+  List<Object?> get props => [removal];
+}
+
 /// «Отменить» в тосте удаления.
 final class CasesRemovalUndone extends CasesEvent {
   const CasesRemovalUndone(this.removal);

@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_state.dart';
 import 'package:equatable/equatable.dart';
 import 'package:reference/reference.dart';
@@ -35,7 +36,20 @@ class CaseHubData extends Equatable {
     this.stopTurnId,
     this.activeTurnId,
     this.canFillIntake = false,
+    this.summary,
   });
+
+  /// Дело карточкой списка — шит действий и плашка удаления (AG-0031);
+  /// `null` — действий нет.
+  final CaseSummary? summary;
+
+  /// Завершено — только чтение (AG-0031).
+  bool get isArchived => summary?.isArchived ?? false;
+
+  DateTime? get archivedAt => summary?.archivedAt;
+
+  /// Подач в деле — строка «Мои подачи · N» у завершённого дела.
+  int get submissionCount => facts.submissions.length;
 
   final String caseId;
   final String title;
@@ -85,6 +99,7 @@ class CaseHubData extends Equatable {
     stopTurnId,
     activeTurnId,
     canFillIntake,
+    summary,
   ];
 }
 

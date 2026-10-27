@@ -19,6 +19,10 @@ abstract interface class CaseRemovalQueue {
   /// «Повторить». Анкета не падает: она только на устройстве.
   Stream<CaseRemoval> get failures;
 
+  /// Удаление встало в очередь — откуда бы ни пришло (S2 или S3): тост
+  /// «Отменить» показывает S2, он под S3 в стеке.
+  Stream<CaseRemoval> get scheduled;
+
   void schedule(CaseRemoval removal);
 
   /// «Отменить» — `true`, если удаление ещё не ушло.

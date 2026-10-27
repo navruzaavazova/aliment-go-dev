@@ -103,6 +103,13 @@ class FakeCaseHubRouter implements CaseHubRouter {
   void openIntake(BuildContext context) => calls.add('intake');
 
   @override
+  void openSubmissions(
+    BuildContext context, {
+    required String caseTitle,
+    String? turnId,
+  }) => calls.add('submissions:$turnId');
+
+  @override
   void back(BuildContext context) => calls.add('back');
 
   @override
@@ -151,15 +158,36 @@ class CasesTestDiModule extends CasesDiModule {
 }
 
 class CaseHubTestDiModule extends CaseHubDiModule {
-  const CaseHubTestDiModule(this.load);
+  const CaseHubTestDiModule(
+    this.load, {
+    required this.setArchived,
+    required this.rename,
+    required this.removals,
+  });
 
   final MockLoadCaseHub load;
+  final MockSetArchived setArchived;
+  final MockRenameCase rename;
+  final FakeRemovalQueue removals;
 
   @override
-  void initModule(GetIt getIt) =>
-      getIt.registerFactoryParam<CaseHubBloc, String, void>(
-        (caseId, _) => CaseHubBloc(caseId: caseId, load: load),
-      );
+  void initModule(GetIt getIt) => getIt
+    ..registerFactoryParam<CaseHubBloc, String, void>(
+      (caseId, _) => CaseHubBloc(
+        caseId: caseId,
+        load: load,
+        setArchived: setArchived,
+        removals: removals,
+      ),
+    )
+    ..registerFactoryParam<RenameCaseBloc, CaseSummary, void>(
+      (summary, _) => RenameCaseBloc(
+        caseId: summary.id,
+        rename: rename,
+        title: summary.displayTitle,
+        hasCustomTitle: summary.customTitle != null,
+      ),
+    );
 }
 
 /// Обвязка виджет-тестов S2 и S3. Один экземпляр на тест.
@@ -208,7 +236,12 @@ class CasesHarness {
     CaseHubScreen(
       caseId: 'case-1',
       router: hubRouter,
-      module: CaseHubTestDiModule(loadHub),
+      module: CaseHubTestDiModule(
+        loadHub,
+        setArchived: setArchived,
+        rename: rename,
+        removals: removals,
+      ),
     ),
     settle: settle,
   );

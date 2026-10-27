@@ -55,6 +55,7 @@ abstract final class CaseHubBuilder {
       stopTurnId: stopTurnId,
       activeTurnId: caseEntity.activeTurnId,
       canFillIntake: hasUnfinishedDraft,
+      summary: caseEntity.summary,
     );
   }
 

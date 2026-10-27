@@ -20,6 +20,8 @@ class FakeRemovalQueue implements CaseRemovalQueue {
 
   final StreamController<CaseRemoval> _failures =
       StreamController<CaseRemoval>.broadcast(sync: true);
+  final StreamController<CaseRemoval> _scheduled =
+      StreamController<CaseRemoval>.broadcast(sync: true);
 
   @override
   Set<String> get pendingCaseIds => {
@@ -34,7 +36,13 @@ class FakeRemovalQueue implements CaseRemovalQueue {
   Stream<CaseRemoval> get failures => _failures.stream;
 
   @override
-  void schedule(CaseRemoval removal) => waiting.add(removal);
+  Stream<CaseRemoval> get scheduled => _scheduled.stream;
+
+  @override
+  void schedule(CaseRemoval removal) {
+    waiting.add(removal);
+    _scheduled.add(removal);
+  }
 
   @override
   bool undo(CaseRemoval removal) => waiting.remove(removal);

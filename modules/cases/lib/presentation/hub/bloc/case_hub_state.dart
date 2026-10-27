@@ -22,6 +22,7 @@ class CaseHubState extends Equatable {
     this.error,
     this.cachedHeader,
     this.expanded = const {},
+    this.isRestoring = false,
   });
 
   final String caseId;
@@ -39,6 +40,9 @@ class CaseHubState extends Equatable {
   /// Раскрытые секции фактов.
   final Set<FactSectionKind> expanded;
 
+  /// «Вернуть в работу» в загрузке (AG-0031).
+  final bool isRestoring;
+
   /// [error] — обёрткой: успешная загрузка сбрасывает прошлую ошибку
   /// (`ValueWrapper(null)`), а не оставляет её висеть в `ready`.
   CaseHubState copyWith({
@@ -47,6 +51,7 @@ class CaseHubState extends Equatable {
     ValueWrapper<CaseHubError>? error,
     ValueWrapper<CaseSummary>? cachedHeader,
     Set<FactSectionKind>? expanded,
+    bool? isRestoring,
   }) => CaseHubState(
     caseId: caseId,
     phase: phase ?? this.phase,
@@ -54,6 +59,7 @@ class CaseHubState extends Equatable {
     error: error == null ? this.error : error.value,
     cachedHeader: cachedHeader == null ? this.cachedHeader : cachedHeader.value,
     expanded: expanded ?? this.expanded,
+    isRestoring: isRestoring ?? this.isRestoring,
   );
 
   @override
@@ -64,5 +70,6 @@ class CaseHubState extends Equatable {
     error,
     cachedHeader,
     expanded,
+    isRestoring,
   ];
 }

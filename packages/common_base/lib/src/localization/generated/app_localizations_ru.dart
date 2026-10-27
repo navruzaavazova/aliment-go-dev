@@ -3149,4 +3149,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String casesArchivedBanner(String date) {
     return 'Дело завершено $date. Сроки не считаем, напоминаний нет.';
   }
+
+  @override
+  String casesHubArchivedPlan(int version) {
+    return 'План · версия $version';
+  }
+
+  @override
+  String casesHubArchivedDocuments(int count) {
+    return 'Документы · $count';
+  }
+
+  @override
+  String casesHubArchivedSubmissions(int count) {
+    return 'Мои подачи · $count';
+  }
 }
