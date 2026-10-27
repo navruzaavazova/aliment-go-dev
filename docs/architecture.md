@@ -110,7 +110,8 @@ S9  документ → POST /documents/{template_id} → рендер из fac
 
 ```
 User        id, created_at
-Case        id, user_id, title (авто), status (draft|active|archived),
+Case        id, user_id, title (авто), custom_title (своё, x-pii | null),
+            status (draft|active|archived), archived_at (| null),
             facts (JSON), facts_schema_version, active_turn_id (ход в processing | null),
             created_at, updated_at
 Turn        id, case_id, index, input {message?, answers?},
@@ -126,6 +127,8 @@ QuestionBank version, questions[]                                  ← из Ур
 ```
 
 `Plan` не перезаписывается — каждый ход создаёт новую версию. `PATCH facts` после генерации помечает текущий план устаревшим.
+
+AG-0031 (D70): название на экранах — `custom_title ?? title`; `title` обновляется с версией плана, `custom_title` — только человеком (`updateCase`) и в модель не уходит. `archived` — дело завершено: только чтение, `409 case_archived` на правку фактов, подачи, ход и своё название; `submission_tracks` и `digest` считаются на `archived_at`. Удаление (`deleteCase`) — без восстановления; срок уничтожения данных — ⏳ Q66.
 
 ### 7.2. Схема `facts` v1
 
