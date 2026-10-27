@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/domain/entities/case.dart';
+import 'package:case_data/domain/entities/case_patch.dart';
 import 'package:case_data/domain/entities/case_summary.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 
@@ -43,6 +44,18 @@ abstract interface class CaseRepository {
   /// (AG-0015). `404 case_not_found` — `CaseNotFoundFailure`: дело удалено,
   /// повторять нечего.
   Future<Case> getCase({required String caseId});
+
+  /// `PATCH /api/v1/cases/{case_id}` — своё название, завершить, вернуть
+  /// в работу (AG-0031). Ответ — дело целиком.
+  ///
+  /// `404` — `CaseNotFoundFailure`; `409 case_archived` (переименовать
+  /// завершённое) — `CaseArchivedFailure`; `409 turn_in_progress`
+  /// (завершить при идущем ходе) — `TurnInProgressFailure`.
+  Future<Case> updateCase({required String caseId, required CasePatch patch});
+
+  /// `DELETE /api/v1/cases/{case_id}` — удалить дело без восстановления
+  /// (AG-0031). Идемпотентно: дела уже нет (`404`) — тоже успех.
+  Future<void> deleteCase({required String caseId});
 
   /// `POST /api/v1/cases/{case_id}/submissions` — отметить подачу (D62).
   ///

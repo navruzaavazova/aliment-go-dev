@@ -1,10 +1,14 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
+import 'package:case_data/data/dto/case_rename_request.dart';
+import 'package:case_data/data/dto/case_status_request.dart';
+import 'package:case_data/data/mapper/case_conflict_mapper.dart';
 import 'package:case_data/data/mapper/case_mapper.dart';
 import 'package:case_data/data/mapper/case_summary_mapper.dart';
 import 'package:case_data/data/mapper/field_validation_mapper.dart';
 import 'package:case_data/data/storage/case_list_cache.dart';
 import 'package:case_data/domain/entities/case.dart';
+import 'package:case_data/domain/entities/case_patch.dart';
 import 'package:case_data/domain/entities/case_summary.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
@@ -20,7 +24,8 @@ import 'package:network/network.dart';
 /// `TurnNotFoundFailure` у хода; `404` у [updateSubmission]
 /// и [deleteSubmission]: `SubmissionGoneFailure` (D63); `422 validation_error`
 /// у [patchFacts], [addSubmission] и [updateSubmission]:
-/// `FieldValidationFailure` (D61, D62).
+/// `FieldValidationFailure` (D61, D62). `409 case_archived` у всех записей
+/// дела — `CaseArchivedFailure` (AG-0031).
 class CaseRepositoryImpl implements CaseRepository {
   const CaseRepositoryImpl({
     required this._remoteDataSource,
@@ -81,7 +86,9 @@ class CaseRepositoryImpl implements CaseRepository {
 
       return response.toEntity();
     } on ServerFailure<ServerError> catch (failure) {
-      throw failure.toFieldValidationFailure() ?? failure;
+      throw failure.toCaseConflict() ??
+          failure.toFieldValidationFailure() ??
+          failure;
     }
   }
 
@@ -117,7 +124,9 @@ class CaseRepositoryImpl implements CaseRepository {
         throw CaseNotFoundFailure(message: failure.model.message);
       }
 
-      throw failure.toFieldValidationFailure() ?? failure;
+      throw failure.toCaseConflict() ??
+          failure.toFieldValidationFailure() ??
+          failure;
     }
   }
 
@@ -140,7 +149,9 @@ class CaseRepositoryImpl implements CaseRepository {
         throw SubmissionGoneFailure(message: failure.model.message);
       }
 
-      throw failure.toFieldValidationFailure() ?? failure;
+      throw failure.toCaseConflict() ??
+          failure.toFieldValidationFailure() ??
+          failure;
     }
   }
 
@@ -161,7 +172,48 @@ class CaseRepositoryImpl implements CaseRepository {
         throw SubmissionGoneFailure(message: failure.model.message);
       }
 
-      rethrow;
+      throw failure.toCaseConflict() ?? failure;
+    }
+  }
+
+  @override
+  Future<Case> updateCase({
+    required String caseId,
+    required CasePatch patch,
+  }) async {
+    try {
+      final response = await _remoteDataSource.updateCase(
+        caseId: caseId,
+        patch: switch (patch) {
+          CaseRename(:final customTitle) => CaseRenameRequest(
+            customTitle: customTitle,
+          ).toJson(),
+          CaseArchive(:final isArchived) => CaseStatusRequest(
+            status: isArchived
+                ? CaseStatusRequest.archived
+                : CaseStatusRequest.active,
+          ).toJson(),
+        },
+      );
+
+      return response.toEntity();
+    } on ServerFailure<ServerError> catch (failure) {
+      if (failure.statusCode == _notFound) {
+        throw CaseNotFoundFailure(message: failure.model.message);
+      }
+
+      throw failure.toCaseConflict() ?? failure;
+    }
+  }
+
+  /// Дела уже нет — тоже успех: удаление ушло с тоста или из фона,
+  /// и повтор не должен возвращать карточку с ошибкой.
+  @override
+  Future<void> deleteCase({required String caseId}) async {
+    try {
+      await _remoteDataSource.deleteCase(caseId: caseId);
+    } on NetworkFailure catch (failure) {
+      if (failure.statusCode != _notFound) rethrow;
     }
   }
 }

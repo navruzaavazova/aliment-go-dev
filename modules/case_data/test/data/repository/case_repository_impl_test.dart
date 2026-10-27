@@ -6,13 +6,16 @@ import 'package:case_data/data/mapper/case_summary_mapper.dart';
 import 'package:case_data/data/repository/case_repository_impl.dart';
 import 'package:case_data/data/service/case_list_cache_reset.dart';
 import 'package:case_data/data/storage/case_list_cache.dart';
+import 'package:case_data/domain/entities/case_patch.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 import 'package:case_data/domain/entities/next_action_kind.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
+import 'package:case_data/domain/failures/case_archived_failure.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
 import 'package:case_data/domain/failures/field_validation_failure.dart';
 import 'package:case_data/domain/failures/submission_gone_failure.dart';
+import 'package:case_data/domain/failures/turn_in_progress_failure.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -124,6 +127,144 @@ void main() {
 
       await expectLater(
         repository.listCases(),
+        throwsA(isA<NoConnectionFailure>()),
+      );
+    });
+  });
+
+  group('updateCase и deleteCase (AG-0031)', () {
+    ServerFailure<ServerError> conflict(
+      String code, [
+      Map<String, dynamic>? details,
+    ]) => ServerFailure<ServerError>(
+      statusCode: 409,
+      model: ServerError(
+        message: code,
+        code: code,
+        details: {'code': code, ...?details},
+      ),
+    );
+
+    void whenUpdate() => when(
+      () => remote.updateCase(
+        caseId: caseId,
+        patch: any(named: 'patch'),
+      ),
+    ).thenAnswer((_) async => response);
+
+    test('своё название — custom_title в теле', () async {
+      whenUpdate();
+
+      final result = await repository.updateCase(
+        caseId: caseId,
+        patch: const CaseRename('Мой иск'),
+      );
+
+      expect(result.id, caseId);
+      verify(
+        () => remote.updateCase(
+          caseId: caseId,
+          patch: {'custom_title': 'Мой иск'},
+        ),
+      ).called(1);
+    });
+
+    test('название из плана — custom_title: null уходит явно', () async {
+      whenUpdate();
+
+      await repository.updateCase(
+        caseId: caseId,
+        patch: const CaseRename(null),
+      );
+
+      verify(
+        () => remote.updateCase(caseId: caseId, patch: {'custom_title': null}),
+      ).called(1);
+    });
+
+    test('завершить и вернуть — только status', () async {
+      whenUpdate();
+
+      await repository.updateCase(
+        caseId: caseId,
+        patch: const CaseArchive(isArchived: true),
+      );
+      await repository.updateCase(
+        caseId: caseId,
+        patch: const CaseArchive(isArchived: false),
+      );
+
+      verify(
+        () => remote.updateCase(caseId: caseId, patch: {'status': 'archived'}),
+      ).called(1);
+      verify(
+        () => remote.updateCase(caseId: caseId, patch: {'status': 'active'}),
+      ).called(1);
+    });
+
+    test('409: case_archived и turn_in_progress — ошибки домена', () async {
+      when(
+        () => remote.updateCase(
+          caseId: caseId,
+          patch: any(named: 'patch'),
+        ),
+      ).thenThrow(conflict('case_archived'));
+      await expectLater(
+        repository.updateCase(caseId: caseId, patch: const CaseRename('x')),
+        throwsA(isA<CaseArchivedFailure>()),
+      );
+
+      when(
+        () => remote.updateCase(
+          caseId: caseId,
+          patch: any(named: 'patch'),
+        ),
+      ).thenThrow(conflict('turn_in_progress', {'turn_id': 't-1'}));
+      await expectLater(
+        repository.updateCase(
+          caseId: caseId,
+          patch: const CaseArchive(isArchived: true),
+        ),
+        throwsA(const TurnInProgressFailure(turnId: 't-1')),
+      );
+    });
+
+    test('409 case_archived и у фактов, и у подач', () async {
+      when(
+        () => remote.patchFacts(
+          caseId: caseId,
+          patch: any(named: 'patch'),
+        ),
+      ).thenThrow(conflict('case_archived'));
+      when(
+        () => remote.deleteSubmission(
+          caseId: caseId,
+          submissionId: any(named: 'submissionId'),
+        ),
+      ).thenThrow(conflict('case_archived'));
+
+      await expectLater(
+        repository.patchFacts(caseId: caseId, patch: const FactsPatch.empty()),
+        throwsA(isA<CaseArchivedFailure>()),
+      );
+      await expectLater(
+        repository.deleteSubmission(caseId: caseId, submissionId: 's-1'),
+        throwsA(isA<CaseArchivedFailure>()),
+      );
+    });
+
+    test('удаление: 204 и 404 — успех, прочее — ошибка', () async {
+      when(() => remote.deleteCase(caseId: caseId)).thenAnswer((_) async {});
+      await repository.deleteCase(caseId: caseId);
+
+      when(() => remote.deleteCase(caseId: caseId))
+          .thenThrow(const NetworkInfraFailure(statusCode: 404));
+      await repository.deleteCase(caseId: caseId);
+
+      when(() => remote.deleteCase(caseId: caseId))
+          .thenThrow(const NoConnectionFailure());
+      await expectLater(
+        repository.deleteCase(caseId: caseId),
         throwsA(isA<NoConnectionFailure>()),
       );
     });
