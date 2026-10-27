@@ -137,6 +137,42 @@ void main() {
     await expectGolden('stop');
   });
 
+  testWidgets('S8 завершённого дела — только чтение (AG-0031, s8-closed)', (
+    tester,
+  ) async {
+    harness.whenOutcome(
+      PlanHarness.ready(
+        PlanFixture.withDocuments(),
+        archivedAt: DateTime(2026, 8, 12),
+      ),
+    );
+
+    await harness.pump(tester, surfaceSize: const Size(402, 1500));
+
+    expect(
+      find.text(
+        'Дело завершено 12 августа. Сроки не считаем, напоминаний нет.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Ситуация изменилась'), findsNothing);
+    expect(find.text('Это не так'), findsNothing);
+    expect(find.text('Скачать все'), findsOneWidget);
+    await expectGolden('closed');
+  });
+
+  testWidgets('S8-stop завершённого дела — без «Изменить ответ»', (
+    tester,
+  ) async {
+    harness.whenOutcome(
+      PlanHarness.stop(StopReason.abroad, archivedAt: DateTime(2026, 8, 12)),
+    );
+
+    await harness.pump(tester);
+
+    expect(find.text('Изменить ответ'), findsNothing);
+  });
+
   testWidgets('S8 — 360 × 640, удвоенные строки', (tester) async {
     harness.whenOutcome(PlanHarness.ready(doubled()));
 

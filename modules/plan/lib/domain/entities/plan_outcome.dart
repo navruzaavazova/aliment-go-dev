@@ -24,6 +24,7 @@ class PlanStopped extends PlanOutcome {
     required this.caseTitle,
     this.completedAt,
     this.situationText,
+    this.archivedAt,
   });
 
   /// `unknown` — тексты `out_of_scope`.
@@ -37,8 +38,17 @@ class PlanStopped extends PlanOutcome {
   /// Прошлый текст ситуации — «Изменить ответ» → S5 с ним.
   final String? situationText;
 
+  /// Дело завершено — без «Изменить ответ» (AG-0031); `null` — в работе.
+  final DateTime? archivedAt;
+
   @override
-  List<Object?> get props => [reason, caseTitle, completedAt, situationText];
+  List<Object?> get props => [
+    reason,
+    caseTitle,
+    completedAt,
+    situationText,
+    archivedAt,
+  ];
 }
 
 /// Ход не `ready` и не `stop` (идёт, упал, отменён, итог битый) — к делу.

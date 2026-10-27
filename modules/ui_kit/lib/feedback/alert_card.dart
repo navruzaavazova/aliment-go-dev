@@ -28,8 +28,8 @@ class AlertCard extends StatelessWidget {
     required this.text,
     required this.primaryLabel,
     required this.onPrimary,
-    required this.secondaryLabel,
-    required this.onSecondary,
+    this.secondaryLabel,
+    this.onSecondary,
     this.tone = AlertTone.error,
     super.key,
   });
@@ -53,8 +53,10 @@ class AlertCard extends StatelessWidget {
   final String primaryLabel;
   final VoidCallback onPrimary;
 
-  final String secondaryLabel;
-  final VoidCallback onSecondary;
+  /// Второй выход; `null` — одна кнопка: «Изменить ответ» у завершённого
+  /// дела не показывается (AG-0031).
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
 
   final AlertTone tone;
 
@@ -106,19 +108,26 @@ class AlertCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: _actionsTopGap),
-            ButtonPair(
-              start: AppButton(
+            if (secondaryLabel case final secondary?)
+              ButtonPair(
+                start: AppButton(
+                  label: primaryLabel,
+                  onTap: onPrimary,
+                  size: ButtonSize.sm46,
+                ),
+                end: AppButton(
+                  label: secondary,
+                  onTap: onSecondary,
+                  variant: ButtonVariant.secondary,
+                  size: ButtonSize.sm46,
+                ),
+              )
+            else
+              AppButton(
                 label: primaryLabel,
                 onTap: onPrimary,
                 size: ButtonSize.sm46,
               ),
-              end: AppButton(
-                label: secondaryLabel,
-                onTap: onSecondary,
-                variant: ButtonVariant.secondary,
-                size: ButtonSize.sm46,
-              ),
-            ),
           ],
         ),
       ),

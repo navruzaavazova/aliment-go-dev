@@ -20,6 +20,7 @@ class PlanScreenData extends Equatable {
     required this.hasDocuments,
     required this.situationText,
     this.submissionsEntry,
+    this.archivedAt,
   });
 
   /// `unknown` — шапка без названия алгоритма.
@@ -58,6 +59,12 @@ class PlanScreenData extends Equatable {
   /// Строка «Мои подачи» над шагами (AG-0023); `null` — подач нет.
   final SubmissionsEntry? submissionsEntry;
 
+  /// Дело завершено — S8 только для чтения (AG-0031, Д-111): баннер, без
+  /// «Ситуация изменилась» и «Это не так»; `null` — в работе.
+  final DateTime? archivedAt;
+
+  bool get isArchived => archivedAt != null;
+
   @override
   List<Object?> get props => [
     algorithm,
@@ -73,6 +80,7 @@ class PlanScreenData extends Equatable {
     hasDocuments,
     situationText,
     submissionsEntry,
+    archivedAt,
   ];
 }
 
