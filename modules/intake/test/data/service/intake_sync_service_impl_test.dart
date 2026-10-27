@@ -479,6 +479,39 @@ void main() {
       verify(() => logger.error(any(), any(), message: any(named: 'message')))
           .called(1);
     });
+
+    test(
+      '409 case_archived — deferred(server) с делом, черновик цел (AG-0031)',
+      () async {
+        await saveWithCase();
+        whenPatch().thenThrow(const CaseArchivedFailure());
+
+        final reported = service.outcomes.first;
+        const deferred = SyncDeferred(
+          reason: SyncDeferReason.server,
+          caseId: caseId,
+          caseTitle: caseTitle,
+        );
+
+        expect(await service.sync(), deferred);
+        expect(await reported, deferred);
+        expect(await draftRepository.read(), isNotNull);
+
+        final (_, sync) = (await draftRepository.readForSync())!;
+        expect(sync.caseId, caseId);
+        expect(sync.hasPendingChanges, isTrue);
+        verify(
+          () => caseRepository.patchFacts(
+            caseId: caseId,
+            patch: any(named: 'patch'),
+          ),
+        ).called(1);
+        // Не наш баг, а обычный «не ушло» — в ленту info, не error.
+        verifyNever(
+          () => logger.error(any(), any(), message: any(named: 'message')),
+        );
+      },
+    );
   });
 
   group('Имя дела (D50)', () {

@@ -32,22 +32,25 @@ class DocumentRouterImpl implements DocumentRouter {
       ),
     );
 
-    return switch (result) {
-      SubmissionAdded(:final caseEntity, :final submission) => SubmissionMarked(
-        caseEntity,
-        submission: submission,
-      ),
-      SubmissionCaseGone() => const SubmissionMarkCaseGone(),
-      SubmissionCaseArchived() => const SubmissionMarkCaseArchived(),
-      // Из плана форма отдаёт только эти два итога; «назад» — `null`.
-      SubmissionSaved() ||
-      SubmissionDeleted() ||
-      SubmissionUpdated() ||
-      SubmissionRemoved() ||
-      SubmissionGone() ||
-      null => null,
-    };
+    return outcomeOf(result);
   }
+
+  /// Итог формы S4.5b — в тип S9.
+  @visibleForTesting
+  static MarkSubmissionOutcome? outcomeOf(SubmissionFormResult? result) =>
+      switch (result) {
+        SubmissionAdded(:final caseEntity, :final submission) =>
+          SubmissionMarked(caseEntity, submission: submission),
+        SubmissionCaseGone() => const SubmissionMarkCaseGone(),
+        SubmissionCaseArchived() => const SubmissionMarkCaseArchived(),
+        // Из плана форма отдаёт только эти два итога; «назад» — `null`.
+        SubmissionSaved() ||
+        SubmissionDeleted() ||
+        SubmissionUpdated() ||
+        SubmissionRemoved() ||
+        SubmissionGone() ||
+        null => null,
+      };
 
   /// «Мои подачи» поверх S9-submitted (AG-0023); `true` — S9 перечитать.
   @override

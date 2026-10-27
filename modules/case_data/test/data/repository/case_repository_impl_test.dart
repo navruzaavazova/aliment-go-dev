@@ -693,6 +693,34 @@ void main() {
       await expectLater(add(), throwsA(isA<CaseNotFoundFailure>()));
     });
 
+    test('409 case_archived — CaseArchivedFailure (AG-0031)', () async {
+      whenAdd().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 409,
+          model: ServerError(
+            message: 'Дело завершено',
+            code: 'case_archived',
+            details: {'code': 'case_archived'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        add(),
+        throwsA(const CaseArchivedFailure(message: 'Дело завершено')),
+      );
+    });
+
+    test('409 с другим кодом — как пришёл', () async {
+      const conflict = ServerFailure<ServerError>(
+        statusCode: 409,
+        model: ServerError(message: 'conflict', code: 'conflict'),
+      );
+      whenAdd().thenThrow(conflict);
+
+      await expectLater(add(), throwsA(conflict));
+    });
+
     test('422 — FieldValidationFailure с текстами у полей', () async {
       whenAdd().thenThrow(
         const ServerFailure<ServerError>(
@@ -824,6 +852,34 @@ void main() {
       );
 
       await expectLater(update(), throwsA(isA<SubmissionGoneFailure>()));
+    });
+
+    test('409 case_archived — CaseArchivedFailure (AG-0031)', () async {
+      whenUpdate().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 409,
+          model: ServerError(
+            message: 'Дело завершено',
+            code: 'case_archived',
+            details: {'code': 'case_archived'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        update(),
+        throwsA(const CaseArchivedFailure(message: 'Дело завершено')),
+      );
+    });
+
+    test('409 с другим кодом — как пришёл', () async {
+      const conflict = ServerFailure<ServerError>(
+        statusCode: 409,
+        model: ServerError(message: 'conflict', code: 'conflict'),
+      );
+      whenUpdate().thenThrow(conflict);
+
+      await expectLater(update(), throwsA(conflict));
     });
 
     test('422 — FieldValidationFailure с текстами у полей', () async {

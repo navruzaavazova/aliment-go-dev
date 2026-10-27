@@ -121,6 +121,30 @@ void main() {
       expect(finished(commands), const SubmissionCaseGone());
       await bloc.close();
     });
+
+    test('409 case_archived — закрыть, дело перечитают (Д-112)', () async {
+      when(() => addSubmission(any()))
+          .thenAnswer((_) async => const Result.failure(CaseArchivedFailure()));
+      final bloc = build(CaseFormFixture.create());
+      final commands = recordCommands(bloc);
+
+      bloc
+        ..add(
+          const SubmissionFormTextChangedEvent(
+            SubmissionField.submittedAt,
+            '18.09.2026',
+          ),
+        )
+        ..add(const SubmissionFormSaveTappedEvent());
+      await settle();
+
+      expect(finished(commands), const SubmissionCaseArchived());
+      expect(commands, hasLength(1));
+      expect(bloc.state.isSaving, isFalse);
+      verify(() => addSubmission(any())).called(1);
+      verifyNever(() => updateSubmission(any()));
+      await bloc.close();
+    });
   });
 
   group('правка — подпись срока из трека', () {

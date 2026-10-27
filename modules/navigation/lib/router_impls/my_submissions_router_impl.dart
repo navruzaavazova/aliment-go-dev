@@ -53,7 +53,7 @@ class MySubmissionsRouterImpl implements MySubmissionsRouter {
   Future<SubmissionsFormOutcome?> addSubmission(
     BuildContext context, {
     required String caseId,
-  }) async => _outcomeOf(
+  }) async => outcomeOf(
     await context.router.push<SubmissionFormResult>(
       SubmissionDocumentPickerRoute(caseId: caseId),
     ),
@@ -63,7 +63,7 @@ class MySubmissionsRouterImpl implements MySubmissionsRouter {
   Future<SubmissionsFormOutcome?> editSubmission(
     BuildContext context,
     SubmissionEditRequest request,
-  ) async => _outcomeOf(
+  ) async => outcomeOf(
     await context.router.push<SubmissionFormResult>(
       SubmissionFormRoute(
         args: SubmissionFormArgs.editInCase(
@@ -90,7 +90,9 @@ class MySubmissionsRouterImpl implements MySubmissionsRouter {
     context.router.root.replaceAll(<PageRouteInfo>[const CasesRoute()]),
   );
 
-  static SubmissionsFormOutcome? _outcomeOf(SubmissionFormResult? result) =>
+  /// Итог формы S4.5b — в тип экрана.
+  @visibleForTesting
+  static SubmissionsFormOutcome? outcomeOf(SubmissionFormResult? result) =>
       switch (result) {
         SubmissionAdded(:final caseEntity) ||
         SubmissionUpdated(
