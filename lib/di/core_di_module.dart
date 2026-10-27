@@ -1,4 +1,5 @@
 import 'package:alimentgo/config/auth_config.dart';
+import 'package:alimentgo/config/contract_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/core/app_restarter_impl.dart';
 import 'package:auth/auth.dart';
@@ -95,10 +96,21 @@ class CoreDiModule extends BaseDiModule {
           languageCode: () => AppLocale.fallback.languageCode,
         ),
       )
+      // Версия контракта — в каждый запрос к API, `426` поднимает блок
+      // обновления (D70). Сигнал один на процесс: его делят основной `Dio`
+      // и `Dio` refresh-токена.
+      ..registerLazySingleton<UpgradeRequiredSignal>(UpgradeRequiredSignal.new)
+      ..registerLazySingleton<ContractVersionInterceptor>(
+        () => ContractVersionInterceptor(
+          version: appContractVersion,
+          signal: getIt<UpgradeRequiredSignal>(),
+        ),
+      )
       ..registerLazySingleton<Dio>(
         () => createDio(
           getIt<NetworkConfig>(),
           interceptors: [
+            getIt<ContractVersionInterceptor>(),
             getIt<AuthInterceptor>(),
             getIt<AcceptLanguageInterceptor>(),
             ?getIt<HttpInspector>().dioInterceptor,

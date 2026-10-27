@@ -304,6 +304,25 @@ void main() {
       expect(failure, const UnauthorizedFailure(statusCode: 401));
     });
 
+    test(
+      '426 с кодом в detail → UpgradeRequiredFailure, не ServerFailure',
+      () async {
+        final failure = await failureOf(
+          dioException(
+            DioExceptionType.badResponse,
+            response: response(426, {
+              'detail': {
+                'code': 'upgrade_required',
+                'message': 'Update the app',
+              },
+            }),
+          ),
+        );
+
+        expect(failure, const UpgradeRequiredFailure());
+      },
+    );
+
     test('badResponse без response → NetworkInfraFailure(-1)', () async {
       final failure = await failureOf(
         dioException(DioExceptionType.badResponse),

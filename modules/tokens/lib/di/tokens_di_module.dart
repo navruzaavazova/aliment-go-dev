@@ -30,10 +30,15 @@ class TokensDiModule extends BaseDiModule {
       )
       ..registerLazySingleton<TokensRemoteDataSource>(
         // Свой RestClientService поверх «голого» Dio (без AuthInterceptor):
-        // 401 на самом refresh не должен снова запускать refresh.
+        // 401 на самом refresh не должен снова запускать refresh. Версия
+        // контракта — как у всех запросов к API (D70); интерцептор
+        // регистрирует корень приложения.
         () => TokensRemoteDataSourceImpl(
           restClient: RestClientService(
-            createDio(getIt<NetworkConfig>()),
+            createDio(
+              getIt<NetworkConfig>(),
+              interceptors: [getIt<ContractVersionInterceptor>()],
+            ),
             errorHandler: getIt<NetworkErrorHandler>(),
           ),
         ),
