@@ -44,6 +44,25 @@ void main() {
     expect(bloc.state.canSave, isFalse);
   });
 
+  test('пробелы по краям — не правка', () async {
+    final bloc = build()
+      ..add(const RenameCaseTextChanged('Пристав бездействует '));
+    await pumpEventQueue();
+
+    expect(bloc.state.canSave, isFalse);
+  });
+
+  test('длиннее предела — «Сохранить» неактивна', () async {
+    final bloc = build()
+      ..add(RenameCaseTextChanged('я' * (RenameCaseUseCase.maxLength + 1)));
+    await pumpEventQueue();
+    expect(bloc.state.canSave, isFalse);
+
+    bloc.add(RenameCaseTextChanged('я' * RenameCaseUseCase.maxLength));
+    await pumpEventQueue();
+    expect(bloc.state.canSave, isTrue);
+  });
+
   test('сохранено — команда с делом из ответа', () async {
     final renamed = caseEntity(id: 'a');
     when(() => rename(any())).thenAnswer((_) async => Result.success(renamed));

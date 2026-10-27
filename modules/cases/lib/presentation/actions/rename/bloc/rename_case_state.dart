@@ -17,7 +17,16 @@ class RenameCaseState extends Equatable {
 
   final bool isSaving;
 
-  bool get canSave => text != initial && !isSaving;
+  /// Пробелы по краям не считаются правкой: их обрезает
+  /// [RenameCaseUseCase]. Длиннее [RenameCaseUseCase.maxLength] сервер
+  /// отклонит — бывает, когда укорачивают длинное название из плана.
+  bool get canSave {
+    final title = text.trim();
+
+    return !isSaving &&
+        title != initial.trim() &&
+        title.runes.length <= RenameCaseUseCase.maxLength;
+  }
 
   RenameCaseState copyWith({String? text, bool? isSaving}) => RenameCaseState(
     initial: initial,
