@@ -18,9 +18,13 @@ void main() {
 
   StartBloc build() => StartBloc(resolveStartTarget: resolve);
 
-  for (final target in StartTarget.values) {
+  for (final target in <StartTarget>[
+    StartTarget.disclaimer,
+    StartTarget.home,
+    const StartSessionExpired(email: 'm.ivanova@mail.ru'),
+  ]) {
     blocTest<StartBloc, StartState>(
-      'решено: ${target.name} — команда на переход',
+      'решено: ${target.runtimeType} — команда на переход',
       setUp: () =>
           when(() => resolve(any()))
               .thenAnswer((_) async => Result.success(target)),

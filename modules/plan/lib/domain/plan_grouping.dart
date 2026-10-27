@@ -25,6 +25,7 @@ abstract final class PlanGrouping {
     required DeadlineResolver resolver,
     required DateTime today,
     SubmissionsEntry? submissionsEntry,
+    DateTime? archivedAt,
   }) {
     final items = [
       for (final step in plan.steps)
@@ -58,6 +59,7 @@ abstract final class PlanGrouping {
       hasDocuments: documentCount > 0,
       situationText: facts.situation?.text,
       submissionsEntry: submissionsEntry,
+      archivedAt: archivedAt,
     );
   }
 

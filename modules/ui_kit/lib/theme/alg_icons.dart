@@ -93,8 +93,17 @@ abstract final class AlgIcons {
   /// Добавить.
   static const IconData add = Symbols.add_rounded;
 
-  /// Удалить: ребёнка из анкеты (S4.2).
+  /// Удалить: ребёнка из анкеты (S4.2), дело (AG-0031).
   static const IconData delete = Symbols.delete_rounded;
+
+  /// Действия с объектом — шит «Действия с делом» в шапке S3 (AG-0031).
+  static const IconData moreHoriz = Symbols.more_horiz_rounded;
+
+  /// Завершить дело, «Дело завершено» (AG-0031).
+  static const IconData taskAlt = Symbols.task_alt_rounded;
+
+  /// Вернуть в работу (AG-0031).
+  static const IconData replay = Symbols.replay_rounded;
 
   /// Поиск.
   static const IconData search = Symbols.search_rounded;
@@ -115,6 +124,9 @@ abstract final class AlgIcons {
 
   /// Документ.
   static const IconData description = Symbols.description_rounded;
+
+  /// Документы дела — строка плашки удаления (AG-0031).
+  static const IconData folder = Symbols.folder_rounded;
 
   /// Адрес, ОСП.
   static const IconData location = Symbols.location_on_rounded;
@@ -139,6 +151,9 @@ abstract final class AlgIcons {
 
   /// Галерея кита в дебаг-меню. В экранах продукта не применяется.
   static const IconData palette = Symbols.palette_rounded;
+
+  /// Обязательное обновление приложения — блок по `426` (D70).
+  static const IconData systemUpdate = Symbols.system_update_rounded;
 
   // --- Пустые состояния ---
 

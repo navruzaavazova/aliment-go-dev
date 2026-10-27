@@ -12,6 +12,7 @@ import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_snapshot.dart';
 import 'package:case_data/domain/entities/turn_stage.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
+import 'package:case_data/domain/failures/case_archived_failure.dart';
 import 'package:case_data/domain/failures/turn_in_progress_failure.dart';
 import 'package:case_data/domain/failures/turn_not_cancellable_failure.dart';
 import 'package:case_data/domain/failures/turn_not_found_failure.dart';
@@ -273,6 +274,18 @@ void main() {
         create,
         throwsA(const TurnInProgressFailure(turnId: runningTurnId)),
       );
+    });
+
+    test('409 case_archived — CaseArchivedFailure (AG-0031)', () {
+      whenCreate().thenThrow(
+        serverFailure(
+          statusCode: 409,
+          code: 'case_archived',
+          details: const {'code': 'case_archived'},
+        ),
+      );
+
+      expect(create, throwsA(isA<CaseArchivedFailure>()));
     });
 
     test('409 без кода — ServerFailure как есть', () {

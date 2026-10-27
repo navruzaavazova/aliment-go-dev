@@ -3,6 +3,7 @@ import 'package:auth/domain/usecases/verify_email_use_case.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tokens/tokens.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/mocks.dart';
@@ -24,7 +25,8 @@ void main() {
       repository: repository,
       sessionOpener: sessionOpener,
     );
-    when(() => sessionOpener.open(any())).thenAnswer((_) async {});
+    when(() => sessionOpener.open(any(), email: any(named: 'email')))
+        .thenAnswer((_) async => PreviousSession.none);
   });
 
   final params = VerifyEmailParams(email: testEmail, code: '491533');
@@ -37,7 +39,7 @@ void main() {
       final result = await useCase(params);
 
       expect(result, const Result<AppFailure, void>.success(null));
-      verify(() => sessionOpener.open(testToken)).called(1);
+      verify(() => sessionOpener.open(testToken, email: testEmail)).called(1);
     });
 
     test('неверный код: сессия не открывается', () async {
@@ -52,7 +54,7 @@ void main() {
       final result = await useCase(params);
 
       expect(result, const Result<AppFailure, void>.failure(failure));
-      verifyNever(() => sessionOpener.open(any()));
+      verifyNever(() => sessionOpener.open(any(), email: any(named: 'email')));
     });
 
     test('сессия не сохранилась — ошибка уходит в Result', () async {
@@ -63,7 +65,8 @@ void main() {
         ),
       ).thenAnswer((_) async => testToken);
       final failure = UnhandledFailure(Exception('keychain'), StackTrace.empty);
-      when(() => sessionOpener.open(any())).thenThrow(failure);
+      when(() => sessionOpener.open(any(), email: any(named: 'email')))
+          .thenThrow(failure);
 
       final result = await useCase(params);
 

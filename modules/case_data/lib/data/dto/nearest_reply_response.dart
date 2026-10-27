@@ -5,7 +5,7 @@ import 'package:json_annotation/json_annotation.dart';
 part 'nearest_reply_response.g.dart';
 
 /// `CaseDigest.nearest_reply` — схема `NearestReply` контракта (D69).
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake)
 class NearestReplyResponse {
   const NearestReplyResponse({
     required this.submissionId,
@@ -28,4 +28,6 @@ class NearestReplyResponse {
 
   final int deadlineTotal;
   final int elapsed;
+
+  Map<String, dynamic> toJson() => _$NearestReplyResponseToJson(this);
 }

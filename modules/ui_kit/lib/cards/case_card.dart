@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:ui_kit/badges/alg_status_tone.dart';
 import 'package:ui_kit/badges/status_pill.dart';
 import 'package:ui_kit/cards/glass_panel.dart';
@@ -38,9 +41,14 @@ class CaseCard extends StatelessWidget {
     this.isCompact = false,
     this.isSubtitleError = false,
     this.hasErrorBorder = false,
+    this.isMuted = false,
     this.onTap,
+    this.onLongPress,
     super.key,
   });
+
+  /// Непрозрачность завершённого дела (AG-0031, `.dim`).
+  static const double mutedOpacity = 0.72;
 
   static const EdgeInsets _padding = EdgeInsets.symmetric(
     horizontal: 15,
@@ -85,6 +93,12 @@ class CaseCard extends StatelessWidget {
   final bool isSubtitleError;
   final bool hasErrorBorder;
   final VoidCallback? onTap;
+
+  /// Долгое нажатие — шит действий (AG-0031): 500 мс, лёгкая вибрация.
+  final VoidCallback? onLongPress;
+
+  /// Завершённое дело — карточка приглушена ([mutedOpacity]).
+  final bool isMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -212,15 +226,23 @@ class CaseCard extends StatelessWidget {
       ),
     );
 
+    final shown = isMuted ? Opacity(opacity: mutedOpacity, child: card) : card;
     final tap = onTap;
-    if (tap == null) return card;
+    final longPress = onLongPress;
+    if (tap == null && longPress == null) return shown;
 
     return Semantics(
       button: true,
       child: GestureDetector(
         onTap: tap,
+        onLongPress: longPress == null
+            ? null
+            : () {
+                unawaited(HapticFeedback.lightImpact());
+                longPress();
+              },
         behavior: HitTestBehavior.opaque,
-        child: card,
+        child: shown,
       ),
     );
   }

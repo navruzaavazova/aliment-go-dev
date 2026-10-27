@@ -221,4 +221,52 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('завершённое дело — только чтение (AG-0031, s7-closed)', (
+    tester,
+  ) async {
+    final active = SubmissionsFixture.caseEntity();
+    harness.whenData(
+      data(
+        Case(
+          id: active.id,
+          title: active.title,
+          status: CaseStatus.archived,
+          archivedAt: DateTime(2026, 8, 12),
+          planStatus: active.planStatus,
+          createdAt: active.createdAt,
+          updatedAt: active.updatedAt,
+          facts: active.facts,
+          submissionTracks: active.submissionTracks,
+          digest: const CaseDigest(
+            debtorShortName: 'Кузнецов Р. М.',
+            submissions: 0,
+            counts: CaseCounts.zero,
+          ),
+        ),
+      ),
+    );
+
+    await harness.pump(tester);
+
+    expect(find.text('Кузнецов Р. М. · завершено 12 августа'), findsOneWidget);
+    expect(
+      find.text(
+        'Дело завершено 12 августа. Сроки не считаем, напоминаний нет.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Отметить подачу'), findsNothing);
+    expect(find.text('Открыть жалобу'), findsNothing);
+    expect(find.text('Ответ пришёл — отметить'), findsNothing);
+    expect(find.text('срок не идёт'), findsWidgets);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/s7_closed.png'),
+    );
+
+    await tester.tap(find.byType(SubmissionCard).first);
+    await tester.pumpAndSettle();
+    expect(harness.router.edits, isEmpty);
+  });
 }

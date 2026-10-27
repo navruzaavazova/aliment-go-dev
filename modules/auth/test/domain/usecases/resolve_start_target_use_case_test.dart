@@ -5,6 +5,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tokens/tokens.dart';
 
 import '../../support/mocks.dart';
 
@@ -12,6 +13,7 @@ void main() {
   late MockConsentRepository consentRepository;
   late MockRegistrationDraftRepository draftRepository;
   late MockTokensService tokensService;
+  late MockSessionAccountService accounts;
   late MockLogger logger;
   late ResolveStartTargetUseCase useCase;
 
@@ -27,13 +29,16 @@ void main() {
     consentRepository = MockConsentRepository();
     draftRepository = MockRegistrationDraftRepository();
     tokensService = MockTokensService();
+    accounts = MockSessionAccountService();
     logger = MockLogger();
     useCase = ResolveStartTargetUseCase(
       consentRepository: consentRepository,
       draftRepository: draftRepository,
       tokensService: tokensService,
+      accounts: accounts,
       logger: logger,
     );
+    when(accounts.pendingExpired).thenAnswer((_) async => null);
     when(tokensService.clear).thenAnswer((_) async {});
     when(draftRepository.clear).thenAnswer((_) async {});
   });
@@ -81,6 +86,21 @@ void main() {
       expect(await resolve(), StartTarget.disclaimer);
       verify(() => logger.error(any(), any(), message: any(named: 'message')))
           .called(1);
+    });
+
+    test('истёкшая сессия ждёт входа — вход с её почтой (D70)', () async {
+      when(consentRepository.read).thenAnswer((_) async => current);
+      when(accounts.pendingExpired).thenAnswer(
+        (_) async => ExpiredSession(
+          email: 'm.ivanova@mail.ru',
+          expiredAt: DateTime(2026, 10, 27),
+        ),
+      );
+
+      expect(
+        await resolve(),
+        const StartSessionExpired(email: 'm.ivanova@mail.ru'),
+      );
     });
   });
 }

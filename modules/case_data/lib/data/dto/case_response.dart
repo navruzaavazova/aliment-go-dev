@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/data/dto/case_digest_response.dart';
 import 'package:case_data/data/dto/last_turn_response.dart';
 import 'package:case_data/data/dto/next_action_response.dart';
 import 'package:case_data/data/dto/submission_track_response.dart';
@@ -23,8 +24,11 @@ class CaseResponse {
     required this.createdAt,
     required this.updatedAt,
     required this.facts,
+    this.customTitle,
+    this.archivedAt,
     this.activeTurnId,
     this.nextAction,
+    this.digest,
     this.lastTurn,
     this.submissionTracks = const [],
   });
@@ -34,6 +38,16 @@ class CaseResponse {
 
   final String id;
   final String title;
+
+  /// Своё название (AG-0031); ПДн — свободный текст.
+  final String? customTitle;
+
+  /// Когда дело завершили; `null` — не завершено (AG-0031).
+  final DateTime? archivedAt;
+
+  /// `Case` контракта собран из `CaseSummary` — сводка есть и здесь: плашка
+  /// диалога удаления на S3 (AG-0031). Без поля — пустая.
+  final CaseDigestResponse? digest;
 
   @JsonKey(unknownEnumValue: CaseStatus.unknown)
   final CaseStatus status;

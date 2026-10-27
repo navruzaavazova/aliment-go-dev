@@ -243,13 +243,16 @@ abstract final class SubmissionsFixture {
     notice,
   ];
 
-  static Case caseEntity([List<(Submission, SubmissionTrack)>? pairs]) {
+  static Case caseEntity([
+    List<(Submission, SubmissionTrack)>? pairs,
+    CaseStatus status = CaseStatus.active,
+  ]) {
     final items = pairs ?? all;
 
     return Case(
       id: caseId,
       title: caseTitle,
-      status: CaseStatus.active,
+      status: status,
       planStatus: PlanStatus.actual,
       createdAt: DateTime.utc(2026, 9),
       updatedAt: DateTime.utc(2026, 10, 9),

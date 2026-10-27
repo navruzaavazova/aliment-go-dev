@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
+import 'package:cases/domain/failures/case_hub_offline_failure.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
 
+import '../support/cases_fixture.dart';
 import '../support/cases_harness.dart';
 import '../support/hub_fixture.dart';
 
@@ -164,6 +167,30 @@ void main() {
     await tapText(tester, 'Повторить');
 
     expect(find.text('ТЕКУЩИЙ ПЛАН'), findsOneWidget);
+  });
+
+  testWidgets('нет сети, дело в кэше списка — шапка из кэша (Д-104)', (
+    tester,
+  ) async {
+    when(() => harness.loadHub(any())).thenAnswer(
+      (_) async => Result.failure(
+        CaseHubOfflineFailure(cached: summary('case-1', digest: digest())),
+      ),
+    );
+
+    await harness.pumpHub(tester);
+
+    expect(find.text('Дело case-1'), findsOneWidget);
+    expect(find.text('Иванов П. А.'), findsOneWidget);
+    expect(find.text('Нет связи'), findsOneWidget);
+    expect(
+      find.text('Дело откроется, когда интернет вернётся.'),
+      findsOneWidget,
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/s3_offline.png'),
+    );
   });
 
   testWidgets('«назад» — на S2', (tester) async {

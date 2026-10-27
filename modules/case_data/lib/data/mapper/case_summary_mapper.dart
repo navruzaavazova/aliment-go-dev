@@ -12,7 +12,9 @@ extension CaseSummaryMapper on CaseSummaryResponse {
   CaseSummary toEntity() => CaseSummary(
     id: id,
     title: title,
+    customTitle: customTitle,
     status: status,
+    archivedAt: archivedAt,
     planStatus: planStatus,
     activeTurnId: activeTurnId,
     nextAction: nextAction?.toEntity(),
@@ -46,6 +48,8 @@ extension CaseDigestMapper on CaseDigestResponse {
   CaseDigest toEntity() => CaseDigest(
     debtorShortName: debtorShortName,
     submissions: submissions,
+    planVersion: planVersion,
+    documents: documents,
     counts: counts?.toEntity() ?? CaseCounts.zero,
     nearestReply: nearestReply?.toEntity(),
     factsUpdatedAt: factsUpdatedAt,

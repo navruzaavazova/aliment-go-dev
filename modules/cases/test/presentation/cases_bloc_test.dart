@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/case_state_resolver.dart';
 import 'package:cases/domain/cases_builder.dart';
+import 'package:cases/domain/entities/case_action.dart';
 import 'package:cases/domain/entities/case_list_item.dart';
 import 'package:cases/domain/entities/cases_overview.dart';
 import 'package:cases/domain/entities/complaint_target.dart';
 import 'package:cases/domain/entities/now_item.dart';
 import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
+import 'package:cases/domain/usecases/set_case_archived_use_case.dart';
 import 'package:cases/presentation/cases/bloc/cases_bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,21 @@ void main() {
   late MockLoadCases load;
   late MockStartNewCase startNew;
   late MockResolveComplaint resolve;
+  late MockSetArchived setArchived;
+  late FakeRemovalQueue removals;
+  late FakeCasesPrefs prefs;
+
+  CasesOverview staleOverview(
+    List<CaseSummary> cases,
+    CasesStaleReason reason,
+  ) => CasesBuilder.build(
+    cases: cases,
+    draft: null,
+    transferred: const <String>{},
+    today: today,
+    isGuest: false,
+    staleReason: reason,
+  );
 
   CasesOverview overview(List<CaseSummary> cases, {bool isGuest = false}) =>
       CasesBuilder.build(
@@ -54,13 +71,22 @@ void main() {
     load = MockLoadCases();
     startNew = MockStartNewCase();
     resolve = MockResolveComplaint();
+    setArchived = MockSetArchived();
+    removals = FakeRemovalQueue();
+    prefs = FakeCasesPrefs();
   });
 
   void stubLoad(Result<AppFailure, CasesOverview> result) =>
       when(() => load(any())).thenAnswer((_) async => result);
 
-  CasesBloc build() =>
-      CasesBloc(load: load, startNew: startNew, resolveComplaint: resolve);
+  CasesBloc build() => CasesBloc(
+    load: load,
+    startNew: startNew,
+    resolveComplaint: resolve,
+    setArchived: setArchived,
+    removals: removals,
+    prefs: prefs,
+  );
 
   List<CasesCommand> record(CasesBloc bloc) {
     final commands = <CasesCommand>[];
@@ -91,19 +117,65 @@ void main() {
       expect(bloc.state.phase, CasesPhase.empty);
     });
 
-    test('нет сети и 5xx — «Нет связи»', () async {
-      for (final failure in <AppFailure>[
-        const NoConnectionFailure(),
-        const NetworkInfraFailure(statusCode: 500),
+    test('без кэша: нет сети — offline, 5xx — serverError (Д-104)', () async {
+      for (final (failure, phase) in <(AppFailure, CasesPhase)>[
+        (const NoConnectionFailure(), CasesPhase.offline),
+        (const NetworkInfraFailure(statusCode: 500), CasesPhase.serverError),
       ]) {
         stubLoad(Result.failure(failure));
         final bloc = build()..add(const CasesRequested());
         await pumpEventQueue();
 
-        expect(bloc.state.phase, CasesPhase.offline, reason: '$failure');
+        expect(bloc.state.phase, phase, reason: '$failure');
         await bloc.close();
       }
     });
+
+    test('список из кэша — тост с причиной', () async {
+      stubLoad(
+        Result.success(
+          staleOverview([summary('a')], CasesStaleReason.serverError),
+        ),
+      );
+      final bloc = build();
+      final commands = record(bloc);
+
+      bloc.add(const CasesRequested());
+      await pumpEventQueue();
+
+      expect(bloc.state.phase, CasesPhase.list);
+      expect(
+        commands.single,
+        isA<CasesStaleToastCommand>().having(
+          (c) => c.reason,
+          'reason',
+          CasesStaleReason.serverError,
+        ),
+      );
+    });
+
+    test(
+      'возврат на S2 тост «из кэша» не повторяет, «Повторить» — да',
+      () async {
+        stubLoad(
+          Result.success(
+            staleOverview([summary('a')], CasesStaleReason.offline),
+          ),
+        );
+        final bloc = await opened(
+          staleOverview([summary('a')], CasesStaleReason.offline),
+        );
+        final commands = record(bloc);
+
+        bloc.add(const CasesRefreshed(isUserInitiated: false));
+        await pumpEventQueue();
+        expect(commands, isEmpty);
+
+        bloc.add(const CasesRefreshed());
+        await pumpEventQueue();
+        expect(commands.single, isA<CasesStaleToastCommand>());
+      },
+    );
 
     test('401 — состояние не меняется: сессию разбирает обработчик', () async {
       stubLoad(Result.failure(const UnauthorizedFailure(statusCode: 401)));
@@ -384,6 +456,195 @@ void main() {
         (commands.single as CasesToastCommand).toast,
         CasesToast.startFailed,
       );
+    });
+  });
+
+  group('действия с делом (AG-0031)', () {
+    setUpAll(
+      () => registerFallbackValue(
+        const SetCaseArchivedParams(caseId: 'c', isArchived: true),
+      ),
+    );
+
+    test('долгое нажатие — шит по таблице SPEC §1', () async {
+      final bloc = await opened(overview([summary('a')]));
+      final commands = record(bloc);
+
+      bloc.add(CasesActionsRequested(summary: summary('a')));
+      await pumpEventQueue();
+
+      final command = commands.single as CasesShowActionsCommand;
+      expect(command.menu.items.map((item) => item.action), [
+        CaseAction.rename,
+        CaseAction.archive,
+        CaseAction.delete,
+      ]);
+    });
+
+    test('анкета без дела — «Удалить анкету», диалог с шагом', () async {
+      final bloc = await opened(overview([summary('a')]));
+      final commands = record(bloc);
+
+      bloc
+        ..add(const CasesActionsRequested(draftStep: 3))
+        ..add(const CasesActionChosen(CaseAction.deleteDraft, draftStep: 3));
+      await pumpEventQueue();
+
+      expect(
+        (commands.first as CasesShowActionsCommand).menu.items.single.action,
+        CaseAction.deleteDraft,
+      );
+      final confirm = commands.last as CasesConfirmDeleteCommand;
+      expect(confirm.removal, const DraftDeletion());
+      expect(confirm.details.draftStep, 3);
+    });
+
+    test('удаление: карточка скрыта, тост; «Отменить» — на месте', () async {
+      final bloc = await opened(overview([summary('a'), summary('b')]));
+      final commands = record(bloc);
+
+      bloc.add(const CasesDeleteConfirmed(CaseDeletion('a')));
+      await pumpEventQueue();
+
+      expect(bloc.state.visible?.cases.map((item) => item.summary?.id), ['b']);
+      expect(commands.single, isA<CasesRemovalToastCommand>());
+
+      bloc.add(const CasesRemovalUndone(CaseDeletion('a')));
+      await pumpEventQueue();
+
+      expect(bloc.state.visible?.cases, hasLength(2));
+      expect(removals.sent, isEmpty);
+    });
+
+    test('тост закрылся — запрос, перезапрос без удалённого', () async {
+      final bloc = await opened(overview([summary('a'), summary('b')]));
+      bloc.add(const CasesDeleteConfirmed(CaseDeletion('a')));
+      await pumpEventQueue();
+      stubLoad(Result.success(overview([summary('b')])));
+
+      bloc.add(const CasesRemovalToastClosed(CaseDeletion('a')));
+      await pumpEventQueue();
+
+      expect(removals.sent, [const CaseDeletion('a')]);
+      expect(bloc.state.visible?.cases.map((item) => item.summary?.id), ['b']);
+    });
+
+    test('два удаления подряд: закрылся тост первого — второе ждёт', () async {
+      final bloc = await opened(overview([summary('a'), summary('b')]));
+      bloc
+        ..add(const CasesDeleteConfirmed(CaseDeletion('a')))
+        ..add(const CasesDeleteConfirmed(CaseDeletion('b')));
+      await pumpEventQueue();
+      stubLoad(Result.success(overview([summary('b')])));
+
+      // Тост B вытеснил тост A — A уходит, B нет.
+      bloc.add(const CasesRemovalToastClosed(CaseDeletion('a')));
+      await pumpEventQueue();
+
+      expect(removals.sent, [const CaseDeletion('a')]);
+      expect(bloc.state.visible?.cases, isEmpty);
+
+      bloc.add(const CasesRemovalUndone(CaseDeletion('b')));
+      await pumpEventQueue();
+
+      expect(bloc.state.visible?.cases.map((item) => item.summary?.id), ['b']);
+      expect(removals.sent, [const CaseDeletion('a')]);
+    });
+
+    test('удалено последнее — пусто, пока висит тост', () async {
+      final bloc = await opened(overview([summary('a')]));
+
+      bloc.add(const CasesDeleteConfirmed(CaseDeletion('a')));
+      await pumpEventQueue();
+
+      expect(bloc.state.shownPhase, CasesPhase.empty);
+    });
+
+    test('удаление не ушло — карточка вернулась, тост «Повторить»', () async {
+      final bloc = await opened(overview([summary('a')]));
+      final commands = record(bloc);
+      removals.failing.add(const CaseDeletion('a'));
+      bloc.add(const CasesDeleteConfirmed(CaseDeletion('a')));
+      await pumpEventQueue();
+
+      bloc.add(const CasesRemovalToastClosed(CaseDeletion('a')));
+      await pumpEventQueue();
+
+      expect(bloc.state.visible?.cases, hasLength(1));
+      final toast = commands.whereType<CasesActionToastCommand>().single;
+      expect(toast.toast, CasesActionToast.deleteFailed);
+      expect(toast.retry, const CasesRemovalRetried(CaseDeletion('a')));
+    });
+
+    test('ушли с S2 — ожидающее удаление уходит', () async {
+      final bloc = await opened(overview([summary('a')]));
+      bloc.add(const CasesDeleteConfirmed(CaseDeletion('a')));
+      await pumpEventQueue();
+
+      await bloc.close();
+
+      expect(removals.sent, [const CaseDeletion('a')]);
+    });
+
+    test('завершение: тост success и перезапрос', () async {
+      final bloc = await opened(overview([summary('a')]));
+      final commands = record(bloc);
+      when(() => setArchived(any()))
+          .thenAnswer((_) async => Result.success(caseEntity(id: 'a')));
+
+      bloc.add(const CasesArchiveConfirmed('a'));
+      await pumpEventQueue();
+
+      verify(
+        () => setArchived(
+          const SetCaseArchivedParams(caseId: 'a', isArchived: true),
+        ),
+      ).called(1);
+      expect(
+        (commands.single as CasesActionToastCommand).toast,
+        CasesActionToast.archived,
+      );
+      verify(() => load(any())).called(2);
+    });
+
+    test('завершение не удалось — тост ошибки с «Повторить»', () async {
+      final bloc = await opened(overview([summary('a')]));
+      final commands = record(bloc);
+      when(() => setArchived(any()))
+          .thenAnswer((_) async => Result.failure(const NoConnectionFailure()));
+
+      bloc.add(const CasesArchiveConfirmed('a'));
+      await pumpEventQueue();
+
+      final toast = commands.single as CasesActionToastCommand;
+      expect(toast.toast, CasesActionToast.archiveFailed);
+      expect(toast.retry, const CasesArchiveConfirmed('a'));
+    });
+
+    test('идёт ход (409) — тост без «Повторить»', () async {
+      final bloc = await opened(overview([summary('a')]));
+      final commands = record(bloc);
+      when(() => setArchived(any())).thenAnswer(
+        (_) async => Result.failure(const TurnInProgressFailure(turnId: 't')),
+      );
+
+      bloc.add(const CasesArchiveConfirmed('a'));
+      await pumpEventQueue();
+
+      final toast = commands.single as CasesActionToastCommand;
+      expect(toast.toast, CasesActionToast.archiveFailed);
+      expect(toast.retry, isNull);
+    });
+
+    test('«Завершённые» — свёрнутость запоминается', () async {
+      final bloc = await opened(overview([summary('a')]));
+      expect(bloc.state.isArchivedExpanded, isFalse);
+
+      bloc.add(const CasesArchivedToggled());
+      await pumpEventQueue();
+
+      expect(bloc.state.isArchivedExpanded, isTrue);
+      expect(prefs.collapsed, isFalse);
     });
   });
 }

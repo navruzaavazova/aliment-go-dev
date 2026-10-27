@@ -7,6 +7,7 @@ import 'package:auth/presentation/verify_email/verify_email_args.dart';
 import 'package:common_base/bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
+import 'package:tokens/tokens.dart';
 
 part 'login_command.dart';
 part 'login_event.dart';
@@ -65,7 +66,11 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginState>
 
     result.fold(
       // Статус остаётся `submitting`: экран уходит, второй вход не нужен.
-      onSuccess: (_) => addUiCommand(const LoginSucceededCommand()),
+      onSuccess: (previous) => addUiCommand(
+        LoginSucceededCommand(
+          resumesSession: previous == PreviousSession.resumed,
+        ),
+      ),
       onFailure: (failure) => _onFailed(failure, email, emit),
     );
   }

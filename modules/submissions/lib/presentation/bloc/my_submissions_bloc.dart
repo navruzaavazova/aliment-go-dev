@@ -124,6 +124,13 @@ class MySubmissionsBloc extends BaseBloc<MySubmissionsEvent, MySubmissionsState>
             error: MySubmissionsError.notFound,
           ),
         );
+      // Завершили на другом устройстве (Д-112): тост показала форма,
+      // дело перечитывается — экран откроется только для чтения.
+      // `changed` — экран под «Мои подачи» (S8, S9) тоже перечитается.
+      case SubmissionsCaseArchived():
+        emit(state.copyWith(changed: true));
+        _load.forgetCase();
+        await _reload(emit);
     }
   }
 

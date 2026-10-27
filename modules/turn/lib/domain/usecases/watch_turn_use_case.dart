@@ -62,11 +62,13 @@ class WatchTurnUseCase {
           return;
         } on UnauthorizedFailure catch (failure, stackTrace) {
           // Истёкшая сессия — общий поток приложения, не ошибка хода.
-          if (!isCancelled) {
-            controller
-              ..addError(failure, stackTrace)
-              ..close().ignore();
-          }
+          _fail(controller, isCancelled, failure, stackTrace);
+
+          return;
+        } on UpgradeRequiredFailure catch (failure, stackTrace) {
+          // Нужно обновить приложение (D70): дальше любой запрос — тот же
+          // `426`, поллить под блоком обновления незачем.
+          _fail(controller, isCancelled, failure, stackTrace);
 
           return;
         } on AppFailure {
@@ -130,6 +132,20 @@ class WatchTurnUseCase {
 
     controller
       ..add(event)
+      ..close().ignore();
+  }
+
+  /// Ошибка, которую разбирает не экран хода, а приложение, — и закрытие.
+  void _fail(
+    StreamController<TurnPollEvent> controller,
+    bool isCancelled,
+    AppFailure failure,
+    StackTrace stackTrace,
+  ) {
+    if (isCancelled) return;
+
+    controller
+      ..addError(failure, stackTrace)
       ..close().ignore();
   }
 }

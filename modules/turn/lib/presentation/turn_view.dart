@@ -58,6 +58,13 @@ class _TurnViewState extends State<TurnView>
         router.openResult(context, turnId: turnId, status: status);
       case TurnOpenCaseCommand():
         router.openCase(context);
+      case TurnCaseArchivedCommand():
+        Toast(
+          icon: AlgIcons.error,
+          tone: ToastTone.error,
+          text: context.locale.commonCaseArchivedElsewhere,
+        ).show(context);
+        router.openCase(context);
       case TurnNoConnectionCommand():
         Toast(
           icon: AlgIcons.cloudOff,

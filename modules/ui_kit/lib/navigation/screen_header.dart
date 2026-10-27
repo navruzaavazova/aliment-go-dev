@@ -38,6 +38,7 @@ class ScreenHeader extends StatelessWidget {
     this.onLeadingTap,
     this.actionLabel,
     this.onAction,
+    this.trailing,
     super.key,
   });
 
@@ -64,6 +65,10 @@ class ScreenHeader extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// Кнопка справа у `back` — `IconCircleButton`: «Действия с делом»
+  /// `more_horiz` на S3 (AG-0031). `null` — нет.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
     // Проверка в `build`: шапку собирают `const`, а `isNotEmpty` не константа.
@@ -84,6 +89,7 @@ class ScreenHeader extends StatelessWidget {
               title: title,
               subtitle: subtitle,
               onTap: onLeadingTap,
+              trailing: trailing,
             ),
             HeaderVariant.modal => _ModalHeader(
               title: title,
@@ -107,11 +113,13 @@ class _BackHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    required this.trailing,
   });
 
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -154,6 +162,10 @@ class _BackHeader extends StatelessWidget {
               ],
             ),
           ),
+          if (trailing case final action?) ...<Widget>[
+            const SizedBox(width: ScreenHeader._gap),
+            action,
+          ],
         ],
       ),
     );

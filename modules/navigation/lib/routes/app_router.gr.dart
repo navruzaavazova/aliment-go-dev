@@ -241,11 +241,12 @@ class IntakeFlowRoute extends PageRouteInfo<void> {
 class LoginRoute extends PageRouteInfo<LoginRouteArgs> {
   LoginRoute({
     AuthExit exit = AuthExit.home,
+    SessionExpiry? expiry,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          LoginRoute.name,
-         args: LoginRouteArgs(exit: exit, key: key),
+         args: LoginRouteArgs(exit: exit, expiry: expiry, key: key),
          initialChildren: children,
        );
 
@@ -257,32 +258,38 @@ class LoginRoute extends PageRouteInfo<LoginRouteArgs> {
       final args = data.argsAs<LoginRouteArgs>(
         orElse: () => const LoginRouteArgs(),
       );
-      return LoginScreenWrapper(exit: args.exit, key: args.key);
+      return LoginScreenWrapper(
+        exit: args.exit,
+        expiry: args.expiry,
+        key: args.key,
+      );
     },
   );
 }
 
 class LoginRouteArgs {
-  const LoginRouteArgs({this.exit = AuthExit.home, this.key});
+  const LoginRouteArgs({this.exit = AuthExit.home, this.expiry, this.key});
 
   final AuthExit exit;
+
+  final SessionExpiry? expiry;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'LoginRouteArgs{exit: $exit, key: $key}';
+    return 'LoginRouteArgs{exit: $exit, expiry: $expiry, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! LoginRouteArgs) return false;
-    return exit == other.exit && key == other.key;
+    return exit == other.exit && expiry == other.expiry && key == other.key;
   }
 
   @override
-  int get hashCode => exit.hashCode ^ key.hashCode;
+  int get hashCode => exit.hashCode ^ expiry.hashCode ^ key.hashCode;
 }
 
 /// generated route for

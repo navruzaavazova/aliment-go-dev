@@ -28,8 +28,12 @@ void main() {
 
   Future<CaseHubBloc> opened(CaseHubData data) async {
     stub(Result.success(data));
-    final bloc = CaseHubBloc(caseId: 'case-1', load: load)
-      ..add(const CaseHubRequested());
+    final bloc = CaseHubBloc(
+      caseId: 'case-1',
+      load: load,
+      setArchived: MockSetArchived(),
+      removals: FakeRemovalQueue(),
+    )..add(const CaseHubRequested());
     await pumpEventQueue();
 
     return bloc;
@@ -51,8 +55,12 @@ void main() {
 
       for (final (key, value) in expected) {
         stub(Result.failure(key));
-        final bloc = CaseHubBloc(caseId: 'case-1', load: load)
-          ..add(const CaseHubRequested());
+        final bloc = CaseHubBloc(
+          caseId: 'case-1',
+          load: load,
+          setArchived: MockSetArchived(),
+          removals: FakeRemovalQueue(),
+        )..add(const CaseHubRequested());
         await pumpEventQueue();
 
         expect(bloc.state.error, value, reason: '$key');
@@ -76,8 +84,12 @@ void main() {
 
     test('«Повторить» после ошибки — ошибка сброшена', () async {
       stub(Result.failure(const NoConnectionFailure()));
-      final bloc = CaseHubBloc(caseId: 'case-1', load: load)
-        ..add(const CaseHubRequested());
+      final bloc = CaseHubBloc(
+        caseId: 'case-1',
+        load: load,
+        setArchived: MockSetArchived(),
+        removals: FakeRemovalQueue(),
+      )..add(const CaseHubRequested());
       await pumpEventQueue();
       expect(bloc.state.error, CaseHubError.offline);
 
@@ -99,9 +111,15 @@ void main() {
             ? first.future
             : Future.value(Result.success(hubData()));
       });
-      final bloc = CaseHubBloc(caseId: 'case-1', load: load)
-        ..add(const CaseHubRequested())
-        ..add(const CaseHubRefreshed());
+      final bloc =
+          CaseHubBloc(
+              caseId: 'case-1',
+              load: load,
+              setArchived: MockSetArchived(),
+              removals: FakeRemovalQueue(),
+            )
+            ..add(const CaseHubRequested())
+            ..add(const CaseHubRefreshed());
       addTearDown(bloc.close);
       await pumpEventQueue();
 

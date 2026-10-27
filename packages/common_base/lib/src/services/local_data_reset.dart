@@ -6,6 +6,8 @@
 /// анкеты, дел и документов.
 ///
 /// Чистка молчит: её сбой сессию не удерживает и на вход увести не мешает.
+///
+/// Одно удалённое дело — `CaseLocalData`.
 abstract interface class LocalDataReset {
   Future<void> clear();
 }

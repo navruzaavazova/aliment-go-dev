@@ -217,6 +217,23 @@ void main() {
     expect(error, isA<UnauthorizedFailure>());
   });
 
+  test('426 уходит наверх с первого раза, поллинг стоп (D70)', () {
+    whenGet().thenThrow(const UpgradeRequiredFailure());
+
+    Object? error;
+    fakeAsync((async) {
+      final subscription = useCase(target)
+          .listen((_) {}, onError: (Object e) => error = e);
+      addTearDown(() => unawaited(subscription.cancel()));
+      async.elapse(TurnPolling.interval * 5);
+    });
+
+    expect(error, isA<UpgradeRequiredFailure>());
+    verify(
+      () => repository.getTurn(caseId: target.caseId, turnId: target.turnId),
+    ).called(1);
+  });
+
   test('отмена подписки останавливает цикл', () {
     whenGet().thenAnswer((_) async => snapshot());
 

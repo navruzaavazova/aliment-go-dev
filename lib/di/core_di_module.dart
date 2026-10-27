@@ -1,6 +1,8 @@
 import 'package:alimentgo/config/auth_config.dart';
+import 'package:alimentgo/config/contract_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/core/app_restarter_impl.dart';
+import 'package:app_update/app_update.dart';
 import 'package:auth/auth.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
@@ -49,6 +51,8 @@ class CoreDiModule extends BaseDiModule {
            // Справочники — общие для S7 и S8 (D54).
            const ReferenceDiModule(),
            const NavigationDiModule(),
+           // Блок обязательного обновления по `426` (D70).
+           const AppUpdateDiModule(contractVersion: appContractVersion),
          ],
        );
 
@@ -95,10 +99,21 @@ class CoreDiModule extends BaseDiModule {
           languageCode: () => AppLocale.fallback.languageCode,
         ),
       )
+      // Версия контракта — в каждый запрос к API, `426` поднимает блок
+      // обновления (D70). Сигнал один на процесс: его делят основной `Dio`
+      // и `Dio` refresh-токена.
+      ..registerLazySingleton<UpgradeRequiredSignal>(UpgradeRequiredSignal.new)
+      ..registerLazySingleton<ContractVersionInterceptor>(
+        () => ContractVersionInterceptor(
+          version: appContractVersion,
+          signal: getIt<UpgradeRequiredSignal>(),
+        ),
+      )
       ..registerLazySingleton<Dio>(
         () => createDio(
           getIt<NetworkConfig>(),
           interceptors: [
+            getIt<ContractVersionInterceptor>(),
             getIt<AuthInterceptor>(),
             getIt<AcceptLanguageInterceptor>(),
             ?getIt<HttpInspector>().dioInterceptor,
@@ -176,6 +191,24 @@ class CoreDiModule extends BaseDiModule {
           // Отметки «последнее открытое» (D68).
           CaseLocalReset(
             localStorage: getIt<LocalStorage>(),
+            logger: getIt<Logger>(),
+          ),
+          // Кэш списка дел — имя должника, своё название (Д-104, D70).
+          getIt<CaseListCacheReset>(),
+        ],
+      )
+      // Что стирается вместе с удалённым делом (AG-0031): черновик анкеты
+      // с его `case_id`, черновик S5, отметки «открыто» и гостевая пометка.
+      // Черновик ответов S7 — один на устройство и без `case_id`: его
+      // перезапишет следующий раунд вопросов или сотрёт сброс (D70).
+      ..registerLazySingleton<List<CaseLocalData>>(
+        () => [
+          getIt<LocalIntakeDraftService>(),
+          getIt<CaseVisitService>(),
+          SituationCaseLocalData(
+            secureStorage: getIt<SecureStorage>(),
+            localStorage: getIt<LocalStorage>(),
+            uuid: getIt<UuidGenerator>(),
             logger: getIt<Logger>(),
           ),
         ],

@@ -9,8 +9,9 @@ part 'case_summary_response.g.dart';
 /// Элемент `GET /api/v1/cases` — схема `CaseSummary` контракта, без `facts`.
 ///
 /// Обёртку `CaseList` своего DTO не получила: из неё берётся только
-/// `items` — это делает `ListParser(forKey: 'items')`.
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+/// `items` — это делает `ListParser(forKey: 'items')`. `toJson` — для кэша
+/// списка на устройстве (D70): ответ возвращается в ту же форму.
+@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class CaseSummaryResponse {
   const CaseSummaryResponse({
     required this.id,
@@ -19,6 +20,8 @@ class CaseSummaryResponse {
     required this.planStatus,
     required this.createdAt,
     required this.updatedAt,
+    this.customTitle,
+    this.archivedAt,
     this.activeTurnId,
     this.nextAction,
     this.digest,
@@ -29,6 +32,12 @@ class CaseSummaryResponse {
 
   final String id;
   final String title;
+
+  /// Своё название (AG-0031); ПДн — свободный текст.
+  final String? customTitle;
+
+  /// Когда дело завершили; `null` — не завершено (AG-0031).
+  final DateTime? archivedAt;
 
   @JsonKey(unknownEnumValue: CaseStatus.unknown)
   final CaseStatus status;
@@ -47,4 +56,6 @@ class CaseSummaryResponse {
 
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  Map<String, dynamic> toJson() => _$CaseSummaryResponseToJson(this);
 }

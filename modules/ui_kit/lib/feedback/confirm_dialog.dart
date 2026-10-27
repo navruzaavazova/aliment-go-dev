@@ -29,6 +29,10 @@ enum ConfirmSecondaryStyle {
   /// Кнопка `secondary lg54` под главной: два равноправных пути
   /// («Создать аккаунт» · «У меня уже есть аккаунт»).
   button,
+
+  /// «Отмена» `text sm46` под главной — у вопроса перед действием
+  /// (AG-0031: «Удалить дело?», «Завершить дело?»).
+  cancel,
 }
 
 /// Что значит системная «назад», когда у диалога есть второе действие.
@@ -54,11 +58,14 @@ enum ConfirmDialogAction {
 
 /// Диалог поверх экрана — карточка кита, а не системный `AlertDialog`.
 ///
-/// Законен в двух случаях:
+/// Законен в трёх случаях:
 /// - итог уже отправленного действия (SPEC §4 модуля входа): «Ссылка
 ///   отправлена», «Письмо не отправилось» — сообщает итог и уводит с экрана;
 /// - стена перед действием, которое без неё невозможно (SPEC модуля 04 §4):
-///   «Нужен аккаунт» — экран под скримом остаётся, введённое сохранено.
+///   «Нужен аккаунт» — экран под скримом остаётся, введённое сохранено;
+/// - подтверждение действия, которое трудно отменить (AG-0031): «Удалить
+///   дело?», «Завершить дело?». Это вопрос — без круга тона ([tone] `null`),
+///   текст по левому краю, [details], [footnote] и «Отмена».
 ///
 /// Вопросы по ходу экрана решает `AlertCard` в потоке, а не диалог.
 ///
@@ -67,10 +74,14 @@ enum ConfirmDialogAction {
 /// в том числе поверх липкой панели.
 class ConfirmDialog extends StatelessWidget {
   const ConfirmDialog({
-    required this.tone,
     required this.title,
     required this.message,
     required this.actionLabel,
+    this.tone,
+    this.secondaryMessage,
+    this.details,
+    this.footnote,
+    this.actionVariant = ButtonVariant.primaryGlow,
     this.onAction,
     this.secondaryLabel,
     this.onSecondary,
@@ -99,6 +110,10 @@ class ConfirmDialog extends StatelessWidget {
   static const double _iconSize = 26;
   static const double _titleGap = 14;
   static const double _messageGap = 4;
+  static const double _questionMessageGap = 8;
+  static const double _detailsGap = 14;
+  static const double _footnoteGap = 12;
+  static const double _cancelGap = 4;
   static const double _actionsGap = 18;
   static const double _secondaryGap = 10;
   static const double _secondaryButtonGap = 8;
@@ -108,12 +123,27 @@ class ConfirmDialog extends StatelessWidget {
   static const double _shadowBlur = 44;
   static const Offset _shadowOffset = Offset(0, 16);
 
-  final ConfirmDialogTone tone;
+  /// Круг тона над заголовком; `null` — вопрос перед действием: без круга,
+  /// по левому краю (AG-0031).
+  final ConfirmDialogTone? tone;
+
   final String title;
   final String message;
 
-  /// Главное действие — кнопка `primaryGlow lg54`.
+  /// Второй абзац текста — у вопроса («Завершить дело?»).
+  final String? secondaryMessage;
+
+  /// Слот под текстом — `ConfirmDetailsList`: что пропадёт с делом.
+  final Widget? details;
+
+  /// Сноска под плашкой `caption`: «Скачанные .docx на телефоне останутся».
+  final String? footnote;
+
+  /// Главное действие. `primaryGlow` — `lg54`; `primary` и `destructive`
+  /// у вопроса — `md50` (кадры `delete`, `close`).
   final String actionLabel;
+
+  final ButtonVariant actionVariant;
 
   /// Нажатие главной кнопки. При показе через [show] диалог после него
   /// закрывается сам и возвращает [ConfirmDialogAction.primary] — итог
@@ -203,6 +233,10 @@ class ConfirmDialog extends StatelessWidget {
       tone: tone,
       title: title,
       message: message,
+      secondaryMessage: secondaryMessage,
+      details: details,
+      footnote: footnote,
+      actionVariant: actionVariant,
       actionLabel: actionLabel,
       onAction: () => close(ConfirmDialogAction.primary, onAction),
       secondaryLabel: secondaryLabel,
@@ -220,6 +254,7 @@ class ConfirmDialog extends StatelessWidget {
     final colors = context.alg;
     final secondary = secondaryLabel;
     final closeLabel = closeSemanticsLabel;
+    final isQuestion = tone == null;
 
     final card = DecoratedBox(
       decoration: BoxDecoration(
@@ -239,26 +274,49 @@ class ConfirmDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Center(child: _ToneCircle(tone: tone)),
-            const SizedBox(height: _titleGap),
+            if (tone case final tone?) ...<Widget>[
+              Center(child: _ToneCircle(tone: tone)),
+              const SizedBox(height: _titleGap),
+            ],
             Text(
               title,
-              textAlign: TextAlign.center,
+              textAlign: isQuestion ? TextAlign.start : TextAlign.center,
               style: AlgTypography.h1.copyWith(color: colors.onSurface),
             ),
-            const SizedBox(height: _messageGap),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: AlgTypography.secondary.copyWith(
-                color: colors.onSurfaceVariant,
+            for (final paragraph in <String?>[message, secondaryMessage])
+              if (paragraph != null) ...<Widget>[
+                SizedBox(
+                  height: isQuestion ? _questionMessageGap : _messageGap,
+                ),
+                Text(
+                  paragraph,
+                  textAlign: isQuestion ? TextAlign.start : TextAlign.center,
+                  style:
+                      (isQuestion ? AlgTypography.row : AlgTypography.secondary)
+                          .copyWith(color: colors.onSurfaceVariant),
+                ),
+              ],
+            if (details case final details?) ...<Widget>[
+              const SizedBox(height: _detailsGap),
+              details,
+            ],
+            if (footnote case final footnote?) ...<Widget>[
+              const SizedBox(height: _footnoteGap),
+              Text(
+                footnote,
+                style: AlgTypography.caption.copyWith(
+                  color: colors.onSurfaceMuted,
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: _actionsGap),
             AppButton(
               label: actionLabel,
               onTap: onAction,
-              variant: ButtonVariant.primaryGlow,
+              variant: actionVariant,
+              size: actionVariant == ButtonVariant.primaryGlow
+                  ? ButtonSize.lg54
+                  : ButtonSize.md50,
             ),
             if (secondary != null)
               ...switch (secondaryStyle) {
@@ -278,6 +336,15 @@ class ConfirmDialog extends StatelessWidget {
                     label: secondary,
                     onTap: onSecondary,
                     variant: ButtonVariant.secondary,
+                  ),
+                ],
+                ConfirmSecondaryStyle.cancel => <Widget>[
+                  const SizedBox(height: _cancelGap),
+                  AppButton(
+                    label: secondary,
+                    onTap: onSecondary,
+                    variant: ButtonVariant.text,
+                    size: ButtonSize.sm46,
                   ),
                 ],
               },

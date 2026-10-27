@@ -25,6 +25,8 @@ class MockRegistrationDraftRepository extends Mock
 
 class MockTokensService extends Mock implements TokensService {}
 
+class MockSessionAccountService extends Mock implements SessionAccountService {}
+
 class MockSessionOpener extends Mock implements SessionOpener {}
 
 class MockClock extends Mock implements Clock {}

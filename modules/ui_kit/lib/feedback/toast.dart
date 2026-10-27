@@ -8,14 +8,10 @@ import 'package:ui_kit/theme/alg_typography.dart';
 
 /// Чем закончилось действие. В alimentgo — только `neutral` (SPEC §4).
 enum ToastTone {
-  /// Получилось.
-  ///
-  /// В alimentgo не используется (SPEC §4): галерея и снимки его не показывают, в экранах не брать.
+  /// Получилось: «Дело завершено», «Дело снова в работе» (AG-0031).
   success,
 
-  /// Не получилось.
-  ///
-  /// В alimentgo не используется (SPEC §4): галерея и снимки его не показывают, в экранах не брать.
+  /// Не получилось: «Не удалось сохранить название · Повторить» (AG-0031).
   error,
 
   /// Сообщение без оценки: офлайн-уведомление, подсказка о безобидном
@@ -85,6 +81,10 @@ class Toast extends StatelessWidget {
   /// Текущий показанный тост: один на приложение, следующий снимает его.
   static _ToastEntry? _current;
 
+  /// Снять показанный тост, как если бы истекло время: экран, к которому
+  /// относилось его действие, закрыт (AG-0031: «Отменить» — только на S2).
+  static void dismissCurrent() => _current?.dismiss();
+
   final IconData icon;
   final String text;
   final ToastTone tone;
@@ -103,20 +103,27 @@ class Toast extends StatelessWidget {
   /// [bottomOffset] — что уже занято внизу (липкая панель). Безопасную зону
   /// тост учитывает сам: панель её включает, поэтому берётся большее из двух,
   /// а не сумма.
+  ///
+  /// [onDismissed] — тост ушёл, а действие так и не нажали: истекло время,
+  /// его вытеснил следующий тост или оверлей сняли вместе с экраном.
+  /// На этом держится «Отменить» (AG-0031): закрылся тост — удаление уходит.
   void show(
     BuildContext context, {
     ToastPosition position = ToastPosition.top,
     Duration duration = displayDuration,
     double bottomOffset = 0,
+    VoidCallback? onDismissed,
   }) {
     final overlay = Overlay.of(context, rootOverlay: true);
 
     _current?.dismiss();
 
+    var isActed = false;
     late final _ToastEntry entry;
     entry = _ToastEntry(
       overlay: overlay,
-      builder: _withDismissingAction,
+      builder: (dismiss) =>
+          _withDismissingAction(dismiss, onActed: () => isActed = true),
       placement: _ToastPlacement(
         position: position,
         duration: duration,
@@ -124,13 +131,17 @@ class Toast extends StatelessWidget {
       ),
       onRemoved: () {
         if (identical(_current, entry)) _current = null;
+        if (!isActed) onDismissed?.call();
       },
     );
     _current = entry..insert();
   }
 
   /// Та же плашка, но действие после себя закрывает тост.
-  Toast _withDismissingAction(VoidCallback dismiss) {
+  Toast _withDismissingAction(
+    VoidCallback dismiss, {
+    required VoidCallback onActed,
+  }) {
     final action = onAction;
     if (action == null) return this;
 
@@ -140,6 +151,7 @@ class Toast extends StatelessWidget {
       tone: tone,
       actionLabel: actionLabel,
       onAction: () {
+        onActed();
         action();
         dismiss();
       },

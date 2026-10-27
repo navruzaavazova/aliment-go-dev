@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:alimentgo/alimentgo_app.dart';
+import 'package:alimentgo/config/store_links.dart';
 import 'package:alimentgo/core/debug_session_reset.dart';
 import 'package:alimentgo/debug/app_debug_entries.dart';
 import 'package:alimentgo/di/core_di_module.dart';
+import 'package:app_update/app_update.dart';
 import 'package:auth/auth.dart';
+import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
@@ -17,6 +20,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 /// Composition root приложения: флейвор → логи → DI → прокси → корень.
 /// Вместе с `_screen.dart` — единственные места, где обращаются к DI-контейнеру
@@ -36,6 +40,10 @@ abstract final class AppBootstrap {
   static late final Talker _talker;
 
   static late CoreDiModule _coreModule;
+
+  /// Удаление с отменой уходит, когда приложение уходит в фон (AG-0031):
+  /// тост «Отменить» в фоне никто не нажмёт, а процесс могут убить.
+  static AppLifecycleListener? _removalFlush;
 
   static Future<void> start() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -99,6 +107,18 @@ abstract final class AppBootstrap {
     // и отметка «открыто» у дела из анкеты. Снимает их сброс DI.
     _coreModule.get<BackgroundResetObserver>().attach();
     _coreModule.get<CreatedCaseVisitMarker>().attach();
+    // Вердикт сервера о версии контракта помнится между запусками (D70).
+    _coreModule.get<UpgradeRequirementImpl>().attach();
+    _removalFlush?.dispose();
+    final removals = _coreModule.get<CaseRemovalQueue>();
+    _removalFlush = AppLifecycleListener(
+      onHide: () {
+        // Тост «Отменить» снимается вместе с отправкой: после возврата
+        // в приложение отменять уже нечего.
+        Toast.dismissCurrent();
+        unawaited(removals.flush());
+      },
+    );
 
     // Сохранённый конфиг существует только для дебаг-сборок: в prod его
     // не читаем вовсе, а `HttpOverrides.global` в свежем процессе и так null.
@@ -145,16 +165,28 @@ abstract final class AppBootstrap {
     // Ключ нужен только дебаг-оверлею: продуктовая навигация ходит через
     // конфиг роутера, внутри которого лежит этот же ключ.
     final navigatorKey = _coreModule.get<GlobalKey<NavigatorState>>();
+    final routerConfig = _coreModule.get<RouterConfig<UrlState>>();
+
+    // Блок обновления — над навигатором (D70), дебаг-оверлей — снаружи,
+    // как и был. Снять блок в dev — выключить `426` в Mockoon: первый же
+    // ответ, принявший версию, его снимает.
+    Widget gated(Widget? child) => UpgradeGate(
+      requirement: _coreModule.get<UpgradeRequirement>(),
+      links: appStoreLinks,
+      urlLauncher: _coreModule.get<AppUrlLauncher>(),
+      backButtonDispatcher: routerConfig.backButtonDispatcher,
+      child: child ?? const SizedBox.shrink(),
+    );
 
     return AlimentgoApp(
-      routerConfig: _coreModule.get<RouterConfig<UrlState>>(),
+      routerConfig: routerConfig,
       builder: _isDebugAvailable
           ? (context, child) => DebugOverlay(
               navigatorKey: navigatorKey,
               entries: appDebugEntries(onResetSession: _resetSession),
-              child: child,
+              child: gated(child),
             )
-          : null,
+          : (context, child) => gated(child),
     );
   }
 }

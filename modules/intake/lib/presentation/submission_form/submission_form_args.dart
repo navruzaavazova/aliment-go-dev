@@ -254,6 +254,16 @@ final class SubmissionCaseGone extends SubmissionFormResult {
   List<Object?> get props => const [];
 }
 
+/// Из плана или «Мои подачи»: дело завершили на другом устройстве
+/// (`409 case_archived`, Д-112) — экран под формой перечитывает дело
+/// и открывается только для чтения.
+final class SubmissionCaseArchived extends SubmissionFormResult {
+  const SubmissionCaseArchived();
+
+  @override
+  List<Object?> get props => const [];
+}
+
 /// Из «Мои подачи»: подача изменена — [caseEntity] уже с ней.
 final class SubmissionUpdated extends SubmissionFormResult {
   const SubmissionUpdated(this.caseEntity);

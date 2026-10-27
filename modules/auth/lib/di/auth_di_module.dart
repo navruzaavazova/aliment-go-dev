@@ -74,6 +74,7 @@ class AuthDiModule extends BaseDiModule {
       ..registerFactory<SessionOpener>(
         () => SessionOpener(
           tokensService: getIt<TokensService>(),
+          accounts: getIt<SessionAccountService>(),
           draftRepository: getIt<RegistrationDraftRepository>(),
           listeners: getIt<List<SessionOpenedListener>>(),
           logger: getIt<Logger>(),
@@ -81,6 +82,7 @@ class AuthDiModule extends BaseDiModule {
       )
       ..registerFactory<ResolveStartTargetUseCase>(
         () => ResolveStartTargetUseCase(
+          accounts: getIt<SessionAccountService>(),
           consentRepository: getIt<ConsentRepository>(),
           draftRepository: getIt<RegistrationDraftRepository>(),
           tokensService: getIt<TokensService>(),

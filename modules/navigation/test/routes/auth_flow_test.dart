@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:common_base/di.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/intake.dart';
@@ -13,6 +14,7 @@ import 'package:navigation/router_impls/verify_email_router_impl.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:navigation/services/session_expired_handler.dart';
 import 'package:situation/situation.dart';
+import 'package:tokens/tokens.dart';
 
 import '../support/pump_navigation.dart';
 
@@ -28,6 +30,13 @@ void main() {
   /// как из настоящего экрана.
   BuildContext contextOf<T extends Widget>(WidgetTester tester) =>
       tester.element(find.byType(T));
+
+  SessionExpiredHandler handler(AppRouter router) => SessionExpiredHandler(
+    router: () => router,
+    accounts: GetIt.instance<SessionAccountService>(),
+    immediate: const [],
+    logger: MockLogger(),
+  );
 
   group('Гость и гвард (D51)', () {
     testWidgets('гость открывает анкету без входа', (tester) async {
@@ -97,7 +106,10 @@ void main() {
       final router = await pumpToCases(tester);
       await openLoginFromCases(tester);
 
-      const LoginRouterImpl().goToHome(contextOf<LoginScreen>(tester));
+      const LoginRouterImpl().goToHome(
+        contextOf<LoginScreen>(tester),
+        resumesSession: false,
+      );
       await tester.pumpAndSettle();
 
       expect(stackOf(router), <String?>[CasesRoute.name]);
@@ -132,7 +144,7 @@ void main() {
       final router = await pumpWall(tester, LoginRoute(exit: back));
 
       const LoginRouterImpl(exit: back)
-          .goToHome(contextOf<LoginScreen>(tester));
+          .goToHome(contextOf<LoginScreen>(tester), resumesSession: false);
       await tester.pumpAndSettle();
 
       expect(stackOf(router), wallStack);
@@ -214,7 +226,7 @@ void main() {
       await tester.pumpAndSettle();
 
       const LoginRouterImpl(exit: back)
-          .goToHome(contextOf<LoginScreen>(tester));
+          .goToHome(contextOf<LoginScreen>(tester), resumesSession: false);
       await tester.pumpAndSettle();
 
       expect(stackOf(router), <String?>[CasesRoute.name]);
@@ -339,25 +351,83 @@ void main() {
     });
   });
 
-  group('Истёкшая сессия', () {
-    testWidgets('где бы ни был — стек собирается заново со входа', (
-      tester,
-    ) async {
+  group('Истёкшая сессия (D70)', () {
+    /// Человек вошёл как Анна и открыл анкету, затем refresh умер.
+    Future<AppRouter> expireOnIntake(WidgetTester tester) async {
       stubSession(tokensService, isLive: true);
+      await GetIt.instance<SessionAccountService>().settle('anna@mail.ru');
 
       final router = await pumpToCases(tester);
       await tester.tap(find.text('Завести первое дело'));
       await tester.pumpAndSettle();
 
-      await SessionExpiredHandler(
-        router: () => router,
-        localData: const [],
-        logger: MockLogger(),
-      ).onSessionExpired();
+      await handler(router).onSessionExpired();
       await tester.pumpAndSettle();
 
-      expect(find.byType(LoginScreen), findsOneWidget);
+      return router;
+    }
+
+    LoginRouter loginRouterOf(WidgetTester tester) =>
+        tester.widget<LoginScreen>(find.byType(LoginScreen)).router;
+
+    testWidgets('где бы ни был — вход с почтой и тостом, стек — один вход', (
+      tester,
+    ) async {
+      final router = await expireOnIntake(tester);
+
       expect(stackOf(router), <String?>[LoginRoute.name]);
+      expect(find.text('anna@mail.ru'), findsOneWidget);
+      expect(find.text('Сеанс закончился. Войдите ещё раз'), findsOneWidget);
+      // Назад в закрытую сессию — нельзя.
+      expect(router.canPop(), isFalse);
+    });
+
+    testWidgets('тот же человек — обратно на экран, где был', (tester) async {
+      final router = await expireOnIntake(tester);
+
+      loginRouterOf(tester)
+          .goToHome(contextOf<LoginScreen>(tester), resumesSession: true);
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[CasesRoute.name, IntakeFlowRoute.name]);
+    });
+
+    testWidgets('другой аккаунт или сутки — на список дел', (tester) async {
+      final router = await expireOnIntake(tester);
+
+      loginRouterOf(tester)
+          .goToHome(contextOf<LoginScreen>(tester), resumesSession: false);
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[CasesRoute.name]);
+    });
+
+    testWidgets('второй 401 подряд запомненный стек не затирает', (
+      tester,
+    ) async {
+      final router = await expireOnIntake(tester);
+
+      await handler(router).onSessionExpired();
+      await tester.pumpAndSettle();
+      loginRouterOf(tester)
+          .goToHome(contextOf<LoginScreen>(tester), resumesSession: true);
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[CasesRoute.name, IntakeFlowRoute.name]);
+    });
+
+    testWidgets('процесс перезапустился — старт ведёт на вход, не гостем', (
+      tester,
+    ) async {
+      stubSession(tokensService, isLive: false);
+      final accounts = GetIt.instance<SessionAccountService>();
+      await accounts.settle('anna@mail.ru');
+      await accounts.markExpired();
+
+      final router = await pumpToCases(tester);
+
+      expect(stackOf(router), <String?>[LoginRoute.name]);
+      expect(find.text('anna@mail.ru'), findsOneWidget);
     });
   });
 }

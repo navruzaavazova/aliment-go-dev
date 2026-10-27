@@ -2,14 +2,21 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/dto/case_response.dart';
 import 'package:case_data/data/dto/case_summary_response.dart';
+import 'package:case_data/data/mapper/case_summary_mapper.dart';
 import 'package:case_data/data/repository/case_repository_impl.dart';
+import 'package:case_data/data/service/case_list_cache_reset.dart';
+import 'package:case_data/data/storage/case_list_cache.dart';
+import 'package:case_data/domain/entities/case_patch.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
 import 'package:case_data/domain/entities/next_action_kind.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
+import 'package:case_data/domain/failures/case_archived_failure.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
 import 'package:case_data/domain/failures/field_validation_failure.dart';
 import 'package:case_data/domain/failures/submission_gone_failure.dart';
+import 'package:case_data/domain/failures/turn_in_progress_failure.dart';
+import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -17,8 +24,25 @@ import 'package:network/network.dart';
 
 class _MockRemoteDataSource extends Mock implements CasesRemoteDataSource {}
 
+class _MemorySecureStorage implements SecureStorage {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> getValue(StorageKey key) async => values[key.key];
+
+  @override
+  Future<void> setValue(StorageKey key, String value) async =>
+      values[key.key] = value;
+
+  @override
+  Future<void> deleteValue(StorageKey key) async => values.remove(key.key);
+}
+
+class _MockLogger extends Mock implements Logger {}
+
 void main() {
   late _MockRemoteDataSource remote;
+  late _MemorySecureStorage storage;
   late CaseRepositoryImpl repository;
 
   const caseId = '0aa00009-0000-4000-8000-000000000001';
@@ -49,7 +73,11 @@ void main() {
 
   setUp(() {
     remote = _MockRemoteDataSource();
-    repository = CaseRepositoryImpl(remoteDataSource: remote);
+    storage = _MemorySecureStorage();
+    repository = CaseRepositoryImpl(
+      remoteDataSource: remote,
+      cache: CaseListCache(storage: storage, logger: _MockLogger()),
+    );
   });
 
   group('listCases (D68)', () {
@@ -102,6 +130,302 @@ void main() {
         throwsA(isA<NoConnectionFailure>()),
       );
     });
+  });
+
+  group('updateCase и deleteCase (AG-0031)', () {
+    ServerFailure<ServerError> conflict(
+      String code, [
+      Map<String, dynamic>? details,
+    ]) => ServerFailure<ServerError>(
+      statusCode: 409,
+      model: ServerError(
+        message: code,
+        code: code,
+        details: {'code': code, ...?details},
+      ),
+    );
+
+    void whenUpdate() => when(
+      () => remote.updateCase(
+        caseId: caseId,
+        patch: any(named: 'patch'),
+      ),
+    ).thenAnswer((_) async => response);
+
+    test('своё название — custom_title в теле', () async {
+      whenUpdate();
+
+      final result = await repository.updateCase(
+        caseId: caseId,
+        patch: const CaseRename('Мой иск'),
+      );
+
+      expect(result.id, caseId);
+      verify(
+        () => remote.updateCase(
+          caseId: caseId,
+          patch: {'custom_title': 'Мой иск'},
+        ),
+      ).called(1);
+    });
+
+    test('название из плана — custom_title: null уходит явно', () async {
+      whenUpdate();
+
+      await repository.updateCase(
+        caseId: caseId,
+        patch: const CaseRename(null),
+      );
+
+      verify(
+        () => remote.updateCase(caseId: caseId, patch: {'custom_title': null}),
+      ).called(1);
+    });
+
+    test('завершить и вернуть — только status', () async {
+      whenUpdate();
+
+      await repository.updateCase(
+        caseId: caseId,
+        patch: const CaseArchive(isArchived: true),
+      );
+      await repository.updateCase(
+        caseId: caseId,
+        patch: const CaseArchive(isArchived: false),
+      );
+
+      verify(
+        () => remote.updateCase(caseId: caseId, patch: {'status': 'archived'}),
+      ).called(1);
+      verify(
+        () => remote.updateCase(caseId: caseId, patch: {'status': 'active'}),
+      ).called(1);
+    });
+
+    test('409: case_archived и turn_in_progress — ошибки домена', () async {
+      when(
+        () => remote.updateCase(
+          caseId: caseId,
+          patch: any(named: 'patch'),
+        ),
+      ).thenThrow(conflict('case_archived'));
+      await expectLater(
+        repository.updateCase(caseId: caseId, patch: const CaseRename('x')),
+        throwsA(isA<CaseArchivedFailure>()),
+      );
+
+      when(
+        () => remote.updateCase(
+          caseId: caseId,
+          patch: any(named: 'patch'),
+        ),
+      ).thenThrow(conflict('turn_in_progress', {'turn_id': 't-1'}));
+      await expectLater(
+        repository.updateCase(
+          caseId: caseId,
+          patch: const CaseArchive(isArchived: true),
+        ),
+        throwsA(const TurnInProgressFailure(turnId: 't-1')),
+      );
+    });
+
+    test('409 case_archived и у фактов, и у подач', () async {
+      when(
+        () => remote.patchFacts(
+          caseId: caseId,
+          patch: any(named: 'patch'),
+        ),
+      ).thenThrow(conflict('case_archived'));
+      when(
+        () => remote.deleteSubmission(
+          caseId: caseId,
+          submissionId: any(named: 'submissionId'),
+        ),
+      ).thenThrow(conflict('case_archived'));
+
+      await expectLater(
+        repository.patchFacts(caseId: caseId, patch: const FactsPatch.empty()),
+        throwsA(isA<CaseArchivedFailure>()),
+      );
+      await expectLater(
+        repository.deleteSubmission(caseId: caseId, submissionId: 's-1'),
+        throwsA(isA<CaseArchivedFailure>()),
+      );
+    });
+
+    test('удаление: 204 и 404 — успех, прочее — ошибка', () async {
+      when(() => remote.deleteCase(caseId: caseId)).thenAnswer((_) async {});
+      await repository.deleteCase(caseId: caseId);
+
+      when(() => remote.deleteCase(caseId: caseId))
+          .thenThrow(const NetworkInfraFailure(statusCode: 404));
+      await repository.deleteCase(caseId: caseId);
+
+      when(() => remote.deleteCase(caseId: caseId))
+          .thenThrow(const NoConnectionFailure());
+      await expectLater(
+        repository.deleteCase(caseId: caseId),
+        throwsA(isA<NoConnectionFailure>()),
+      );
+    });
+  });
+
+  group('кэш списка (Д-104, D70)', () {
+    final archived = CaseSummaryResponse.fromJson(const {
+      'id': 'case-9',
+      'title': 'Иск о взыскании',
+      'custom_title': 'Мой иск к Иванову',
+      'status': 'archived',
+      'archived_at': '2026-10-20T09:00:00Z',
+      'plan_status': 'actual',
+      'active_turn_id': null,
+      'next_action': {
+        'kind': 'response_overdue',
+        'turn_id': null,
+        'submission_id': 'sub-1',
+        'template_id': 'req_ip_status_info',
+        'in_plan': true,
+        'due_at': '2026-10-10',
+        'deadline_kind': 'reply',
+        'deadline_total': 10,
+        'elapsed': 12,
+        'documents': null,
+      },
+      'digest': {
+        'debtor_short_name': 'Иванов И. И.',
+        'submissions': 5,
+        'plan_version': 2,
+        'documents': 14,
+        'counts': {
+          'appeals': 1,
+          'missing_data': 0,
+          'ready_to_submit': 2,
+          'awaiting_reply': 3,
+        },
+        'nearest_reply': {
+          'submission_id': 'sub-1',
+          'due_at': '2026-10-10',
+          'deadline_kind': 'reply',
+          'deadline_total': 10,
+          'elapsed': 12,
+        },
+        'facts_updated_at': '2026-10-01T00:00:00Z',
+      },
+      'created_at': '2026-01-01T00:00:00Z',
+      'updated_at': '2026-10-20T09:00:00Z',
+    });
+
+    test('удачный ответ ложится в кэш и читается обратно тем же', () async {
+      when(() => remote.listCases()).thenAnswer((_) async => [archived]);
+
+      final fresh = await repository.listCases();
+
+      expect(await repository.cachedCases(), fresh);
+      final cached = (await repository.cachedCases())!.single;
+      expect(cached.displayTitle, 'Мой иск к Иванову');
+      expect(cached.isArchived, isTrue);
+      expect(cached.archivedAt, DateTime.utc(2026, 10, 20, 9));
+      expect(cached.digest.planVersion, 2);
+      expect(cached.digest.documents, 14);
+    });
+
+    test('сбой запроса кэш не трогает', () async {
+      when(() => remote.listCases()).thenAnswer((_) async => [archived]);
+      await repository.listCases();
+      when(() => remote.listCases()).thenThrow(const NoConnectionFailure());
+
+      await expectLater(repository.listCases(), throwsA(anything));
+
+      expect(await repository.cachedCases(), hasLength(1));
+    });
+
+    test('кэша нет или он битый — null, без ошибки', () async {
+      expect(await repository.cachedCases(), isNull);
+
+      storage.values['case_list_cache'] = '{broken';
+
+      expect(await repository.cachedCases(), isNull);
+    });
+
+    test('шапка S3 — дело по id; чужого id нет', () async {
+      when(() => remote.listCases()).thenAnswer((_) async => [archived]);
+      await repository.listCases();
+
+      expect((await repository.cachedSummary('case-9'))?.id, 'case-9');
+      expect(await repository.cachedSummary('case-1'), isNull);
+    });
+
+    test('сброс стирает кэш', () async {
+      when(() => remote.listCases()).thenAnswer((_) async => [archived]);
+      await repository.listCases();
+
+      await CaseListCacheReset(
+        secureStorage: storage,
+        logger: _MockLogger(),
+      ).clear();
+
+      expect(await repository.cachedCases(), isNull);
+    });
+  });
+
+  group('новые поля дела (AG-0031)', () {
+    test('без custom_title и archived_at — название из плана, в работе', () {
+      final item = CaseSummaryResponse.fromJson(const {
+        'id': 'case-1',
+        'title': 'Из плана',
+        'status': 'active',
+        'plan_status': 'none',
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-02T00:00:00Z',
+      }).toEntity();
+
+      expect(item.displayTitle, 'Из плана');
+      expect(item.isArchived, isFalse);
+      expect(item.digest.planVersion, isNull);
+      expect(item.digest.documents, 0);
+    });
+
+    test('незнакомый статус — как в работе', () {
+      final item = CaseSummaryResponse.fromJson(const {
+        'id': 'case-1',
+        'title': 'Из плана',
+        'status': 'paused',
+        'plan_status': 'none',
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-02T00:00:00Z',
+      }).toEntity();
+
+      expect(item.status, CaseStatus.unknown);
+      expect(item.isArchived, isFalse);
+    });
+
+    test(
+      'getCase: своё название, завершение и сводка — и у дела целиком',
+      () async {
+        when(() => remote.getCase(caseId: caseId)).thenAnswer(
+          (_) async => CaseResponse.fromJson(const {
+            'id': caseId,
+            'title': 'Из плана',
+            'custom_title': 'Моё',
+            'status': 'archived',
+            'archived_at': '2026-10-20T09:00:00Z',
+            'plan_status': 'actual',
+            'created_at': '2026-01-01T00:00:00Z',
+            'updated_at': '2026-01-02T00:00:00Z',
+            'facts': {'schema_version': 1},
+            'digest': {'submissions': 5, 'plan_version': 2, 'documents': 14},
+          }),
+        );
+
+        final item = await repository.getCase(caseId: caseId);
+
+        expect(item.displayTitle, 'Моё');
+        expect(item.isArchived, isTrue);
+        expect(item.digest.planVersion, 2);
+        expect(item.digest.documents, 14);
+        expect(item.digest.submissions, 5);
+      },
+    );
   });
 
   test('createCase — патч уходит как факты, ответ становится делом', () async {
@@ -369,6 +693,34 @@ void main() {
       await expectLater(add(), throwsA(isA<CaseNotFoundFailure>()));
     });
 
+    test('409 case_archived — CaseArchivedFailure (AG-0031)', () async {
+      whenAdd().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 409,
+          model: ServerError(
+            message: 'Дело завершено',
+            code: 'case_archived',
+            details: {'code': 'case_archived'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        add(),
+        throwsA(const CaseArchivedFailure(message: 'Дело завершено')),
+      );
+    });
+
+    test('409 с другим кодом — как пришёл', () async {
+      const conflict = ServerFailure<ServerError>(
+        statusCode: 409,
+        model: ServerError(message: 'conflict', code: 'conflict'),
+      );
+      whenAdd().thenThrow(conflict);
+
+      await expectLater(add(), throwsA(conflict));
+    });
+
     test('422 — FieldValidationFailure с текстами у полей', () async {
       whenAdd().thenThrow(
         const ServerFailure<ServerError>(
@@ -500,6 +852,34 @@ void main() {
       );
 
       await expectLater(update(), throwsA(isA<SubmissionGoneFailure>()));
+    });
+
+    test('409 case_archived — CaseArchivedFailure (AG-0031)', () async {
+      whenUpdate().thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 409,
+          model: ServerError(
+            message: 'Дело завершено',
+            code: 'case_archived',
+            details: {'code': 'case_archived'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        update(),
+        throwsA(const CaseArchivedFailure(message: 'Дело завершено')),
+      );
+    });
+
+    test('409 с другим кодом — как пришёл', () async {
+      const conflict = ServerFailure<ServerError>(
+        statusCode: 409,
+        model: ServerError(message: 'conflict', code: 'conflict'),
+      );
+      whenUpdate().thenThrow(conflict);
+
+      await expectLater(update(), throwsA(conflict));
     });
 
     test('422 — FieldValidationFailure с текстами у полей', () async {

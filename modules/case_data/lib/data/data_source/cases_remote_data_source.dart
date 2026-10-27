@@ -26,6 +26,16 @@ abstract interface class CasesRemoteDataSource {
   /// `GET` [CaseUrls.caseById] — дело целиком.
   Future<CaseResponse> getCase({required String caseId});
 
+  /// `PATCH` [CaseUrls.caseById] — merge-patch по полям дела, не по фактам
+  /// (AG-0031); ответ — дело целиком.
+  Future<CaseResponse> updateCase({
+    required String caseId,
+    required Map<String, Object?> patch,
+  });
+
+  /// `DELETE` [CaseUrls.caseById] — `204`, тела нет (AG-0031).
+  Future<void> deleteCase({required String caseId});
+
   /// `POST` [CaseUrls.submissions] — одна подача в конец `facts.submissions`;
   /// ответ `201` — дело целиком.
   Future<CaseResponse> addSubmission({
@@ -125,4 +135,19 @@ class CasesRemoteDataSourceImpl implements CasesRemoteDataSource {
     CaseUrls.submission(caseId, submissionId),
     parser: _case,
   );
+
+  @override
+  Future<CaseResponse> updateCase({
+    required String caseId,
+    required Map<String, Object?> patch,
+  }) => _restClient.patch(
+    CaseUrls.caseById(caseId),
+    body: patch,
+    options: _mergePatch,
+    parser: _case,
+  );
+
+  @override
+  Future<void> deleteCase({required String caseId}) =>
+      _restClient.delete<Object?>(CaseUrls.caseById(caseId));
 }

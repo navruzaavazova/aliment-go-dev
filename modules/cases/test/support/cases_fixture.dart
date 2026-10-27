@@ -12,10 +12,14 @@ CaseSummary summary(
   DateTime? updatedAt,
   NextAction? action,
   CaseDigest digest = CaseDigest.empty,
+  String? customTitle,
+  DateTime? archivedAt,
 }) => CaseSummary(
   id: id,
   title: 'Дело $id',
+  customTitle: customTitle,
   status: status,
+  archivedAt: archivedAt,
   planStatus: planStatus,
   activeTurnId: activeTurnId,
   nextAction: action ?? (kind == null ? null : NextAction(kind: kind)),
@@ -28,6 +32,8 @@ CaseSummary summary(
 CaseDigest digest({
   String? debtor = 'Иванов П. А.',
   int submissions = 0,
+  int? planVersion,
+  int documents = 0,
   int appeals = 0,
   int missingData = 0,
   int readyToSubmit = 0,
@@ -37,6 +43,8 @@ CaseDigest digest({
 }) => CaseDigest(
   debtorShortName: debtor,
   submissions: submissions,
+  planVersion: planVersion,
+  documents: documents,
   counts: CaseCounts(
     appeals: appeals,
     missingData: missingData,

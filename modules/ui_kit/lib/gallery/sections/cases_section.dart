@@ -11,6 +11,7 @@ import 'package:ui_kit/cards/metric_strip.dart';
 import 'package:ui_kit/cards/now_card.dart';
 import 'package:ui_kit/cards/summary_card.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
+import 'package:ui_kit/lists/collapsible_section_header.dart';
 import 'package:ui_kit/lists/fact_list.dart';
 import 'package:ui_kit/lists/fact_row.dart';
 import 'package:ui_kit/lists/link_row.dart';
@@ -88,6 +89,35 @@ class CasesSection extends StatelessWidget {
             onTap: _noop,
             size: ButtonSize.md50,
           ),
+        ),
+      ),
+      const GallerySpecimen(
+        label:
+            'Завершённые (AG-0031) — CollapsibleSectionHeader и CaseCard '
+            'isMuted',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            CollapsibleSectionHeader(
+              title: 'Завершённые',
+              count: 2,
+              isExpanded: true,
+              onTap: _noop,
+            ),
+            CaseCard(
+              title: 'Задолженность взыскана',
+              subtitle: 'Кузнецов Р. М. · завершено 12 августа',
+              status: StatusPill(
+                label: 'Завершено',
+                tone: AlgStatusTone.inProgress,
+                size: StatusPillSize.s28,
+              ),
+              isCompact: true,
+              isMuted: true,
+              onTap: _noop,
+              onLongPress: _noop,
+            ),
+          ],
         ),
       ),
       const GallerySpecimen(

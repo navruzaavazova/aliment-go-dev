@@ -267,6 +267,9 @@ class SubmissionFormBloc
         SubmissionGoneFailure() => addUiCommand(
           const SubmissionFormFinishCommand(SubmissionGone()),
         ),
+        CaseArchivedFailure() => addUiCommand(
+          const SubmissionFormFinishCommand(SubmissionCaseArchived()),
+        ),
         // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
         UnauthorizedFailure(statusCode: 401) ||
         RequestCancelledFailure() => null,
@@ -309,6 +312,11 @@ class SubmissionFormBloc
         addUiCommand(const SubmissionFormFinishCommand(SubmissionCaseGone()));
       case SubmissionGoneFailure():
         addUiCommand(const SubmissionFormFinishCommand(SubmissionGone()));
+      // Завершили на другом устройстве (Д-112): тост и закрыть форму.
+      case CaseArchivedFailure():
+        addUiCommand(
+          const SubmissionFormFinishCommand(SubmissionCaseArchived()),
+        );
       // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
       case UnauthorizedFailure(statusCode: 401) || RequestCancelledFailure():
         break;

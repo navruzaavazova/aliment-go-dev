@@ -2,10 +2,14 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
 import 'package:cases/domain/entities/case_state.dart';
+import 'package:cases/domain/entities/cases_overview.dart';
 import 'package:cases/domain/entities/complaint_target.dart';
+import 'package:cases/domain/failures/case_hub_offline_failure.dart';
 import 'package:cases/domain/usecases/load_case_hub_use_case.dart';
 import 'package:cases/domain/usecases/load_cases_use_case.dart';
+import 'package:cases/domain/usecases/rename_case_use_case.dart';
 import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
+import 'package:cases/domain/usecases/set_case_archived_use_case.dart';
 import 'package:cases/domain/usecases/start_new_case_use_case.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -128,12 +132,49 @@ void main() {
       verifyNever(() => visitService.retainOnly(any()));
     });
 
-    test('ошибка списка — наверх как есть', () async {
+    test('нет сети и кэша нет — ошибка наверх как есть', () async {
       when(caseRepository.listCases).thenThrow(const NoConnectionFailure());
+      when(caseRepository.cachedCases).thenAnswer((_) async => null);
 
       final result = await useCase().call(const EmptyUseCaseParams());
 
       expect(result.failureValue(), isA<NoConnectionFailure>());
+    });
+
+    for (final (failure, reason) in <(AppFailure, CasesStaleReason)>[
+      (const NoConnectionFailure(), CasesStaleReason.offline),
+      (
+        const NetworkInfraFailure(statusCode: 503),
+        CasesStaleReason.serverError,
+      ),
+    ]) {
+      test(
+        '${failure.runtimeType} и есть кэш — список из кэша, $reason',
+        () async {
+          when(caseRepository.listCases).thenThrow(failure);
+          when(caseRepository.cachedCases).thenAnswer(
+            (_) async => [summary('a', kind: NextActionKind.missingData)],
+          );
+
+          final overview = (await useCase().call(const EmptyUseCaseParams()))
+              .successValue();
+
+          expect(overview.staleReason, reason);
+          expect(overview.cases.single.summary?.id, 'a');
+          // Кэш мог устареть — отметки по нему не чистятся.
+          verifyNever(() => visitService.retainOnly(any()));
+        },
+      );
+    }
+
+    test('4xx кэшем не прикрывается — ошибка наверх', () async {
+      when(caseRepository.listCases)
+          .thenThrow(const ServerFailure<String>(model: 'x', statusCode: 409));
+
+      final result = await useCase().call(const EmptyUseCaseParams());
+
+      expect(result.failureValue(), isA<ServerFailure<String>>());
+      verifyNever(caseRepository.cachedCases);
     });
   });
 
@@ -200,11 +241,13 @@ void main() {
           .thenAnswer((_) async => caseEntity());
       when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
           .thenThrow(const NoConnectionFailure());
+      when(() => caseRepository.cachedSummary(any()))
+          .thenAnswer((_) async => null);
       final hub = useCase();
 
       expect(
         (await hub.call('case-1')).failureValue(),
-        isA<NoConnectionFailure>(),
+        isA<CaseHubOfflineFailure>(),
       );
 
       when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
@@ -215,6 +258,23 @@ void main() {
       hub.forget();
       await hub.call('case-1');
       verify(() => caseRepository.getCase(caseId: 'case-1')).called(1);
+    });
+
+    test('нет сети — шапка из кэша списка (Д-104)', () async {
+      when(() => caseRepository.getCase(caseId: any(named: 'caseId')))
+          .thenThrow(const NoConnectionFailure());
+      when(() => planRepository.getPlan(caseId: any(named: 'caseId')))
+          .thenThrow(const NoConnectionFailure());
+      final cached = summary('case-1', kind: NextActionKind.missingData);
+      when(() => caseRepository.cachedSummary('case-1'))
+          .thenAnswer((_) async => cached);
+
+      final failure = (await useCase().call('case-1')).failureValue();
+
+      expect(
+        failure,
+        isA<CaseHubOfflineFailure>().having((f) => f.cached, 'cached', cached),
+      );
     });
   });
 
@@ -282,5 +342,61 @@ void main() {
 
       expect(result.successValue().step, isNull);
     });
+  });
+
+  group('RenameCaseUseCase (SPEC AG-0031 §2)', () {
+    setUpAll(() => registerFallbackValue(const CaseRename(null)));
+
+    Future<CasePatch> renameTo(String? title) async {
+      when(
+        () => caseRepository.updateCase(
+          caseId: any(named: 'caseId'),
+          patch: any(named: 'patch'),
+        ),
+      ).thenAnswer((_) async => caseEntity());
+
+      await RenameCaseUseCase(repository: caseRepository)
+          .call(RenameCaseParams(caseId: 'case-1', title: title));
+
+      return verify(
+            () => caseRepository.updateCase(
+              caseId: 'case-1',
+              patch: captureAny(named: 'patch'),
+            ),
+          ).captured.single
+          as CasePatch;
+    }
+
+    test('пробелы по краям обрезаются', () async {
+      expect(await renameTo('  Мой иск  '), const CaseRename('Мой иск'));
+    });
+
+    test('только пробелы — название из плана', () async {
+      expect(await renameTo('   '), const CaseRename(null));
+    });
+
+    test('«Вернуть название из плана» — null', () async {
+      expect(await renameTo(null), const CaseRename(null));
+    });
+  });
+
+  test('SetCaseArchivedUseCase — статус в патче', () async {
+    registerFallbackValue(const CaseArchive(isArchived: true));
+    when(
+      () => caseRepository.updateCase(
+        caseId: any(named: 'caseId'),
+        patch: any(named: 'patch'),
+      ),
+    ).thenAnswer((_) async => caseEntity());
+
+    await SetCaseArchivedUseCase(repository: caseRepository)
+        .call(const SetCaseArchivedParams(caseId: 'case-1', isArchived: false));
+
+    verify(
+      () => caseRepository.updateCase(
+        caseId: 'case-1',
+        patch: const CaseArchive(isArchived: false),
+      ),
+    ).called(1);
   });
 }

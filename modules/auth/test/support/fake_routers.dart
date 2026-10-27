@@ -12,6 +12,10 @@ class FakeStartRouter implements StartRouter {
 
   @override
   void goToHome(BuildContext context) => calls.add('home');
+
+  @override
+  void goToSessionExpired(BuildContext context, {required String? email}) =>
+      calls.add('expired:$email');
 }
 
 class FakeDisclaimerRouter implements DisclaimerRouter {
@@ -44,8 +48,10 @@ class FakeLoginRouter implements LoginRouter {
   @override
   void goBack(BuildContext context) => calls.add('back');
 
+  /// Вход удался: `home` или `resume` — вернуться, где кончилась сессия.
   @override
-  void goToHome(BuildContext context) => calls.add('home');
+  void goToHome(BuildContext context, {required bool resumesSession}) =>
+      calls.add(resumesSession ? 'resume' : 'home');
 
   @override
   void goToRegister(BuildContext context) => calls.add('register');

@@ -28,6 +28,14 @@ abstract interface class CaseHubRouter {
   /// Анкета дела — «Заполнить» (D68).
   void openIntake(BuildContext context);
 
+  /// «Мои подачи» дела — строка у завершённого дела (AG-0031). [turnId] —
+  /// ход плана: выход на S9 «в плане».
+  void openSubmissions(
+    BuildContext context, {
+    required String caseTitle,
+    String? turnId,
+  });
+
   /// «Назад» — на S2.
   void back(BuildContext context);
 

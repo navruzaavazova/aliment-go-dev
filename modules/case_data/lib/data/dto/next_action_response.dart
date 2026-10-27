@@ -9,7 +9,7 @@ part 'next_action_response.g.dart';
 /// `CaseSummary.next_action` — схема `NextAction` контракта (D68, D69).
 ///
 /// Enum — доменный, как у `CaseResponse`: значения те же.
-@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake)
 class NextActionResponse {
   const NextActionResponse({
     required this.kind,
@@ -54,4 +54,6 @@ class NextActionResponse {
   final int? elapsed;
 
   final int? documents;
+
+  Map<String, dynamic> toJson() => _$NextActionResponseToJson(this);
 }

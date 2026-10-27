@@ -43,6 +43,19 @@ final class DocumentMarkedToast extends DocumentToastCommand {
   final bool isDecision;
 }
 
+/// Поля дела стали только для чтения (AG-0031) — очистить их ввод
+/// на экране: текст живёт в контроллерах экрана, не в блоке.
+final class DocumentFieldsResetCommand extends DocumentCommand {
+  const DocumentFieldsResetCommand(this.fields);
+
+  final Set<String> fields;
+}
+
+/// Дело завершили на другом устройстве — поля не сохранились (Д-112).
+final class DocumentCaseArchivedToast extends DocumentToastCommand {
+  const DocumentCaseArchivedToast();
+}
+
 /// Сборка не удалась: нет сети, 5xx.
 final class DocumentBuildFailedToast extends DocumentToastCommand {
   const DocumentBuildFailedToast();

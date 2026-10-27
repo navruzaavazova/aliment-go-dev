@@ -1,5 +1,12 @@
+import 'dart:async';
+
+import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
 import 'package:cases/domain/fact_sections.dart';
+import 'package:cases/presentation/actions/case_actions_sheet.dart';
+import 'package:cases/presentation/actions/case_dialogs.dart';
+import 'package:cases/presentation/actions/rename/bloc/rename_case_bloc.dart';
+import 'package:cases/presentation/actions/rename/rename_case_sheet.dart';
 import 'package:cases/presentation/hub/bloc/case_hub_bloc.dart';
 import 'package:cases/presentation/hub/hub_texts.dart';
 import 'package:cases/presentation/widgets/case_state_pill.dart';
@@ -16,12 +23,20 @@ import 'package:ui_kit/ui_kit.dart';
 /// ошибка с «Повторить». История, «Что изменилось» и правка фактов —
 /// отдельные задачи.
 class CaseHubView extends StatelessWidget {
-  const CaseHubView({required this.router, super.key});
+  const CaseHubView({
+    required this.router,
+    required this.renameBloc,
+    super.key,
+  });
 
   final CaseHubRouter router;
 
-  void _onCommand(BuildContext context, CaseHubCommand command) {
-    final caseId = context.read<CaseHubBloc>().state.caseId;
+  /// Блок шита переименования — фабрика из `_screen.dart` (AG-0031).
+  final RenameCaseBloc Function(CaseSummary summary) renameBloc;
+
+  Future<void> _onCommand(BuildContext context, CaseHubCommand command) async {
+    final bloc = context.read<CaseHubBloc>();
+    final caseId = bloc.state.caseId;
 
     switch (command) {
       case CaseHubOpenPlanCommand(:final turnId):
@@ -41,7 +56,67 @@ class CaseHubView extends StatelessWidget {
         router.back(context);
       case CaseHubToCasesCommand():
         router.toCases(context);
+      case CaseHubShowActionsCommand(:final menu):
+        final action = await CaseActionsSheet.show(context, menu);
+        if (action != null && !bloc.isClosed) {
+          bloc.add(CaseHubActionChosen(action));
+        }
+      case CaseHubConfirmDeleteCommand(:final summary, :final details):
+        final isConfirmed = await CaseDialogs.confirmDelete(
+          context,
+          title: summary.displayTitle,
+          details: details,
+        );
+        if (isConfirmed && !bloc.isClosed) {
+          bloc.add(const CaseHubDeleteConfirmed());
+        }
+      case CaseHubConfirmArchiveCommand():
+        final isConfirmed = await CaseDialogs.confirmArchive(context);
+        if (isConfirmed && !bloc.isClosed) {
+          bloc.add(const CaseHubArchiveConfirmed());
+        }
+      case CaseHubOpenRenameCommand(:final summary):
+        final outcome = await RenameCaseSheet.show(
+          context,
+          createBloc: () => renameBloc(summary),
+        );
+        if (outcome != null && !bloc.isClosed) {
+          bloc.add(const CaseHubRefreshed());
+        }
+      case CaseHubOpenSubmissionsCommand(:final caseTitle, :final turnId):
+        router.openSubmissions(context, caseTitle: caseTitle, turnId: turnId);
+      case CaseHubActionToastCommand(:final toast, :final retry):
+        _actionToast(context, toast, retry, bloc).show(context);
     }
+  }
+
+  static Toast _actionToast(
+    BuildContext context,
+    CaseHubActionToast toast,
+    CaseHubEvent? retry,
+    CaseHubBloc bloc,
+  ) {
+    final locale = context.locale;
+    final isSuccess =
+        toast == CaseHubActionToast.archived ||
+        toast == CaseHubActionToast.restored;
+
+    return Toast(
+      icon: isSuccess ? AlgIcons.checkCircle : AlgIcons.error,
+      tone: isSuccess ? ToastTone.success : ToastTone.error,
+      text: switch (toast) {
+        CaseHubActionToast.archived => locale.caseArchivedToast,
+        CaseHubActionToast.restored => locale.caseRestoredToast,
+        CaseHubActionToast.archiveFailed => locale.caseArchiveFailed,
+        CaseHubActionToast.restoreFailed => locale.caseRestoreFailed,
+      },
+      actionLabel: retry == null ? null : locale.commonRetry,
+      onAction: retry == null
+          ? null
+          : () {
+              if (!bloc.isClosed) bloc.add(retry);
+            },
+    );
   }
 
   @override
@@ -49,12 +124,13 @@ class CaseHubView extends StatelessWidget {
     final bloc = context.read<CaseHubBloc>();
 
     return UiCommandsConsumer<CaseHubBloc, CaseHubCommand>(
-      listener: _onCommand,
+      listener: (context, command) => unawaited(_onCommand(context, command)),
       child: OnReturn(
         onReturn: () => bloc.add(const CaseHubRefreshed()),
         child: BlocBuilder<CaseHubBloc, CaseHubState>(
           builder: (context, state) {
             final data = state.data;
+            final cached = state.cachedHeader;
             final locale = context.locale;
 
             return Scaffold(
@@ -64,11 +140,30 @@ class CaseHubView extends StatelessWidget {
                   SafeArea(
                     bottom: false,
                     child: ScreenHeader(
-                      title: data?.title ?? locale.casesHubFallbackTitle,
-                      subtitle: data == null
-                          ? locale.casesTitle
-                          : _subtitle(context, data),
+                      title:
+                          data?.title ??
+                          cached?.displayTitle ??
+                          locale.casesHubFallbackTitle,
+                      subtitle: switch ((data, cached)) {
+                        (final data?, _) => _subtitle(context, data),
+                        // Без сети — должник из кэша списка (Д-104).
+                        (null, final cached?) =>
+                          cached.digest.debtorShortName ?? locale.casesTitle,
+                        (null, null) => locale.casesTitle,
+                      },
                       onLeadingTap: () => bloc.add(const CaseHubBackTapped()),
+                      // Только у показанного дела: на ошибке (`404` при
+                      // тихом перечитывании) `data` — от прошлой загрузки.
+                      trailing:
+                          state.phase != CaseHubPhase.ready ||
+                              data?.summary == null
+                          ? null
+                          : IconCircleButton(
+                              icon: AlgIcons.moreHoriz,
+                              onTap: () =>
+                                  bloc.add(const CaseHubActionsTapped()),
+                              semanticLabel: locale.casesHubActions,
+                            ),
                     ),
                   ),
                   Expanded(
@@ -78,6 +173,8 @@ class CaseHubView extends StatelessWidget {
                         error: state.error ?? CaseHubError.server,
                         onEvent: bloc.add,
                       ),
+                      CaseHubPhase.ready when data != null && data.isArchived =>
+                        _ArchivedHub(data: data, onEvent: bloc.add),
                       CaseHubPhase.ready when data != null => _Hub(
                         data: data,
                         expanded: state.expanded,
@@ -87,7 +184,13 @@ class CaseHubView extends StatelessWidget {
                     },
                   ),
                   if (state.phase == CaseHubPhase.ready && data != null)
-                    _MainAction(data: data, onEvent: bloc.add),
+                    if (data.isArchived)
+                      _RestoreAction(
+                        isLoading: state.isRestoring,
+                        onEvent: bloc.add,
+                      )
+                    else
+                      _MainAction(data: data, onEvent: bloc.add),
                 ],
               ),
             );
@@ -100,6 +203,15 @@ class CaseHubView extends StatelessWidget {
   static String _subtitle(BuildContext context, CaseHubData data) {
     final locale = context.locale;
     final plan = data.plan;
+    final archivedAt = data.archivedAt;
+    if (data.isArchived && archivedAt != null) {
+      final date = HubTexts.dayMonth(context, archivedAt.toLocal());
+      final debtor = data.summary?.digest.debtorShortName;
+
+      return debtor == null
+          ? locale.casesLineArchivedNoDebtor(date)
+          : locale.casesLineArchived(debtor, date);
+    }
 
     return switch (data.kind) {
       CaseHubKind.stop => locale.casesHubSubtitleStop,
@@ -428,6 +540,93 @@ class _Fact extends StatelessWidget {
       title: texts.title,
       summary: texts.summary,
       onTap: texts.entries.isEmpty ? null : toggle,
+    );
+  }
+}
+
+/// «Вернуть в работу» — `secondary md50` без диалога (SPEC AG-0031 §4).
+class _RestoreAction extends StatelessWidget {
+  const _RestoreAction({required this.isLoading, required this.onEvent});
+
+  final bool isLoading;
+  final ValueChanged<CaseHubEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) => StickyActionBar(
+    action: AppButton(
+      label: context.locale.caseActionsRestore,
+      onTap: () => onEvent(const CaseHubRestoreTapped()),
+      variant: ButtonVariant.secondary,
+      size: ButtonSize.md50,
+      leading: AlgIcons.replay,
+      isLoading: isLoading,
+    ),
+  );
+}
+
+/// S3 завершённого дела — только чтение (кадр `s3-closed`): баннер,
+/// сводка с пилюлей «Завершено», строки План · Документы · Мои подачи.
+/// «Истории» нет до S10 (Д-110), фактов и их правки — нет.
+class _ArchivedHub extends StatelessWidget {
+  const _ArchivedHub({required this.data, required this.onEvent});
+
+  final CaseHubData data;
+  final ValueChanged<CaseHubEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final facts = data.facts;
+    final plan = data.plan;
+    final documents = data.planDocumentCount;
+    final archivedAt = data.archivedAt;
+    final rows = <Widget>[
+      if (plan != null)
+        LinkRow(
+          title: locale.casesHubArchivedPlan(plan.version),
+          onTap: () => onEvent(const CaseHubPlanTapped()),
+        ),
+      if (documents > 0)
+        LinkRow(
+          title: locale.casesHubArchivedDocuments(documents),
+          onTap: () => onEvent(const CaseHubPlanTapped()),
+        ),
+      if (data.submissionCount > 0)
+        LinkRow(
+          title: locale.casesHubArchivedSubmissions(data.submissionCount),
+          onTap: () => onEvent(const CaseHubSubmissionsTapped()),
+        ),
+    ];
+
+    return ListView(
+      padding: AlgLayout.scrollPadding,
+      children: <Widget>[
+        if (archivedAt != null) ...<Widget>[
+          InfoBanner(
+            icon: AlgIcons.taskAlt,
+            tone: BannerTone.surface,
+            text: locale.casesArchivedBanner(
+              HubTexts.dayMonth(context, archivedAt.toLocal()),
+            ),
+          ),
+          const SizedBox(height: AlgLayout.screenGap),
+        ],
+        CaseSummaryCard(
+          title: facts.debtor?.fullName ?? locale.casesHubDebtorUnknown,
+          subtitle: HubTexts.debtorSubtitle(context, facts),
+          status: StatusPill(
+            label: locale.casesPillArchived,
+            tone: AlgStatusTone.inProgress,
+            size: StatusPillSize.s28,
+          ),
+          metric: HubTexts.debtValue(context, facts),
+          detail: HubTexts.enforcementValue(context, facts),
+        ),
+        if (rows.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AlgLayout.screenGap),
+          FactList(children: rows),
+        ],
+      ],
     );
   }
 }

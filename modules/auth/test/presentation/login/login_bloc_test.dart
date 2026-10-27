@@ -10,6 +10,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tokens/tokens.dart';
 
 import '../../support/commands.dart';
 import '../../support/fixtures.dart';
@@ -39,7 +40,7 @@ void main() {
 
   LoginBloc build() => LoginBloc(login: login);
 
-  void stubLogin(Result<AppFailure, void> result) =>
+  void stubLogin(Result<AppFailure, PreviousSession> result) =>
       when(() => login(any())).thenAnswer((_) async => result);
 
   group('ввод', () {
@@ -119,7 +120,7 @@ void main() {
 
     blocTest<LoginBloc, LoginState>(
       'успех: почта нормализована, команда на список дел',
-      setUp: () => stubLogin(const Result.success(null)),
+      setUp: () => stubLogin(const Result.success(PreviousSession.none)),
       build: build,
       seed: () => ready,
       act: (bloc) {
@@ -131,8 +132,50 @@ void main() {
         verify(
           () => login(LoginParams(email: testEmail, password: testPassword)),
         ).called(1);
-        expect(commands, <Matcher>[isA<LoginSucceededCommand>()]);
+        expect(commands, <Matcher>[
+          isA<LoginSucceededCommand>().having(
+            (c) => c.resumesSession,
+            'resumesSession',
+            isFalse,
+          ),
+        ]);
       },
+    );
+
+    blocTest<LoginBloc, LoginState>(
+      'тот же человек после 401 — команда вернуться, где был (D70)',
+      setUp: () => stubLogin(const Result.success(PreviousSession.resumed)),
+      build: build,
+      seed: () => ready,
+      act: (bloc) {
+        commands = recordCommands(bloc);
+        bloc.add(const LoginSubmittedEvent());
+      },
+      verify: (_) => expect(commands, <Matcher>[
+        isA<LoginSucceededCommand>().having(
+          (c) => c.resumesSession,
+          'resumesSession',
+          isTrue,
+        ),
+      ]),
+    );
+
+    blocTest<LoginBloc, LoginState>(
+      'другой аккаунт после 401 — на список дел',
+      setUp: () => stubLogin(const Result.success(PreviousSession.reset)),
+      build: build,
+      seed: () => ready,
+      act: (bloc) {
+        commands = recordCommands(bloc);
+        bloc.add(const LoginSubmittedEvent());
+      },
+      verify: (_) => expect(commands, <Matcher>[
+        isA<LoginSucceededCommand>().having(
+          (c) => c.resumesSession,
+          'resumesSession',
+          isFalse,
+        ),
+      ]),
     );
 
     blocTest<LoginBloc, LoginState>(
@@ -210,9 +253,11 @@ void main() {
     blocTest<LoginBloc, LoginState>(
       'двойной тап, пока вход в полёте, — один запрос',
       setUp: () {
-        final pending = Completer<Result<AppFailure, void>>();
+        final pending = Completer<Result<AppFailure, PreviousSession>>();
         when(() => login(any())).thenAnswer((_) => pending.future);
-        addTearDown(() => pending.complete(const Result.success(null)));
+        addTearDown(
+          () => pending.complete(const Result.success(PreviousSession.none)),
+        );
       },
       build: build,
       seed: () => ready,

@@ -328,6 +328,18 @@ class _PlanContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                // Д-111 (а): тот же баннер, что на S3.
+                if (data.archivedAt case final archivedAt?)
+                  InfoBanner(
+                    icon: AlgIcons.taskAlt,
+                    tone: BannerTone.surface,
+                    text: locale.casesArchivedBanner(
+                      AppDateFormat.dayMonth(
+                        archivedAt.toLocal(),
+                        Localizations.localeOf(context),
+                      ),
+                    ),
+                  ),
                 _Summary(data: data),
                 if (data.warnings.isNotEmpty) ...<Widget>[
                   SectionCaps(title: locale.planWarningsTitle),
@@ -340,9 +352,15 @@ class _PlanContent extends StatelessWidget {
                       icon: AlgIcons.help,
                       text: assumption,
                       tone: BannerTone.surface,
-                      actionLabel: locale.planAssumptionWrong,
-                      onAction: () =>
-                          onEvent(PlanAssumptionWrongTapped(assumption)),
+                      // У завершённого дела «Это не так» нет: S5 запустил бы
+                      // новый ход (Д-111).
+                      actionLabel: data.isArchived
+                          ? null
+                          : locale.planAssumptionWrong,
+                      onAction: data.isArchived
+                          ? null
+                          : () =>
+                                onEvent(PlanAssumptionWrongTapped(assumption)),
                     ),
                 ],
                 if (data.submissionsEntry case final entry?)
@@ -370,6 +388,7 @@ class _PlanContent extends StatelessWidget {
         KeyedSubtree(
           key: actionsKey,
           child: _PlanActions(
+            isArchived: data.isArchived,
             hasDocuments: data.hasDocuments,
             hasReady: hasReady,
             download: download,
@@ -613,6 +632,7 @@ class _Document extends StatelessWidget {
 /// изменилась» — S5 с прошлым текстом (D58).
 class _PlanActions extends StatelessWidget {
   const _PlanActions({
+    required this.isArchived,
     required this.hasDocuments,
     required this.hasReady,
     required this.download,
@@ -620,6 +640,8 @@ class _PlanActions extends StatelessWidget {
     required this.onEvent,
   });
 
+  /// Дело завершено — без «Ситуация изменилась» (Д-111); скачать можно.
+  final bool isArchived;
   final bool hasDocuments;
   final bool hasReady;
   final PlanDownloadTarget? download;
@@ -630,6 +652,22 @@ class _PlanActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.locale;
     void situationChanged() => onEvent(const PlanSituationChangedTapped());
+    // Архив собирается — loading; качается строка — кнопка неактивна.
+    final current = download;
+    final downloadAll = AppButton(
+      label: locale.planDownloadAll,
+      onTap: () => onEvent(PlanDownloadAllTapped(archiveName: archiveName)),
+      variant: ButtonVariant.primaryGlow,
+      leading: AlgIcons.download,
+      isLoading: current is PlanDownloadAll,
+      isEnabled: current is! PlanDownloadDocument,
+    );
+
+    if (isArchived) {
+      return hasDocuments && hasReady
+          ? StickyActionBar(action: downloadAll)
+          : const SizedBox.shrink();
+    }
 
     if (!hasDocuments || !hasReady) {
       return StickyActionBar(
@@ -643,23 +681,13 @@ class _PlanActions extends StatelessWidget {
       );
     }
 
-    // Архив собирается — loading; качается строка — кнопка неактивна.
-    final current = download;
-
     return StickyActionBar(
       companion: AppButton(
         label: locale.planSituationChanged,
         onTap: situationChanged,
         variant: ButtonVariant.secondary,
       ),
-      action: AppButton(
-        label: locale.planDownloadAll,
-        onTap: () => onEvent(PlanDownloadAllTapped(archiveName: archiveName)),
-        variant: ButtonVariant.primaryGlow,
-        leading: AlgIcons.download,
-        isLoading: current is PlanDownloadAll,
-        isEnabled: current is! PlanDownloadDocument,
-      ),
+      action: downloadAll,
     );
   }
 }
@@ -714,8 +742,13 @@ class _StopContent extends StatelessWidget {
                     text: texts.reason,
                     primaryLabel: locale.planStopFindLawyer,
                     onPrimary: () => onEvent(const PlanFindLawyerTapped()),
-                    secondaryLabel: locale.planStopEditAnswer,
-                    onSecondary: () => onEvent(const PlanEditAnswerTapped()),
+                    // Завершённое дело — без «Изменить ответ» (Д-111).
+                    secondaryLabel: stop.archivedAt == null
+                        ? locale.planStopEditAnswer
+                        : null,
+                    onSecondary: stop.archivedAt == null
+                        ? () => onEvent(const PlanEditAnswerTapped())
+                        : null,
                   ),
                   ExplanationCard(
                     title: locale.planStopWhyTitle,

@@ -36,6 +36,22 @@ NextActionResponse _$NextActionResponseFromJson(Map<String, dynamic> json) =>
       documents: (json['documents'] as num?)?.toInt(),
     );
 
+Map<String, dynamic> _$NextActionResponseToJson(NextActionResponse instance) =>
+    <String, dynamic>{
+      'kind': _$NextActionKindEnumMap[instance.kind]!,
+      'turn_id': instance.turnId,
+      'submission_id': instance.submissionId,
+      'exit_reason': _$ExitReasonEnumMap[instance.exitReason],
+      'response_at': const DateOnlyNullableJson().toJson(instance.responseAt),
+      'template_id': instance.templateId,
+      'in_plan': instance.inPlan,
+      'due_at': const DateOnlyNullableJson().toJson(instance.dueAt),
+      'deadline_kind': _$TrackDeadlineKindEnumMap[instance.deadlineKind],
+      'deadline_total': instance.deadlineTotal,
+      'elapsed': instance.elapsed,
+      'documents': instance.documents,
+    };
+
 const _$NextActionKindEnumMap = {
   NextActionKind.responseOverdue: 'response_overdue',
   NextActionKind.appealRunning: 'appeal_running',

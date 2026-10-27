@@ -479,6 +479,39 @@ void main() {
       verify(() => logger.error(any(), any(), message: any(named: 'message')))
           .called(1);
     });
+
+    test(
+      '409 case_archived — deferred(server) с делом, черновик цел (AG-0031)',
+      () async {
+        await saveWithCase();
+        whenPatch().thenThrow(const CaseArchivedFailure());
+
+        final reported = service.outcomes.first;
+        const deferred = SyncDeferred(
+          reason: SyncDeferReason.server,
+          caseId: caseId,
+          caseTitle: caseTitle,
+        );
+
+        expect(await service.sync(), deferred);
+        expect(await reported, deferred);
+        expect(await draftRepository.read(), isNotNull);
+
+        final (_, sync) = (await draftRepository.readForSync())!;
+        expect(sync.caseId, caseId);
+        expect(sync.hasPendingChanges, isTrue);
+        verify(
+          () => caseRepository.patchFacts(
+            caseId: caseId,
+            patch: any(named: 'patch'),
+          ),
+        ).called(1);
+        // Не наш баг, а обычный «не ушло» — в ленту info, не error.
+        verifyNever(
+          () => logger.error(any(), any(), message: any(named: 'message')),
+        );
+      },
+    );
   });
 
   group('Имя дела (D50)', () {
@@ -776,6 +809,48 @@ void main() {
         expect((await service.status())?.step, number, reason: step.name);
         await draftRepository.clear();
       }
+    });
+
+    test('forget — черновик удалённого дела стёрт (AG-0031)', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(finished);
+      await service.sync();
+
+      await service.forget(caseId);
+
+      expect(await service.status(), isNull);
+    });
+
+    test('forget — черновик другого дела не трогается', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(finished);
+      await service.sync();
+
+      await service.forget('other-case');
+
+      expect((await service.status())?.caseId, caseId);
+    });
+
+    test('discard — анкета без дела стёрта (Д-107)', () async {
+      await draftRepository.save(draft);
+
+      expect(await service.discard(), isNull);
+
+      expect(await service.status(), isNull);
+    });
+
+    test('discard во время POST — черновик цел, case_id наружу', () async {
+      final created = Completer<Case>();
+      whenCreate().thenAnswer((_) => created.future);
+      await draftRepository.save(draft);
+      final sending = service.sync();
+
+      final discarding = service.discard();
+      created.complete(caseWith(caseId));
+      await sending;
+
+      expect(await discarding, caseId);
+      expect((await service.status())?.caseId, caseId);
     });
 
     test('status — черновика нет: null', () async {

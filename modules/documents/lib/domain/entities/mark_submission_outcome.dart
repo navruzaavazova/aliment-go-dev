@@ -29,3 +29,12 @@ final class SubmissionMarkCaseGone extends MarkSubmissionOutcome {
   @override
   List<Object?> get props => const [];
 }
+
+/// Дело завершили на другом устройстве (Д-112) — S9 перечитывается
+/// и открывается только для чтения.
+final class SubmissionMarkCaseArchived extends MarkSubmissionOutcome {
+  const SubmissionMarkCaseArchived();
+
+  @override
+  List<Object?> get props => const [];
+}

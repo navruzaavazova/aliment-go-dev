@@ -10,10 +10,18 @@ import 'package:ui_kit/ui_kit.dart';
 /// события экрана по `id` подачи. Подача без `id` (черновик анкеты до
 /// сервера) не нажимается: правка и выход ей недоступны.
 class SubmissionTile extends StatelessWidget {
-  const SubmissionTile({required this.item, required this.onEvent, super.key});
+  const SubmissionTile({
+    required this.item,
+    required this.onEvent,
+    this.isReadOnly = false,
+    super.key,
+  });
 
   final SubmissionItem item;
   final ValueChanged<MySubmissionsEvent> onEvent;
+
+  /// Дело завершено — карточка не открывает правку (AG-0031, Д-111).
+  final bool isReadOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +29,7 @@ class SubmissionTile extends StatelessWidget {
     final view = SubmissionCardMapper(
       locale,
       Localizations.localeOf(context),
-    ).map(item);
+    ).map(item, isReadOnly: isReadOnly);
     final id = item.submission.id;
     final status = view.status;
     final exitText = view.exitText;
@@ -72,7 +80,9 @@ class SubmissionTile extends StatelessWidget {
         ),
       },
       hasErrorBorder: view.hasErrorBorder,
-      onTap: item.canEdit ? () => send(MySubmissionsCardTapped.new) : null,
+      onTap: item.canEdit && !isReadOnly
+          ? () => send(MySubmissionsCardTapped.new)
+          : null,
     );
   }
 }

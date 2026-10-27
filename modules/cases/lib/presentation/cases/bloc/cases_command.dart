@@ -69,3 +69,67 @@ final class CasesToastCommand extends CasesCommand {
 
   final CasesToast toast;
 }
+
+/// Список — из кэша (Д-104): тост с «Повторить». Без сети —
+/// `neutral wifi_off`, при `5xx` — `error`.
+final class CasesStaleToastCommand extends CasesCommand {
+  const CasesStaleToastCommand(this.reason);
+
+  final CasesStaleReason reason;
+}
+
+/// Шит «Действия с делом» (AG-0031).
+final class CasesShowActionsCommand extends CasesCommand {
+  const CasesShowActionsCommand(this.menu, {this.summary, this.draftStep});
+
+  final CaseActionsMenu menu;
+  final CaseSummary? summary;
+  final int? draftStep;
+}
+
+/// Диалог удаления: дела — [summary], анкеты без дела — `null`.
+final class CasesConfirmDeleteCommand extends CasesCommand {
+  const CasesConfirmDeleteCommand(this.removal, this.details, {this.summary});
+
+  final CaseRemoval removal;
+  final RemovalDetails details;
+  final CaseSummary? summary;
+}
+
+final class CasesConfirmArchiveCommand extends CasesCommand {
+  const CasesConfirmArchiveCommand(this.caseId);
+
+  final String caseId;
+}
+
+/// Шит «Название дела».
+final class CasesOpenRenameCommand extends CasesCommand {
+  const CasesOpenRenameCommand(this.summary);
+
+  final CaseSummary summary;
+}
+
+/// `Toast neutral` «Дело удалено · Отменить», 5 с (SPEC §3).
+final class CasesRemovalToastCommand extends CasesCommand {
+  const CasesRemovalToastCommand(this.removal);
+
+  final CaseRemoval removal;
+}
+
+/// Итоги действий с делом (SPEC AG-0031 §3–4, Д-109).
+enum CasesActionToast {
+  archived,
+  restored,
+  archiveFailed,
+  restoreFailed,
+  deleteFailed,
+}
+
+final class CasesActionToastCommand extends CasesCommand {
+  const CasesActionToastCommand(this.toast, {this.retry});
+
+  final CasesActionToast toast;
+
+  /// «Повторить»; `null` — без действия.
+  final CasesEvent? retry;
+}

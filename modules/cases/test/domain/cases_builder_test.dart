@@ -101,4 +101,69 @@ void main() {
       {'a': false, 'b': true},
     );
   });
+
+  group('завершённые (AG-0031)', () {
+    CaseSummary archived(String id, DateTime at) => summary(
+      id,
+      status: CaseStatus.archived,
+      archivedAt: at,
+      kind: NextActionKind.responseOverdue,
+    );
+
+    test('отдельно, новые сверху; вне «Сейчас» и списка в работе', () {
+      final overview = build([
+        summary('a', kind: NextActionKind.missingData),
+        archived('old', DateTime(2026, 9)),
+        archived('new', DateTime(2026, 10)),
+      ]);
+
+      expect(overview.cases.map((item) => item.summary?.id), ['a']);
+      expect(overview.archived.map((item) => item.id), ['new', 'old']);
+      expect(overview.now.top?.summary.id, 'a');
+      expect(overview.isOnlyArchived, isFalse);
+    });
+
+    test('только завершённые — не пусто, а Д-105', () {
+      final overview = build([archived('x', DateTime(2026, 10))]);
+
+      expect(overview.isEmpty, isFalse);
+      expect(overview.isOnlyArchived, isTrue);
+      expect(overview.now.top, isNull);
+    });
+  });
+
+  group('without — ждут удаления (AG-0031)', () {
+    test('дело скрыто, «Сейчас» пересчитан, порядок сохранён', () {
+      final overview = build([
+        summary('a', kind: NextActionKind.responseOverdue),
+        summary('b', kind: NextActionKind.missingData),
+        summary('c'),
+      ]);
+
+      final shown = overview.without(caseIds: {'a'});
+
+      expect(shown.cases.map((item) => item.summary?.id), ['b', 'c']);
+      expect(shown.now.top?.summary.id, 'b');
+    });
+
+    test('анкета без дела скрыта; завершённое — тоже по id', () {
+      final archivedCase = summary(
+        'x',
+        status: CaseStatus.archived,
+        archivedAt: DateTime(2026, 10),
+      );
+      const draft = LocalIntakeDraft(finished: false, step: 3);
+      final overview = build([archivedCase], draft: draft);
+
+      final shown = overview.without(caseIds: {'x'}, localDraft: true);
+
+      expect(shown.isEmpty, isTrue);
+    });
+
+    test('скрывать нечего — тот же объект', () {
+      final overview = build([summary('a')]);
+
+      expect(identical(overview.without(), overview), isTrue);
+    });
+  });
 }

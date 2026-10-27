@@ -10,19 +10,39 @@ import 'package:flutter/widgets.dart';
 class LoginScreen extends StatelessWidget {
   const LoginScreen({
     required this.router,
+    this.initialEmail,
+    this.isSessionExpired = false,
     this.module = const AuthDiModule(),
     super.key,
   });
 
   final LoginRouter router;
+
+  /// Почта, подставленная в поле: после 401 — аккаунт истёкшей сессии
+  /// (SPEC AG-0031 §5). Пароль всегда пуст.
+  final String? initialEmail;
+
+  /// На вход увела истёкшая сессия — при открытии тост «Сеанс закончился».
+  final bool isSessionExpired;
+
   final AuthDiModule module;
 
   @override
   Widget build(BuildContext context) => DiScopeWidget<AuthDiModule>(
     module: module,
     builder: (context, module) => BlocProvider<LoginBloc>(
-      create: (_) => module.get<LoginBloc>(),
-      child: LoginView(router: router),
+      create: (_) {
+        final bloc = module.get<LoginBloc>();
+        final email = initialEmail;
+        if (email != null) bloc.add(LoginEmailChangedEvent(email));
+
+        return bloc;
+      },
+      child: LoginView(
+        router: router,
+        initialEmail: initialEmail,
+        isSessionExpired: isSessionExpired,
+      ),
     ),
   );
 }

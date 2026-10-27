@@ -42,7 +42,7 @@ abstract final class CaseHubBuilder {
 
     return CaseHubData(
       caseId: caseEntity.id,
-      title: caseEntity.title,
+      title: caseEntity.displayTitle,
       kind: kind,
       facts: caseEntity.facts,
       updatedAt: caseEntity.updatedAt,
@@ -55,6 +55,7 @@ abstract final class CaseHubBuilder {
       stopTurnId: stopTurnId,
       activeTurnId: caseEntity.activeTurnId,
       canFillIntake: hasUnfinishedDraft,
+      summary: caseEntity.summary,
     );
   }
 

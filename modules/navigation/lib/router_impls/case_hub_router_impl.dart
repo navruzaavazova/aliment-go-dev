@@ -54,6 +54,17 @@ class CaseHubRouterImpl implements CaseHubRouter {
       unawaited(context.router.push(const IntakeFlowRoute()));
 
   @override
+  void openSubmissions(
+    BuildContext context, {
+    required String caseTitle,
+    String? turnId,
+  }) => unawaited(
+    context.router.push(
+      MySubmissionsRoute(caseId: caseId, caseTitle: caseTitle, turnId: turnId),
+    ),
+  );
+
+  @override
   void back(BuildContext context) => unawaited(context.router.maybePop());
 
   @override

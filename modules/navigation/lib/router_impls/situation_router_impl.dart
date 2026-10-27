@@ -13,6 +13,16 @@ class SituationRouterImpl implements SituationRouter {
   @override
   void goBack(BuildContext context) => unawaited(context.router.maybePop());
 
+  /// Как «к делу» с S6 и S7: экраны под S5 (S8, S3) могли остаться
+  /// «в работе» — стек собирается заново.
+  @override
+  void openCase(BuildContext context, {required String caseId}) => unawaited(
+    context.router.root.replaceAll(<PageRouteInfo>[
+      const CasesRoute(),
+      CaseHubRoute(caseId: caseId),
+    ]),
+  );
+
   /// Ход запущен — стек схлопывается до `[список дел, S6]`: анкета и S5
   /// снимаются, «назад» с S6 не ведёт в пустую ситуацию (текст уже в деле).
   @override

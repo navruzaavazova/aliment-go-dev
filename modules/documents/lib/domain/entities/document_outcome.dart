@@ -14,14 +14,19 @@ sealed class DocumentOutcome extends Equatable {
     this.passport, {
     required this.item,
     required this.caseTitle,
+    this.isArchived = false,
   });
 
   final DocumentPassport passport;
   final CatalogItem item;
   final String caseTitle;
 
+  /// Дело завершено — S9 только для чтения (AG-0031, Д-111): собрать
+  /// и скачать можно, отметить и дозаполнить дело — нет.
+  final bool isArchived;
+
   @override
-  List<Object?> get props => [passport, item, caseTitle];
+  List<Object?> get props => [passport, item, caseTitle, isArchived];
 }
 
 /// Шаблона нет: в каталоге `has_template: false` или рендер ответил `409`.
@@ -30,6 +35,7 @@ final class DocumentWaiting extends DocumentOutcome {
     super.passport, {
     required super.item,
     required super.caseTitle,
+    super.isArchived,
   });
 }
 
@@ -44,13 +50,21 @@ final class DocumentNeedsFields extends DocumentOutcome {
     required super.caseTitle,
     required this.fields,
     this.regionSite,
+    super.isArchived,
   });
 
   final List<MissingField> fields;
   final Uri? regionSite;
 
   @override
-  List<Object?> get props => [passport, item, caseTitle, fields, regionSite];
+  List<Object?> get props => [
+    passport,
+    item,
+    caseTitle,
+    isArchived,
+    fields,
+    regionSite,
+  ];
 }
 
 /// Документ собран: ссылка на файл. [submission] — подача по плану
@@ -64,6 +78,7 @@ final class DocumentRendered extends DocumentOutcome {
     required this.file,
     this.submission,
     this.track,
+    super.isArchived,
   });
 
   final DocumentFile file;
@@ -75,6 +90,7 @@ final class DocumentRendered extends DocumentOutcome {
     passport,
     item,
     caseTitle,
+    isArchived,
     file,
     submission,
     track,

@@ -27,7 +27,7 @@ class CaseCardMapper {
     final deadline = isFull ? _deadline(summary, state) : null;
 
     return CaseCardView(
-      title: summary?.title ?? _locale.casesDraftTitle,
+      title: summary?.displayTitle ?? _locale.casesDraftTitle,
       eyebrow: item.isTransferred ? _locale.casesGuestMark : null,
       subtitle: _withDebtor(
         digest?.debtorShortName,

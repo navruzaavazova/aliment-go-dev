@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:case_data/data/data_source/turns_remote_data_source.dart';
+import 'package:case_data/data/mapper/case_conflict_mapper.dart';
 import 'package:case_data/data/mapper/turn_input_mapper.dart';
 import 'package:case_data/data/mapper/turn_mapper.dart';
 import 'package:case_data/domain/entities/turn.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_snapshot.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
-import 'package:case_data/domain/failures/turn_in_progress_failure.dart';
 import 'package:case_data/domain/failures/turn_not_cancellable_failure.dart';
 import 'package:case_data/domain/failures/turn_not_found_failure.dart';
 import 'package:case_data/domain/repository_interfaces/turn_repository.dart';
@@ -29,9 +29,7 @@ class TurnRepositoryImpl implements TurnRepository {
 
   static const _conflict = 409;
   static const _notFound = 404;
-  static const _turnInProgress = 'turn_in_progress';
   static const _turnNotCancellable = 'turn_not_cancellable';
-  static const _turnIdKey = 'turn_id';
   static const _statusKey = 'status';
 
   @override
@@ -51,17 +49,9 @@ class TurnRepositoryImpl implements TurnRepository {
 
       return response.turnId;
     } on ServerFailure<ServerError> catch (failure) {
-      final turnId = failure.model.details[_turnIdKey];
-
-      // 409 без кода или без `turn_id` — не «ход идёт», а сбой:
-      // вести на поллинг нечего.
-      if (failure.statusCode == _conflict &&
-          failure.model.code == _turnInProgress &&
-          turnId is String) {
-        throw TurnInProgressFailure(turnId: turnId);
-      }
-
-      rethrow;
+      // `turn_in_progress` — на поллинг того хода; `case_archived` — дело
+      // завершили (AG-0031). 409 без кода или без `turn_id` — сбой.
+      throw failure.toCaseConflict() ?? failure;
     }
   }
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/buttons/app_button.dart';
 import 'package:ui_kit/cards/glass_panel.dart';
 import 'package:ui_kit/feedback/alert_card.dart';
+import 'package:ui_kit/feedback/confirm_details_list.dart';
 import 'package:ui_kit/feedback/confirm_dialog.dart';
 import 'package:ui_kit/feedback/empty_state.dart';
 import 'package:ui_kit/feedback/info_banner.dart';
@@ -10,6 +12,7 @@ import 'package:ui_kit/feedback/toast.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
 import 'package:ui_kit/lists/doc_row.dart';
 import 'package:ui_kit/lists/section_caps.dart';
+import 'package:ui_kit/sheets/action_menu_sheet.dart';
 import 'package:ui_kit/sheets/action_sheet.dart';
 import 'package:ui_kit/sheets/option_sheet.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
@@ -168,6 +171,82 @@ class FeedbackSection extends StatelessWidget {
       ),
       const GallerySpecimen(
         label:
+            'ActionMenuSheet — «Действия с делом» (AG-0031): неактивный пункт '
+            'с подписью, деструктивный последним',
+        child: ActionMenuSheet<int>(
+          title: 'Пристав бездействует',
+          message: 'Иванов П. А.',
+          items: <ActionMenuItem<int>>[
+            ActionMenuItem<int>(
+              value: 0,
+              icon: AlgIcons.edit,
+              label: 'Переименовать',
+            ),
+            ActionMenuItem<int>(
+              value: 1,
+              icon: AlgIcons.taskAlt,
+              label: 'Завершить дело',
+              isEnabled: false,
+              hint: 'Дождитесь, пока соберём план',
+            ),
+            ActionMenuItem<int>(
+              value: 2,
+              icon: AlgIcons.delete,
+              label: 'Удалить дело',
+              isDestructive: true,
+            ),
+          ],
+          onSelected: _noopInt,
+          onClose: _noop,
+          closeSemanticsLabel: 'Закрыть',
+        ),
+      ),
+      const GallerySpecimen(
+        label:
+            'ConfirmDialog вопрос — «Удалить дело?» (AG-0031): плашка, сноска, '
+            'destructive и «Отмена»',
+        child: ConfirmDialog(
+          title: 'Удалить дело?',
+          message:
+              '«Пристав бездействует» удалится вместе со всем, что в нём есть. '
+              'Сроки перестанем считать, напоминаний не будет.',
+          details: ConfirmDetailsList(
+            rows: <(IconData, String)>[
+              (AlgIcons.description, 'План, версия 2'),
+              (AlgIcons.folder, '14 документов'),
+              (AlgIcons.schedule, '5 подач и их сроки'),
+              (AlgIcons.history, 'История и факты дела'),
+            ],
+          ),
+          footnote: 'Скачанные .docx на телефоне останутся.',
+          actionLabel: 'Удалить',
+          actionVariant: ButtonVariant.destructive,
+          onAction: _noop,
+          secondaryLabel: 'Отмена',
+          onSecondary: _noop,
+          secondaryStyle: ConfirmSecondaryStyle.cancel,
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'ConfirmDialog вопрос — «Завершить дело?»: два абзаца, primary',
+        child: ConfirmDialog(
+          title: 'Завершить дело?',
+          message:
+              'Отметьте, если взыскание закончилось: долг погашен, ребёнок '
+              'вырос или вы договорились. Дело уйдёт в «Завершённые».',
+          secondaryMessage:
+              'План, документы и история сохранятся. Сроки и напоминания '
+              'остановим. Вернуть в работу можно в любой момент.',
+          actionLabel: 'Завершить',
+          actionVariant: ButtonVariant.primary,
+          onAction: _noop,
+          secondaryLabel: 'Отмена',
+          onSecondary: _noop,
+          secondaryStyle: ConfirmSecondaryStyle.cancel,
+        ),
+      ),
+      const GallerySpecimen(
+        label:
             'ActionSheet — выбор из двух путей: «Готово N из M» на S8 '
             '(AG-0017)',
         child: ActionSheet(
@@ -218,14 +297,14 @@ class FeedbackSection extends StatelessWidget {
         child: EmptyState(title: 'Ничего не нашли'),
       ),
       const GallerySpecimen(
-        label: 'EmptyKind.offline: второе действие',
+        label: 'EmptyKind.offline: второе действие — выход к делу',
         child: EmptyState(
           illustration: EmptyKind.offline,
-          title: 'Нет соединения',
-          text: 'Проверьте интернет и повторите.',
+          title: 'Не удалось загрузить план',
+          text: 'Попробуйте ещё раз через минуту.',
           actionLabel: 'Повторить',
           onAction: _noop,
-          secondaryLabel: 'Открыть сохранённые',
+          secondaryLabel: 'Вернуться к делу',
           onSecondary: _noop,
         ),
       ),

@@ -12,6 +12,8 @@ class CaseDigest extends Equatable {
   const CaseDigest({
     required this.submissions,
     required this.counts,
+    this.planVersion,
+    this.documents = 0,
     this.debtorShortName,
     this.nearestReply,
     this.factsUpdatedAt,
@@ -26,6 +28,12 @@ class CaseDigest extends Equatable {
   /// Сколько подач в деле.
   final int submissions;
 
+  /// Версия текущего плана; `null` — плана нет (AG-0031, плашка удаления).
+  final int? planVersion;
+
+  /// Документы текущего плана (AG-0031, плашка удаления).
+  final int documents;
+
   final CaseCounts counts;
 
   /// `null` — подач `waiting` и `check` нет (в том числе все «в пути»).
@@ -38,6 +46,8 @@ class CaseDigest extends Equatable {
   List<Object?> get props => [
     debtorShortName,
     submissions,
+    planVersion,
+    documents,
     counts,
     nearestReply,
     factsUpdatedAt,

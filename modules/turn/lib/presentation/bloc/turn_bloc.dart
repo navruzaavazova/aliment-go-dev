@@ -275,6 +275,8 @@ class TurnBloc extends BaseBloc<TurnEvent, TurnState>
       // Хода или дела нет — на экране ждать больше нечего.
       case TurnNotFoundFailure():
         addUiCommand(const TurnOpenCaseCommand());
+      case CaseArchivedFailure():
+        addUiCommand(const TurnCaseArchivedCommand());
       default:
         addUiCommand(const TurnSomethingWentWrongCommand());
     }

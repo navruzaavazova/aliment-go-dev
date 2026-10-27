@@ -490,17 +490,17 @@ void main() {
         tester,
         EmptyState(
           illustration: EmptyKind.offline,
-          title: 'Нет соединения',
-          text: 'Проверьте интернет и повторите.',
+          title: 'Не удалось загрузить план',
+          text: 'Попробуйте ещё раз через минуту.',
           actionLabel: 'Повторить',
           onAction: () => primary++,
-          secondaryLabel: 'Открыть сохранённые',
+          secondaryLabel: 'Вернуться к делу',
           onSecondary: () => secondary++,
         ),
       );
 
       await tester.tap(find.text('Повторить'));
-      await tester.tap(find.text('Открыть сохранённые'));
+      await tester.tap(find.text('Вернуться к делу'));
 
       expect(<int>[primary, secondary], <int>[1, 1]);
     });

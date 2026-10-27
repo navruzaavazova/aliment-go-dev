@@ -134,6 +134,47 @@ void main() {
     expect((outcome as DocumentRendered).file, DocumentFixture.file);
   });
 
+  group('завершённое дело — только чтение (AG-0031)', () {
+    void whenStatus(CaseStatus status) => when(
+      () => caseRepository.getCase(caseId: target.caseId),
+    ).thenAnswer((_) async => DocumentFixture.caseEntity(status: status));
+
+    test('missing_fields и ready — isArchived', () async {
+      whenStatus(CaseStatus.archived);
+      whenRender().thenAnswer(
+        (_) async =>
+            RenderedDocumentMissingFields(DocumentFixture.arrestFields),
+      );
+      expect((await load() as DocumentNeedsFields).isArchived, isTrue);
+
+      whenRender().thenAnswer(
+        (_) async => RenderedDocumentReady(
+          documentId: DocumentFixture.documentId,
+          file: DocumentFixture.link,
+        ),
+      );
+      expect((await load() as DocumentRendered).isArchived, isTrue);
+    });
+
+    test('шаблон готовится — isArchived', () async {
+      whenStatus(CaseStatus.archived);
+      when(() => catalogRepository.get(ensureIds: {target.templateId}))
+          .thenAnswer((_) async => DocumentFixture.catalog(hasTemplate: false));
+
+      expect((await load() as DocumentWaiting).isArchived, isTrue);
+    });
+
+    test('незнакомый статус — в работе', () async {
+      whenStatus(CaseStatus.unknown);
+      whenRender().thenAnswer(
+        (_) async =>
+            RenderedDocumentMissingFields(DocumentFixture.arrestFields),
+      );
+
+      expect((await load() as DocumentNeedsFields).isArchived, isFalse);
+    });
+  });
+
   test('409 template_unavailable — ожидание: каталог устарел', () async {
     whenRender().thenThrow(const TemplateUnavailableFailure());
 

@@ -35,3 +35,12 @@ final class SituationNoConnectionCommand extends SituationCommand {
 final class SituationSomethingWentWrongCommand extends SituationCommand {
   const SituationSomethingWentWrongCommand();
 }
+
+/// Дело завершили на другом устройстве (`409 case_archived`, Д-112):
+/// тост и к делу [caseId] — оно откроется только для чтения. Черновик S5
+/// остаётся.
+final class SituationCaseArchivedCommand extends SituationCommand {
+  const SituationCaseArchivedCommand(this.caseId);
+
+  final String caseId;
+}

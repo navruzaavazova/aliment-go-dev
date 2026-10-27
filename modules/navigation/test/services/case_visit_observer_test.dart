@@ -29,6 +29,9 @@ class _RecordingVisits implements CaseVisitService {
 
   @override
   Future<void> clearTransferred(String caseId) async => cleared.add(caseId);
+
+  @override
+  Future<void> forget(String caseId) async {}
 }
 
 class _FakePendingCase implements PendingCaseService {

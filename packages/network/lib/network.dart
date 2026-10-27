@@ -9,6 +9,7 @@ library;
 export 'package:dio/dio.dart';
 
 export 'src/accept_language_interceptor.dart';
+export 'src/contract_version_interceptor.dart';
 export 'src/data_parser.dart';
 export 'src/dio_factory.dart';
 export 'src/extended_error.dart';

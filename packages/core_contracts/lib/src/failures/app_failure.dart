@@ -64,6 +64,16 @@ class UnauthorizedFailure extends NetworkFailure {
   });
 }
 
+/// 426 `upgrade_required`: версия контракта приложения ниже минимума
+/// сервера (D70). Разбирает блок обновления поверх всего приложения —
+/// экрану показывать нечего, его всё равно не видно.
+class UpgradeRequiredFailure extends NetworkFailure {
+  const UpgradeRequiredFailure({
+    super.statusCode = 426,
+    super.message = 'Upgrade required',
+  });
+}
+
 /// Нет соединения: connection error или таймаут.
 class NoConnectionFailure extends AppFailure {
   const NoConnectionFailure({super.message = 'No connection'});

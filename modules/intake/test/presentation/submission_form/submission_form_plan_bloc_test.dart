@@ -375,6 +375,26 @@ void main() {
       await bloc.close();
     });
 
+    test(
+      '409 case_archived — закрыть с итогом «дело завершено» (Д-112)',
+      () async {
+        stubAdd(const Result.failure(CaseArchivedFailure()));
+        final bloc = build();
+        final commands = recordCommands(bloc);
+
+        bloc.add(const SubmissionFormSaveTappedEvent());
+        await settle();
+
+        expect(
+          (commands.single as SubmissionFormFinishCommand).result,
+          const SubmissionCaseArchived(),
+        );
+        expect(bloc.state.isSaving, isFalse);
+        verify(() => addSubmission(any())).called(1);
+        await bloc.close();
+      },
+    );
+
     test('сеть — тост с «Повторить», введённое на месте', () async {
       stubAdd(const Result.failure(NoConnectionFailure()));
       final bloc = build();

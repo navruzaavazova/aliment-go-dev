@@ -91,7 +91,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     result.fold(
       onSuccess: (outcome) => switch (outcome) {
         DocumentWaiting(:final passport, :final item, :final caseTitle) => emit(
-          state.copyWith(
+          _readOnlyOf(outcome).copyWith(
             phase: DocumentPhase.wait,
             passport: passport,
             item: item,
@@ -106,7 +106,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
           :final regionSite,
         ) =>
           emit(
-            state.copyWith(
+            _readOnlyOf(outcome).copyWith(
               phase: DocumentPhase.fill,
               passport: passport,
               item: item,
@@ -124,7 +124,7 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
           :final track,
         ) =>
           emit(
-            state
+            _readOnlyOf(outcome)
                 .copyWith(passport: passport, item: item, caseTitle: caseTitle)
                 .withFile(file)
                 .withSubmission(submission, due: track?.dueAt),
@@ -195,7 +195,11 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     emit(state.copyWith(phase: DocumentPhase.building, problems: const {}));
 
     final regular = DocumentFields.values(fields, texts, transient: false);
-    final changes = DocumentFields.diff(regular, state.sent);
+    // Завершённое дело: факты не правятся (Д-111) — PATCH ответил бы `409`.
+    // Уходят только реквизиты взыскателя — в рендер.
+    final changes = state.isReadOnly
+        ? const <String, Object>{}
+        : DocumentFields.diff(regular, state.sent);
     if (changes.isNotEmpty) {
       final saved = await _saveFields(
         SaveFieldsParams(caseId: state.target.caseId, values: changes),
@@ -258,6 +262,13 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
         emit(state.copyWith(phase: DocumentPhase.wait, fields: const []));
       case CaseNotFoundFailure() || TemplateNotFoundFailure():
         emit(state.copyWith(phase: DocumentPhase.loadError, canRetry: false));
+      // Завершили на другом устройстве (Д-112): перечитать — S9 откроется
+      // только для чтения. Реквизиты в памяти не теряются: поля те же.
+      // `changed` — S8 под S9 перечитается и тоже станет только для чтения.
+      case CaseArchivedFailure():
+        emit(state.copyWith(phase: DocumentPhase.fill, changed: true));
+        addUiCommand(const DocumentCaseArchivedToast());
+        add(const DocumentRequested());
       case UnauthorizedFailure(statusCode: 401) || RequestCancelledFailure():
         emit(state.copyWith(phase: DocumentPhase.fill));
       default:
@@ -348,6 +359,32 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     addUiCommand(DocumentFileFailedToast(kind));
   }
 
+  /// Завершённое дело — только чтение (AG-0031, Д-111). Введённое в поля
+  /// дела до этого (дело завершили на другом устройстве) стирается: эти
+  /// поля больше не правятся, и «Собрать» не должна их учитывать.
+  DocumentState _readOnlyOf(DocumentOutcome outcome) {
+    if (!outcome.isArchived) return state.copyWith(isReadOnly: false);
+
+    final fields = [
+      ...state.fields,
+      if (outcome case DocumentNeedsFields(:final fields)) ...fields,
+    ];
+    final locked = {
+      for (final field in fields)
+        if (!field.isTransient) field.field,
+    };
+    final stale = state.texts.keys.where(locked.contains).toSet();
+    if (stale.isNotEmpty) addUiCommand(DocumentFieldsResetCommand(stale));
+
+    return state.copyWith(
+      isReadOnly: true,
+      texts: {
+        for (final MapEntry(:key, :value) in state.texts.entries)
+          if (!locked.contains(key)) key: value,
+      },
+    );
+  }
+
   void _onMarkTapped(DocumentMarkTapped event, Emitter<DocumentState> emit) {
     final item = state.item;
     // Отметить можно только собранный документ (AG-0021 SPEC §5).
@@ -384,6 +421,11 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
       case SubmissionMarkCaseGone():
         _logger.info('S9: ${state.target.templateId} — дела нет при отметке');
         emit(state.copyWith(phase: DocumentPhase.loadError, canRetry: false));
+      // Завершили на другом устройстве (Д-112): тост показала форма,
+      // S9 перечитывается и откроется только для чтения.
+      case SubmissionMarkCaseArchived():
+        emit(state.copyWith(changed: true));
+        add(const DocumentRequested());
       case null:
         break;
     }

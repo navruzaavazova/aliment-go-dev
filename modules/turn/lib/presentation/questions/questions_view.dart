@@ -57,6 +57,13 @@ class _QuestionsViewState extends State<QuestionsView>
         router.openTurn(context, turnId: turnId);
       case QuestionsOpenCaseCommand():
         router.openCase(context);
+      case QuestionsCaseArchivedCommand():
+        Toast(
+          icon: AlgIcons.error,
+          tone: ToastTone.error,
+          text: context.locale.commonCaseArchivedElsewhere,
+        ).show(context);
+        router.openCase(context);
       case QuestionsNoConnectionCommand():
         Toast(
           icon: AlgIcons.cloudOff,

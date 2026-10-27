@@ -20,7 +20,9 @@ class CaseHubState extends Equatable {
     this.phase = CaseHubPhase.loading,
     this.data,
     this.error,
+    this.cachedHeader,
     this.expanded = const {},
+    this.isRestoring = false,
   });
 
   final String caseId;
@@ -31,8 +33,15 @@ class CaseHubState extends Equatable {
 
   final CaseHubError? error;
 
+  /// Без сети — сводка дела из кэша списка: шапка «название · должник»
+  /// (Д-104). Только пока дело не загружено.
+  final CaseSummary? cachedHeader;
+
   /// Раскрытые секции фактов.
   final Set<FactSectionKind> expanded;
+
+  /// «Вернуть в работу» в загрузке (AG-0031).
+  final bool isRestoring;
 
   /// [error] — обёрткой: успешная загрузка сбрасывает прошлую ошибку
   /// (`ValueWrapper(null)`), а не оставляет её висеть в `ready`.
@@ -40,15 +49,27 @@ class CaseHubState extends Equatable {
     CaseHubPhase? phase,
     CaseHubData? data,
     ValueWrapper<CaseHubError>? error,
+    ValueWrapper<CaseSummary>? cachedHeader,
     Set<FactSectionKind>? expanded,
+    bool? isRestoring,
   }) => CaseHubState(
     caseId: caseId,
     phase: phase ?? this.phase,
     data: data ?? this.data,
     error: error == null ? this.error : error.value,
+    cachedHeader: cachedHeader == null ? this.cachedHeader : cachedHeader.value,
     expanded: expanded ?? this.expanded,
+    isRestoring: isRestoring ?? this.isRestoring,
   );
 
   @override
-  List<Object?> get props => [caseId, phase, data, error, expanded];
+  List<Object?> get props => [
+    caseId,
+    phase,
+    data,
+    error,
+    cachedHeader,
+    expanded,
+    isRestoring,
+  ];
 }

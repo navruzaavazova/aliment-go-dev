@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
 import 'package:cases/domain/entities/case_state.dart';
 import 'package:reference/reference.dart';
@@ -27,6 +28,7 @@ CaseHubData hubData({
   bool canFillIntake = false,
   String? stopTurnId,
   String? activeTurnId,
+  DateTime? archivedAt,
 }) {
   final hasPlan = kind == CaseHubKind.plan || kind == CaseHubKind.stale;
 
@@ -58,5 +60,22 @@ CaseHubData hubData({
     stopTurnId: stopTurnId,
     activeTurnId: activeTurnId,
     canFillIntake: canFillIntake,
+    summary: CaseSummary(
+      id: 'case-1',
+      title: 'Пристав бездействует',
+      status: archivedAt == null ? CaseStatus.active : CaseStatus.archived,
+      archivedAt: archivedAt,
+      planStatus: PlanStatus.actual,
+      activeTurnId: activeTurnId,
+      digest: const CaseDigest(
+        debtorShortName: 'Иванов П. А.',
+        submissions: 5,
+        planVersion: 2,
+        documents: 14,
+        counts: CaseCounts.zero,
+      ),
+      createdAt: DateTime(2026, 9),
+      updatedAt: DateTime(2026, 9, 18),
+    ),
   );
 }

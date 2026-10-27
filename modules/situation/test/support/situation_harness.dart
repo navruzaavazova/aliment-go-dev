@@ -23,11 +23,16 @@ const Size situationSurfaceSize = Size(402, 874);
 /// по-настоящему — как реализация навигации.
 class FakeSituationRouter implements SituationRouter {
   int backCalls = 0;
+  final List<String> openedCases = <String>[];
   final List<(String, String)> turns = <(String, String)>[];
   final List<AccountWallChoice?> wallChoices = <AccountWallChoice?>[];
 
   @override
   void goBack(BuildContext context) => backCalls++;
+
+  @override
+  void openCase(BuildContext context, {required String caseId}) =>
+      openedCases.add(caseId);
 
   @override
   void openTurn(

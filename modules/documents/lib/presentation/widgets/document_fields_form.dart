@@ -26,6 +26,7 @@ class DocumentFieldsForm extends StatelessWidget {
     required this.isLocked,
     required this.onOpenRegionSite,
     this.regionSite,
+    this.isFieldLocked = _noneLocked,
     super.key,
   });
 
@@ -44,6 +45,12 @@ class DocumentFieldsForm extends StatelessWidget {
 
   /// S9-building: поля заблокированы.
   final bool isLocked;
+
+  /// Поле только для чтения: у завершённого дела — всё, кроме реквизитов
+  /// взыскателя (AG-0031, Д-111).
+  final bool Function(MissingField field) isFieldLocked;
+
+  static bool _noneLocked(MissingField _) => false;
 
   static const double _noteGap = 6;
 
@@ -73,6 +80,7 @@ class DocumentFieldsForm extends StatelessWidget {
           problem: problems[field.field],
           controller: controllerOf(field.field),
           onChanged: (text) => onChanged(field.field, text),
+          isLocked: isFieldLocked(field),
         ),
       );
     }
@@ -125,12 +133,17 @@ class _Field extends StatelessWidget {
     required this.problem,
     required this.controller,
     required this.onChanged,
+    required this.isLocked,
   });
 
   final MissingField field;
   final FieldProblem? problem;
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
+
+  /// Только для чтения — поле дела у завершённого дела (AG-0031): правка
+  /// не проходит и поле выглядит выключенным.
+  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -139,6 +152,7 @@ class _Field extends StatelessWidget {
         ? field.label
         : locale.documentFieldOptional(field.label);
     final errorText = _errorText(context);
+    final state = _state(errorText);
     final paragraph = field.isRequired ? null : field.affectsParagraph;
 
     final maxLength = field.maxLength;
@@ -155,7 +169,8 @@ class _Field extends StatelessWidget {
             minHeight: DocumentFieldsForm._multilineMinHeight,
             hint: field.hint,
             helperText: errorText,
-            state: errorText == null ? FieldState.normal : FieldState.error,
+            state: state,
+            readOnly: isLocked,
             onChanged: onChanged,
           ),
         ],
@@ -164,6 +179,7 @@ class _Field extends StatelessWidget {
         controller: controller,
         label: label,
         errorText: errorText,
+        enabled: !isLocked,
         onChanged: onChanged,
       ),
       MissingFieldKind.number => AppTextField(
@@ -171,6 +187,8 @@ class _Field extends StatelessWidget {
         label: label,
         hint: field.hint,
         errorText: errorText,
+        state: state,
+        readOnly: isLocked,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         onChanged: onChanged,
@@ -180,6 +198,8 @@ class _Field extends StatelessWidget {
         label: label,
         hint: field.hint,
         errorText: errorText,
+        state: state,
+        readOnly: isLocked,
         inputFormatters: maxLength == null
             ? null
             : <TextInputFormatter>[CodePointLengthFormatter(maxLength)],
@@ -202,6 +222,12 @@ class _Field extends StatelessWidget {
       ],
     );
   }
+
+  FieldState _state(String? errorText) => isLocked
+      ? FieldState.disabled
+      : errorText == null
+      ? FieldState.normal
+      : FieldState.error;
 
   String? _errorText(BuildContext context) {
     final locale = context.locale;

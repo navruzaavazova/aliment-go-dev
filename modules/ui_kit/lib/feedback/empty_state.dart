@@ -61,7 +61,7 @@ class EmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  /// Второй, необязательный выход: у офлайна — «Открыть сохранённые».
+  /// Второй, необязательный выход: «Вернуться к делу» у ошибки загрузки S6–S9.
   /// Текстовая кнопка — чтобы не спорить с основной.
   final String? secondaryLabel;
   final VoidCallback? onSecondary;

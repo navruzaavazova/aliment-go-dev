@@ -62,25 +62,33 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
         return PlanReady(
           PlanGrouping.build(
             plan: plan,
-            caseTitle: caseEntity.title,
+            caseTitle: caseEntity.displayTitle,
             facts: caseEntity.facts,
             catalog: catalog,
             resolver: _resolver,
             today: _clock.today(),
             submissionsEntry: SubmissionsEntry.of(caseEntity),
+            archivedAt: _archivedAt(caseEntity),
           ),
         );
       case StopTurnResult(:final reason):
         return PlanStopped(
           reason: reason,
-          caseTitle: caseEntity.title,
+          caseTitle: caseEntity.displayTitle,
           completedAt: turn.completedAt,
           situationText: caseEntity.facts.situation?.text,
+          archivedAt: _archivedAt(caseEntity),
         );
       case NeedInfoTurnResult() || UnsupportedTurnResult() || null:
         return const PlanNotAvailable();
     }
   }
+
+  /// Завершено без даты (сервер её не прислал) — дата последней правки:
+  /// только чтение важнее точной даты в баннере.
+  static DateTime? _archivedAt(Case caseEntity) => caseEntity.isArchived
+      ? caseEntity.archivedAt ?? caseEntity.updatedAt
+      : null;
 
   Future<(Turn, Case)> _load(PlanTarget target) async {
     AsyncError? turnError;

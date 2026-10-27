@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/cases_builder.dart';
+import 'package:cases/domain/entities/case_action.dart';
 import 'package:cases/domain/entities/cases_overview.dart';
+import 'package:cases/domain/usecases/rename_case_use_case.dart';
+import 'package:cases/domain/usecases/set_case_archived_use_case.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,17 +82,97 @@ void main() {
     expect(harness.router.calls, ['login']);
   });
 
-  testWidgets('нет связи — «Повторить» перезапрашивает', (tester) async {
-    when(() => harness.load(any()))
-        .thenAnswer((_) async => Result.failure(const NoConnectionFailure()));
+  Future<void> expectGolden(String name) => expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name.png'),
+  );
 
-    await harness.pumpCases(tester);
-    expect(find.text('Нет связи'), findsOneWidget);
+  CasesOverview stale(CasesStaleReason reason) => CasesBuilder.build(
+    cases: [summary('a', digest: digest())],
+    draft: null,
+    transferred: const <String>{},
+    today: DateTime(2026, 10, 20),
+    isGuest: false,
+    staleReason: reason,
+  );
 
-    whenOverview(overview([summary('a')]));
-    await tapText(tester, 'Повторить');
+  /// Тост уходит сам — таймер не должен пережить тест.
+  Future<void> dismissToast(WidgetTester tester) async {
+    await tester.pump(Toast.displayDuration);
+    await tester.pumpAndSettle();
+  }
 
-    expect(find.text('Дело a'), findsOneWidget);
+  group('служебные состояния (AG-0031, Д-104)', () {
+    testWidgets('нет сети, кэша нет — «Нет соединения», без «Новое дело»', (
+      tester,
+    ) async {
+      when(() => harness.load(any()))
+          .thenAnswer((_) async => Result.failure(const NoConnectionFailure()));
+
+      await harness.pumpCases(tester);
+
+      expect(find.text('Нет соединения'), findsOneWidget);
+      expect(find.text('Проверьте интернет и повторите.'), findsOneWidget);
+      expect(find.text('Новое дело'), findsNothing);
+      await expectGolden('s2_offline');
+
+      whenOverview(overview([summary('a')]));
+      await tapText(tester, 'Повторить');
+
+      expect(find.text('Дело a'), findsOneWidget);
+    });
+
+    testWidgets('5xx, кэша нет — «Не удалось загрузить дела»', (tester) async {
+      when(() => harness.load(any())).thenAnswer(
+        (_) async => Result.failure(const NetworkInfraFailure(statusCode: 503)),
+      );
+
+      await harness.pumpCases(tester);
+
+      expect(find.text('Не удалось загрузить дела'), findsOneWidget);
+      expect(find.text('Попробуйте ещё раз через минуту.'), findsOneWidget);
+      expect(find.text('Новое дело'), findsNothing);
+      await expectGolden('s2_server');
+    });
+
+    testWidgets('нет сети, есть кэш — список и тост «из сохранённого»', (
+      tester,
+    ) async {
+      whenOverview(stale(CasesStaleReason.offline));
+
+      await harness.pumpCases(tester, settle: false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Дело a'), findsOneWidget);
+      expect(
+        find.text('Нет связи — показываем последнее сохранённое'),
+        findsOneWidget,
+      );
+      expect(find.text('Новое дело'), findsOneWidget);
+      await expectGolden('s2_cached_offline');
+
+      // «Повторить» в тосте — перезапрос.
+      whenOverview(overview([summary('a')]));
+      await tester.tap(find.text('Повторить'));
+      await tester.pumpAndSettle();
+      verify(() => harness.load(any())).called(2);
+      await dismissToast(tester);
+    });
+
+    testWidgets('5xx, есть кэш — список и тост «Не удалось обновить дела»', (
+      tester,
+    ) async {
+      whenOverview(stale(CasesStaleReason.serverError));
+
+      await harness.pumpCases(tester, settle: false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Дело a'), findsOneWidget);
+      expect(find.text('Не удалось обновить дела'), findsOneWidget);
+      await dismissToast(tester);
+    });
   });
 
   NextAction overdue({String? templateId = 'complaint_osp_head'}) => NextAction(
@@ -726,5 +809,258 @@ void main() {
     expect(find.text('Нет сети. Проверьте подключение'), findsOneWidget);
     expect(harness.router.calls, isEmpty);
     await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  group('действия с делом (AG-0031)', () {
+    setUpAll(() {
+      registerFallbackValue(
+        const SetCaseArchivedParams(caseId: 'c', isArchived: true),
+      );
+      registerFallbackValue(const RenameCaseParams(caseId: 'c', title: null));
+    });
+
+    CaseSummary active(String id, String title) => CaseSummary(
+      id: id,
+      title: title,
+      status: CaseStatus.active,
+      planStatus: PlanStatus.actual,
+      nextAction: const NextAction(kind: NextActionKind.missingData),
+      digest: digest(
+        planVersion: 2,
+        documents: 14,
+        submissions: 5,
+        missingData: 3,
+      ),
+      createdAt: DateTime.utc(2026, 9),
+      updatedAt: DateTime.utc(2026, 10),
+    );
+
+    CaseSummary archived(String id, String title, String debtor, DateTime at) =>
+        CaseSummary(
+          id: id,
+          title: title,
+          status: CaseStatus.archived,
+          archivedAt: at,
+          planStatus: PlanStatus.actual,
+          digest: digest(debtor: debtor),
+          createdAt: DateTime.utc(2026),
+          updatedAt: at,
+        );
+
+    final pristav = active('a', 'Пристав бездействует');
+    final dolg = active('b', 'Долг вырос');
+    final closed = [
+      archived(
+        'x',
+        'Задолженность взыскана',
+        'Кузнецов Р. М.',
+        DateTime(2026, 8, 12),
+      ),
+      archived('y', 'Розыск должника', 'Орлов В. Н.', DateTime(2026, 3, 3)),
+    ];
+
+    Future<void> longPress(WidgetTester tester, String title) async {
+      await tester.longPress(find.widgetWithText(CaseCard, title));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('долгое нажатие — шит «Действия с делом» (s2-menu)', (
+      tester,
+    ) async {
+      whenOverview(overview([pristav, dolg]));
+      await harness.pumpCases(tester);
+
+      await longPress(tester, 'Пристав бездействует');
+
+      expect(find.byType(ActionMenuSheet<CaseAction>), findsOneWidget);
+      expect(find.text('Переименовать'), findsOneWidget);
+      expect(find.text('Завершить дело'), findsOneWidget);
+      expect(find.text('Удалить дело'), findsOneWidget);
+      await expectGolden('s2_menu');
+    });
+
+    testWidgets('анкета без дела — «Новое дело» · «Удалить анкету»', (
+      tester,
+    ) async {
+      const draft = LocalIntakeDraft(finished: false, step: 3);
+      whenOverview(overview([dolg], draft: draft));
+      await harness.pumpCases(tester);
+
+      await longPress(tester, 'Новое дело');
+
+      expect(find.text('анкета, 3 из 6 шагов'), findsOneWidget);
+      expect(find.text('Удалить анкету'), findsOneWidget);
+      await expectGolden('s2_draft_menu');
+
+      await tapText(tester, 'Удалить анкету');
+
+      expect(find.text('Удалить анкету?'), findsOneWidget);
+      expect(find.text('Анкета, 3 из 6 шагов'), findsOneWidget);
+      expect(find.text('Скачанные .docx на телефоне останутся.'), findsNothing);
+      await expectGolden('s2_draft_delete');
+    });
+
+    testWidgets('удаление: диалог с числами, тост, «Отменить» (delete)', (
+      tester,
+    ) async {
+      whenOverview(overview([pristav, dolg]));
+      await harness.pumpCases(tester);
+      await longPress(tester, 'Пристав бездействует');
+
+      await tapText(tester, 'Удалить дело');
+
+      expect(find.text('Удалить дело?'), findsOneWidget);
+      expect(find.text('План, версия 2'), findsOneWidget);
+      expect(find.text('14 документов'), findsOneWidget);
+      expect(find.text('5 подач и их сроки'), findsOneWidget);
+      expect(find.text('История и факты дела'), findsOneWidget);
+      await expectGolden('s2_delete');
+
+      await tester.tap(find.text('Удалить'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Пристав бездействует'), findsNothing);
+      expect(find.text('Дело удалено'), findsOneWidget);
+
+      await tester.tap(find.text('Отменить'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Пристав бездействует'), findsOneWidget);
+      expect(harness.removals.sent, isEmpty);
+    });
+
+    testWidgets('тост удаления закрылся — запрос ушёл', (tester) async {
+      whenOverview(overview([pristav, dolg]));
+      await harness.pumpCases(tester);
+      await longPress(tester, 'Пристав бездействует');
+      await tapText(tester, 'Удалить дело');
+      await tester.tap(find.text('Удалить'));
+      await tester.pump();
+
+      whenOverview(overview([dolg]));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(harness.removals.sent, [const CaseDeletion('a')]);
+      expect(find.text('Пристав бездействует'), findsNothing);
+    });
+
+    testWidgets('ушли с S2 — тост «Отменить» снят, удаление ушло', (
+      tester,
+    ) async {
+      whenOverview(overview([pristav, dolg]));
+      await harness.pumpCases(tester);
+      await longPress(tester, 'Пристав бездействует');
+      await tapText(tester, 'Удалить дело');
+      await tester.tap(find.text('Удалить'));
+      await tester.pump();
+      expect(find.text('Дело удалено'), findsOneWidget);
+
+      // S3 поверх S2: страница, а не диалог.
+      unawaited(
+        tester
+            .state<NavigatorState>(find.byType(Navigator).first)
+            .push(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Дело удалено'), findsNothing);
+      expect(harness.removals.sent, [const CaseDeletion('a')]);
+    });
+
+    testWidgets('завершение: диалог «Завершить дело?» (close)', (tester) async {
+      whenOverview(overview([pristav, dolg]));
+      await harness.pumpCases(tester);
+      await longPress(tester, 'Пристав бездействует');
+
+      await tapText(tester, 'Завершить дело');
+
+      expect(find.text('Завершить дело?'), findsOneWidget);
+      await expectGolden('s2_close');
+
+      when(() => harness.setArchived(any()))
+          .thenAnswer((_) async => Result.success(caseEntity(id: 'a')));
+      whenOverview(overview([dolg, closed.first]));
+      await tester.tap(find.text('Завершить'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Дело завершено'), findsOneWidget);
+      await tester.pump(Toast.displayDuration);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('переименование: шит, ошибка — шит и текст на месте', (
+      tester,
+    ) async {
+      whenOverview(overview([pristav, dolg]));
+      await harness.pumpCases(tester);
+      await longPress(tester, 'Пристав бездействует');
+
+      await tapText(tester, 'Переименовать');
+
+      expect(find.text('Название дела'), findsOneWidget);
+      expect(
+        find.text('Видно только вам. План и документы не меняются.'),
+        findsOneWidget,
+      );
+      // Своего названия нет — ссылки «Вернуть» нет.
+      expect(find.text('Вернуть название из плана'), findsNothing);
+      await expectGolden('s2_rename');
+
+      when(() => harness.rename(any()))
+          .thenAnswer((_) async => Result.failure(const NoConnectionFailure()));
+      await tester.enterText(find.byType(EditableText), 'Иванов, Тверской ОСП');
+      await tester.pump();
+      await tester.tap(find.text('Сохранить'));
+      await tester.pump();
+      // Кнопка выходит из загрузки анимацией — снимок после неё.
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('Название дела'), findsOneWidget);
+      expect(find.text('Иванов, Тверской ОСП'), findsOneWidget);
+      expect(find.text('Не удалось сохранить название'), findsOneWidget);
+      await expectGolden('s2_rename_error');
+      await tester.pump(Toast.displayDuration);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('«Завершённые»: свёрнуты, раскрываются (s2-closed)', (
+      tester,
+    ) async {
+      whenOverview(overview([pristav, dolg, ...closed]));
+      await harness.pumpCases(tester);
+
+      expect(find.text('ДЕЛА · 2'), findsOneWidget);
+      expect(find.text('ЗАВЕРШЁННЫЕ · 2'), findsOneWidget);
+      expect(find.text('Задолженность взыскана'), findsNothing);
+
+      await tapText(tester, 'ЗАВЕРШЁННЫЕ · 2');
+
+      expect(find.text('Задолженность взыскана'), findsOneWidget);
+      expect(
+        find.text('Кузнецов Р. М. · завершено 12 августа'),
+        findsOneWidget,
+      );
+      expect(harness.prefs.collapsed, isFalse);
+      await expectGolden('s2_closed');
+    });
+
+    testWidgets('только завершённые — Д-105, раскрыты, «Новое дело»', (
+      tester,
+    ) async {
+      whenOverview(overview(closed));
+      await harness.pumpCases(tester);
+
+      expect(find.text('Дел в работе нет'), findsOneWidget);
+      expect(find.text('Задолженность взыскана'), findsOneWidget);
+      expect(find.text('Новое дело'), findsOneWidget);
+      expect(find.byIcon(AlgIcons.expandLess), findsNothing);
+      await expectGolden('s2_closed_only');
+
+      await tapText(tester, 'Задолженность взыскана');
+
+      expect(harness.router.calls, ['case:x']);
+    });
   });
 }

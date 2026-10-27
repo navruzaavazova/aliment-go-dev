@@ -33,3 +33,10 @@ final class QuestionsNoConnectionCommand extends QuestionsCommand {
 final class QuestionsSomethingWentWrongCommand extends QuestionsCommand {
   const QuestionsSomethingWentWrongCommand();
 }
+
+/// Дело завершили на другом устройстве (`409 case_archived`, Д-112):
+/// тост и к делу — оно откроется только для чтения. Черновик ответов
+/// остаётся.
+final class QuestionsCaseArchivedCommand extends QuestionsCommand {
+  const QuestionsCaseArchivedCommand();
+}

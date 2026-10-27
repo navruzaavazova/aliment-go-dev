@@ -166,24 +166,31 @@ class PlanHarness {
   );
 
   /// План из фикстуры через настоящую группировку.
-  static PlanReady ready(Plan plan, {DateTime? today, Facts? facts}) =>
-      PlanReady(
-        PlanGrouping.build(
-          plan: plan,
-          caseTitle: PlanFixture.caseTitle,
-          facts: facts ?? PlanFixture.caseEntity().facts,
-          catalog: PlanFixture.catalog,
-          resolver: DeadlineResolver(WorkingDayCalendar.ru()),
-          today: today ?? PlanFixture.today,
-        ),
-      );
-
-  static PlanStopped stop(StopReason reason) => PlanStopped(
-    reason: reason,
-    caseTitle: PlanFixture.caseTitle,
-    completedAt: DateTime(2026, 9, 19, 10),
-    situationText: PlanFixture.situationText,
+  static PlanReady ready(
+    Plan plan, {
+    DateTime? today,
+    Facts? facts,
+    DateTime? archivedAt,
+  }) => PlanReady(
+    PlanGrouping.build(
+      plan: plan,
+      caseTitle: PlanFixture.caseTitle,
+      facts: facts ?? PlanFixture.caseEntity().facts,
+      catalog: PlanFixture.catalog,
+      resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      today: today ?? PlanFixture.today,
+      archivedAt: archivedAt,
+    ),
   );
+
+  static PlanStopped stop(StopReason reason, {DateTime? archivedAt}) =>
+      PlanStopped(
+        reason: reason,
+        caseTitle: PlanFixture.caseTitle,
+        completedAt: DateTime(2026, 9, 19, 10),
+        situationText: PlanFixture.situationText,
+        archivedAt: archivedAt,
+      );
 
   /// Загрузка отвечает [outcome]. Ответ создаётся на вызове: `Future`
   /// из `setUp` живёт вне fake-async зоны теста.

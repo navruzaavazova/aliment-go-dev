@@ -1,5 +1,6 @@
 import 'package:core_contracts/core_contracts.dart';
 import 'package:dio/dio.dart';
+import 'package:network/src/contract_version_interceptor.dart';
 import 'package:network/src/extended_error.dart';
 import 'package:network/src/network_error_handler.dart';
 import 'package:network/src/server_error.dart';
@@ -7,6 +8,7 @@ import 'package:network/src/server_error.dart';
 /// Маппинг ошибок сети в `AppFailure`:
 /// - connectionError / таймауты → [NoConnectionFailure]
 /// - 401 → [UnauthorizedFailure] всегда: на нём держится refresh
+/// - 426 → [UpgradeRequiredFailure] всегда, до разбора тела (D70)
 /// - объект `detail` с непустым `code` → [ServerFailure]<[ServerError]>
 ///   с исходным статусом при любом другом статусе, в том числе 403 и 5xx
 ///   (D42): это типизированная ошибка фичи — `403 email_not_verified`,
@@ -96,6 +98,11 @@ class NetworkErrorHandlerImpl implements NetworkErrorHandler {
     // Первым: код в теле 401 не спасает — по нему `AuthInterceptor`
     // и `TokensService` запускают refresh и завершают сессию.
     if (statusCode == 401) return UnauthorizedFailure(statusCode: statusCode);
+    // Тоже до тела: `upgrade_required` в нём есть, но это не ошибка фичи,
+    // а сквозной ответ — его разбирает блок обновления (D70).
+    if (statusCode == ContractVersionInterceptor.upgradeRequiredStatus) {
+      return const UpgradeRequiredFailure();
+    }
 
     final model = ServerError.tryParse(response?.data);
     if (model != null && (model.code?.isNotEmpty ?? false)) {
