@@ -6,10 +6,19 @@ import 'package:flutter/widgets.dart';
 /// «назад» слушателей не оповещает. Анимация экрана поверх вернулась
 /// в `dismissed` — он ушёл; так ловятся и «назад», и замена стека над
 /// экраном (S5 → S6 → S8). Образец — заглушка S2 до AG-0029.
+///
+/// [onLeave] — экран накрыли другой страницей (S2 → S3). Диалоги и шиты —
+/// не страницы: они экран не накрывают.
 class OnReturn extends StatefulWidget {
-  const OnReturn({required this.onReturn, required this.child, super.key});
+  const OnReturn({
+    required this.onReturn,
+    required this.child,
+    this.onLeave,
+    super.key,
+  });
 
   final VoidCallback onReturn;
+  final VoidCallback? onLeave;
   final Widget child;
 
   @override
@@ -37,7 +46,16 @@ class _OnReturnState extends State<OnReturn> {
   }
 
   void _onCoveredStatus(AnimationStatus status) {
-    if (status == AnimationStatus.dismissed) widget.onReturn();
+    switch (status) {
+      case AnimationStatus.dismissed:
+        widget.onReturn();
+      // Без анимаций переход сразу `completed`, с ними — сначала `forward`:
+      // [onLeave] обязан быть идемпотентным.
+      case AnimationStatus.forward || AnimationStatus.completed:
+        widget.onLeave?.call();
+      case AnimationStatus.reverse:
+        break;
+    }
   }
 
   @override

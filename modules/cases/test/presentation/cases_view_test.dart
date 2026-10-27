@@ -946,6 +946,29 @@ void main() {
       expect(find.text('Пристав бездействует'), findsNothing);
     });
 
+    testWidgets('ушли с S2 — тост «Отменить» снят, удаление ушло', (
+      tester,
+    ) async {
+      whenOverview(overview([pristav, dolg]));
+      await harness.pumpCases(tester);
+      await longPress(tester, 'Пристав бездействует');
+      await tapText(tester, 'Удалить дело');
+      await tester.tap(find.text('Удалить'));
+      await tester.pump();
+      expect(find.text('Дело удалено'), findsOneWidget);
+
+      // S3 поверх S2: страница, а не диалог.
+      unawaited(
+        tester
+            .state<NavigatorState>(find.byType(Navigator).first)
+            .push(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Дело удалено'), findsNothing);
+      expect(harness.removals.sent, [const CaseDeletion('a')]);
+    });
+
     testWidgets('завершение: диалог «Завершить дело?» (close)', (tester) async {
       whenOverview(overview([pristav, dolg]));
       await harness.pumpCases(tester);

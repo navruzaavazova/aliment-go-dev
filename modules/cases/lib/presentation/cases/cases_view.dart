@@ -51,8 +51,12 @@ class _CasesViewState extends State<CasesView>
 
   @override
   void dispose() {
-    if (_isRemovalToastShown) Toast.dismissCurrent();
+    _dismissRemovalToast();
     super.dispose();
+  }
+
+  void _dismissRemovalToast() {
+    if (_isRemovalToastShown) Toast.dismissCurrent();
   }
 
   void _showToast(
@@ -238,6 +242,9 @@ class _CasesViewState extends State<CasesView>
         listener: (context, command) => unawaited(_onCommand(context, command)),
         child: OnReturn(
           onReturn: () => add(const CasesRefreshed(isUserInitiated: false)),
+          // Ушли с S2 — «Отменить» больше не работает (SPEC §3): тост
+          // снимается, его удаление уходит.
+          onLeave: _dismissRemovalToast,
           child: BlocBuilder<CasesBloc, CasesState>(
             builder: (context, state) {
               // Видимое — без дел, которые ждут удаления (AG-0031).

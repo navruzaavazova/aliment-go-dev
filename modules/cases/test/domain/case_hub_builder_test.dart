@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:reference/reference.dart';
 
 import '../support/cases_fixture.dart';
+import '../support/hub_fixture.dart';
 
 class _MockResolver extends Mock implements DeadlineResolver {}
 
@@ -254,5 +255,13 @@ void main() {
       isFalse,
     );
     expect(build().canFillIntake, isFalse);
+  });
+
+  group('завершённое дело — строки S3 (AG-0031)', () {
+    test('документов плана: счётчики, без них — план, без плана — 0', () {
+      expect(hubData().planDocumentCount, 9);
+      expect(hubData(kind: CaseHubKind.draft).planDocumentCount, 0);
+      expect(hubData().submissionCount, 0);
+    });
   });
 }

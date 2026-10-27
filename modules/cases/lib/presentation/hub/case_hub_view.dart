@@ -152,9 +152,11 @@ class CaseHubView extends StatelessWidget {
                         (null, null) => locale.casesTitle,
                       },
                       onLeadingTap: () => bloc.add(const CaseHubBackTapped()),
-                      // Без загруженного дела действий нет: без сети
-                      // шапка из кэша — без `more_horiz` (Д-104).
-                      trailing: data?.summary == null
+                      // Только у показанного дела: на ошибке (`404` при
+                      // тихом перечитывании) `data` — от прошлой загрузки.
+                      trailing:
+                          state.phase != CaseHubPhase.ready ||
+                              data?.summary == null
                           ? null
                           : IconCircleButton(
                               icon: AlgIcons.moreHoriz,
@@ -576,7 +578,7 @@ class _ArchivedHub extends StatelessWidget {
     final locale = context.locale;
     final facts = data.facts;
     final plan = data.plan;
-    final documents = data.documents?.total ?? plan?.documentCount ?? 0;
+    final documents = data.planDocumentCount;
     final archivedAt = data.archivedAt;
     final rows = <Widget>[
       if (plan != null)
@@ -584,7 +586,7 @@ class _ArchivedHub extends StatelessWidget {
           title: locale.casesHubArchivedPlan(plan.version),
           onTap: () => onEvent(const CaseHubPlanTapped()),
         ),
-      if (plan != null && documents > 0)
+      if (documents > 0)
         LinkRow(
           title: locale.casesHubArchivedDocuments(documents),
           onTap: () => onEvent(const CaseHubPlanTapped()),

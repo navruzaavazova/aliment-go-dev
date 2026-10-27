@@ -3,6 +3,8 @@ import 'package:cases/domain/entities/case_action.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
 import 'package:cases/domain/usecases/set_case_archived_use_case.dart';
 import 'package:cases/presentation/hub/bloc/case_hub_bloc.dart';
+import 'package:cases/presentation/hub/case_hub_view.dart';
+import 'package:common_base/bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -160,6 +162,23 @@ void main() {
 
       expect(find.text('Удалить дело'), findsOneWidget);
       await expectGolden('s3_menu');
+    });
+
+    testWidgets('дело удалили на другом устройстве — без more_horiz', (
+      tester,
+    ) async {
+      whenData(hubData());
+      await harness.pumpHub(tester);
+      when(() => harness.loadHub(any()))
+          .thenAnswer((_) async => Result.failure(const CaseNotFoundFailure()));
+
+      // Тихое перечитывание (возврат на S3) — 404.
+      final context = tester.element(find.byType(CaseHubView));
+      context.read<CaseHubBloc>().add(const CaseHubRefreshed());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Дело не найдено'), findsOneWidget);
+      expect(find.byIcon(AlgIcons.moreHoriz), findsNothing);
     });
 
     testWidgets('идёт разбор — «Завершить» с подписью (s3-menu-analyzing)', (

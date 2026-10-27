@@ -48,8 +48,15 @@ class CaseHubData extends Equatable {
 
   DateTime? get archivedAt => summary?.archivedAt;
 
-  /// Подач в деле — строка «Мои подачи · N» у завершённого дела.
+  /// Подач в деле — строка «Мои подачи · N» у завершённого дела;
+  /// `0` — строки нет.
   int get submissionCount => facts.submissions.length;
+
+  /// Документов плана — строка «Документы · N» у завершённого дела:
+  /// счётчики документов, без них — документы плана; `0` или плана
+  /// нет — строки нет.
+  int get planDocumentCount =>
+      plan == null ? 0 : documents?.total ?? plan?.documentCount ?? 0;
 
   final String caseId;
   final String title;

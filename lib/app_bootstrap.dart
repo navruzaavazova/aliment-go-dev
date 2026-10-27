@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:navigation/navigation.dart';
 import 'package:network/network.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 /// Composition root приложения: флейвор → логи → DI → прокси → корень.
 /// Вместе с `_screen.dart` — единственные места, где обращаются к DI-контейнеру
@@ -111,7 +112,12 @@ abstract final class AppBootstrap {
     _removalFlush?.dispose();
     final removals = _coreModule.get<CaseRemovalQueue>();
     _removalFlush = AppLifecycleListener(
-      onHide: () => unawaited(removals.flush()),
+      onHide: () {
+        // Тост «Отменить» снимается вместе с отправкой: после возврата
+        // в приложение отменять уже нечего.
+        Toast.dismissCurrent();
+        unawaited(removals.flush());
+      },
     );
 
     // Сохранённый конфиг существует только для дебаг-сборок: в prod его
