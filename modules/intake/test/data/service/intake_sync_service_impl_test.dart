@@ -778,6 +778,34 @@ void main() {
       }
     });
 
+    test('forget — черновик удалённого дела стёрт (AG-0031)', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(finished);
+      await service.sync();
+
+      await service.forget(caseId);
+
+      expect(await service.status(), isNull);
+    });
+
+    test('forget — черновик другого дела не трогается', () async {
+      whenCreate().thenAnswer((_) async => caseWith(caseId));
+      await draftRepository.save(finished);
+      await service.sync();
+
+      await service.forget('other-case');
+
+      expect((await service.status())?.caseId, caseId);
+    });
+
+    test('discard — анкета без дела стёрта (Д-107)', () async {
+      await draftRepository.save(draft);
+
+      await service.discard();
+
+      expect(await service.status(), isNull);
+    });
+
     test('status — черновика нет: null', () async {
       expect(await service.status(), isNull);
     });

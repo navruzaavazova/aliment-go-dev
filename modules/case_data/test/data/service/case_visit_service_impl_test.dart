@@ -129,6 +129,17 @@ void main() {
     expect((await service.lastOpened()).keys, {'case-1'});
   });
 
+  test('forget — отметка и пометка удалённого дела стёрты (AG-0031)', () async {
+    await service.markOpened('case-1');
+    await service.markOpened('case-2');
+    await service.markTransferred('case-1');
+
+    await service.forget('case-1');
+
+    expect((await service.lastOpened()).keys, ['case-2']);
+    expect(await service.transferred(), isEmpty);
+  });
+
   test('retainOnly — выкидывать нечего, записи нет', () async {
     await service.markOpened('case-1');
     storage.failWrites = true;

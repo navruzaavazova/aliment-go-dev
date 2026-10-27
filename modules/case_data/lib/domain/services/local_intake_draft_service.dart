@@ -1,3 +1,4 @@
+import 'package:common_base/services.dart';
 import 'package:equatable/equatable.dart';
 
 /// Черновик анкеты на устройстве — для списка дел и «Нового дела» (D68).
@@ -5,7 +6,7 @@ import 'package:equatable/equatable.dart';
 /// Живёт в домене дела, а не в анкете: о черновике нужно знать списку дел,
 /// а фича от фичи не зависит (D46). Реализация — отправка анкеты, та же,
 /// что `PendingCaseService`: записи в черновик идут одной очередью (D45).
-abstract interface class LocalIntakeDraftService {
+abstract interface class LocalIntakeDraftService implements CaseLocalData {
   /// Что с черновиком; `null` — черновика нет. Без сети, исключений
   /// не бросает: не прочитался — как нет.
   Future<LocalIntakeDraft?> status();
@@ -20,6 +21,15 @@ abstract interface class LocalIntakeDraftService {
   /// не прочитался — [StartNewFailed] `storage`: поверх него новую анкету
   /// не начинаем.
   Future<StartNewCaseResult> startNew();
+
+  /// Удалить анкету без дела (AG-0031, Д-107): дела на сервере нет,
+  /// стирается только черновик на устройстве. Исключений не бросает.
+  Future<void> discard();
+
+  /// Дело удалено (AG-0031): черновик с этим `case_id` стирается,
+  /// «Новое дело» начнёт чистую анкету. Чужой черновик не трогается.
+  @override
+  Future<void> forget(String caseId);
 }
 
 /// Черновик анкеты: пройдены ли все шаги, на каком шаге она откроется

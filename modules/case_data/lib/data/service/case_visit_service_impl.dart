@@ -55,6 +55,23 @@ class CaseVisitServiceImpl implements CaseVisitService {
     }
   });
 
+  /// Дело удалено (AG-0031): его отметка и пометка больше не нужны.
+  @override
+  Future<void> forget(String caseId) => _exclusive(() async {
+    final visits = await lastOpened();
+    if (visits.remove(caseId) != null) {
+      await _write(visits, failure: 'Отметка удалённого дела не стёрта');
+    }
+
+    final marks = await transferred();
+    if (marks.remove(caseId)) {
+      await _writeTransferred(
+        marks,
+        failure: 'Пометка удалённого дела не снята',
+      );
+    }
+  });
+
   @override
   Future<void> markTransferred(String caseId) => _exclusive(() async {
     final marks = await transferred();

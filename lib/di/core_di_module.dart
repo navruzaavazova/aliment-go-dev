@@ -197,6 +197,22 @@ class CoreDiModule extends BaseDiModule {
           getIt<CaseListCacheReset>(),
         ],
       )
+      // Что стирается вместе с удалённым делом (AG-0031): черновик анкеты
+      // с его `case_id`, черновик S5, отметки «открыто» и гостевая пометка.
+      // Черновик ответов S7 — один на устройство и без `case_id`: его
+      // перезапишет следующий раунд вопросов или сотрёт сброс (D70).
+      ..registerLazySingleton<List<CaseLocalData>>(
+        () => [
+          getIt<LocalIntakeDraftService>(),
+          getIt<CaseVisitService>(),
+          SituationCaseLocalData(
+            secureStorage: getIt<SecureStorage>(),
+            localStorage: getIt<LocalStorage>(),
+            uuid: getIt<UuidGenerator>(),
+            logger: getIt<Logger>(),
+          ),
+        ],
+      )
       // Кому сообщить о входе: анкета гостя уходит на сервер (D51).
       ..registerLazySingleton<List<SessionOpenedListener>>(
         () => [

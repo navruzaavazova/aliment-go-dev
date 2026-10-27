@@ -1,9 +1,11 @@
+import 'package:common_base/services.dart';
+
 /// Когда человек последний раз открывал дело на этом устройстве (D68)
 /// и какие дела перенесены из гостевого режима и ещё не открыты (D69).
 ///
 /// Свойство устройства, а не дела: на сервер не уходит. Хранит только id
 /// и время — ПДн нет. Стирается при выходе из сессии.
-abstract interface class CaseVisitService {
+abstract interface class CaseVisitService implements CaseLocalData {
   /// Отметить, что дело [caseId] открыли сейчас. Сбой записи не бросает:
   /// отметка — удобство.
   Future<void> markOpened(String caseId);

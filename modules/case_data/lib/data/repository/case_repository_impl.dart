@@ -215,5 +215,6 @@ class CaseRepositoryImpl implements CaseRepository {
     } on NetworkFailure catch (failure) {
       if (failure.statusCode != _notFound) rethrow;
     }
+    await _cache.remove(caseId);
   }
 }

@@ -106,6 +106,9 @@ class _NoopVisits implements CaseVisitService {
 
   @override
   Future<void> clearTransferred(String caseId) async {}
+
+  @override
+  Future<void> forget(String caseId) async {}
 }
 
 class _NoopAccounts implements SessionAccountService {

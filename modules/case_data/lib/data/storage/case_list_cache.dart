@@ -55,6 +55,17 @@ class CaseListCache {
     }
   }
 
+  /// Дело удалено (AG-0031): без сети оно не должно вернуться из кэша.
+  Future<void> remove(String caseId) async {
+    final items = await read();
+    if (items == null || !items.any((item) => item.id == caseId)) return;
+
+    await write([
+      for (final item in items)
+        if (item.id != caseId) item,
+    ]);
+  }
+
   Future<void> clear() async {
     try {
       await _storage.deleteValue(CaseStorageKey.casesCache);

@@ -7,6 +7,7 @@ import 'package:alimentgo/debug/app_debug_entries.dart';
 import 'package:alimentgo/di/core_di_module.dart';
 import 'package:app_update/app_update.dart';
 import 'package:auth/auth.dart';
+import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
@@ -38,6 +39,10 @@ abstract final class AppBootstrap {
   static late final Talker _talker;
 
   static late CoreDiModule _coreModule;
+
+  /// Удаление с отменой уходит, когда приложение уходит в фон (AG-0031):
+  /// тост «Отменить» в фоне никто не нажмёт, а процесс могут убить.
+  static AppLifecycleListener? _removalFlush;
 
   static Future<void> start() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -103,6 +108,11 @@ abstract final class AppBootstrap {
     _coreModule.get<CreatedCaseVisitMarker>().attach();
     // Вердикт сервера о версии контракта помнится между запусками (D70).
     _coreModule.get<UpgradeRequirementImpl>().attach();
+    _removalFlush?.dispose();
+    final removals = _coreModule.get<CaseRemovalQueue>();
+    _removalFlush = AppLifecycleListener(
+      onHide: () => unawaited(removals.flush()),
+    );
 
     // Сохранённый конфиг существует только для дебаг-сборок: в prod его
     // не читаем вовсе, а `HttpOverrides.global` в свежем процессе и так null.

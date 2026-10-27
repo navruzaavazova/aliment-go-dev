@@ -189,6 +189,30 @@ class IntakeSyncServiceImpl
     return const StartNewFresh();
   }
 
+  /// Идущую отправку сначала дожидаемся: стирать черновик посреди `POST`
+  /// нельзя — она допишет его обратно.
+  @override
+  Future<void> discard() async {
+    final flight = _flight;
+    if (flight != null) await flight;
+
+    await _clearDraft();
+  }
+
+  @override
+  Future<void> forget(String caseId) async {
+    final flight = _flight;
+    if (flight != null) await flight;
+
+    final LocalIntakeDraft? draft;
+    try {
+      draft = await status();
+    } on Object {
+      return;
+    }
+    if (draft?.caseId == caseId) await _clearDraft();
+  }
+
   @override
   void dispose() {
     unawaited(_outcomes.close());

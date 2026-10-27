@@ -6,13 +6,16 @@
 /// ситуация и план, а друг от друга фичи зависеть не могут. Образец —
 /// `modules/tokens`.
 library;
+
 export 'data/service/case_list_cache_reset.dart';
 export 'data/service/case_local_reset.dart';
+export 'data/service/case_removal_queue_impl.dart';
 export 'di/case_di_module.dart';
 export 'domain/entities/case.dart';
 export 'domain/entities/case_digest.dart';
 export 'domain/entities/case_patch.dart';
 export 'domain/entities/case_ref.dart';
+export 'domain/entities/case_removal.dart';
 export 'domain/entities/case_status.dart';
 export 'domain/entities/case_summary.dart';
 export 'domain/entities/exit_reason.dart';
@@ -51,6 +54,7 @@ export 'domain/repository_interfaces/case_repository.dart';
 export 'domain/repository_interfaces/document_repository.dart';
 export 'domain/repository_interfaces/plan_repository.dart';
 export 'domain/repository_interfaces/turn_repository.dart';
+export 'domain/services/case_removal_queue.dart';
 export 'domain/services/case_visit_service.dart';
 export 'domain/services/local_intake_draft_service.dart';
 export 'domain/services/pending_case_service.dart';
