@@ -3,6 +3,7 @@ import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/mapper/case_mapper.dart';
 import 'package:case_data/data/mapper/case_summary_mapper.dart';
 import 'package:case_data/data/mapper/field_validation_mapper.dart';
+import 'package:case_data/data/storage/case_list_cache.dart';
 import 'package:case_data/domain/entities/case.dart';
 import 'package:case_data/domain/entities/case_summary.dart';
 import 'package:case_data/domain/entities/facts_patch.dart';
@@ -21,17 +22,37 @@ import 'package:network/network.dart';
 /// у [patchFacts], [addSubmission] и [updateSubmission]:
 /// `FieldValidationFailure` (D61, D62).
 class CaseRepositoryImpl implements CaseRepository {
-  const CaseRepositoryImpl({required this._remoteDataSource});
+  const CaseRepositoryImpl({
+    required this._remoteDataSource,
+    required this._cache,
+  });
 
   final CasesRemoteDataSource _remoteDataSource;
+  final CaseListCache _cache;
 
   static const _notFound = 404;
 
   @override
   Future<List<CaseSummary>> listCases() async {
     final response = await _remoteDataSource.listCases();
+    await _cache.write(response);
 
     return [for (final item in response) item.toEntity()];
+  }
+
+  @override
+  Future<List<CaseSummary>?> cachedCases() async {
+    final cached = await _cache.read();
+    if (cached == null) return null;
+
+    return [for (final item in cached) item.toEntity()];
+  }
+
+  @override
+  Future<CaseSummary?> cachedSummary(String caseId) async {
+    final cached = await cachedCases();
+
+    return cached?.where((item) => item.id == caseId).firstOrNull;
   }
 
   @override

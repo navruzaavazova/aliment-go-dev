@@ -8,7 +8,11 @@ enum CaseStorageKey implements StorageKey {
 
   /// Дела, перенесённые из гостевого режима и ещё не открытые, —
   /// `LocalStorage`: только id (D69).
-  transferred('case_transferred');
+  transferred('case_transferred'),
+
+  /// Последний ответ `listCases` — `SecureStorage`: в нём имя должника
+  /// и своё название дела, ПДн (Д-104, D70). Дела целиком не кэшируются.
+  casesCache('case_list_cache');
 
   const CaseStorageKey(this.key);
 

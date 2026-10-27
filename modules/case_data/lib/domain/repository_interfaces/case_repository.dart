@@ -11,9 +11,17 @@ import 'package:case_data/domain/entities/facts_patch.dart';
 abstract interface class CaseRepository {
   /// `GET /api/v1/cases` — дела пользователя, новые сверху (D68).
   ///
-  /// Без `facts` и ПДн: у каждого дела — статус и старший повод
-  /// действовать `next_action`. Пусто — пустой список.
+  /// Без `facts`: у каждого дела — статус и старший повод действовать
+  /// `next_action`. Пусто — пустой список. Удачный ответ запоминается
+  /// на устройстве — [cachedCases] (D70).
   Future<List<CaseSummary>> listCases();
+
+  /// Последний удачный [listCases] с устройства — S2 без сети и при 5xx
+  /// (Д-104). Без сети, не бросает: `null` — кэша нет.
+  Future<List<CaseSummary>?> cachedCases();
+
+  /// Дело из [cachedCases] — шапка S3 без сети; `null` — его там нет.
+  Future<CaseSummary?> cachedSummary(String caseId);
 
   /// `POST /api/v1/cases` — создать дело сразу с накопленными фактами.
   ///

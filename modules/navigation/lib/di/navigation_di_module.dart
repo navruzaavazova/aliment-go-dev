@@ -77,9 +77,9 @@ class NavigationDiModule extends BaseDiModule {
         () => SessionExpiredHandler(
           router: () => getIt<AppRouter>(),
           accounts: getIt<SessionAccountService>(),
-          // Кэш списка дел стирается сразу (Д-104) — подключается вместе
-          // с кэшем; остальное ждёт сверки аккаунта на входе (D70).
-          immediate: const <LocalDataReset>[],
+          // Кэш списка дел стирается сразу (Д-104): после входа список
+          // загрузится заново. Остальное ждёт сверки аккаунта (D70).
+          immediate: <LocalDataReset>[getIt<CaseListCacheReset>()],
           logger: getIt<Logger>(),
         ),
       );

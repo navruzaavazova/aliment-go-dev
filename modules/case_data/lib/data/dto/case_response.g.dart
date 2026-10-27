@@ -22,12 +22,19 @@ CaseResponse _$CaseResponseFromJson(Map<String, dynamic> json) => CaseResponse(
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
   facts: Facts.fromJson(json['facts'] as Map<String, dynamic>),
+  customTitle: json['custom_title'] as String?,
+  archivedAt: json['archived_at'] == null
+      ? null
+      : DateTime.parse(json['archived_at'] as String),
   activeTurnId: json['active_turn_id'] as String?,
   nextAction: json['next_action'] == null
       ? null
       : NextActionResponse.fromJson(
           json['next_action'] as Map<String, dynamic>,
         ),
+  digest: json['digest'] == null
+      ? null
+      : CaseDigestResponse.fromJson(json['digest'] as Map<String, dynamic>),
   lastTurn: json['last_turn'] == null
       ? null
       : LastTurnResponse.fromJson(json['last_turn'] as Map<String, dynamic>),

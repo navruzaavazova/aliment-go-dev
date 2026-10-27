@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/domain/entities/case_digest.dart';
 import 'package:case_data/domain/entities/case_status.dart';
 import 'package:case_data/domain/entities/last_turn.dart';
 import 'package:case_data/domain/entities/next_action.dart';
@@ -18,15 +19,26 @@ class Case extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     required this.facts,
+    this.customTitle,
+    this.archivedAt,
     this.activeTurnId,
     this.nextAction,
+    this.digest = CaseDigest.empty,
     this.lastTurn,
     this.submissionTracks = const [],
   });
 
   final String id;
   final String title;
+
+  /// Своё название (AG-0031); ПДн. Показ — [displayTitle].
+  final String? customTitle;
+
   final CaseStatus status;
+
+  /// Когда дело завершили; `null` — не завершено (AG-0031).
+  final DateTime? archivedAt;
+
   final PlanStatus planStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -38,6 +50,15 @@ class Case extends Equatable {
   /// Старший повод действовать (D68): у дела без плана — откуда S3 знает
   /// о `stop`; `null` — делать нечего.
   final NextAction? nextAction;
+
+  /// Сводка, как у карточки на S2 (D69): плашка диалога удаления на S3.
+  final CaseDigest digest;
+
+  /// Название на экране: своё, если есть, иначе из плана (AG-0031).
+  String get displayTitle => customTitle ?? title;
+
+  /// Завершено — только чтение (AG-0031).
+  bool get isArchived => status.isArchived;
 
   /// Последний законченный ход (D68): по нему S3 видит `stop`, даже когда
   /// `next_action` занят жалобой. `null` — ходов не было.
@@ -61,13 +82,16 @@ class Case extends Equatable {
   List<Object?> get props => [
     id,
     title,
+    customTitle,
     status,
+    archivedAt,
     planStatus,
     createdAt,
     updatedAt,
     facts,
     activeTurnId,
     nextAction,
+    digest,
     lastTurn,
     submissionTracks,
   ];

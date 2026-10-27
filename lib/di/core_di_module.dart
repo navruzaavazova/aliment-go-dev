@@ -193,6 +193,8 @@ class CoreDiModule extends BaseDiModule {
             localStorage: getIt<LocalStorage>(),
             logger: getIt<Logger>(),
           ),
+          // Кэш списка дел — имя должника, своё название (Д-104, D70).
+          getIt<CaseListCacheReset>(),
         ],
       )
       // Кому сообщить о входе: анкета гостя уходит на сервер (D51).

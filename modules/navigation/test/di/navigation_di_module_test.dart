@@ -1,6 +1,7 @@
 import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
+import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,13 @@ void main() {
       // навигации важно только, что он резолвится.
       ..registerLazySingleton<List<LocalDataReset>>(() => const [])
       ..registerLazySingleton<SessionAccountService>(_NoopAccounts.new)
+      // Кэш списка дел стирается на 401 сразу (D70) — его сброс из case_data.
+      ..registerLazySingleton<CaseListCacheReset>(
+        () => CaseListCacheReset(
+          secureStorage: _NoopSecureStorage(),
+          logger: MockLogger(),
+        ),
+      )
       // Наблюдатель отметок «открыто» строится вместе с конфигом (D68).
       ..registerLazySingleton<CaseVisitService>(_NoopVisits.new)
       ..registerLazySingleton<GlobalKey<NavigatorState>>(
@@ -109,4 +117,15 @@ class _NoopAccounts implements SessionAccountService {
 
   @override
   Future<PreviousSession> settle(String email) async => PreviousSession.none;
+}
+
+class _NoopSecureStorage implements SecureStorage {
+  @override
+  Future<String?> getValue(StorageKey key) async => null;
+
+  @override
+  Future<void> setValue(StorageKey key, String value) async {}
+
+  @override
+  Future<void> deleteValue(StorageKey key) async {}
 }

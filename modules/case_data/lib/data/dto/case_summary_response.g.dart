@@ -22,6 +22,10 @@ CaseSummaryResponse _$CaseSummaryResponseFromJson(Map<String, dynamic> json) =>
       ),
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
+      customTitle: json['custom_title'] as String?,
+      archivedAt: json['archived_at'] == null
+          ? null
+          : DateTime.parse(json['archived_at'] as String),
       activeTurnId: json['active_turn_id'] as String?,
       nextAction: json['next_action'] == null
           ? null
@@ -32,6 +36,22 @@ CaseSummaryResponse _$CaseSummaryResponseFromJson(Map<String, dynamic> json) =>
           ? null
           : CaseDigestResponse.fromJson(json['digest'] as Map<String, dynamic>),
     );
+
+Map<String, dynamic> _$CaseSummaryResponseToJson(
+  CaseSummaryResponse instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'title': instance.title,
+  'custom_title': instance.customTitle,
+  'archived_at': instance.archivedAt?.toIso8601String(),
+  'status': _$CaseStatusEnumMap[instance.status]!,
+  'plan_status': _$PlanStatusEnumMap[instance.planStatus]!,
+  'active_turn_id': instance.activeTurnId,
+  'next_action': instance.nextAction?.toJson(),
+  'digest': instance.digest?.toJson(),
+  'created_at': instance.createdAt.toIso8601String(),
+  'updated_at': instance.updatedAt.toIso8601String(),
+};
 
 const _$CaseStatusEnumMap = {
   CaseStatus.draft: 'draft',
