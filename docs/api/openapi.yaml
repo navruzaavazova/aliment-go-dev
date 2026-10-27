@@ -22,6 +22,11 @@
 # `{url, expires_at}`; /meta без авторизации и с версиями справочников; форма `Period`;
 # id ресурсов — UUID.
 #
+# Версия контракта (AG-0031, proposed): каждый запрос несёт заголовок `X-Contract-Version`
+# (`components/parameters/ContractVersion`); ниже минимума сервера — `426 upgrade_required`
+# на любом эндпоинте, в том числе без авторизации (`components/responses/UpgradeRequired`).
+# В операциях `426` не перечисляется — правило общее.
+#
 # Схемы данных дела и хода (Facts, TurnRequest, PlanContent, CatalogItem, Question) —
 # тоже набросок. Контрактом они становятся в задаче `contract/` (шаг 1 предпроекта, D15):
 # согласуются, переезжают туда как JSON Schema, а здесь остаются `$ref` — источник один (D36).
@@ -368,9 +373,9 @@ paths:
       tags: [meta]
       summary: Версии приложения, контракта, правил и справочников
       description: >
-        Первый запрос при старте — до входа, поэтому без авторизации. Клиент сверяет
-        свою версию с `min_app_version`: ниже — экран принудительного обновления
-        (сквозное состояние, design-documentation §1). Версии каталога и банка вопросов —
+        Первый запрос при старте — до входа, поэтому без авторизации. Обязательное
+        обновление — не по `min_app_version`, а по `426 upgrade_required` на любом запросе
+        (AG-0031); поле — набросок, решается в задаче этого эндпоинта. Версии каталога и банка вопросов —
         ключ кэша справочников: совпали с закэшированными — `/catalog` и `/question-bank`
         заново не запрашиваются.
       security: []
@@ -469,19 +474,71 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/CaseNotFound'
-    delete:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
-      operationId: deleteCase
+    patch:
+      x-status: proposed # AG-0031; ждёт подтверждения бэкенда
+      operationId: updateCase
       tags: [cases]
-      summary: Удалить дело
-      description: Удаляет дело вместе с его ходами, планами и документами.
+      summary: Переименовать дело, завершить, вернуть в работу (S2, S3)
+      description: >
+        JSON Merge Patch (RFC 7396) по полям дела, не по `facts`: присланные поля
+        заменяются, неприсланные остаются. `custom_title` — своё название, `null` — снова
+        название из плана (`title`); сервер обрезает пробелы по краям, пустая строка — `422`.
+        Название в модель не уходит, план и документы не меняет. `status: archived` —
+        завершить: только у `active` без идущего хода (черновик — `422`, идёт ход —
+        `409 turn_in_progress`); ставит `archived_at`, останавливает сроки и напоминания,
+        подачи сохраняют последнее состояние: `submission_tracks` и `digest` считаются
+        на дату `archived_at`, а не запроса — прогресс замирает (AG-0031, Д-111);
+        `next_action` — `null`. `status: active` —
+        вернуть в работу: снимает `archived_at`, сроки пересчитываются на дату запроса,
+        истёкшие — сразу `overdue`. Тот же `status` повторно — `200` без изменений.
+        **Завершённое дело — только чтение:** `custom_title`, `patchCaseFacts`, подачи
+        и новый ход отвечают `409 case_archived`; `getCase`, `getPlan`, `renderDocument`,
+        `getDocumentFile`, возврат в работу и удаление работают.
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/CasePatch'
       responses:
-        '204':
-          description: Удалено
+        '200':
+          description: Дело целиком
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/CaseNotFound'
+        '409':
+          description: >
+            `turn_in_progress` — завершить нельзя, идёт ход; `case_archived` — переименовать
+            завершённое дело нельзя.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      x-status: proposed # AG-0031; ждёт подтверждения бэкенда
+      operationId: deleteCase
+      tags: [cases]
+      summary: Удалить дело (S2, S3)
+      description: >
+        Удаляет дело в любом статусе вместе с ходами, планами, документами, подачами
+        и их сроками; идущий ход отменяется, напоминания по делу — тоже. Восстановления нет:
+        дело сразу пропадает из `listCases`, эндпоинты дела отвечают `404`. Срок физического
+        уничтожения данных — на стороне сервера (предложение — до 30 дней, 152-ФЗ, ⏳ Q66).
+        Идемпотентно: дела нет (уже удалено или чужое) — тоже `204`. Клиент шлёт запрос
+        после тоста «Отменить» или при уходе приложения в фон, и повтор не должен
+        возвращать карточку с ошибкой.
+      responses:
+        '204':
+          description: Удалено или уже не было
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
   /api/v1/cases/{case_id}/facts:
     parameters:
@@ -522,6 +579,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/CaseNotFound'
+        '409':
+          $ref: '#/components/responses/CaseArchived'
         '422':
           $ref: '#/components/responses/ValidationError'
 
@@ -564,6 +623,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/CaseNotFound'
+        '409':
+          $ref: '#/components/responses/CaseArchived'
         '422':
           $ref: '#/components/responses/ValidationError'
 
@@ -602,6 +663,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/CaseNotFound'
+        '409':
+          $ref: '#/components/responses/CaseArchived'
         '422':
           $ref: '#/components/responses/ValidationError'
     delete:
@@ -625,6 +688,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/CaseNotFound'
+        '409':
+          $ref: '#/components/responses/CaseArchived'
 
   /api/v1/cases/{case_id}/turns:
     parameters:
@@ -684,7 +749,7 @@ paths:
         '409':
           description: >
             `turn_in_progress` — у дела уже идёт ход. Клиент возвращается к поллингу
-            хода из `turn_id`.
+            хода из `turn_id`. `case_archived` — дело завершено, ход не запускается (AG-0031).
           content:
             application/json:
               schema:
@@ -1189,17 +1254,38 @@ components:
     # --- Дело -----------------------------------------------------------------
     CaseSummary:
       type: object
-      required: [id, title, status, plan_status, next_action, digest, created_at, updated_at]
+      required: [id, title, custom_title, status, archived_at, plan_status, next_action, digest, created_at, updated_at]
       properties:
         id:
           type: string
           format: uuid
         title:
           type: string
-          description: Собирает бэкенд (architecture §7.1 — «авто»).
+          description: >
+            Название из плана — собирает бэкенд (architecture §7.1 — «авто»), обновляется
+            с каждой новой версией плана. Показывается, пока нет `custom_title` (AG-0031).
+        custom_title:
+          type: [string, 'null']
+          maxLength: 60
+          x-pii: true
+          description: >
+            Своё название дела (`updateCase`, AG-0031); `null` — не переименовывали.
+            Новые версии плана его не меняют. Свободный текст — человек может вписать имя
+            должника: в модель не уходит, в логи prod не пишется. Клиент показывает
+            `custom_title ?? title`.
         status:
           type: string
           enum: [draft, active, archived]
+          description: >
+            `archived` — дело завершено (AG-0031): только чтение, раздел «Завершённые» на S2,
+            `next_action: null`. Незнакомое значение клиент показывает как `active`.
+        archived_at:
+          type: [string, 'null']
+          format: date-time
+          x-pii: false
+          description: >
+            Когда дело завершили — подпись «завершено D» и порядок раздела «Завершённые»
+            (новые сверху); `null` — не завершено (AG-0031).
         plan_status:
           type: string
           enum: [none, actual, stale]
@@ -1251,7 +1337,8 @@ components:
               type: array
               description: >
                 Сроки по подачам — считает сервер на дату запроса, по одному элементу на
-                каждую `facts.submissions[]` (AG-0023, ответ клиента 21). Только чтение,
+                каждую `facts.submissions[]` (AG-0023, ответ клиента 21); у завершённого дела
+                (`status: archived`) — на дату `archived_at`, сроки не идут (AG-0031). Только чтение,
                 в `facts` нет, в модель не уходит. S8 (строка «Мои подачи», «Ответ до»),
                 S9-submitted и «Мои подачи» берут сроки отсюда; клиент сам считает только
                 подпись формы до сохранения (D62).
@@ -1424,10 +1511,11 @@ components:
     CaseDigest:
       type: object
       x-status: proposed # AG-0030
-      required: [debtor_short_name, submissions, counts, nearest_reply, facts_updated_at]
+      required: [debtor_short_name, submissions, plan_version, documents, counts, nearest_reply, facts_updated_at]
       description: >
-        Сводка дела для карточки на S2 (AG-0030): подпись, пилюли-счётчики, прогресс срока.
-        Считает сервер на дату запроса; только чтение, в `facts` нет, в модель не уходит.
+        Сводка дела для карточки на S2 (AG-0030): подпись, пилюли-счётчики, прогресс срока;
+        `plan_version` и `documents` — плашка диалога удаления на S2 (AG-0031).
+        Считает сервер на дату запроса, у завершённого дела — на дату `archived_at` (AG-0031); только чтение, в `facts` нет, в модель не уходит.
         У черновика — нули и `null`. Главное состояние карточки — `next_action`, счётчики —
         остальные состояния того же дела.
       properties:
@@ -1442,6 +1530,20 @@ components:
           minimum: 0
           x-pii: false
           description: Сколько подач в деле (`facts.submissions[]`) — «· N подач» у полной карточки.
+        plan_version:
+          type: [integer, 'null']
+          minimum: 1
+          x-pii: false
+          description: >
+            Версия текущего плана — строка «План, версия N» в диалоге удаления (AG-0031);
+            `null` — плана нет.
+        documents:
+          type: integer
+          minimum: 0
+          x-pii: false
+          description: >
+            Сколько документов в текущем плане (`plan.documents[]`) — строка «N документов»
+            в диалоге удаления (AG-0031); `0` — плана нет.
         counts:
           type: object
           required: [appeals, missing_data, ready_to_submit, awaiting_reply]
@@ -1497,6 +1599,24 @@ components:
           x-pii: false
         deadline_total: { type: integer, minimum: 1, x-pii: false }
         elapsed: { type: integer, minimum: 0, x-pii: false }
+    CasePatch:
+      type: object
+      x-status: proposed # AG-0031
+      minProperties: 1
+      additionalProperties: false
+      description: Тело `updateCase` — merge-patch по полям дела.
+      properties:
+        custom_title:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 60
+          x-pii: true
+          description: Своё название; `null` — вернуть название из плана.
+        status:
+          type: string
+          enum: [active, archived]
+          x-pii: false
+          description: '`archived` — завершить, `active` — вернуть в работу.'
     CaseList:
       type: object
       required: [items]
@@ -2643,6 +2763,24 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    CaseArchived:
+      description: >
+        `case_archived` — дело завершено (`status: archived`), изменения не принимаются
+        (AG-0031). Клиент показывает тост и перечитывает дело. Рендер и скачивание документов
+        у завершённого дела работают.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UpgradeRequired:
+      description: >
+        `upgrade_required` — `X-Contract-Version` клиента ниже минимума сервера или заголовка
+        нет (AG-0031). Возможен на любом эндпоинте, в операциях не перечисляется. Клиент
+        показывает экран обязательного обновления поверх всего; локальные данные не трогает.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     ValidationError:
       description: >
         `validation_error` — тело или параметры не прошли валидацию; `fields` — пути полей;
@@ -2720,6 +2858,16 @@ components:
       required: true
       schema:
         $ref: '#/components/schemas/TemplateId'
+    ContractVersion:
+      name: X-Contract-Version
+      in: header
+      required: true
+      description: >
+        Версия контракта клиента (`contract/VERSION`, пока его нет — `0.1`), в каждом запросе
+        (AG-0031). Ниже минимума сервера — `426 upgrade_required`.
+      schema:
+        type: string
+        example: '0.1'
     IdempotencyKey:
       name: Idempotency-Key
       in: header
