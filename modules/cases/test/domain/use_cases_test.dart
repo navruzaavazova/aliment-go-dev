@@ -7,7 +7,9 @@ import 'package:cases/domain/entities/complaint_target.dart';
 import 'package:cases/domain/failures/case_hub_offline_failure.dart';
 import 'package:cases/domain/usecases/load_case_hub_use_case.dart';
 import 'package:cases/domain/usecases/load_cases_use_case.dart';
+import 'package:cases/domain/usecases/rename_case_use_case.dart';
 import 'package:cases/domain/usecases/resolve_complaint_use_case.dart';
+import 'package:cases/domain/usecases/set_case_archived_use_case.dart';
 import 'package:cases/domain/usecases/start_new_case_use_case.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -340,5 +342,61 @@ void main() {
 
       expect(result.successValue().step, isNull);
     });
+  });
+
+  group('RenameCaseUseCase (SPEC AG-0031 §2)', () {
+    setUpAll(() => registerFallbackValue(const CaseRename(null)));
+
+    Future<CasePatch> renameTo(String? title) async {
+      when(
+        () => caseRepository.updateCase(
+          caseId: any(named: 'caseId'),
+          patch: any(named: 'patch'),
+        ),
+      ).thenAnswer((_) async => caseEntity());
+
+      await RenameCaseUseCase(repository: caseRepository)
+          .call(RenameCaseParams(caseId: 'case-1', title: title));
+
+      return verify(
+            () => caseRepository.updateCase(
+              caseId: 'case-1',
+              patch: captureAny(named: 'patch'),
+            ),
+          ).captured.single
+          as CasePatch;
+    }
+
+    test('пробелы по краям обрезаются', () async {
+      expect(await renameTo('  Мой иск  '), const CaseRename('Мой иск'));
+    });
+
+    test('только пробелы — название из плана', () async {
+      expect(await renameTo('   '), const CaseRename(null));
+    });
+
+    test('«Вернуть название из плана» — null', () async {
+      expect(await renameTo(null), const CaseRename(null));
+    });
+  });
+
+  test('SetCaseArchivedUseCase — статус в патче', () async {
+    registerFallbackValue(const CaseArchive(isArchived: true));
+    when(
+      () => caseRepository.updateCase(
+        caseId: any(named: 'caseId'),
+        patch: any(named: 'patch'),
+      ),
+    ).thenAnswer((_) async => caseEntity());
+
+    await SetCaseArchivedUseCase(repository: caseRepository)
+        .call(const SetCaseArchivedParams(caseId: 'case-1', isArchived: false));
+
+    verify(
+      () => caseRepository.updateCase(
+        caseId: 'case-1',
+        patch: const CaseArchive(isArchived: false),
+      ),
+    ).called(1);
   });
 }
