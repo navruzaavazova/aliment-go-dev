@@ -46,3 +46,12 @@ final class SubmissionsCaseGone extends SubmissionsFormOutcome {
 
 /// Куда встать в форме правки (SPEC AG-0023 §5).
 enum SubmissionEditFocus { none, response, deliveredAt }
+
+/// Дело завершили на другом устройстве (Д-112) — перечитать: экран
+/// откроется только для чтения.
+final class SubmissionsCaseArchived extends SubmissionsFormOutcome {
+  const SubmissionsCaseArchived();
+
+  @override
+  List<Object?> get props => const [];
+}

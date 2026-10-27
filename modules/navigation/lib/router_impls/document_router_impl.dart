@@ -38,6 +38,7 @@ class DocumentRouterImpl implements DocumentRouter {
         submission: submission,
       ),
       SubmissionCaseGone() => const SubmissionMarkCaseGone(),
+      SubmissionCaseArchived() => const SubmissionMarkCaseArchived(),
       // Из плана форма отдаёт только эти два итога; «назад» — `null`.
       SubmissionSaved() ||
       SubmissionDeleted() ||

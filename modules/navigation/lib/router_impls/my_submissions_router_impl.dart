@@ -101,6 +101,7 @@ class MySubmissionsRouterImpl implements MySubmissionsRouter {
         ),
         SubmissionGone() => const SubmissionsSubmissionGone(),
         SubmissionCaseGone() => const SubmissionsCaseGone(),
+        SubmissionCaseArchived() => const SubmissionsCaseArchived(),
         // Из «Мои подачи» форма анкетных итогов не отдаёт; «назад» — `null`.
         SubmissionSaved() || SubmissionDeleted() || null => null,
       };

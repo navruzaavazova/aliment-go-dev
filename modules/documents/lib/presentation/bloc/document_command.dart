@@ -43,6 +43,11 @@ final class DocumentMarkedToast extends DocumentToastCommand {
   final bool isDecision;
 }
 
+/// Дело завершили на другом устройстве — поля не сохранились (Д-112).
+final class DocumentCaseArchivedToast extends DocumentToastCommand {
+  const DocumentCaseArchivedToast();
+}
+
 /// Сборка не удалась: нет сети, 5xx.
 final class DocumentBuildFailedToast extends DocumentToastCommand {
   const DocumentBuildFailedToast();

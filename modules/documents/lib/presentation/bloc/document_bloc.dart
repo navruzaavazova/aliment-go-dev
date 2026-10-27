@@ -258,6 +258,12 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
         emit(state.copyWith(phase: DocumentPhase.wait, fields: const []));
       case CaseNotFoundFailure() || TemplateNotFoundFailure():
         emit(state.copyWith(phase: DocumentPhase.loadError, canRetry: false));
+      // Завершили на другом устройстве (Д-112): перечитать — S9 откроется
+      // только для чтения. Реквизиты в памяти не теряются: поля те же.
+      case CaseArchivedFailure():
+        emit(state.copyWith(phase: DocumentPhase.fill));
+        addUiCommand(const DocumentCaseArchivedToast());
+        add(const DocumentRequested());
       case UnauthorizedFailure(statusCode: 401) || RequestCancelledFailure():
         emit(state.copyWith(phase: DocumentPhase.fill));
       default:
@@ -388,6 +394,10 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
       case SubmissionMarkCaseGone():
         _logger.info('S9: ${state.target.templateId} — дела нет при отметке');
         emit(state.copyWith(phase: DocumentPhase.loadError, canRetry: false));
+      // Завершили на другом устройстве (Д-112): тост показала форма,
+      // S9 перечитывается и откроется только для чтения.
+      case SubmissionMarkCaseArchived():
+        add(const DocumentRequested());
       case null:
         break;
     }

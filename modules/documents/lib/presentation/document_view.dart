@@ -119,6 +119,11 @@ class _DocumentViewState extends State<DocumentView>
           },
         },
       ),
+      DocumentCaseArchivedToast() => Toast(
+        icon: AlgIcons.error,
+        tone: ToastTone.error,
+        text: locale.commonCaseArchivedElsewhere,
+      ),
       DocumentBuildFailedToast() => Toast(
         icon: AlgIcons.cloudOff,
         text: locale.documentBuildFailed,

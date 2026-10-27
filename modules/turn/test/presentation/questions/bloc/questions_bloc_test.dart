@@ -317,6 +317,20 @@ void main() {
       await bloc.close();
     });
 
+    test('409 case_archived — тост и к делу (Д-112)', () async {
+      whenSubmit().thenAnswer(
+        (_) async => const Result.failure(CaseArchivedFailure()),
+      );
+      final bloc = build()..emit(loaded(answered));
+      final commands = commandsOf(bloc);
+
+      bloc.add(const QuestionsSubmitTapped());
+      await pumpEventQueue();
+
+      expect(commands, [isA<QuestionsCaseArchivedCommand>()]);
+      await bloc.close();
+    });
+
     test('сервер не принял — «что-то пошло не так»', () async {
       whenSubmit().thenAnswer(
         (_) async => Result.failure(UnhandledFailure('boom', StackTrace.empty)),

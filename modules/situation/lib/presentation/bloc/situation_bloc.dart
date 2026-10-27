@@ -200,6 +200,8 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
     switch (failure) {
       case NoConnectionFailure():
         addUiCommand(const SituationNoConnectionCommand());
+      case CaseArchivedFailure():
+        addUiCommand(const SituationCaseArchivedCommand());
       // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler` — экран
       // уже уходит на вход, тост поверх лишний. Отмена запроса — не сбой.
       case UnauthorizedFailure() || RequestCancelledFailure():

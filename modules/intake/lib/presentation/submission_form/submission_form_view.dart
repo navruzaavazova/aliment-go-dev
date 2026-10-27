@@ -161,6 +161,13 @@ class _SubmissionFormViewState extends State<SubmissionFormView>
           add(const SubmissionFormDeleteConfirmedEvent());
         }
       case SubmissionFormFinishCommand(:final result):
+        if (result is SubmissionCaseArchived) {
+          Toast(
+            icon: AlgIcons.error,
+            tone: ToastTone.error,
+            text: context.locale.commonCaseArchivedElsewhere,
+          ).show(context);
+        }
         widget.router.finish(context, result);
       case SubmissionFormCloseCommand():
         widget.router.close(context);

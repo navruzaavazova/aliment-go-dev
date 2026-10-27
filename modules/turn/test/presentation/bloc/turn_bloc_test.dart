@@ -304,6 +304,24 @@ void main() {
       },
     );
 
+    test('повтор, а дело завершили (409) — тост и к делу (Д-112)', () async {
+      whenWatch([TurnFinished(turn(status: TurnStatus.failed))]);
+      whenRestart().thenAnswer(
+        (_) async =>
+            const Result<AppFailure, String>.failure(CaseArchivedFailure()),
+      );
+      final bloc = build();
+      final commands = commandsOf(bloc);
+
+      bloc.add(const TurnWatchRequested());
+      await pumpEventQueue();
+      bloc.add(const TurnRetryTapped());
+      await pumpEventQueue();
+
+      expect(commands.last, isA<TurnCaseArchivedCommand>());
+      await bloc.close();
+    });
+
     blocTest<TurnBloc, TurnState>(
       'ход упал — «Повторить» создаёт новый ход и поллит его',
       setUp: () {

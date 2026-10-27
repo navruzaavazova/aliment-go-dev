@@ -317,6 +317,28 @@ void main() {
       expect(bloc.state.phase, DocumentPhase.ready);
     });
 
+    test(
+      'поля не сохранились: дело завершили (409) — тост, перечитать',
+      () async {
+        when(
+          () => mocks.saveFields(any()),
+        ).thenAnswer((_) async => const Result.failure(CaseArchivedFailure()));
+        final bloc = await arrestFill();
+        clearInteractions(mocks.loadDocument);
+        final commands = <DocumentCommand>[];
+        final sub = bloc.uiCommandsStream.listen(commands.add);
+        addTearDown(sub.cancel);
+
+        bloc
+          ..add(const DocumentFieldChanged(field: property, text: 'Авто'))
+          ..add(const DocumentBuildTapped());
+        await settle();
+
+        expect(commands.first, isA<DocumentCaseArchivedToast>());
+        verify(() => mocks.loadDocument(any())).called(1);
+      },
+    );
+
     test('рендер упал — тост, поля целы; повтор не шлёт PATCH', () async {
       whenSaved();
       whenRenderFails(const NoConnectionFailure());

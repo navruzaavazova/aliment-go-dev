@@ -345,6 +345,19 @@ void main() {
       expect(commands, isEmpty);
     });
 
+    test(
+      'завершили на другом устройстве — S9 перечитывается (Д-112)',
+      () async {
+        final (bloc, _) = await opened(rendered());
+        clearInteractions(mocks.loadDocument);
+
+        bloc.add(const DocumentMarkFinished(SubmissionMarkCaseArchived()));
+        await settle();
+
+        verify(() => mocks.loadDocument(any())).called(1);
+      },
+    );
+
     test('«назад» с формы — ничего', () async {
       final (bloc, commands) = await opened(rendered());
       final before = bloc.state;

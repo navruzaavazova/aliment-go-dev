@@ -248,6 +248,18 @@ void main() {
       await bloc.close();
     });
 
+    test('завершили на другом устройстве — перечитать дело (Д-112)', () async {
+      final bloc = await opened();
+      clearInteractions(load);
+
+      bloc.add(const MySubmissionsFormFinished(SubmissionsCaseArchived()));
+      await pumpEventQueue();
+
+      verify(() => load.forgetCase()).called(1);
+      verify(() => load(any())).called(1);
+      await bloc.close();
+    });
+
     test('«назад» с формы — ничего', () async {
       final bloc = await opened();
       clearInteractions(load);

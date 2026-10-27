@@ -27,3 +27,9 @@ final class TurnNoConnectionCommand extends TurnCommand {
 final class TurnSomethingWentWrongCommand extends TurnCommand {
   const TurnSomethingWentWrongCommand();
 }
+
+/// Повтор хода, а дело завершили на другом устройстве (`409 case_archived`,
+/// Д-112): тост и к делу — оно откроется только для чтения.
+final class TurnCaseArchivedCommand extends TurnCommand {
+  const TurnCaseArchivedCommand();
+}

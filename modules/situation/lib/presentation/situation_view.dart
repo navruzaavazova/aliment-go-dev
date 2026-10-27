@@ -60,6 +60,13 @@ class _SituationViewState extends State<SituationView>
           icon: AlgIcons.error,
           text: context.locale.commonSomethingWentWrong,
         ).show(context);
+      case SituationCaseArchivedCommand():
+        Toast(
+          icon: AlgIcons.error,
+          tone: ToastTone.error,
+          text: context.locale.commonCaseArchivedElsewhere,
+        ).show(context);
+        widget.router.goBack(context);
     }
   }
 

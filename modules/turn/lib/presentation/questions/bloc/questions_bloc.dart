@@ -314,6 +314,8 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
         break;
       case TurnNotFoundFailure():
         addUiCommand(const QuestionsOpenCaseCommand());
+      case CaseArchivedFailure():
+        addUiCommand(const QuestionsCaseArchivedCommand());
       default:
         addUiCommand(const QuestionsSomethingWentWrongCommand());
     }

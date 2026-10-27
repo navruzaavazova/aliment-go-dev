@@ -451,6 +451,15 @@ void main() {
       await bloc.close();
     });
 
+    test('409 case_archived — тост и к делу (Д-112)', () async {
+      whenSubmit(const Result.failure(CaseArchivedFailure()));
+
+      final (bloc, commands) = await submit();
+
+      expect(commands.single, isA<SituationCaseArchivedCommand>());
+      await bloc.close();
+    });
+
     test('422 и прочее — «Что-то пошло не так»', () async {
       whenSubmit(const Result.failure(NetworkInfraFailure(statusCode: 500)));
 
