@@ -3673,5 +3673,21 @@
   "casesHubProcessingText": "Разбираем ситуацию — план появится, когда разбор закончится.",
   "@casesHubProcessingText": {
     "description": "S3 (AG-0029): текст карточки-призыва, пока идёт ход. Без обещания результата. Текста нет в макете — черновик, ⏳ Q61."
+  },
+  "appUpdateTitle": "Обновите приложение",
+  "@appUpdateTitle": {
+    "description": "Блок обязательного обновления (AG-0031, D70): заголовок. Ответ сервера 426, SPEC §5–6."
+  },
+  "appUpdateText": "В этой версии дела не загрузятся — мы изменили, как приложение получает данные. Всё, что вы сохранили, на месте.",
+  "@appUpdateText": {
+    "description": "Блок обязательного обновления (AG-0031): текст под заголовком, SPEC §6."
+  },
+  "appUpdateAppStore": "Обновить в App Store",
+  "@appUpdateAppStore": {
+    "description": "Блок обязательного обновления (AG-0031): кнопка на iOS, SPEC §6."
+  },
+  "appUpdateGooglePlay": "Обновить в Google Play",
+  "@appUpdateGooglePlay": {
+    "description": "Блок обязательного обновления (AG-0031): кнопка на Android, SPEC §5, кадр `update`."
   }
 }

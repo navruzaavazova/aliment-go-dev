@@ -4437,6 +4437,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Разбираем ситуацию — план появится, когда разбор закончится.'**
   String get casesHubProcessingText;
+
+  /// Блок обязательного обновления (AG-0031, D70): заголовок. Ответ сервера 426, SPEC §5–6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновите приложение'**
+  String get appUpdateTitle;
+
+  /// Блок обязательного обновления (AG-0031): текст под заголовком, SPEC §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этой версии дела не загрузятся — мы изменили, как приложение получает данные. Всё, что вы сохранили, на месте.'**
+  String get appUpdateText;
+
+  /// Блок обязательного обновления (AG-0031): кнопка на iOS, SPEC §6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить в App Store'**
+  String get appUpdateAppStore;
+
+  /// Блок обязательного обновления (AG-0031): кнопка на Android, SPEC §5, кадр `update`.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить в Google Play'**
+  String get appUpdateGooglePlay;
 }
 
 class _AppLocalizationsDelegate

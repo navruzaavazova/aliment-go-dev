@@ -140,6 +140,9 @@ abstract final class AlgIcons {
   /// Галерея кита в дебаг-меню. В экранах продукта не применяется.
   static const IconData palette = Symbols.palette_rounded;
 
+  /// Обязательное обновление приложения — блок по `426` (D70).
+  static const IconData systemUpdate = Symbols.system_update_rounded;
+
   // --- Пустые состояния ---
 
   /// Ничего нет.

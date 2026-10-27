@@ -2,6 +2,7 @@ import 'package:alimentgo/config/auth_config.dart';
 import 'package:alimentgo/config/contract_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/core/app_restarter_impl.dart';
+import 'package:app_update/app_update.dart';
 import 'package:auth/auth.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
@@ -50,6 +51,8 @@ class CoreDiModule extends BaseDiModule {
            // Справочники — общие для S7 и S8 (D54).
            const ReferenceDiModule(),
            const NavigationDiModule(),
+           // Блок обязательного обновления по `426` (D70).
+           const AppUpdateDiModule(contractVersion: appContractVersion),
          ],
        );
 

@@ -2939,4 +2939,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get casesHubProcessingText =>
       'Разбираем ситуацию — план появится, когда разбор закончится.';
+
+  @override
+  String get appUpdateTitle => 'Обновите приложение';
+
+  @override
+  String get appUpdateText =>
+      'В этой версии дела не загрузятся — мы изменили, как приложение получает данные. Всё, что вы сохранили, на месте.';
+
+  @override
+  String get appUpdateAppStore => 'Обновить в App Store';
+
+  @override
+  String get appUpdateGooglePlay => 'Обновить в Google Play';
 }

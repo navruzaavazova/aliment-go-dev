@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 
 /// Ставит в каждый запрос версию контракта приложения — `X-Contract-Version` —
-/// и сообщает в [UpgradeRequiredSignal], когда сервер ответил
-/// `426 upgrade_required` (D70).
+/// и передаёт вердикт сервера в [UpgradeRequiredSignal] (D70):
+/// `426 upgrade_required` — нужно обновиться, любой другой ответ — версию
+/// приняли. Без ответа (нет сети) вердикта нет.
 ///
 /// Ошибку не глотает: `426` идёт дальше по цепочке и становится
 /// `UpgradeRequiredFailure` в `NetworkErrorHandler` вызвавшего data source.
@@ -30,35 +31,56 @@ class ContractVersionInterceptor extends Interceptor {
   }
 
   @override
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    signal.accept();
+    handler.next(response);
+  }
+
+  @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (err.response?.statusCode == upgradeRequiredStatus) signal.raise();
+    final statusCode = err.response?.statusCode;
+    if (statusCode == upgradeRequiredStatus) {
+      signal.raise();
+    } else if (statusCode != null) {
+      // Сервер ответил ошибкой фичи — значит, версию он сверил и принял.
+      signal.accept();
+    }
 
     handler.next(err);
   }
 }
 
-/// Сервер требует обновить приложение (`426`, D70). Один на процесс:
-/// его поднимают интерцепторы всех `Dio`, слушает блок обновления.
+/// Вердикт сервера о версии контракта (D70). Один на процесс: его ставят
+/// интерцепторы всех `Dio`, слушает блок обновления.
 ///
-/// Поднимается один раз: обратно без обновления приложения пути нет,
-/// и повторные `426` от параллельных запросов слушателю не нужны.
+/// [changes] срабатывает только на смене вердикта: параллельные `426`
+/// или поток `200` слушателю не нужны. До первого ответа вердикта нет —
+/// первый же ответ, каким бы он ни был, приходит событием.
 class UpgradeRequiredSignal {
-  final StreamController<void> _controller = StreamController<void>.broadcast(
+  final StreamController<bool> _controller = StreamController<bool>.broadcast(
     sync: true,
   );
 
-  bool _isRaised = false;
+  bool? _isRequired;
 
-  /// Был ли `426` за время жизни процесса.
-  bool get isRaised => _isRaised;
+  /// Последний вердикт: `true` — `426`, `false` — версию приняли,
+  /// `null` — ответов ещё не было.
+  bool? get isRequired => _isRequired;
 
-  /// Срабатывает один раз — на первом `426`.
-  Stream<void> get raised => _controller.stream;
+  /// Смена вердикта: `true` — нужно обновиться.
+  Stream<bool> get changes => _controller.stream;
 
-  void raise() {
-    if (_isRaised) return;
+  void raise() => _set(true);
 
-    _isRaised = true;
-    _controller.add(null);
+  void accept() => _set(false);
+
+  void _set(bool isRequired) {
+    if (_isRequired == isRequired) return;
+
+    _isRequired = isRequired;
+    _controller.add(isRequired);
   }
 }

@@ -1,0 +1,40 @@
+name: app_update
+description: Обязательное обновление — блок поверх всего приложения по ответу 426 (D70).
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # DI-модуль, LocalStorage, словарь, AppUrlLauncher.
+  common_base:
+    path: ../../packages/common_base
+
+  # Logger.
+  core_contracts:
+    path: ../../packages/core_contracts
+
+  # UpgradeRequiredSignal — вердикт сервера о версии контракта.
+  network:
+    path: ../../packages/network
+
+  # Компоненты и токены кита.
+  ui_kit:
+    path: ../ui_kit
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: 1.0.5
+
+flutter:
+  # Зависимости модуля (ui_kit, common_base) объявляют шрифты и иконки
+  # Material; без флага тесты модуля ругаются на рассинхрон с ними.
+  uses-material-design: true
