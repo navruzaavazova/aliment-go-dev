@@ -220,6 +220,20 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
+  testWidgets('409 case_archived — тост и к делу (Д-112)', (tester) async {
+    whenSubmit(const Result.failure(CaseArchivedFailure()));
+    await harness.pump(tester);
+    await enter(tester, situation);
+
+    await tester.tap(find.text('Разобрать ситуацию'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(harness.router.openedCases, [SituationHarness.caseId]);
+    expect(harness.router.backCalls, 0);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
   group('Стена аккаунта', () {
     Future<void> openWall(WidgetTester tester) async {
       whenSubmit(const Result.success(SubmitNeedsAccount()));

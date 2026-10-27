@@ -456,7 +456,14 @@ void main() {
 
       final (bloc, commands) = await submit();
 
-      expect(commands.single, isA<SituationCaseArchivedCommand>());
+      expect(
+        commands.single,
+        isA<SituationCaseArchivedCommand>().having(
+          (c) => c.caseId,
+          'caseId',
+          caseId,
+        ),
+      );
       await bloc.close();
     });
 
