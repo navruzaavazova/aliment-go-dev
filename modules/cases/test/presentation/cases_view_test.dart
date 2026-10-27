@@ -79,17 +79,97 @@ void main() {
     expect(harness.router.calls, ['login']);
   });
 
-  testWidgets('нет связи — «Повторить» перезапрашивает', (tester) async {
-    when(() => harness.load(any()))
-        .thenAnswer((_) async => Result.failure(const NoConnectionFailure()));
+  Future<void> expectGolden(String name) => expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name.png'),
+  );
 
-    await harness.pumpCases(tester);
-    expect(find.text('Нет связи'), findsOneWidget);
+  CasesOverview stale(CasesStaleReason reason) => CasesBuilder.build(
+    cases: [summary('a', digest: digest())],
+    draft: null,
+    transferred: const <String>{},
+    today: DateTime(2026, 10, 20),
+    isGuest: false,
+    staleReason: reason,
+  );
 
-    whenOverview(overview([summary('a')]));
-    await tapText(tester, 'Повторить');
+  /// Тост уходит сам — таймер не должен пережить тест.
+  Future<void> dismissToast(WidgetTester tester) async {
+    await tester.pump(Toast.displayDuration);
+    await tester.pumpAndSettle();
+  }
 
-    expect(find.text('Дело a'), findsOneWidget);
+  group('служебные состояния (AG-0031, Д-104)', () {
+    testWidgets('нет сети, кэша нет — «Нет соединения», без «Новое дело»', (
+      tester,
+    ) async {
+      when(() => harness.load(any()))
+          .thenAnswer((_) async => Result.failure(const NoConnectionFailure()));
+
+      await harness.pumpCases(tester);
+
+      expect(find.text('Нет соединения'), findsOneWidget);
+      expect(find.text('Проверьте интернет и повторите.'), findsOneWidget);
+      expect(find.text('Новое дело'), findsNothing);
+      await expectGolden('s2_offline');
+
+      whenOverview(overview([summary('a')]));
+      await tapText(tester, 'Повторить');
+
+      expect(find.text('Дело a'), findsOneWidget);
+    });
+
+    testWidgets('5xx, кэша нет — «Не удалось загрузить дела»', (tester) async {
+      when(() => harness.load(any())).thenAnswer(
+        (_) async => Result.failure(const NetworkInfraFailure(statusCode: 503)),
+      );
+
+      await harness.pumpCases(tester);
+
+      expect(find.text('Не удалось загрузить дела'), findsOneWidget);
+      expect(find.text('Попробуйте ещё раз через минуту.'), findsOneWidget);
+      expect(find.text('Новое дело'), findsNothing);
+      await expectGolden('s2_server');
+    });
+
+    testWidgets('нет сети, есть кэш — список и тост «из сохранённого»', (
+      tester,
+    ) async {
+      whenOverview(stale(CasesStaleReason.offline));
+
+      await harness.pumpCases(tester, settle: false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Дело a'), findsOneWidget);
+      expect(
+        find.text('Нет связи — показываем последнее сохранённое'),
+        findsOneWidget,
+      );
+      expect(find.text('Новое дело'), findsOneWidget);
+      await expectGolden('s2_cached_offline');
+
+      // «Повторить» в тосте — перезапрос.
+      whenOverview(overview([summary('a')]));
+      await tester.tap(find.text('Повторить'));
+      await tester.pumpAndSettle();
+      verify(() => harness.load(any())).called(2);
+      await dismissToast(tester);
+    });
+
+    testWidgets('5xx, есть кэш — список и тост «Не удалось обновить дела»', (
+      tester,
+    ) async {
+      whenOverview(stale(CasesStaleReason.serverError));
+
+      await harness.pumpCases(tester, settle: false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Дело a'), findsOneWidget);
+      expect(find.text('Не удалось обновить дела'), findsOneWidget);
+      await dismissToast(tester);
+    });
   });
 
   NextAction overdue({String? templateId = 'complaint_osp_head'}) => NextAction(

@@ -2277,10 +2277,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get casesRequirementCase => 'Номер производства, если возбуждено';
 
   @override
-  String get casesOfflineTitle => 'Нет связи';
+  String get casesOfflineTitle => 'Нет соединения';
 
   @override
-  String get casesOfflineText => 'Дела загрузятся, когда интернет вернётся.';
+  String get casesOfflineText => 'Проверьте интернет и повторите.';
+
+  @override
+  String get casesServerTitle => 'Не удалось загрузить дела';
+
+  @override
+  String get casesServerText => 'Попробуйте ещё раз через минуту.';
+
+  @override
+  String get casesStaleOfflineToast =>
+      'Нет связи — показываем последнее сохранённое';
+
+  @override
+  String get casesStaleServerToast => 'Не удалось обновить дела';
 
   @override
   String get casesStartFailedToast =>
@@ -2919,7 +2932,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get casesHubOfflineTitle => 'Нет связи';
 
   @override
-  String get casesHubOfflineText => 'Дело загрузится, когда интернет вернётся.';
+  String get casesHubOfflineText => 'Дело откроется, когда интернет вернётся.';
 
   @override
   String get casesHubServerTitle => 'Не удалось загрузить дело';

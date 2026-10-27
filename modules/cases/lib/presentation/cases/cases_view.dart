@@ -79,6 +79,32 @@ class _CasesViewState extends State<CasesView>
           position: ToastPosition.bottom,
           bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
         );
+      case CasesStaleToastCommand(:final reason):
+        // Команда приходит вместе со сменой фазы на список: липкой панели
+        // ещё нет, и тост встал бы поверх «Новое дело».
+        await WidgetsBinding.instance.endOfFrame;
+        if (!context.mounted) return;
+        final locale = context.locale;
+        Toast(
+          icon: switch (reason) {
+            CasesStaleReason.offline => AlgIcons.emptyOffline,
+            CasesStaleReason.serverError => AlgIcons.error,
+          },
+          tone: switch (reason) {
+            CasesStaleReason.offline => ToastTone.neutral,
+            CasesStaleReason.serverError => ToastTone.error,
+          },
+          text: switch (reason) {
+            CasesStaleReason.offline => locale.casesStaleOfflineToast,
+            CasesStaleReason.serverError => locale.casesStaleServerToast,
+          },
+          actionLabel: locale.commonRetry,
+          onAction: () => add(const CasesRefreshed()),
+        ).show(
+          context,
+          position: ToastPosition.bottom,
+          bottomOffset: _actionsKey.currentContext?.size?.height ?? 0,
+        );
     }
   }
 
@@ -87,7 +113,7 @@ class _CasesViewState extends State<CasesView>
       UiCommandsConsumer<CasesBloc, CasesCommand>(
         listener: (context, command) => unawaited(_onCommand(context, command)),
         child: OnReturn(
-          onReturn: () => add(const CasesRefreshed()),
+          onReturn: () => add(const CasesRefreshed(isUserInitiated: false)),
           child: BlocBuilder<CasesBloc, CasesState>(
             builder: (context, state) {
               final overview = state.overview;
@@ -108,7 +134,16 @@ class _CasesViewState extends State<CasesView>
                           isGuest: state.isGuest,
                           onEvent: add,
                         ),
-                        CasesPhase.offline => _Offline(onEvent: add),
+                        CasesPhase.offline => _Unavailable(
+                          title: context.locale.casesOfflineTitle,
+                          text: context.locale.casesOfflineText,
+                          onEvent: add,
+                        ),
+                        CasesPhase.serverError => _Unavailable(
+                          title: context.locale.casesServerTitle,
+                          text: context.locale.casesServerText,
+                          onEvent: add,
+                        ),
                         CasesPhase.list when overview != null => _List(
                           overview: overview,
                           openingCaseId: state.openingCaseId,
@@ -217,10 +252,17 @@ class _Empty extends StatelessWidget {
   }
 }
 
-/// Нет сети или `5xx` — кэша нет, только «Повторить».
-class _Offline extends StatelessWidget {
-  const _Offline({required this.onEvent});
+/// Нет сети или `5xx`, кэша нет — только «Повторить», без липкой кнопки
+/// (SPEC AG-0031 §5). Иллюстрация у обоих — `offline`.
+class _Unavailable extends StatelessWidget {
+  const _Unavailable({
+    required this.title,
+    required this.text,
+    required this.onEvent,
+  });
 
+  final String title;
+  final String text;
   final ValueChanged<CasesEvent> onEvent;
 
   @override
@@ -233,8 +275,8 @@ class _Offline extends StatelessWidget {
         child: SingleChildScrollView(
           child: EmptyState(
             illustration: EmptyKind.offline,
-            title: locale.casesOfflineTitle,
-            text: locale.casesOfflineText,
+            title: title,
+            text: text,
             actionLabel: locale.commonRetry,
             onAction: () => onEvent(const CasesRequested()),
           ),

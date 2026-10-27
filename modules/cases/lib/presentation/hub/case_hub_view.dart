@@ -55,6 +55,7 @@ class CaseHubView extends StatelessWidget {
         child: BlocBuilder<CaseHubBloc, CaseHubState>(
           builder: (context, state) {
             final data = state.data;
+            final cached = state.cachedHeader;
             final locale = context.locale;
 
             return Scaffold(
@@ -64,10 +65,17 @@ class CaseHubView extends StatelessWidget {
                   SafeArea(
                     bottom: false,
                     child: ScreenHeader(
-                      title: data?.title ?? locale.casesHubFallbackTitle,
-                      subtitle: data == null
-                          ? locale.casesTitle
-                          : _subtitle(context, data),
+                      title:
+                          data?.title ??
+                          cached?.displayTitle ??
+                          locale.casesHubFallbackTitle,
+                      subtitle: switch ((data, cached)) {
+                        (final data?, _) => _subtitle(context, data),
+                        // Без сети — должник из кэша списка (Д-104).
+                        (null, final cached?) =>
+                          cached.digest.debtorShortName ?? locale.casesTitle,
+                        (null, null) => locale.casesTitle,
+                      },
                       onLeadingTap: () => bloc.add(const CaseHubBackTapped()),
                     ),
                   ),

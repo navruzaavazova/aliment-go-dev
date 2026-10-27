@@ -1,6 +1,7 @@
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
 import 'package:cases/domain/fact_sections.dart';
+import 'package:cases/domain/failures/case_hub_offline_failure.dart';
 import 'package:cases/domain/usecases/load_case_hub_use_case.dart';
 import 'package:common_base/bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -101,11 +102,13 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
           phase: CaseHubPhase.ready,
           data: data,
           error: const ValueWrapper(null),
+          cachedHeader: const ValueWrapper(null),
         ),
       ),
       onFailure: (failure) {
         final error = switch (failure) {
           CaseNotFoundFailure() => CaseHubError.notFound,
+          CaseHubOfflineFailure() ||
           NoConnectionFailure() => CaseHubError.offline,
           // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
           UnauthorizedFailure() || RequestCancelledFailure() => null,
@@ -116,7 +119,13 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
         if (!shows) return;
 
         emit(
-          state.copyWith(phase: CaseHubPhase.error, error: ValueWrapper(error)),
+          state.copyWith(
+            phase: CaseHubPhase.error,
+            error: ValueWrapper(error),
+            cachedHeader: failure is CaseHubOfflineFailure
+                ? ValueWrapper(failure.cached)
+                : null,
+          ),
         );
       },
     );

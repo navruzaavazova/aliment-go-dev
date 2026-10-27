@@ -69,3 +69,11 @@ final class CasesToastCommand extends CasesCommand {
 
   final CasesToast toast;
 }
+
+/// Список — из кэша (Д-104): тост с «Повторить». Без сети —
+/// `neutral wifi_off`, при `5xx` — `error`.
+final class CasesStaleToastCommand extends CasesCommand {
+  const CasesStaleToastCommand(this.reason);
+
+  final CasesStaleReason reason;
+}

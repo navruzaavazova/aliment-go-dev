@@ -2,6 +2,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/case_hub_builder.dart';
 import 'package:cases/domain/entities/case_hub_data.dart';
+import 'package:cases/domain/failures/case_hub_offline_failure.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:reference/reference.dart';
 
@@ -12,7 +13,8 @@ import 'package:reference/reference.dart';
 ///   `404 case_not_found` — `CaseNotFoundFailure`, повторять нечего.
 /// - Что уже пришло, запоминается: «Повторить» добирает недостающее, как
 ///   на S8. [forget] — перечитать всё (возврат с S8, S5, анкеты).
-/// - Дело с ПДн — только в памяти.
+/// - Дело с ПДн — только в памяти. Без сети — [CaseHubOfflineFailure]
+///   со сводкой из кэша списка для шапки (Д-104).
 class LoadCaseHubUseCase extends UseCase<CaseHubData, String> {
   LoadCaseHubUseCase({
     required this._caseRepository,
@@ -43,10 +45,16 @@ class LoadCaseHubUseCase extends UseCase<CaseHubData, String> {
   @override
   Future<CaseHubData> makeRequest(String params) async {
     final draft = _draftService.status();
-    await Future.wait<void>([
-      if (_case == null) _loadCase(params),
-      if (!_isPlanLoaded) _loadPlan(params),
-    ]);
+    try {
+      await Future.wait<void>([
+        if (_case == null) _loadCase(params),
+        if (!_isPlanLoaded) _loadPlan(params),
+      ]);
+    } on NoConnectionFailure {
+      throw CaseHubOfflineFailure(
+        cached: await _caseRepository.cachedSummary(params),
+      );
+    }
 
     final caseEntity = _case;
     if (caseEntity == null) throw StateError('Дело загружено, но его нет');

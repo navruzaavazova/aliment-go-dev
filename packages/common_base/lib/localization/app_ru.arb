@@ -2800,13 +2800,29 @@
   "@casesRequirementCase": {
     "description": "S2 пусто (AG-0029): строка карточки «Что понадобится»."
   },
-  "casesOfflineTitle": "Нет связи",
+  "casesOfflineTitle": "Нет соединения",
   "@casesOfflineTitle": {
-    "description": "S2 (AG-0029): нет сети или 5xx, кэша нет — заголовок."
+    "description": "S2 (AG-0031, Д-104): нет сети, кэша нет — заголовок `EmptyState offline`. SPEC AG-0031 §5."
   },
-  "casesOfflineText": "Дела загрузятся, когда интернет вернётся.",
+  "casesOfflineText": "Проверьте интернет и повторите.",
   "@casesOfflineText": {
-    "description": "S2 (AG-0029): нет сети или 5xx — текст. Текста нет в макете — черновик, ⏳ Q61."
+    "description": "S2 (AG-0031, Д-104): нет сети, кэша нет — текст. SPEC AG-0031 §5."
+  },
+  "casesServerTitle": "Не удалось загрузить дела",
+  "@casesServerTitle": {
+    "description": "S2 (AG-0031): 5xx, кэша нет — заголовок `EmptyState offline`. SPEC AG-0031 §5."
+  },
+  "casesServerText": "Попробуйте ещё раз через минуту.",
+  "@casesServerText": {
+    "description": "S2 (AG-0031): 5xx, кэша нет — текст. SPEC AG-0031 §5."
+  },
+  "casesStaleOfflineToast": "Нет связи — показываем последнее сохранённое",
+  "@casesStaleOfflineToast": {
+    "description": "S2 (AG-0031, Д-104): нет сети, список из кэша — `Toast neutral wifi_off` с «Повторить». ANSWERS AG-0031."
+  },
+  "casesStaleServerToast": "Не удалось обновить дела",
+  "@casesStaleServerToast": {
+    "description": "S2 (AG-0031): 5xx, список из кэша — `Toast error` с «Повторить». SPEC AG-0031 §5–6."
   },
   "casesStartFailedToast": "Не удалось начать новое дело. Попробуйте ещё раз",
   "@casesStartFailedToast": {
@@ -3646,9 +3662,9 @@
   "@casesHubOfflineTitle": {
     "description": "S3 (AG-0029): нет сети — заголовок."
   },
-  "casesHubOfflineText": "Дело загрузится, когда интернет вернётся.",
+  "casesHubOfflineText": "Дело откроется, когда интернет вернётся.",
   "@casesHubOfflineText": {
-    "description": "S3 (AG-0029): нет сети — текст. Текста нет в макете — черновик, ⏳ Q61."
+    "description": "S3 (AG-0031, Д-104): нет сети — текст под шапкой из кэша списка. SPEC AG-0031 §5."
   },
   "casesHubServerTitle": "Не удалось загрузить дело",
   "@casesHubServerTitle": {

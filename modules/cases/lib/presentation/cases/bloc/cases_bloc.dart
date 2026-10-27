@@ -103,7 +103,11 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
   ) async {
     // Экран ещё в ошибке или грузится — тихий перезапрос показывает
     // исход как первая загрузка: иначе «Нет связи» не ушла бы сама.
-    await _reload(emit, showErrors: state.phase != CasesPhase.list);
+    await _reload(
+      emit,
+      showErrors: state.phase != CasesPhase.list,
+      isUserInitiated: event.isUserInitiated,
+    );
     event.done?.complete();
   }
 
@@ -210,17 +214,27 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
   Future<void> _reload(
     Emitter<CasesState> emit, {
     required bool showErrors,
+    bool isUserInitiated = true,
   }) async {
     final result = await _load(const EmptyUseCaseParams());
     if (isClosed) return;
 
     result.fold(
-      onSuccess: (overview) => emit(
-        state.copyWith(
-          phase: overview.isEmpty ? CasesPhase.empty : CasesPhase.list,
-          overview: overview,
-        ),
-      ),
+      onSuccess: (overview) {
+        final wasStale = state.overview?.isStale ?? false;
+        emit(
+          state.copyWith(
+            phase: overview.isEmpty ? CasesPhase.empty : CasesPhase.list,
+            overview: overview,
+          ),
+        );
+        // Список из кэша (Д-104): тост — на первом показе и когда человек
+        // сам просил обновить; возврат на экран его не повторяет.
+        final reason = overview.staleReason;
+        if (reason != null && (isUserInitiated || !wasStale)) {
+          addUiCommand(CasesStaleToastCommand(reason));
+        }
+      },
       onFailure: (failure) {
         // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
         final isSilent =
@@ -228,7 +242,13 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
             failure is RequestCancelledFailure;
         if (isSilent || !showErrors) return;
 
-        emit(state.copyWith(phase: CasesPhase.offline));
+        emit(
+          state.copyWith(
+            phase: failure is NoConnectionFailure
+                ? CasesPhase.offline
+                : CasesPhase.serverError,
+          ),
+        );
       },
     );
   }

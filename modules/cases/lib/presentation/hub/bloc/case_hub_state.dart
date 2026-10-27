@@ -20,6 +20,7 @@ class CaseHubState extends Equatable {
     this.phase = CaseHubPhase.loading,
     this.data,
     this.error,
+    this.cachedHeader,
     this.expanded = const {},
   });
 
@@ -31,6 +32,10 @@ class CaseHubState extends Equatable {
 
   final CaseHubError? error;
 
+  /// Без сети — сводка дела из кэша списка: шапка «название · должник»
+  /// (Д-104). Только пока дело не загружено.
+  final CaseSummary? cachedHeader;
+
   /// Раскрытые секции фактов.
   final Set<FactSectionKind> expanded;
 
@@ -40,15 +45,24 @@ class CaseHubState extends Equatable {
     CaseHubPhase? phase,
     CaseHubData? data,
     ValueWrapper<CaseHubError>? error,
+    ValueWrapper<CaseSummary>? cachedHeader,
     Set<FactSectionKind>? expanded,
   }) => CaseHubState(
     caseId: caseId,
     phase: phase ?? this.phase,
     data: data ?? this.data,
     error: error == null ? this.error : error.value,
+    cachedHeader: cachedHeader == null ? this.cachedHeader : cachedHeader.value,
     expanded: expanded ?? this.expanded,
   );
 
   @override
-  List<Object?> get props => [caseId, phase, data, error, expanded];
+  List<Object?> get props => [
+    caseId,
+    phase,
+    data,
+    error,
+    cachedHeader,
+    expanded,
+  ];
 }

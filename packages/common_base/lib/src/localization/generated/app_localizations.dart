@@ -3556,17 +3556,41 @@ abstract class AppLocalizations {
   /// **'Номер производства, если возбуждено'**
   String get casesRequirementCase;
 
-  /// S2 (AG-0029): нет сети или 5xx, кэша нет — заголовок.
+  /// S2 (AG-0031, Д-104): нет сети, кэша нет — заголовок `EmptyState offline`. SPEC AG-0031 §5.
   ///
   /// In ru, this message translates to:
-  /// **'Нет связи'**
+  /// **'Нет соединения'**
   String get casesOfflineTitle;
 
-  /// S2 (AG-0029): нет сети или 5xx — текст. Текста нет в макете — черновик, ⏳ Q61.
+  /// S2 (AG-0031, Д-104): нет сети, кэша нет — текст. SPEC AG-0031 §5.
   ///
   /// In ru, this message translates to:
-  /// **'Дела загрузятся, когда интернет вернётся.'**
+  /// **'Проверьте интернет и повторите.'**
   String get casesOfflineText;
+
+  /// S2 (AG-0031): 5xx, кэша нет — заголовок `EmptyState offline`. SPEC AG-0031 §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить дела'**
+  String get casesServerTitle;
+
+  /// S2 (AG-0031): 5xx, кэша нет — текст. SPEC AG-0031 §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попробуйте ещё раз через минуту.'**
+  String get casesServerText;
+
+  /// S2 (AG-0031, Д-104): нет сети, список из кэша — `Toast neutral wifi_off` с «Повторить». ANSWERS AG-0031.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи — показываем последнее сохранённое'**
+  String get casesStaleOfflineToast;
+
+  /// S2 (AG-0031): 5xx, список из кэша — `Toast error` с «Повторить». SPEC AG-0031 §5–6.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось обновить дела'**
+  String get casesStaleServerToast;
 
   /// S2 (AG-0029): «Новое дело» — законченную анкету не удалось дослать (сервер, хранилище). Нет сети — commonNoConnection. Текста нет в макете — черновик, ⏳ Q61.
   ///
@@ -4396,10 +4420,10 @@ abstract class AppLocalizations {
   /// **'Нет связи'**
   String get casesHubOfflineTitle;
 
-  /// S3 (AG-0029): нет сети — текст. Текста нет в макете — черновик, ⏳ Q61.
+  /// S3 (AG-0031, Д-104): нет сети — текст под шапкой из кэша списка. SPEC AG-0031 §5.
   ///
   /// In ru, this message translates to:
-  /// **'Дело загрузится, когда интернет вернётся.'**
+  /// **'Дело откроется, когда интернет вернётся.'**
   String get casesHubOfflineText;
 
   /// S3 (AG-0029): 5xx — заголовок. Текста нет в макете — черновик, ⏳ Q61.

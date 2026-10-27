@@ -23,6 +23,7 @@ abstract final class CasesBuilder {
     required Set<String> transferred,
     required DateTime today,
     required bool isGuest,
+    CasesStaleReason? staleReason,
   }) {
     final ids = {for (final summary in cases) summary.id};
     final draftCaseId = draft?.caseId;
@@ -45,6 +46,7 @@ abstract final class CasesBuilder {
       cases: sorted,
       now: NowPicker.pick(sorted),
       isGuest: isGuest,
+      staleReason: staleReason,
     );
   }
 }

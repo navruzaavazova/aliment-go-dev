@@ -12,12 +12,16 @@ final class CasesRequested extends CasesEvent {
 /// Тихо перезапросить: вернулись на S2 или pull-to-refresh ([done] —
 /// когда убрать индикатор).
 final class CasesRefreshed extends CasesEvent {
-  const CasesRefreshed({this.done});
+  const CasesRefreshed({this.done, this.isUserInitiated = true});
 
   final Completer<void>? done;
 
+  /// Человек сам попросил обновить — pull-to-refresh или «Повторить»
+  /// в тосте. Возврат на S2 — нет: тост «из кэша» он не повторяет (D70).
+  final bool isUserInitiated;
+
   @override
-  List<Object?> get props => [done];
+  List<Object?> get props => [done, isUserInitiated];
 }
 
 /// Кнопка карточки «Сейчас» или карточки шита.

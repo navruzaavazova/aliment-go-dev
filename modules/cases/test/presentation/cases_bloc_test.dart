@@ -22,6 +22,18 @@ void main() {
   late MockStartNewCase startNew;
   late MockResolveComplaint resolve;
 
+  CasesOverview staleOverview(
+    List<CaseSummary> cases,
+    CasesStaleReason reason,
+  ) => CasesBuilder.build(
+    cases: cases,
+    draft: null,
+    transferred: const <String>{},
+    today: today,
+    isGuest: false,
+    staleReason: reason,
+  );
+
   CasesOverview overview(List<CaseSummary> cases, {bool isGuest = false}) =>
       CasesBuilder.build(
         cases: cases,
@@ -91,19 +103,65 @@ void main() {
       expect(bloc.state.phase, CasesPhase.empty);
     });
 
-    test('нет сети и 5xx — «Нет связи»', () async {
-      for (final failure in <AppFailure>[
-        const NoConnectionFailure(),
-        const NetworkInfraFailure(statusCode: 500),
+    test('без кэша: нет сети — offline, 5xx — serverError (Д-104)', () async {
+      for (final (failure, phase) in <(AppFailure, CasesPhase)>[
+        (const NoConnectionFailure(), CasesPhase.offline),
+        (const NetworkInfraFailure(statusCode: 500), CasesPhase.serverError),
       ]) {
         stubLoad(Result.failure(failure));
         final bloc = build()..add(const CasesRequested());
         await pumpEventQueue();
 
-        expect(bloc.state.phase, CasesPhase.offline, reason: '$failure');
+        expect(bloc.state.phase, phase, reason: '$failure');
         await bloc.close();
       }
     });
+
+    test('список из кэша — тост с причиной', () async {
+      stubLoad(
+        Result.success(
+          staleOverview([summary('a')], CasesStaleReason.serverError),
+        ),
+      );
+      final bloc = build();
+      final commands = record(bloc);
+
+      bloc.add(const CasesRequested());
+      await pumpEventQueue();
+
+      expect(bloc.state.phase, CasesPhase.list);
+      expect(
+        commands.single,
+        isA<CasesStaleToastCommand>().having(
+          (c) => c.reason,
+          'reason',
+          CasesStaleReason.serverError,
+        ),
+      );
+    });
+
+    test(
+      'возврат на S2 тост «из кэша» не повторяет, «Повторить» — да',
+      () async {
+        stubLoad(
+          Result.success(
+            staleOverview([summary('a')], CasesStaleReason.offline),
+          ),
+        );
+        final bloc = await opened(
+          staleOverview([summary('a')], CasesStaleReason.offline),
+        );
+        final commands = record(bloc);
+
+        bloc.add(const CasesRefreshed(isUserInitiated: false));
+        await pumpEventQueue();
+        expect(commands, isEmpty);
+
+        bloc.add(const CasesRefreshed());
+        await pumpEventQueue();
+        expect(commands.single, isA<CasesStaleToastCommand>());
+      },
+    );
 
     test('401 — состояние не меняется: сессию разбирает обработчик', () async {
       stubLoad(Result.failure(const UnauthorizedFailure(statusCode: 401)));
