@@ -257,6 +257,7 @@ void main() {
 
       verify(() => load.forgetCase()).called(1);
       verify(() => load(any())).called(1);
+      expect(bloc.state.changed, isTrue);
       await bloc.close();
     });
 

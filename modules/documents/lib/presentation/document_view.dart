@@ -67,6 +67,10 @@ class _DocumentViewState extends State<DocumentView>
         unawaited(_mark(context, target, item));
       case DocumentOpenSubmissionsCommand(:final caseTitle):
         unawaited(_openSubmissions(context, caseTitle));
+      case DocumentFieldsResetCommand(:final fields):
+        for (final field in fields) {
+          _controllers[field]?.clear();
+        }
       case final DocumentToastCommand toast:
         _toastOf(context, toast).show(
           context,

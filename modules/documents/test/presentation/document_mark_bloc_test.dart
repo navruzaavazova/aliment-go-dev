@@ -355,6 +355,8 @@ void main() {
         await settle();
 
         verify(() => mocks.loadDocument(any())).called(1);
+        // S8 под S9 перечитается.
+        expect(bloc.state.changed, isTrue);
       },
     );
 

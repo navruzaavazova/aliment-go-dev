@@ -336,8 +336,82 @@ void main() {
 
         expect(commands.first, isA<DocumentCaseArchivedToast>());
         verify(() => mocks.loadDocument(any())).called(1);
+        expect(bloc.state.changed, isTrue);
       },
     );
+
+    test('завершённое дело — «Собрать» без PATCH, только рендер', () async {
+      whenRendered(ready);
+      final bloc = await opened(
+        const DocumentNeedsFields(
+          DocumentFixture.passport,
+          fields: [DocumentFixture.employer, ...DocumentFixture.piiFields],
+          item: DocumentFixture.item,
+          caseTitle: DocumentFixture.caseTitle,
+          isArchived: true,
+        ),
+        kind: DocumentTargetKind.pii,
+      );
+
+      bloc
+        ..add(const DocumentFieldChanged(field: employer, text: 'ООО'))
+        ..add(
+          const DocumentFieldChanged(
+            field: 'creditor.passport',
+            text: '45 12 345678',
+          ),
+        )
+        ..add(
+          const DocumentFieldChanged(
+            field: 'creditor.passport_issued_at',
+            text: '12.03.2020',
+          ),
+        )
+        ..add(
+          const DocumentFieldChanged(
+            field: 'creditor.snils',
+            text: '123-456-789 01',
+          ),
+        )
+        ..add(
+          const DocumentFieldChanged(
+            field: 'creditor.bank.account',
+            text: '40817810000000000001',
+          ),
+        )
+        ..add(const DocumentBuildTapped());
+      await settle();
+
+      verifyNever(() => mocks.saveFields(any()));
+      verify(() => mocks.renderDocument(any())).called(1);
+    });
+
+    test('стало только для чтения — ввод в поля дела стёрт', () async {
+      final bloc = await arrestFill();
+      final commands = <DocumentCommand>[];
+      final sub = bloc.uiCommandsStream.listen(commands.add);
+      addTearDown(sub.cancel);
+      bloc.add(const DocumentFieldChanged(field: employer, text: 'ООО'));
+      await settle();
+
+      mocks.whenLoaded(
+        const DocumentNeedsFields(
+          DocumentFixture.passport,
+          fields: DocumentFixture.arrestFields,
+          item: DocumentFixture.item,
+          caseTitle: DocumentFixture.caseTitle,
+          isArchived: true,
+        ),
+      );
+      bloc.add(const DocumentRequested());
+      await settle();
+
+      expect(bloc.state.isReadOnly, isTrue);
+      expect(bloc.state.texts, isEmpty);
+      expect(commands.whereType<DocumentFieldsResetCommand>().single.fields, {
+        employer,
+      });
+    });
 
     test('рендер упал — тост, поля целы; повтор не шлёт PATCH', () async {
       whenSaved();
