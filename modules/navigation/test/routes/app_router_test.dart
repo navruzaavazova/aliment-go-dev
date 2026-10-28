@@ -27,6 +27,7 @@ void main() {
         '/auth/verify',
         '/auth/created',
         '/auth/reset',
+        '/policy',
         '/cases',
         '/intake',
         '/intake/region',

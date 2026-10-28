@@ -36,4 +36,8 @@ class RegisterRouterImpl implements RegisterRouter {
 
     return choice;
   }
+
+  @override
+  void openPrivacyPolicy(BuildContext context) =>
+      unawaited(context.router.push(const PrivacyPolicyRoute()));
 }

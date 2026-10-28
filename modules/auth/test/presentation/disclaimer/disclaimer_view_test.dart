@@ -133,7 +133,7 @@ void main() {
 
     await tester.tap(find.byType(LinkedText));
 
-    verify(harness.mocks.links.openPrivacyPolicy).called(1);
+    expect(harness.disclaimerRouter.calls, <String>['policy']);
   });
 
   testWidgets('отметки не переживают пересоздание экрана', (tester) async {

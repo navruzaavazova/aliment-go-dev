@@ -2,13 +2,10 @@ import 'package:auth/data/data_source/auth_remote_data_source.dart';
 import 'package:auth/data/repository/auth_repository_impl.dart';
 import 'package:auth/data/repository/consent_repository_impl.dart';
 import 'package:auth/data/repository/registration_draft_repository_impl.dart';
-import 'package:auth/data/service/auth_links_impl.dart';
 import 'package:auth/data/service/system_clock.dart';
-import 'package:auth/domain/entities/auth_config.dart';
 import 'package:auth/domain/repository_interfaces/auth_repository.dart';
 import 'package:auth/domain/repository_interfaces/consent_repository.dart';
 import 'package:auth/domain/repository_interfaces/registration_draft_repository.dart';
-import 'package:auth/domain/services/auth_links.dart';
 import 'package:auth/domain/services/clock.dart';
 import 'package:auth/domain/services/session_opener.dart';
 import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
@@ -38,8 +35,8 @@ import 'package:tokens/tokens.dart';
 /// с закрытием последнего.
 ///
 /// Из корневого скоупа берутся `RestClientService`, `LocalStorage`,
-/// `SecureStorage`, `TokensService`, `AppUrlLauncher`, `Logger`, `AuthConfig`
-/// (адреса — конфиг приложения) и слушатели входа `SessionOpenedListener`
+/// `SecureStorage`, `TokensService`, `Logger` и слушатели входа
+/// `SessionOpenedListener`
 /// (список собирает корень, D51).
 class AuthDiModule extends BaseDiModule {
   const AuthDiModule();
@@ -63,12 +60,6 @@ class AuthDiModule extends BaseDiModule {
         () => RegistrationDraftRepositoryImpl(storage: getIt<SecureStorage>()),
       )
       ..registerFactory<Clock>(SystemClock.new)
-      ..registerFactory<AuthLinks>(
-        () => AuthLinksImpl(
-          launcher: getIt<AppUrlLauncher>(),
-          config: getIt<AuthConfig>(),
-        ),
-      )
       ///
       /// Domain
       ..registerFactory<SessionOpener>(

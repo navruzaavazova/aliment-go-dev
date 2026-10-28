@@ -216,6 +216,52 @@ class AppLocalizationsRu extends AppLocalizations {
       'Согласен с политикой и обработкой данных';
 
   @override
+  String get authRegisterPolicyConsentLink => 'политикой';
+
+  @override
+  String get policyTitle => 'Политика конфиденциальности';
+
+  @override
+  String policyEdition(String date) {
+    return 'редакция от $date';
+  }
+
+  @override
+  String get policyDataTitle => 'Какие данные мы получаем';
+
+  @override
+  String get policyDataText =>
+      'Почту для входа, ответы анкеты и описание ситуации: данные о вас, должнике и детях, сведения об исполнительном производстве.';
+
+  @override
+  String get policyPurposeTitle => 'Зачем';
+
+  @override
+  String get policyPurposeText =>
+      'Чтобы составить план действий, заполнить документы и считать сроки по подачам.';
+
+  @override
+  String get policyStorageTitle => 'Где хранятся';
+
+  @override
+  String get policyStorageText =>
+      'В вашем аккаунте на сервере. На телефоне — список дел для работы без сети и анкета, пока она не отправлена.';
+
+  @override
+  String get policyDeletionTitle => 'Как удалить';
+
+  @override
+  String get policyDeletionText =>
+      'Профиль → «Удалить аккаунт и данные». Аккаунт и все дела удаляются сразу.';
+
+  @override
+  String get policyContactsTitle => 'Контакты';
+
+  @override
+  String get policyContactsText =>
+      'Вопросы об обработке данных — на почту оператора.';
+
+  @override
   String get authRegisterWhyEmail =>
       'Почта нужна для входа и уведомлений о сроках. Рассылок не будет.';
 

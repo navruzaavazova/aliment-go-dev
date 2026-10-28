@@ -1,20 +1,6 @@
+import 'package:common_base/src/services/app_info.dart';
 import 'package:core_contracts/core_contracts.dart';
-import 'package:equatable/equatable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-
-/// Версия сборки: «Версия» в профиле S11 — `{version} ({build})`.
-class AppInfo extends Equatable {
-  const AppInfo({required this.version, required this.build});
-
-  /// `1.4.0` — `version` из `pubspec.yaml` до `+`.
-  final String version;
-
-  /// `128` — номер сборки после `+`.
-  final String build;
-
-  @override
-  List<Object?> get props => [version, build];
-}
 
 /// Читает версию из сборки (D71). Интерфейс — чтобы мокать в тестах.
 abstract interface class AppInfoService {

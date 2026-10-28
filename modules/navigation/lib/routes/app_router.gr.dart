@@ -466,6 +466,22 @@ class PlanRouteArgs {
 }
 
 /// generated route for
+/// [PrivacyPolicyScreenWrapper]
+class PrivacyPolicyRoute extends PageRouteInfo<void> {
+  const PrivacyPolicyRoute({List<PageRouteInfo>? children})
+    : super(PrivacyPolicyRoute.name, initialChildren: children);
+
+  static const String name = 'PrivacyPolicyRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PrivacyPolicyScreenWrapper();
+    },
+  );
+}
+
+/// generated route for
 /// [QuestionsScreenWrapper]
 class QuestionsRoute extends PageRouteInfo<QuestionsRouteArgs> {
   QuestionsRoute({

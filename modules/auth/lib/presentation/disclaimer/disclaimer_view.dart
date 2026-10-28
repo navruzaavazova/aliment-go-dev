@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:auth/domain/services/auth_links.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
 import 'package:auth/presentation/disclaimer/widgets/disclaimer_grid.dart';
 import 'package:auth/presentation/disclaimer/widgets/disclaimer_hero.dart';
@@ -17,14 +15,13 @@ import 'package:flutter/material.dart';
 /// `ScreenHeader` + скролл.
 class DisclaimerView extends StatelessWidget
     with AddEvent<DisclaimerBloc, DisclaimerEvent> {
-  const DisclaimerView({required this.router, required this.links, super.key});
+  const DisclaimerView({required this.router, super.key});
 
   /// Сколько верха экрана остаётся картинке, даже когда шит не помещается:
   /// иначе от S0 остался бы один шит.
   static const double _minHeroHeight = 120;
 
   final DisclaimerRouter router;
-  final AuthLinks links;
 
   void _onCommand(BuildContext context, DisclaimerCommand command) {
     switch (command) {
@@ -69,7 +66,7 @@ class DisclaimerView extends StatelessWidget
                             add(context, const DisclaimerAcceptedEvent()),
                         onLogin: () =>
                             add(context, const DisclaimerLoginRequestedEvent()),
-                        onPolicyTap: () => unawaited(links.openPrivacyPolicy()),
+                        onPolicyTap: () => router.openPrivacyPolicy(context),
                       ),
                     ),
                   ],

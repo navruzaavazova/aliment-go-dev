@@ -1,5 +1,4 @@
 import 'package:auth/di/auth_di_module.dart';
-import 'package:auth/domain/services/auth_links.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
 import 'package:auth/presentation/disclaimer/disclaimer_view.dart';
 import 'package:auth/router/disclaimer_router.dart';
@@ -23,7 +22,7 @@ class DisclaimerScreen extends StatelessWidget {
     module: module,
     builder: (context, module) => BlocProvider<DisclaimerBloc>(
       create: (_) => module.get<DisclaimerBloc>(),
-      child: DisclaimerView(router: router, links: module.get<AuthLinks>()),
+      child: DisclaimerView(router: router),
     ),
   );
 }

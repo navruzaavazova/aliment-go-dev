@@ -1,5 +1,4 @@
 import 'package:auth/di/auth_di_module.dart';
-import 'package:auth/domain/services/auth_links.dart';
 import 'package:auth/presentation/disclaimer/bloc/disclaimer_bloc.dart';
 import 'package:auth/presentation/login/bloc/login_bloc.dart';
 import 'package:auth/presentation/password_reset/bloc/password_reset_bloc.dart';
@@ -21,7 +20,6 @@ class AuthTestDiModule extends AuthDiModule {
   @override
   void initModule(GetIt getIt) {
     getIt
-      ..registerFactory<AuthLinks>(() => mocks.links)
       ..registerFactory<StartBloc>(
         () => StartBloc(resolveStartTarget: mocks.resolveStartTarget),
       )

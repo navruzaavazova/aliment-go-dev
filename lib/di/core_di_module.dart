@@ -1,4 +1,3 @@
-import 'package:alimentgo/config/auth_config.dart';
 import 'package:alimentgo/config/contract_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/core/app_restarter_impl.dart';
@@ -229,10 +228,6 @@ class CoreDiModule extends BaseDiModule {
         () => [
           IntakeSessionOpenedListener(syncService: getIt<IntakeSyncService>()),
         ],
-      )
-      ///
-      /// Config
-      // Адреса входа — конфиг приложения, модуль auth берёт их отсюда.
-      ..registerLazySingleton<AuthConfig>(() => appAuthConfig);
+      );
   }
 }

@@ -20,6 +20,7 @@ import 'package:navigation/screen_wrappers/login_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/my_submissions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/plan_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/privacy_policy_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/questions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/region_picker_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/register_screen_wrapper.dart';
@@ -99,6 +100,8 @@ class AppRouter extends RootStackRouter {
       path: '/auth/reset',
       customRouteBuilder: RootTransitions.slideUp,
     ),
+    // Политика — поверх S0, S1.2 и S11, без гварда и без сети (D71).
+    AutoRoute(page: PrivacyPolicyRoute.page, path: '/policy'),
     CustomRoute<void>(
       page: CasesRoute.page,
       path: '/cases',

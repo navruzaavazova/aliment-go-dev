@@ -1,4 +1,3 @@
-import 'package:auth/domain/entities/auth_config.dart';
 import 'package:auth/domain/entities/email.dart';
 import 'package:auth/domain/entities/email_sent.dart';
 import 'package:auth/domain/entities/password.dart';
@@ -15,10 +14,6 @@ const EmailSent testEmailSent = EmailSent(resendAfter: Duration(seconds: 60));
 const AuthToken testToken = AuthToken(
   accessToken: 'access',
   refreshToken: 'refresh',
-);
-
-const AuthConfig testConfig = AuthConfig(
-  privacyPolicyUrl: 'https://alimentgo.example/privacy',
 );
 
 /// S1.3 как в макете: код ушёл, до повтора — 42 секунды.

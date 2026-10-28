@@ -1,7 +1,6 @@
 import 'package:auth/domain/repository_interfaces/auth_repository.dart';
 import 'package:auth/domain/repository_interfaces/consent_repository.dart';
 import 'package:auth/domain/repository_interfaces/registration_draft_repository.dart';
-import 'package:auth/domain/services/auth_links.dart';
 import 'package:auth/domain/services/clock.dart';
 import 'package:auth/domain/services/session_opener.dart';
 import 'package:auth/domain/usecases/accept_disclaimer_use_case.dart';
@@ -33,7 +32,6 @@ class MockClock extends Mock implements Clock {}
 
 class MockLogger extends Mock implements Logger {}
 
-class MockAuthLinks extends Mock implements AuthLinks {}
 
 class MockResolveStartTargetUseCase extends Mock
     implements ResolveStartTargetUseCase {}

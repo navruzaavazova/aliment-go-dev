@@ -3,6 +3,7 @@
 /// `LocalDataReset`, `SessionOpenedListener`.
 library;
 
+export 'src/services/app_info.dart';
 export 'src/services/app_info_service.dart';
 export 'src/services/app_url_launcher.dart';
 export 'src/services/case_local_data.dart';

@@ -21,6 +21,7 @@ abstract final class AppDateFormat {
   static const String _dateTimePattern = 'dd.MM.yyyy, HH:mm';
   static const String _dayMonthPattern = 'd MMMM';
   static const String _dayMonthShortPattern = 'd MMM';
+  static const String _dayMonthYearPattern = 'd MMMM y';
 
   /// Подгружает символы дат для поддерживаемых локалей.
   ///
@@ -48,6 +49,11 @@ abstract final class AppDateFormat {
   /// День и месяц сокращённо: `12 окт.` — число метрики (S8).
   static String dayMonthShort(DateTime dateTime, Locale locale) =>
       _format(dateTime, locale, _dayMonthShortPattern);
+
+  /// День, месяц словом и год: `1 октября 2026` — «Аккаунт с …» на S11,
+  /// редакция политики.
+  static String dayMonthYear(DateTime dateTime, Locale locale) =>
+      _format(dateTime, locale, _dayMonthYearPattern);
 
   /// Дата и время: `04.09.2026, 18:30`.
   static String dateTime(DateTime dateTime, Locale locale) =>

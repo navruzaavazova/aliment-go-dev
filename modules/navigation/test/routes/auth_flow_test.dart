@@ -9,12 +9,14 @@ import 'package:intake/intake.dart';
 import 'package:navigation/router_impls/account_created_router_impl.dart';
 import 'package:navigation/router_impls/login_router_impl.dart';
 import 'package:navigation/router_impls/password_reset_router_impl.dart';
+import 'package:navigation/router_impls/privacy_policy_router_impl.dart';
 import 'package:navigation/router_impls/register_router_impl.dart';
 import 'package:navigation/router_impls/verify_email_router_impl.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:navigation/services/session_expired_handler.dart';
 import 'package:situation/situation.dart';
 import 'package:tokens/tokens.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../support/pump_navigation.dart';
 
@@ -310,6 +312,38 @@ void main() {
         LoginRoute.name,
         RegisterRoute.name,
       ]);
+    });
+  });
+
+  group('Политика (D71)', () {
+    testWidgets('S1.2 → политика → «назад»: отметка согласия цела', (
+      tester,
+    ) async {
+      stubSession(tokensService, isLive: false);
+
+      final router = await pumpToCases(tester);
+      await openLoginFromCases(tester);
+      const LoginRouterImpl().goToRegister(contextOf<LoginScreen>(tester));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(AppCheckbox));
+      await tester.pumpAndSettle();
+      const RegisterRouterImpl().openPrivacyPolicy(
+        contextOf<RegisterScreen>(tester),
+      );
+      await tester.pumpAndSettle();
+      expect(stackOf(router).last, PrivacyPolicyRoute.name);
+
+      const PrivacyPolicyRouterImpl().back(
+        contextOf<PrivacyPolicyScreen>(tester),
+      );
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router).last, RegisterRoute.name);
+      expect(
+        tester.widget<ChecklistRow>(find.byType(ChecklistRow)).checked,
+        isTrue,
+      );
     });
   });
 

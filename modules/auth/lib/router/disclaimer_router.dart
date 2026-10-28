@@ -12,4 +12,8 @@ abstract interface class DisclaimerRouter {
 
   /// «У меня уже есть аккаунт» — вход S1.1, после него список дел (D51).
   void goToLogin(BuildContext context);
+
+  /// «Политика конфиденциальности» — встроенный экран поверх S0: отметки
+  /// остаются, «назад» возвращает к ним (D71).
+  void openPrivacyPolicy(BuildContext context);
 }

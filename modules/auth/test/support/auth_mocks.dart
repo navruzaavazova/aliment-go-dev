@@ -16,7 +16,6 @@ class AuthMocks {
   final MockResendCodeUseCase resendCode = MockResendCodeUseCase();
   final MockRequestPasswordResetUseCase requestReset =
       MockRequestPasswordResetUseCase();
-  final MockAuthLinks links = MockAuthLinks();
   final FakeClock clock = FakeClock();
 
   Future<void> dispose() => clock.dispose();

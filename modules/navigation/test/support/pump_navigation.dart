@@ -141,11 +141,6 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
     ..registerLazySingleton<SecureStorage>(_InMemorySecureStorage.new)
     // Ключ идемпотентности и метка установки черновика анкеты.
     ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
-    ..registerLazySingleton<AuthConfig>(
-      () => const AuthConfig(
-        privacyPolicyUrl: 'https://alimentgo.example/privacy',
-      ),
-    )
     // Сверка входа после 401 (D70) — настоящая, на памяти: тесты входа
     // проверяют и возврат, и стирание.
     ..registerLazySingleton<SessionAccountService>(

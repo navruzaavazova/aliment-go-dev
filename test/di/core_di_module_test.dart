@@ -1,4 +1,3 @@
-import 'package:alimentgo/config/auth_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/di/core_di_module.dart';
 import 'package:auth/auth.dart';
@@ -76,7 +75,6 @@ void main() {
         isA<GlobalKey<NavigatorState>>(),
       );
       expect(getIt<AppRestarter>(), isA<AppRestarter>());
-      expect(getIt<AuthConfig>(), appAuthConfig);
       // Модули tokens и navigation приезжают через dependencies core-модуля.
       expect(getIt<TokensService>(), isA<TokensService>());
       expect(getIt<RouterConfig<UrlState>>(), isA<RouterConfig<UrlState>>());

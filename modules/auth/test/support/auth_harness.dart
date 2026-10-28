@@ -17,7 +17,6 @@ import 'pump_auth.dart';
 /// Один экземпляр на тест: `setUp(() async => harness = await AuthHarness.setUp())`.
 class AuthHarness {
   AuthHarness._() {
-    when(mocks.links.openPrivacyPolicy).thenAnswer((_) async {});
     // Черновика нет, пока тест не скажет обратное.
     when(
       () => mocks.readDraft(any()),

@@ -1,35 +1,14 @@
 import 'package:auth/data/repository/consent_repository_impl.dart';
-import 'package:auth/data/service/auth_links_impl.dart';
 import 'package:auth/data/service/auth_local_reset.dart';
 import 'package:auth/data/service/registration_draft_local_reset.dart';
 import 'package:auth/data/service/system_clock.dart';
 import 'package:auth/data/storage/auth_storage_key.dart';
 import 'package:auth/domain/entities/consent.dart';
-import 'package:common_base/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../support/fake_storages.dart';
-import '../../support/fixtures.dart';
-
-class _MockUrlLauncher extends Mock implements AppUrlLauncher {}
 
 void main() {
-  group('AuthLinksImpl', () {
-    test('политика — адрес из конфига, внешним приложением', () async {
-      final launcher = _MockUrlLauncher();
-      when(() => launcher.open(any())).thenAnswer((_) async => true);
-
-      await AuthLinksImpl(
-        launcher: launcher,
-        config: testConfig,
-      ).openPrivacyPolicy();
-
-      verify(() => launcher.open('https://alimentgo.example/privacy'))
-          .called(1);
-    });
-  });
-
   group('AuthLocalReset', () {
     test('чистит согласие и черновик, чужие ключи не трогает', () async {
       final local = FakeLocalStorage();

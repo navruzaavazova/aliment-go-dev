@@ -29,6 +29,9 @@ class FakeDisclaimerRouter implements DisclaimerRouter {
 
   @override
   void goToLogin(BuildContext context) => calls.add('login');
+
+  @override
+  void openPrivacyPolicy(BuildContext context) => calls.add('policy');
 }
 
 class FakeLoginRouter implements LoginRouter {
@@ -76,6 +79,7 @@ class FakeLoginRouter implements LoginRouter {
 class FakeRegisterRouter implements RegisterRouter {
   int closeCalls = 0;
   int loginCalls = 0;
+  int policyCalls = 0;
   final List<VerifyEmailArgs> verifyArgs = <VerifyEmailArgs>[];
   final List<MailFailedChoice> mailChoices = <MailFailedChoice>[];
 
@@ -96,6 +100,9 @@ class FakeRegisterRouter implements RegisterRouter {
 
     return choice;
   }
+
+  @override
+  void openPrivacyPolicy(BuildContext context) => policyCalls++;
 }
 
 class FakeVerifyEmailRouter implements VerifyEmailRouter {
