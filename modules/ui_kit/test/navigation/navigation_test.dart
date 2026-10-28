@@ -92,13 +92,37 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('back без подзаголовка — ошибка сборки', (tester) async {
+    testWidgets('back без подзаголовка — экран вне дела, один заголовок', (
+      tester,
+    ) async {
       await pumpKit(
         tester,
-        ScreenHeader(title: 'Должник', onLeadingTap: () {}),
+        ScreenHeader(title: 'Профиль', onLeadingTap: () {}),
       );
 
-      expect(tester.takeException(), isAssertionError);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Профиль'), findsOneWidget);
+      expect(find.bySemanticsLabel('Назад'), findsOneWidget);
+    });
+
+    testWidgets('back с крестиком — подпись «Закрыть», тот же обработчик', (
+      tester,
+    ) async {
+      var closeTaps = 0;
+
+      await pumpKit(
+        tester,
+        ScreenHeader(
+          title: 'Удаление аккаунта',
+          subtitle: 'шаг 2 из 2',
+          leadingIcon: AlgIcons.close,
+          onLeadingTap: () => closeTaps++,
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('Закрыть'));
+
+      expect(closeTaps, 1);
+      expect(find.byIcon(AlgIcons.close), findsOneWidget);
     });
 
     testWidgets('modal: крестик и подтверждение', (tester) async {
