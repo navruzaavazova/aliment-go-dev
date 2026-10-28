@@ -10,10 +10,10 @@ import 'package:cases/presentation/actions/rename/rename_case_sheet.dart';
 import 'package:cases/presentation/hub/bloc/case_hub_bloc.dart';
 import 'package:cases/presentation/hub/hub_texts.dart';
 import 'package:cases/presentation/widgets/case_state_pill.dart';
-import 'package:cases/presentation/widgets/on_return.dart';
 import 'package:cases/router/case_hub_router.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
+import 'package:common_base/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 

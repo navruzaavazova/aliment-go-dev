@@ -162,6 +162,10 @@ class CoreDiModule extends BaseDiModule {
       ..registerLazySingleton<ZipService>(() => const ZipService())
       ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
       ..registerLazySingleton<AppUrlLauncher>(() => const AppUrlLauncherImpl())
+      // Версия сборки для профиля S11 (D71).
+      ..registerLazySingleton<AppInfoService>(
+        () => PackageInfoAppInfoService(logger: getIt<Logger>()),
+      )
       ///
       /// Local data
       // Что стирается, когда приложение забывает человека: конец сессии,

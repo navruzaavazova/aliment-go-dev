@@ -14,10 +14,10 @@ import 'package:cases/presentation/cases/cases_sheet.dart';
 import 'package:cases/presentation/cases/cases_sheet_choice.dart';
 import 'package:cases/presentation/cases/now_texts.dart';
 import 'package:cases/presentation/widgets/case_state_pill.dart';
-import 'package:cases/presentation/widgets/on_return.dart';
 import 'package:cases/router/cases_router.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
+import 'package:common_base/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
