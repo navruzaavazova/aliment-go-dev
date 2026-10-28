@@ -30,6 +30,7 @@ workspace:
   - modules/auth
   - modules/navigation
   - modules/app_update
+  - modules/profile
 
 dependencies:
   flutter:

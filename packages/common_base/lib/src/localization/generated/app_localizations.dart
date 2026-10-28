@@ -4875,6 +4875,216 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'срок не идёт'**
   String get submissionsDeadlineFrozen;
+
+  /// S11 (AG-0032): заголовок шапки профиля и подпись кнопки-аватара на S2 для скринридера. AG-0032 SPEC §1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль'**
+  String get profileTitle;
+
+  /// S11: подпись карточки аккаунта без дел в работе. date — «18 сентября 2026». AG-0032 SPEC §2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт с {date}'**
+  String profileAccountSince(String date);
+
+  /// S11: подпись карточки аккаунта; count — дела в работе, при 0 — profileAccountSince. AG-0032 SPEC §2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт с {date} · {count, plural, one{{count} дело} few{{count} дела} many{{count} дел} other{{count} дела}}'**
+  String profileAccountSinceCases(String date, int count);
+
+  /// S11-guest: заголовок карточки. AG-0032 SPEC §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы вошли как гость'**
+  String get profileGuestTitle;
+
+  /// S11-guest: подпись карточки. AG-0032 SPEC §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело хранится только на этом телефоне'**
+  String get profileGuestSubtitle;
+
+  /// S11-guest: текст под карточкой. AG-0032 SPEC §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте аккаунт, чтобы разобрать ситуацию и получить план. Анкета перенесётся в аккаунт без потерь.'**
+  String get profileGuestText;
+
+  /// S11-guest: кнопка primaryGlow → S1.2. AG-0032 SPEC §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать аккаунт'**
+  String get profileGuestRegister;
+
+  /// S11-guest: кнопка text → S1.1. AG-0032 SPEC §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти в аккаунт'**
+  String get profileGuestLogin;
+
+  /// S11: заголовок группы (капсом рисует кит). AG-0032 SPEC §2.
+  ///
+  /// In ru, this message translates to:
+  /// **'О приложении'**
+  String get profileAboutGroup;
+
+  /// S11: строка версии сборки, не нажимается. AG-0032 SPEC §2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия'**
+  String get profileVersion;
+
+  /// S11: значение строки «Версия» — «1.0.0 (42)». AG-0032 SPEC §2.
+  ///
+  /// In ru, this message translates to:
+  /// **'{version} ({build})'**
+  String profileVersionValue(String version, String build);
+
+  /// S11: заголовок группы (капсом рисует кит). AG-0032 SPEC §2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт'**
+  String get profileAccountGroup;
+
+  /// S11: строка группы «Аккаунт» и кнопка диалога выхода без анкеты. AG-0032 SPEC §2, §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get profileLogout;
+
+  /// S11: отдельная карточка удаления. AG-0032 SPEC §2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить аккаунт и данные'**
+  String get profileDeleteAccount;
+
+  /// Диалог выхода: заголовок. AG-0032 SPEC §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта?'**
+  String get profileLogoutTitle;
+
+  /// Диалог выхода без анкеты: текст. AG-0032 SPEC §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дела, план и документы останутся в аккаунте. Войдите снова с почтой {email} — всё будет на месте.'**
+  String profileLogoutText(String email);
+
+  /// Диалог выхода с анкетой без дела: текст. AG-0032 SPEC §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дела, план и документы останутся в аккаунте. Анкета сохранена только на этом телефоне — после выхода её не будет.'**
+  String get profileLogoutDraftText;
+
+  /// Диалог выхода с анкетой: строка плашки на анкету. AG-0032 SPEC §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'{title} · анкета, {step} из {total} шагов'**
+  String profileLogoutDraftRow(String title, int step, int total);
+
+  /// Диалог выхода с анкетой: кнопка destructive. AG-0032 SPEC §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти и удалить анкету'**
+  String get profileLogoutDraftAction;
+
+  /// Удаление, шаг 1: заголовок диалога. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить аккаунт?'**
+  String get profileDeleteTitle;
+
+  /// Удаление, шаг 1: текст. AG-0032 SPEC §5. Срок уничтожения — ⏳ Q66.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалим аккаунт {email} и всё, что в нём хранится. Вернуть не получится.'**
+  String profileDeleteText(String email);
+
+  /// Удаление, шаг 1: строка плашки — все дела, включая завершённые. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} дело и его план} few{{count} дела и их планы} many{{count} дел и их планы} other{{count} дела и их планы}}'**
+  String profileDeleteCases(int count);
+
+  /// Удаление, шаг 1: строка плашки, всегда. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные о вас, должниках и детях'**
+  String get profileDeletePersonalData;
+
+  /// Удаление, шаг 1: кнопка destructive → шаг 2. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get profileDeleteContinue;
+
+  /// Удаление, шаг 2: заголовок шапки. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удаление аккаунта'**
+  String get profileDeleteHeaderTitle;
+
+  /// Удаление, шаг 2: подзаголовок шапки. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'шаг 2 из 2'**
+  String get profileDeleteHeaderStep;
+
+  /// Удаление, шаг 2: заголовок. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите пароль'**
+  String get profileDeletePasswordTitle;
+
+  /// Удаление, шаг 2: пояснение. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это последний шаг. После него аккаунт и все дела удалятся.'**
+  String get profileDeletePasswordText;
+
+  /// Удаление, шаг 2: подпись поля пароля. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль'**
+  String get profileDeletePasswordLabel;
+
+  /// Удаление, шаг 2: ссылка → S1.5, после — назад на шаг 2. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забыли пароль?'**
+  String get profileDeleteForgotPassword;
+
+  /// Удаление, шаг 2: кнопка destructive, неактивна при пустом поле. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить навсегда'**
+  String get profileDeleteForever;
+
+  /// Удаление, шаг 2: ошибка под полем на 400 invalid_password. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный пароль'**
+  String get profileDeleteInvalidPassword;
+
+  /// Удаление, шаг 2: ошибка под полем на 429 rate_limited; minutes — retry_after_sec вверх до минуты. ⏳ Q67 Д-120: черновик, в пакете дизайна текста нет.
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes, plural, one{Слишком много попыток. Повторите через {minutes} минуту} few{Слишком много попыток. Повторите через {minutes} минуты} many{Слишком много попыток. Повторите через {minutes} минут} other{Слишком много попыток. Повторите через {minutes} минуты}}'**
+  String profileDeleteRateLimited(int minutes);
+
+  /// Удаление, шаг 2: тост error на 5xx с «Повторить». AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось удалить аккаунт'**
+  String get profileDeleteFailed;
+
+  /// После удаления: тост success на гостевом S2, 3 с. AG-0032 SPEC §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт и данные удалены'**
+  String get profileDeleted;
 }
 
 class _AppLocalizationsDelegate

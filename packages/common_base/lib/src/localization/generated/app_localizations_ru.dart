@@ -3213,4 +3213,152 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get submissionsDeadlineFrozen => 'срок не идёт';
+
+  @override
+  String get profileTitle => 'Профиль';
+
+  @override
+  String profileAccountSince(String date) {
+    return 'Аккаунт с $date';
+  }
+
+  @override
+  String profileAccountSinceCases(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дела',
+      many: '$count дел',
+      few: '$count дела',
+      one: '$count дело',
+    );
+    return 'Аккаунт с $date · $_temp0';
+  }
+
+  @override
+  String get profileGuestTitle => 'Вы вошли как гость';
+
+  @override
+  String get profileGuestSubtitle => 'Дело хранится только на этом телефоне';
+
+  @override
+  String get profileGuestText =>
+      'Создайте аккаунт, чтобы разобрать ситуацию и получить план. Анкета перенесётся в аккаунт без потерь.';
+
+  @override
+  String get profileGuestRegister => 'Создать аккаунт';
+
+  @override
+  String get profileGuestLogin => 'Войти в аккаунт';
+
+  @override
+  String get profileAboutGroup => 'О приложении';
+
+  @override
+  String get profileVersion => 'Версия';
+
+  @override
+  String profileVersionValue(String version, String build) {
+    return '$version ($build)';
+  }
+
+  @override
+  String get profileAccountGroup => 'Аккаунт';
+
+  @override
+  String get profileLogout => 'Выйти';
+
+  @override
+  String get profileDeleteAccount => 'Удалить аккаунт и данные';
+
+  @override
+  String get profileLogoutTitle => 'Выйти из аккаунта?';
+
+  @override
+  String profileLogoutText(String email) {
+    return 'Дела, план и документы останутся в аккаунте. Войдите снова с почтой $email — всё будет на месте.';
+  }
+
+  @override
+  String get profileLogoutDraftText =>
+      'Дела, план и документы останутся в аккаунте. Анкета сохранена только на этом телефоне — после выхода её не будет.';
+
+  @override
+  String profileLogoutDraftRow(String title, int step, int total) {
+    return '$title · анкета, $step из $total шагов';
+  }
+
+  @override
+  String get profileLogoutDraftAction => 'Выйти и удалить анкету';
+
+  @override
+  String get profileDeleteTitle => 'Удалить аккаунт?';
+
+  @override
+  String profileDeleteText(String email) {
+    return 'Удалим аккаунт $email и всё, что в нём хранится. Вернуть не получится.';
+  }
+
+  @override
+  String profileDeleteCases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дела и их планы',
+      many: '$count дел и их планы',
+      few: '$count дела и их планы',
+      one: '$count дело и его план',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileDeletePersonalData => 'Данные о вас, должниках и детях';
+
+  @override
+  String get profileDeleteContinue => 'Продолжить';
+
+  @override
+  String get profileDeleteHeaderTitle => 'Удаление аккаунта';
+
+  @override
+  String get profileDeleteHeaderStep => 'шаг 2 из 2';
+
+  @override
+  String get profileDeletePasswordTitle => 'Введите пароль';
+
+  @override
+  String get profileDeletePasswordText =>
+      'Это последний шаг. После него аккаунт и все дела удалятся.';
+
+  @override
+  String get profileDeletePasswordLabel => 'Пароль';
+
+  @override
+  String get profileDeleteForgotPassword => 'Забыли пароль?';
+
+  @override
+  String get profileDeleteForever => 'Удалить навсегда';
+
+  @override
+  String get profileDeleteInvalidPassword => 'Неверный пароль';
+
+  @override
+  String profileDeleteRateLimited(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Слишком много попыток. Повторите через $minutes минуты',
+      many: 'Слишком много попыток. Повторите через $minutes минут',
+      few: 'Слишком много попыток. Повторите через $minutes минуты',
+      one: 'Слишком много попыток. Повторите через $minutes минуту',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileDeleteFailed => 'Не удалось удалить аккаунт';
+
+  @override
+  String get profileDeleted => 'Аккаунт и данные удалены';
 }
