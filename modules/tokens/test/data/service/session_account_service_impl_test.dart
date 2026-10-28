@@ -195,4 +195,37 @@ void main() {
       expect(drafts.clears, 1);
     });
   });
+  group('currentEmail', () {
+    test('почта сессии', () async {
+      await service.settle('anna@mail.ru');
+
+      expect(await service.currentEmail(), 'anna@mail.ru');
+    });
+
+    test('хранилище упало — null, без исключения', () async {
+      storage.readError = StateError('keychain');
+
+      expect(await service.currentEmail(), isNull);
+    });
+  });
+
+  group('forget', () {
+    test('почта и истёкшая сессия стёрты, данные фич не тронуты', () async {
+      await expire('anna@mail.ru');
+
+      await service.forget();
+
+      expect(account(), isNull);
+      expect(hasExpired(), isFalse);
+      expect(drafts.clears, 0);
+    });
+
+    test('после забвения вход — новый аккаунт без стирания', () async {
+      await service.settle('anna@mail.ru');
+      await service.forget();
+
+      expect(await service.settle('anna@mail.ru'), PreviousSession.none);
+      expect(drafts.clears, 0);
+    });
+  });
 }
