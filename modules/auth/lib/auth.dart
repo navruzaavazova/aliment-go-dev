@@ -7,6 +7,7 @@
 library;
 
 export 'data/service/auth_local_reset.dart';
+export 'data/service/registration_draft_local_reset.dart';
 export 'di/auth_di_module.dart';
 export 'domain/entities/auth_config.dart';
 export 'domain/entities/auth_exit.dart';
