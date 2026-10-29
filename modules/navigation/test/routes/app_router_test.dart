@@ -28,6 +28,8 @@ void main() {
         '/auth/created',
         '/auth/reset',
         '/policy',
+        '/profile',
+        '/profile/delete',
         '/cases',
         '/intake',
         '/intake/region',
@@ -49,7 +51,7 @@ void main() {
       expect(router.routes.where((route) => route.children != null), isEmpty);
     });
 
-    test('гвард — на ходе и экранах после него: анкета и ситуация открыты гостю (D51)', () {
+    test('гвард — на ходе и экранах после него: анкета, ситуация и профиль открыты гостю (D51, D71)', () {
       final guarded = <String?, int>{
         for (final route in router.routes) route.name: route.guards.length,
       };
@@ -61,6 +63,8 @@ void main() {
         PlanRoute.name,
         DocumentRoute.name,
         MySubmissionsRoute.name,
+        // Шаг 2 удаления аккаунта; сам профиль S11 открыт гостю (D71).
+        DeleteAccountRoute.name,
       ];
 
       for (final name in protected) {

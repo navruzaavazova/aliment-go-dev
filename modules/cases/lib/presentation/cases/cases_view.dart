@@ -90,6 +90,8 @@ class _CasesViewState extends State<CasesView>
         router.openIntake(context);
       case CasesOpenLoginCommand():
         router.openLogin(context);
+      case CasesOpenProfileCommand():
+        router.openProfile(context);
       case CasesShowSheetCommand(:final items):
         final choice = await CasesSheet.show(context, items);
         if (!mounted) return;
@@ -258,7 +260,15 @@ class _CasesViewState extends State<CasesView>
                   children: <Widget>[
                     SafeArea(
                       bottom: false,
-                      child: RootHeader(title: context.locale.casesTitle),
+                      child: RootHeader(
+                        title: context.locale.casesTitle,
+                        // Профиль — и гостю, и вошедшему (D71).
+                        trailing: IconCircleButton(
+                          icon: AlgIcons.person,
+                          onTap: () => add(const CasesProfileTapped()),
+                          semanticLabel: context.locale.profileTitle,
+                        ),
+                      ),
                     ),
                     Expanded(
                       child: switch (phase) {

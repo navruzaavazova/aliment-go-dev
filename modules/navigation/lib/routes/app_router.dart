@@ -13,6 +13,7 @@ import 'package:navigation/routes/transitions/root_transitions.dart';
 import 'package:navigation/screen_wrappers/account_created_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/case_hub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/cases_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/delete_account_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/disclaimer_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/document_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/intake_flow_screen_wrapper.dart';
@@ -21,6 +22,7 @@ import 'package:navigation/screen_wrappers/my_submissions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/plan_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/privacy_policy_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/profile_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/questions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/region_picker_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/register_screen_wrapper.dart';
@@ -45,8 +47,9 @@ part 'app_router.gr.dart';
 /// Дальше граф публичный (гостевой режим, D51): гость заполняет анкету
 /// `/intake` и описывает ситуацию `/situation` без аккаунта — всё на
 /// устройстве. [AuthGuard] стоит там, где нужны серверные данные: ход
-/// `/turn`, хаб дела S3, S8–S11. Аккаунт на S5 спрашивает стена
-/// аккаунта, а не гвард: после входа человек возвращается на S5 с текстом.
+/// `/turn`, хаб дела S3, S8–S10, удаление аккаунта. Профиль S11 открыт
+/// гостю (D71). Аккаунт на S5 спрашивает стена аккаунта, а не гвард: после
+/// входа человек возвращается на S5 с текстом.
 ///
 /// Анкета `/intake` — один роут без детей (D55): шаги меняются внутри
 /// экрана анкеты, шапка и кнопка стоят. Какой шаг открыть, решает сама
@@ -102,6 +105,13 @@ class AppRouter extends RootStackRouter {
     ),
     // Политика — поверх S0, S1.2 и S11, без гварда и без сети (D71).
     AutoRoute(page: PrivacyPolicyRoute.page, path: '/policy'),
+    // Профиль — и гостю (S11-guest); шаг 2 удаления — только с сессией.
+    AutoRoute(page: ProfileRoute.page, path: '/profile'),
+    AutoRoute(
+      page: DeleteAccountRoute.page,
+      path: '/profile/delete',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
     CustomRoute<void>(
       page: CasesRoute.page,
       path: '/cases',

@@ -21,10 +21,11 @@ class VerifyEmailRouterImpl implements VerifyEmailRouter {
   /// Вход под ней остаётся на случай выхода из аккаунта до первого дела.
   ///
   /// Со стены аккаунта S1.4 пропускается — сразу S5 с текстом: S1.4 зовёт
-  /// заполнять анкету, а она уже заполнена (D51).
+  /// заполнять анкету, а она уже заполнена (D51). С профиля — так же,
+  /// сразу на S11 (D71).
   @override
   void goToAccountCreated(BuildContext context) {
-    if (exit == AuthExit.back) {
+    if (exit != AuthExit.home) {
       context.router.finishAuth(exit);
 
       return;

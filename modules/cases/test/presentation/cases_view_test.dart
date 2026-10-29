@@ -82,6 +82,20 @@ void main() {
     expect(harness.router.calls, ['login']);
   });
 
+  testWidgets('аватар в шапке — профиль у гостя и вошедшего (D71)', (
+    tester,
+  ) async {
+    for (final isGuest in <bool>[true, false]) {
+      whenOverview(overview(const [], isGuest: isGuest));
+      await harness.pumpCases(tester);
+
+      await tester.tap(find.bySemanticsLabel('Профиль'));
+      await tester.pump();
+    }
+
+    expect(harness.router.calls, ['profile', 'profile']);
+  });
+
   Future<void> expectGolden(String name) => expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('goldens/$name.png'),

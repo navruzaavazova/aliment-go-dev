@@ -81,6 +81,11 @@ class _NoopShareFileService implements ShareFileService {
   Future<void> purge() async {}
 }
 
+class _NoAppInfo implements AppInfoService {
+  @override
+  Future<AppInfo?> read() async => null;
+}
+
 /// Хранилища в памяти: согласие S0 и черновик регистрации переживают переходы
 /// внутри теста, платформенных каналов при этом нет.
 class _InMemoryLocalStorage implements LocalStorage {
@@ -151,6 +156,12 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
         logger: GetIt.instance<Logger>(),
       ),
     )
+    // Что стирать при выходе и удалении аккаунта (D71) — переходам не важно.
+    ..registerLazySingleton<List<LocalDataReset>>(
+      () => const <LocalDataReset>[],
+    )
+    // Версия сборки в профиле — платформы в тестах нет.
+    ..registerLazySingleton<AppInfoService>(_NoAppInfo.new)
     // Что стирать вместе с удалённым делом (AG-0031) — переходам не важно.
     ..registerLazySingleton<List<CaseLocalData>>(() => const <CaseLocalData>[])
     ..registerLazySingleton<List<SessionOpenedListener>>(

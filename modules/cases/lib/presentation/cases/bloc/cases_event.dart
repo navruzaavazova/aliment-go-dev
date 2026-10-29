@@ -69,6 +69,11 @@ final class CasesLoginTapped extends CasesEvent {
   const CasesLoginTapped();
 }
 
+/// Аватар в шапке — профиль S11 у гостя и вошедшего (D71).
+final class CasesProfileTapped extends CasesEvent {
+  const CasesProfileTapped();
+}
+
 /// Завершённое дело в «Завершённых» — S3 только для чтения (AG-0031).
 final class CasesArchivedTapped extends CasesEvent {
   const CasesArchivedTapped(this.caseId);

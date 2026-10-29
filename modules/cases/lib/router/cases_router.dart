@@ -36,4 +36,7 @@ abstract interface class CasesRouter {
 
   /// Вход S1.1 — гость, «У меня уже есть аккаунт».
   void openLogin(BuildContext context);
+
+  /// Профиль S11 — аватар в шапке, у гостя и вошедшего (D71).
+  void openProfile(BuildContext context);
 }

@@ -109,6 +109,8 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
         if (items.length > 1) addUiCommand(CasesShowSheetCommand(items));
       case CasesLoginTapped():
         addUiCommand(const CasesOpenLoginCommand());
+      case CasesProfileTapped():
+        addUiCommand(const CasesOpenProfileCommand());
       case CasesArchivedTapped(:final caseId):
         addUiCommand(CasesOpenCaseCommand(caseId));
       case CasesArchivedToggled():

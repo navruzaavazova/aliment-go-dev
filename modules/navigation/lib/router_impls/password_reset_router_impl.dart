@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
-import 'package:navigation/routes/app_router.dart';
 
-/// Переходы с S1.5. Экран открыт поверх входа: и «назад», и оба диалога
-/// возвращают туда же.
+/// Переходы с S1.5. Экран открыт поверх входа или поверх шага 2 удаления
+/// аккаунта (D71): и «назад», и оба диалога снимают S1.5 и возвращают туда,
+/// откуда пришли. Появится вход на S1.5 не поверх них — пересмотреть.
 class PasswordResetRouterImpl implements PasswordResetRouter {
   const PasswordResetRouterImpl();
 
@@ -21,7 +21,7 @@ class PasswordResetRouterImpl implements PasswordResetRouter {
   }) async {
     await AuthDialogs.showLinkSent(context, email: email);
 
-    if (context.mounted) context.router.popUntilRouteWithName(LoginRoute.name);
+    if (context.mounted) unawaited(context.router.maybePop());
   }
 
   @override
@@ -29,7 +29,7 @@ class PasswordResetRouterImpl implements PasswordResetRouter {
     final choice = await AuthDialogs.showMailFailed(context);
 
     if (choice == MailFailedChoice.backToLogin && context.mounted) {
-      context.router.popUntilRouteWithName(LoginRoute.name);
+      unawaited(context.router.maybePop());
     }
 
     return choice;
