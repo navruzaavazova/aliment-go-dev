@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px}
+.sec{margin:0 0 56px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:820px;margin:0 0 20px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.fr:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.fr{scroll-margin-top:16px}
+.row{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.screen{height:100%;box-sizing:border-box;padding:58px 0 0;background:var(--olz-background);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.hdr{flex:none;padding:8px var(--olz-screen-padding) 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding) 120px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.h2{margin:0;font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface)}
+.t{margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.s{margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.hair{height:1px;background:var(--olz-outline-variant)}
+.lrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;font:var(--olz-text-row-title);color:var(--olz-on-surface)}
+.ava{flex:none;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--olz-background) 40%,#000)}
+.dlg-wrap{position:absolute;inset:0;display:flex;align-items:center;padding:0 var(--olz-screen-padding)}
+.dlg{width:100%;padding:20px;border-radius:var(--olz-radius-sheet);background:var(--olz-container-low);box-sizing:border-box}
+.dlg-t{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.dlg-d{margin:8px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.lost{display:grid;gap:8px;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--olz-container-high)}
+.lost div{display:flex;align-items:center;gap:10px;font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.toast-at{position:absolute;left:var(--olz-screen-padding);right:var(--olz-screen-padding);bottom:126px}
+.ph{margin:18px 0 6px;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.pp{margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.r{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:16px;padding:10px 20px;border-top:1px solid var(--olz-outline-variant);font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.r b{font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0032 · Профиль S11</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Аватар в шапке S2 открывает профиль. Здесь почта аккаунта, выход, удаление аккаунта с двухшаговым подтверждением, политика конфиденциальности и версия приложения (§6.1 S11, бриф S11). У гостя вместо выхода — регистрация.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#profile">Профиль</a> · <a href="#logout-sec">Выход</a> · <a href="#delete-sec">Удаление аккаунта</a> · <a href="#policy-sec">Политика</a> · <a href="#lawyer-sec">Контакты юриста</a> · <a href="#open">Открытые вопросы</a></p>
+
+<section class="sec" id="profile">
+<h2 class="sec-h">Профиль</h2>
+<p class="sec-d">Открывается с S2 по IconCircleButton person, шапка с «назад». Сверху — кто вошёл. Ниже три группы: помощь, о приложении, аккаунт. Удаление — отдельной карточкой в самом низу, цветом error.</p>
+<div class="row">
+
+<div class="fr" id="s11">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnBack }}" hint-size="48px,48px"></x-import><div style="flex:1;min-width:0"><p class="t">Профиль</p></div></div>
+<div class="scroll">
+<div class="glass" style="display:flex;align-items:center;gap:14px;padding:14px 15px">
+<div class="ava"><span class="msr" style="font-size:24px">person</span></div>
+<div style="flex:1;min-width:0"><p class="t" style="overflow:hidden;text-overflow:ellipsis">m.ivanova@mail.ru</p><p class="s">Аккаунт с 18 сентября 2026 · 2 дела</p></div>
+</div>
+<p class="caps">ПОМОЩЬ</p>
+<div class="glass" style="overflow:hidden">
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">support_agent</span><div style="flex:1;min-width:0;padding:8px 0"><p style="margin:0">Связаться с юристом</p><p class="s" style="margin-top:2px">Если план не подходит к вашей ситуации</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+</div>
+<p class="caps">О ПРИЛОЖЕНИИ</p>
+<div class="glass" style="overflow:hidden">
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">shield_person</span><span style="flex:1">Политика конфиденциальности</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+<div class="hair"></div>
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">info</span><span style="flex:1">Версия</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-muted)">1.0.0 (42)</span></div>
+</div>
+<p class="caps">АККАУНТ</p>
+<div class="glass" style="overflow:hidden">
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">logout</span><span style="flex:1">Выйти</span></div>
+</div>
+<div class="glass" style="overflow:hidden;margin-top:8px">
+<div class="lrow" style="color:var(--olz-error)"><span class="msr" style="font-size:20px">delete</span><span style="flex:1">Удалить аккаунт и данные</span></div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#s11">s11</a> «Версия» не нажимается. Счёт дел — только в работе. Почта длиннее строки обрезается многоточием</div>
+</div>
+
+<div class="fr" id="s11-guest">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnBack }}" hint-size="48px,48px"></x-import><div style="flex:1;min-width:0"><p class="t">Профиль</p></div></div>
+<div class="scroll">
+<div class="glass" style="display:grid;gap:14px;padding:14px 15px 15px">
+<div style="display:flex;align-items:center;gap:14px">
+<div class="ava" style="background:var(--olz-container-high);border-color:var(--olz-outline-variant);color:var(--olz-on-surface-muted)"><span class="msr" style="font-size:24px">person_outline</span></div>
+<div style="flex:1;min-width:0"><p class="t">Вы вошли как гость</p><p class="s">Дело хранится только на этом телефоне</p></div>
+</div>
+<p class="pp">Создайте аккаунт, чтобы разобрать ситуацию и получить план. Анкета перенесётся в аккаунт без потерь.</p>
+<div style="display:grid;gap:4px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRegister }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnHaveAccount }}" hint-size="100%,46px"></x-import>
+</div>
+</div>
+<p class="caps">ПОМОЩЬ</p>
+<div class="glass" style="overflow:hidden">
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">support_agent</span><div style="flex:1;min-width:0;padding:8px 0"><p style="margin:0">Связаться с юристом</p><p class="s" style="margin-top:2px">Если план не подходит к вашей ситуации</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+</div>
+<p class="caps">О ПРИЛОЖЕНИИ</p>
+<div class="glass" style="overflow:hidden">
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">shield_person</span><span style="flex:1">Политика конфиденциальности</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">chevron_right</span></div>
+<div class="hair"></div>
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">info</span><span style="flex:1">Версия</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-muted)">1.0.0 (42)</span></div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#s11-guest">s11-guest</a> Нет «Выйти» и «Удалить аккаунт» — аккаунта нет. Гостевую анкету удаляют из меню дела (AG-0031 draft-menu). «Создать аккаунт» → S1.2, «Войти» → S1.1, после — назад в профиль</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="logout-sec">
+<h2 class="sec-h">Выход</h2>
+<p class="sec-d">ConfirmDialog из AG-0006. Дела остаются в аккаунте, но с телефона стираются кэш списка (AG-0031 Д-104) и черновик анкеты, который на сервер ещё не ушёл. Если черновик есть — называем его в диалоге.</p>
+<div class="row">
+
+<div class="fr" id="logout">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="scrim"></div>
+<div class="dlg-wrap"><div class="dlg">
+<p class="dlg-t">Выйти из аккаунта?</p>
+<p class="dlg-d">Дела, план и документы останутся в аккаунте. Войдите снова с почтой m.ivanova@mail.ru — всё будет на месте.</p>
+<div style="display:grid;gap:4px;margin-top:18px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnLogout }}" hint-size="100%,50px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnCancel }}" hint-size="100%,46px"></x-import></div>
+</div></div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#logout">logout</a> Кнопка primary: данные не теряются. После — S1.1 с подставленной почтой</div>
+</div>
+
+<div class="fr" id="logout-draft">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="scrim"></div>
+<div class="dlg-wrap"><div class="dlg">
+<p class="dlg-t">Выйти из аккаунта?</p>
+<p class="dlg-d">Дела, план и документы останутся в аккаунте. Анкета сохранена только на этом телефоне — после выхода её не будет.</p>
+<div class="lost">
+<div><span class="msr" style="font-size:18px">edit_note</span>Новое дело · анкета, 3 из 6 шагов</div>
+</div>
+<div style="display:grid;gap:4px;margin-top:18px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnLogoutLose }}" hint-size="100%,50px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnCancel }}" hint-size="100%,46px"></x-import></div>
+</div></div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#logout-draft">logout-draft</a> Есть неотправленный черновик. Кнопка destructive — анкета теряется</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="delete-sec">
+<h2 class="sec-h">Удаление аккаунта</h2>
+<p class="sec-d">Два шага, как в брифе. Первый — что пропадёт. Второй — пароль: так удаление не случится с чужого или разблокированного телефона. Удаляем сразу и без восстановления — пока клиент не ответит про срок хранения (<a href="#open">вопрос 1</a>).</p>
+<div class="row">
+
+<div class="fr" id="delete">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="scrim"></div>
+<div class="dlg-wrap"><div class="dlg">
+<p class="dlg-t">Удалить аккаунт?</p>
+<p class="dlg-d">Удалим аккаунт m.ivanova@mail.ru и всё, что в нём хранится. Вернуть не получится.</p>
+<div class="lost">
+<div><span class="msr" style="font-size:18px">cases</span>2 дела и их планы</div>
+<div><span class="msr" style="font-size:18px">folder</span>23 документа</div>
+<div><span class="msr" style="font-size:18px">schedule</span>9 подач и их сроки</div>
+<div><span class="msr" style="font-size:18px">person</span>Данные о вас, должниках и детях</div>
+</div>
+<p class="s" style="margin-top:12px">Скачанные .docx на телефоне останутся.</p>
+<div style="display:grid;gap:4px;margin-top:18px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNext }}" hint-size="100%,50px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnCancel }}" hint-size="100%,46px"></x-import></div>
+</div></div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#delete">delete</a> Шаг 1. Числа — по всем делам, включая завершённые. Пустые строки не показываем</div>
+</div>
+
+<div class="fr" id="delete-confirm">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnClose }}" hint-size="48px,48px"></x-import><div style="flex:1;min-width:0"><p class="t">Удаление аккаунта</p><p class="s">шаг 2 из 2</p></div></div>
+<div class="scroll" style="gap:14px;padding-top:12px">
+<div><p class="h2">Введите пароль</p><p class="pp" style="margin-top:6px">Это последний шаг. После него аккаунт и все дела удалятся.</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Пароль" value="••••••" state="error" error-text="Неверный пароль" on-change="{{ noop }}" hint-size="100%,96px"></x-import>
+<div style="display:flex"><span style="display:inline-flex;align-items:center;min-height:var(--olz-min-touch);font:var(--olz-text-chip);color:var(--olz-accent-text)">Забыли пароль?</span></div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDeleteFinal }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#delete-confirm">delete-confirm</a> Шаг 2, состояние «неверный пароль». Кнопка неактивна, пока поле пустое. Сеть или 5xx — Toast error «Не удалось удалить аккаунт · Повторить», экран остаётся</div>
+</div>
+
+<div class="fr" id="deleted">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div style="height:100%;display:flex;flex-direction:column;background:var(--olz-background);position:relative;overflow:hidden;padding:58px 0 34px;box-sizing:border-box">
+<div style="position:absolute;inset:0;background-image:linear-gradient(var(--olz-outline-variant) 1px,transparent 1px),linear-gradient(90deg,var(--olz-outline-variant) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.4) 55%,transparent 80%);-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.4) 55%,transparent 80%)"></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;padding:0 var(--olz-screen-padding)">
+<p style="margin:0;font:var(--olz-text-splash-wordmark);letter-spacing:var(--olz-tracking-splash);color:var(--olz-on-surface)">AlimentGo</p>
+<p style="margin:6px 0 0;font:var(--olz-text-splash-caption);letter-spacing:var(--olz-tracking-splash);color:var(--olz-on-surface-muted)">ВЗЫСКАНИЕ АЛИМЕНТОВ</p>
+<p style="margin:16px 0 0;max-width:300px;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Заведите дело и опишите ситуацию — приложение соберёт порядок действий и документы для подачи.</p>
+</div>
+<div style="flex:none;position:relative;padding:0 var(--olz-screen-padding)">
+<div style="margin-bottom:16px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.Toast" dc-props="{{ toastDeleted }}" hint-size="100%,50px"></x-import></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnGuest }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnHaveAccountLg }}" hint-size="100%,54px"></x-import>
+</div>
+<p style="margin:12px 0 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)">Гостем можно заполнить анкету. Для разбора ситуации понадобится аккаунт.</p>
+</div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#deleted">deleted</a> → S0.1, дисклеймер повторно не показываем. Тост success 3 с. Кэш и черновики на телефоне стёрты. На почту — письмо об удалении</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="policy-sec">
+<h2 class="sec-h">Политика конфиденциальности</h2>
+<p class="sec-d">Один экран на два входа: ссылка на S0 и строка в профиле (решено в документации). Текст — от клиента; здесь каркас разделов. Длинный текст прокручивается, шапка остаётся.</p>
+<div class="row">
+
+<div class="fr" id="policy">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnBack }}" hint-size="48px,48px"></x-import><div style="flex:1;min-width:0"><p class="t">Политика конфиденциальности</p><p class="s">редакция от 1 октября 2026</p></div></div>
+<div style="flex:1;min-height:0;overflow:hidden;padding:4px var(--olz-screen-padding) 40px">
+<p class="ph" style="margin-top:8px">Какие данные мы получаем</p>
+<p class="pp">Почту для входа, ответы анкеты и описание ситуации: данные о вас, должнике и детях, сведения об исполнительном производстве.</p>
+<p class="ph">Зачем</p>
+<p class="pp">Чтобы составить план действий, заполнить документы и считать сроки по подачам.</p>
+<p class="ph">Где хранятся</p>
+<p class="pp">В вашем аккаунте на сервере. На телефоне — список дел для работы без сети и анкета, пока она не отправлена.</p>
+<p class="ph">Как удалить</p>
+<p class="pp">Профиль → «Удалить аккаунт и данные». Аккаунт и все дела удаляются сразу.</p>
+<p class="ph">Контакты</p>
+<p class="pp">Вопросы об обработке данных — на почту оператора.</p>
+</div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#policy">policy</a> Каркас разделов, финальный текст и реквизиты оператора — от клиента. Со S0 «назад» возвращает на дисклеймер с сохранёнными галочками</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="lawyer-sec">
+<h2 class="sec-h">Контакты юриста</h2>
+<p class="sec-d">Один экран на два входа: «Связаться с юристом» в профиле и «Как найти юриста» на stop (Карта экранов). Юрист — заказчика; имя, способы связи и условия консультации — от клиента, здесь заглушки в квадратных скобках. Каждая строка открывает внешнее приложение: звонок, мессенджер, почту.</p>
+<div class="row">
+
+<div class="fr" id="lawyer">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnBack }}" hint-size="48px,48px"></x-import><div style="flex:1;min-width:0"><p class="t">Связаться с юристом</p></div></div>
+<div class="scroll">
+<div class="glass" style="display:grid;gap:12px;padding:14px 15px 15px">
+<div style="display:flex;align-items:center;gap:14px">
+<div class="ava"><span class="msr" style="font-size:24px">gavel</span></div>
+<div style="flex:1;min-width:0"><p class="t">[Имя юриста]</p><p class="s">Семейное право, взыскание алиментов</p></div>
+</div>
+<p class="pp">Поможет, если ситуация выходит за рамки приложения: должник за границей, апелляция, сложный иск.</p>
+</div>
+<p class="caps">НАПИСАТЬ ИЛИ ПОЗВОНИТЬ</p>
+<div class="glass" style="overflow:hidden">
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">send</span><span style="flex:1">Telegram</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-muted)">[@username]</span><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">open_in_new</span></div>
+<div class="hair"></div>
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">chat</span><span style="flex:1">WhatsApp</span><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">open_in_new</span></div>
+<div class="hair"></div>
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">call</span><span style="flex:1">Позвонить</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-muted)">[+7 ··· ··· ·· ··]</span></div>
+<div class="hair"></div>
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">mail</span><span style="flex:1">Почта</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-muted)">[почта]</span></div>
+</div>
+<p class="s" style="margin:4px 4px 0">[Условия консультации: стоимость, часы ответа — от клиента]</p>
+</div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#lawyer">lawyer</a> Из профиля. Набор строк — по тому, что даст клиент; пустых не показываем. Мессенджер не установлен — открываем веб-ссылку</div>
+</div>
+
+<div class="fr" id="lawyer-stop">
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnBack }}" hint-size="48px,48px"></x-import><div style="flex:1;min-width:0"><p class="t">Как найти юриста</p><p class="s">Должник за границей</p></div></div>
+<div class="scroll">
+<div class="glass" style="display:grid;gap:12px;padding:14px 15px 15px">
+<div style="display:flex;align-items:center;gap:14px">
+<div class="ava"><span class="msr" style="font-size:24px">gavel</span></div>
+<div style="flex:1;min-width:0"><p class="t">[Имя юриста]</p><p class="s">Семейное право, взыскание алиментов</p></div>
+</div>
+<p class="pp">Расскажите юристу, что должник живёт за границей. Анкета и описание ситуации сохранены в деле — их можно показать на консультации.</p>
+</div>
+<p class="caps">НАПИСАТЬ ИЛИ ПОЗВОНИТЬ</p>
+<div class="glass" style="overflow:hidden">
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">send</span><span style="flex:1">Telegram</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-muted)">[@username]</span><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">open_in_new</span></div>
+<div class="hair"></div>
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">chat</span><span style="flex:1">WhatsApp</span><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">open_in_new</span></div>
+<div class="hair"></div>
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">call</span><span style="flex:1">Позвонить</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-muted)">[+7 ··· ··· ·· ··]</span></div>
+<div class="hair"></div>
+<div class="lrow"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)">mail</span><span style="flex:1">Почта</span><span style="font:var(--olz-text-row);color:var(--olz-on-surface-muted)">[почта]</span></div>
+</div>
+<p class="s" style="margin:4px 4px 0">[Условия консультации: стоимость, часы ответа — от клиента]</p>
+</div>
+</div>
+</x-import>
+<div class="mono"><a class="oid" href="#lawyer-stop">lawyer-stop</a> Со stop. Подпись в шапке — название дела, первая фраза текста — по reason_code: за границей · апелляция или кассация · вне алгоритмов. «Назад» → stop</div>
+</div>
+
+</div>
+</section>
+
+<section class="sec" id="open">
+<h2 class="sec-h">Открытые вопросы</h2>
+<div style="max-width:1000px;background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-card);overflow:hidden">
+<div class="r" style="border-top:0;background:var(--olz-neutral-tint-fill)"><b>Вопрос</b><b>Предложение дизайна</b><b>От чего зависит</b></div>
+<div class="r"><b>1. Срок удаления</b><span>Сразу, без восстановления. Если нужен период — шаг 2 сообщает дату, вход в этот период отменяет удаление</span><span>152-ФЗ, политика клиента</span></div>
+<div class="r"><b>2. Контакты юриста</b><span>Строка «Связаться с юристом» в профиле и «Как найти юриста» в stop ведут на один экран — <a href="#lawyer">lawyer</a>, <a href="#lawyer-stop">lawyer-stop</a></span><span>контакты и соцсети клиента (Карта экранов)</span></div>
+<div class="r"><b>3. Пароль на шаге 2</b><span>Пароль, пока вход по почте. При входе по SMS — код из SMS</span><span>§9.10 способ входа</span></div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    return {
+      noop,
+      btnBack: { icon: 'arrow_back', variant: 'surface', onTap: noop, ariaLabel: 'Назад' },
+      btnClose: { icon: 'close', variant: 'surface', onTap: noop, ariaLabel: 'Отменить удаление' },
+      btnRegister: { label: 'Создать аккаунт', variant: 'primaryGlow', size: 'md50', onTap: noop },
+      btnHaveAccount: { label: 'Войти в аккаунт', variant: 'text', size: 'sm46', onTap: noop },
+      btnLogout: { label: 'Выйти', variant: 'primary', size: 'md50', onTap: noop },
+      btnLogoutLose: { label: 'Выйти и удалить анкету', variant: 'destructive', size: 'md50', onTap: noop },
+      btnCancel: { label: 'Отмена', variant: 'text', size: 'sm46', onTap: noop },
+      btnNext: { label: 'Продолжить', variant: 'destructive', size: 'md50', onTap: noop },
+      btnDeleteFinal: { label: 'Удалить навсегда', variant: 'destructive', size: 'lg54', onTap: noop },
+      btnGuest: { label: 'Зайти как гость', leading: 'person_outline', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      btnHaveAccountLg: { label: 'Войти в аккаунт', variant: 'secondary', size: 'lg54', onTap: noop },
+      toastDeleted: { icon: 'check_circle', tone: 'success', text: 'Аккаунт и данные удалены' },
+    };
+  }
+}
+</script>
+</body>
+</html>
