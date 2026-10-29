@@ -97,11 +97,22 @@ class ProfileView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          switch (data) {
-                            GuestProfile() => _GuestHeader(onEvent: bloc.add),
-                            AccountProfile() => _AccountHeader(profile: data),
+                          ...switch (data) {
+                            GuestProfile() => <Widget>[
+                              _GuestHeader(onEvent: bloc.add),
+                              const SizedBox(height: AlgLayout.screenGap),
+                            ],
+                            // Почта не прочиталась и `/me` не ответил —
+                            // карточки нет: пустой заголовок хуже.
+                            AccountProfile(email: null) => const <Widget>[],
+                            AccountProfile(:final email?) => <Widget>[
+                              _AccountHeader(
+                                email: email,
+                                account: data.account,
+                              ),
+                              const SizedBox(height: AlgLayout.screenGap),
+                            ],
                           },
-                          const SizedBox(height: AlgLayout.screenGap),
                           _AboutGroup(state: state, onEvent: bloc.add),
                           if (data is AccountProfile) ...<Widget>[
                             const SizedBox(height: AlgLayout.screenGap),
@@ -195,14 +206,15 @@ class _GuestHeader extends StatelessWidget {
 /// Карточка аккаунта: подпись «Аккаунт с {D} · {N} дел»; без `/me` — без
 /// подписи, при нуле дел в работе — без «· N дел».
 class _AccountHeader extends StatelessWidget {
-  const _AccountHeader({required this.profile});
+  const _AccountHeader({required this.email, required this.account});
 
-  final AccountProfile profile;
+  final String email;
+  final Account? account;
 
   @override
   Widget build(BuildContext context) => AccountCard(
-    title: profile.email,
-    subtitle: switch (profile.account) {
+    title: email,
+    subtitle: switch (account) {
       null => null,
       final Account account => _since(context, account),
     },

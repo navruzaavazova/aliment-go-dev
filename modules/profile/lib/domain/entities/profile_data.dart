@@ -17,10 +17,11 @@ final class GuestProfile extends ProfileData {
 /// Вошедший. [account] — ответ `/me`; `null` — нет сети или ошибка:
 /// карточка с почтой из сессии и без подписи, остальное работает.
 final class AccountProfile extends ProfileData {
-  const AccountProfile({required this.email, this.account});
+  const AccountProfile({this.email, this.account});
 
-  /// Почта для карточки и диалогов: из `/me`, иначе из сессии.
-  final String email;
+  /// Почта для карточки и диалогов: из `/me`, иначе из сессии. `null` —
+  /// сессия жива, а почта не прочиталась: карточки нет до ответа `/me`.
+  final String? email;
 
   final Account? account;
 

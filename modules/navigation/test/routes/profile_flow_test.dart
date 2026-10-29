@@ -141,6 +141,39 @@ void main() {
     ]);
   });
 
+  Future<AppRouter> openDeleteStep(WidgetTester tester) async {
+    stubSession(tokensService, isLive: true);
+    final router = await openProfile(tester);
+    const ProfileRouterImpl().openDeleteConfirm(
+      contextOf<ProfileScreen>(tester),
+      email: 'a@mail.ru',
+    );
+    await tester.pumpAndSettle();
+    expect(stackOf(router).last, DeleteAccountRoute.name);
+
+    return router;
+  }
+
+  // У шага 2 `PopScope(canPop: false)`: `maybePop` в роутере спросил бы
+  // экран снова — «назад» по кругу (ревью AG-0032).
+  testWidgets('крестик на шаге 2 — снова S11', (tester) async {
+    final router = await openDeleteStep(tester);
+
+    await tester.tap(find.bySemanticsLabel('Закрыть'));
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router), <String?>[CasesRoute.name, ProfileRoute.name]);
+  });
+
+  testWidgets('системная «назад» на шаге 2 — снова S11', (tester) async {
+    final router = await openDeleteStep(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(stackOf(router), <String?>[CasesRoute.name, ProfileRoute.name]);
+  });
+
   testWidgets('выход — гостевой S2 и вход с почтой', (tester) async {
     stubSession(tokensService, isLive: true);
 

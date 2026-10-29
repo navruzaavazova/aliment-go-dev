@@ -19,6 +19,6 @@ class ReadProfileSessionUseCase
   Future<ProfileData> makeRequest(EmptyUseCaseParams params) async {
     if (!await _tokensService.hasLiveSession()) return const GuestProfile();
 
-    return AccountProfile(email: await _accounts.currentEmail() ?? '');
+    return AccountProfile(email: await _accounts.currentEmail());
   }
 }

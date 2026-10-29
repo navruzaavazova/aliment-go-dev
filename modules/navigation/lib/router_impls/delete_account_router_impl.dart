@@ -11,8 +11,11 @@ import 'package:ui_kit/ui_kit.dart';
 class DeleteAccountRouterImpl implements DeleteAccountRouter {
   const DeleteAccountRouterImpl();
 
+  /// `pop`, а не `maybePop`: у шага 2 `PopScope(canPop: false)`, и `maybePop`
+  /// снова спросил бы экран — «назад» по кругу. Решение о выходе уже принял
+  /// блок: во время отправки он закрыть не даёт.
   @override
-  void close(BuildContext context) => unawaited(context.router.maybePop());
+  void close(BuildContext context) => context.router.pop();
 
   /// S1.5 поверх шага 2: после письма она снимает себя и возвращает сюда.
   @override

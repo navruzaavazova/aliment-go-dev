@@ -58,11 +58,20 @@ class ProfileBloc extends BaseBloc<ProfileEvent, ProfileState>
 
     final data = session.fold(onSuccess: (data) => data, onFailure: onFailure);
     final known = state.data;
-    // Тот же аккаунт — показанные числа остаются до ответа `/me`.
+    // Тот же аккаунт — показанные числа остаются до ответа `/me`; другой —
+    // сбрасываются. Почта сессии не прочиталась — аккаунт тот же: сессия
+    // за время жизни экрана не менялась.
+    final isSameAccount =
+        known is AccountProfile &&
+        data is AccountProfile &&
+        (data.email == null || _sameEmail(data.email, known.email));
     emit(
       ProfileState(
-        data: known is AccountProfile && data is AccountProfile
-            ? AccountProfile(email: data.email, account: known.account)
+        data: isSameAccount
+            ? AccountProfile(
+                email: data.email ?? known.email,
+                account: known.account,
+              )
             : data,
         appInfo: appInfo,
       ),
@@ -158,16 +167,26 @@ class ProfileBloc extends BaseBloc<ProfileEvent, ProfileState>
     );
   }
 
+  /// Как сравнивает сервер: после trim и нижнего регистра.
+  static bool _sameEmail(String? a, String? b) =>
+      a != null &&
+      b != null &&
+      a.trim().toLowerCase() == b.trim().toLowerCase();
+
   void _onNavigation(ProfileNavigationEvent event, Emitter<ProfileState> emit) {
-    addUiCommand(switch (event) {
+    final command = switch (event) {
       ProfileBackTapped() => const ProfileBackCommand(),
       ProfilePolicyTapped() => const ProfileOpenPolicyCommand(),
       ProfileLoginTapped() => const ProfileOpenLoginCommand(),
       ProfileRegisterTapped() => const ProfileOpenRegisterCommand(),
+      // Шаг 1 показывается только с ответом `/me` — почта из него.
       ProfileDeleteContinued() => switch (state.data) {
-        AccountProfile(:final email) => ProfileOpenDeleteConfirmCommand(email),
-        _ => const ProfileBackCommand(),
+        AccountProfile(:final account?) => ProfileOpenDeleteConfirmCommand(
+          account.email,
+        ),
+        _ => null,
       },
-    });
+    };
+    if (command != null) addUiCommand(command);
   }
 }

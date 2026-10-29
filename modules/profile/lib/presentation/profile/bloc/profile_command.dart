@@ -21,11 +21,12 @@ final class ProfileOpenRegisterCommand extends ProfileCommand {
 }
 
 /// Диалог выхода; [draftStep] — шаг анкеты без дела (`logout-draft`),
-/// `null` — обычный `logout`.
+/// `null` — обычный `logout`. [email] `null` — почта не прочиталась:
+/// текст без неё.
 final class ProfileConfirmLogoutCommand extends ProfileCommand {
-  const ProfileConfirmLogoutCommand({required this.email, this.draftStep});
+  const ProfileConfirmLogoutCommand({this.email, this.draftStep});
 
-  final String email;
+  final String? email;
   final int? draftStep;
 }
 

@@ -52,6 +52,25 @@ void main() {
     });
   });
 
+  group('ReadProfileSessionUseCase — почта не прочиталась', () {
+    test('аккаунт без почты, а не пустая строка', () async {
+      final tokens = MockTokensService();
+      final accounts = MockSessionAccountService();
+      when(tokens.hasLiveSession).thenAnswer((_) async => true);
+      when(accounts.currentEmail).thenAnswer((_) async => null);
+
+      final result = await ReadProfileSessionUseCase(
+        tokensService: tokens,
+        accounts: accounts,
+      )(params);
+
+      expect(
+        result.fold(onSuccess: (d) => d, onFailure: (f) => f),
+        const AccountProfile(),
+      );
+    });
+  });
+
   group('PrepareLogoutUseCase', () {
     late MockLocalIntakeDraftService drafts;
 

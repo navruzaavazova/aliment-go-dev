@@ -4972,6 +4972,12 @@ abstract class AppLocalizations {
   /// **'Дела, план и документы останутся в аккаунте. Войдите снова с почтой {email} — всё будет на месте.'**
   String profileLogoutText(String email);
 
+  /// Диалог выхода без анкеты, когда почта сессии не прочиталась: первая фраза profileLogoutText без почты. ⏳ Q67 Д-124 — черновик, в пакете дизайна такого состояния нет.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дела, план и документы останутся в аккаунте.'**
+  String get profileLogoutTextNoEmail;
+
   /// Диалог выхода с анкетой без дела: текст. AG-0032 SPEC §4.
   ///
   /// In ru, this message translates to:

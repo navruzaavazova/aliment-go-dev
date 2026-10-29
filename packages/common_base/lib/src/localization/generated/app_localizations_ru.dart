@@ -3280,6 +3280,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get profileLogoutTextNoEmail =>
+      'Дела, план и документы останутся в аккаунте.';
+
+  @override
   String get profileLogoutDraftText =>
       'Дела, план и документы останутся в аккаунте. Анкета сохранена только на этом телефоне — после выхода её не будет.';
 

@@ -98,6 +98,88 @@ void main() {
     );
   });
 
+  group('загрузка — другой аккаунт и почта не прочиталась', () {
+    blocTest<ProfileBloc, ProfileState>(
+      'в сессии другая почта — числа прошлого аккаунта сброшены',
+      build: build,
+      seed: () => ProfileState(data: full, appInfo: info),
+      setUp: () {
+        when(() => readSession(any())).thenAnswer(
+          (_) async => const Result<AppFailure, ProfileData>.success(
+            AccountProfile(email: 'other@mail.ru'),
+          ),
+        );
+        when(
+          () => loadAccount(any()),
+        ).thenAnswer((_) async => const Result.failure(NoConnectionFailure()));
+      },
+      act: (bloc) => bloc.add(const ProfileRefreshed()),
+      expect: () => <ProfileState>[
+        const ProfileState(
+          data: AccountProfile(email: 'other@mail.ru'),
+          appInfo: info,
+        ),
+      ],
+    );
+
+    blocTest<ProfileBloc, ProfileState>(
+      'та же почта в другом регистре — числа остаются',
+      build: build,
+      seed: () => ProfileState(data: full, appInfo: info),
+      setUp: () => when(() => readSession(any())).thenAnswer(
+        (_) async => const Result<AppFailure, ProfileData>.success(
+          AccountProfile(email: ' M.Ivanova@mail.ru'),
+        ),
+      ),
+      act: (bloc) => bloc.add(const ProfileRefreshed()),
+      expect: () => <ProfileState>[
+        ProfileState(
+          data: AccountProfile(
+            email: ' M.Ivanova@mail.ru',
+            account: testAccount,
+          ),
+          appInfo: info,
+        ),
+        ProfileState(data: full, appInfo: info),
+      ],
+    );
+
+    blocTest<ProfileBloc, ProfileState>(
+      'почта сессии не прочиталась — показанное остаётся',
+      build: build,
+      seed: () => ProfileState(data: full, appInfo: info),
+      setUp: () {
+        when(() => readSession(any())).thenAnswer(
+          (_) async =>
+              const Result<AppFailure, ProfileData>.success(AccountProfile()),
+        );
+        when(
+          () => loadAccount(any()),
+        ).thenAnswer((_) async => const Result.failure(NoConnectionFailure()));
+      },
+      act: (bloc) => bloc.add(const ProfileRefreshed()),
+      expect: () => <ProfileState>[],
+    );
+
+    blocTest<ProfileBloc, ProfileState>(
+      'выход без почты — диалог без неё',
+      build: build,
+      seed: () => const ProfileState(data: AccountProfile()),
+      setUp: () => when(
+        () => prepareLogout(any()),
+      ).thenAnswer((_) async => const Result<AppFailure, int?>.success(null)),
+      act: (bloc) => bloc.add(const ProfileLogoutTapped()),
+      verify: (_) => expect(
+        commands.single,
+        isA<ProfileConfirmLogoutCommand>().having(
+          (c) => c.email,
+          'email',
+          null,
+        ),
+      ),
+    );
+  });
+
   group('выход', () {
     blocTest<ProfileBloc, ProfileState>(
       'анкета без дела — диалог logout-draft с её шагом',

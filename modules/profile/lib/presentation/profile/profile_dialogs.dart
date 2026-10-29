@@ -8,10 +8,11 @@ import 'package:ui_kit/ui_kit.dart';
 /// отмена или «назад».
 abstract final class ProfileDialogs {
   /// «Выйти из аккаунта?»: без анкеты — `primary`, данные не теряются;
-  /// с анкетой без дела ([draftStep]) — плашка и `destructive`.
+  /// с анкетой без дела ([draftStep]) — плашка и `destructive`. [email]
+  /// не прочиталась — текст без «Войдите снова с почтой …».
   static Future<bool> confirmLogout(
     BuildContext context, {
-    required String email,
+    String? email,
     int? draftStep,
   }) {
     final locale = context.locale;
@@ -21,7 +22,9 @@ abstract final class ProfileDialogs {
       draftStep == null
           ? ConfirmDialog(
               title: locale.profileLogoutTitle,
-              message: locale.profileLogoutText(email),
+              message: email == null
+                  ? locale.profileLogoutTextNoEmail
+                  : locale.profileLogoutText(email),
               actionLabel: locale.profileLogout,
               actionVariant: ButtonVariant.primary,
               secondaryLabel: locale.commonCancel,

@@ -105,6 +105,33 @@ void main() {
     expect(find.text('Выйти'), findsOneWidget);
   });
 
+  testWidgets(
+    'почта не прочиталась и без сети — без карточки, выход без почты',
+    (tester) async {
+      when(() => readSession(any())).thenAnswer(
+        (_) async =>
+            const Result<AppFailure, ProfileData>.success(AccountProfile()),
+      );
+      when(() => loadAccount(any()))
+          .thenAnswer((_) async => const Result.failure(NoConnectionFailure()));
+      when(
+        () => prepareLogout(any()),
+      ).thenAnswer((_) async => const Result<AppFailure, int?>.success(null));
+      await pump(tester);
+
+      expect(find.byType(AccountCard), findsNothing);
+      expect(find.text('Выйти'), findsOneWidget);
+
+      await tester.tap(find.text('Выйти'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Дела, план и документы останутся в аккаунте.'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('S11-guest: текст, две кнопки, нет выхода и удаления', (
     tester,
   ) async {
