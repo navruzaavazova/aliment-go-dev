@@ -72,16 +72,19 @@ class ProfileBloc extends BaseBloc<ProfileEvent, ProfileState>
     final account = await _loadAccount(const EmptyUseCaseParams());
     if (isClosed) return;
 
-    account.fold(
-      onSuccess: (account) => emit(
-        state.copyWith(
-          data: AccountProfile(email: account.email, account: account),
-        ),
-      ),
-      // Без сети и при ошибке — карточка из сессии (SPEC §2); 401 уводит
-      // на вход интерцептор.
-      onFailure: (_) {},
+    // Без сети и при ошибке — карточка из сессии (SPEC §2); 401 уводит
+    // на вход интерцептор.
+    final loaded = account.fold(
+      onSuccess: (account) => account,
+      onFailure: (_) => null,
     );
+    if (loaded != null) {
+      emit(
+        state.copyWith(
+          data: AccountProfile(email: loaded.email, account: loaded),
+        ),
+      );
+    }
   }
 
   Future<void> _onLogoutTapped() async {

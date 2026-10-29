@@ -14,8 +14,9 @@ import 'package:ui_kit/theme/alg_typography.dart';
 ///
 /// Здесь живёт главное действие экрана — одно, `primaryGlow lg54` (SPEC §7,
 /// правило 4). Главное действие уже выполнено (документ подан, AG-0023
-/// SPEC §7) — пара `secondary` без `primaryGlow`. Рядом с ним [companion] — только сопровождение, а не
-/// альтернатива: «Поделиться» + «Скачать .docx»; не помещаются рядом —
+/// SPEC §7) — пара `secondary` без `primaryGlow`. Необратимое действие
+/// экрана — `destructive lg54` без соседа: «Удалить навсегда» (D71).
+/// Рядом с главным [companion] — только сопровождение, а не альтернатива: «Поделиться» + «Скачать .docx»; не помещаются рядом —
 /// встают столбиком, главное сверху. Под кнопкой — [caption]
 /// по центру: «Имена и адреса в модель не уходят». Подпись со ссылкой
 /// («Уже есть аккаунт? Войти») — [captionLink] и [onCaptionTap].
@@ -70,11 +71,17 @@ class StickyActionBar extends StatelessWidget {
     assert(
       (action.variant == ButtonVariant.primaryGlow &&
               action.size == ButtonSize.lg54) ||
+          // Необратимое действие экрана — «Удалить навсегда» (D71): без
+          // соседа, чтобы рядом не стояло ничего, что можно нажать вместо.
+          (action.variant == ButtonVariant.destructive &&
+              action.size == ButtonSize.lg54 &&
+              companion == null) ||
           (action.variant == ButtonVariant.secondary &&
               (companion?.variant ?? ButtonVariant.secondary) ==
                   ButtonVariant.secondary),
-      'Главное действие StickyActionBar — primaryGlow lg54; когда оно уже '
-      'выполнено — пара secondary (SPEC §7, правило 4)',
+      'Главное действие StickyActionBar — primaryGlow lg54; необратимое — '
+      'destructive lg54 без соседа; когда оно уже выполнено — пара secondary '
+      '(SPEC §7, правило 4)',
     );
     final colors = context.alg;
     final second = companion;

@@ -97,11 +97,9 @@ class ProfileView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          ...switch (data) {
-                            GuestProfile() => _guest(context, bloc),
-                            AccountProfile() => <Widget>[
-                              _AccountHeader(profile: data),
-                            ],
+                          switch (data) {
+                            GuestProfile() => _GuestHeader(onEvent: bloc.add),
+                            AccountProfile() => _AccountHeader(profile: data),
                           },
                           const SizedBox(height: AlgLayout.screenGap),
                           _AboutGroup(state: state, onEvent: bloc.add),
@@ -150,36 +148,47 @@ class ProfileView extends StatelessWidget {
       ),
     );
   }
+}
 
-  static List<Widget> _guest(BuildContext context, ProfileBloc bloc) {
+/// S11-guest: карточка гостя, зачем аккаунт и две кнопки (SPEC §3).
+class _GuestHeader extends StatelessWidget {
+  const _GuestHeader({required this.onEvent});
+
+  final ValueChanged<ProfileEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
     final locale = context.locale;
     final colors = context.alg;
 
-    return <Widget>[
-      AccountCard(
-        title: locale.profileGuestTitle,
-        subtitle: locale.profileGuestSubtitle,
-        variant: AccountCardVariant.guest,
-      ),
-      const SizedBox(height: AlgLayout.screenGap),
-      Text(
-        locale.profileGuestText,
-        style: AlgTypography.body.copyWith(color: colors.onSurfaceVariant),
-      ),
-      const SizedBox(height: AlgLayout.screenGap),
-      AppButton(
-        label: locale.profileGuestRegister,
-        onTap: () => bloc.add(const ProfileRegisterTapped()),
-        variant: ButtonVariant.primaryGlow,
-        size: ButtonSize.md50,
-      ),
-      AppButton(
-        label: locale.profileGuestLogin,
-        onTap: () => bloc.add(const ProfileLoginTapped()),
-        variant: ButtonVariant.text,
-        size: ButtonSize.sm46,
-      ),
-    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AccountCard(
+          title: locale.profileGuestTitle,
+          subtitle: locale.profileGuestSubtitle,
+          variant: AccountCardVariant.guest,
+        ),
+        const SizedBox(height: AlgLayout.screenGap),
+        Text(
+          locale.profileGuestText,
+          style: AlgTypography.body.copyWith(color: colors.onSurfaceVariant),
+        ),
+        const SizedBox(height: AlgLayout.screenGap),
+        AppButton(
+          label: locale.profileGuestRegister,
+          onTap: () => onEvent(const ProfileRegisterTapped()),
+          variant: ButtonVariant.primaryGlow,
+          size: ButtonSize.md50,
+        ),
+        AppButton(
+          label: locale.profileGuestLogin,
+          onTap: () => onEvent(const ProfileLoginTapped()),
+          variant: ButtonVariant.text,
+          size: ButtonSize.sm46,
+        ),
+      ],
+    );
   }
 }
 
