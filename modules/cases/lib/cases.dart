@@ -5,6 +5,7 @@
 /// связывает модуль навигации.
 library;
 
+export 'data/service/cases_local_reset.dart';
 export 'di/case_hub_di_module.dart';
 export 'di/cases_di_module.dart';
 export 'domain/entities/complaint_target.dart';

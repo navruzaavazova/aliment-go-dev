@@ -1,5 +1,5 @@
 import 'package:auth/data/repository/consent_repository_impl.dart';
-import 'package:auth/data/repository/registration_draft_repository_impl.dart';
+import 'package:auth/data/service/registration_draft_local_reset.dart';
 import 'package:common_base/storage.dart';
 
 /// Сброс локального состояния входа — для пункта «Сбросить сессию»
@@ -13,10 +13,10 @@ class AuthLocalReset {
     required LocalStorage localStorage,
     required SecureStorage secureStorage,
   }) : _consent = ConsentRepositoryImpl(storage: localStorage),
-       _draft = RegistrationDraftRepositoryImpl(storage: secureStorage);
+       _draft = RegistrationDraftLocalReset(secureStorage: secureStorage);
 
   final ConsentRepositoryImpl _consent;
-  final RegistrationDraftRepositoryImpl _draft;
+  final RegistrationDraftLocalReset _draft;
 
   Future<void> reset() async {
     await _consent.clear();

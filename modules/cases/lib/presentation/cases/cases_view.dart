@@ -14,10 +14,10 @@ import 'package:cases/presentation/cases/cases_sheet.dart';
 import 'package:cases/presentation/cases/cases_sheet_choice.dart';
 import 'package:cases/presentation/cases/now_texts.dart';
 import 'package:cases/presentation/widgets/case_state_pill.dart';
-import 'package:cases/presentation/widgets/on_return.dart';
 import 'package:cases/router/cases_router.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
+import 'package:common_base/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -90,6 +90,8 @@ class _CasesViewState extends State<CasesView>
         router.openIntake(context);
       case CasesOpenLoginCommand():
         router.openLogin(context);
+      case CasesOpenProfileCommand():
+        router.openProfile(context);
       case CasesShowSheetCommand(:final items):
         final choice = await CasesSheet.show(context, items);
         if (!mounted) return;
@@ -258,7 +260,15 @@ class _CasesViewState extends State<CasesView>
                   children: <Widget>[
                     SafeArea(
                       bottom: false,
-                      child: RootHeader(title: context.locale.casesTitle),
+                      child: RootHeader(
+                        title: context.locale.casesTitle,
+                        // Профиль — и гостю, и вошедшему (D71).
+                        trailing: IconCircleButton(
+                          icon: AlgIcons.person,
+                          onTap: () => add(const CasesProfileTapped()),
+                          semanticLabel: context.locale.profileTitle,
+                        ),
+                      ),
                     ),
                     Expanded(
                       child: switch (phase) {

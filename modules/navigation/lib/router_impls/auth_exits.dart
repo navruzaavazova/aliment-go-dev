@@ -7,13 +7,15 @@ import 'package:navigation/routes/app_router.dart';
 /// Выходы из входа по [AuthExit] (D51) — общие для S1.1–S1.3.
 ///
 /// [AuthExit.back] ведёт на S5 со стены аккаунта: S5 жив в стеке, текст
-/// в памяти, — стек снимается до него. S5 в стеке нет (например, конец
-/// сессии перестроил стек) — как [AuthExit.home]: на список дел.
+/// в памяти, — стек снимается до него. [AuthExit.profile] — так же на S11,
+/// откуда гость пошёл входить (D71). Экрана цели в стеке нет (например,
+/// конец сессии перестроил стек) — как [AuthExit.home]: на список дел.
 extension AuthExits on StackRouter {
   /// Вход удался.
   void finishAuth(AuthExit exit) {
-    if (exit == AuthExit.back && _has(SituationRoute.name)) {
-      popUntilRouteWithName(SituationRoute.name);
+    final target = _targetOf(exit);
+    if (target != null && _has(target)) {
+      popUntilRouteWithName(target);
 
       return;
     }
@@ -30,8 +32,9 @@ extension AuthExits on StackRouter {
       return;
     }
 
-    if (exit == AuthExit.back && _has(SituationRoute.name)) {
-      popUntilRouteWithName(SituationRoute.name);
+    final target = _targetOf(exit);
+    if (target != null && _has(target)) {
+      popUntilRouteWithName(target);
       unawaited(push(LoginRoute(exit: exit)));
 
       return;
@@ -41,4 +44,11 @@ extension AuthExits on StackRouter {
   }
 
   bool _has(String name) => stackData.any((route) => route.name == name);
+
+  /// Экран, на который возвращает цель; `null` — список дел.
+  static String? _targetOf(AuthExit exit) => switch (exit) {
+    AuthExit.home => null,
+    AuthExit.back => SituationRoute.name,
+    AuthExit.profile => ProfileRoute.name,
+  };
 }

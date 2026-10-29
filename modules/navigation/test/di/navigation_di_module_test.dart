@@ -120,6 +120,12 @@ class _NoopAccounts implements SessionAccountService {
 
   @override
   Future<PreviousSession> settle(String email) async => PreviousSession.none;
+
+  @override
+  Future<String?> currentEmail() async => null;
+
+  @override
+  Future<void> forget() async {}
 }
 
 class _NoopSecureStorage implements SecureStorage {

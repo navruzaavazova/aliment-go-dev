@@ -4947,6 +4947,237 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "4956dd05-3891-47f9-b68d-17d8e8a2ef24",
+      "type": "http",
+      "documentation": "Аккаунт для профиля S11 и шага 1 удаления (AG-0032, D71). Флажок «по умолчанию» — переключить вариант.",
+      "method": "get",
+      "endpoint": "api/v1/me",
+      "responses": [
+        {
+          "uuid": "9fd14bce-d038-4a3d-b016-dbc45a53709d",
+          "body": "{\n  \"email\": \"m.ivanova@mail.ru\",\n  \"created_at\": \"2026-09-18T10:00:00Z\",\n  \"counts\": {\n    \"cases_active\": 2,\n    \"cases_total\": 3,\n    \"documents\": 23,\n    \"submissions\": 9\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Аккаунт: 2 дела в работе, 3 всего, 23 документа, 9 подач — «Аккаунт с 18 сентября 2026 · 2 дела»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "bd95a8e0-c9e7-4053-87ba-5beb823ad77e",
+          "body": "{\n  \"email\": \"m.ivanova@mail.ru\",\n  \"created_at\": \"2026-09-18T10:00:00Z\",\n  \"counts\": {\n    \"cases_active\": 0,\n    \"cases_total\": 3,\n    \"documents\": 23,\n    \"submissions\": 9\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Дел в работе нет — подпись без «· N дел»; флажок «по умолчанию»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "3724da7f-74b3-405c-811f-fa13e5c390bb",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "Запасной 500 — карточка без подписи, «Нет сети» на «Удалить аккаунт»; флажок «по умолчанию»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "baca3fb6-1cf7-4cf1-8e9b-29a35ecb4176",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Not authenticated\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токен протух, клиент идёт в refresh",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "4afc894b-56d1-4c9c-8300-eed8e9de1eed",
+      "type": "http",
+      "documentation": "Удаление аккаунта, шаг 2 (AG-0032, D71): пароль в теле. «wrong» — неверный, «rate» — 429, «fail» — 500, любой другой — 204.",
+      "method": "post",
+      "endpoint": "api/v1/me/delete",
+      "responses": [
+        {
+          "uuid": "6872ab60-4bc8-4c4d-aa4b-a0cf7983223f",
+          "body": "{\n  \"detail\": {\n    \"code\": \"invalid_password\",\n    \"message\": \"Invalid password\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "400 invalid_password — пароль «wrong»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "password",
+              "value": "wrong",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "bd14aad5-ce93-4e96-a4b4-09f6adee88f2",
+          "body": "{\n  \"detail\": {\n    \"code\": \"rate_limited\",\n    \"message\": \"Too many attempts\",\n    \"retry_after_sec\": 840\n  }\n}",
+          "latency": 0,
+          "statusCode": 429,
+          "label": "429 rate_limited — пароль «rate», повтор через 840 с (14 мин)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "password",
+              "value": "rate",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "cab956ab-bdda-4728-89a3-fe9557954ebf",
+          "body": "{\n  \"detail\": \"Internal Server Error\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "500 — пароль «fail»: тост «Не удалось удалить аккаунт · Повторить»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "password",
+              "value": "fail",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a9b0977b-bf51-43fb-a5ab-d2a3d8f2ec48",
+          "body": "",
+          "latency": 0,
+          "statusCode": 204,
+          "label": "204 — аккаунт удалён",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "890f565c-5e7c-4ccb-aa2c-411f3eaf3dce",
+      "type": "http",
+      "documentation": "Выход (AG-0032, D71): погасить refresh-токен; идемпотентно, всегда 204. Клиент ответа не ждёт.",
+      "method": "post",
+      "endpoint": "api/v1/auth/logout",
+      "responses": [
+        {
+          "uuid": "a3a9bb8a-1c93-46b7-954b-079329d8f597",
+          "body": "",
+          "latency": 0,
+          "statusCode": 204,
+          "label": "204 — токен погашен",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -5097,6 +5328,18 @@
     {
       "type": "route",
       "uuid": "23420527-581c-4373-be0f-1bae57aa52d8"
+    },
+    {
+      "type": "route",
+      "uuid": "4956dd05-3891-47f9-b68d-17d8e8a2ef24"
+    },
+    {
+      "type": "route",
+      "uuid": "4afc894b-56d1-4c9c-8300-eed8e9de1eed"
+    },
+    {
+      "type": "route",
+      "uuid": "890f565c-5e7c-4ccb-aa2c-411f3eaf3dce"
     }
   ],
   "proxyMode": false,

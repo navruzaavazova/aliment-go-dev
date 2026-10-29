@@ -1,10 +1,10 @@
-import 'package:alimentgo/config/auth_config.dart';
 import 'package:alimentgo/config/contract_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/core/app_restarter_impl.dart';
 import 'package:app_update/app_update.dart';
 import 'package:auth/auth.dart';
 import 'package:case_data/case_data.dart';
+import 'package:cases/cases.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/services.dart';
@@ -162,11 +162,17 @@ class CoreDiModule extends BaseDiModule {
       ..registerLazySingleton<ZipService>(() => const ZipService())
       ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
       ..registerLazySingleton<AppUrlLauncher>(() => const AppUrlLauncherImpl())
+      // Версия сборки для профиля S11 (D71).
+      ..registerLazySingleton<AppInfoService>(
+        () => PackageInfoAppInfoService(logger: getIt<Logger>()),
+      )
       ///
       /// Local data
       // Что стирается, когда приложение забывает человека: конец сессии,
-      // сброс из дебаг-меню. Список собирается здесь — навигация и дебаг
-      // знают интерфейс, а не фичи (AG-0009).
+      // выход и удаление аккаунта (D71), сброс из дебаг-меню. Остаются
+      // согласие S0, вердикт обновления, настройки дебага и справочники.
+      // Список собирается здесь — навигация и дебаг знают интерфейс, а не фичи
+      // (AG-0009).
       ..registerLazySingleton<List<LocalDataReset>>(
         () => [
           IntakeLocalReset(
@@ -195,6 +201,10 @@ class CoreDiModule extends BaseDiModule {
           ),
           // Кэш списка дел — имя должника, своё название (Д-104, D70).
           getIt<CaseListCacheReset>(),
+          // Свёрнутость «Завершённых» на S2 (D71).
+          CasesLocalReset(localStorage: getIt<LocalStorage>()),
+          // Черновик регистрации — почта (D71).
+          RegistrationDraftLocalReset(secureStorage: getIt<SecureStorage>()),
         ],
       )
       // Что стирается вместе с удалённым делом (AG-0031): черновик анкеты
@@ -218,10 +228,6 @@ class CoreDiModule extends BaseDiModule {
         () => [
           IntakeSessionOpenedListener(syncService: getIt<IntakeSyncService>()),
         ],
-      )
-      ///
-      /// Config
-      // Адреса входа — конфиг приложения, модуль auth берёт их отсюда.
-      ..registerLazySingleton<AuthConfig>(() => appAuthConfig);
+      );
   }
 }

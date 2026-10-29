@@ -58,7 +58,9 @@ servers:
 
 tags:
   - name: auth
-    description: Вход по почте и паролю, регистрация, восстановление пароля, обновление пары токенов (D41)
+    description: Вход по почте и паролю, регистрация, восстановление пароля, обновление пары токенов, выход (D41)
+  - name: account
+    description: Аккаунт — профиль S11 и удаление аккаунта (AG-0032)
   - name: meta
     description: Версии — проверка обновления при старте
   - name: cases
@@ -333,6 +335,8 @@ paths:
         существование аккаунта не раскрывается. Не чаще раза в минуту на почту.
         Что открывает ссылка (веб-страница бэкенда или экран приложения) — вопрос к дизайну AG-0006;
         эндпоинта установки нового пароля пока нет.
+        Сброс пароля не отзывает действующие сессии (AG-0032): с шага 2 удаления аккаунта
+        «Забыли пароль?» ведёт сюда, после сброса человек возвращается на шаг 2 с новым паролем.
       security: []
       requestBody:
         required: true
@@ -365,6 +369,109 @@ paths:
                       retry_after_sec: 37
         '503':
           $ref: '#/components/responses/MailUnavailable'
+
+  # --- Профиль и аккаунт (AG-0032) ------------------------------------------
+  /api/v1/auth/logout:
+    post:
+      x-status: proposed # AG-0032; ждёт подтверждения бэкенда
+      operationId: logout
+      tags: [auth]
+      summary: Выход — погасить refresh-токен (S11)
+      description: >
+        Без Authorization: протухший access на выходе не должен запускать refresh.
+        Идемпотентно — `204` и на неизвестный, протухший или уже погашенный токен.
+        Клиент ответа не ждёт: локальные данные стираются сразу; без сети запрос не отправляется
+        и не откладывается — refresh-токен просто стирается на устройстве.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token:
+                  type: string
+                  description: Refresh-JWT текущей сессии
+      responses:
+        '204':
+          description: Токен погашен (или уже был недействителен — ответ тот же)
+
+  /api/v1/me:
+    get:
+      x-status: proposed # AG-0032; ждёт подтверждения бэкенда
+      operationId: getAccount
+      tags: [account]
+      summary: Аккаунт — карточка S11 и сводка для удаления
+      description: >
+        Почта и дата регистрации — карточка S11 «Аккаунт с {D} · {N} дел»; счётчики — плашка
+        шага 1 удаления аккаунта. Считает сервер на дату запроса по всем делам аккаунта.
+        Без сети и при ошибке клиент показывает почту из сессии без подписи.
+      responses:
+        '200':
+          description: Аккаунт
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/me/delete:
+    post:
+      x-status: proposed # AG-0032; ждёт подтверждения бэкенда
+      operationId: deleteAccount
+      tags: [account]
+      summary: Удалить аккаунт и все его данные (S11, шаг 2)
+      description: >
+        POST, а не DELETE: тело с паролем у DELETE режут прокси. Подтверждение — паролем аккаунта.
+        При `204` сервер: отзывает все сессии аккаунта, отменяет идущие ходы, скрывает аккаунт и дела
+        сразу и уничтожает их в срок по правилу удаления дел (⏳ Q66), отправляет письмо об удалении.
+        Повторная регистрация на ту же почту разрешена сразу — это новый аккаунт без старых данных.
+        Другие устройства аккаунта получают `401`, refresh — `refresh_invalid`: отдельного кода
+        «аккаунт удалён» нет.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+      responses:
+        '204':
+          description: Аккаунт удалён
+        '400':
+          description: >
+            `invalid_password` — пароль не подошёл. Не 401: 401 запускает refresh (AG-0003).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalid_password:
+                  value:
+                    detail:
+                      code: invalid_password
+                      message: Invalid password
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: >
+            `rate_limited` — слишком много неверных паролей (предложение бэкенду: 5 за 15 минут);
+            `retry_after_sec` — через сколько секунд можно снова.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                rate_limited:
+                  value:
+                    detail:
+                      code: rate_limited
+                      message: Too many attempts
+                      retry_after_sec: 840
 
   /api/v1/meta:
     get:
@@ -1157,6 +1264,54 @@ components:
           minimum: 0
           description: Через сколько секунд можно запросить письмо снова; клиент показывает отсчёт.
           example: 60
+    # --- Аккаунт (AG-0032) ----------------------------------------------------
+    Account:
+      type: object
+      x-status: proposed # AG-0032
+      required: [email, created_at, counts]
+      description: Аккаунт для S11; только чтение, в `facts` нет, в модель не уходит.
+      properties:
+        email:
+          $ref: '#/components/schemas/Email'
+        created_at:
+          type: string
+          format: date-time
+          x-pii: false
+          description: Дата регистрации — «Аккаунт с {D}» на S11.
+        counts:
+          type: object
+          required: [cases_active, cases_total, documents, submissions]
+          properties:
+            cases_active:
+              type: integer
+              minimum: 0
+              x-pii: false
+              description: Дела в работе, без завершённых — «· N дел» на S11; `0` — часть не показывается.
+            cases_total:
+              type: integer
+              minimum: 0
+              x-pii: false
+              description: Все дела, включая завершённые — «N дел и их планы» на шаге 1 удаления.
+            documents:
+              type: integer
+              minimum: 0
+              x-pii: false
+              description: >
+                Сумма `CaseDigest.documents` по всем делам, включая завершённые, — «N документов»
+                на шаге 1 удаления; та же метрика, что в диалоге удаления дела (AG-0031).
+            submissions:
+              type: integer
+              minimum: 0
+              x-pii: false
+              description: Сумма `CaseDigest.submissions` по всем делам — «N подач и их сроки» на шаге 1 удаления.
+    DeleteAccountRequest:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          description: Пароль аккаунта; правила пароля не проверяются — только совпадение.
+          x-pii: true
     # --- Общее ----------------------------------------------------------------
     Meta:
       type: object

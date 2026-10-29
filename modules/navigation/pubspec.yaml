@@ -48,6 +48,10 @@ dependencies:
   case_data:
     path: ../case_data
 
+  # Профиль S11 и шаг 2 удаления аккаунта, интерфейсы их роутеров (D71).
+  profile:
+    path: ../profile
+
   # Мои дела: список S2 и хаб S3, интерфейсы их роутеров (AG-0029).
   cases:
     path: ../cases

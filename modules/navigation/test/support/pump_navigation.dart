@@ -81,6 +81,11 @@ class _NoopShareFileService implements ShareFileService {
   Future<void> purge() async {}
 }
 
+class _NoAppInfo implements AppInfoService {
+  @override
+  Future<AppInfo?> read() async => null;
+}
+
 /// Хранилища в памяти: согласие S0 и черновик регистрации переживают переходы
 /// внутри теста, платформенных каналов при этом нет.
 class _InMemoryLocalStorage implements LocalStorage {
@@ -141,11 +146,6 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
     ..registerLazySingleton<SecureStorage>(_InMemorySecureStorage.new)
     // Ключ идемпотентности и метка установки черновика анкеты.
     ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
-    ..registerLazySingleton<AuthConfig>(
-      () => const AuthConfig(
-        privacyPolicyUrl: 'https://alimentgo.example/privacy',
-      ),
-    )
     // Сверка входа после 401 (D70) — настоящая, на памяти: тесты входа
     // проверяют и возврат, и стирание.
     ..registerLazySingleton<SessionAccountService>(
@@ -156,6 +156,12 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
         logger: GetIt.instance<Logger>(),
       ),
     )
+    // Что стирать при выходе и удалении аккаунта (D71) — переходам не важно.
+    ..registerLazySingleton<List<LocalDataReset>>(
+      () => const <LocalDataReset>[],
+    )
+    // Версия сборки в профиле — платформы в тестах нет.
+    ..registerLazySingleton<AppInfoService>(_NoAppInfo.new)
     // Что стирать вместе с удалённым делом (AG-0031) — переходам не важно.
     ..registerLazySingleton<List<CaseLocalData>>(() => const <CaseLocalData>[])
     ..registerLazySingleton<List<SessionOpenedListener>>(

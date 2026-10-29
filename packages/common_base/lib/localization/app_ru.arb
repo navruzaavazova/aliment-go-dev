@@ -273,6 +273,61 @@
   "@authRegisterPolicyConsent": {
     "description": "S1.2: обязательная отметка согласия. Текст и число отметок — ⏳ Q26."
   },
+  "authRegisterPolicyConsentLink": "политикой",
+  "@authRegisterPolicyConsentLink": {
+    "description": "S1.2: часть authRegisterPolicyConsent, которая выглядит ссылкой и открывает политику (D71). Обязана дословно входить в эту строку."
+  },
+  "policyTitle": "Политика конфиденциальности",
+  "@policyTitle": {
+    "description": "Политика (AG-0032 SPEC §6): заголовок шапки. Экран открывается с S0, S1.2 и S11."
+  },
+  "policyEdition": "редакция от {date}",
+  "@policyEdition": {
+    "description": "Политика: подзаголовок шапки. date — «1 октября 2026», дата редакции рядом с версией согласия S0.",
+    "placeholders": {
+      "date": { "type": "String", "example": "1 октября 2026" }
+    }
+  },
+  "policyDataTitle": "Какие данные мы получаем",
+  "@policyDataTitle": {
+    "description": "Политика: заголовок раздела. ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт."
+  },
+  "policyDataText": "Почту для входа, ответы анкеты и описание ситуации: данные о вас, должнике и детях, сведения об исполнительном производстве.",
+  "@policyDataText": {
+    "description": "Политика: абзац раздела «Какие данные мы получаем». ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт."
+  },
+  "policyPurposeTitle": "Зачем",
+  "@policyPurposeTitle": {
+    "description": "Политика: заголовок раздела. ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт."
+  },
+  "policyPurposeText": "Чтобы составить план действий, заполнить документы и считать сроки по подачам.",
+  "@policyPurposeText": {
+    "description": "Политика: абзац раздела «Зачем». ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт."
+  },
+  "policyStorageTitle": "Где хранятся",
+  "@policyStorageTitle": {
+    "description": "Политика: заголовок раздела. ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт."
+  },
+  "policyStorageText": "В вашем аккаунте на сервере. На телефоне — список дел для работы без сети и анкета, пока она не отправлена.",
+  "@policyStorageText": {
+    "description": "Политика: абзац раздела «Где хранятся». ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт."
+  },
+  "policyDeletionTitle": "Как удалить",
+  "@policyDeletionTitle": {
+    "description": "Политика: заголовок раздела. ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт."
+  },
+  "policyDeletionText": "Профиль → «Удалить аккаунт и данные». Аккаунт и все дела удаляются сразу.",
+  "@policyDeletionText": {
+    "description": "Политика: абзац раздела «Как удалить». ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт. Срок уничтожения — ⏳ Q66."
+  },
+  "policyContactsTitle": "Контакты",
+  "@policyContactsTitle": {
+    "description": "Политика: заголовок раздела. ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт."
+  },
+  "policyContactsText": "Вопросы об обработке данных — на почту оператора.",
+  "@policyContactsText": {
+    "description": "Политика: абзац раздела «Контакты». ⏳ Q26: каркас из макета AG-0032, финальный текст — от клиента; в релиз не идёт. Реквизиты оператора ПДн — Q26 (2)."
+  },
   "authRegisterWhyEmail": "Почта нужна для входа и уведомлений о сроках. Рассылок не будет.",
   "@authRegisterWhyEmail": {
     "description": "S1.2: баннер (замок) — зачем почта."
@@ -3982,5 +4037,213 @@
   "submissionsDeadlineFrozen": "срок не идёт",
   "@submissionsDeadlineFrozen": {
     "description": "«Мои подачи» завершённого дела (AG-0031, Д-111, кадр `s7-closed`): справа у подачи со сроком вместо даты."
+  },
+  "profileTitle": "Профиль",
+  "@profileTitle": {
+    "description": "S11 (AG-0032): заголовок шапки профиля и подпись кнопки-аватара на S2 для скринридера. AG-0032 SPEC §1."
+  },
+  "profileAccountSince": "Аккаунт с {date}",
+  "@profileAccountSince": {
+    "description": "S11: подпись карточки аккаунта без дел в работе. date — «18 сентября 2026». AG-0032 SPEC §2.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18 сентября 2026"
+      }
+    }
+  },
+  "profileAccountSinceCases": "Аккаунт с {date} · {count, plural, one{{count} дело} few{{count} дела} many{{count} дел} other{{count} дела}}",
+  "@profileAccountSinceCases": {
+    "description": "S11: подпись карточки аккаунта; count — дела в работе, при 0 — profileAccountSince. AG-0032 SPEC §2.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18 сентября 2026"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "profileGuestTitle": "Вы вошли как гость",
+  "@profileGuestTitle": {
+    "description": "S11-guest: заголовок карточки. AG-0032 SPEC §3."
+  },
+  "profileGuestSubtitle": "Дело хранится только на этом телефоне",
+  "@profileGuestSubtitle": {
+    "description": "S11-guest: подпись карточки. AG-0032 SPEC §3."
+  },
+  "profileGuestText": "Создайте аккаунт, чтобы разобрать ситуацию и получить план. Анкета перенесётся в аккаунт без потерь.",
+  "@profileGuestText": {
+    "description": "S11-guest: текст под карточкой. AG-0032 SPEC §3."
+  },
+  "profileGuestRegister": "Создать аккаунт",
+  "@profileGuestRegister": {
+    "description": "S11-guest: кнопка primaryGlow → S1.2. AG-0032 SPEC §3."
+  },
+  "profileGuestLogin": "Войти в аккаунт",
+  "@profileGuestLogin": {
+    "description": "S11-guest: кнопка text → S1.1. AG-0032 SPEC §3."
+  },
+  "profileAboutGroup": "О приложении",
+  "@profileAboutGroup": {
+    "description": "S11: заголовок группы (капсом рисует кит). AG-0032 SPEC §2."
+  },
+  "profileVersion": "Версия",
+  "@profileVersion": {
+    "description": "S11: строка версии сборки, не нажимается. AG-0032 SPEC §2."
+  },
+  "profileVersionValue": "{version} ({build})",
+  "@profileVersionValue": {
+    "description": "S11: значение строки «Версия» — «1.0.0 (42)». AG-0032 SPEC §2.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      },
+      "build": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "profileAccountGroup": "Аккаунт",
+  "@profileAccountGroup": {
+    "description": "S11: заголовок группы (капсом рисует кит). AG-0032 SPEC §2."
+  },
+  "profileLogout": "Выйти",
+  "@profileLogout": {
+    "description": "S11: строка группы «Аккаунт» и кнопка диалога выхода без анкеты. AG-0032 SPEC §2, §4."
+  },
+  "profileDeleteAccount": "Удалить аккаунт и данные",
+  "@profileDeleteAccount": {
+    "description": "S11: отдельная карточка удаления. AG-0032 SPEC §2."
+  },
+  "profileLogoutTitle": "Выйти из аккаунта?",
+  "@profileLogoutTitle": {
+    "description": "Диалог выхода: заголовок. AG-0032 SPEC §4."
+  },
+  "profileLogoutText": "Дела, план и документы останутся в аккаунте. Войдите снова с почтой {email} — всё будет на месте.",
+  "@profileLogoutText": {
+    "description": "Диалог выхода без анкеты: текст. AG-0032 SPEC §4.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "m.ivanova@mail.ru"
+      }
+    }
+  },
+  "profileLogoutTextNoEmail": "Дела, план и документы останутся в аккаунте.",
+  "@profileLogoutTextNoEmail": {
+    "description": "Диалог выхода без анкеты, когда почта сессии не прочиталась: первая фраза profileLogoutText без почты. ⏳ Q67 Д-124 — черновик, в пакете дизайна такого состояния нет."
+  },
+  "profileLogoutDraftText": "Дела, план и документы останутся в аккаунте. Анкета сохранена только на этом телефоне — после выхода её не будет.",
+  "@profileLogoutDraftText": {
+    "description": "Диалог выхода с анкетой без дела: текст. AG-0032 SPEC §4."
+  },
+  "profileLogoutDraftRow": "{title} · анкета, {step} из {total} шагов",
+  "@profileLogoutDraftRow": {
+    "description": "Диалог выхода с анкетой: строка плашки на анкету. AG-0032 SPEC §4.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Новое дело"
+      },
+      "step": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "profileLogoutDraftAction": "Выйти и удалить анкету",
+  "@profileLogoutDraftAction": {
+    "description": "Диалог выхода с анкетой: кнопка destructive. AG-0032 SPEC §4."
+  },
+  "profileDeleteTitle": "Удалить аккаунт?",
+  "@profileDeleteTitle": {
+    "description": "Удаление, шаг 1: заголовок диалога. AG-0032 SPEC §5."
+  },
+  "profileDeleteText": "Удалим аккаунт {email} и всё, что в нём хранится. Вернуть не получится.",
+  "@profileDeleteText": {
+    "description": "Удаление, шаг 1: текст. AG-0032 SPEC §5. Срок уничтожения — ⏳ Q66.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "m.ivanova@mail.ru"
+      }
+    }
+  },
+  "profileDeleteCases": "{count, plural, one{{count} дело и его план} few{{count} дела и их планы} many{{count} дел и их планы} other{{count} дела и их планы}}",
+  "@profileDeleteCases": {
+    "description": "Удаление, шаг 1: строка плашки — все дела, включая завершённые. AG-0032 SPEC §5.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "profileDeletePersonalData": "Данные о вас, должниках и детях",
+  "@profileDeletePersonalData": {
+    "description": "Удаление, шаг 1: строка плашки, всегда. AG-0032 SPEC §5."
+  },
+  "profileDeleteContinue": "Продолжить",
+  "@profileDeleteContinue": {
+    "description": "Удаление, шаг 1: кнопка destructive → шаг 2. AG-0032 SPEC §5."
+  },
+  "profileDeleteHeaderTitle": "Удаление аккаунта",
+  "@profileDeleteHeaderTitle": {
+    "description": "Удаление, шаг 2: заголовок шапки. AG-0032 SPEC §5."
+  },
+  "profileDeleteHeaderStep": "шаг 2 из 2",
+  "@profileDeleteHeaderStep": {
+    "description": "Удаление, шаг 2: подзаголовок шапки. AG-0032 SPEC §5."
+  },
+  "profileDeletePasswordTitle": "Введите пароль",
+  "@profileDeletePasswordTitle": {
+    "description": "Удаление, шаг 2: заголовок. AG-0032 SPEC §5."
+  },
+  "profileDeletePasswordText": "Это последний шаг. После него аккаунт и все дела удалятся.",
+  "@profileDeletePasswordText": {
+    "description": "Удаление, шаг 2: пояснение. AG-0032 SPEC §5."
+  },
+  "profileDeletePasswordLabel": "Пароль",
+  "@profileDeletePasswordLabel": {
+    "description": "Удаление, шаг 2: подпись поля пароля. AG-0032 SPEC §5."
+  },
+  "profileDeleteForgotPassword": "Забыли пароль?",
+  "@profileDeleteForgotPassword": {
+    "description": "Удаление, шаг 2: ссылка → S1.5, после — назад на шаг 2. AG-0032 SPEC §5."
+  },
+  "profileDeleteForever": "Удалить навсегда",
+  "@profileDeleteForever": {
+    "description": "Удаление, шаг 2: кнопка destructive, неактивна при пустом поле. AG-0032 SPEC §5."
+  },
+  "profileDeleteInvalidPassword": "Неверный пароль",
+  "@profileDeleteInvalidPassword": {
+    "description": "Удаление, шаг 2: ошибка под полем на 400 invalid_password. AG-0032 SPEC §5."
+  },
+  "profileDeleteRateLimited": "{minutes, plural, one{Слишком много попыток. Повторите через {minutes} минуту} few{Слишком много попыток. Повторите через {minutes} минуты} many{Слишком много попыток. Повторите через {minutes} минут} other{Слишком много попыток. Повторите через {minutes} минуты}}",
+  "@profileDeleteRateLimited": {
+    "description": "Удаление, шаг 2: ошибка под полем на 429 rate_limited; minutes — retry_after_sec вверх до минуты. ⏳ Q67 Д-120: черновик, в пакете дизайна текста нет.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "profileDeleteFailed": "Не удалось удалить аккаунт",
+  "@profileDeleteFailed": {
+    "description": "Удаление, шаг 2: тост error на 5xx с «Повторить». AG-0032 SPEC §5."
+  },
+  "profileDeleted": "Аккаунт и данные удалены",
+  "@profileDeleted": {
+    "description": "После удаления: тост success на гостевом S2, 3 с. AG-0032 SPEC §5."
   }
 }

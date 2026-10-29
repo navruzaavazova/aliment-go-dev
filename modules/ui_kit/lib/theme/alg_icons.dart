@@ -93,8 +93,11 @@ abstract final class AlgIcons {
   /// Добавить.
   static const IconData add = Symbols.add_rounded;
 
-  /// Удалить: ребёнка из анкеты (S4.2), дело (AG-0031).
+  /// Удалить: ребёнка из анкеты (S4.2), дело (AG-0031), аккаунт (AG-0032).
   static const IconData delete = Symbols.delete_rounded;
+
+  /// Выйти из аккаунта — профиль S11 (AG-0032).
+  static const IconData logout = Symbols.logout_rounded;
 
   /// Действия с объектом — шит «Действия с делом» в шапке S3 (AG-0031).
   static const IconData moreHoriz = Symbols.more_horiz_rounded;
@@ -118,6 +121,12 @@ abstract final class AlgIcons {
 
   /// Профиль, должник, взыскатель.
   static const IconData person = Symbols.person_rounded;
+
+  /// Политика конфиденциальности в профиле (AG-0032).
+  static const IconData shieldPerson = Symbols.shield_person_rounded;
+
+  /// Дела аккаунта — строка плашки удаления аккаунта (AG-0032).
+  static const IconData cases = Symbols.cases_rounded;
 
   /// Реквизиты, выплаты.
   static const IconData receipt = Symbols.receipt_long_rounded;

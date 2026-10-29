@@ -22,6 +22,32 @@ void main() {
       expect(changes, <bool>[true]);
     });
 
+    testWidgets('ссылка в подписи открывает документ и не переключает', (
+      tester,
+    ) async {
+      final changes = <bool>[];
+      var linkTaps = 0;
+
+      await pumpKit(
+        tester,
+        ChecklistRow(
+          title: 'Согласен с политикой и обработкой данных',
+          checked: false,
+          onChanged: changes.add,
+          link: 'политикой',
+          onLinkTap: () => linkTaps++,
+        ),
+      );
+      await tester.tapOnText(find.textRange.ofSubstring('политикой'));
+
+      expect(linkTaps, 1);
+      expect(changes, isEmpty);
+
+      await tester.tap(find.byType(AppCheckbox));
+
+      expect(changes, <bool>[true]);
+    });
+
     testWidgets('отметка и подпись пункта — один узел семантики', (
       tester,
     ) async {

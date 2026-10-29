@@ -71,6 +71,9 @@ class FakeCasesRouter implements CasesRouter {
 
   @override
   void openLogin(BuildContext context) => calls.add('login');
+
+  @override
+  void openProfile(BuildContext context) => calls.add('profile');
 }
 
 /// Роутер S3-регистратор.

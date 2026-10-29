@@ -63,6 +63,24 @@ void main() {
       );
     });
 
+    testWidgets('необратимое действие — destructive lg54 без соседа (D71)', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        StickyActionBar(
+          action: AppButton(
+            label: 'Удалить навсегда',
+            onTap: () {},
+            variant: ButtonVariant.destructive,
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Удалить навсегда'), findsOneWidget);
+    });
+
     testWidgets('подсказка под кнопкой, сопровождение слева', (tester) async {
       var main = 0;
       var companion = 0;

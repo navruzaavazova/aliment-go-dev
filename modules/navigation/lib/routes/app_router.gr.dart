@@ -90,6 +90,53 @@ class CasesRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [DeleteAccountScreenWrapper]
+class DeleteAccountRoute extends PageRouteInfo<DeleteAccountRouteArgs> {
+  DeleteAccountRoute({
+    required String email,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         DeleteAccountRoute.name,
+         args: DeleteAccountRouteArgs(email: email, key: key),
+         initialChildren: children,
+       );
+
+  static const String name = 'DeleteAccountRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<DeleteAccountRouteArgs>();
+      return DeleteAccountScreenWrapper(email: args.email, key: args.key);
+    },
+  );
+}
+
+class DeleteAccountRouteArgs {
+  const DeleteAccountRouteArgs({required this.email, this.key});
+
+  final String email;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'DeleteAccountRouteArgs{email: $email, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! DeleteAccountRouteArgs) return false;
+    return email == other.email && key == other.key;
+  }
+
+  @override
+  int get hashCode => email.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [DisclaimerScreenWrapper]
 class DisclaimerRoute extends PageRouteInfo<void> {
   const DisclaimerRoute({List<PageRouteInfo>? children})
@@ -242,11 +289,17 @@ class LoginRoute extends PageRouteInfo<LoginRouteArgs> {
   LoginRoute({
     AuthExit exit = AuthExit.home,
     SessionExpiry? expiry,
+    String? email,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          LoginRoute.name,
-         args: LoginRouteArgs(exit: exit, expiry: expiry, key: key),
+         args: LoginRouteArgs(
+           exit: exit,
+           expiry: expiry,
+           email: email,
+           key: key,
+         ),
          initialChildren: children,
        );
 
@@ -261,6 +314,7 @@ class LoginRoute extends PageRouteInfo<LoginRouteArgs> {
       return LoginScreenWrapper(
         exit: args.exit,
         expiry: args.expiry,
+        email: args.email,
         key: args.key,
       );
     },
@@ -268,28 +322,39 @@ class LoginRoute extends PageRouteInfo<LoginRouteArgs> {
 }
 
 class LoginRouteArgs {
-  const LoginRouteArgs({this.exit = AuthExit.home, this.expiry, this.key});
+  const LoginRouteArgs({
+    this.exit = AuthExit.home,
+    this.expiry,
+    this.email,
+    this.key,
+  });
 
   final AuthExit exit;
 
   final SessionExpiry? expiry;
 
+  final String? email;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'LoginRouteArgs{exit: $exit, expiry: $expiry, key: $key}';
+    return 'LoginRouteArgs{exit: $exit, expiry: $expiry, email: $email, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! LoginRouteArgs) return false;
-    return exit == other.exit && expiry == other.expiry && key == other.key;
+    return exit == other.exit &&
+        expiry == other.expiry &&
+        email == other.email &&
+        key == other.key;
   }
 
   @override
-  int get hashCode => exit.hashCode ^ expiry.hashCode ^ key.hashCode;
+  int get hashCode =>
+      exit.hashCode ^ expiry.hashCode ^ email.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -463,6 +528,38 @@ class PlanRouteArgs {
 
   @override
   int get hashCode => caseId.hashCode ^ turnId.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [PrivacyPolicyScreenWrapper]
+class PrivacyPolicyRoute extends PageRouteInfo<void> {
+  const PrivacyPolicyRoute({List<PageRouteInfo>? children})
+    : super(PrivacyPolicyRoute.name, initialChildren: children);
+
+  static const String name = 'PrivacyPolicyRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PrivacyPolicyScreenWrapper();
+    },
+  );
+}
+
+/// generated route for
+/// [ProfileScreenWrapper]
+class ProfileRoute extends PageRouteInfo<void> {
+  const ProfileRoute({List<PageRouteInfo>? children})
+    : super(ProfileRoute.name, initialChildren: children);
+
+  static const String name = 'ProfileRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ProfileScreenWrapper();
+    },
+  );
 }
 
 /// generated route for

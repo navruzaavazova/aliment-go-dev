@@ -1,8 +1,8 @@
-import 'package:alimentgo/config/auth_config.dart';
 import 'package:alimentgo/config/server_presets.dart';
 import 'package:alimentgo/di/core_di_module.dart';
 import 'package:auth/auth.dart';
 import 'package:case_data/case_data.dart';
+import 'package:cases/cases.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
@@ -58,21 +58,23 @@ void main() {
       expect(getIt<ShareService>(), isA<ShareService>());
       expect(getIt<UuidGenerator>().v4(), hasLength(36));
       expect(getIt<AppUrlLauncher>(), isA<AppUrlLauncher>());
-      // Чистильщики локальных данных фич: их зовут конец сессии и дебаг-сброс.
-      expect(
-        getIt<List<LocalDataReset>>(),
-        containsAll(<Matcher>[
-          isA<IntakeLocalReset>(),
-          isA<SituationLocalReset>(),
-          isA<TurnLocalReset>(),
-        ]),
-      );
+      // Чистильщики локальных данных фич: их зовут конец сессии, выход
+      // и удаление аккаунта, дебаг-сброс (D71). Состав — полный: забытое
+      // хранилище — ПДн прошлого аккаунта у следующего человека.
+      expect(getIt<List<LocalDataReset>>(), <Matcher>[
+        isA<IntakeLocalReset>(),
+        isA<SituationLocalReset>(),
+        isA<TurnLocalReset>(),
+        isA<CaseLocalReset>(),
+        isA<CaseListCacheReset>(),
+        isA<CasesLocalReset>(),
+        isA<RegistrationDraftLocalReset>(),
+      ]);
       expect(
         getIt<GlobalKey<NavigatorState>>(),
         isA<GlobalKey<NavigatorState>>(),
       );
       expect(getIt<AppRestarter>(), isA<AppRestarter>());
-      expect(getIt<AuthConfig>(), appAuthConfig);
       // Модули tokens и navigation приезжают через dependencies core-модуля.
       expect(getIt<TokensService>(), isA<TokensService>());
       expect(getIt<RouterConfig<UrlState>>(), isA<RouterConfig<UrlState>>());

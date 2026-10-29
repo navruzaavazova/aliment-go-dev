@@ -82,6 +82,21 @@ void main() {
     expect(find.text('Уже есть аккаунт? Войти'), findsOneWidget);
   });
 
+  testWidgets('ссылка в отметке открывает политику, отметка не меняется', (
+    tester,
+  ) async {
+    await harness.pumpRegister(tester);
+
+    await tester.tapOnText(find.textRange.ofSubstring('политикой'));
+    await tester.pump();
+
+    expect(harness.registerRouter.policyCalls, 1);
+    expect(
+      tester.widget<ChecklistRow>(find.byType(ChecklistRow)).checked,
+      isFalse,
+    );
+  });
+
   testWidgets('правила видны до ввода и все нейтральные', (tester) async {
     await harness.pumpRegister(tester);
 

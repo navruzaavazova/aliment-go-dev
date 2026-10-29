@@ -9,6 +9,13 @@ import 'package:equatable/equatable.dart';
 /// - 2 — описание от клиента (Q25, AG-0016).
 const int currentDisclaimerVersion = 2;
 
+/// Редакция политики конфиденциальности — «редакция от {D}» в её шапке.
+///
+/// **Поднимать вместе с [currentDisclaimerVersion]**: на S0 соглашаются
+/// с политикой, и новая редакция — новый текст согласия (D71). Дата —
+/// из макета AG-0032 до текста клиента (⏳ Q26).
+final DateTime privacyPolicyEdition = DateTime(2026, 10);
+
 /// Согласие с дисклеймером S0 на этом устройстве: версия текста и когда
 /// принято (SPEC §6). Хранится локально и на сервер не уходит (⏳ Q26).
 class Consent extends Equatable {

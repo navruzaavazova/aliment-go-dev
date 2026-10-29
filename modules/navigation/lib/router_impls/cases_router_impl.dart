@@ -72,6 +72,11 @@ class CasesRouterImpl implements CasesRouter {
     ),
   );
 
+  /// Профиль — и гостю, и вошедшему (D71).
+  @override
+  void openProfile(BuildContext context) =>
+      unawaited(context.router.push(const ProfileRoute()));
+
   /// Анкета сама решает, с какого шага открыться (D55).
   @override
   void openIntake(BuildContext context) =>

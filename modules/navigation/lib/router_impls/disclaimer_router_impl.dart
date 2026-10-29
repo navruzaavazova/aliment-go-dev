@@ -31,4 +31,8 @@ class DisclaimerRouterImpl implements DisclaimerRouter {
       LoginRoute(),
     ]),
   );
+
+  @override
+  void openPrivacyPolicy(BuildContext context) =>
+      unawaited(context.router.push(const PrivacyPolicyRoute()));
 }

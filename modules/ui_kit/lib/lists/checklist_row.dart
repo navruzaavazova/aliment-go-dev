@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/cards/glass_panel.dart';
 import 'package:ui_kit/controls/app_checkbox.dart';
@@ -23,6 +24,10 @@ enum ChecklistVariant {
 ///
 /// Строка — сама себе тач-зона (≥ 52): чекбокс 26 внутри своей зоны
 /// не имеет. Отмеченная строка уходит из стекла в зелёный тинт.
+///
+/// [link] — часть [title], которая открывает документ: «Согласен
+/// с политикой…» на S1.2 (D71). Нажатие на неё зовёт [onLinkTap] и отметку
+/// не переключает; остальная строка переключает как обычно.
 class ChecklistRow extends StatelessWidget {
   const ChecklistRow({
     required this.title,
@@ -30,6 +35,8 @@ class ChecklistRow extends StatelessWidget {
     this.onChanged,
     this.variant = ChecklistVariant.checkbox,
     this.isMuted = false,
+    this.link,
+    this.onLinkTap,
     super.key,
   });
 
@@ -52,6 +59,11 @@ class ChecklistRow extends StatelessWidget {
   /// Строка нажимается как обычно — нажатие и есть новый ответ.
   final bool isMuted;
 
+  /// Часть [title], которая выглядит ссылкой; не нашлась — строка без ссылки.
+  final String? link;
+
+  final VoidCallback? onLinkTap;
+
   @override
   Widget build(BuildContext context) => switch (variant) {
     ChecklistVariant.checkbox => _CheckboxRow(
@@ -59,6 +71,8 @@ class ChecklistRow extends StatelessWidget {
       checked: checked,
       onChanged: onChanged,
       isMuted: isMuted,
+      link: link,
+      onLinkTap: onLinkTap,
     ),
     ChecklistVariant.fact => _FactRow(title: title),
   };
@@ -70,12 +84,16 @@ class _CheckboxRow extends StatelessWidget {
     required this.checked,
     required this.onChanged,
     required this.isMuted,
+    required this.link,
+    required this.onLinkTap,
   });
 
   final String title;
   final bool checked;
   final ValueChanged<bool>? onChanged;
   final bool isMuted;
+  final String? link;
+  final VoidCallback? onLinkTap;
 
   @override
   Widget build(BuildContext context) {
@@ -97,8 +115,8 @@ class _CheckboxRow extends StatelessWidget {
               ),
               const SizedBox(width: ChecklistRow._gap),
               Expanded(
-                child: Text(
-                  title,
+                child: _Title(
+                  title: title,
                   style: AlgTypography.label.copyWith(
                     color: switch ((checked, isMuted)) {
                       (true, _) => colors.onSurface,
@@ -106,6 +124,8 @@ class _CheckboxRow extends StatelessWidget {
                       (false, false) => colors.onSurfaceVariant,
                     },
                   ),
+                  link: link,
+                  onLinkTap: onLinkTap,
                 ),
               ),
             ],
@@ -129,6 +149,63 @@ class _CheckboxRow extends StatelessWidget {
               child: content,
             )
           : GlassPanel(radius: AlgShapes.radiusField, child: content),
+    );
+  }
+}
+
+/// Подпись пункта; со ссылкой — [link] красится `accentText` и нажимается
+/// сама. Распознаватель живёт в состоянии: его нужно освобождать.
+class _Title extends StatefulWidget {
+  const _Title({
+    required this.title,
+    required this.style,
+    required this.link,
+    required this.onLinkTap,
+  });
+
+  final String title;
+  final TextStyle style;
+  final String? link;
+  final VoidCallback? onLinkTap;
+
+  @override
+  State<_Title> createState() => _TitleState();
+}
+
+class _TitleState extends State<_Title> {
+  final TapGestureRecognizer _recognizer = TapGestureRecognizer();
+
+  @override
+  void dispose() {
+    _recognizer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final link = widget.link;
+    final onLinkTap = widget.onLinkTap;
+    final title = widget.title;
+    final start = link == null || link.isEmpty ? -1 : title.indexOf(link);
+    if (link == null || onLinkTap == null || start < 0) {
+      return Text(title, style: widget.style);
+    }
+
+    _recognizer.onTap = onLinkTap;
+
+    return Text.rich(
+      TextSpan(
+        style: widget.style,
+        children: <InlineSpan>[
+          TextSpan(text: title.substring(0, start)),
+          TextSpan(
+            text: link,
+            style: widget.style.copyWith(color: context.alg.accentText),
+            recognizer: _recognizer,
+          ),
+          TextSpan(text: title.substring(start + link.length)),
+        ],
+      ),
     );
   }
 }

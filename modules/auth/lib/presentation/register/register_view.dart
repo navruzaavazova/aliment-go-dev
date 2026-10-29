@@ -171,6 +171,8 @@ class _RegisterViewState extends State<RegisterView>
               ),
               ChecklistRow(
                 title: locale.authRegisterPolicyConsent,
+                link: locale.authRegisterPolicyConsentLink,
+                onLinkTap: () => router.openPrivacyPolicy(context),
                 checked: state.isPolicyAccepted,
                 onChanged: state.isSubmitting
                     ? null

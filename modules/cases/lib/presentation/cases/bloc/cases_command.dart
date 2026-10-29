@@ -49,6 +49,10 @@ final class CasesOpenLoginCommand extends CasesCommand {
   const CasesOpenLoginCommand();
 }
 
+final class CasesOpenProfileCommand extends CasesCommand {
+  const CasesOpenProfileCommand();
+}
+
 /// Шит «Требуют действия»: все дела с поводом по приоритету.
 final class CasesShowSheetCommand extends CasesCommand {
   const CasesShowSheetCommand(this.items);

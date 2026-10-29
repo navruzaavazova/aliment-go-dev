@@ -114,6 +114,31 @@ class SessionAccountServiceImpl implements SessionAccountService {
     return result;
   }
 
+  @override
+  Future<String?> currentEmail() async {
+    try {
+      return await _storage.getValue(TokensStorageKey.accountEmail);
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        error.runtimeType,
+        stackTrace,
+        message: 'Почта аккаунта не прочитана',
+      );
+
+      return null;
+    }
+  }
+
+  @override
+  Future<void> forget() async {
+    try {
+      await _storage.deleteValue(TokensStorageKey.accountEmail);
+    } on Object catch (error, stackTrace) {
+      _logger.error(error, stackTrace, message: 'Почта аккаунта не стёрта');
+    }
+    await _forgetExpired();
+  }
+
   Future<ExpiredSession?> _readExpired() async {
     final raw = await _storage.getValue(TokensStorageKey.expiredSession);
     if (raw == null) return null;

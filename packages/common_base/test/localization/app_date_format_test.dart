@@ -25,6 +25,7 @@ void main() {
 
       expect(AppDateFormat.dayMonth(date, ru), '12 октября');
       expect(AppDateFormat.dayMonthShort(date, ru), '12 окт.');
+      expect(AppDateFormat.dayMonthYear(date, ru), '12 октября 2026');
     });
 
     test('неподдерживаемая локаль форматируется как ru, а не падает', () {

@@ -29,6 +29,8 @@ enum HeaderVariant {
 ///
 /// Подзаголовок у `back` — контекст экрана: «Анкета · шаг 2 из 5»
 /// (SPEC §3). [progress] рисует `StepProgress` под ним — прогресс анкеты.
+/// Без подзаголовка — экраны вне дела, где контекста нет: профиль S11
+/// (D71).
 class ScreenHeader extends StatelessWidget {
   const ScreenHeader({
     required this.title,
@@ -36,6 +38,7 @@ class ScreenHeader extends StatelessWidget {
     this.subtitle,
     this.progress,
     this.onLeadingTap,
+    this.leadingIcon = AlgIcons.arrowBack,
     this.actionLabel,
     this.onAction,
     this.trailing,
@@ -47,8 +50,8 @@ class ScreenHeader extends StatelessWidget {
   final HeaderVariant variant;
   final String title;
 
-  /// Контекст экрана под заголовком. У `back` обязателен (SPEC §4,
-  /// проверяется `assert`); `null` допустим только у модальной шапки.
+  /// Контекст экрана под заголовком. `null` — экран вне дела (профиль S11):
+  /// контекста нет, заголовок один (D71).
   final String? subtitle;
 
   /// Доля пройденного для `StepProgress` под шапкой: 0–1. `null` — без полосы.
@@ -61,6 +64,11 @@ class ScreenHeader extends StatelessWidget {
   /// Высота шапки при этом та же — заголовок не прыгает между экранами.
   final VoidCallback? onLeadingTap;
 
+  /// Кнопка слева у `back`: «назад» или крестик — последний шаг потока,
+  /// который закрывается целиком, а не на шаг назад (шаг 2 удаления
+  /// аккаунта, D71). Подпись для скринридера — по иконке.
+  final IconData leadingIcon;
+
   /// Подпись действия в модальной шапке: «Готово».
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -71,11 +79,6 @@ class ScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Проверка в `build`: шапку собирают `const`, а `isNotEmpty` не константа.
-    assert(
-      variant != HeaderVariant.back || (subtitle?.isNotEmpty ?? false),
-      'ScreenHeader back — всегда с подзаголовком-контекстом (SPEC §4)',
-    );
     final value = progress;
 
     return Padding(
@@ -89,6 +92,7 @@ class ScreenHeader extends StatelessWidget {
               title: title,
               subtitle: subtitle,
               onTap: onLeadingTap,
+              icon: leadingIcon,
               trailing: trailing,
             ),
             HeaderVariant.modal => _ModalHeader(
@@ -113,12 +117,14 @@ class _BackHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    required this.icon,
     required this.trailing,
   });
 
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
+  final IconData icon;
   final Widget? trailing;
 
   @override
@@ -133,9 +139,11 @@ class _BackHeader extends StatelessWidget {
         children: <Widget>[
           if (back != null) ...<Widget>[
             IconCircleButton(
-              icon: AlgIcons.arrowBack,
+              icon: icon,
               onTap: back,
-              semanticLabel: context.locale.kitA11yBack,
+              semanticLabel: icon == AlgIcons.close
+                  ? context.locale.kitA11yClose
+                  : context.locale.kitA11yBack,
             ),
             const SizedBox(width: ScreenHeader._gap),
           ],

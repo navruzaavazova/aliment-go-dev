@@ -18,4 +18,8 @@ abstract interface class RegisterRouter {
   /// «Письмо не отправилось» (⏳ дизайнер №38). «Вернуться ко входу»
   /// ведёт на вход, как [goToLogin], — это решает реализация роутера.
   Future<MailFailedChoice> showMailFailed(BuildContext context);
+
+  /// Ссылка в отметке согласия — политика поверх S1.2: поля и отметка
+  /// остаются (D71).
+  void openPrivacyPolicy(BuildContext context);
 }

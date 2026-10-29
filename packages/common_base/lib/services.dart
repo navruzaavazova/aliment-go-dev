@@ -1,8 +1,10 @@
-/// Сервисы: `ShareService`, `ShareFileService`, `FileSaveService`,
+/// Сервисы: `AppInfoService`, `ShareService`, `ShareFileService`, `FileSaveService`,
 /// `ZipService`, `UuidGenerator`, `AppUrlLauncher`, `MockDataPolicy`,
 /// `LocalDataReset`, `SessionOpenedListener`.
 library;
 
+export 'src/services/app_info.dart';
+export 'src/services/app_info_service.dart';
 export 'src/services/app_url_launcher.dart';
 export 'src/services/case_local_data.dart';
 export 'src/services/file_save_service.dart';
