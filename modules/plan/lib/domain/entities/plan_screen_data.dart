@@ -20,6 +20,7 @@ class PlanScreenData extends Equatable {
     required this.hasDocuments,
     this.submissionsEntry,
     this.archivedAt,
+    this.archive,
   });
 
   /// `unknown` — шапка без названия алгоритма.
@@ -58,7 +59,14 @@ class PlanScreenData extends Equatable {
   /// «Ситуация изменилась» и «Это не так»; `null` — в работе.
   final DateTime? archivedAt;
 
+  /// Прежняя версия плана — S8 в архиве с S10 (D72, SPEC AG-0033 §3):
+  /// шапка «План · версия N», баннер, «К текущему плану», документы без
+  /// статусов и скачивания; `null` — план хода.
+  final PlanVersionArchive? archive;
+
   bool get isArchived => archivedAt != null;
+
+  bool get isArchiveVersion => archive != null;
 
   @override
   List<Object?> get props => [
@@ -75,6 +83,7 @@ class PlanScreenData extends Equatable {
     hasDocuments,
     submissionsEntry,
     archivedAt,
+    archive,
   ];
 }
 
@@ -161,6 +170,10 @@ enum PlanDocumentStatus {
   /// Подан по этому плану (D62) — пилюля «ПОДАНО» вместо `download`;
   /// в «Скачать все» — как готовый.
   submitted,
+
+  /// Прежняя версия плана (D72): нейтральная `description`, без нажатия
+  /// и скачивания — хранение редакций по версиям не решено (⏳ Q69).
+  archived,
 }
 
 class PlanDocumentItem extends Equatable {
@@ -179,4 +192,25 @@ class PlanDocumentItem extends Equatable {
 
   @override
   List<Object?> get props => [templateId, title, status];
+}
+
+/// S8 в архиве: какая версия и какая сейчас действует.
+class PlanVersionArchive extends Equatable {
+  const PlanVersionArchive({
+    required this.version,
+    this.currentVersion,
+    this.currentTurnId,
+  });
+
+  final int version;
+
+  /// Номер действующей версии — в баннере; `null` — баннер без него.
+  final int? currentVersion;
+
+  /// Ход действующей версии — «Открыть» и «К текущему плану»; `null` —
+  /// переходов нет.
+  final String? currentTurnId;
+
+  @override
+  List<Object?> get props => [version, currentVersion, currentTurnId];
 }

@@ -7,6 +7,12 @@ abstract interface class PlanRouter {
   /// не возвращаются.
   void openCase(BuildContext context);
 
+  /// S8 в архиве (D72): «Назад» — на S10, откуда открыли.
+  void back(BuildContext context);
+
+  /// S8 в архиве: текущая S8 по ходу [turnId] — вместо архивной в стеке.
+  void openCurrentPlan(BuildContext context, {required String turnId});
+
   /// S5 поверх S8 по делу (D58): «Ситуация изменилась» на S8 и S8-wait,
   /// «Это не так» у допущения ([disputedAssumption]), «Изменить ответ»
   /// на S8-stop. Поле — черновик или пустое: прошлого текста нет (D72).

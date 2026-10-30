@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plan/di/plan_di_module.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/plan_grouping.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
@@ -52,6 +53,17 @@ class FakePlanRouter implements PlanRouter {
 
   @override
   void openCase(BuildContext context) => caseCalls++;
+
+  /// S8 в архиве: «Назад» и текущая S8 по ходу (D72).
+  int backCalls = 0;
+  final List<String> currentPlans = <String>[];
+
+  @override
+  void back(BuildContext context) => backCalls++;
+
+  @override
+  void openCurrentPlan(BuildContext context, {required String turnId}) =>
+      currentPlans.add(turnId);
 
   @override
   void editSituation(
@@ -169,6 +181,7 @@ class PlanHarness {
     DateTime? today,
     Facts? facts,
     DateTime? archivedAt,
+    PlanVersionArchive? archive,
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
@@ -178,7 +191,22 @@ class PlanHarness {
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
       today: today ?? PlanFixture.today,
       archivedAt: archivedAt,
+      archive: archive,
     ),
+  );
+
+  /// S8 в архиве: версия 1, текущая — 2 по ходу `turn-v2` (D72).
+  static const archiveTarget = PlanTarget.version(
+    caseId: PlanFixture.caseId,
+    version: 1,
+    currentVersion: 2,
+    currentTurnId: 'turn-v2',
+  );
+
+  static const archive = PlanVersionArchive(
+    version: 1,
+    currentVersion: 2,
+    currentTurnId: 'turn-v2',
   );
 
   static PlanStopped stop(StopReason reason, {DateTime? archivedAt}) =>
@@ -204,6 +232,7 @@ class PlanHarness {
     double textScale = 1,
     Size surfaceSize = planSurfaceSize,
     bool settle = true,
+    PlanTarget target = target,
   }) async {
     tester.view
       ..devicePixelRatio = 1

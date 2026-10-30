@@ -31,7 +31,7 @@ class DownloadBundle extends Equatable {
               ready.add(document);
             case PlanDocumentStatus.missing:
               missing.add(document);
-            case PlanDocumentStatus.noTemplate:
+            case PlanDocumentStatus.noTemplate || PlanDocumentStatus.archived:
               break;
           }
         }

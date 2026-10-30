@@ -754,4 +754,87 @@ void main() {
       verify(() => harness.loadPlan.forget()).called(1);
     });
   });
+
+  group('S8 в архиве (D72, SPEC AG-0033 §3)', () {
+    Future<void> pumpArchive(
+      WidgetTester tester, {
+      PlanVersionArchive archive = PlanHarness.archive,
+    }) async {
+      harness.whenOutcome(
+        PlanHarness.ready(PlanFixture.withDocuments(), archive: archive),
+      );
+      await harness.pump(
+        tester,
+        target: PlanHarness.archiveTarget,
+        surfaceSize: const Size(402, 1500),
+      );
+    }
+
+    testWidgets('шапка «План · версия N» · «дата · архив», баннер', (
+      tester,
+    ) async {
+      await pumpArchive(tester);
+
+      expect(find.text('План · версия 1'), findsOneWidget);
+      expect(find.text('19 сентября · архив'), findsOneWidget);
+      expect(
+        find.text(
+          'Это прежняя версия от 19 сентября. Сейчас действует версия 2.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('без действий, меняющих дело, и без скачивания', (
+      tester,
+    ) async {
+      await pumpArchive(tester);
+
+      expect(find.text('Ситуация изменилась'), findsNothing);
+      expect(find.text('Скачать все'), findsNothing);
+      expect(find.text('Это не так'), findsNothing);
+      expect(find.text('Мои подачи'), findsNothing);
+      expect(find.byIcon(AlgIcons.download), findsNothing);
+      expect(find.text('НУЖНЫ ДАННЫЕ'), findsNothing);
+    });
+
+    testWidgets('документ не нажимается', (tester) async {
+      await pumpArchive(tester);
+
+      await tester.tap(find.byType(DocRow).first, warnIfMissed: false);
+      await tester.pump();
+
+      expect(harness.router.documents, isEmpty);
+    });
+
+    testWidgets('«Открыть» и «К текущему плану» — текущая S8', (tester) async {
+      await pumpArchive(tester);
+
+      await tester.tap(find.text('Открыть'));
+      await tester.tap(find.text('К текущему плану'));
+      await tester.pump();
+
+      expect(harness.router.currentPlans, ['turn-v2', 'turn-v2']);
+    });
+
+    testWidgets('«Назад» — на S10', (tester) async {
+      await pumpArchive(tester);
+
+      await tester.tap(find.bySemanticsLabel('Назад'));
+      await tester.pump();
+
+      expect(harness.router.backCalls, 1);
+      expect(harness.router.caseCalls, 0);
+    });
+
+    testWidgets('текущей версии нет в журнале — без номера и переходов', (
+      tester,
+    ) async {
+      await pumpArchive(tester, archive: const PlanVersionArchive(version: 1));
+
+      expect(find.text('Это прежняя версия от 19 сентября.'), findsOneWidget);
+      expect(find.text('Открыть'), findsNothing);
+      expect(find.text('К текущему плану'), findsNothing);
+    });
+  });
 }

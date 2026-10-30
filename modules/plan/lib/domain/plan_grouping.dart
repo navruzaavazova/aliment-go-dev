@@ -26,6 +26,7 @@ abstract final class PlanGrouping {
     required DateTime today,
     SubmissionsEntry? submissionsEntry,
     DateTime? archivedAt,
+    PlanVersionArchive? archive,
   }) {
     final items = [
       for (final step in plan.steps)
@@ -36,6 +37,7 @@ abstract final class PlanGrouping {
           catalog: catalog,
           resolver: resolver,
           today: today,
+          isArchive: archive != null,
         ),
     ];
     final dates = [for (final item in items) ?item.dueDate]..sort();
@@ -59,6 +61,7 @@ abstract final class PlanGrouping {
       hasDocuments: documentCount > 0,
       submissionsEntry: submissionsEntry,
       archivedAt: archivedAt,
+      archive: archive,
     );
   }
 
@@ -94,6 +97,7 @@ abstract final class PlanGrouping {
     required Catalog catalog,
     required DeadlineResolver resolver,
     required DateTime today,
+    required bool isArchive,
   }) {
     final deadline = step.deadline;
     final resolved = deadline == null
@@ -109,7 +113,8 @@ abstract final class PlanGrouping {
       body: step.body,
       documents: [
         for (final id in step.documents)
-          if (catalog[id] case final item?) _document(item, plan, facts),
+          if (catalog[id] case final item?)
+            _document(item, plan, facts, isArchive: isArchive),
       ],
       condition: _kind(step) == PlanGroupKind.conditional
           ? step.condition?.text
@@ -120,18 +125,32 @@ abstract final class PlanGrouping {
     );
   }
 
-  static PlanDocumentItem _document(CatalogItem item, Plan plan, Facts facts) =>
-      PlanDocumentItem(
-        templateId: item.id,
-        title: item.title,
-        status: !item.hasTemplate
-            ? PlanDocumentStatus.noTemplate
-            : _isSubmitted(item.id, plan, facts)
-            ? PlanDocumentStatus.submitted
-            : (plan.missingFields[item.id]?.isNotEmpty ?? false)
-            ? PlanDocumentStatus.missing
-            : PlanDocumentStatus.ready,
-      );
+  static PlanDocumentItem _document(
+    CatalogItem item,
+    Plan plan,
+    Facts facts, {
+    required bool isArchive,
+  }) => PlanDocumentItem(
+    templateId: item.id,
+    title: item.title,
+    status: _status(item, plan, facts, isArchive: isArchive),
+  );
+
+  static PlanDocumentStatus _status(
+    CatalogItem item,
+    Plan plan,
+    Facts facts, {
+    required bool isArchive,
+  }) {
+    // Прежняя версия — без статусов: они про текущее дело (D72).
+    if (isArchive) return PlanDocumentStatus.archived;
+    if (!item.hasTemplate) return PlanDocumentStatus.noTemplate;
+    if (_isSubmitted(item.id, plan, facts)) return PlanDocumentStatus.submitted;
+
+    return (plan.missingFields[item.id]?.isNotEmpty ?? false)
+        ? PlanDocumentStatus.missing
+        : PlanDocumentStatus.ready;
+  }
 
   static bool _isSubmitted(String templateId, Plan plan, Facts facts) =>
       PlanSubmissions.latestSince(

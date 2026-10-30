@@ -25,6 +25,11 @@ final class PlanBackTapped extends PlanEvent {
   const PlanBackTapped();
 }
 
+/// S8 в архиве: «Открыть» в баннере и «К текущему плану» (D72).
+final class PlanToCurrentTapped extends PlanEvent {
+  const PlanToCurrentTapped();
+}
+
 /// Тап по строке документа — S9.
 final class PlanDocumentTapped extends PlanEvent {
   const PlanDocumentTapped(this.templateId);

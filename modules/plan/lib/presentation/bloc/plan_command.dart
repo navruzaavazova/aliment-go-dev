@@ -16,6 +16,19 @@ final class PlanOpenCaseCommand extends PlanCommand {
   const PlanOpenCaseCommand();
 }
 
+/// S8 в архиве: «Назад» — туда, откуда открыли (S10), без смены стека.
+final class PlanCloseCommand extends PlanCommand {
+  const PlanCloseCommand();
+}
+
+/// S8 в архиве: «Открыть» в баннере и «К текущему плану» — текущая S8
+/// вместо этой.
+final class PlanOpenCurrentCommand extends PlanCommand {
+  const PlanOpenCurrentCommand(this.turnId);
+
+  final String turnId;
+}
+
 /// На S9 к документу [templateId]. Шаг — первый в плане, где документ
 /// стоит; `null` — ни в одном.
 final class PlanOpenDocumentCommand extends PlanCommand {

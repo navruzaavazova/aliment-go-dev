@@ -19,6 +19,12 @@ import 'package:ui_kit/ui_kit.dart';
 ///
 /// Загрузка — скелет плана; ошибка — как S6-err (⏳ Q34). Системная «назад» —
 /// к делу, как «Назад» в шапке: на S6 и S7 закончившегося хода не возвращаются.
+///
+/// S8 в архиве (D72, SPEC AG-0033 §3) — прежняя версия только для чтения:
+/// шапка «План · версия N» · «{дата} · архив», баннер с «Открыть», липкая
+/// «К текущему плану»; без «Ситуация изменилась», «Скачать все», «Это не
+/// так», отметки подачи и «Мои подачи»; документы без статусов. «Назад» —
+/// на S10.
 class PlanView extends StatefulWidget {
   const PlanView({required this.router, super.key});
 
@@ -39,6 +45,10 @@ class _PlanViewState extends State<PlanView>
     switch (command) {
       case PlanOpenCaseCommand():
         router.openCase(context);
+      case PlanCloseCommand():
+        router.back(context);
+      case PlanOpenCurrentCommand(:final turnId):
+        router.openCurrentPlan(context, turnId: turnId);
       case final PlanOpenDocumentCommand open:
         unawaited(_openDocument(context, open));
       case PlanOpenSubmissionsCommand(:final caseTitle):
@@ -303,6 +313,10 @@ class _PlanContent extends StatelessWidget {
       data.createdAt,
       Localizations.localeOf(context),
     );
+    final archive = data.archive;
+    // «Это не так» запустил бы новый ход: у завершённого дела (Д-111)
+    // и у прежней версии (D72) его нет.
+    final isReadOnly = data.isArchived || archive != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -310,13 +324,19 @@ class _PlanContent extends StatelessWidget {
         SafeArea(
           bottom: false,
           // Незнакомый алгоритм — названия нет: заголовком встаёт дело.
-          child: ScreenHeader(
-            title: title ?? data.caseTitle,
-            subtitle: title == null
-                ? locale.planSubtitleNoAlgorithm(date)
-                : locale.planSubtitle(data.caseTitle, date),
-            onLeadingTap: () => onEvent(const PlanBackTapped()),
-          ),
+          child: archive != null
+              ? ScreenHeader(
+                  title: locale.planArchiveTitle(archive.version),
+                  subtitle: locale.planArchiveSubtitle(date),
+                  onLeadingTap: () => onEvent(const PlanBackTapped()),
+                )
+              : ScreenHeader(
+                  title: title ?? data.caseTitle,
+                  subtitle: title == null
+                      ? locale.planSubtitleNoAlgorithm(date)
+                      : locale.planSubtitle(data.caseTitle, date),
+                  onLeadingTap: () => onEvent(const PlanBackTapped()),
+                ),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -326,6 +346,12 @@ class _PlanContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                if (archive != null)
+                  _ArchiveBanner(
+                    archive: archive,
+                    date: date,
+                    onOpen: () => onEvent(const PlanToCurrentTapped()),
+                  ),
                 // Д-111 (а): тот же баннер, что на S3.
                 if (data.archivedAt case final archivedAt?)
                   InfoBanner(
@@ -350,12 +376,10 @@ class _PlanContent extends StatelessWidget {
                       icon: AlgIcons.help,
                       text: assumption,
                       tone: BannerTone.surface,
-                      // У завершённого дела «Это не так» нет: S5 запустил бы
-                      // новый ход (Д-111).
-                      actionLabel: data.isArchived
+                      actionLabel: isReadOnly
                           ? null
                           : locale.planAssumptionWrong,
-                      onAction: data.isArchived
+                      onAction: isReadOnly
                           ? null
                           : () =>
                                 onEvent(PlanAssumptionWrongTapped(assumption)),
@@ -386,6 +410,7 @@ class _PlanContent extends StatelessWidget {
         KeyedSubtree(
           key: actionsKey,
           child: _PlanActions(
+            archive: archive,
             isArchived: data.isArchived,
             hasDocuments: data.hasDocuments,
             hasReady: hasReady,
@@ -588,6 +613,7 @@ class _Document extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final templateId = document.templateId;
+    final muted = context.alg.onSurfaceMuted;
     void open() => onEvent(PlanDocumentTapped(templateId));
 
     return switch (document.status) {
@@ -617,8 +643,14 @@ class _Document extends StatelessWidget {
       PlanDocumentStatus.noTemplate => DocRow(
         icon: AlgIcons.description,
         title: document.title,
-        iconColor: context.alg.onSurfaceMuted,
+        iconColor: muted,
         onTap: open,
+      ),
+      // Прежняя версия — без статуса, нажатия и скачивания (D72).
+      PlanDocumentStatus.archived => DocRow(
+        icon: AlgIcons.description,
+        title: document.title,
+        iconColor: muted,
       ),
     };
   }
@@ -630,6 +662,7 @@ class _Document extends StatelessWidget {
 /// изменилась» — S5 дела (D58, D72).
 class _PlanActions extends StatelessWidget {
   const _PlanActions({
+    required this.archive,
     required this.isArchived,
     required this.hasDocuments,
     required this.hasReady,
@@ -637,6 +670,10 @@ class _PlanActions extends StatelessWidget {
     required this.archiveName,
     required this.onEvent,
   });
+
+  /// Прежняя версия — одна «К текущему плану» `secondary md50`; нет хода
+  /// текущей — панели нет (D72).
+  final PlanVersionArchive? archive;
 
   /// Дело завершено — без «Ситуация изменилась» (Д-111); скачать можно.
   final bool isArchived;
@@ -660,6 +697,19 @@ class _PlanActions extends StatelessWidget {
       isLoading: current is PlanDownloadAll,
       isEnabled: current is! PlanDownloadDocument,
     );
+
+    if (archive case final version?) {
+      return version.currentTurnId == null
+          ? const SizedBox.shrink()
+          : StickyActionBar(
+              action: AppButton(
+                label: locale.planArchiveToCurrent,
+                onTap: () => onEvent(const PlanToCurrentTapped()),
+                variant: ButtonVariant.secondary,
+                size: ButtonSize.md50,
+              ),
+            );
+    }
 
     if (isArchived) {
       return hasDocuments && hasReady
@@ -853,5 +903,36 @@ class _SubmissionsEntry extends StatelessWidget {
             ? locale.planSubmissionsWaitingAppeal(waiting, date)
             : locale.planSubmissionsAppeal(date),
     };
+  }
+}
+
+/// Баннер S8 в архиве (SPEC AG-0033 §3, §4): «Это прежняя версия от {дата}.
+/// Сейчас действует версия M.» · «Открыть». Текущей нет в журнале — без
+/// номера и без «Открыть».
+class _ArchiveBanner extends StatelessWidget {
+  const _ArchiveBanner({
+    required this.archive,
+    required this.date,
+    required this.onOpen,
+  });
+
+  final PlanVersionArchive archive;
+  final String date;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final current = archive.currentVersion;
+    final canOpen = archive.currentTurnId != null;
+
+    return InfoBanner(
+      icon: AlgIcons.history,
+      text: current == null
+          ? locale.planArchiveBannerNoCurrent(date)
+          : locale.planArchiveBanner(date, current),
+      actionLabel: canOpen ? locale.planArchiveOpen : null,
+      onAction: canOpen ? onOpen : null,
+    );
   }
 }

@@ -196,4 +196,22 @@ void main() {
 
     await expectGolden('error');
   });
+
+  testWidgets('S8 в архиве — прежняя версия, только чтение (D72)', (
+    tester,
+  ) async {
+    harness.whenOutcome(
+      PlanHarness.ready(
+        PlanFixture.withDocuments(),
+        archive: PlanHarness.archive,
+      ),
+    );
+    await harness.pump(
+      tester,
+      target: PlanHarness.archiveTarget,
+      surfaceSize: const Size(402, 1500),
+    );
+
+    await expectGolden('archive');
+  });
 }

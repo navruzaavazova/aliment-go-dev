@@ -31,6 +31,8 @@ part 'plan_state.dart';
 ///   Экран закрыт — сборка брошена, тоста нет.
 /// - «Ситуация изменилась», «Это не так» и «Изменить ответ» — S5 поверх S8
 ///   (прошлого текста нет, D72); «Это не так» передаёт допущение (D58).
+/// - Прежняя версия ([PlanVersionTarget], D72) — S8 в архиве: «Назад»
+///   возвращает на S10, «К текущему плану» — текущая S8 вместо этой.
 class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     with UiCommands<PlanCommand> {
   PlanBloc({
@@ -43,6 +45,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanRequested>(_onRequested, transformer: droppable());
     on<PlanRefreshRequested>(_onRefreshRequested, transformer: droppable());
     on<PlanBackTapped>(_onBackTapped);
+    on<PlanToCurrentTapped>(_onToCurrentTapped);
     on<PlanDocumentTapped>(_onDocumentTapped);
     on<PlanSituationChangedTapped>(_onSituationChangedTapped);
     on<PlanAssumptionWrongTapped>(_onAssumptionWrongTapped);
@@ -79,8 +82,11 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
       },
       onFailure: (failure) {
         switch (failure) {
-          // Хода или дела нет — повторять нечего, только к делу (как S6).
-          case TurnNotFoundFailure() || CaseNotFoundFailure():
+          // Хода, версии или дела нет — повторять нечего, только к делу
+          // (как S6).
+          case TurnNotFoundFailure() ||
+              PlanNotFoundFailure() ||
+              CaseNotFoundFailure():
             emit(state.copyWith(phase: PlanScreenPhase.error, canRetry: false));
           // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
           case UnauthorizedFailure() || RequestCancelledFailure():
@@ -116,7 +122,16 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
   }
 
   void _onBackTapped(PlanBackTapped event, Emitter<PlanState> emit) =>
-      addUiCommand(const PlanOpenCaseCommand());
+      addUiCommand(
+        state.target is PlanVersionTarget
+            ? const PlanCloseCommand()
+            : const PlanOpenCaseCommand(),
+      );
+
+  void _onToCurrentTapped(PlanToCurrentTapped event, Emitter<PlanState> emit) {
+    final turnId = state.data?.archive?.currentTurnId;
+    if (turnId != null) addUiCommand(PlanOpenCurrentCommand(turnId));
+  }
 
   void _onDocumentTapped(PlanDocumentTapped event, Emitter<PlanState> emit) =>
       _openDocument(event.templateId);
