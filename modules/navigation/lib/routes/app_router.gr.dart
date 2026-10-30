@@ -629,11 +629,17 @@ class PlanRoute extends PageRouteInfo<PlanRouteArgs> {
   PlanRoute({
     required String caseId,
     required String turnId,
+    bool overHistory = false,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
          PlanRoute.name,
-         args: PlanRouteArgs(caseId: caseId, turnId: turnId, key: key),
+         args: PlanRouteArgs(
+           caseId: caseId,
+           turnId: turnId,
+           overHistory: overHistory,
+           key: key,
+         ),
          initialChildren: children,
        );
 
@@ -646,6 +652,7 @@ class PlanRoute extends PageRouteInfo<PlanRouteArgs> {
       return PlanScreenWrapper(
         caseId: args.caseId,
         turnId: args.turnId,
+        overHistory: args.overHistory,
         key: args.key,
       );
     },
@@ -653,28 +660,39 @@ class PlanRoute extends PageRouteInfo<PlanRouteArgs> {
 }
 
 class PlanRouteArgs {
-  const PlanRouteArgs({required this.caseId, required this.turnId, this.key});
+  const PlanRouteArgs({
+    required this.caseId,
+    required this.turnId,
+    this.overHistory = false,
+    this.key,
+  });
 
   final String caseId;
 
   final String turnId;
 
+  final bool overHistory;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'PlanRouteArgs{caseId: $caseId, turnId: $turnId, key: $key}';
+    return 'PlanRouteArgs{caseId: $caseId, turnId: $turnId, overHistory: $overHistory, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! PlanRouteArgs) return false;
-    return caseId == other.caseId && turnId == other.turnId && key == other.key;
+    return caseId == other.caseId &&
+        turnId == other.turnId &&
+        overHistory == other.overHistory &&
+        key == other.key;
   }
 
   @override
-  int get hashCode => caseId.hashCode ^ turnId.hashCode ^ key.hashCode;
+  int get hashCode =>
+      caseId.hashCode ^ turnId.hashCode ^ overHistory.hashCode ^ key.hashCode;
 }
 
 /// generated route for

@@ -632,6 +632,14 @@ void main() {
         PlanRoute.name,
       ]);
       expect((router.current.args! as PlanRouteArgs).turnId, 'turn-v2');
+      // «Назад» с текущей S8 — в журнал, а не на S3 (ревью AG-0033).
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+      ]);
     });
 
     testWidgets('ТЕКУЩАЯ — S8 по её ходу поверх журнала', (tester) async {
@@ -642,6 +650,13 @@ void main() {
 
       expect(stackOf(router).last, PlanRoute.name);
       expect((router.current.args! as PlanRouteArgs).turnId, 'turn-v2');
+      await tester.tap(find.bySemanticsLabel('Назад').last);
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+      ]);
     });
   });
 }

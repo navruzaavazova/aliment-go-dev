@@ -4,8 +4,9 @@ part 'case_event_page_response.g.dart';
 
 /// Ответ `GET /cases/{case_id}/events` — схема `CaseEventPage` контракта.
 ///
-/// [items] — сырые объекты: события разбирает маппер по одному, и событие
-/// не по схеме или незнакомого вида пропускается, а не роняет страницу (D15).
+/// [items] — сырые элементы, не обязательно объекты: события разбирает
+/// репозиторий по одному, и не-объект, событие не по схеме или незнакомого
+/// вида пропускается, а не роняет страницу (D15, ревью AG-0033).
 @JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
 class CaseEventPageResponse {
   const CaseEventPageResponse({required this.items, this.nextCursor});
@@ -13,6 +14,6 @@ class CaseEventPageResponse {
   factory CaseEventPageResponse.fromJson(Map<String, dynamic> json) =>
       _$CaseEventPageResponseFromJson(json);
 
-  final List<Map<String, dynamic>> items;
+  final List<Object?> items;
   final String? nextCursor;
 }

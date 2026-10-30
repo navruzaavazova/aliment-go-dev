@@ -9,8 +9,6 @@ part of 'case_event_page_response.dart';
 CaseEventPageResponse _$CaseEventPageResponseFromJson(
   Map<String, dynamic> json,
 ) => CaseEventPageResponse(
-  items: (json['items'] as List<dynamic>)
-      .map((e) => e as Map<String, dynamic>)
-      .toList(),
+  items: json['items'] as List<dynamic>,
   nextCursor: json['next_cursor'] as String?,
 );

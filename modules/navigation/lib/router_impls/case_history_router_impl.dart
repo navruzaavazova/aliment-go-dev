@@ -31,7 +31,11 @@ class CaseHistoryRouterImpl implements CaseHistoryRouter {
 
   @override
   void openCurrentPlan(BuildContext context, {required String turnId}) =>
-      unawaited(context.router.push(PlanRoute(caseId: caseId, turnId: turnId)));
+      unawaited(
+        context.router.push(
+          PlanRoute(caseId: caseId, turnId: turnId, overHistory: true),
+        ),
+      );
 
   @override
   void openSubmissions(

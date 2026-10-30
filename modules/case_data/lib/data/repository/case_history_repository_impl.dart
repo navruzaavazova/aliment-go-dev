@@ -44,7 +44,13 @@ class CaseHistoryRepositoryImpl implements CaseHistoryRepository {
     }
   }
 
-  CaseHistoryItem? _item(Map<String, dynamic> json) {
+  CaseHistoryItem? _item(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      _logger.warning('Событие журнала не объект — пропущено');
+
+      return null;
+    }
+
     try {
       final item = CaseEventResponse.fromJson(json).toEntity();
       if (item == null) {

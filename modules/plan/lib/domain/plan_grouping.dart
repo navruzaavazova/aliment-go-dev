@@ -16,6 +16,9 @@ import 'package:reference/reference.dart';
 /// - Дата срока — [DeadlineResolver]. Дата раньше сегодняшней — как
 ///   непосчитанная: бейджа нет, срок относительный (⏳ Q42). Бейдж «ОТВЕТ ДО» —
 ///   только у `wait` с датой; «ближайший срок» — минимальная из оставшихся.
+/// - Прежняя версия (S8 в архиве, D72) — сроки только относительные: дат,
+///   бейджа и ближайшего срока нет. Подачи и ответы на день той версии
+///   неизвестны, а по нынешнему делу срок был бы не тот (ревью AG-0033).
 abstract final class PlanGrouping {
   static PlanScreenData build({
     required Plan plan,
@@ -100,7 +103,7 @@ abstract final class PlanGrouping {
     required bool isArchive,
   }) {
     final deadline = step.deadline;
-    final resolved = deadline == null
+    final resolved = deadline == null || isArchive
         ? null
         : resolver.resolve(deadline, facts);
     final dueDate = resolved == null || resolved.isBefore(today)

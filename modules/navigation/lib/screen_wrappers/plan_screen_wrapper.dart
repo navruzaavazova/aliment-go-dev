@@ -11,15 +11,23 @@ class PlanScreenWrapper extends StatelessWidget {
   const PlanScreenWrapper({
     required this.caseId,
     required this.turnId,
+    this.overHistory = false,
     super.key,
   });
 
   final String caseId;
   final String turnId;
 
+  /// Открыта поверх S10 — «назад» возвращает в журнал (AG-0033).
+  final bool overHistory;
+
   @override
   Widget build(BuildContext context) => PlanScreen(
     target: PlanTarget(caseId: caseId, turnId: turnId),
-    router: PlanRouterImpl(caseId: caseId, turnId: turnId),
+    router: PlanRouterImpl(
+      caseId: caseId,
+      turnId: turnId,
+      overHistory: overHistory,
+    ),
   );
 }

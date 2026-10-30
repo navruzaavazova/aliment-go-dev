@@ -29,6 +29,6 @@ class PlanArchiveScreenWrapper extends StatelessWidget {
       currentVersion: currentVersion,
       currentTurnId: currentTurnId,
     ),
-    router: PlanRouterImpl(caseId: caseId, turnId: null),
+    router: PlanRouterImpl(caseId: caseId, turnId: null, overHistory: true),
   );
 }

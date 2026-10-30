@@ -37,7 +37,7 @@ void main() {
   test('первая страница — без курсора', () async {
     final page = await dataSource.getEvents(caseId: 'case-1');
 
-    expect(page.items.single['id'], 'ev-1');
+    expect((page.items.single! as Map<String, dynamic>)['id'], 'ev-1');
     expect(page.nextCursor, 'page2');
     verify(
       () => restClient.get<CaseEventPageResponse>(

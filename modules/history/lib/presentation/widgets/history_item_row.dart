@@ -161,6 +161,10 @@ class _TurnRow extends StatelessWidget {
               ?ClarificationResolver.resolve(clarification, bank),
           ];
     final isExpandable = lines.isNotEmpty;
+    // Одно число у свёрнутого и раскрытого: вопросы, которых нет в банке,
+    // не показываются и не считаются. Банка нет — счётчик бэкенда
+    // (ревью AG-0033).
+    final count = bank == null ? digest.clarificationsCount : lines.length;
     final isExpanded = isExpandable && state.expanded.contains(turn.id);
     final planVersion = digest.planVersion;
     final hasAssumption = lines.any(
@@ -178,7 +182,7 @@ class _TurnRow extends StatelessWidget {
               _dateTime(locale, Localizations.localeOf(context), turn.at),
               digest.index,
             )
-          : _collapsed(locale, digest),
+          : _collapsed(locale, digest, count),
       trailing: isExpandable
           ? HistoryEventToggle(isExpanded: isExpanded)
           : null,
@@ -204,8 +208,11 @@ class _TurnRow extends StatelessWidget {
   }
 
   /// «Удержания прекратились · Таймаут · 3 уточнения» — что есть.
-  static String? _collapsed(AppLocalizations locale, TurnDigest digest) {
-    final count = digest.clarificationsCount;
+  static String? _collapsed(
+    AppLocalizations locale,
+    TurnDigest digest,
+    int count,
+  ) {
     final parts = <String>[
       ?digest.gist,
       ?_outcome(locale, digest),

@@ -17,8 +17,16 @@ import 'package:situation/situation.dart';
 /// S8 в архиве (D72) — поверх S10: «Назад» снимает её, «К текущему
 /// плану» заменяет её текущей S8. Хода у архива нет ([turnId] `null`):
 /// S9 и «Мои подачи» оттуда не открываются.
+///
+/// S8 поверх S10 ([overHistory]: ТЕКУЩАЯ и «К текущему плану») — «назад»
+/// и «к делу» снимают её: под ней журнал, а не S6 закончившегося хода
+/// (ревью AG-0033).
 class PlanRouterImpl implements PlanRouter {
-  const PlanRouterImpl({required this.caseId, required this.turnId});
+  const PlanRouterImpl({
+    required this.caseId,
+    required this.turnId,
+    this.overHistory = false,
+  });
 
   final String caseId;
 
@@ -26,13 +34,24 @@ class PlanRouterImpl implements PlanRouter {
   /// `null` — S8 в архиве.
   final String? turnId;
 
+  /// S8 открыта поверх журнала S10.
+  final bool overHistory;
+
   @override
-  void openCase(BuildContext context) => unawaited(
-    context.router.root.replaceAll(<PageRouteInfo>[
-      const CasesRoute(),
-      CaseHubRoute(caseId: caseId),
-    ]),
-  );
+  void openCase(BuildContext context) {
+    if (overHistory) {
+      back(context);
+
+      return;
+    }
+
+    unawaited(
+      context.router.root.replaceAll(<PageRouteInfo>[
+        const CasesRoute(),
+        CaseHubRoute(caseId: caseId),
+      ]),
+    );
+  }
 
   /// `pop`, а не `maybePop`: у S8 `PopScope(canPop: false)`, и `maybePop`
   /// снова отдал бы «назад» экрану — петля.
@@ -42,7 +61,9 @@ class PlanRouterImpl implements PlanRouter {
   @override
   void openCurrentPlan(BuildContext context, {required String turnId}) =>
       unawaited(
-        context.router.replace(PlanRoute(caseId: caseId, turnId: turnId)),
+        context.router.replace(
+          PlanRoute(caseId: caseId, turnId: turnId, overHistory: true),
+        ),
       );
 
   /// S5 поверх S8 — со всех трёх входов, в том числе со стопа (D58).

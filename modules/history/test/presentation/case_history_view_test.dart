@@ -107,6 +107,46 @@ void main() {
       },
     );
 
+    testWidgets('вопроса нет в банке — его нет и в счётчике (ревью AG-0033)', (
+      tester,
+    ) async {
+      harness.whenPages(
+        HistoryFixture.chunk([
+          HistoryTurn(
+            id: 'ev-turn',
+            at: HistoryFixture.today,
+            digest: HistoryFixture.digest(
+              index: 1,
+              status: TurnStatus.ready,
+              gist: 'Пристав бездействует',
+              isFirst: true,
+              clarificationsCount: 2,
+            ),
+            clarifications: const [
+              Clarification(
+                questionId: 'q5_6',
+                answer: StringAnswerValue('yes'),
+                isAssumed: false,
+              ),
+              Clarification(
+                questionId: 'q99_1',
+                answer: StringAnswerValue('yes'),
+                isAssumed: false,
+              ),
+            ],
+          ),
+          HistoryFixture.created,
+        ]),
+      );
+      await harness.pump(tester);
+
+      expect(find.text('Пристав бездействует · 1 уточнение'), findsOneWidget);
+
+      await tester.tap(find.text('Пристав бездействует · 1 уточнение'));
+      await tester.pumpAndSettle();
+      expect(find.text('УТОЧНЕНИЯ · 1'), findsOneWidget);
+    });
+
     testWidgets('ход без уточнений не раскрывается', (tester) async {
       whenBothPages();
       await harness.pump(tester);

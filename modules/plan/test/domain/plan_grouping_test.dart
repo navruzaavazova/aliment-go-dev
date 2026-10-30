@@ -148,6 +148,24 @@ void main() {
   });
 
   group('S8-wait', () {
+    test('прежняя версия (D72) — срок относительный: без даты, бейджа и ближайшего', () {
+      final data = PlanGrouping.build(
+        plan: PlanFixture.waiting(),
+        caseTitle: PlanFixture.caseTitle,
+        facts: PlanFixture.caseEntity().facts,
+        catalog: PlanFixture.catalog,
+        resolver: resolver,
+        today: PlanFixture.today,
+        archive: const PlanVersionArchive(version: 1),
+      );
+      final wait = data.groups.first.steps.first;
+
+      expect(wait.deadline, isNotNull);
+      expect(wait.dueDate, isNull);
+      expect(wait.showsWaitBadge, isFalse);
+      expect(data.nearestDeadline, isNull);
+    });
+
     test('шаг wait с подачей — дата и бейдж, это же ближайший срок', () {
       final data = build(PlanFixture.waiting());
       final wait = data.groups.first.steps.first;

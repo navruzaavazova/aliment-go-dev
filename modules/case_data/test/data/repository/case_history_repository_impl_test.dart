@@ -70,7 +70,7 @@ void main() {
     );
   });
 
-  void stubPage(List<Map<String, dynamic>> items, {String? nextCursor}) =>
+  void stubPage(List<Object?> items, {String? nextCursor}) =>
       when(
         () => remote.getEvents(
           caseId: any(named: 'caseId'),
@@ -302,6 +302,23 @@ void main() {
         expect(logger.messages, hasLength(2));
       },
     );
+
+    test('элемент не объект — пропуск, страница цела', () async {
+      stubPage([
+        'ev-broken',
+        null,
+        {
+          'id': 'ev-created',
+          'kind': 'case_created',
+          'at': '2026-10-10T08:00:00Z',
+        },
+      ]);
+
+      final page = await repository.getHistory(caseId: caseId);
+
+      expect(page.items.map((item) => item.id), ['ev-created']);
+      expect(logger.messages, hasLength(2));
+    });
 
     test('событие не по схеме — пропуск, в лог без сути и ответов', () async {
       stubPage([
