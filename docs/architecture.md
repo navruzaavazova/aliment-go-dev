@@ -49,19 +49,21 @@
 ```
 S5  пользователь описал ситуацию → POST /cases/{id}/turns {message}
     message = текст поля (40–2000) + отмеченные чипсы нумерованным списком, ≤ 2200 (D49);
-    ход с message заменяет facts.situation.text, clarifications не трогает
+    ход с message начинает разбор; текст в facts не пишется — живёт в Turn.input.message
+    до итога разбора (ready | stop) или TTL, потом null (D72); clarifications не трогает
     бэкенд: Turn(status=processing, stage=received), 202 → приложение поллит каждые 2 с (S6)
     у дела уже идёт ход → 409 turn_in_progress с turn_id — клиент поллит его
 
     job:
       1. facts → псевдонимизация → compact_facts
-      2. промпт: system(rules vN + catalog vN + json schema) + user(compact_facts, situation, clarifications, elapsed_days, round)
+      2. промпт: system(rules vN + catalog vN + json schema) + user(compact_facts, message разбора, clarifications, elapsed_days, round)
       3. вызов модели, structured output
       4. валидация (§7.7); при провале — один повтор с фидбеком, затем failed
-      5. Turn.result, status → need_info | ready | stop
+      5. Turn.result с gist (суть хода без имён, D72), status → need_info | ready | stop;
+         gist не прошёл проверку на ПДн → null, модель повторно не зовём
     stage (только при processing): received → analyzing (ждём модель) → validating (валидатор) —
     по нему S6 меняет текст стадии; промежуточного вывода модели нет
-    ход дольше дедлайна бэкенда → failed: смерть хода решает бэкенд, клиент поллинг не бросает;
+    ход дольше дедлайна бэкенда → failed с failure.code: timeout (D72): смерть хода решает бэкенд, клиент поллинг не бросает;
     «дольше обычного» (45 с) — только показ на S6
     S6 «Отменить» → POST …/turns/{turn_id}/cancel → cancelled, результат в дело не пишется;
     ход уже закончился → 409 turn_not_cancellable, клиент ведёт на результат
@@ -70,6 +72,8 @@ S7  need_info → вопросы из банка по id → пользоват�
     бэкенд: ответы мержатся в facts по field → job снова (лимит 3 раунда)
 S8  ready → план рендерится из Turn.result
 S9  документ → POST /documents/{template_id} → рендер из facts + шаблон, без модели
+S10 журнал дела → GET /cases/{id}/events: разборы (TurnDigest с gist и уточнениями), версии
+    плана, подачи, ответы; прежняя версия → GET /cases/{id}/plans/{version} — S8 в архиве (D72)
 ```
 
 Асинхронный ход — намеренно: 5–20 секунд синхронного запроса с мобильной сети = таймауты.
@@ -286,7 +290,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
   ],
 
   "situation": {
-    "text": "…",
+    // text убран (D72): исходный текст не храним — он в Turn.input.message до итога разбора или TTL
     "clarifications": [ { "question_id": "q5_1", "answer": "unemployed" } ]
   }
 }
@@ -394,15 +398,19 @@ q7_3 остаются в банке, но их поля приходят из а
 
 ```jsonc
 // TurnResult — ровно один из трёх вариантов
+// gist во всех трёх ветках: суть хода без имён, ≤ 80, null — суть не прошла проверку (D72)
 { "status": "need_info",
+  "gist": "Нужно понять занятость должника",
   "round": 1,
   "questions": ["q5_1", "q7_2", "q8_1"],          // id из банка, ≤ 4
   "reason": "нужно понять занятость должника и что уже отказано" }
 
 { "status": "ready",
+  "gist": "Пристав бездействует, нужны базовые ходатайства",
   "plan": { … см. §7.6 … } }
 
 { "status": "stop",
+  "gist": "Должник уехал работать за границу",
   "reason_code": "abroad|out_of_scope|appeal_cassation",
   "message": "Эта ситуация выходит за рамки моих алгоритмов. Рекомендую обратиться к юристу, специализирующемуся на международном взыскании." }
 ```
@@ -475,7 +483,7 @@ q7_3 остаются в банке, но их поля приходят из а
 2. **Ссылочная целостность.** Каждый `template_id` ∈ каталог текущей версии. Каждый `question_id` ∈ банк, его поле сейчас `null` (объект `{status, period}` — `status` `null`) **и** его нет в `situation.clarifications` дела — «Не знаю» не спрашивается повторно (AG-0027, D66). `algorithm`, `kind`, `phase`, `code`, `reason_code` — из перечней. `phase: if` ⇔ `condition` не `null`. `deadline.submission_template_id`, если не `null`, ∈ каталог (AG-0015, D54).
 3. **Достаточность для рендера.** По каждому документу — обязательные поля шаблона против `facts` → `missing_fields[]`. Это разметка, не отказ.
 4. **Лимиты.** Вопросов ≤ 4 за раунд, раундов ≤ 3. Третий раунд вернул `need_info` → повторный вызов с требованием `ready` и явными `assumptions`.
-5. **Гигиена.** Свободный текст — только в `summary`, `steps[].body`, `assumptions[]`, `warnings[].text`; длина `body` ≤ 600 символов. Паттерны ФИО/адресов в свободном тексте → флаг «модель выдумала персону».
+5. **Гигиена.** Свободный текст — только в `summary`, `steps[].body`, `assumptions[]`, `warnings[].text` и `gist`; длина `body` ≤ 600 символов, `gist` ≤ 80. Паттерны ФИО/адресов в свободном тексте → флаг «модель выдумала персону». `gist` с ПДн не отбрасывает ход: бэкенд пишет `null`, повторно модель не зовёт (D72, ⏳ Q69).
 6. **Правила клиента, проверяемые кодом** (дублируют промпт, ловят его сбои): `pet_income_withholding` при `employment ∈ {unemployed, unofficial}` → отбросить; `claim_change_to_fixed` при накапливающемся долге → отбросить ⏳ Q2 (ждём ответ клиента по кейсу 3); документ из `submissions[]` с `response = fulfilled` → отбросить (критерий 6; `reply` удалён, D67).
 
 Провал 1–2 → один повтор с фидбеком («`template_id` X отсутствует в каталоге, выбери из перечня»), затем `failed`.
@@ -489,11 +497,12 @@ system (одинаков для всех дел, версионируется):
   [БАНК ВОПРОСОВ] — id, поле, короткое описание (без вариантов ответов — они в приложении)
   [ФОРМАТ] — JSON-схема TurnResult; правила: не задавать вопрос по заполненному полю;
              не выдавать документ, который уже подан и получил ответ; не писать текст документов;
-             при abroad=да → stop; при сомнении — assumptions, а не вопрос
+             при abroad=да → stop; при сомнении — assumptions, а не вопрос;
+             gist — суть хода одной фразой до 80 символов, без имён, адресов и номеров (D72)
 
 user (уникально для дела):
   ДЕЛО: <compact_facts>
-  СИТУАЦИЯ: <situation.text>
+  СИТУАЦИЯ: <Turn.input.message разбора — в facts не хранится, D72>
   УТОЧНЕНИЯ: [{q, a}]
   ПОДАЧИ: [{template_id, elapsed_working_days, response}]
   РАУНД: 2 из 3
@@ -513,7 +522,9 @@ DELETE /cases/{id}
 POST   /cases/{id}/turns   {message?, answers?} → 202 {turn_id, status: processing}; 409 turn_in_progress
 GET    /cases/{id}/turns/{turn_id}             поллинг до need_info | ready | stop | failed | cancelled
 POST   /cases/{id}/turns/{turn_id}/cancel      отмена хода → cancelled; 409 turn_not_cancellable
-GET    /cases/{id}/turns                       история
+GET    /turns?case_id=&cursor=                 лента разборов всех дел (TurnDigest, D72)
+GET    /cases/{id}/events?cursor=              журнал дела S10 (D72)
+GET    /cases/{id}/plans/{version}             версия плана — S8 в архиве (D72)
 
 GET    /cases/{id}/plan                        текущий
 POST   /cases/{id}/documents/{template_id}     рендер одного → Document
