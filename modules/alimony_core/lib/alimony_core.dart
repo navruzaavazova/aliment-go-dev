@@ -55,7 +55,6 @@ export 'models/plan/plan_document.dart';
 export 'models/plan/plan_step.dart';
 export 'models/plan/plan_warning.dart';
 export 'models/plan/step_condition.dart';
-export 'models/situation.dart';
 export 'models/submission.dart';
 export 'models/ufssp.dart';
 export 'models/writ.dart';

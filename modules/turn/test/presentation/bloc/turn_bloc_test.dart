@@ -399,6 +399,32 @@ void main() {
       },
     );
 
+    test(
+      'текст хода стёрт (D72) — «Повторить» ведёт к делу, хода нет',
+      () async {
+        whenWatch([
+          TurnFinished(
+            turn(
+              status: TurnStatus.failed,
+              input: const ErasedMessageTurnInput(),
+            ),
+          ),
+        ]);
+        final bloc = build();
+        final commands = commandsOf(bloc);
+
+        bloc.add(const TurnWatchRequested());
+        await pumpEventQueue();
+        bloc.add(const TurnRetryTapped());
+        await pumpEventQueue();
+
+        expect(bloc.state.errorKind, TurnErrorKind.failed);
+        expect(commands.single, isA<TurnOpenCaseCommand>());
+        verifyNever(() => restartTurn(any()));
+        await bloc.close();
+      },
+    );
+
     blocTest<TurnBloc, TurnState>(
       '«Повторить сейчас»: отмена, потом новый ход',
       setUp: () {

@@ -7,7 +7,6 @@ import 'package:alimony_core/models/debtor.dart';
 import 'package:alimony_core/models/debtor_profile.dart';
 import 'package:alimony_core/models/enforcement.dart';
 import 'package:alimony_core/models/liability.dart';
-import 'package:alimony_core/models/situation.dart';
 import 'package:alimony_core/models/submission.dart';
 import 'package:alimony_core/models/writ.dart';
 import 'package:equatable/equatable.dart';
@@ -36,7 +35,8 @@ const currentFactsSchemaVersion = 1;
 /// `debtor_profile` и `bailiff_work` разобраны частично — только поля шага
 /// S4.6 (AG-0025), остальное в них тоже теряется. Это безопасно, пока факты
 /// правит только анкета; ход (`turn`) придёт со своими задачами (D46).
-/// `situation` разобран частично — ради «Изменить ответ» на S8 (AG-0015).
+/// `situation` не разобран: текста ситуации в фактах нет (D72), а
+/// `clarifications` клиент не читает.
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class Facts extends Equatable {
   const Facts({
@@ -52,7 +52,6 @@ class Facts extends Equatable {
     this.debtorProfile,
     this.bailiffWork,
     this.submissions = const [],
-    this.situation,
   });
 
   factory Facts.fromJson(Map<String, dynamic> json) => _$FactsFromJson(json);
@@ -72,7 +71,6 @@ class Facts extends Equatable {
   final DebtorProfile? debtorProfile;
   final BailiffWork? bailiffWork;
   final List<Submission> submissions;
-  final Situation? situation;
 
   Map<String, dynamic> toJson() => _$FactsToJson(this);
 
@@ -90,6 +88,5 @@ class Facts extends Equatable {
     debtorProfile,
     bailiffWork,
     submissions,
-    situation,
   ];
 }

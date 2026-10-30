@@ -24,8 +24,8 @@ part 'situation_state.dart';
 /// - Черновик дела — на входе из хранилища, дальше пишется с задержкой
 ///   [draftDelay] после ввода и чипс; незаписанное дописывается при закрытии
 ///   экрана и перед отправкой. Системная «назад» черновик сохраняет.
-/// - Вход с S8 (D58): поле предзаполнено — черновик, иначе прошлый текст
-///   без чипс; на «Это не так» к нему дописывается «Неверно: …». Само
+/// - Вход с S8 (D58, D72): поле — черновик, иначе пустое: прошлого текста
+///   нет; на «Это не так» к нему дописывается «Неверно: …». Само
 ///   предзаполнение черновиком не пишется — только ввод после него.
 /// - «Разобрать ситуацию» — [SubmitSituationUseCase]: стена аккаунта, ход
 ///   принят или уже идёт — к ожиданию S6; сеть — тост, текст на месте.
@@ -44,7 +44,6 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
     required this._pendingCase,
     Duration draftDelay = SituationBloc.draftDelay,
   }) : _isPending = args.isPending,
-       _previousText = args.previousText,
        _disputedAssumption = args.disputedAssumption,
        _debouncer = Debouncer(delay: draftDelay),
        super(SituationState(caseId: args.caseId, caseTitle: args.caseTitle)) {
@@ -61,9 +60,6 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
   static const Duration draftDelay = Duration(milliseconds: 500);
 
   final bool _isPending;
-
-  /// `facts.situation.text` прошлого хода — поле без черновика.
-  final String? _previousText;
 
   /// Опровергаемое допущение — строка «Неверно: …» в конце поля.
   final String? _disputedAssumption;
@@ -123,10 +119,9 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
       return;
     }
 
-    // Черновик новее прошлого текста и уже его содержит. Чипсы прошлого
-    // хода не отмечаются: их строки уже в тексте.
+    // Черновика нет — поле пустое: прошлого текста нет (D72).
     final hasDraft = draft != null && !draft.isEmpty;
-    final base = hasDraft ? draft.text : _previousText ?? '';
+    final base = hasDraft ? draft.text : '';
     final disputed = _disputedAssumption;
     final text = disputed == null
         ? base

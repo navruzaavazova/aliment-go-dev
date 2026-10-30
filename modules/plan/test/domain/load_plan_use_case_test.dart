@@ -98,7 +98,6 @@ void main() {
         reason: StopReason.abroad,
         caseTitle: PlanFixture.caseTitle,
         completedAt: DateTime.utc(2026, 9, 19, 10, 0, 9),
-        situationText: PlanFixture.situationText,
       ),
     );
     verifyNever(() => catalog.get(ensureIds: any(named: 'ensureIds')));

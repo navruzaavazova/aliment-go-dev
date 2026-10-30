@@ -30,7 +30,7 @@ part 'plan_state.dart';
 ///   иконка в строке — один документ. Одно скачивание за раз, итог — тост.
 ///   Экран закрыт — сборка брошена, тоста нет.
 /// - «Ситуация изменилась», «Это не так» и «Изменить ответ» — S5 поверх S8
-///   с прошлым текстом ситуации; «Это не так» передаёт допущение (D58).
+///   (прошлого текста нет, D72); «Это не так» передаёт допущение (D58).
 class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     with UiCommands<PlanCommand> {
   PlanBloc({
@@ -158,20 +158,19 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     Emitter<PlanState> emit,
   ) => _editSituation();
 
-  /// S5 по делу: дело и прошлый текст — из плана или стопа. Ни того
-  /// ни другого (скелет, ошибка) — кнопок нет, нажатию неоткуда взяться.
+  /// S5 по делу: название — из плана или стопа. Ни того ни другого
+  /// (скелет, ошибка) — кнопок нет, нажатию неоткуда взяться.
   void _editSituation({String? disputedAssumption}) {
-    final (caseTitle, previousText) = switch ((state.data, state.stop)) {
-      (final PlanScreenData data, _) => (data.caseTitle, data.situationText),
-      (_, final PlanStopped stop) => (stop.caseTitle, stop.situationText),
-      _ => (null, null),
+    final caseTitle = switch ((state.data, state.stop)) {
+      (final PlanScreenData data, _) => data.caseTitle,
+      (_, final PlanStopped stop) => stop.caseTitle,
+      _ => null,
     };
     if (caseTitle == null) return;
 
     addUiCommand(
       PlanEditSituationCommand(
         caseTitle: caseTitle,
-        previousText: previousText,
         disputedAssumption: disputedAssumption,
       ),
     );

@@ -17,6 +17,6 @@ abstract final class SituationLimits {
   static bool isLongEnough(String text) => lengthOf(text.trim()) >= minLength;
 
   /// Текст в пределе поля. Сверх — только если его подставили на входе
-  /// (прошлый текст, строка «Неверно», D58): тогда человек сокращает сам.
+  /// (черновик и строка «Неверно», D58): тогда человек сокращает сам.
   static bool fitsField(String text) => lengthOf(text) <= maxLength;
 }

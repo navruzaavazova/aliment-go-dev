@@ -76,7 +76,6 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
           reason: reason,
           caseTitle: caseEntity.displayTitle,
           completedAt: turn.completedAt,
-          situationText: caseEntity.facts.situation?.text,
           archivedAt: _archivedAt(caseEntity),
         );
       case NeedInfoTurnResult() || UnsupportedTurnResult() || null:

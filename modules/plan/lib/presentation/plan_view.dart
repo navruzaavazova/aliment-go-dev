@@ -45,13 +45,11 @@ class _PlanViewState extends State<PlanView>
         unawaited(_openSubmissions(context, caseTitle));
       case PlanEditSituationCommand(
         :final caseTitle,
-        :final previousText,
         :final disputedAssumption,
       ):
         router.editSituation(
           context,
           caseTitle: caseTitle,
-          previousText: previousText,
           disputedAssumption: disputedAssumption,
         );
       case PlanFindLawyerCommand():
@@ -629,7 +627,7 @@ class _Document extends StatelessWidget {
 /// Липкая панель: S8 — «Ситуация изменилась» и «Скачать все»; S8-wait —
 /// одна «Ситуация изменилась» и подпись «Скачивать нечего…». Готовых
 /// в комплекте нет — «Скачать все» не показывается (D56). «Ситуация
-/// изменилась» — S5 с прошлым текстом (D58).
+/// изменилась» — S5 дела (D58, D72).
 class _PlanActions extends StatelessWidget {
   const _PlanActions({
     required this.isArchived,

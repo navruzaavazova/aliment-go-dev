@@ -124,11 +124,7 @@ class _ResultServer extends Fake implements RestClientService {
     'plan_status': 'actual',
     'created_at': '2026-09-01T00:00:00Z',
     'updated_at': '2026-09-19T10:00:09Z',
-    'facts': {
-      'schema_version': 1,
-      'situation': {'text': 'Пристав не отвечает полгода.'},
-      'submissions': submissions,
-    },
+    'facts': {'schema_version': 1, 'submissions': submissions},
     'submission_tracks': tracks,
   };
 
@@ -373,15 +369,13 @@ void main() {
     expect(server.turnRequests, turnRequests);
   });
 
-  group('S5 поверх S8 (D58)', () {
+  group('S5 поверх S8 (D58, D72)', () {
     for (final (name, turnId, button) in <(String, String, String)>[
       ('S8 · «Ситуация изменилась»', 'turn-ready', 'Ситуация изменилась'),
       ('S8-wait · «Ситуация изменилась»', 'turn-wait', 'Ситуация изменилась'),
       ('S8-stop · «Изменить ответ»', 'turn-stop', 'Изменить ответ'),
     ]) {
-      testWidgets('$name — прошлый текст, «назад» — на ту же S8', (
-        tester,
-      ) async {
+      testWidgets('$name — поле пустое, «назад» — на ту же S8', (tester) async {
         final router = await pumpPlan(tester, turnId);
 
         await tester.tap(find.text(button));
@@ -395,9 +389,8 @@ void main() {
         final args = (router.current.args! as SituationRouteArgs).args;
         expect(args.caseId, 'case-1');
         expect(args.caseTitle, 'Иванов И. И.');
-        expect(args.previousText, 'Пристав не отвечает полгода.');
         expect(args.disputedAssumption, isNull);
-        expect(fieldText(tester), 'Пристав не отвечает полгода.');
+        expect(fieldText(tester), isEmpty);
         expect(find.text('Дело · Иванов И. И.'), findsOneWidget);
 
         await tester.binding.handlePopRoute();
@@ -422,7 +415,7 @@ void main() {
         (router.current.args! as SituationRouteArgs).args.disputedAssumption,
         _assumption,
       );
-      const message = 'Пристав не отвечает полгода.\n\nНеверно: $_assumption';
+      const message = 'Неверно: $_assumption';
       expect(fieldText(tester), message);
 
       await tester.tap(find.text('Разобрать ситуацию'));

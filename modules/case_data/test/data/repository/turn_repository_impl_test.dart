@@ -247,9 +247,13 @@ void main() {
       });
     });
 
-    test('UnsupportedTurnInput — ArgumentError, запроса нет', () {
+    test('UnsupportedTurnInput и стёртый текст — ArgumentError, запроса нет', () {
       expect(
         () => create(input: const UnsupportedTurnInput()),
+        throwsArgumentError,
+      );
+      expect(
+        () => create(input: const ErasedMessageTurnInput()),
         throwsArgumentError,
       );
       verifyNever(

@@ -34,7 +34,6 @@ class PlanRouterImpl implements PlanRouter {
   void editSituation(
     BuildContext context, {
     required String caseTitle,
-    String? previousText,
     String? disputedAssumption,
   }) => unawaited(
     context.router.root.push(
@@ -42,7 +41,6 @@ class PlanRouterImpl implements PlanRouter {
         args: SituationArgs.existing(
           caseId: caseId,
           caseTitle: caseTitle,
-          previousText: previousText,
           disputedAssumption: disputedAssumption,
         ),
       ),

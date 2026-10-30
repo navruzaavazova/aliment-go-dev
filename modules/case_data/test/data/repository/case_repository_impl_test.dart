@@ -67,7 +67,6 @@ void main() {
           'delivered_at': '2026-09-03',
         },
       ],
-      'situation': {'text': 'Пристав бездействует'},
     },
   });
 
@@ -606,7 +605,6 @@ void main() {
         result.facts.submissions.single.deliveredAt,
         DateTime.parse('2026-09-03'),
       );
-      expect(result.facts.situation?.text, 'Пристав бездействует');
       verify(() => remote.getCase(caseId: caseId)).called(1);
     });
 

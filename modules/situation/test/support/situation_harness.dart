@@ -103,12 +103,11 @@ class SituationHarness {
 
   /// S5 в корпусе макета: безопасная зона 58 · 34, [keyboard] — высота
   /// открытой клавиатуры. [isPending] — S5 после анкеты без дела (D51);
-  /// [previousText] и [disputedAssumption] — вход с S8 (D58).
+  /// [disputedAssumption] — «Это не так» на S8 (D58).
   Future<void> pump(
     WidgetTester tester, {
     bool isPending = false,
     String caseTitle = caseTitle,
-    String? previousText,
     String? disputedAssumption,
     double textScale = 1,
     Size surfaceSize = situationSurfaceSize,
@@ -144,7 +143,6 @@ class SituationHarness {
               : SituationArgs.existing(
                   caseId: caseId,
                   caseTitle: caseTitle,
-                  previousText: previousText,
                   disputedAssumption: disputedAssumption,
                 ),
           router: router,

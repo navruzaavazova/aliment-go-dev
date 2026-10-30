@@ -38,15 +38,15 @@ final class PlanSituationChangedTapped extends PlanEvent {
   const PlanSituationChangedTapped();
 }
 
-/// «Это не так» у допущения — S5 с прошлым текстом и строкой
-/// «Неверно: {допущение}» (D58).
+/// «Это не так» у допущения — S5 со строкой «Неверно: {допущение}»
+/// (D58, D72).
 final class PlanAssumptionWrongTapped extends PlanEvent {
   const PlanAssumptionWrongTapped(this.assumption);
 
   final String assumption;
 }
 
-/// «Изменить ответ» на S8-stop — S5 с прошлым текстом.
+/// «Изменить ответ» на S8-stop — S5 дела (D72: без прошлого текста).
 final class PlanEditAnswerTapped extends PlanEvent {
   const PlanEditAnswerTapped();
 }

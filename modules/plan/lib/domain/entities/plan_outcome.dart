@@ -23,7 +23,6 @@ class PlanStopped extends PlanOutcome {
     required this.reason,
     required this.caseTitle,
     this.completedAt,
-    this.situationText,
     this.archivedAt,
   });
 
@@ -35,20 +34,11 @@ class PlanStopped extends PlanOutcome {
   /// Когда ход закончился — дата в подзаголовке; `null` — без даты.
   final DateTime? completedAt;
 
-  /// Прошлый текст ситуации — «Изменить ответ» → S5 с ним.
-  final String? situationText;
-
   /// Дело завершено — без «Изменить ответ» (AG-0031); `null` — в работе.
   final DateTime? archivedAt;
 
   @override
-  List<Object?> get props => [
-    reason,
-    caseTitle,
-    completedAt,
-    situationText,
-    archivedAt,
-  ];
+  List<Object?> get props => [reason, caseTitle, completedAt, archivedAt];
 }
 
 /// Ход не `ready` и не `stop` (идёт, упал, отменён, итог битый) — к делу.

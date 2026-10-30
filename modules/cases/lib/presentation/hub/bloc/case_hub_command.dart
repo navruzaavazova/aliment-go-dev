@@ -11,15 +11,11 @@ final class CaseHubOpenPlanCommand extends CaseHubCommand {
   final String turnId;
 }
 
-/// S5 с прошлым текстом ситуации.
+/// S5 дела — черновик или пустое поле (D72).
 final class CaseHubOpenSituationCommand extends CaseHubCommand {
-  const CaseHubOpenSituationCommand({
-    required this.caseTitle,
-    this.previousText,
-  });
+  const CaseHubOpenSituationCommand({required this.caseTitle});
 
   final String caseTitle;
-  final String? previousText;
 }
 
 /// S6 идущего хода [turnId].

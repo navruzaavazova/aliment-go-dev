@@ -3,7 +3,7 @@ import 'package:common_base/storage.dart';
 /// Ключи хранилищ модуля situation.
 enum SituationStorageKey implements StorageKey {
   /// Черновики S5 всех дел — `SecureStorage`, одной JSON-строкой: текст
-  /// ситуации — ПДн (`situation.text`, `x-pii`).
+  /// ситуации — ПДн (`TurnRequest.message`, `x-pii`).
   drafts('situation_drafts'),
 
   /// Метка установки — `LocalStorage`. Копия лежит рядом с черновиками:

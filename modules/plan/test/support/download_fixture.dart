@@ -41,6 +41,5 @@ abstract final class DownloadFixture {
     assumptions: const [],
     groups: groups,
     hasDocuments: true,
-    situationText: null,
   );
 }

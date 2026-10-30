@@ -158,9 +158,7 @@ void main() {
       await tester.tap(find.text('Ситуация изменилась'));
       await tester.pump();
 
-      expect(harness.router.situations, [
-        (PlanFixture.caseTitle, PlanFixture.situationText, null),
-      ]);
+      expect(harness.router.situations, [(PlanFixture.caseTitle, null)]);
     });
 
     testWidgets('«Это не так» — S5 с этим допущением (D58)', (tester) async {
@@ -172,7 +170,6 @@ void main() {
       expect(harness.router.situations, [
         (
           PlanFixture.caseTitle,
-          PlanFixture.situationText,
           'Исходим из того, что должник не работает официально.',
         ),
       ]);
@@ -557,9 +554,7 @@ void main() {
       await tester.tap(find.text('Ситуация изменилась'));
       await tester.pump();
 
-      expect(harness.router.situations, [
-        (PlanFixture.caseTitle, PlanFixture.situationText, null),
-      ]);
+      expect(harness.router.situations, [(PlanFixture.caseTitle, null)]);
     });
   });
 
@@ -596,9 +591,7 @@ void main() {
       await tester.pump();
 
       expect(harness.router.lawyerCalls, 1);
-      expect(harness.router.situations, [
-        (PlanFixture.caseTitle, PlanFixture.situationText, null),
-      ]);
+      expect(harness.router.situations, [(PlanFixture.caseTitle, null)]);
     });
   });
 
@@ -682,7 +675,6 @@ void main() {
           assumptions: data.assumptions,
           groups: data.groups,
           hasDocuments: data.hasDocuments,
-          situationText: data.situationText,
           submissionsEntry: entry,
         ),
       );

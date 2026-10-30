@@ -13,6 +13,10 @@ enum TurnFailureCode {
   @JsonValue('model_unavailable')
   modelUnavailable,
 
+  /// Ход не уложился в лимит бэкенда (D72, ⏳ Q69).
+  @JsonValue('timeout')
+  timeout,
+
   /// Всё остальное.
   @JsonValue('internal_error')
   internalError,

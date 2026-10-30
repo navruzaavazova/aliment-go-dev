@@ -92,8 +92,7 @@ class FakeCaseHubRouter implements CaseHubRouter {
     BuildContext context, {
     required String caseId,
     required String caseTitle,
-    String? previousText,
-  }) => calls.add('situation:$caseId:$previousText');
+  }) => calls.add('situation:$caseId');
 
   @override
   void openTurn(

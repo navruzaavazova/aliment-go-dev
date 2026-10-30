@@ -53,7 +53,6 @@ void main() {
   const stop = PlanStopped(
     reason: StopReason.abroad,
     caseTitle: PlanFixture.caseTitle,
-    situationText: PlanFixture.situationText,
   );
 
   setUpAll(() {
@@ -160,7 +159,7 @@ void main() {
     );
   }
 
-  group('S5 с прошлым текстом (D58)', () {
+  group('S5 по делу (D58, D72)', () {
     const assumption = 'Исходим из того, что должник не работает официально.';
 
     Future<List<PlanCommand>> commandsAfter(
@@ -182,14 +181,9 @@ void main() {
 
     Matcher edit({String? disputed}) => isA<PlanEditSituationCommand>()
         .having((c) => c.caseTitle, 'caseTitle', PlanFixture.caseTitle)
-        .having(
-          (c) => c.previousText,
-          'previousText',
-          PlanFixture.situationText,
-        )
         .having((c) => c.disputedAssumption, 'disputedAssumption', disputed);
 
-    test('«Ситуация изменилась» — дело и текст из плана', () async {
+    test('«Ситуация изменилась» — дело из плана', () async {
       expect(
         await commandsAfter(
           PlanReady(data),
@@ -209,7 +203,7 @@ void main() {
       );
     });
 
-    test('«Изменить ответ» — дело и текст из стопа', () async {
+    test('«Изменить ответ» — дело из стопа', () async {
       expect(await commandsAfter(stop, const PlanEditAnswerTapped()), [edit()]);
     });
 

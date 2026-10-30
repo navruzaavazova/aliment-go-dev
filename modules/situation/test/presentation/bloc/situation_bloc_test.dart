@@ -21,8 +21,6 @@ void main() {
   late SituationMocks mocks;
 
   const caseId = 'case-1';
-  const previous =
-      'Пристав не отвечает на жалобы полгода.\n\n1. Пристав бездействует';
   String text(int length) => List<String>.filled(length, 'а').join();
   final enough = text(40);
 
@@ -46,7 +44,6 @@ void main() {
   tearDown(() => mocks.pendingCase.dispose());
 
   SituationBloc build({
-    String? previousText,
     String? disputedAssumption,
     bool isPending = false,
     Duration draftDelay = const Duration(days: 1),
@@ -56,7 +53,6 @@ void main() {
         : SituationArgs.existing(
             caseId: caseId,
             caseTitle: 'Дело',
-            previousText: previousText,
             disputedAssumption: disputedAssumption,
           ),
     readDraft: mocks.readDraft,
@@ -70,12 +66,10 @@ void main() {
   );
 
   Future<SituationBloc> started({
-    String? previousText,
     String? disputedAssumption,
     bool isPending = false,
   }) async {
     final bloc = build(
-      previousText: previousText,
       disputedAssumption: disputedAssumption,
       isPending: isPending,
     )..add(const SituationStartedEvent());
@@ -224,7 +218,7 @@ void main() {
     });
   });
 
-  group('Вход с S8 (D58)', () {
+  group('Вход с S8 (D58, D72)', () {
     const assumption = 'Исходим из того, что должник не работает официально.';
     const correction = 'Неверно: $assumption';
 
@@ -234,13 +228,9 @@ void main() {
         );
 
     Future<(SituationBloc, List<SituationCommand>)> enter({
-      String? previousText,
       String? disputedAssumption,
     }) async {
-      final bloc = build(
-        previousText: previousText,
-        disputedAssumption: disputedAssumption,
-      );
+      final bloc = build(disputedAssumption: disputedAssumption);
       final commands = recordCommands(bloc);
       bloc.add(const SituationStartedEvent());
       await pumpEventQueue();
@@ -248,22 +238,21 @@ void main() {
       return (bloc, commands);
     }
 
-    test('черновика нет — прошлый текст в поле, чипсы не отмечены', () async {
-      final (bloc, commands) = await enter(previousText: previous);
+    test('черновика нет — поле пустое: прошлого текста нет (D72)', () async {
+      final (bloc, commands) = await enter();
 
-      expect(bloc.state.text, previous);
+      expect(bloc.state.text, isEmpty);
       expect(bloc.state.hints, isEmpty);
-      expect(bloc.state.canSubmit, isTrue);
-      expect((commands.single as SituationSetTextCommand).text, previous);
+      expect(commands, isEmpty);
       await bloc.close();
     });
 
-    test('черновик важнее прошлого текста — с его чипсами', () async {
+    test('черновик — в поле, с его чипсами', () async {
       whenDraft(
         SituationDraft(text: enough, hints: const {SituationHint.hidesIncome}),
       );
 
-      final (bloc, commands) = await enter(previousText: previous);
+      final (bloc, commands) = await enter();
 
       expect(bloc.state.text, enough);
       expect(bloc.state.hints, {SituationHint.hidesIncome});
@@ -271,66 +260,36 @@ void main() {
       await bloc.close();
     });
 
-    test('«Это не так» — строка к прошлому тексту', () async {
-      final (bloc, commands) = await enter(
-        previousText: previous,
-        disputedAssumption: assumption,
-      );
+    test('«Это не так» без черновика — в поле одна строка', () async {
+      final (bloc, commands) = await enter(disputedAssumption: assumption);
 
-      expect(bloc.state.text, '$previous\n\n$correction');
-      expect(
-        (commands.single as SituationSetTextCommand).text,
-        '$previous\n\n$correction',
-      );
+      expect(bloc.state.text, correction);
+      expect((commands.single as SituationSetTextCommand).text, correction);
+      // 40 символов набралось — сама строка уже описание.
+      expect(bloc.state.canSubmit, isTrue);
       await bloc.close();
     });
 
     test('«Это не так» — строка к черновику', () async {
       whenDraft(SituationDraft(text: enough));
 
-      final (bloc, _) = await enter(
-        previousText: previous,
-        disputedAssumption: assumption,
-      );
-
-      expect(bloc.state.text, '$enough\n\n$correction');
-      await bloc.close();
-    });
-
-    test('«Это не так» без текста — в поле одна строка', () async {
       final (bloc, _) = await enter(disputedAssumption: assumption);
 
-      expect(bloc.state.text, correction);
-      // 40 символов набралось — сама строка уже описание.
-      expect(bloc.state.canSubmit, isTrue);
+      expect(bloc.state.text, '$enough\n\n$correction');
       await bloc.close();
     });
 
     test('строка уже есть в черновике — не дублируется', () async {
       whenDraft(SituationDraft(text: '$enough\n\n$correction\nРаботает.'));
 
-      final (bloc, _) = await enter(
-        previousText: previous,
-        disputedAssumption: assumption,
-      );
+      final (bloc, _) = await enter(disputedAssumption: assumption);
 
       expect(bloc.state.text, '$enough\n\n$correction\nРаботает.');
       await bloc.close();
     });
 
-    test('ни черновика, ни прошлого текста — поле пустое', () async {
-      final (bloc, commands) = await enter();
-
-      expect(bloc.state.text, isEmpty);
-      expect(commands, isEmpty);
-      await bloc.close();
-    });
-
     test('предзаполнение без ввода черновик не пишет', () async {
-      final (bloc, _) = await enter(
-        previousText: previous,
-        disputedAssumption: assumption,
-      );
+      final (bloc, _) = await enter(disputedAssumption: assumption);
 
       await bloc.close();
 
@@ -338,10 +297,7 @@ void main() {
     });
 
     test('ввод после предзаполнения — пишется весь текст', () async {
-      final (bloc, _) = await enter(
-        previousText: previous,
-        disputedAssumption: assumption,
-      );
+      final (bloc, _) = await enter(disputedAssumption: assumption);
 
       await type(bloc, '${bloc.state.text} Работает на заводе.');
       await bloc.close();
@@ -349,13 +305,15 @@ void main() {
       final saved =
           verify(() => mocks.saveDraft(captureAny())).captured.single
               as SituationInput;
-      expect(saved.text, '$previous\n\n$correction Работает на заводе.');
+      expect(saved.text, '$correction Работает на заводе.');
     });
 
-    test('прошлый текст длиннее 2000 — кнопка выключена', () async {
-      final (bloc, _) = await enter(previousText: text(2001));
+    test('черновик со строкой длиннее 2000 — кнопка выключена', () async {
+      whenDraft(SituationDraft(text: text(1990)));
 
-      expect(bloc.state.text, text(2001));
+      final (bloc, _) = await enter(disputedAssumption: assumption);
+
+      expect(bloc.state.text, '${text(1990)}\n\n$correction');
       expect(bloc.state.canSubmit, isFalse);
       await bloc.close();
     });
@@ -363,7 +321,7 @@ void main() {
     test('человек уже печатает — его ввод не перетираем', () async {
       final read = Completer<Result<AppFailure, SituationDraft?>>();
       when(() => mocks.readDraft(caseId)).thenAnswer((_) => read.future);
-      final bloc = build(previousText: previous)
+      final bloc = build(disputedAssumption: assumption)
         ..add(const SituationStartedEvent())
         ..add(const SituationTextChangedEvent('Пристав'));
       await pumpEventQueue();

@@ -47,9 +47,8 @@ class FakePlanRouter implements PlanRouter {
   /// Что вернёт S9: `true` — на ней что-то сохранили или собрали.
   bool documentChanged = false;
 
-  /// `editSituation`: название дела, прошлый текст, допущение.
-  final List<(String, String?, String?)> situations =
-      <(String, String?, String?)>[];
+  /// `editSituation`: название дела и допущение.
+  final List<(String, String?)> situations = <(String, String?)>[];
 
   @override
   void openCase(BuildContext context) => caseCalls++;
@@ -58,9 +57,8 @@ class FakePlanRouter implements PlanRouter {
   void editSituation(
     BuildContext context, {
     required String caseTitle,
-    String? previousText,
     String? disputedAssumption,
-  }) => situations.add((caseTitle, previousText, disputedAssumption));
+  }) => situations.add((caseTitle, disputedAssumption));
 
   /// Срок шага и день плана каждого открытия S9 (AG-0022).
   final List<(Deadline?, DateTime?)> documentPlans = <(Deadline?, DateTime?)>[];
@@ -188,7 +186,6 @@ class PlanHarness {
         reason: reason,
         caseTitle: PlanFixture.caseTitle,
         completedAt: DateTime(2026, 9, 19, 10),
-        situationText: PlanFixture.situationText,
         archivedAt: archivedAt,
       );
 

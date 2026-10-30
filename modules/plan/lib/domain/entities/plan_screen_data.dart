@@ -18,7 +18,6 @@ class PlanScreenData extends Equatable {
     required this.assumptions,
     required this.groups,
     required this.hasDocuments,
-    required this.situationText,
     this.submissionsEntry,
     this.archivedAt,
   });
@@ -52,10 +51,6 @@ class PlanScreenData extends Equatable {
   /// В `plan.documents` есть документ из каталога: S8, иначе S8-wait.
   final bool hasDocuments;
 
-  /// `facts.situation.text` дела — «Ситуация изменилась» и «Это не так»
-  /// открывают S5 с ним (D58); `null` — поле пустое.
-  final String? situationText;
-
   /// Строка «Мои подачи» над шагами (AG-0023); `null` — подач нет.
   final SubmissionsEntry? submissionsEntry;
 
@@ -78,7 +73,6 @@ class PlanScreenData extends Equatable {
     assumptions,
     groups,
     hasDocuments,
-    situationText,
     submissionsEntry,
     archivedAt,
   ];

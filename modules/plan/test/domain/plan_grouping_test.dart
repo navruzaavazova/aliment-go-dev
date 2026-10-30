@@ -138,17 +138,6 @@ void main() {
       expect(data.algorithm, PlanAlgorithm.base);
     });
 
-    test('текст ситуации — из фактов дела, без него — null (D58)', () {
-      expect(
-        build(PlanFixture.withDocuments()).situationText,
-        PlanFixture.situationText,
-      );
-      expect(
-        build(PlanFixture.withDocuments(), facts: const Facts()).situationText,
-        isNull,
-      );
-    });
-
     test('без подачи срок относительный — ближайшего срока нет', () {
       final data = build(PlanFixture.withDocuments());
 

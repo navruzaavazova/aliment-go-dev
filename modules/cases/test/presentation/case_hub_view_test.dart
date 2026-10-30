@@ -64,7 +64,7 @@ void main() {
     expect(harness.hubRouter.calls, [
       'plan:case-1:turn-1',
       'plan:case-1:turn-1',
-      'situation:case-1:Пристав бездействует',
+      'situation:case-1',
     ]);
   });
 

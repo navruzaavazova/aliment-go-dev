@@ -18,7 +18,6 @@ final hubFacts = Facts(
     osp: Osp(name: 'Тверской ОСП'),
   ),
   debt: Debt(amount: 320000, calcDate: DateTime(2026, 9)),
-  situation: const Situation(text: 'Пристав бездействует'),
 );
 
 /// Данные S3 по [kind]; план — у `plan` и `stale`.

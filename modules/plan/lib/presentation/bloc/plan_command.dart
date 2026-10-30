@@ -36,17 +36,15 @@ final class PlanOpenDocumentCommand extends PlanCommand {
   final DateTime? planCreatedAt;
 }
 
-/// S5 поверх S8 по делу с прошлым текстом ситуации (D58): «Ситуация
-/// изменилась», «Это не так» ([disputedAssumption]), «Изменить ответ».
+/// S5 поверх S8 по делу (D58): «Ситуация изменилась», «Это не так»
+/// ([disputedAssumption]), «Изменить ответ». Прошлого текста нет (D72).
 final class PlanEditSituationCommand extends PlanCommand {
   const PlanEditSituationCommand({
     required this.caseTitle,
-    required this.previousText,
     this.disputedAssumption,
   });
 
   final String caseTitle;
-  final String? previousText;
 
   /// Допущение, которое опровергают, — `null` для остальных входов.
   final String? disputedAssumption;

@@ -90,12 +90,12 @@ void main() {
     await expectGolden('over_limit');
   });
 
-  testWidgets('«Это не так» — прошлый текст и строка «Неверно» (D58)', (
+  testWidgets('«Это не так» — черновик и строка «Неверно» (D58)', (
     tester,
   ) async {
+    whenDraft(const SituationDraft(text: situation));
     await harness.pump(
       tester,
-      previousText: situation,
       disputedAssumption:
           'Исходим из того, что должник не работает официально.',
     );

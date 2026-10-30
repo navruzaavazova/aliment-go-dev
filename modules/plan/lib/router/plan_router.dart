@@ -7,14 +7,13 @@ abstract interface class PlanRouter {
   /// не возвращаются.
   void openCase(BuildContext context);
 
-  /// S5 поверх S8 по делу с прошлым текстом ситуации (D58): «Ситуация
-  /// изменилась» на S8 и S8-wait, «Это не так» у допущения
-  /// ([disputedAssumption]), «Изменить ответ» на S8-stop. «Назад» с S5 —
-  /// на эту S8.
+  /// S5 поверх S8 по делу (D58): «Ситуация изменилась» на S8 и S8-wait,
+  /// «Это не так» у допущения ([disputedAssumption]), «Изменить ответ»
+  /// на S8-stop. Поле — черновик или пустое: прошлого текста нет (D72).
+  /// «Назад» с S5 — на эту S8.
   void editSituation(
     BuildContext context, {
     required String caseTitle,
-    String? previousText,
     String? disputedAssumption,
   });
 

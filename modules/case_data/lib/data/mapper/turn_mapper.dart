@@ -26,10 +26,14 @@ extension TurnMapper on TurnResponse {
   /// `TurnRequest` — `oneOf`: ход с ситуацией (`message`) либо ход с ответами
   /// на вопросы (`answers`). Незнакомый вариант и ответы формы, которой клиент
   /// не отправляет (число, `Period`), — [UnsupportedTurnInput]: повторить такой
-  /// ход один в один клиент не может.
+  /// ход один в один клиент не может. `message: null` — текст стёрт после
+  /// итога разбора или по TTL (D72): [ErasedMessageTurnInput].
   TurnInput _input() {
     final message = input['message'];
     if (message is String) return MessageTurnInput(message);
+    if (input.containsKey('message') && message == null) {
+      return const ErasedMessageTurnInput();
+    }
 
     final answers = input['answers'];
     if (answers is! List || answers.isEmpty) {
