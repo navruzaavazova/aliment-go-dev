@@ -80,6 +80,8 @@ class CaseHubView extends StatelessWidget {
         }
       case CaseHubOpenSubmissionsCommand(:final caseTitle, :final turnId):
         router.openSubmissions(context, caseTitle: caseTitle, turnId: turnId);
+      case CaseHubOpenHistoryCommand(:final caseTitle):
+        router.openHistory(context, caseTitle: caseTitle);
       case CaseHubActionToastCommand(:final toast, :final retry):
         _actionToast(context, toast, retry, bloc).show(context);
     }
@@ -418,6 +420,19 @@ class _Hub extends StatelessWidget {
               ),
           ],
         ),
+        // «ИСТОРИЯ» макета «02 Дела»: последних событий над строкой нет —
+        // журнал грузит S10 (AG-0033, followups §26).
+        const SizedBox(height: AlgLayout.screenGap),
+        SectionCaps(title: locale.casesHubHistoryCaps),
+        const SizedBox(height: AlgLayout.titleGapTop),
+        FactList(
+          children: <Widget>[
+            LinkRow(
+              title: locale.casesHubAllHistory,
+              onTap: () => onEvent(const CaseHubHistoryTapped()),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -560,8 +575,9 @@ class _RestoreAction extends StatelessWidget {
 }
 
 /// S3 завершённого дела — только чтение (кадр `s3-closed`): баннер,
-/// сводка с пилюлей «Завершено», строки План · Документы · Мои подачи.
-/// «Истории» нет до S10 (Д-110), фактов и их правки — нет.
+/// сводка с пилюлей «Завершено», строки План · Документы · Мои подачи
+/// и «Вся история» четвёртой (Д-110 снят с S10, AG-0033); фактов и их
+/// правки — нет.
 class _ArchivedHub extends StatelessWidget {
   const _ArchivedHub({required this.data, required this.onEvent});
 
@@ -591,6 +607,10 @@ class _ArchivedHub extends StatelessWidget {
           title: locale.casesHubArchivedSubmissions(data.submissionCount),
           onTap: () => onEvent(const CaseHubSubmissionsTapped()),
         ),
+      LinkRow(
+        title: locale.casesHubAllHistory,
+        onTap: () => onEvent(const CaseHubHistoryTapped()),
+      ),
     ];
 
     return ListView(

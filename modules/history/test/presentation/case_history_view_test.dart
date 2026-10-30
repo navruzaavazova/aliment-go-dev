@@ -145,8 +145,8 @@ void main() {
       await tester.tap(find.text('Дело создано'));
 
       expect(harness.router.calls, [
-        'submissions:${HistoryFixture.caseTitle}',
-        'submissions:${HistoryFixture.caseTitle}',
+        'submissions:${HistoryFixture.caseTitle}:mock-ready-v2',
+        'submissions:${HistoryFixture.caseTitle}:mock-ready-v2',
       ]);
     });
 

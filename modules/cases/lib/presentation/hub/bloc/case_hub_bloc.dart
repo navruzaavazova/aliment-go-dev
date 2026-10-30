@@ -108,6 +108,9 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
             turnId: data.plan?.turnId,
           ),
         );
+      case CaseHubHistoryTapped():
+        if (data == null) return;
+        addUiCommand(CaseHubOpenHistoryCommand(data.title));
       case CaseHubLoadEvent() ||
           CaseHubArchiveConfirmed() ||
           CaseHubRestoreTapped():

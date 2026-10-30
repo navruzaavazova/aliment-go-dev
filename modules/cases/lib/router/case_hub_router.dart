@@ -36,6 +36,9 @@ abstract interface class CaseHubRouter {
     String? turnId,
   });
 
+  /// S10 «Вся история» (AG-0033); [caseTitle] — подзаголовок шапки.
+  void openHistory(BuildContext context, {required String caseTitle});
+
   /// «Назад» — на S2.
   void back(BuildContext context);
 

@@ -16,8 +16,13 @@ abstract interface class CaseHistoryRouter {
   /// Текущая S8 по ходу [turnId] — пилюля ТЕКУЩАЯ.
   void openCurrentPlan(BuildContext context, {required String turnId});
 
-  /// «Мои подачи» — подача и ответ пристава.
-  void openSubmissions(BuildContext context, {required String caseTitle});
+  /// «Мои подачи» — подача и ответ пристава. [turnId] — ход текущей версии
+  /// плана: выходы «в плане»; `null` — плана нет, выходы «из каталога».
+  void openSubmissions(
+    BuildContext context, {
+    required String caseTitle,
+    String? turnId,
+  });
 
   void back(BuildContext context);
 

@@ -59,6 +59,15 @@ class CaseHubRouterImpl implements CaseHubRouter {
     ),
   );
 
+  /// S10 поверх S3 (AG-0033): «назад» — на хаб.
+  @override
+  void openHistory(BuildContext context, {required String caseTitle}) =>
+      unawaited(
+        context.router.push(
+          CaseHistoryRoute(caseId: caseId, caseTitle: caseTitle),
+        ),
+      );
+
   @override
   void back(BuildContext context) => unawaited(context.router.maybePop());
 

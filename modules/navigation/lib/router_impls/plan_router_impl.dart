@@ -13,13 +13,18 @@ import 'package:situation/situation.dart';
 ///
 /// S9 — поверх S8, назад с флагом изменений (D61). «Как найти юриста» —
 /// заглушка: куда вести — ⏳ Q40.
+///
+/// S8 в архиве (D72) — поверх S10: «Назад» снимает её, «К текущему
+/// плану» заменяет её текущей S8. Хода у архива нет ([turnId] `null`):
+/// S9 и «Мои подачи» оттуда не открываются.
 class PlanRouterImpl implements PlanRouter {
   const PlanRouterImpl({required this.caseId, required this.turnId});
 
   final String caseId;
 
-  /// Ход плана — S9 и «Мои подачи» открывают с ним выходы «в плане».
-  final String turnId;
+  /// Ход плана — S9 и «Мои подачи» открывают с ним выходы «в плане»;
+  /// `null` — S8 в архиве.
+  final String? turnId;
 
   @override
   void openCase(BuildContext context) => unawaited(
@@ -28,6 +33,17 @@ class PlanRouterImpl implements PlanRouter {
       CaseHubRoute(caseId: caseId),
     ]),
   );
+
+  /// `pop`, а не `maybePop`: у S8 `PopScope(canPop: false)`, и `maybePop`
+  /// снова отдал бы «назад» экрану — петля.
+  @override
+  void back(BuildContext context) => context.router.pop();
+
+  @override
+  void openCurrentPlan(BuildContext context, {required String turnId}) =>
+      unawaited(
+        context.router.replace(PlanRoute(caseId: caseId, turnId: turnId)),
+      );
 
   /// S5 поверх S8 — со всех трёх входов, в том числе со стопа (D58).
   @override

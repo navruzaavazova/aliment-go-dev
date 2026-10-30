@@ -254,10 +254,9 @@ void main() {
       bloc.add(const CaseHistorySubmissionsTapped());
       await pumpEventQueue();
 
-      expect(
-        (commands.single as CaseHistoryOpenSubmissionsCommand).caseTitle,
-        HistoryFixture.caseTitle,
-      );
+      final command = commands.single as CaseHistoryOpenSubmissionsCommand;
+      expect(command.caseTitle, HistoryFixture.caseTitle);
+      expect(command.turnId, 'mock-ready-v2');
       await bloc.close();
     });
   });

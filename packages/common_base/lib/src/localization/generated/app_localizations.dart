@@ -5331,6 +5331,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не удалось загрузить ещё'**
   String get historyMoreFailed;
+
+  /// S8 в архиве (AG-0033, D72): заголовок шапки. SPEC AG-0033 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'План · версия {version}'**
+  String planArchiveTitle(int version);
+
+  /// S8 в архиве (AG-0033, D72): подзаголовок шапки — дата версии. SPEC AG-0033 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date} · архив'**
+  String planArchiveSubtitle(String date);
+
+  /// S8 в архиве (AG-0033, D72): баннер `info` `history`. SPEC AG-0033 §4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это прежняя версия от {date}. Сейчас действует версия {current}.'**
+  String planArchiveBanner(String date, int current);
+
+  /// S8 в архиве (AG-0033, D72): баннер, когда текущей версии нет в журнале S10. Черновик — в SPEC нет, ⏳ Д-128.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это прежняя версия от {date}.'**
+  String planArchiveBannerNoCurrent(String date);
+
+  /// S8 в архиве (AG-0033, D72): действие баннера — текущая S8. SPEC AG-0033 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get planArchiveOpen;
+
+  /// S8 в архиве (AG-0033, D72): липкая `secondary md50`. SPEC AG-0033 §3.
+  ///
+  /// In ru, this message translates to:
+  /// **'К текущему плану'**
+  String get planArchiveToCurrent;
+
+  /// S3 (AG-0033): заголовок секции «ИСТОРИЯ» — капс поднимает виджет; макет «02 Дела».
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get casesHubHistoryCaps;
+
+  /// S3 (AG-0033): строка в S10 — у активного дела в секции «ИСТОРИЯ», у завершённого — четвёртой строкой; макет «02 Дела».
+  ///
+  /// In ru, this message translates to:
+  /// **'Вся история'**
+  String get casesHubAllHistory;
 }
 
 class _AppLocalizationsDelegate

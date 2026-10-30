@@ -4493,5 +4493,60 @@
   "historyMoreFailed": "Не удалось загрузить ещё",
   "@historyMoreFailed": {
     "description": "S10 (AG-0033): следующая страница не догрузилась — в конце ленты, рядом «Повторить». Черновик, ⏳ Д-128."
+  },
+  "planArchiveTitle": "План · версия {version}",
+  "@planArchiveTitle": {
+    "description": "S8 в архиве (AG-0033, D72): заголовок шапки. SPEC AG-0033 §3.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "planArchiveSubtitle": "{date} · архив",
+  "@planArchiveSubtitle": {
+    "description": "S8 в архиве (AG-0033, D72): подзаголовок шапки — дата версии. SPEC AG-0033 §3.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planArchiveBanner": "Это прежняя версия от {date}. Сейчас действует версия {current}.",
+  "@planArchiveBanner": {
+    "description": "S8 в архиве (AG-0033, D72): баннер `info` `history`. SPEC AG-0033 §4.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "planArchiveBannerNoCurrent": "Это прежняя версия от {date}.",
+  "@planArchiveBannerNoCurrent": {
+    "description": "S8 в архиве (AG-0033, D72): баннер, когда текущей версии нет в журнале S10. Черновик — в SPEC нет, ⏳ Д-128.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planArchiveOpen": "Открыть",
+  "@planArchiveOpen": {
+    "description": "S8 в архиве (AG-0033, D72): действие баннера — текущая S8. SPEC AG-0033 §3."
+  },
+  "planArchiveToCurrent": "К текущему плану",
+  "@planArchiveToCurrent": {
+    "description": "S8 в архиве (AG-0033, D72): липкая `secondary md50`. SPEC AG-0033 §3."
+  },
+  "casesHubHistoryCaps": "История",
+  "@casesHubHistoryCaps": {
+    "description": "S3 (AG-0033): заголовок секции «ИСТОРИЯ» — капс поднимает виджет; макет «02 Дела»."
+  },
+  "casesHubAllHistory": "Вся история",
+  "@casesHubAllHistory": {
+    "description": "S3 (AG-0033): строка в S10 — у активного дела в секции «ИСТОРИЯ», у завершённого — четвёртой строкой; макет «02 Дела»."
   }
 }

@@ -3555,4 +3555,36 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyMoreFailed => 'Не удалось загрузить ещё';
+
+  @override
+  String planArchiveTitle(int version) {
+    return 'План · версия $version';
+  }
+
+  @override
+  String planArchiveSubtitle(String date) {
+    return '$date · архив';
+  }
+
+  @override
+  String planArchiveBanner(String date, int current) {
+    return 'Это прежняя версия от $date. Сейчас действует версия $current.';
+  }
+
+  @override
+  String planArchiveBannerNoCurrent(String date) {
+    return 'Это прежняя версия от $date.';
+  }
+
+  @override
+  String get planArchiveOpen => 'Открыть';
+
+  @override
+  String get planArchiveToCurrent => 'К текущему плану';
+
+  @override
+  String get casesHubHistoryCaps => 'История';
+
+  @override
+  String get casesHubAllHistory => 'Вся история';
 }

@@ -67,6 +67,13 @@ final class CaseHubOpenSubmissionsCommand extends CaseHubCommand {
   final String? turnId;
 }
 
+/// S10 «Вся история» дела (AG-0033).
+final class CaseHubOpenHistoryCommand extends CaseHubCommand {
+  const CaseHubOpenHistoryCommand(this.caseTitle);
+
+  final String caseTitle;
+}
+
 /// Итоги завершения и возврата (SPEC AG-0031 §4, Д-109).
 enum CaseHubActionToast { archived, restored, archiveFailed, restoreFailed }
 

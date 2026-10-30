@@ -88,3 +88,8 @@ final class CaseHubRestoreTapped extends CaseHubEvent {
 final class CaseHubSubmissionsTapped extends CaseHubEvent {
   const CaseHubSubmissionsTapped();
 }
+
+/// «Вся история» — S10 (AG-0033).
+final class CaseHubHistoryTapped extends CaseHubEvent {
+  const CaseHubHistoryTapped();
+}

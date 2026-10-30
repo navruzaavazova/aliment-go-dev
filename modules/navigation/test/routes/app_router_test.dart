@@ -40,6 +40,8 @@ void main() {
         '/case',
         '/questions',
         '/plan',
+        '/case/history',
+        '/plan/archive',
         '/document',
         '/submissions',
       ]);
@@ -61,6 +63,9 @@ void main() {
         CaseHubRoute.name,
         QuestionsRoute.name,
         PlanRoute.name,
+        // S10 и S8 в архиве (AG-0033).
+        CaseHistoryRoute.name,
+        PlanArchiveRoute.name,
         DocumentRoute.name,
         MySubmissionsRoute.name,
         // Шаг 2 удаления аккаунта; сам профиль S11 открыт гостю (D71).

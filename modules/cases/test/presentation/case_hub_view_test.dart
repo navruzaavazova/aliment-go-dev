@@ -68,6 +68,29 @@ void main() {
     ]);
   });
 
+  testWidgets('«ИСТОРИЯ» под фактами — «Вся история» ведёт на S10 (AG-0033)', (
+    tester,
+  ) async {
+    whenData(hubData());
+    await harness.pumpHub(tester);
+
+    await tapText(tester, 'Вся история');
+
+    expect(find.text('ИСТОРИЯ'), findsOneWidget);
+    expect(harness.hubRouter.calls, ['history:Пристав бездействует']);
+  });
+
+  testWidgets('завершённое — «Вся история» четвёртой строкой (AG-0033)', (
+    tester,
+  ) async {
+    whenData(hubData(archivedAt: DateTime(2026, 8, 12)));
+    await harness.pumpHub(tester);
+
+    await tapText(tester, 'Вся история');
+
+    expect(harness.hubRouter.calls, ['history:Пристав бездействует']);
+  });
+
   testWidgets('черновик — «Плана пока нет», «Описать ситуацию»', (
     tester,
   ) async {

@@ -25,9 +25,12 @@ final class CaseHistoryOpenCurrentPlanCommand extends CaseHistoryCommand {
 }
 
 final class CaseHistoryOpenSubmissionsCommand extends CaseHistoryCommand {
-  const CaseHistoryOpenSubmissionsCommand(this.caseTitle);
+  const CaseHistoryOpenSubmissionsCommand(this.caseTitle, {this.turnId});
 
   final String caseTitle;
+
+  /// Ход текущей версии плана — выходы «в плане».
+  final String? turnId;
 }
 
 final class CaseHistoryBackCommand extends CaseHistoryCommand {

@@ -27,6 +27,70 @@ class AccountCreatedRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [CaseHistoryScreenWrapper]
+class CaseHistoryRoute extends PageRouteInfo<CaseHistoryRouteArgs> {
+  CaseHistoryRoute({
+    required String caseId,
+    required String caseTitle,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         CaseHistoryRoute.name,
+         args: CaseHistoryRouteArgs(
+           caseId: caseId,
+           caseTitle: caseTitle,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'CaseHistoryRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<CaseHistoryRouteArgs>();
+      return CaseHistoryScreenWrapper(
+        caseId: args.caseId,
+        caseTitle: args.caseTitle,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class CaseHistoryRouteArgs {
+  const CaseHistoryRouteArgs({
+    required this.caseId,
+    required this.caseTitle,
+    this.key,
+  });
+
+  final String caseId;
+
+  final String caseTitle;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'CaseHistoryRouteArgs{caseId: $caseId, caseTitle: $caseTitle, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CaseHistoryRouteArgs) return false;
+    return caseId == other.caseId &&
+        caseTitle == other.caseTitle &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode => caseId.hashCode ^ caseTitle.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [CaseHubScreenWrapper]
 class CaseHubRoute extends PageRouteInfo<CaseHubRouteArgs> {
   CaseHubRoute({
@@ -474,6 +538,89 @@ class PasswordResetRouteArgs {
 
   @override
   int get hashCode => email.hashCode ^ key.hashCode;
+}
+
+/// generated route for
+/// [PlanArchiveScreenWrapper]
+class PlanArchiveRoute extends PageRouteInfo<PlanArchiveRouteArgs> {
+  PlanArchiveRoute({
+    required String caseId,
+    required int version,
+    int? currentVersion,
+    String? currentTurnId,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         PlanArchiveRoute.name,
+         args: PlanArchiveRouteArgs(
+           caseId: caseId,
+           version: version,
+           currentVersion: currentVersion,
+           currentTurnId: currentTurnId,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'PlanArchiveRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<PlanArchiveRouteArgs>();
+      return PlanArchiveScreenWrapper(
+        caseId: args.caseId,
+        version: args.version,
+        currentVersion: args.currentVersion,
+        currentTurnId: args.currentTurnId,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class PlanArchiveRouteArgs {
+  const PlanArchiveRouteArgs({
+    required this.caseId,
+    required this.version,
+    this.currentVersion,
+    this.currentTurnId,
+    this.key,
+  });
+
+  final String caseId;
+
+  final int version;
+
+  final int? currentVersion;
+
+  final String? currentTurnId;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'PlanArchiveRouteArgs{caseId: $caseId, version: $version, currentVersion: $currentVersion, currentTurnId: $currentTurnId, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PlanArchiveRouteArgs) return false;
+    return caseId == other.caseId &&
+        version == other.version &&
+        currentVersion == other.currentVersion &&
+        currentTurnId == other.currentTurnId &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      caseId.hashCode ^
+      version.hashCode ^
+      currentVersion.hashCode ^
+      currentTurnId.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for

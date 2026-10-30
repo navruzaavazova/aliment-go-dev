@@ -112,6 +112,10 @@ class FakeCaseHubRouter implements CaseHubRouter {
   }) => calls.add('submissions:$turnId');
 
   @override
+  void openHistory(BuildContext context, {required String caseTitle}) =>
+      calls.add('history:$caseTitle');
+
+  @override
   void back(BuildContext context) => calls.add('back');
 
   @override

@@ -41,7 +41,12 @@ class CaseHistoryBloc extends BaseBloc<CaseHistoryEvent, CaseHistoryState>
       case CaseHistoryPlanTapped(:final eventId):
         _openPlan(eventId);
       case CaseHistorySubmissionsTapped():
-        addUiCommand(CaseHistoryOpenSubmissionsCommand(state.target.caseTitle));
+        addUiCommand(
+          CaseHistoryOpenSubmissionsCommand(
+            state.target.caseTitle,
+            turnId: state.currentPlan?.turnId,
+          ),
+        );
       case CaseHistoryBackTapped():
         addUiCommand(const CaseHistoryBackCommand());
       case CaseHistoryToCasesTapped():
