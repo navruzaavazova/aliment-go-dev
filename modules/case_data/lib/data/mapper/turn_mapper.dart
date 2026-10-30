@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/dto/turn_response.dart';
+import 'package:case_data/data/mapper/answer_value_mapper.dart';
 import 'package:case_data/domain/entities/question_answer.dart';
 import 'package:case_data/domain/entities/turn.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
@@ -47,7 +48,7 @@ extension TurnMapper on TurnResponse {
         return const UnsupportedTurnInput();
       }
       final questionId = answer['question_id'];
-      final value = _answerValue(answer['value']);
+      final value = answerValueFromJson(answer['value']);
       if (questionId is! String || value == null) {
         return const UnsupportedTurnInput();
       }
@@ -55,53 +56,6 @@ extension TurnMapper on TurnResponse {
     }
 
     return AnswersTurnInput(List.unmodifiable(parsed));
-  }
-
-  /// `AnswerValue` → домен; форма, которой клиент не отправляет, — `null`.
-  static AnswerValue? _answerValue(Object? value) => switch (value) {
-    null => const NullAnswerValue(),
-    final String value => StringAnswerValue(value),
-    final List<Object?> values when values.every((v) => v is String) =>
-      StringListAnswerValue(List.unmodifiable(values.cast<String>())),
-    final Map<String, Object?> map => _objectAnswerValue(map),
-    _ => null,
-  };
-
-  /// Ключи, которых нет у ответа `fields`: они у `FollowUpAnswer` и `Period`
-  /// (контракт, `AnswerValue.oneOf`, D66).
-  static const _reservedKeys = {'status', 'period', 'from', 'to'};
-
-  /// Объект ответа (D66): `FollowUpAnswer` — ровно ключи `status` и `period`;
-  /// `fields` — строки и `null`, без ключей [_reservedKeys]. `Period` клиент
-  /// не отправляет — не поднимается.
-  static AnswerValue? _objectAnswerValue(Map<String, Object?> map) {
-    if (map.length == 2 &&
-        map.containsKey('status') &&
-        map.containsKey('period')) {
-      final status = map['status'];
-      final period = map['period'];
-      if (status is! String) return null;
-      if (period == null) return FollowUpAnswerValue(status: status);
-      // `to_year` `null` — «по сегодня» (D67).
-      if (period is! Map<String, Object?> ||
-          period['from_year'] is! int ||
-          period['to_year'] is! int?) {
-        return null;
-      }
-
-      return FollowUpAnswerValue(
-        status: status,
-        period: YearPeriod.fromJson(period),
-      );
-    }
-
-    if (map.isEmpty ||
-        map.keys.any(_reservedKeys.contains) ||
-        !map.values.every((v) => v == null || v is String)) {
-      return null;
-    }
-
-    return FieldsAnswerValue(Map.unmodifiable(map.cast<String, String?>()));
   }
 
   /// `TurnResult` — `oneOf` с дискриминатором `status`: `need_info`, `ready`

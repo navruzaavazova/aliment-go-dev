@@ -12,7 +12,8 @@ extension TurnInputMapper on TurnInput {
     AnswersTurnInput(:final answers) => CreateTurnRequest.answers(
       answers.map(_answer).toList(growable: false),
     ),
-    UnsupportedTurnInput() || ErasedMessageTurnInput() => throw ArgumentError.value(
+    UnsupportedTurnInput() ||
+    ErasedMessageTurnInput() => throw ArgumentError.value(
       this,
       'input',
       'Ход с неподдерживаемым вводом не запускается',

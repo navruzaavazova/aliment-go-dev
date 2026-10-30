@@ -118,4 +118,58 @@ void main() {
 
     await expectLater(repository.getPlan(caseId: caseId), throwsA(failure));
   });
+
+  group('версия плана — S8 в архиве (D72)', () {
+    void stubVersionFailure(AppFailure failure) => when(
+      () => remote.getPlanVersion(
+        caseId: any(named: 'caseId'),
+        version: any(named: 'version'),
+      ),
+    ).thenThrow(failure);
+
+    test('200 — версия как пришла', () async {
+      when(
+        () => remote.getPlanVersion(
+          caseId: any(named: 'caseId'),
+          version: any(named: 'version'),
+        ),
+      ).thenAnswer((_) async => plan);
+
+      final result = await repository.getPlanVersion(
+        caseId: caseId,
+        version: 2,
+      );
+
+      expect(result.version, 2);
+      verify(() => remote.getPlanVersion(caseId: caseId, version: 2)).called(1);
+    });
+
+    test('404 plan_not_found — PlanNotFoundFailure', () async {
+      stubVersionFailure(
+        const ServerFailure<ServerError>(
+          statusCode: 404,
+          model: ServerError(code: 'plan_not_found', message: 'No plan'),
+        ),
+      );
+
+      await expectLater(
+        repository.getPlanVersion(caseId: caseId, version: 9),
+        throwsA(isA<PlanNotFoundFailure>()),
+      );
+    });
+
+    test('404 case_not_found — CaseNotFoundFailure', () async {
+      stubVersionFailure(
+        const ServerFailure<ServerError>(
+          statusCode: 404,
+          model: ServerError(code: 'case_not_found', message: 'Case not found'),
+        ),
+      );
+
+      await expectLater(
+        repository.getPlanVersion(caseId: caseId, version: 1),
+        throwsA(isA<CaseNotFoundFailure>()),
+      );
+    });
+  });
 }

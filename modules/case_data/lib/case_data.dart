@@ -1,5 +1,5 @@
 /// Домен дела: состояние дела (`facts`) на сервере, его ходы и документы —
-/// эндпоинты `cases`, `turns`, `plan` и `documents` в `proposed`; и то,
+/// эндпоинты `cases`, `turns`, `plan`, `documents` и `history` в `proposed`; и то,
 /// что о делах знает устройство: отметки «открыто» и черновик анкеты (D68).
 ///
 /// Доменный модуль, а не фича (D46): от него зависят анкета, список дел,
@@ -13,11 +13,14 @@ export 'data/service/case_removal_queue_impl.dart';
 export 'di/case_di_module.dart';
 export 'domain/entities/case.dart';
 export 'domain/entities/case_digest.dart';
+export 'domain/entities/case_history_item.dart';
+export 'domain/entities/case_history_page.dart';
 export 'domain/entities/case_patch.dart';
 export 'domain/entities/case_ref.dart';
 export 'domain/entities/case_removal.dart';
 export 'domain/entities/case_status.dart';
 export 'domain/entities/case_summary.dart';
+export 'domain/entities/clarification.dart';
 export 'domain/entities/exit_reason.dart';
 export 'domain/entities/facts_patch.dart';
 export 'domain/entities/last_turn.dart';
@@ -32,6 +35,7 @@ export 'domain/entities/submission_due.dart';
 export 'domain/entities/submission_tab.dart';
 export 'domain/entities/submission_track.dart';
 export 'domain/entities/turn.dart';
+export 'domain/entities/turn_digest.dart';
 export 'domain/entities/turn_failure_code.dart';
 export 'domain/entities/turn_input.dart';
 export 'domain/entities/turn_result.dart';
@@ -50,6 +54,7 @@ export 'domain/failures/template_unavailable_failure.dart';
 export 'domain/failures/turn_in_progress_failure.dart';
 export 'domain/failures/turn_not_cancellable_failure.dart';
 export 'domain/failures/turn_not_found_failure.dart';
+export 'domain/repository_interfaces/case_history_repository.dart';
 export 'domain/repository_interfaces/case_repository.dart';
 export 'domain/repository_interfaces/document_repository.dart';
 export 'domain/repository_interfaces/plan_repository.dart';

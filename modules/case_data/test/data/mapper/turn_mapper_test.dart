@@ -201,10 +201,7 @@ void main() {
     });
 
     test('message: null — текст стёрт (D72), ErasedMessageTurnInput', () {
-      expect(
-        inputOf(const {'message': null}),
-        const ErasedMessageTurnInput(),
-      );
+      expect(inputOf(const {'message': null}), const ErasedMessageTurnInput());
     });
 
     test('ответы группы 2 (D66) — повтор хода разбирает объекты', () {
