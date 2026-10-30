@@ -21,6 +21,7 @@ workspace:
   - modules/plan
   - modules/documents
   - modules/submissions
+  - modules/history
   - modules/intake
   - modules/situation
   - modules/turn

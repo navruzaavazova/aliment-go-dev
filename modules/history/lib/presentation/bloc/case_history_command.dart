@@ -1,0 +1,39 @@
+part of 'case_history_bloc.dart';
+
+sealed class CaseHistoryCommand extends UiCommand {
+  const CaseHistoryCommand();
+}
+
+/// S8 в архиве — прежняя версия плана.
+final class CaseHistoryOpenPlanVersionCommand extends CaseHistoryCommand {
+  const CaseHistoryOpenPlanVersionCommand({
+    required this.version,
+    this.currentVersion,
+    this.currentTurnId,
+  });
+
+  final int version;
+  final int? currentVersion;
+  final String? currentTurnId;
+}
+
+/// Текущая S8 по ходу.
+final class CaseHistoryOpenCurrentPlanCommand extends CaseHistoryCommand {
+  const CaseHistoryOpenCurrentPlanCommand(this.turnId);
+
+  final String turnId;
+}
+
+final class CaseHistoryOpenSubmissionsCommand extends CaseHistoryCommand {
+  const CaseHistoryOpenSubmissionsCommand(this.caseTitle);
+
+  final String caseTitle;
+}
+
+final class CaseHistoryBackCommand extends CaseHistoryCommand {
+  const CaseHistoryBackCommand();
+}
+
+final class CaseHistoryToCasesCommand extends CaseHistoryCommand {
+  const CaseHistoryToCasesCommand();
+}

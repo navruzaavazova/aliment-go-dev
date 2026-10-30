@@ -3365,4 +3365,194 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileDeleted => 'Аккаунт и данные удалены';
+
+  @override
+  String get historyTitle => 'История';
+
+  @override
+  String get historyDraftNote =>
+      'Когда опишете ситуацию, здесь появятся ходы разбора и версии плана.';
+
+  @override
+  String historyDateTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get historyCaseCreated => 'Дело создано';
+
+  @override
+  String get historyTurnFirst => 'Ситуация описана';
+
+  @override
+  String get historyTurnChanged => 'Ситуация изменилась';
+
+  @override
+  String historyTurnClarifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count уточнения',
+      many: '$count уточнений',
+      few: '$count уточнения',
+      one: '$count уточнение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyTurnIndex(String dateTime, int index) {
+    return '$dateTime · ход $index';
+  }
+
+  @override
+  String get historyTurnProcessing => 'Идёт разбор';
+
+  @override
+  String get historyTurnNeedInfo => 'Ждёт ответов';
+
+  @override
+  String get historyTurnStop => 'Нужен юрист';
+
+  @override
+  String get historyTurnTimeout => 'Таймаут';
+
+  @override
+  String get historyTurnFailed => 'Ошибка';
+
+  @override
+  String get historyTurnCancelled => 'Отменён';
+
+  @override
+  String historyClarificationsTitle(int count) {
+    return 'Уточнения · $count';
+  }
+
+  @override
+  String get historyAnswerUnknown => 'Не знаю';
+
+  @override
+  String get historyAnswerWithheld => 'Указано';
+
+  @override
+  String get historyAnswerUnavailable => '—';
+
+  @override
+  String historyAnswerPeriod(String label, int from, int to) {
+    return '$label, $from–$to';
+  }
+
+  @override
+  String historyAnswerPeriodOpen(String label, int from) {
+    return '$label, с $from по сегодня';
+  }
+
+  @override
+  String historyAssumptionNote(int version) {
+    return '«Не знаю» стало допущением в версии $version.';
+  }
+
+  @override
+  String historyPlanTitle(int version) {
+    return 'План · версия $version';
+  }
+
+  @override
+  String historyPlanSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шага',
+      many: '$count шагов',
+      few: '$count шага',
+      one: '$count шаг',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyPlanDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count документа',
+      many: '$count документов',
+      few: '$count документа',
+      one: '$count документ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyPlanMetrics(String steps, String documents) {
+    return '$steps · $documents';
+  }
+
+  @override
+  String get historyPlanCurrent => 'Текущая';
+
+  @override
+  String historySubmissionTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Подано $count документа',
+      many: 'Подано $count документов',
+      few: 'Подано $count документа',
+      one: 'Подан $count документ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historySubmissionInPerson => 'Лично';
+
+  @override
+  String get historySubmissionPost => 'Почтой';
+
+  @override
+  String historyResponseTitle(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'refusal': 'отказ',
+      'formal_reply': 'отписка',
+      'certificate': 'справка',
+      'notice': 'уведомление',
+      'fulfilled': 'выполнено',
+      'other': 'ответ',
+    });
+    return 'Ответ пристава: $_temp0';
+  }
+
+  @override
+  String get historyResponseUnknown => 'Ответ пристава';
+
+  @override
+  String historyResponseAppeal(String date) {
+    return 'жалобу — до $date';
+  }
+
+  @override
+  String get historyOfflineTitle => 'Нет связи';
+
+  @override
+  String get historyOfflineText =>
+      'История откроется, когда интернет вернётся.';
+
+  @override
+  String get historyServerTitle => 'Не удалось загрузить историю';
+
+  @override
+  String get historyServerText => 'Попробуйте ещё раз через минуту.';
+
+  @override
+  String get historyNotFoundTitle => 'Дело не найдено';
+
+  @override
+  String get historyNotFoundText => 'Его удалили или открыли по старой ссылке.';
+
+  @override
+  String get historyNotFoundAction => 'К списку дел';
+
+  @override
+  String get historyMoreFailed => 'Не удалось загрузить ещё';
 }
