@@ -145,9 +145,7 @@ class SettingsRow extends StatelessWidget {
               const SizedBox(width: _gap),
               Text(
                 trailing,
-                style: AlgTypography.row.copyWith(
-                  color: colors.onSurfaceMuted,
-                ),
+                style: AlgTypography.row.copyWith(color: colors.onSurfaceMuted),
               ),
             ],
             if (hasChevron) ...<Widget>[

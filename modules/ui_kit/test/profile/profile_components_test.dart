@@ -23,9 +23,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('аватар аккаунта залит, гостя — контуром', (
-      tester,
-    ) async {
+    testWidgets('аватар аккаунта залит, гостя — контуром', (tester) async {
       await pumpKit(
         tester,
         const Column(

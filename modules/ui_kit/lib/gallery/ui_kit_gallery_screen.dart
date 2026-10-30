@@ -6,6 +6,7 @@ import 'package:ui_kit/gallery/sections/buttons_section.dart';
 import 'package:ui_kit/gallery/sections/cases_section.dart';
 import 'package:ui_kit/gallery/sections/feedback_section.dart';
 import 'package:ui_kit/gallery/sections/form_fields_section.dart';
+import 'package:ui_kit/gallery/sections/history_section.dart';
 import 'package:ui_kit/gallery/sections/inputs_section.dart';
 import 'package:ui_kit/gallery/sections/lists_section.dart';
 import 'package:ui_kit/gallery/sections/navigation_section.dart';
@@ -91,6 +92,7 @@ class _UiKitGalleryScreenState extends State<UiKitGalleryScreen> {
                 CasesSection(),
                 FeedbackSection(),
                 ProfileSection(),
+                HistorySection(),
                 NavigationSection(),
               ],
             ),
