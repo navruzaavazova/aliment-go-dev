@@ -122,7 +122,7 @@ void main() {
       await acceptDisclaimer(tester);
 
       expect(stackOf(router), <String?>[CasesRoute.name, IntakeFlowRoute.name]);
-      expect(intakeStepOf(tester), IntakeStep.parties);
+      expect(intakeStepOf(tester), IntakeStep.status);
     });
 
     testWidgets('повторный запуск — список дел, вход не спрашивается', (

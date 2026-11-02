@@ -73,7 +73,10 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
   }
 
   @override
-  Future<void> save(IntakeDraft draft) => _exclusive(() async {
+  Future<void> save(
+    IntakeDraft draft, {
+    bool replaceCompletedSteps = false,
+  }) => _exclusive(() async {
     final loaded = await _load();
     final unreadable = loaded.unreadable;
 
@@ -94,12 +97,14 @@ class IntakeDraftRepositoryImpl implements IntakeDraftRepository {
       await _write(
         _Envelope(
           install: install,
-          draft: draft.copyWith(
-            completedSteps: {
-              ...?stored?.draft.completedSteps,
-              ...draft.completedSteps,
-            },
-          ),
+          draft: replaceCompletedSteps
+              ? draft
+              : draft.copyWith(
+                  completedSteps: {
+                    ...?stored?.draft.completedSteps,
+                    ...draft.completedSteps,
+                  },
+                ),
           sync: sync.copyWith(
             revision: sync.revision + 1,
             hasPendingChanges: true,

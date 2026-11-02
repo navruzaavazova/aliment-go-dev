@@ -4,7 +4,6 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:intake/data/mapper/facts_patch_mapper.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
-import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/intake_sync_state.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/failures/intake_failure.dart';
@@ -120,8 +119,9 @@ class IntakeSyncServiceImpl
       final (draft, state) = stored;
 
       return LocalIntakeDraft(
-        finished: _isFinished(draft.completedSteps),
-        step: draft.resumeStep.number,
+        finished: _isFinished(draft),
+        step: draft.route.number(draft.resumeStep),
+        stepCount: draft.route.count,
         caseId: state.caseId,
       );
     } on Object catch (error, stackTrace) {
@@ -154,7 +154,7 @@ class IntakeSyncServiceImpl
     if (stored == null) return const StartNewFresh();
 
     final (draft, state) = stored;
-    if (!_isFinished(draft.completedSteps)) return const StartNewContinue();
+    if (!_isFinished(draft)) return const StartNewContinue();
 
     if (state.hasPendingChanges || state.caseId == null) {
       final failure = switch (await sync()) {
@@ -225,9 +225,9 @@ class IntakeSyncServiceImpl
     unawaited(_created.close());
   }
 
-  /// Пройдены все шаги анкеты.
-  static bool _isFinished(Set<IntakeStep> completed) =>
-      completed.containsAll(IntakeStep.values);
+  /// Пройдены все шаги маршрута анкеты (D73).
+  static bool _isFinished(IntakeDraft draft) =>
+      draft.route.isFinished(draft.completedSteps);
 
   /// Отправляет, пока за время запроса появлялось новое. Не ушло —
   /// останавливается: следующий шаг или вход в анкету повторит.

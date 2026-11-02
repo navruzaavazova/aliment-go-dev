@@ -1288,6 +1288,162 @@ abstract class AppLocalizations {
   /// **'Запрашивали помесячный расчёт?'**
   String get intakeEnforcementCalcRequestedQuestion;
 
+  /// Заголовок шага статуса — первый шаг анкеты; название из отзыва клиента 02.11. Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнительное производство'**
+  String get intakeStatusTitle;
+
+  /// Шаг статуса: ссылка на банк данных исполнительных производств, адрес из инструкции клиента (AG-0034).
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить в базе ФССП'**
+  String get intakeStatusFsspLink;
+
+  /// Шаг статуса: «Дальше» без выбора. Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите, что с производством'**
+  String get intakeErrorStatusMissing;
+
+  /// Диалог смены статуса в заполненной анкете. Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить статус производства?'**
+  String get intakeStatusChangeTitle;
+
+  /// Диалог смены статуса: что сотрётся (D47). Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответы, которые к новому статусу не относятся, сотрутся: данные производства, вопросы о должнике и подачи.'**
+  String get intakeStatusChangeText;
+
+  /// Диалог смены статуса: подтверждение. Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить'**
+  String get intakeStatusChangeAction;
+
+  /// Диалог смены статуса: отмена — статус прежний.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get intakeStatusChangeCancel;
+
+  /// Заголовок S4.4 при «Не возбуждено». Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Подача листа'**
+  String get intakeWritDeliveryTitle;
+
+  /// S4.4 «Подача листа», вопрос 1. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы уже направляли исполнительный лист в ОСП?'**
+  String get intakeWritSentQuestion;
+
+  /// S4.4 «Подача листа», вопрос 1: «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Да, направлял(а)'**
+  String get intakeWritSentYes;
+
+  /// S4.4 «Подача листа», вопрос 1: «нет». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет, ещё не направлял(а)'**
+  String get intakeWritSentNo;
+
+  /// S4.4 «Подача листа», вопрос 2 при «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Каким способом направляли?'**
+  String get intakeWritChannelQuestion;
+
+  /// S4.4 «Подача листа», способ: канцелярия. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Лично через канцелярию (под штамп)'**
+  String get intakeWritChannelInPerson;
+
+  /// S4.4 «Подача листа», способ: почта. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Почтой (заказным с уведомлением)'**
+  String get intakeWritChannelPost;
+
+  /// S4.4 «Подача листа», вопрос 3 при «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата получения ваших документов службой судебных приставов'**
+  String get intakeWritReceivedAtQuestion;
+
+  /// S4.4 «Подача листа»: подпись поля даты. Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата получения'**
+  String get intakeWritReceivedAtLabel;
+
+  /// S4.4 «Подача листа» при «нет»: подсказка со ссылкой. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдите ОСП по месту жительства должника на сайте ФССП'**
+  String get intakeWritFindOsp;
+
+  /// S4.4 «Подача листа»: кнопка подсказки — поиск отделов на сайте ФССП. Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти ОСП'**
+  String get intakeWritFindOspAction;
+
+  /// S4.4 при «Окончено», вопрос 2. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'По какому основанию окончено?'**
+  String get intakeClosedReasonQuestion;
+
+  /// S4.4 «Окончено»: основание. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Фактическое исполнение (долг погашен)'**
+  String get intakeClosedReasonActualExecution;
+
+  /// S4.4 «Окончено»: основание. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Исполнительные документы направлены для удержания на работу должника'**
+  String get intakeClosedReasonSentToEmployer;
+
+  /// S4.4 «Окончено»: основание. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Невозможность взыскания (нет имущества)'**
+  String get intakeClosedReasonImpossible;
+
+  /// S4.4 при «Окончено», вопрос 4. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Терялся ли исполнительный лист?'**
+  String get intakeWritLostQuestion;
+
+  /// S4.4 «Окончено»: лист потеряли приставы. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Да, потеряли приставы (при окончании)'**
+  String get intakeWritLostBailiffs;
+
+  /// S4.4 «Окончено»: лист потерял взыскатель. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Да, потерял(а) я'**
+  String get intakeWritLostCreditor;
+
+  /// S4.4 при «Окончено», вопрос 5, чипы «Да · Нет · Не знаю». Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть ли на руках постановление об окончании?'**
+  String get intakeClosingOrderQuestion;
+
   /// Чип ответа «Да» в анкете (S4.4, S4.6).
   ///
   /// In ru, this message translates to:

@@ -271,9 +271,9 @@ Future<void> acceptDisclaimer(WidgetTester tester) async {
 List<String?> stackOf(RootStackRouter router) =>
     router.stack.map((route) => route.name).toList(growable: false);
 
-/// Шаг анкеты на экране — по подзаголовку «Анкета · шаг N из 6»: анкета
-/// одним экраном (D55), шаг живёт в ней, а не в стеке роутов. Анкеты
-/// на экране нет — `null`.
+/// Шаг анкеты на экране — по подзаголовку «Анкета · шаг N из M»: анкета
+/// одним экраном (D55), шаг живёт в ней, а не в стеке роутов. Номер —
+/// по полной ветке «Возбуждено» (D73). Анкеты на экране нет — `null`.
 IntakeStep? intakeStepOf(WidgetTester tester) {
   final subtitle = find.textContaining(RegExp(r'^Анкета · шаг \d из \d$'));
   if (subtitle.evaluate().isEmpty) return null;

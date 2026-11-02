@@ -13,6 +13,7 @@ import 'package:intake/domain/usecases/clear_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/load_catalog_use_case.dart';
 import 'package:intake/domain/usecases/load_document_catalog_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
+import 'package:intake/domain/usecases/save_intake_status_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/save_submissions_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
@@ -25,6 +26,7 @@ import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/region_picker/bloc/region_picker_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
+import 'package:intake/presentation/status/bloc/status_bloc.dart';
 import 'package:intake/presentation/submissions/bloc/submissions_bloc.dart';
 import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 import 'package:reference/reference.dart';
@@ -77,6 +79,12 @@ class IntakeDiModule extends BaseDiModule {
         ),
       )
       ..registerFactory(
+        () => SaveIntakeStatusUseCase(
+          draftRepository: getIt<IntakeDraftRepository>(),
+          syncService: getIt<IntakeSyncService>(),
+        ),
+      )
+      ..registerFactory(
         () => SaveSubmissionsUseCase(
           draftRepository: getIt<IntakeDraftRepository>(),
         ),
@@ -112,6 +120,13 @@ class IntakeDiModule extends BaseDiModule {
           syncDraft: getIt<SyncIntakeDraftUseCase>(),
           syncService: getIt<IntakeSyncService>(),
           session: getIt<IntakeSession>(),
+        ),
+      )
+      ..registerFactory(
+        () => StatusBloc(
+          session: getIt<IntakeSession>(),
+          saveStatus: getIt<SaveIntakeStatusUseCase>(),
+          clock: getIt<Clock>(),
         ),
       )
       ..registerFactory(

@@ -28,6 +28,9 @@ void handleIntakeStepCommand(
       context.read<IntakeFlowBloc>().add(IntakeStepSavedEvent(step));
     case IntakeFinishedCommand():
       context.read<IntakeFlowBloc>().add(const IntakeFinishedEvent());
+    // Диалог шага статуса — через его роутер, у общего обработчика роутера нет.
+    case IntakeConfirmStatusChangeCommand():
+      break;
     case IntakeDraftNotSavedCommand():
       Toast(
         icon: AlgIcons.error,

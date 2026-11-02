@@ -159,6 +159,18 @@ void main() {
         IntakeStep.writ,
       });
     });
+
+    test('смена статуса: набор пишется как есть — сужается (D73)', () async {
+      await repository.save(
+        draft.copyWith(completedSteps: {IntakeStep.status, IntakeStep.debtor}),
+      );
+      await repository.save(
+        draft.copyWith(completedSteps: {IntakeStep.status}),
+        replaceCompletedSteps: true,
+      );
+
+      expect((await repository.read())?.completedSteps, {IntakeStep.status});
+    });
   });
 
   group('markSent', () {

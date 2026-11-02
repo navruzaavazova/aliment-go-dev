@@ -43,7 +43,8 @@ class _CreateMarkFailingRepository implements IntakeDraftRepository {
       _inner.readForSync(strict: strict);
 
   @override
-  Future<void> save(IntakeDraft draft) => _inner.save(draft);
+  Future<void> save(IntakeDraft draft, {bool replaceCompletedSteps = false}) =>
+      _inner.save(draft, replaceCompletedSteps: replaceCompletedSteps);
 
   @override
   Future<void> markCreateSent({required String idempotencyKey}) async =>
@@ -784,14 +785,15 @@ void main() {
       completedSteps: IntakeStep.values.toSet(),
     );
 
-    test('status — шаг 1–6 по resumeStep, S4.6 пятым (D69)', () async {
+    test('status — шаг 1–7 по resumeStep, статус первым (D69, D73)', () async {
       const numbers = {
-        IntakeStep.parties: 1,
-        IntakeStep.children: 2,
-        IntakeStep.writ: 3,
-        IntakeStep.enforcement: 4,
-        IntakeStep.debtor: 5,
-        IntakeStep.submissions: 6,
+        IntakeStep.status: 1,
+        IntakeStep.parties: 2,
+        IntakeStep.children: 3,
+        IntakeStep.writ: 4,
+        IntakeStep.enforcement: 5,
+        IntakeStep.debtor: 6,
+        IntakeStep.submissions: 7,
       };
 
       for (final MapEntry(key: step, value: number) in numbers.entries) {
@@ -810,6 +812,34 @@ void main() {
         await draftRepository.clear();
       }
     });
+
+    test(
+      'status — короткая ветка: пять шагов, закончена после S4.4 (D73)',
+      () async {
+        await draftRepository.save(
+          const IntakeDraft(
+            step: IntakeStep.enforcement,
+            completedSteps: {
+              IntakeStep.status,
+              IntakeStep.parties,
+              IntakeStep.children,
+              IntakeStep.writ,
+              IntakeStep.enforcement,
+            },
+            enforcement: EnforcementDraft(
+              status: EnforcementStatus.notOpened,
+              debtAmount: 1000,
+              region: '77',
+            ),
+          ),
+        );
+
+        expect(
+          await service.status(),
+          const LocalIntakeDraft(finished: true, step: 5, stepCount: 5),
+        );
+      },
+    );
 
     test('forget — черновик удалённого дела стёрт (AG-0031)', () async {
       whenCreate().thenAnswer((_) async => caseWith(caseId));
@@ -870,8 +900,8 @@ void main() {
 
       expect(
         await service.status(),
-        // Без суммы долга анкета открылась бы на S4.4 — шаг 4.
-        const LocalIntakeDraft(finished: true, step: 4, caseId: caseId),
+        // Без суммы долга анкета открылась бы на S4.4 — шаг 5.
+        const LocalIntakeDraft(finished: true, step: 5, caseId: caseId),
       );
     });
 

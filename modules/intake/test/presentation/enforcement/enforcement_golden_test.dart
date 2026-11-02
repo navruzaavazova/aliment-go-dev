@@ -58,7 +58,8 @@ void main() {
   ) async {
     await harness.pumpEnforcement(
       tester,
-      surfaceSize: tall,
+      // Вопросы окончания ниже долга — шагу нужна поверхность выше.
+      surfaceSize: const Size(402, 2500),
       draft: IntakeDraft(
         enforcement: EnforcementDraft(
           status: EnforcementStatus.closed,
@@ -77,6 +78,9 @@ void main() {
           debtPeriodTo: DateTime(2026, 4, 30),
           hasCalcOrder: YesNoUnknown.no,
           calcRequested: YesNoUnknown.no,
+          closedReason: ClosedReason.sentToEmployer,
+          writLost: WritLost.bailiffs,
+          closingOrderOnHand: YesNoUnknown.yes,
         ),
       ),
     );
@@ -85,7 +89,7 @@ void main() {
   });
 
   testWidgets(
-    'не возбуждено · регион не выбран — плашка без кнопки · «не знаю»',
+    'подача листа «нет» · поиск ОСП · регион не выбран — плашка без кнопки',
     (tester) async {
       await harness.pumpEnforcement(
         tester,
@@ -93,9 +97,9 @@ void main() {
         draft: const IntakeDraft(
           enforcement: EnforcementDraft(
             status: EnforcementStatus.notOpened,
+            writSent: false,
             debtAmount: 50000,
             debtApproximate: true,
-            hasCalcOrder: YesNoUnknown.unknown,
           ),
         ),
       );
@@ -103,6 +107,28 @@ void main() {
       await expectGolden('not_opened');
     },
   );
+
+  testWidgets('подача листа «да» · способ и дата получения (D73)', (
+    tester,
+  ) async {
+    await harness.pumpEnforcement(
+      tester,
+      surfaceSize: tall,
+      draft: IntakeDraft(
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: true,
+          writChannel: SubmissionChannel.inPerson,
+          writReceivedAt: DateTime(2026, 9, 14),
+          region: '78',
+          ospName: 'Василеостровский РОСП',
+          debtAmount: 120000,
+        ),
+      ),
+    );
+
+    await expectGolden('not_opened_sent');
+  });
 
   testWidgets('без региона и суммы после «Дальше» — ошибки у полей (D67)', (
     tester,
@@ -115,7 +141,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Дальше'));
+    await tester.tap(find.text('К описанию ситуации'));
     await tester.pumpAndSettle();
 
     await expectGolden('required');

@@ -49,7 +49,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(stackOf(router), <String?>[CasesRoute.name, IntakeFlowRoute.name]);
-      expect(intakeStepOf(tester), IntakeStep.parties);
+      expect(intakeStepOf(tester), IntakeStep.status);
     });
 
     testWidgets('ход без сессии — гвард разворачивает на вход', (tester) async {
@@ -241,7 +241,7 @@ void main() {
       resendAfter: const Duration(seconds: 42),
     );
 
-    testWidgets('S1.1 → S1.2 → S1.3 → S1.4 → S4.1', (tester) async {
+    testWidgets('S1.1 → S1.2 → S1.3 → S1.4 → анкета с шага статуса', (tester) async {
       // Гость пошёл во вход с S2 — дальше регистрация.
       stubSession(tokensService, isLive: false);
 
@@ -286,7 +286,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(stackOf(router), <String?>[CasesRoute.name, IntakeFlowRoute.name]);
       // Черновика нет — анкета открылась на первом шаге.
-      expect(intakeStepOf(tester), IntakeStep.parties);
+      expect(intakeStepOf(tester), IntakeStep.status);
     });
 
     testWidgets('«Назад» с S1.3 возвращает на регистрацию', (tester) async {

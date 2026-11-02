@@ -71,9 +71,12 @@ void main() {
       debtPeriodToToday: true,
       hasCalcOrder: YesNoUnknown.no,
       calcRequested: YesNoUnknown.yes,
+      closedReason: ClosedReason.impossible,
+      writLost: WritLost.no,
+      closingOrderOnHand: YesNoUnknown.yes,
     );
 
-    test('не возбуждено — остаются только ОСП и долг', () {
+    test('не возбуждено — ОСП и долг без постановления о расчёте (D73)', () {
       final enforcement = filled.withStatus(EnforcementStatus.notOpened);
 
       expect(enforcement.number, isNull);
@@ -85,20 +88,27 @@ void main() {
       expect(enforcement.ospAddress, 'Москва, ул. Садовая, 3');
       expect(enforcement.debtAmount, 450000);
       expect(enforcement.debtApproximate, isTrue);
-      expect(enforcement.hasCalcOrder, YesNoUnknown.no);
+      expect(enforcement.hasCalcOrder, isNull);
+      expect(enforcement.closedReason, isNull);
+      expect(enforcement.writLost, isNull);
+      expect(enforcement.closingOrderOnHand, isNull);
       expect(enforcement.inFsspDatabase, isNull);
       expect(enforcement.region, '77');
       expect(
         enforcement.debtPeriod,
         Period(from: DateTime.parse('2023-01-01')),
       );
-      expect(enforcement.calcRequested, YesNoUnknown.yes);
+      expect(enforcement.calcRequested, isNull);
     });
 
-    test('возбуждено — всё, кроме даты окончания', () {
+    test('возбуждено — всё, кроме даты и вопросов окончания', () {
       final enforcement = filled.withStatus(EnforcementStatus.active);
 
       expect(enforcement.closedAt, isNull);
+      expect(enforcement.closedReason, isNull);
+      expect(enforcement.writLost, isNull);
+      expect(enforcement.closingOrderOnHand, isNull);
+      expect(enforcement.calcRequested, YesNoUnknown.yes);
       expect(enforcement.number, '12345/24/77001-ИП');
       expect(enforcement.bailiffName, 'Сидоров С. С.');
       expect(enforcement.ospHeadName, const FieldFilled('Петров П. П.'));
@@ -107,6 +117,44 @@ void main() {
 
     test('окончено — ничего не стирается', () {
       expect(filled.withStatus(EnforcementStatus.closed), filled);
+    });
+
+    test('«Подача листа» — только при «не возбуждено» (D73)', () {
+      final sent = EnforcementDraft(
+        status: EnforcementStatus.notOpened,
+        writSent: true,
+        writChannel: SubmissionChannel.inPerson,
+        writReceivedAt: DateTime.parse('2026-10-20'),
+      );
+
+      expect(sent.withStatus(EnforcementStatus.notOpened), sent);
+      for (final status in [
+        EnforcementStatus.active,
+        EnforcementStatus.closed,
+      ]) {
+        final enforcement = sent.withStatus(status);
+
+        expect(enforcement.writSent, isNull);
+        expect(enforcement.writChannel, isNull);
+        expect(enforcement.writReceivedAt, isNull);
+      }
+    });
+
+    test('лист не направляли — способ и дата стираются', () {
+      final sent = EnforcementDraft(
+        status: EnforcementStatus.notOpened,
+        writSent: true,
+        writChannel: SubmissionChannel.post,
+        writReceivedAt: DateTime.parse('2026-10-20'),
+      );
+
+      for (final isSent in [false, null]) {
+        final enforcement = sent.withWritSent(isSent: isSent);
+
+        expect(enforcement.writSent, isSent);
+        expect(enforcement.writChannel, isNull);
+        expect(enforcement.writReceivedAt, isNull);
+      }
     });
 
     test('статус из данных «unknown» поля не трогает', () {

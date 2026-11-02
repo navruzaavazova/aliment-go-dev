@@ -26,30 +26,37 @@ enum IntakeStepDirection {
 /// Что делает липкая кнопка оболочки. Подпись — ARB, выбирает её вид:
 /// в блоке строк нет.
 enum IntakeAction {
-  /// «Дальше» — S4.1–S4.4 и S4.6.
+  /// «Дальше» — шаг статуса, S4.1–S4.4 и S4.6.
   next,
 
   /// «Ничего не подавали — к ситуации» — S4.5 без подач.
   toSituationEmpty,
 
-  /// «К описанию ситуации» — S4.5 с подачами. Списка подач ещё нет —
-  /// подпись включится с ним.
+  /// «К описанию ситуации» — S4.5 с подачами и S4.4 последним шагом
+  /// ветки «не возбуждено» или «окончено» (D73).
   toSituation;
 
   /// Кнопка шага, пока тело не сообщило своё.
-  static IntakeAction of(IntakeStep step) => step == IntakeStep.submissions
-      ? IntakeAction.toSituationEmpty
-      : IntakeAction.next;
+  static IntakeAction of(IntakeStep step, IntakeRoute route) => switch (step) {
+    IntakeStep.submissions => IntakeAction.toSituationEmpty,
+    _ when step == route.last => IntakeAction.toSituation,
+    _ => IntakeAction.next,
+  };
 }
 
-/// Состояние анкеты: какой шаг открыт, откуда он пришёл и что с кнопкой.
+/// Состояние анкеты: какой шаг открыт, откуда он пришёл, по какому
+/// маршруту идёт анкета и что с кнопкой.
+///
+/// Маршрут — по статусу производства последнего сохранённого черновика
+/// (D73): он меняется, когда сохранён шаг статуса.
 ///
 /// Шапку, прогресс и кнопку рисует оболочка по этому состоянию; тело шага —
 /// экран шага со своим блоком.
 class IntakeFlowState extends Equatable {
   const IntakeFlowState({
     this.status = IntakeFlowStatus.opening,
-    this.step = IntakeStep.parties,
+    this.step = IntakeStep.status,
+    this.enforcementStatus,
     this.direction = IntakeStepDirection.none,
     this.chrome = const IntakeStepChrome(),
     this.visit = 0,
@@ -57,6 +64,10 @@ class IntakeFlowState extends Equatable {
 
   final IntakeFlowStatus status;
   final IntakeStep step;
+
+  /// Статус производства черновика — от него маршрут и заголовок S4.4.
+  final EnforcementStatus? enforcementStatus;
+
   final IntakeStepDirection direction;
   final IntakeStepChrome chrome;
 
@@ -65,16 +76,22 @@ class IntakeFlowState extends Equatable {
   /// и «Дальше» тело того же шага может ещё уезжать, пока приходит новое.
   final int visit;
 
+  IntakeRoute get route => IntakeRoute.of(enforcementStatus);
+
   /// Другой шаг: кнопка — по умолчанию нового шага, пока его тело
-  /// не сообщит своё.
-  IntakeFlowState moveTo(IntakeStep next, IntakeStepDirection direction) =>
-      IntakeFlowState(
-        status: status,
-        step: next,
-        direction: direction,
-        chrome: IntakeStepChrome.of(next),
-        visit: visit + 1,
-      );
+  /// не сообщит своё. [enforcementStatus] — статус сохранённого черновика.
+  IntakeFlowState moveTo(
+    IntakeStep next,
+    IntakeStepDirection direction, {
+    required EnforcementStatus? enforcementStatus,
+  }) => IntakeFlowState(
+    status: status,
+    step: next,
+    enforcementStatus: enforcementStatus,
+    direction: direction,
+    chrome: IntakeStepChrome.of(next, IntakeRoute.of(enforcementStatus)),
+    visit: visit + 1,
+  );
 
   IntakeFlowState copyWith({
     IntakeFlowStatus? status,
@@ -82,13 +99,21 @@ class IntakeFlowState extends Equatable {
   }) => IntakeFlowState(
     status: status ?? this.status,
     step: step,
+    enforcementStatus: enforcementStatus,
     direction: direction,
     chrome: chrome ?? this.chrome,
     visit: visit,
   );
 
   @override
-  List<Object?> get props => <Object?>[status, step, direction, chrome, visit];
+  List<Object?> get props => <Object?>[
+    status,
+    step,
+    enforcementStatus,
+    direction,
+    chrome,
+    visit,
+  ];
 }
 
 /// Липкая кнопка оболочки — её состояние сообщает тело шага: сохранение
@@ -100,7 +125,8 @@ class IntakeStepChrome extends Equatable {
   });
 
   /// Кнопка шага, пока тело не сообщило своё.
-  IntakeStepChrome.of(IntakeStep step) : this(action: IntakeAction.of(step));
+  IntakeStepChrome.of(IntakeStep step, IntakeRoute route)
+    : this(action: IntakeAction.of(step, route));
 
   /// Черновик пишется: кнопка крутится и не нажимается, «назад» ждёт.
   final bool isSaving;

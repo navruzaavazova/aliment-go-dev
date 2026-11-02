@@ -702,6 +702,92 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запрашивали помесячный расчёт?';
 
   @override
+  String get intakeStatusTitle => 'Исполнительное производство';
+
+  @override
+  String get intakeStatusFsspLink => 'Проверить в базе ФССП';
+
+  @override
+  String get intakeErrorStatusMissing => 'Выберите, что с производством';
+
+  @override
+  String get intakeStatusChangeTitle => 'Сменить статус производства?';
+
+  @override
+  String get intakeStatusChangeText =>
+      'Ответы, которые к новому статусу не относятся, сотрутся: данные производства, вопросы о должнике и подачи.';
+
+  @override
+  String get intakeStatusChangeAction => 'Сменить';
+
+  @override
+  String get intakeStatusChangeCancel => 'Отмена';
+
+  @override
+  String get intakeWritDeliveryTitle => 'Подача листа';
+
+  @override
+  String get intakeWritSentQuestion =>
+      'Вы уже направляли исполнительный лист в ОСП?';
+
+  @override
+  String get intakeWritSentYes => 'Да, направлял(а)';
+
+  @override
+  String get intakeWritSentNo => 'Нет, ещё не направлял(а)';
+
+  @override
+  String get intakeWritChannelQuestion => 'Каким способом направляли?';
+
+  @override
+  String get intakeWritChannelInPerson => 'Лично через канцелярию (под штамп)';
+
+  @override
+  String get intakeWritChannelPost => 'Почтой (заказным с уведомлением)';
+
+  @override
+  String get intakeWritReceivedAtQuestion =>
+      'Дата получения ваших документов службой судебных приставов';
+
+  @override
+  String get intakeWritReceivedAtLabel => 'Дата получения';
+
+  @override
+  String get intakeWritFindOsp =>
+      'Найдите ОСП по месту жительства должника на сайте ФССП';
+
+  @override
+  String get intakeWritFindOspAction => 'Найти ОСП';
+
+  @override
+  String get intakeClosedReasonQuestion => 'По какому основанию окончено?';
+
+  @override
+  String get intakeClosedReasonActualExecution =>
+      'Фактическое исполнение (долг погашен)';
+
+  @override
+  String get intakeClosedReasonSentToEmployer =>
+      'Исполнительные документы направлены для удержания на работу должника';
+
+  @override
+  String get intakeClosedReasonImpossible =>
+      'Невозможность взыскания (нет имущества)';
+
+  @override
+  String get intakeWritLostQuestion => 'Терялся ли исполнительный лист?';
+
+  @override
+  String get intakeWritLostBailiffs => 'Да, потеряли приставы (при окончании)';
+
+  @override
+  String get intakeWritLostCreditor => 'Да, потерял(а) я';
+
+  @override
+  String get intakeClosingOrderQuestion =>
+      'Есть ли на руках постановление об окончании?';
+
+  @override
   String get intakeAnswerYes => 'Да';
 
   @override

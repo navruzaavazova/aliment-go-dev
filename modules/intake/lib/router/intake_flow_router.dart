@@ -31,6 +31,10 @@ abstract interface class IntakeFlowRouter {
     SubmissionFormArgs args,
   );
 
+  /// Смена статуса на шаге 1 заполненной анкеты — диалог
+  /// (`IntakeDialogs.confirmStatusChange`). `true` — подтвердили.
+  Future<bool> confirmStatusChange(BuildContext context);
+
   /// Поле «Регион» на S4.4: выбор субъекта РФ поверх анкеты, [currentCode]
   /// отмечен. Код выбранного; `null` — ушли «назад», выбор не менялся.
   Future<String?> pickRegion(BuildContext context, {String? currentCode});

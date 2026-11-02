@@ -892,6 +892,110 @@
   "@intakeEnforcementCalcRequestedQuestion": {
     "description": "S4.4: зависимый вопрос при «есть постановление о расчёте» = «Нет» или «Не знаю», чипы «Да · Нет» — формулировка клиента (группа 1, №6)."
   },
+  "intakeStatusTitle": "Исполнительное производство",
+  "@intakeStatusTitle": {
+    "description": "Заголовок шага статуса — первый шаг анкеты; название из отзыва клиента 02.11. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusFsspLink": "Проверить в базе ФССП",
+  "@intakeStatusFsspLink": {
+    "description": "Шаг статуса: ссылка на банк данных исполнительных производств, адрес из инструкции клиента (AG-0034)."
+  },
+  "intakeErrorStatusMissing": "Выберите, что с производством",
+  "@intakeErrorStatusMissing": {
+    "description": "Шаг статуса: «Дальше» без выбора. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusChangeTitle": "Сменить статус производства?",
+  "@intakeStatusChangeTitle": {
+    "description": "Диалог смены статуса в заполненной анкете. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusChangeText": "Ответы, которые к новому статусу не относятся, сотрутся: данные производства, вопросы о должнике и подачи.",
+  "@intakeStatusChangeText": {
+    "description": "Диалог смены статуса: что сотрётся (D47). Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusChangeAction": "Сменить",
+  "@intakeStatusChangeAction": {
+    "description": "Диалог смены статуса: подтверждение. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusChangeCancel": "Отмена",
+  "@intakeStatusChangeCancel": {
+    "description": "Диалог смены статуса: отмена — статус прежний."
+  },
+  "intakeWritDeliveryTitle": "Подача листа",
+  "@intakeWritDeliveryTitle": {
+    "description": "Заголовок S4.4 при «Не возбуждено». Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeWritSentQuestion": "Вы уже направляли исполнительный лист в ОСП?",
+  "@intakeWritSentQuestion": {
+    "description": "S4.4 «Подача листа», вопрос 1. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritSentYes": "Да, направлял(а)",
+  "@intakeWritSentYes": {
+    "description": "S4.4 «Подача листа», вопрос 1: «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritSentNo": "Нет, ещё не направлял(а)",
+  "@intakeWritSentNo": {
+    "description": "S4.4 «Подача листа», вопрос 1: «нет». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritChannelQuestion": "Каким способом направляли?",
+  "@intakeWritChannelQuestion": {
+    "description": "S4.4 «Подача листа», вопрос 2 при «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritChannelInPerson": "Лично через канцелярию (под штамп)",
+  "@intakeWritChannelInPerson": {
+    "description": "S4.4 «Подача листа», способ: канцелярия. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritChannelPost": "Почтой (заказным с уведомлением)",
+  "@intakeWritChannelPost": {
+    "description": "S4.4 «Подача листа», способ: почта. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritReceivedAtQuestion": "Дата получения ваших документов службой судебных приставов",
+  "@intakeWritReceivedAtQuestion": {
+    "description": "S4.4 «Подача листа», вопрос 3 при «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritReceivedAtLabel": "Дата получения",
+  "@intakeWritReceivedAtLabel": {
+    "description": "S4.4 «Подача листа»: подпись поля даты. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeWritFindOsp": "Найдите ОСП по месту жительства должника на сайте ФССП",
+  "@intakeWritFindOsp": {
+    "description": "S4.4 «Подача листа» при «нет»: подсказка со ссылкой. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritFindOspAction": "Найти ОСП",
+  "@intakeWritFindOspAction": {
+    "description": "S4.4 «Подача листа»: кнопка подсказки — поиск отделов на сайте ФССП. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeClosedReasonQuestion": "По какому основанию окончено?",
+  "@intakeClosedReasonQuestion": {
+    "description": "S4.4 при «Окончено», вопрос 2. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeClosedReasonActualExecution": "Фактическое исполнение (долг погашен)",
+  "@intakeClosedReasonActualExecution": {
+    "description": "S4.4 «Окончено»: основание. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeClosedReasonSentToEmployer": "Исполнительные документы направлены для удержания на работу должника",
+  "@intakeClosedReasonSentToEmployer": {
+    "description": "S4.4 «Окончено»: основание. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeClosedReasonImpossible": "Невозможность взыскания (нет имущества)",
+  "@intakeClosedReasonImpossible": {
+    "description": "S4.4 «Окончено»: основание. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeWritLostQuestion": "Терялся ли исполнительный лист?",
+  "@intakeWritLostQuestion": {
+    "description": "S4.4 при «Окончено», вопрос 4. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeWritLostBailiffs": "Да, потеряли приставы (при окончании)",
+  "@intakeWritLostBailiffs": {
+    "description": "S4.4 «Окончено»: лист потеряли приставы. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeWritLostCreditor": "Да, потерял(а) я",
+  "@intakeWritLostCreditor": {
+    "description": "S4.4 «Окончено»: лист потерял взыскатель. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeClosingOrderQuestion": "Есть ли на руках постановление об окончании?",
+  "@intakeClosingOrderQuestion": {
+    "description": "S4.4 при «Окончено», вопрос 5, чипы «Да · Нет · Не знаю». Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
   "intakeAnswerYes": "Да",
   "@intakeAnswerYes": {
     "description": "Чип ответа «Да» в анкете (S4.4, S4.6)."

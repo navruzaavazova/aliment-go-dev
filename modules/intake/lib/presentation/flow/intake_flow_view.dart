@@ -14,13 +14,14 @@ import 'package:intake/presentation/flow/intake_motion.dart';
 import 'package:intake/presentation/flow/intake_step_title.dart';
 import 'package:intake/presentation/parties/parties_screen.dart';
 import 'package:intake/presentation/shared/intake_step_activity.dart';
+import 'package:intake/presentation/status/status_screen.dart';
 import 'package:intake/presentation/submissions/submissions_screen.dart';
 import 'package:intake/presentation/writ/writ_screen.dart';
 import 'package:intake/router/intake_flow_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// Оболочка анкеты (SPEC §3, D55): `ScreenHeader back` с прогрессом
-/// и «Анкета · шаг N из 6», тело шага, липкая панель с одной кнопкой
+/// и «Анкета · шаг N из M» по маршруту статуса (D73), тело шага, липкая панель с одной кнопкой
 /// `primaryGlow lg54`.
 ///
 /// Шапка и панель при смене шага не пересоздаются и не двигаются: меняются
@@ -95,11 +96,12 @@ class _Shell extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.locale;
     final step = state.step;
+    final route = state.route;
 
-    // С S4.1 «назад» закрывает анкету — пусть уходит сам роут; с остальных
+    // С первого шага «назад» закрывает анкету — пусть уходит сам роут; с остальных
     // шагов роут остаётся, «назад» ведёт на предыдущий шаг.
     return PopScope<Object?>(
-      canPop: step.previous == null,
+      canPop: route.previous(step) == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _add(context, const IntakeBackRequestedEvent());
       },
@@ -110,12 +112,12 @@ class _Shell extends StatelessWidget {
             SafeArea(
               bottom: false,
               child: ScreenHeader(
-                title: step.titleOf(locale),
+                title: step.titleOf(locale, status: state.enforcementStatus),
                 subtitle: locale.intakeStepSubtitle(
-                  step.number,
-                  IntakeStep.count,
+                  route.number(step),
+                  route.count,
                 ),
-                progress: step.progress,
+                progress: route.progress(step),
                 onLeadingTap: () =>
                     _add(context, const IntakeBackRequestedEvent()),
               ),
@@ -226,6 +228,7 @@ class _StepBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (step) {
+    IntakeStep.status => StatusScreen(router: router, module: module),
     IntakeStep.parties => PartiesScreen(module: module),
     IntakeStep.children => ChildrenScreen(module: module),
     IntakeStep.writ => WritScreen(module: module),

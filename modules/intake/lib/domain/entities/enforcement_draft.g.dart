@@ -51,6 +51,30 @@ EnforcementDraft _$EnforcementDraftFromJson(
     json['calc_requested'],
     unknownValue: YesNoUnknown.unknown,
   ),
+  writSent: json['writ_sent'] as bool?,
+  writChannel: $enumDecodeNullable(
+    _$SubmissionChannelEnumMap,
+    json['writ_channel'],
+    unknownValue: SubmissionChannel.unknown,
+  ),
+  writReceivedAt: const DateOnlyNullableJson().fromJson(
+    json['writ_received_at'] as String?,
+  ),
+  closedReason: $enumDecodeNullable(
+    _$ClosedReasonEnumMap,
+    json['closed_reason'],
+    unknownValue: ClosedReason.unknown,
+  ),
+  writLost: $enumDecodeNullable(
+    _$WritLostEnumMap,
+    json['writ_lost'],
+    unknownValue: WritLost.unknown,
+  ),
+  closingOrderOnHand: $enumDecodeNullable(
+    _$YesNoUnknownEnumMap,
+    json['closing_order_on_hand'],
+    unknownValue: YesNoUnknown.unknown,
+  ),
 );
 
 Map<String, dynamic> _$EnforcementDraftToJson(
@@ -76,6 +100,14 @@ Map<String, dynamic> _$EnforcementDraftToJson(
   'has_calc_order': _$YesNoUnknownEnumMap[instance.hasCalcOrder],
   'calc_date': const DateOnlyNullableJson().toJson(instance.calcDate),
   'calc_requested': _$YesNoUnknownEnumMap[instance.calcRequested],
+  'writ_sent': instance.writSent,
+  'writ_channel': _$SubmissionChannelEnumMap[instance.writChannel],
+  'writ_received_at': const DateOnlyNullableJson().toJson(
+    instance.writReceivedAt,
+  ),
+  'closed_reason': _$ClosedReasonEnumMap[instance.closedReason],
+  'writ_lost': _$WritLostEnumMap[instance.writLost],
+  'closing_order_on_hand': _$YesNoUnknownEnumMap[instance.closingOrderOnHand],
 };
 
 const _$EnforcementStatusEnumMap = {
@@ -89,4 +121,24 @@ const _$YesNoUnknownEnumMap = {
   YesNoUnknown.yes: 'yes',
   YesNoUnknown.no: 'no',
   YesNoUnknown.unknown: 'unknown',
+};
+
+const _$SubmissionChannelEnumMap = {
+  SubmissionChannel.inPerson: 'in_person',
+  SubmissionChannel.post: 'post',
+  SubmissionChannel.unknown: 'unknown',
+};
+
+const _$ClosedReasonEnumMap = {
+  ClosedReason.actualExecution: 'actual_execution',
+  ClosedReason.sentToEmployer: 'sent_to_employer',
+  ClosedReason.impossible: 'impossible',
+  ClosedReason.unknown: 'unknown',
+};
+
+const _$WritLostEnumMap = {
+  WritLost.bailiffs: 'bailiffs',
+  WritLost.creditor: 'creditor',
+  WritLost.no: 'no',
+  WritLost.unknown: 'unknown',
 };

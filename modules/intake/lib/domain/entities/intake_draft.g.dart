@@ -11,9 +11,9 @@ IntakeDraft _$IntakeDraftFromJson(Map<String, dynamic> json) => IntakeDraft(
       $enumDecodeNullable(
         _$IntakeStepEnumMap,
         json['step'],
-        unknownValue: IntakeStep.parties,
+        unknownValue: IntakeStep.status,
       ) ??
-      IntakeStep.parties,
+      IntakeStep.status,
   completedSteps:
       (json['completed_steps'] as List<dynamic>?)
           ?.map((e) => $enumDecode(_$IntakeStepEnumMap, e))
@@ -58,6 +58,7 @@ Map<String, dynamic> _$IntakeDraftToJson(IntakeDraft instance) =>
     };
 
 const _$IntakeStepEnumMap = {
+  IntakeStep.status: 'status',
   IntakeStep.parties: 'parties',
   IntakeStep.children: 'children',
   IntakeStep.writ: 'writ',

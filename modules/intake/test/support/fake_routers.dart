@@ -30,6 +30,18 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
   @override
   void leaveToCases(BuildContext context) => leaveCalls++;
 
+  /// Ответ на следующий диалог смены статуса.
+  bool nextStatusChangeAnswer = true;
+
+  int statusChangeAsked = 0;
+
+  @override
+  Future<bool> confirmStatusChange(BuildContext context) async {
+    statusChangeAsked++;
+
+    return nextStatusChangeAnswer;
+  }
+
   /// Итог следующей формы подачи; `null` — «назад».
   SubmissionFormResult? nextFormResult;
 

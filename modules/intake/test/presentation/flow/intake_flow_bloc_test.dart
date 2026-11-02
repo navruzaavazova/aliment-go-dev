@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
@@ -21,10 +23,18 @@ void main() {
 
   const stored = IntakeDraft(
     step: IntakeStep.writ,
-    completedSteps: {IntakeStep.parties, IntakeStep.children},
+    completedSteps: {
+      IntakeStep.status,
+      IntakeStep.parties,
+      IntakeStep.children,
+    },
     parties: PartiesDraft(creditorFullName: 'Иванова Мария Сергеевна'),
     // Сумма долга и регион обязательны: без них вход дальше S4.4 не пустит.
-    enforcement: EnforcementDraft(debtAmount: 320000, region: '77'),
+    enforcement: EnforcementDraft(
+      status: EnforcementStatus.active,
+      debtAmount: 320000,
+      region: '77',
+    ),
   );
 
   setUpAll(() => registerFallbackValue(const EmptyUseCaseParams()));
@@ -76,7 +86,8 @@ void main() {
         IntakeFlowState(
           status: IntakeFlowStatus.opened,
           step: IntakeStep.writ,
-          chrome: IntakeStepChrome.of(IntakeStep.writ),
+          enforcementStatus: EnforcementStatus.active,
+          chrome: IntakeStepChrome.of(IntakeStep.writ, IntakeRoute.full),
           visit: 1,
         ),
       ],
@@ -113,7 +124,7 @@ void main() {
     stubDraft(
       const IntakeDraft(
         step: IntakeStep.submissions,
-        completedSteps: {IntakeStep.enforcement},
+        completedSteps: {IntakeStep.status, IntakeStep.enforcement},
       ),
     );
     final bloc = build()..add(const IntakeFlowStartedEvent());
@@ -216,17 +227,74 @@ void main() {
       await bloc.close();
     });
 
-    test('«назад» с S4.1 — выход, шаг не меняется', () async {
-      final bloc = await openedOn(IntakeStep.parties);
+    test('«назад» с шага статуса — выход, шаг не меняется', () async {
+      final bloc = await openedOn(IntakeStep.status);
       final commands = recordCommands(bloc);
 
       bloc.add(const IntakeBackRequestedEvent());
       await pumpEventQueue();
 
       expect(commands, <Matcher>[isA<IntakeLeaveCommand>()]);
-      expect(bloc.state.step, IntakeStep.parties);
+      expect(bloc.state.step, IntakeStep.status);
       await bloc.close();
     });
+
+    test('«назад» с S4.1 — шаг статуса (D73)', () async {
+      final bloc = await openedOn(IntakeStep.parties);
+
+      bloc.add(const IntakeBackRequestedEvent());
+      await pumpEventQueue();
+
+      expect(bloc.state.step, IntakeStep.status);
+      await bloc.close();
+    });
+
+    test(
+      'короткая ветка: S4.4 последний — кнопка «к ситуации», после — S5',
+      () async {
+        stubDraft(
+          stored.copyWith(
+            step: IntakeStep.enforcement,
+            enforcement: const EnforcementDraft(
+              status: EnforcementStatus.closed,
+              debtAmount: 0,
+              region: '77',
+            ),
+          ),
+        );
+        final bloc = build()..add(const IntakeFlowStartedEvent());
+        await pumpEventQueue();
+        final commands = recordCommands(bloc);
+
+        expect(bloc.state.route.count, 5);
+        expect(bloc.state.chrome.action, IntakeAction.toSituation);
+
+        bloc.add(const IntakeStepSavedEvent(IntakeStep.enforcement));
+        await pumpEventQueue();
+
+        expect(commands, <Matcher>[isA<IntakeOpenSituationCommand>()]);
+        expect(bloc.state.step, IntakeStep.enforcement);
+        await bloc.close();
+      },
+    );
+
+    test(
+      'шаг статуса сменил ветку — следующий шаг по новому маршруту',
+      () async {
+        final bloc = await openedOn(IntakeStep.status);
+        session.draft = session.draft.withStatusChanged(
+          EnforcementStatus.notOpened,
+        );
+
+        bloc.add(const IntakeStepSavedEvent(IntakeStep.status));
+        await pumpEventQueue();
+
+        expect(bloc.state.step, IntakeStep.parties);
+        expect(bloc.state.enforcementStatus, EnforcementStatus.notOpened);
+        expect(bloc.state.route.count, 5);
+        await bloc.close();
+      },
+    );
 
     test('анкета пройдена — к ситуации', () async {
       final bloc = await openedOn(IntakeStep.submissions);

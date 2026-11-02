@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/debtor_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/presentation/debtor/debtor_form.dart';
@@ -78,16 +79,16 @@ void main() {
 
   DebtorDraft? answers() => harness.session.formOf<DebtorForm>()?.answers;
 
-  testWidgets('первый вход: шаг 5 из 6, группы, зависимых вопросов нет', (
+  testWidgets('первый вход: шаг 6 из 7, группы, зависимых вопросов нет', (
     tester,
   ) async {
     await harness.pumpDebtor(tester);
 
-    expect(find.text('Анкета · шаг 5 из 6'), findsOneWidget);
+    expect(find.text('Анкета · шаг 6 из 7'), findsOneWidget);
     expect(find.text('О должнике'), findsOneWidget);
     expect(
       tester.widget<StepProgress>(find.byType(StepProgress)).value,
-      IntakeStep.debtor.progress,
+      IntakeRoute.full.progress(IntakeStep.debtor),
     );
     expect(
       find.text(

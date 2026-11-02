@@ -24,6 +24,10 @@ class IntakeFlowRouterImpl implements IntakeFlowRouter {
   Future<void> showCaseGone(BuildContext context) =>
       IntakeDialogs.showCaseGone(context);
 
+  @override
+  Future<bool> confirmStatusChange(BuildContext context) =>
+      IntakeDialogs.confirmStatusChange(context);
+
   /// Список дел лежит под анкетой всегда (S1.4, S2): `navigate` снимает
   /// анкету и всё, что над ней, включая ситуацию.
   @override

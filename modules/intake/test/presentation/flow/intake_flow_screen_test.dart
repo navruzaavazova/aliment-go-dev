@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/presentation/debtor/debtor_view.dart';
@@ -54,7 +55,10 @@ void main() {
       await harness.pumpEnforcement(tester, draft: withDebt);
       final header = tester.element(find.byType(ScreenHeader));
       final bar = tester.element(find.byType(StickyActionBar));
-      expect(progress(tester), IntakeStep.enforcement.progress);
+      expect(
+        progress(tester),
+        IntakeRoute.full.progress(IntakeStep.enforcement),
+      );
 
       await tapAction(tester, 'Дальше');
 
@@ -64,11 +68,11 @@ void main() {
       expect(find.byType(EnforcementView), findsNothing);
       expect(find.byType(DebtorView), findsOneWidget);
       expect(find.text('О должнике'), findsOneWidget);
-      expect(find.text('Анкета · шаг 5 из 6'), findsOneWidget);
-      expect(progress(tester), IntakeStep.debtor.progress);
+      expect(find.text('Анкета · шаг 6 из 7'), findsOneWidget);
+      expect(progress(tester), IntakeRoute.full.progress(IntakeStep.debtor));
     });
 
-    testWidgets('S4.6 пустым → S4.5: шаг 6 из 6, прогресс 1', (tester) async {
+    testWidgets('S4.6 пустым → S4.5: шаг 7 из 7, прогресс 1', (tester) async {
       await harness.pumpDebtor(tester, draft: withDebt);
 
       await tapAction(tester, 'Дальше');
@@ -77,7 +81,7 @@ void main() {
       expect(find.byType(DebtorView), findsNothing);
       expect(find.byType(SubmissionsView), findsOneWidget);
       expect(find.text('Что уже подавалось'), findsOneWidget);
-      expect(find.text('Анкета · шаг 6 из 6'), findsOneWidget);
+      expect(find.text('Анкета · шаг 7 из 7'), findsOneWidget);
       expect(progress(tester), 1);
     });
 
@@ -109,7 +113,7 @@ void main() {
       await tapAction(tester, 'Дальше');
 
       expect(harness.stepOf(tester), IntakeStep.parties);
-      expect(progress(tester), IntakeStep.parties.progress);
+      expect(progress(tester), IntakeRoute.full.progress(IntakeStep.parties));
       expect(find.text('Без ФИО документ не примут'), findsWidgets);
     });
 
@@ -119,7 +123,7 @@ void main() {
       await harness.pumpStep(tester, IntakeStep.writ, disableAnimations: false);
 
       expect(find.text('Исполнительный документ'), findsOneWidget);
-      expect(find.text('Анкета · шаг 3 из 6'), findsOneWidget);
+      expect(find.text('Анкета · шаг 4 из 7'), findsOneWidget);
       expect(tester.hasRunningAnimations, isFalse);
     });
   });
@@ -135,7 +139,10 @@ void main() {
 
       expect(harness.stepOf(tester), IntakeStep.enforcement);
       expect(find.text('ОСП по ЦАО'), findsOneWidget);
-      expect(progress(tester), IntakeStep.enforcement.progress);
+      expect(
+        progress(tester),
+        IntakeRoute.full.progress(IntakeStep.enforcement),
+      );
       expect(find.text('Дальше'), findsOneWidget);
     });
 
@@ -177,14 +184,27 @@ void main() {
       expect(harness.stepOf(tester), IntakeStep.enforcement);
     });
 
-    testWidgets('с S4.1 — выход из анкеты, шаг не меняется', (tester) async {
-      await harness.pumpParties(tester);
+    testWidgets('с шага статуса — выход из анкеты, шаг не меняется', (
+      tester,
+    ) async {
+      await harness.pumpStep(tester, IntakeStep.status);
 
       await tester.tap(find.byType(IconCircleButton));
       await tester.pumpAndSettle();
 
       expect(harness.router.closeCalls, 1);
-      expect(harness.stepOf(tester), IntakeStep.parties);
+      expect(harness.stepOf(tester), IntakeStep.status);
+    });
+
+    testWidgets('с S4.1 — шаг статуса (D73)', (tester) async {
+      await harness.pumpParties(tester);
+
+      await tester.tap(find.byType(IconCircleButton));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.closeCalls, 0);
+      expect(harness.stepOf(tester), IntakeStep.status);
+      expect(find.text('Анкета · шаг 1 из 7'), findsOneWidget);
     });
   });
 
@@ -284,7 +304,7 @@ void main() {
       );
 
       expect(harness.stepOf(tester), IntakeStep.debtor);
-      expect(find.text('Анкета · шаг 5 из 6'), findsOneWidget);
+      expect(find.text('Анкета · шаг 6 из 7'), findsOneWidget);
 
       await tapAction(tester, 'Дальше');
 

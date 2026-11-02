@@ -15,6 +15,7 @@ void main() {
       final draft = IntakeDraft(
         step: IntakeStep.enforcement,
         completedSteps: const {
+          IntakeStep.status,
           IntakeStep.parties,
           IntakeStep.children,
           IntakeStep.writ,
@@ -98,7 +99,7 @@ void main() {
     test('пустой черновик: первый шаг, ничего не пройдено', () {
       const draft = IntakeDraft();
 
-      expect(draft.step, IntakeStep.parties);
+      expect(draft.step, IntakeStep.status);
       expect(draft.completedSteps, isEmpty);
       expect(draft.children, isEmpty);
       expect(IntakeDraft.fromJson(draft.toJson()), draft);
@@ -107,7 +108,7 @@ void main() {
     test('неизвестный шаг из хранилища — первый, а не падение', () {
       final restored = IntakeDraft.fromJson(const {'step': 'situation'});
 
-      expect(restored.step, IntakeStep.parties);
+      expect(restored.step, IntakeStep.status);
     });
 
     test('copyWith меняет только переданное', () {
@@ -142,7 +143,10 @@ void main() {
   group('IntakeDraft.resumeStep — сумма долга и регион обязательны', () {
     test('дальше S4.4 без суммы — S4.4', () {
       expect(
-        const IntakeDraft(step: IntakeStep.submissions).resumeStep,
+        const IntakeDraft(
+          completedSteps: {IntakeStep.status},
+          step: IntakeStep.submissions,
+        ).resumeStep,
         IntakeStep.enforcement,
       );
     });
@@ -150,6 +154,7 @@ void main() {
     test('дальше S4.4 с суммой и регионом — где остановился', () {
       expect(
         const IntakeDraft(
+          completedSteps: {IntakeStep.status},
           step: IntakeStep.debtor,
           enforcement: EnforcementDraft(debtAmount: 1, region: '77'),
         ).resumeStep,
@@ -161,7 +166,11 @@ void main() {
       expect(
         const IntakeDraft(
           step: IntakeStep.submissions,
-          completedSteps: {IntakeStep.enforcement, IntakeStep.debtor},
+          completedSteps: {
+            IntakeStep.status,
+            IntakeStep.enforcement,
+            IntakeStep.debtor,
+          },
           enforcement: EnforcementDraft(debtAmount: 1),
         ).resumeStep,
         IntakeStep.enforcement,
@@ -170,14 +179,23 @@ void main() {
 
     test('на S4.6 без суммы — тоже S4.4', () {
       expect(
-        const IntakeDraft(step: IntakeStep.debtor).resumeStep,
+        const IntakeDraft(
+          completedSteps: {IntakeStep.status},
+          step: IntakeStep.debtor,
+        ).resumeStep,
         IntakeStep.enforcement,
       );
     });
 
     test('до S4.4 и на нём — как есть', () {
       for (final step in [IntakeStep.writ, IntakeStep.enforcement]) {
-        expect(IntakeDraft(step: step).resumeStep, step);
+        expect(
+          IntakeDraft(
+            completedSteps: const {IntakeStep.status},
+            step: step,
+          ).resumeStep,
+          step,
+        );
       }
     });
   });
@@ -195,7 +213,7 @@ void main() {
       expect(
         const IntakeDraft(
           step: IntakeStep.submissions,
-          completedSteps: beforeDebtorStep,
+          completedSteps: {IntakeStep.status, ...beforeDebtorStep},
           enforcement: withDebt,
         ).resumeStep,
         IntakeStep.debtor,
@@ -206,7 +224,11 @@ void main() {
       expect(
         const IntakeDraft(
           step: IntakeStep.submissions,
-          completedSteps: {...beforeDebtorStep, IntakeStep.submissions},
+          completedSteps: {
+            IntakeStep.status,
+            ...beforeDebtorStep,
+            IntakeStep.submissions,
+          },
           enforcement: withDebt,
         ).resumeStep,
         IntakeStep.debtor,
@@ -217,7 +239,11 @@ void main() {
       expect(
         const IntakeDraft(
           step: IntakeStep.submissions,
-          completedSteps: {...beforeDebtorStep, IntakeStep.debtor},
+          completedSteps: {
+            IntakeStep.status,
+            ...beforeDebtorStep,
+            IntakeStep.debtor,
+          },
           enforcement: withDebt,
         ).resumeStep,
         IntakeStep.submissions,
@@ -228,7 +254,7 @@ void main() {
       expect(
         const IntakeDraft(
           step: IntakeStep.submissions,
-          completedSteps: beforeDebtorStep,
+          completedSteps: {IntakeStep.status, ...beforeDebtorStep},
         ).resumeStep,
         IntakeStep.enforcement,
       );
@@ -236,7 +262,14 @@ void main() {
 
     test('на S4.6 и раньше — как есть', () {
       for (final step in [IntakeStep.enforcement, IntakeStep.debtor]) {
-        expect(IntakeDraft(step: step, enforcement: withDebt).resumeStep, step);
+        expect(
+          IntakeDraft(
+            completedSteps: const {IntakeStep.status},
+            step: step,
+            enforcement: withDebt,
+          ).resumeStep,
+          step,
+        );
       }
     });
 
@@ -244,12 +277,133 @@ void main() {
       final draft = IntakeDraft.fromJson(const {
         'step': 'submissions',
         'completed_steps': ['parties', 'children', 'writ', 'enforcement'],
-        'enforcement': {'debt_amount': 100, 'region': '77'},
+        // До AG-0034 S4.4 писал статус всегда — вкладка «Возбуждено» стояла
+        // по умолчанию.
+        'enforcement': {'status': 'active', 'debt_amount': 100, 'region': '77'},
       });
 
       expect(draft.debtor, const DebtorDraft());
       expect(draft.step, IntakeStep.submissions);
       expect(draft.resumeStep, IntakeStep.debtor);
+    });
+  });
+
+  group('шаг статуса и ветки (AG-0034, D73)', () {
+    const closedDebt = EnforcementDraft(
+      status: EnforcementStatus.closed,
+      debtAmount: 0,
+      region: '77',
+    );
+
+    test('старый черновик со статусом: шаг статуса пройден, шаг прежний', () {
+      final draft = IntakeDraft.fromJson(const {
+        'step': 'writ',
+        'completed_steps': ['parties', 'children'],
+        'enforcement': {'status': 'not_opened'},
+      });
+
+      expect(draft.isCompleted(IntakeStep.status), isTrue);
+      expect(draft.resumeStep, IntakeStep.writ);
+    });
+
+    test('старый черновик без статуса — на шаг статуса', () {
+      final draft = IntakeDraft.fromJson(const {
+        'step': 'children',
+        'completed_steps': ['parties'],
+      });
+
+      expect(draft.isCompleted(IntakeStep.status), isFalse);
+      expect(draft.resumeStep, IntakeStep.status);
+    });
+
+    test('статус unknown из данных — не выбран, шаг статуса не пройден', () {
+      final draft = IntakeDraft.fromJson(const {
+        'step': 'writ',
+        'enforcement': {'status': 'unknown'},
+      });
+
+      expect(draft.isCompleted(IntakeStep.status), isFalse);
+      expect(draft.resumeStep, IntakeStep.status);
+    });
+
+    test('стоял на S4.6 или подачах при «окончено» — последний шаг ветки', () {
+      for (final step in [IntakeStep.debtor, IntakeStep.submissions]) {
+        final draft = IntakeDraft(
+          step: step,
+          completedSteps: const {
+            IntakeStep.status,
+            IntakeStep.parties,
+            IntakeStep.children,
+            IntakeStep.writ,
+            IntakeStep.enforcement,
+          },
+          enforcement: closedDebt,
+        );
+
+        expect(draft.resumeStep, IntakeStep.enforcement);
+      }
+    });
+
+    test('в короткой ветке S4.6 не требуется: возврата на него нет', () {
+      const draft = IntakeDraft(
+        step: IntakeStep.enforcement,
+        completedSteps: {IntakeStep.status, IntakeStep.enforcement},
+        enforcement: closedDebt,
+      );
+
+      expect(draft.resumeStep, IntakeStep.enforcement);
+      expect(draft.route.count, 5);
+    });
+
+    test('смена статуса: S4.6 и подачи стираются и уходят из пройденных', () {
+      final draft = IntakeDraft(
+        completedSteps: const {
+          IntakeStep.status,
+          IntakeStep.parties,
+          IntakeStep.enforcement,
+          IntakeStep.debtor,
+          IntakeStep.submissions,
+        },
+        enforcement: const EnforcementDraft(
+          status: EnforcementStatus.active,
+          number: '12-ИП',
+          debtAmount: 1000,
+        ),
+        debtor: const DebtorDraft(wanted: YesNoUnknown.yes),
+        submissions: [
+          Submission(
+            templateId: 'req_ip_status_info',
+            submittedAt: DateTime(2026, 9),
+            channel: SubmissionChannel.post,
+          ),
+        ],
+      );
+
+      final changed = draft.withStatusChanged(EnforcementStatus.closed);
+
+      expect(changed.completedSteps, {
+        IntakeStep.status,
+        IntakeStep.parties,
+        IntakeStep.enforcement,
+      });
+      expect(changed.debtor, const DebtorDraft());
+      expect(changed.submissions, isEmpty);
+      expect(changed.enforcement.status, EnforcementStatus.closed);
+      expect(changed.enforcement.number, '12-ИП');
+      expect(changed.enforcement.debtAmount, 1000);
+    });
+
+    test('смена на «возбуждено» — S4.6 и подачи остаются', () {
+      const draft = IntakeDraft(
+        completedSteps: {IntakeStep.status, IntakeStep.debtor},
+        enforcement: EnforcementDraft(status: EnforcementStatus.notOpened),
+        debtor: DebtorDraft(wanted: YesNoUnknown.no),
+      );
+
+      final changed = draft.withStatusChanged(EnforcementStatus.active);
+
+      expect(changed.completedSteps, draft.completedSteps);
+      expect(changed.debtor, draft.debtor);
     });
   });
 }

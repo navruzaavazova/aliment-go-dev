@@ -289,7 +289,11 @@ void main() {
         localStorage: GetIt.instance<LocalStorage>(),
         uuid: GetIt.instance<UuidGenerator>(),
         logger: GetIt.instance<Logger>(),
-      ).save(const IntakeDraft(completedSteps: {IntakeStep.parties}));
+      ).save(
+        const IntakeDraft(
+          completedSteps: {IntakeStep.status, IntakeStep.parties},
+        ),
+      );
       final router = await pumpToCases(tester);
       unawaited(
         router.push(SituationRoute(args: const SituationArgs.pending())),

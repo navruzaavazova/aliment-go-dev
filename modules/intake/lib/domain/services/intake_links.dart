@@ -10,6 +10,10 @@ abstract interface class IntakeLinks {
   /// на S4.4.
   Future<void> openFsspDatabase();
 
+  /// Поиск отделов ФССП — «Найдите ОСП по месту жительства должника»
+  /// в «Подаче листа» на S4.4 (D73).
+  Future<void> openOspSearch();
+
   /// Сайт управления ФССП региона — «Открыть сайт» у полей ОСП на S4.4
   /// (`FsspRegionSite.url`, D67).
   Future<void> openRegionSite(Uri site);

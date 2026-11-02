@@ -11,6 +11,7 @@ import 'package:intake/presentation/flow/intake_session.dart';
 import 'package:intake/presentation/parties/bloc/parties_bloc.dart';
 import 'package:intake/presentation/region_picker/bloc/region_picker_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_saver.dart';
+import 'package:intake/presentation/status/bloc/status_bloc.dart';
 import 'package:intake/presentation/submissions/bloc/submissions_bloc.dart';
 import 'package:intake/presentation/writ/bloc/writ_bloc.dart';
 
@@ -62,6 +63,13 @@ class IntakeTestDiModule extends IntakeDiModule {
         () => WritBloc(
           session: getIt<IntakeSession>(),
           saver: getIt<IntakeStepSaver>(),
+          clock: mocks.clock,
+        ),
+      )
+      ..registerFactory(
+        () => StatusBloc(
+          session: getIt<IntakeSession>(),
+          saveStatus: mocks.saveStatus,
           clock: mocks.clock,
         ),
       )

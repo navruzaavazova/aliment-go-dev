@@ -110,7 +110,17 @@ class IntakeHarness {
     bool disableAnimations = true,
     bool fillEnforcement = true,
     bool completeDebtor = true,
+    bool completeStatus = true,
   }) async {
+    // Шаг после статуса без пройденного шага статуса анкета не откроет —
+    // вернёт на шаг 1 (`IntakeDraft.resumeStep`, D73). Тестам шагов он
+    // не важен: ставим пройденным, статус по умолчанию — «Возбуждено».
+    // [completeStatus] `false` — проверить сам возврат.
+    final needsStatus =
+        completeStatus &&
+        step != IntakeStep.status &&
+        !draft.isCompleted(IntakeStep.status);
+    final needsActive = needsStatus && draft.enforcement.status == null;
     // Шаг после S4.4 без суммы долга или региона анкета не откроет — вернёт
     // на S4.4 (`IntakeDraft.resumeStep`). Тестам S4.5 они не важны, ставим
     // их; [fillEnforcement] `false` — проверить сам возврат.
@@ -127,14 +137,19 @@ class IntakeHarness {
         !draft.isCompleted(IntakeStep.debtor);
     final opened = draft.copyWith(
       step: step,
-      completedSteps: needsDebtor
-          ? {...draft.completedSteps, IntakeStep.debtor}
+      completedSteps: needsDebtor || needsStatus
+          ? {
+              ...draft.completedSteps,
+              if (needsDebtor) IntakeStep.debtor,
+              if (needsStatus) IntakeStep.status,
+            }
           : null,
-      enforcement: needsDebt || needsRegion
+      enforcement: needsDebt || needsRegion || needsActive
           ? EnforcementDraft.fromJson({
               ...draft.enforcement.toJson(),
               if (needsDebt) 'debt_amount': 100000,
               if (needsRegion) 'region': '77',
+              if (needsActive) 'status': 'active',
             })
           : null,
     );
