@@ -41,8 +41,13 @@ class CaseHubView extends StatelessWidget {
     switch (command) {
       case CaseHubOpenPlanCommand(:final turnId):
         router.openPlan(context, caseId: caseId, turnId: turnId);
-      case CaseHubOpenSituationCommand(:final caseTitle):
-        router.openSituation(context, caseId: caseId, caseTitle: caseTitle);
+      case CaseHubOpenSituationCommand(:final caseTitle, :final showsHints):
+        router.openSituation(
+          context,
+          caseId: caseId,
+          caseTitle: caseTitle,
+          showsHints: showsHints,
+        );
       case CaseHubOpenTurnCommand(:final turnId):
         router.openTurn(context, caseId: caseId, turnId: turnId);
       case CaseHubOpenIntakeCommand():
@@ -411,7 +416,7 @@ class _Hub extends StatelessWidget {
         const SizedBox(height: AlgLayout.titleGapTop),
         FactList(
           children: <Widget>[
-            for (final kind in FactSectionKind.values)
+            for (final kind in FactSections.visible(facts))
               _Fact(
                 texts: FactSectionTexts.of(context, kind, facts, data.catalog),
                 isExpanded: expanded.contains(kind),

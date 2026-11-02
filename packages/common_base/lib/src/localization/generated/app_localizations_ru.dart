@@ -2965,6 +2965,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get casesFactBailiff => 'Пристав';
 
   @override
+  String get casesFactWritSent => 'Лист направлен в ОСП';
+
+  @override
+  String get casesFactWritChannel => 'Способ';
+
+  @override
+  String get casesFactWritReceivedAt => 'Получен ОСП';
+
+  @override
+  String get casesFactClosedReason => 'Основание окончания';
+
+  @override
+  String get casesFactWritLost => 'Терялся ли лист';
+
+  @override
+  String get casesFactClosingOrder => 'Постановление об окончании';
+
+  @override
   String get casesFactDebt => 'Долг';
 
   @override

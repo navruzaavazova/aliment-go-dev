@@ -24,6 +24,7 @@ class PlanStopped extends PlanOutcome {
     required this.caseTitle,
     this.completedAt,
     this.archivedAt,
+    this.showsSituationHints = true,
   });
 
   /// `unknown` — тексты `out_of_scope`.
@@ -37,8 +38,17 @@ class PlanStopped extends PlanOutcome {
   /// Дело завершено — без «Изменить ответ» (AG-0031); `null` — в работе.
   final DateTime? archivedAt;
 
+  /// Чипсы на S5 по «Изменить ответ»: `false` — производства нет (D73).
+  final bool showsSituationHints;
+
   @override
-  List<Object?> get props => [reason, caseTitle, completedAt, archivedAt];
+  List<Object?> get props => [
+    reason,
+    caseTitle,
+    completedAt,
+    archivedAt,
+    showsSituationHints,
+  ];
 }
 
 /// Ход не `ready` и не `stop` (идёт, упал, отменён, итог битый) — к делу.

@@ -73,6 +73,7 @@ abstract final class PlanGrouping {
       archivedAt: archivedAt,
       archive: archive,
       staleSince: archive == null ? staleSince : null,
+      showsSituationHints: !(facts.enforcement?.status?.isInactive ?? false),
     );
   }
 

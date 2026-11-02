@@ -82,7 +82,11 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
               ? CaseHubOpenTurnCommand(activeTurnId)
               : data.kind == CaseHubKind.stop && stopTurnId != null
               ? CaseHubOpenPlanCommand(stopTurnId)
-              : CaseHubOpenSituationCommand(caseTitle: data.title),
+              : CaseHubOpenSituationCommand(
+                  caseTitle: data.title,
+                  showsHints:
+                      !(data.facts.enforcement?.status?.isInactive ?? false),
+                ),
         );
       case CaseHubBackTapped():
         addUiCommand(const CaseHubBackCommand());

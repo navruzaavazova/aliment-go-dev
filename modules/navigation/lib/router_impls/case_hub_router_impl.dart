@@ -26,10 +26,15 @@ class CaseHubRouterImpl implements CaseHubRouter {
     BuildContext context, {
     required String caseId,
     required String caseTitle,
+    bool showsHints = true,
   }) => unawaited(
     context.router.push(
       SituationRoute(
-        args: SituationArgs.existing(caseId: caseId, caseTitle: caseTitle),
+        args: SituationArgs.existing(
+          caseId: caseId,
+          caseTitle: caseTitle,
+          showsHints: showsHints,
+        ),
       ),
     ),
   );

@@ -7,8 +7,9 @@ import 'package:intake/presentation/submission_form/submission_form_args.dart';
 /// Реализация — в модуле навигации.
 abstract interface class IntakeFlowRouter {
   /// Анкета пройдена: ситуация (S5) поверх анкеты — «назад» с неё вернёт
-  /// на S4.5. Дело из анкеты S5 найдёт или создаст сама (D51).
-  void openSituation(BuildContext context);
+  /// на последний шаг. Дело из анкеты S5 найдёт или создаст сама (D51).
+  /// [showsHints] `false` — производства нет, S5 без чипс (D73).
+  void openSituation(BuildContext context, {required bool showsHints});
 
   /// «Назад» с S4.1 — закрыть анкету молча, черновик уже сохранён
   /// (SPEC §7.5).

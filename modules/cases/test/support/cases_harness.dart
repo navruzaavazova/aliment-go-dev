@@ -64,7 +64,10 @@ class FakeCasesRouter implements CasesRouter {
     BuildContext context, {
     required String caseId,
     required String caseTitle,
-  }) => calls.add('situation:$caseId');
+    bool showsHints = true,
+  }) => calls.add(
+    showsHints ? 'situation:$caseId' : 'situation:$caseId:no-hints',
+  );
 
   @override
   void openIntake(BuildContext context) => calls.add('intake');
@@ -92,7 +95,10 @@ class FakeCaseHubRouter implements CaseHubRouter {
     BuildContext context, {
     required String caseId,
     required String caseTitle,
-  }) => calls.add('situation:$caseId');
+    bool showsHints = true,
+  }) => calls.add(
+    showsHints ? 'situation:$caseId' : 'situation:$caseId:no-hints',
+  );
 
   @override
   void openTurn(

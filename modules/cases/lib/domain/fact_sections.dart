@@ -9,6 +9,15 @@ enum FactSectionKind { parties, children, writ, enforcement, submissions }
 /// Пустые «Прошлые подачи» неотличимы от «ничего не подавали» — тоже
 /// «не заполнено»: дело с подачами всё равно покажет их.
 abstract final class FactSections {
+  /// Секции на S3 по порядку: без производства (не возбуждено, окончено)
+  /// «Прошлых подач» нет — анкета их не спрашивает (D73).
+  static List<FactSectionKind> visible(Facts facts) =>
+      facts.enforcement?.status?.isInactive ?? false
+      ? FactSectionKind.values
+            .where((kind) => kind != FactSectionKind.submissions)
+            .toList(growable: false)
+      : FactSectionKind.values;
+
   static bool isFilled(FactSectionKind kind, Facts facts) => switch (kind) {
     FactSectionKind.parties =>
       facts.creditor?.fullName != null || facts.debtor?.fullName != null,

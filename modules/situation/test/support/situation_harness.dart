@@ -109,6 +109,7 @@ class SituationHarness {
     bool isPending = false,
     String caseTitle = caseTitle,
     String? disputedAssumption,
+    bool showsHints = true,
     double textScale = 1,
     Size surfaceSize = situationSurfaceSize,
     double keyboard = 0,
@@ -139,11 +140,12 @@ class SituationHarness {
         ),
         home: SituationScreen(
           args: isPending
-              ? const SituationArgs.pending()
+              ? SituationArgs.pending(showsHints: showsHints)
               : SituationArgs.existing(
                   caseId: caseId,
                   caseTitle: caseTitle,
                   disputedAssumption: disputedAssumption,
+                  showsHints: showsHints,
                 ),
           router: router,
           module: module,

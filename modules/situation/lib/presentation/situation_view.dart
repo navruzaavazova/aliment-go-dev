@@ -108,7 +108,10 @@ class _SituationViewState extends State<SituationView>
                       AppTextArea(
                         controller: _text,
                         maxLength: SituationLimits.maxLength,
-                        counterLabel: locale.situationHintsLabel,
+                        // «Добавьте, если подходит» — про чипсы под полем.
+                        counterLabel: state.availableHints.isEmpty
+                            ? null
+                            : locale.situationHintsLabel,
                         helperText: state.showsShortHint
                             ? locale.situationShortText
                             : null,
@@ -116,12 +119,14 @@ class _SituationViewState extends State<SituationView>
                         onChanged: (text) =>
                             add(SituationTextChangedEvent(text)),
                       ),
-                      _Hints(
-                        selected: state.hints,
-                        onToggle: state.isSubmitting
-                            ? null
-                            : (hint) => add(SituationHintToggledEvent(hint)),
-                      ),
+                      if (state.availableHints.isNotEmpty)
+                        _Hints(
+                          hints: state.availableHints,
+                          selected: state.hints,
+                          onToggle: state.isSubmitting
+                              ? null
+                              : (hint) => add(SituationHintToggledEvent(hint)),
+                        ),
                     ].divider(const SizedBox(height: AlgLayout.screenGap)),
                   ),
                 ),
@@ -148,7 +153,14 @@ class _SituationViewState extends State<SituationView>
 /// Чипсы ситуации с переносом по строкам. Тач-зону 48 держит сам чип
 /// фильтра, ряды стоят вплотную по зонам.
 class _Hints extends StatelessWidget {
-  const _Hints({required this.selected, required this.onToggle});
+  const _Hints({
+    required this.hints,
+    required this.selected,
+    required this.onToggle,
+  });
+
+  /// Чипсы на экране по порядку (D73).
+  final List<SituationHint> hints;
 
   final Set<SituationHint> selected;
 
@@ -165,7 +177,7 @@ class _Hints extends StatelessWidget {
     return Wrap(
       spacing: _gap,
       children: <Widget>[
-        for (final hint in SituationHint.values)
+        for (final hint in hints)
           FilterPill(
             label: situationHintLabel(locale, hint),
             selected: selected.contains(hint),

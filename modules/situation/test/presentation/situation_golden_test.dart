@@ -37,6 +37,12 @@ void main() {
     await expectGolden('empty');
   });
 
+  testWidgets('производства нет — только поле (D73)', (tester) async {
+    await harness.pump(tester, isPending: true, showsHints: false);
+
+    await expectGolden('no_hints');
+  });
+
   testWidgets('после анкеты, дела нет — «Новое дело» (D51)', (tester) async {
     await harness.pump(tester, isPending: true);
 

@@ -130,6 +130,25 @@ void main() {
       expect(harness.router.situations, [(PlanFixture.caseTitle, null)]);
     });
 
+    testWidgets('производство окончено — «Ситуация изменилась» без чипс S5', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withDocuments(),
+          facts: const Facts(
+            enforcement: Enforcement(status: EnforcementStatus.closed),
+          ),
+        ),
+      );
+      await harness.pump(tester);
+
+      await tester.tap(find.text('Ситуация изменилась'));
+      await tester.pump();
+
+      expect(harness.router.situationHints, [false]);
+    });
+
     testWidgets('старый план без wait и condition — без бейджей и плашек', (
       tester,
     ) async {

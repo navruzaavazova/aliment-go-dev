@@ -207,6 +207,13 @@ void main() {
     });
   });
 
+  test('isInactive — не возбуждено и окончено (D73)', () {
+    expect(EnforcementStatus.notOpened.isInactive, isTrue);
+    expect(EnforcementStatus.closed.isInactive, isTrue);
+    expect(EnforcementStatus.active.isInactive, isFalse);
+    expect(EnforcementStatus.unknown.isInactive, isFalse);
+  });
+
   group('wireValue', () {
     test('значения контракта берутся из сгенерированной карты', () {
       expect(WritType.courtOrder.wireValue, 'court_order');

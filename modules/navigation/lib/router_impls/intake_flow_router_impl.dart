@@ -11,11 +11,15 @@ import 'package:situation/situation.dart';
 class IntakeFlowRouterImpl implements IntakeFlowRouter {
   const IntakeFlowRouterImpl();
 
-  /// Ситуация поверх анкеты: анкета жива, «назад» с ситуации вернёт на S4.5.
+  /// Ситуация поверх анкеты: анкета жива, «назад» с ситуации вернёт
+  /// на последний шаг.
   @override
-  void openSituation(BuildContext context) => unawaited(
-    context.router.push(SituationRoute(args: const SituationArgs.pending())),
-  );
+  void openSituation(BuildContext context, {required bool showsHints}) =>
+      unawaited(
+        context.router.push(
+          SituationRoute(args: SituationArgs.pending(showsHints: showsHints)),
+        ),
+      );
 
   @override
   void close(BuildContext context) => unawaited(context.router.maybePop());

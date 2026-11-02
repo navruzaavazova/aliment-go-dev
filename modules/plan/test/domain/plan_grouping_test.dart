@@ -157,6 +157,19 @@ void main() {
       expect(data.staleSince, isNull);
     });
 
+    test('чипсы S5: производства нет — без них (D73)', () {
+      expect(build(PlanFixture.withDocuments()).showsSituationHints, isTrue);
+      expect(
+        build(
+          PlanFixture.withDocuments(),
+          facts: const Facts(
+            enforcement: Enforcement(status: EnforcementStatus.notOpened),
+          ),
+        ).showsSituationHints,
+        isFalse,
+      );
+    });
+
     test('текущий план — staleSince как передали', () {
       final data = PlanGrouping.build(
         plan: PlanFixture.withDocuments(),

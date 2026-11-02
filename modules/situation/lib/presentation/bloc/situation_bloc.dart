@@ -46,7 +46,13 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
   }) : _isPending = args.isPending,
        _disputedAssumption = args.disputedAssumption,
        _debouncer = Debouncer(delay: draftDelay),
-       super(SituationState(caseId: args.caseId, caseTitle: args.caseTitle)) {
+       super(
+         SituationState(
+           caseId: args.caseId,
+           caseTitle: args.caseTitle,
+           availableHints: SituationHint.visible(showsHints: args.showsHints),
+         ),
+       ) {
     on<SituationEvent>(_onEvent);
 
     if (_isPending) {
@@ -132,7 +138,10 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
       state.copyWith(
         status: SituationStatus.editing,
         text: text,
-        hints: hasDraft ? draft.hints : null,
+        // Чипсы, которых на экране нет (черновик до D73), в ход не уходят.
+        hints: hasDraft
+            ? draft.hints.where(state.availableHints.contains).toSet()
+            : null,
       ),
     );
     if (text.isNotEmpty) addUiCommand(SituationSetTextCommand(text));

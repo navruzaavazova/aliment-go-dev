@@ -4594,6 +4594,42 @@ abstract class AppLocalizations {
   /// **'Пристав'**
   String get casesFactBailiff;
 
+  /// S3 (AG-0034, D73): ключ строки фактов ветки «Не возбуждено». Черновик под ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лист направлен в ОСП'**
+  String get casesFactWritSent;
+
+  /// S3 (AG-0034, D73): ключ строки фактов ветки «Не возбуждено». Черновик под ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Способ'**
+  String get casesFactWritChannel;
+
+  /// S3 (AG-0034, D73): ключ строки фактов ветки «Не возбуждено». Черновик под ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получен ОСП'**
+  String get casesFactWritReceivedAt;
+
+  /// S3 (AG-0034, D73): ключ строки фактов ветки «Окончено». Черновик под ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основание окончания'**
+  String get casesFactClosedReason;
+
+  /// S3 (AG-0034, D73): ключ строки фактов ветки «Окончено». Черновик под ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Терялся ли лист'**
+  String get casesFactWritLost;
+
+  /// S3 (AG-0034, D73): ключ строки фактов ветки «Окончено». Черновик под ⏳ Q55.
+  ///
+  /// In ru, this message translates to:
+  /// **'Постановление об окончании'**
+  String get casesFactClosingOrder;
+
   /// S3 (AG-0029, «02 Дела»): ключ строки фактов.
   ///
   /// In ru, this message translates to:

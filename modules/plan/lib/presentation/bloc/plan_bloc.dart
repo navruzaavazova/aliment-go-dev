@@ -200,17 +200,22 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
   /// S5 по делу: название — из плана или стопа. Ни того ни другого
   /// (скелет, ошибка) — кнопок нет, нажатию неоткуда взяться.
   void _editSituation({String? disputedAssumption}) {
-    final caseTitle = switch ((state.data, state.stop)) {
-      (final PlanScreenData data, _) => data.caseTitle,
-      (_, final PlanStopped stop) => stop.caseTitle,
+    final target = switch ((state.data, state.stop)) {
+      (final PlanScreenData data, _) => (
+        data.caseTitle,
+        data.showsSituationHints,
+      ),
+      (_, final PlanStopped stop) => (stop.caseTitle, stop.showsSituationHints),
       _ => null,
     };
-    if (caseTitle == null) return;
+    if (target == null) return;
 
+    final (caseTitle, showsHints) = target;
     addUiCommand(
       PlanEditSituationCommand(
         caseTitle: caseTitle,
         disputedAssumption: disputedAssumption,
+        showsHints: showsHints,
       ),
     );
   }

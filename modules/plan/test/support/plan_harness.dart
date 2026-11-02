@@ -71,7 +71,14 @@ class FakePlanRouter implements PlanRouter {
     BuildContext context, {
     required String caseTitle,
     String? disputedAssumption,
-  }) => situations.add((caseTitle, disputedAssumption));
+    bool showsHints = true,
+  }) {
+    situations.add((caseTitle, disputedAssumption));
+    situationHints.add(showsHints);
+  }
+
+  /// `showsHints` каждого открытия S5 (D73).
+  final List<bool> situationHints = <bool>[];
 
   /// Срок шага и день плана каждого открытия S9 (AG-0022).
   final List<(Deadline?, DateTime?)> documentPlans = <(Deadline?, DateTime?)>[];

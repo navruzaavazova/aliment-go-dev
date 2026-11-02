@@ -11,9 +11,10 @@ import 'package:equatable/equatable.dart';
 ///
 /// [caseTitle] — подзаголовок «Дело · …». [disputedAssumption] — допущение
 /// плана, которое человек опровергает: к полю дописывается строка
-/// «Неверно: …».
+/// «Неверно: …». [showsHints] — чипсы ситуации (D73): `false` у дел, где
+/// производства нет, — ставит вызывающий экран, S5 статуса дела не знает.
 class SituationArgs extends Equatable {
-  const SituationArgs.pending()
+  const SituationArgs.pending({this.showsHints = true})
     : caseId = null,
       caseTitle = null,
       disputedAssumption = null;
@@ -22,15 +23,22 @@ class SituationArgs extends Equatable {
     required String this.caseId,
     required String this.caseTitle,
     this.disputedAssumption,
+    this.showsHints = true,
   });
 
   final String? caseId;
   final String? caseTitle;
   final String? disputedAssumption;
+  final bool showsHints;
 
   /// Дело из анкеты, которое ещё может быть не создано.
   bool get isPending => caseId == null;
 
   @override
-  List<Object?> get props => <Object?>[caseId, caseTitle, disputedAssumption];
+  List<Object?> get props => <Object?>[
+    caseId,
+    caseTitle,
+    disputedAssumption,
+    showsHints,
+  ];
 }

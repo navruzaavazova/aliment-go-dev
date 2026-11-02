@@ -67,9 +67,13 @@ final class PlanEditSituationCommand extends PlanCommand {
   const PlanEditSituationCommand({
     required this.caseTitle,
     this.disputedAssumption,
+    this.showsHints = true,
   });
 
   final String caseTitle;
+
+  /// Чипсы на S5: `false` — производства нет (D73).
+  final bool showsHints;
 
   /// Допущение, которое опровергают, — `null` для остальных входов.
   final String? disputedAssumption;

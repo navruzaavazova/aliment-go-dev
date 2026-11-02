@@ -90,6 +90,8 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
           caseTitle: caseEntity.displayTitle,
           completedAt: turn.completedAt,
           archivedAt: _archivedAt(caseEntity),
+          showsSituationHints:
+              !(caseEntity.facts.enforcement?.status?.isInactive ?? false),
         );
       case NeedInfoTurnResult() || UnsupportedTurnResult() || null:
         return const PlanNotAvailable();

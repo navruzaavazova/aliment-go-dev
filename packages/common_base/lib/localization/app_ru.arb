@@ -3762,6 +3762,30 @@
   "@casesFactBailiff": {
     "description": "S3 (AG-0029, «02 Дела»): ключ строки фактов."
   },
+  "casesFactWritSent": "Лист направлен в ОСП",
+  "@casesFactWritSent": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Не возбуждено». Черновик под ⏳ Q55."
+  },
+  "casesFactWritChannel": "Способ",
+  "@casesFactWritChannel": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Не возбуждено». Черновик под ⏳ Q55."
+  },
+  "casesFactWritReceivedAt": "Получен ОСП",
+  "@casesFactWritReceivedAt": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Не возбуждено». Черновик под ⏳ Q55."
+  },
+  "casesFactClosedReason": "Основание окончания",
+  "@casesFactClosedReason": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Окончено». Черновик под ⏳ Q55."
+  },
+  "casesFactWritLost": "Терялся ли лист",
+  "@casesFactWritLost": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Окончено». Черновик под ⏳ Q55."
+  },
+  "casesFactClosingOrder": "Постановление об окончании",
+  "@casesFactClosingOrder": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Окончено». Черновик под ⏳ Q55."
+  },
   "casesFactDebt": "Долг",
   "@casesFactDebt": {
     "description": "S3 (AG-0029, «02 Дела»): ключ строки фактов."

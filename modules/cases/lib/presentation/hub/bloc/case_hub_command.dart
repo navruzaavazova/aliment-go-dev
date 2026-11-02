@@ -13,9 +13,15 @@ final class CaseHubOpenPlanCommand extends CaseHubCommand {
 
 /// S5 дела — черновик или пустое поле (D72).
 final class CaseHubOpenSituationCommand extends CaseHubCommand {
-  const CaseHubOpenSituationCommand({required this.caseTitle});
+  const CaseHubOpenSituationCommand({
+    required this.caseTitle,
+    this.showsHints = true,
+  });
 
   final String caseTitle;
+
+  /// Чипсы на S5: `false` — производства нет (D73).
+  final bool showsHints;
 }
 
 /// S6 идущего хода [turnId].

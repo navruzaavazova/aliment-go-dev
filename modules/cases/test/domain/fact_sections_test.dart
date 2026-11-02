@@ -28,4 +28,23 @@ void main() {
       expect(FactSections.isFilled(kind, facts), isTrue, reason: '$kind');
     }
   });
+
+  test('без производства — «Прошлых подач» нет (D73)', () {
+    for (final status in [
+      EnforcementStatus.notOpened,
+      EnforcementStatus.closed,
+    ]) {
+      expect(
+        FactSections.visible(Facts(enforcement: Enforcement(status: status))),
+        isNot(contains(FactSectionKind.submissions)),
+      );
+    }
+    expect(
+      FactSections.visible(
+        const Facts(enforcement: Enforcement(status: EnforcementStatus.active)),
+      ),
+      FactSectionKind.values,
+    );
+    expect(FactSections.visible(const Facts()), FactSectionKind.values);
+  });
 }

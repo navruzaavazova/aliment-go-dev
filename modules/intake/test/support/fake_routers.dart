@@ -15,8 +15,14 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
   int caseGoneShown = 0;
   int leaveCalls = 0;
 
+  /// `showsHints` каждого открытия S5 (D73).
+  final List<bool> situationHints = <bool>[];
+
   @override
-  void openSituation(BuildContext context) => situationCalls++;
+  void openSituation(BuildContext context, {required bool showsHints}) {
+    situationCalls++;
+    situationHints.add(showsHints);
+  }
 
   @override
   void close(BuildContext context) => closeCalls++;

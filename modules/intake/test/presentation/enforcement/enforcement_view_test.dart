@@ -167,6 +167,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.router.situationCalls, 1);
+    // Производства нет — S5 без чипс (D73).
+    expect(harness.router.situationHints, [false]);
   });
 
   Finder fieldOf(String label) => find.descendant(

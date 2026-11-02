@@ -74,6 +74,7 @@ class PlanRouterImpl implements PlanRouter {
     BuildContext context, {
     required String caseTitle,
     String? disputedAssumption,
+    bool showsHints = true,
   }) => unawaited(
     context.router.root.push(
       SituationRoute(
@@ -81,6 +82,7 @@ class PlanRouterImpl implements PlanRouter {
           caseId: caseId,
           caseTitle: caseTitle,
           disputedAssumption: disputedAssumption,
+          showsHints: showsHints,
         ),
       ),
     ),

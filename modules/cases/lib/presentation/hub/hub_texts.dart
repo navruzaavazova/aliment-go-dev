@@ -254,6 +254,24 @@ class FactSectionTexts {
         if (enforcement?.bailiffName case final bailiff?)
           (locale.casesFactBailiff, bailiff),
         if (debtText != null) (locale.casesFactDebt, debtText),
+        // Ветки «Не возбуждено» и «Окончено» (D73): только заполненное.
+        if (enforcement?.writSent case final sent?)
+          (
+            locale.casesFactWritSent,
+            sent ? locale.intakeAnswerYes : locale.intakeAnswerNo,
+          ),
+        if (_writChannel(context, enforcement?.writChannel) case final channel?)
+          (locale.casesFactWritChannel, channel),
+        if (enforcement?.writReceivedAt case final receivedAt?)
+          (locale.casesFactWritReceivedAt, HubTexts.date(context, receivedAt)),
+        if (_closedReason(context, enforcement?.closedReason)
+            case final reason?)
+          (locale.casesFactClosedReason, reason),
+        if (_writLost(context, enforcement?.writLost) case final lost?)
+          (locale.casesFactWritLost, lost),
+        if (_yesNoUnknown(context, enforcement?.closingOrderOnHand)
+            case final order?)
+          (locale.casesFactClosingOrder, order),
       ],
     );
   }
@@ -289,6 +307,40 @@ class FactSectionTexts {
   final bool isFilled;
   final String? summary;
   final List<(String, String)> entries;
+
+  static String? _writChannel(BuildContext context, SubmissionChannel? value) =>
+      switch (value) {
+        SubmissionChannel.inPerson => context.locale.intakeWritChannelInPerson,
+        SubmissionChannel.post => context.locale.intakeWritChannelPost,
+        SubmissionChannel.unknown || null => null,
+      };
+
+  static String? _closedReason(BuildContext context, ClosedReason? value) =>
+      switch (value) {
+        ClosedReason.actualExecution =>
+          context.locale.intakeClosedReasonActualExecution,
+        ClosedReason.sentToEmployer =>
+          context.locale.intakeClosedReasonSentToEmployer,
+        ClosedReason.impossible => context.locale.intakeClosedReasonImpossible,
+        ClosedReason.unknown => context.locale.intakeAnswerUnknown,
+        null => null,
+      };
+
+  static String? _writLost(BuildContext context, WritLost? value) =>
+      switch (value) {
+        WritLost.bailiffs => context.locale.intakeWritLostBailiffs,
+        WritLost.creditor => context.locale.intakeWritLostCreditor,
+        WritLost.no => context.locale.intakeAnswerNo,
+        WritLost.unknown || null => null,
+      };
+
+  static String? _yesNoUnknown(BuildContext context, YesNoUnknown? value) =>
+      switch (value) {
+        YesNoUnknown.yes => context.locale.intakeAnswerYes,
+        YesNoUnknown.no => context.locale.intakeAnswerNo,
+        YesNoUnknown.unknown => context.locale.intakeAnswerUnknown,
+        null => null,
+      };
 
   static String _date(BuildContext context, DateTime? value) =>
       value == null ? '—' : HubTexts.date(context, value);

@@ -11,11 +11,13 @@ abstract interface class CaseHubRouter {
   });
 
   /// S5 дела: «Ситуация изменилась», «Описать ситуацию», «Обновить план».
-  /// Поле — черновик или пустое: прошлого текста нет (D72).
+  /// Поле — черновик или пустое: прошлого текста нет (D72). [showsHints]
+  /// `false` — производства нет, S5 без чипс (D73).
   void openSituation(
     BuildContext context, {
     required String caseId,
     required String caseTitle,
+    bool showsHints = true,
   });
 
   /// Ожидание S6 идущего хода [turnId] — «Смотреть разбор».

@@ -14,4 +14,14 @@ enum SituationHint {
   const SituationHint(this.phrase);
 
   final String phrase;
+
+  /// Чипсы на экране в порядке [values] (D73): [showsHints] `false` — ни
+  /// одной (производство не возбуждено или окончено, только текст);
+  /// `true` — без «Не возбуждено» и «Производство окончено»: статус уже
+  /// спросила анкета. Нумерация в `message` — по отмеченным, как раньше (D49).
+  static List<SituationHint> visible({required bool showsHints}) => showsHints
+      ? values
+            .where((hint) => hint != notInitiated && hint != proceedingsClosed)
+            .toList(growable: false)
+      : const <SituationHint>[];
 }
