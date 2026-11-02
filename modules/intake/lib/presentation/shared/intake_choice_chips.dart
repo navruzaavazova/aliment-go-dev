@@ -10,6 +10,7 @@ class IntakeChoiceChips<T extends Object> extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.onCleared,
+    this.alignment = WrapAlignment.start,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class IntakeChoiceChips<T extends Object> extends StatelessWidget {
   /// как обычный, снять ответ нельзя (S4.3, S4.4).
   final VoidCallback? onCleared;
 
+  /// Ряды чипов: по левому краю формы или по центру (шаг статуса, D73).
+  final WrapAlignment alignment;
+
   @override
   Widget build(BuildContext context) {
     final clear = onCleared;
@@ -35,6 +39,7 @@ class IntakeChoiceChips<T extends Object> extends StatelessWidget {
     // пенсию», S4.6) занимает строку целиком, а не режется на 240 кита.
     return LayoutBuilder(
       builder: (context, constraints) => Wrap(
+        alignment: alignment,
         spacing: _gap,
         runSpacing: _gap,
         children: <Widget>[

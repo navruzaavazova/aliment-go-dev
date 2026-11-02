@@ -7,6 +7,7 @@ import 'package:ui_kit/feedback/confirm_dialog.dart';
 import 'package:ui_kit/feedback/empty_state.dart';
 import 'package:ui_kit/feedback/info_banner.dart';
 import 'package:ui_kit/feedback/spinner.dart';
+import 'package:ui_kit/feedback/step_hero.dart';
 import 'package:ui_kit/feedback/step_progress.dart';
 import 'package:ui_kit/feedback/toast.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
@@ -281,6 +282,15 @@ class FeedbackSection extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+      const GallerySpecimen(
+        label:
+            'StepHero — шаг-вопрос анкеты: иконка, вопрос, пояснение (AG-0034)',
+        child: StepHero(
+          icon: AlgIcons.gavel,
+          title: 'Что с исполнительным производством?',
+          text: 'От ответа зависят следующие вопросы анкеты.',
         ),
       ),
       const GallerySpecimen(

@@ -75,6 +75,21 @@ void main() {
     verify(harness.mocks.links.openFsspDatabase).called(1);
   });
 
+  testWidgets('вопрос и пояснение над чипсами, крупный шрифт на 360 (ревью)', (
+    tester,
+  ) async {
+    await harness.pumpStep(
+      tester,
+      IntakeStep.status,
+      textScale: 1.6,
+      surfaceSize: const Size(360, 640),
+    );
+
+    expect(find.byType(StepHero), findsOneWidget);
+    expect(find.text('Что с исполнительным производством?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('без выбора «Дальше» — ошибка, шаг не меняется', (tester) async {
     await harness.pumpStep(tester, IntakeStep.status);
 
