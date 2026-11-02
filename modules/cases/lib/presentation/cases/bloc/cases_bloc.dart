@@ -160,7 +160,7 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
     isDraftHidden: _removals.isDraftPending,
   );
 
-  void _showActions(CaseSummary? summary, int? draftStep) {
+  void _showActions(CaseSummary? summary, IntakeProgress? draftStep) {
     final menu = switch ((summary, draftStep)) {
       (final summary?, _) => CaseActionsResolver.forCase(summary),
       (null, final step?) => CaseActionsResolver.forLocalDraft(step: step),
@@ -176,7 +176,7 @@ class CasesBloc extends BaseBloc<CasesEvent, CasesState>
   void _onActionChosen(
     CaseAction action,
     CaseSummary? summary,
-    int? draftStep,
+    IntakeProgress? draftStep,
   ) {
     switch ((action, summary)) {
       case (CaseAction.rename, final summary?):

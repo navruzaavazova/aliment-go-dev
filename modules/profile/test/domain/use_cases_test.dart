@@ -76,17 +76,21 @@ void main() {
 
     setUp(() => drafts = MockLocalIntakeDraftService());
 
-    Future<int?> run() async => (await PrepareLogoutUseCase(
-      drafts: drafts,
-      logger: MockLogger(),
-    )(params)).fold(onSuccess: (step) => step, onFailure: (_) => -1);
+    Future<IntakeProgress?> run() async =>
+        (await PrepareLogoutUseCase(drafts: drafts, logger: MockLogger())(
+          params,
+        )).fold(
+          onSuccess: (step) => step,
+          onFailure: (_) => const IntakeProgress(step: -1, total: -1),
+        );
 
     test('анкета без дела — её шаг: logout-draft', () async {
       when(drafts.status).thenAnswer(
-        (_) async => const LocalIntakeDraft(finished: false, step: 3),
+        (_) async =>
+            const LocalIntakeDraft(finished: false, step: 3, stepCount: 5),
       );
 
-      expect(await run(), 3);
+      expect(await run(), const IntakeProgress(step: 3, total: 5));
     });
 
     test('анкета дела на сервере и нет анкеты — обычный выход', () async {

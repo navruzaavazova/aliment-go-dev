@@ -27,7 +27,7 @@ final class ProfileConfirmLogoutCommand extends ProfileCommand {
   const ProfileConfirmLogoutCommand({this.email, this.draftStep});
 
   final String? email;
-  final int? draftStep;
+  final IntakeProgress? draftStep;
 }
 
 /// Вышли: на вход с почтой.

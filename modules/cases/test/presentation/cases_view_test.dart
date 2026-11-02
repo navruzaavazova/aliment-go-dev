@@ -747,9 +747,9 @@ void main() {
 
     expect(find.byType(NowCard), findsNothing);
     expect(find.text('ЧЕРНОВИК'), findsOneWidget);
-    expect(find.text('анкета 2 из 6 · плана нет'), findsOneWidget);
+    expect(find.text('анкета 2 из 7 · плана нет'), findsOneWidget);
 
-    await tapText(tester, 'анкета 2 из 6 · плана нет');
+    await tapText(tester, 'анкета 2 из 7 · плана нет');
 
     expect(harness.router.calls, ['intake']);
   });
@@ -896,20 +896,21 @@ void main() {
     testWidgets('анкета без дела — «Новое дело» · «Удалить анкету»', (
       tester,
     ) async {
-      const draft = LocalIntakeDraft(finished: false, step: 3);
+      // Ветка «Не возбуждено» или «Окончено» — пять шагов (D73).
+      const draft = LocalIntakeDraft(finished: false, step: 3, stepCount: 5);
       whenOverview(overview([dolg], draft: draft));
       await harness.pumpCases(tester);
 
       await longPress(tester, 'Новое дело');
 
-      expect(find.text('анкета, 3 из 6 шагов'), findsOneWidget);
+      expect(find.text('анкета, 3 из 5 шагов'), findsOneWidget);
       expect(find.text('Удалить анкету'), findsOneWidget);
       await expectGolden('s2_draft_menu');
 
       await tapText(tester, 'Удалить анкету');
 
       expect(find.text('Удалить анкету?'), findsOneWidget);
-      expect(find.text('Анкета, 3 из 6 шагов'), findsOneWidget);
+      expect(find.text('Анкета, 3 из 5 шагов'), findsOneWidget);
       expect(find.text('Скачанные .docx на телефоне останутся.'), findsNothing);
       await expectGolden('s2_draft_delete');
     });

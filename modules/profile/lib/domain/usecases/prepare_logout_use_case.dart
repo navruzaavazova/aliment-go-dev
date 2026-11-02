@@ -7,18 +7,19 @@ import 'package:core_contracts/core_contracts.dart';
 /// не идут.
 ///
 /// Черновик не прочитался — `null`: выход важнее предупреждения.
-class PrepareLogoutUseCase extends UseCase<int?, EmptyUseCaseParams> {
+class PrepareLogoutUseCase
+    extends UseCase<IntakeProgress?, EmptyUseCaseParams> {
   const PrepareLogoutUseCase({required this._drafts, required this._logger});
 
   final LocalIntakeDraftService _drafts;
   final Logger _logger;
 
   @override
-  Future<int?> makeRequest(EmptyUseCaseParams params) async {
+  Future<IntakeProgress?> makeRequest(EmptyUseCaseParams params) async {
     try {
       final draft = await _drafts.status();
 
-      return draft != null && draft.caseId == null ? draft.step : null;
+      return draft != null && draft.caseId == null ? draft.progress : null;
     } on Object catch (error, stackTrace) {
       _logger.error(error, stackTrace, message: 'Черновик анкеты не прочитан');
 

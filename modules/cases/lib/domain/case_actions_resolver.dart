@@ -41,8 +41,9 @@ abstract final class CaseActionsResolver {
   );
 
   /// Анкета без дела: шит «Новое дело» · «анкета, N из 6 шагов» (Д-107).
-  static CaseActionsMenu forLocalDraft({required int step}) => CaseActionsMenu(
-    draftStep: step,
-    items: const [CaseActionItem(CaseAction.deleteDraft)],
-  );
+  static CaseActionsMenu forLocalDraft({required IntakeProgress step}) =>
+      CaseActionsMenu(
+        draftStep: step,
+        items: const [CaseActionItem(CaseAction.deleteDraft)],
+      );
 }

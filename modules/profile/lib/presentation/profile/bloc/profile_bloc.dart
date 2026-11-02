@@ -1,3 +1,4 @@
+import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';

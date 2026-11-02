@@ -1,4 +1,3 @@
-import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/removal_details.dart';
 import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
@@ -80,10 +79,7 @@ abstract final class CaseDialogs {
     return ConfirmDetailsList(
       rows: [
         if (step != null)
-          (
-            AlgIcons.editNote,
-            locale.caseDeleteDraftRow(step, LocalIntakeDraft.stepCount),
-          ),
+          (AlgIcons.editNote, locale.caseDeleteDraftRow(step.step, step.total)),
         if (version != null)
           (AlgIcons.description, locale.caseDeletePlanVersion(version)),
         if (details.documents > 0)

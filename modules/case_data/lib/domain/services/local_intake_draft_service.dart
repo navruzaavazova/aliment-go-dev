@@ -38,23 +38,47 @@ abstract interface class LocalIntakeDraftService implements CaseLocalData {
 /// Черновик анкеты: пройдены ли все шаги, на каком шаге она откроется
 /// и создано ли по нему дело.
 class LocalIntakeDraft extends Equatable {
-  const LocalIntakeDraft({required this.finished, this.step = 1, this.caseId});
+  const LocalIntakeDraft({
+    required this.finished,
+    this.step = 1,
+    this.stepCount = fullStepCount,
+    this.caseId,
+  });
 
-  /// Шагов в анкете (S4.1–S4.6) — «анкета N из 6».
-  static const int stepCount = 6;
+  /// Шагов в полной ветке анкеты — «Возбуждено» (D73).
+  static const int fullStepCount = 7;
 
   /// Все шаги анкеты пройдены.
   final bool finished;
 
-  /// Номер шага 1–6, на котором анкета откроется, в порядке прохождения
-  /// (S4.6 пятым) — «анкета N из 6» на карточке дела (D69).
+  /// Номер шага 1…[stepCount], на котором анкета откроется, в порядке
+  /// прохождения — «анкета N из M» на карточке дела (D69).
   final int step;
+
+  /// Шагов в ветке анкеты по статусу производства: 7 — «Возбуждено»,
+  /// 5 — «Не возбуждено» и «Окончено» (D73).
+  final int stepCount;
 
   /// Дело на сервере; `null` — ещё не создано (гость, нет сети).
   final String? caseId;
 
+  /// «Анкета N из M» — шаг и всего шагов ветки.
+  IntakeProgress get progress => IntakeProgress(step: step, total: stepCount);
+
   @override
-  List<Object?> get props => [finished, step, caseId];
+  List<Object?> get props => [finished, step, stepCount, caseId];
+}
+
+/// Где анкета без дела: шаг [step] из [total] шагов ветки — «анкета N
+/// из M» на карточке, в шите дела и диалогах удаления и выхода (D69, D73).
+class IntakeProgress extends Equatable {
+  const IntakeProgress({required this.step, required this.total});
+
+  final int step;
+  final int total;
+
+  @override
+  List<Object?> get props => [step, total];
 }
 
 /// Чем кончилось [LocalIntakeDraftService.startNew].

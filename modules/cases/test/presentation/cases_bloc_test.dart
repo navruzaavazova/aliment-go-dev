@@ -18,6 +18,8 @@ import 'package:mocktail/mocktail.dart';
 import '../support/cases_fixture.dart';
 import '../support/cases_harness.dart';
 
+const _draftStep = IntakeProgress(step: 3, total: 7);
+
 void main() {
   final today = DateTime(2026, 10, 20);
   late MockLoadCases load;
@@ -486,8 +488,13 @@ void main() {
       final commands = record(bloc);
 
       bloc
-        ..add(const CasesActionsRequested(draftStep: 3))
-        ..add(const CasesActionChosen(CaseAction.deleteDraft, draftStep: 3));
+        ..add(const CasesActionsRequested(draftStep: _draftStep))
+        ..add(
+          const CasesActionChosen(
+            CaseAction.deleteDraft,
+            draftStep: _draftStep,
+          ),
+        );
       await pumpEventQueue();
 
       expect(
@@ -496,7 +503,7 @@ void main() {
       );
       final confirm = commands.last as CasesConfirmDeleteCommand;
       expect(confirm.removal, const DraftDeletion());
-      expect(confirm.details.draftStep, 3);
+      expect(confirm.details.draftStep, _draftStep);
     });
 
     test('удаление: карточка скрыта, тост; «Отменить» — на месте', () async {

@@ -156,7 +156,7 @@ abstract final class CaseStateResolver {
           : draft.finished
           ? DraftVariant.noPlan
           : DraftVariant.step,
-      draftStep: isOwn && !draft.finished ? draft.step : null,
+      draftStep: isOwn && !draft.finished ? draft.progress : null,
     );
   }
 
