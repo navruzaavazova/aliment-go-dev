@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:situation/domain/entities/situation_hint.dart';
 
 /// С чем открывается S5.
 ///
@@ -7,30 +8,29 @@ import 'package:equatable/equatable.dart';
 ///   «Разобрать» (D51); до того шапка — «Дело · Новое дело».
 /// - [SituationArgs.existing] — по готовому делу: с S8 «Ситуация
 ///   изменилась», «Это не так» у допущения и «Изменить ответ» на S8-stop
-///   (D58). Поле предзаполнено: черновик дела, иначе [previousText].
+///   (D58). Поле — черновик дела, иначе пустое: прошлого текста нет (D72).
 ///
-/// [caseTitle] — подзаголовок «Дело · …». [previousText] —
-/// `facts.situation.text` прошлого хода. [disputedAssumption] — допущение
-/// плана, которое человек опровергает: к тексту дописывается строка
-/// «Неверно: …».
+/// [caseTitle] — подзаголовок «Дело · …». [disputedAssumption] — допущение
+/// плана, которое человек опровергает: к полю дописывается строка
+/// «Неверно: …». [hints] — набор чипс ситуации (D73): ставит вызывающий
+/// экран по статусу дела, S5 статуса не знает.
 class SituationArgs extends Equatable {
-  const SituationArgs.pending()
+  const SituationArgs.pending({this.hints = SituationHintSet.all})
     : caseId = null,
       caseTitle = null,
-      previousText = null,
       disputedAssumption = null;
 
   const SituationArgs.existing({
     required String this.caseId,
     required String this.caseTitle,
-    this.previousText,
     this.disputedAssumption,
+    this.hints = SituationHintSet.all,
   });
 
   final String? caseId;
   final String? caseTitle;
-  final String? previousText;
   final String? disputedAssumption;
+  final SituationHintSet hints;
 
   /// Дело из анкеты, которое ещё может быть не создано.
   bool get isPending => caseId == null;
@@ -39,7 +39,7 @@ class SituationArgs extends Equatable {
   List<Object?> get props => <Object?>[
     caseId,
     caseTitle,
-    previousText,
     disputedAssumption,
+    hints,
   ];
 }

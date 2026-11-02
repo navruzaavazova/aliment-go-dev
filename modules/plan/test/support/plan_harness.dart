@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plan/di/plan_di_module.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/plan_grouping.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
@@ -15,6 +16,7 @@ import 'package:plan/domain/usecases/load_plan_use_case.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/presentation/plan_screen.dart';
 import 'package:plan/router/plan_router.dart';
+import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'plan_fixture.dart';
@@ -47,20 +49,36 @@ class FakePlanRouter implements PlanRouter {
   /// Что вернёт S9: `true` — на ней что-то сохранили или собрали.
   bool documentChanged = false;
 
-  /// `editSituation`: название дела, прошлый текст, допущение.
-  final List<(String, String?, String?)> situations =
-      <(String, String?, String?)>[];
+  /// `editSituation`: название дела и допущение.
+  final List<(String, String?)> situations = <(String, String?)>[];
 
   @override
   void openCase(BuildContext context) => caseCalls++;
+
+  /// S8 в архиве: «Назад» и текущая S8 по ходу (D72).
+  int backCalls = 0;
+  final List<String> currentPlans = <String>[];
+
+  @override
+  void back(BuildContext context) => backCalls++;
+
+  @override
+  void openCurrentPlan(BuildContext context, {required String turnId}) =>
+      currentPlans.add(turnId);
 
   @override
   void editSituation(
     BuildContext context, {
     required String caseTitle,
-    String? previousText,
     String? disputedAssumption,
-  }) => situations.add((caseTitle, previousText, disputedAssumption));
+    EnforcementStatus? enforcementStatus,
+  }) {
+    situations.add((caseTitle, disputedAssumption));
+    situationStatuses.add(enforcementStatus);
+  }
+
+  /// Статус производства каждого открытия S5 (D73).
+  final List<EnforcementStatus?> situationStatuses = <EnforcementStatus?>[];
 
   /// Срок шага и день плана каждого открытия S9 (AG-0022).
   final List<(Deadline?, DateTime?)> documentPlans = <(Deadline?, DateTime?)>[];
@@ -79,6 +97,23 @@ class FakePlanRouter implements PlanRouter {
     documentPlans.add((deadline, planCreatedAt));
 
     return documentChanged;
+  }
+
+  /// Подачи каждой правки по «Пришёл ответ» (D73).
+  final List<Submission> editedSubmissions = <Submission>[];
+
+  /// Что вернёт правка подачи: `true` — сохранили.
+  bool submissionEdited = false;
+
+  @override
+  Future<bool> editSubmission(
+    BuildContext context, {
+    required Submission submission,
+    required CatalogItem item,
+  }) async {
+    editedSubmissions.add(submission);
+
+    return submissionEdited;
   }
 
   /// Название дела каждого открытия «Мои подачи» (AG-0023).
@@ -171,6 +206,8 @@ class PlanHarness {
     DateTime? today,
     Facts? facts,
     DateTime? archivedAt,
+    PlanVersionArchive? archive,
+    DateTime? staleSince,
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
@@ -180,7 +217,23 @@ class PlanHarness {
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
       today: today ?? PlanFixture.today,
       archivedAt: archivedAt,
+      archive: archive,
+      staleSince: staleSince,
     ),
+  );
+
+  /// S8 в архиве: версия 1, текущая — 2 по ходу `turn-v2` (D72).
+  static const archiveTarget = PlanTarget.version(
+    caseId: PlanFixture.caseId,
+    version: 1,
+    currentVersion: 2,
+    currentTurnId: 'turn-v2',
+  );
+
+  static const archive = PlanVersionArchive(
+    version: 1,
+    currentVersion: 2,
+    currentTurnId: 'turn-v2',
   );
 
   static PlanStopped stop(StopReason reason, {DateTime? archivedAt}) =>
@@ -188,7 +241,6 @@ class PlanHarness {
         reason: reason,
         caseTitle: PlanFixture.caseTitle,
         completedAt: DateTime(2026, 9, 19, 10),
-        situationText: PlanFixture.situationText,
         archivedAt: archivedAt,
       );
 
@@ -207,6 +259,7 @@ class PlanHarness {
     double textScale = 1,
     Size surfaceSize = planSurfaceSize,
     bool settle = true,
+    PlanTarget target = target,
   }) async {
     tester.view
       ..devicePixelRatio = 1

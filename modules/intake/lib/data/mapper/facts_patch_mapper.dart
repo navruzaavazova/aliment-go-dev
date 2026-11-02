@@ -21,6 +21,11 @@ import 'package:intake/domain/entities/writ_draft.dart';
 /// целиком, поэтому `children` и `submissions` пройденного шага уходят
 /// списком всегда — пустой список тоже; дети — только из дозаполненных
 /// карточек.
+///
+/// Шаги — по маршруту статуса (D73). Статус — шаг 1, остальное
+/// `enforcement` — S4.4: секция собирается одним объектом из обоих.
+/// В ветке без S4.6 и подач («не возбуждено», «окончено») пройденный шаг
+/// статуса стирает их как скрытое (D47): поля S4.6 — `null`, подачи — `[]`.
 class FactsPatchMapper {
   const FactsPatchMapper();
 
@@ -28,14 +33,35 @@ class FactsPatchMapper {
   /// отправка, в том числе правка блока из S3: последний удачный запрос
   /// перекрывает все пропущенные (D45). Патча «одного шага» нет намеренно —
   /// снимок идемпотентен и покрывает и его.
-  FactsPatch snapshot(IntakeDraft draft) => FactsPatch({
-    'schema_version': currentFactsSchemaVersion,
-    for (final step in IntakeStep.values)
-      if (draft.isCompleted(step)) ..._step(draft, step),
-  });
+  FactsPatch snapshot(IntakeDraft draft) {
+    final route = draft.route;
+    final isStatusCompleted = draft.isCompleted(IntakeStep.status);
+    final patch = <String, Object?>{
+      'schema_version': currentFactsSchemaVersion,
+      for (final step in route.steps)
+        if (draft.isCompleted(step) && step != IntakeStep.status)
+          ..._step(draft, step),
+      if (isStatusCompleted) ...{
+        if (!route.contains(IntakeStep.debtor)) ..._debtor(const DebtorDraft()),
+        if (!route.contains(IntakeStep.submissions))
+          ..._submissions(const <Submission>[]),
+      },
+    };
+
+    if (isStatusCompleted) {
+      patch['enforcement'] = <String, Object?>{
+        'status': draft.enforcement.status?.wireValue,
+        ...?patch['enforcement'] as Map<String, Object?>?,
+      };
+    }
+
+    return FactsPatch(patch);
+  }
 
   Map<String, Object?> _step(IntakeDraft draft, IntakeStep step) =>
       switch (step) {
+        // Статус — в секции `enforcement`, собирает её [snapshot].
+        IntakeStep.status => const <String, Object?>{},
         IntakeStep.parties => _parties(draft.parties),
         IntakeStep.children => _children(draft.children),
         IntakeStep.writ => _writ(draft.writ),
@@ -89,9 +115,10 @@ class FactsPatchMapper {
     },
   };
 
+  /// S4.4 без статуса — его даёт шаг статуса. Поля чужой ветки черновик
+  /// уже стёр (`EnforcementDraft.withStatus`) — уходят `null`.
   Map<String, Object?> _enforcement(EnforcementDraft enforcement) => {
     'enforcement': {
-      'status': enforcement.status?.wireValue,
       'number': _text(enforcement.number),
       'opened_at': _date(enforcement.openedAt),
       'closed_at': _date(enforcement.closedAt),
@@ -103,6 +130,12 @@ class FactsPatchMapper {
       'bailiff_name': _text(enforcement.bailiffName),
       'osp_head_name': _text(enforcement.ospHeadName.valueOrNull),
       'in_fssp_database': enforcement.inFsspDatabase?.wireValue,
+      'writ_sent': enforcement.writSent,
+      'writ_channel': enforcement.writChannel?.wireValue,
+      'writ_received_at': _date(enforcement.writReceivedAt),
+      'closed_reason': enforcement.closedReason?.wireValue,
+      'writ_lost': enforcement.writLost?.wireValue,
+      'closing_order_on_hand': enforcement.closingOrderOnHand?.wireValue,
     },
     'debt': {
       'amount': enforcement.debtAmount,

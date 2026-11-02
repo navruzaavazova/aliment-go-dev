@@ -6,7 +6,7 @@ part 'situation_draft.g.dart';
 
 /// Черновик S5 одного дела: что введено и что уже уходило на сервер.
 ///
-/// [text] — ПДн (`situation.text`, `x-pii`): живёт только в `SecureStorage`
+/// [text] — ПДн (`TurnRequest.message`, `x-pii`): живёт только в `SecureStorage`
 /// и в логи не пишется.
 @JsonSerializable(fieldRename: FieldRename.snake)
 class SituationDraft extends Equatable {

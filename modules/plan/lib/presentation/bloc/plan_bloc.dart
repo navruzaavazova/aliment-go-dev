@@ -6,12 +6,14 @@ import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/download_bundle.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
 import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
 import 'package:plan/presentation/bloc/plan_download_target.dart';
+import 'package:reference/reference.dart';
 
 export 'package:plan/presentation/bloc/plan_download_target.dart';
 
@@ -30,7 +32,9 @@ part 'plan_state.dart';
 ///   иконка в строке — один документ. Одно скачивание за раз, итог — тост.
 ///   Экран закрыт — сборка брошена, тоста нет.
 /// - «Ситуация изменилась», «Это не так» и «Изменить ответ» — S5 поверх S8
-///   с прошлым текстом ситуации; «Это не так» передаёт допущение (D58).
+///   (прошлого текста нет, D72); «Это не так» передаёт допущение (D58).
+/// - Прежняя версия ([PlanVersionTarget], D72) — S8 в архиве: «Назад»
+///   возвращает на S10, «К текущему плану» — текущая S8 вместо этой.
 class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     with UiCommands<PlanCommand> {
   PlanBloc({
@@ -43,7 +47,9 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanRequested>(_onRequested, transformer: droppable());
     on<PlanRefreshRequested>(_onRefreshRequested, transformer: droppable());
     on<PlanBackTapped>(_onBackTapped);
+    on<PlanToCurrentTapped>(_onToCurrentTapped);
     on<PlanDocumentTapped>(_onDocumentTapped);
+    on<PlanReplyArrivedTapped>(_onReplyArrivedTapped);
     on<PlanSituationChangedTapped>(_onSituationChangedTapped);
     on<PlanAssumptionWrongTapped>(_onAssumptionWrongTapped);
     on<PlanEditAnswerTapped>(_onEditAnswerTapped);
@@ -79,8 +85,11 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
       },
       onFailure: (failure) {
         switch (failure) {
-          // Хода или дела нет — повторять нечего, только к делу (как S6).
-          case TurnNotFoundFailure() || CaseNotFoundFailure():
+          // Хода, версии или дела нет — повторять нечего, только к делу
+          // (как S6).
+          case TurnNotFoundFailure() ||
+              PlanNotFoundFailure() ||
+              CaseNotFoundFailure():
             emit(state.copyWith(phase: PlanScreenPhase.error, canRetry: false));
           // 401 разбирают `AuthInterceptor` и `SessionExpiredHandler`.
           case UnauthorizedFailure() || RequestCancelledFailure():
@@ -116,17 +125,47 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
   }
 
   void _onBackTapped(PlanBackTapped event, Emitter<PlanState> emit) =>
-      addUiCommand(const PlanOpenCaseCommand());
+      addUiCommand(
+        state.target is PlanVersionTarget
+            ? const PlanCloseCommand()
+            : const PlanOpenCaseCommand(),
+      );
+
+  void _onToCurrentTapped(PlanToCurrentTapped event, Emitter<PlanState> emit) {
+    final turnId = state.data?.archive?.currentTurnId;
+    if (turnId != null) addUiCommand(PlanOpenCurrentCommand(turnId));
+  }
 
   void _onDocumentTapped(PlanDocumentTapped event, Emitter<PlanState> emit) =>
       _openDocument(event.templateId);
+
+  /// «Пришёл ответ» (D73): подача есть — её правка, ответ пристава пишется
+  /// в неё; нет — S9 документа, где его отмечают поданным. Вернулись
+  /// с изменениями — план перечитывается, как после S9 (D61).
+  void _onReplyArrivedTapped(
+    PlanReplyArrivedTapped event,
+    Emitter<PlanState> emit,
+  ) {
+    final target = event.target;
+
+    switch (target.submission) {
+      case final submission?:
+        addUiCommand(
+          PlanOpenSubmissionEditCommand(
+            submission: submission,
+            item: target.item,
+          ),
+        );
+      case null:
+        _openDocument(target.templateId);
+    }
+  }
 
   /// S9 с шагом для подзаголовка и сроком — первым, где документ стоит,
   /// и днём плана (AG-0022). Одна точка для строки документа, тоста
   /// «Открыть» и «Дозаполнить».
   void _openDocument(String templateId) {
-    final step = state.data?.groups
-        .expand((group) => group.steps)
+    final step = state.data?.steps
         .where(
           (step) => step.documents.any((doc) => doc.templateId == templateId),
         )
@@ -158,21 +197,25 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     Emitter<PlanState> emit,
   ) => _editSituation();
 
-  /// S5 по делу: дело и прошлый текст — из плана или стопа. Ни того
-  /// ни другого (скелет, ошибка) — кнопок нет, нажатию неоткуда взяться.
+  /// S5 по делу: название — из плана или стопа. Ни того ни другого
+  /// (скелет, ошибка) — кнопок нет, нажатию неоткуда взяться.
   void _editSituation({String? disputedAssumption}) {
-    final (caseTitle, previousText) = switch ((state.data, state.stop)) {
-      (final PlanScreenData data, _) => (data.caseTitle, data.situationText),
-      (_, final PlanStopped stop) => (stop.caseTitle, stop.situationText),
-      _ => (null, null),
+    final target = switch ((state.data, state.stop)) {
+      (final PlanScreenData data, _) => (
+        data.caseTitle,
+        data.enforcementStatus,
+      ),
+      (_, final PlanStopped stop) => (stop.caseTitle, stop.enforcementStatus),
+      _ => null,
     };
-    if (caseTitle == null) return;
+    if (target == null) return;
 
+    final (caseTitle, status) = target;
     addUiCommand(
       PlanEditSituationCommand(
         caseTitle: caseTitle,
-        previousText: previousText,
         disputedAssumption: disputedAssumption,
+        enforcementStatus: status,
       ),
     );
   }

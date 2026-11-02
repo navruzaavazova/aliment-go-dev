@@ -15,7 +15,7 @@ class RemovalDetails extends Equatable {
   /// Из сводки дела (`digest`, AG-0031) — одна и на S2, и на S3.
   /// У черновика с анкетой на устройстве ([draftStep]) — одна строка
   /// «Анкета, N из 6». Черновик без анкеты здесь — как дело (⏳ Д-118).
-  factory RemovalDetails.of(CaseSummary summary, {int? draftStep}) {
+  factory RemovalDetails.of(CaseSummary summary, {IntakeProgress? draftStep}) {
     if (summary.status == CaseStatus.draft && draftStep != null) {
       return RemovalDetails(draftStep: draftStep);
     }
@@ -31,7 +31,7 @@ class RemovalDetails extends Equatable {
   }
 
   /// Анкета без дела (Д-107): «Анкета, N из 6 шагов».
-  factory RemovalDetails.ofLocalDraft({required int step}) =>
+  factory RemovalDetails.ofLocalDraft({required IntakeProgress step}) =>
       RemovalDetails(draftStep: step);
 
   /// «План, версия N»; `null` — плана нет.
@@ -47,7 +47,7 @@ class RemovalDetails extends Equatable {
   final bool hasHistory;
 
   /// «Анкета, N из 6 шагов».
-  final int? draftStep;
+  final IntakeProgress? draftStep;
 
   @override
   List<Object?> get props => [

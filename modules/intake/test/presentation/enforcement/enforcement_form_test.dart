@@ -27,12 +27,23 @@ void main() {
       );
     });
 
-    test('вкладки: возбуждено, не возбуждено, окончено', () {
-      expect(EnforcementForm.statuses, <EnforcementStatus>[
+    test('статус черновика: нет или unknown — как «Возбуждено» (D73)', () {
+      expect(
+        EnforcementForm.statusOf(const EnforcementDraft()),
         EnforcementStatus.active,
-        EnforcementStatus.notOpened,
+      );
+      expect(
+        EnforcementForm.statusOf(
+          const EnforcementDraft(status: EnforcementStatus.unknown),
+        ),
+        EnforcementStatus.active,
+      );
+      expect(
+        EnforcementForm.statusOf(
+          const EnforcementDraft(status: EnforcementStatus.closed),
+        ),
         EnforcementStatus.closed,
-      ]);
+      );
     });
 
     test('состав полей по статусу', () {
@@ -281,7 +292,11 @@ void main() {
     });
 
     test('регион обязателен при любом статусе (D67)', () {
-      for (final status in EnforcementForm.statuses) {
+      for (final status in <EnforcementStatus>[
+        EnforcementStatus.active,
+        EnforcementStatus.notOpened,
+        EnforcementStatus.closed,
+      ]) {
         expect(
           opened.withRegion(null).withStatus(status).validate(today: today),
           <EnforcementField, IntakeError>{

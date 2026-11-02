@@ -19,6 +19,22 @@ abstract final class IntakeDialogs {
     ).show(context);
   }
 
+  /// «Сменить статус производства?» — шаг 1 заполненной анкеты (D73).
+  /// `true` — «Сменить»: скрытое сотрётся (D47); «Отмена» и системная
+  /// «назад» — `false`, статус прежний. Тексты — черновики (⏳ Q55).
+  static Future<bool> confirmStatusChange(BuildContext context) async {
+    final locale = context.locale;
+
+    final action = await ConfirmDialog(
+      title: locale.intakeStatusChangeTitle,
+      message: locale.intakeStatusChangeText,
+      actionLabel: locale.intakeStatusChangeAction,
+      secondaryLabel: locale.intakeStatusChangeCancel,
+    ).show(context);
+
+    return action == ConfirmDialogAction.primary;
+  }
+
   /// «Удалить подачу?» (S4.5b-edit). `true` — «Удалить»; «Отмена»
   /// и системная «назад» — `false`.
   ///

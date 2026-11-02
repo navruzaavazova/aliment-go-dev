@@ -21,11 +21,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('первый вход: шаг 2 из 6, одна пустая карточка', (tester) async {
+  testWidgets('первый вход: шаг 3 из 7, одна пустая карточка', (tester) async {
     await harness.pumpChildren(tester);
 
     expect(find.text('Дети'), findsOneWidget);
-    expect(find.text('Анкета · шаг 2 из 6'), findsOneWidget);
+    expect(find.text('Анкета · шаг 3 из 7'), findsOneWidget);
     expect(find.text('РЕБЁНОК 1'), findsOneWidget);
     expect(find.text('Добавить ребёнка'), findsOneWidget);
     expect(find.textContaining('Доля по закону'), findsNothing);

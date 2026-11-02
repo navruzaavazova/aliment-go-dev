@@ -23,6 +23,12 @@ final class IntakeFinishedCommand extends IntakeStepCommand {
   const IntakeFinishedCommand();
 }
 
+/// Шаг статуса: смена статуса в заполненной анкете — диалог подтверждения
+/// (D73). Показывает его вид шага статуса через роутер.
+final class IntakeConfirmStatusChangeCommand extends IntakeStepCommand {
+  const IntakeConfirmStatusChangeCommand();
+}
+
 /// Черновик не записался — тост «Не удалось сохранить черновик» (SPEC §5).
 final class IntakeDraftNotSavedCommand extends IntakeStepCommand {
   const IntakeDraftNotSavedCommand();

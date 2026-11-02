@@ -119,7 +119,7 @@ void main() {
       );
 
       expect(state.draftVariant, DraftVariant.step);
-      expect(state.draftStep, 2);
+      expect(state.draftStep, const IntakeProgress(step: 2, total: 7));
     });
 
     test('анкеты на устройстве нет или она другого дела — «на другом»', () {

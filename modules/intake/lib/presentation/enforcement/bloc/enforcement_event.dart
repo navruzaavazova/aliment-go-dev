@@ -4,16 +4,6 @@ sealed class EnforcementEvent extends BaseEvent {
   const EnforcementEvent();
 }
 
-/// «Возбуждено · Не возбуждено · Окончено».
-final class EnforcementStatusChangedEvent extends EnforcementEvent {
-  const EnforcementStatusChangedEvent(this.status);
-
-  final EnforcementStatus status;
-
-  @override
-  List<Object?> get props => <Object?>[status];
-}
-
 final class EnforcementTextChangedEvent extends EnforcementEvent {
   const EnforcementTextChangedEvent(this.field, this.text);
 
@@ -87,6 +77,56 @@ final class EnforcementPeriodToTodayChangedEvent extends EnforcementEvent {
 /// «Запрашивали помесячный расчёт?» — «Да · Нет».
 final class EnforcementCalcRequestedChangedEvent extends EnforcementEvent {
   const EnforcementCalcRequestedChangedEvent(this.answer);
+
+  final YesNoUnknown answer;
+
+  @override
+  List<Object?> get props => <Object?>[answer];
+}
+
+/// «Вы уже направляли исполнительный лист в ОСП?» — «да» / «нет».
+final class EnforcementWritSentChangedEvent extends EnforcementEvent {
+  const EnforcementWritSentChangedEvent({required this.isSent});
+
+  final bool isSent;
+
+  @override
+  List<Object?> get props => <Object?>[isSent];
+}
+
+/// «Каким способом направляли?».
+final class EnforcementWritChannelChangedEvent extends EnforcementEvent {
+  const EnforcementWritChannelChangedEvent(this.channel);
+
+  final SubmissionChannel channel;
+
+  @override
+  List<Object?> get props => <Object?>[channel];
+}
+
+/// «По какому основанию окончено?».
+final class EnforcementClosedReasonChangedEvent extends EnforcementEvent {
+  const EnforcementClosedReasonChangedEvent(this.reason);
+
+  final ClosedReason reason;
+
+  @override
+  List<Object?> get props => <Object?>[reason];
+}
+
+/// «Терялся ли исполнительный лист?».
+final class EnforcementWritLostChangedEvent extends EnforcementEvent {
+  const EnforcementWritLostChangedEvent(this.answer);
+
+  final WritLost answer;
+
+  @override
+  List<Object?> get props => <Object?>[answer];
+}
+
+/// «Есть ли на руках постановление об окончании?» — «Да · Нет · Не знаю».
+final class EnforcementClosingOrderChangedEvent extends EnforcementEvent {
+  const EnforcementClosingOrderChangedEvent(this.answer);
 
   final YesNoUnknown answer;
 

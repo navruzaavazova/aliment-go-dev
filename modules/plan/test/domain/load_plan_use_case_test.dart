@@ -4,6 +4,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
 import 'package:reference/reference.dart';
@@ -13,6 +14,8 @@ import '../support/plan_fixture.dart';
 class _MockTurns extends Mock implements TurnRepository {}
 
 class _MockCases extends Mock implements CaseRepository {}
+
+class _MockPlans extends Mock implements PlanRepository {}
 
 class _MockCatalog extends Mock implements CatalogRepository {}
 
@@ -24,6 +27,7 @@ class _FixedClock implements AppClock {
 void main() {
   late _MockTurns turns;
   late _MockCases cases;
+  late _MockPlans plans;
   late _MockCatalog catalog;
   late LoadPlanUseCase useCase;
 
@@ -52,9 +56,11 @@ void main() {
   setUp(() {
     turns = _MockTurns();
     cases = _MockCases();
+    plans = _MockPlans();
     catalog = _MockCatalog();
     useCase = LoadPlanUseCase(
       turnRepository: turns,
+      planRepository: plans,
       caseRepository: cases,
       catalogRepository: catalog,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
@@ -71,6 +77,20 @@ void main() {
   AppFailure failure(Result<AppFailure, PlanOutcome> result) =>
       result.fold(onSuccess: (o) => fail('$o'), onFailure: (f) => f);
 
+  test(
+    'план устарел у дела — staleSince = последнее изменение (D73)',
+    () async {
+      whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
+      final stale = PlanFixture.caseEntity(planStatus: PlanStatus.stale);
+      when(() => cases.getCase(caseId: any(named: 'caseId')))
+          .thenAnswer((_) async => stale);
+
+      final outcome = success(await useCase(target));
+
+      expect((outcome as PlanReady).data.staleSince, stale.updatedAt);
+    },
+  );
+
   test('ready — план собран, каталог — по документам плана и шагов', () async {
     whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
 
@@ -79,7 +99,8 @@ void main() {
     expect(outcome, isA<PlanReady>());
     final data = (outcome as PlanReady).data;
     expect(data.caseTitle, PlanFixture.caseTitle);
-    expect(data.groups, hasLength(2));
+    expect(data.steps, hasLength(3));
+    expect(data.staleSince, isNull);
     verify(
       () => catalog.get(
         ensureIds: {...PlanFixture.baseDocuments, 'complaint_osp_head'},
@@ -98,7 +119,6 @@ void main() {
         reason: StopReason.abroad,
         caseTitle: PlanFixture.caseTitle,
         completedAt: DateTime.utc(2026, 9, 19, 10, 0, 9),
-        situationText: PlanFixture.situationText,
       ),
     );
     verifyNever(() => catalog.get(ensureIds: any(named: 'ensureIds')));
@@ -173,6 +193,7 @@ void main() {
       whenTurn(result);
       useCase = LoadPlanUseCase(
         turnRepository: turns,
+        planRepository: plans,
         caseRepository: cases,
         catalogRepository: catalog,
         resolver: DeadlineResolver(WorkingDayCalendar.ru()),
@@ -220,5 +241,84 @@ void main() {
         .thenThrow(const NoConnectionFailure());
 
     expect(failure(await useCase(target)), isA<NoConnectionFailure>());
+  });
+
+  group('прежняя версия — S8 в архиве (D72)', () {
+    const archiveTarget = PlanTarget.version(
+      caseId: PlanFixture.caseId,
+      version: 1,
+      currentVersion: 2,
+      currentTurnId: 'turn-v2',
+    );
+
+    void whenVersion() => when(
+      () => plans.getPlanVersion(
+        caseId: any(named: 'caseId'),
+        version: any(named: 'version'),
+      ),
+    ).thenAnswer((_) async => PlanFixture.withDocuments());
+
+    test('версия плана и дело — архив без статусов и «Мои подачи»', () async {
+      whenVersion();
+
+      final outcome = success(await useCase(archiveTarget));
+
+      final data = (outcome as PlanReady).data;
+      expect(
+        data.archive,
+        const PlanVersionArchive(
+          version: 1,
+          currentVersion: 2,
+          currentTurnId: 'turn-v2',
+        ),
+      );
+      expect(data.submissionsEntry, isNull);
+      expect(data.archivedAt, isNull);
+      expect(
+        data.steps
+            .expand((step) => step.documents)
+            .map((document) => document.status)
+            .toSet(),
+        {PlanDocumentStatus.archived},
+      );
+      verify(() => plans.getPlanVersion(caseId: PlanFixture.caseId, version: 1))
+          .called(1);
+      verifyNever(
+        () => turns.getTurn(
+          caseId: any(named: 'caseId'),
+          turnId: any(named: 'turnId'),
+        ),
+      );
+    });
+
+    test('версии нет — PlanNotFoundFailure важнее сети дела', () async {
+      when(
+        () => plans.getPlanVersion(
+          caseId: any(named: 'caseId'),
+          version: any(named: 'version'),
+        ),
+      ).thenThrow(const PlanNotFoundFailure());
+      when(() => cases.getCase(caseId: any(named: 'caseId')))
+          .thenThrow(const NoConnectionFailure());
+
+      expect(failure(await useCase(archiveTarget)), isA<PlanNotFoundFailure>());
+    });
+
+    test('«Повторить» добирает только недостающее', () async {
+      whenVersion();
+      when(() => cases.getCase(caseId: any(named: 'caseId')))
+          .thenThrow(const NoConnectionFailure());
+      await useCase(archiveTarget);
+      whenCase();
+
+      success(await useCase(archiveTarget));
+
+      verify(
+        () => plans.getPlanVersion(
+          caseId: any(named: 'caseId'),
+          version: any(named: 'version'),
+        ),
+      ).called(1);
+    });
   });
 }

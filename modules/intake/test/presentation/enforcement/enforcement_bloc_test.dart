@@ -2,6 +2,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
@@ -40,26 +41,77 @@ void main() {
     clock: mocks.clock,
   );
 
+  test('форма из сессии приводится к статусу шага 1 (D73)', () {
+    session
+      ..keep(const EnforcementForm(number: '12-ИП', openedAt: '01.02.2024'))
+      ..draft = const IntakeDraft(
+        enforcement: EnforcementDraft(status: EnforcementStatus.notOpened),
+      );
+
+    final bloc = build();
+    addTearDown(bloc.close);
+
+    expect(
+      bloc.state.form,
+      const EnforcementForm(status: EnforcementStatus.notOpened),
+    );
+  });
+
   blocTest<EnforcementBloc, EnforcementState>(
-    'смена статуса снимает ошибки производства, ошибку суммы — нет',
+    '«Подача листа»: «нет» стирает способ и дату и снимает её ошибку',
     build: build,
     seed: () => const EnforcementState(
-      form: EnforcementForm(openedAt: '31.02.2024', debtAmount: '1,5'),
-      errors: {
-        EnforcementField.openedAt: IntakeError.dateInvalid,
-        EnforcementField.debtAmount: IntakeError.amountNotNumber,
-      },
+      form: EnforcementForm(
+        status: EnforcementStatus.notOpened,
+        writSent: true,
+        writChannel: SubmissionChannel.post,
+        writReceivedAt: '01.01.2099',
+      ),
+      errors: {EnforcementField.writReceivedAt: IntakeError.dateInFuture},
     ),
-    act: (bloc) => bloc.add(
-      const EnforcementStatusChangedEvent(EnforcementStatus.notOpened),
-    ),
+    act: (bloc) =>
+        bloc.add(const EnforcementWritSentChangedEvent(isSent: false)),
     expect: () => const <EnforcementState>[
       EnforcementState(
         form: EnforcementForm(
           status: EnforcementStatus.notOpened,
-          debtAmount: '1,5',
+          writSent: false,
         ),
-        errors: {EnforcementField.debtAmount: IntakeError.amountNotNumber},
+      ),
+    ],
+  );
+
+  blocTest<EnforcementBloc, EnforcementState>(
+    'вопросы окончания — в форму',
+    build: build,
+    seed: () => const EnforcementState(
+      form: EnforcementForm(status: EnforcementStatus.closed),
+    ),
+    act: (bloc) => bloc
+      ..add(const EnforcementClosedReasonChangedEvent(ClosedReason.impossible))
+      ..add(const EnforcementWritLostChangedEvent(WritLost.bailiffs))
+      ..add(const EnforcementClosingOrderChangedEvent(YesNoUnknown.no)),
+    expect: () => const <EnforcementState>[
+      EnforcementState(
+        form: EnforcementForm(
+          status: EnforcementStatus.closed,
+          closedReason: ClosedReason.impossible,
+        ),
+      ),
+      EnforcementState(
+        form: EnforcementForm(
+          status: EnforcementStatus.closed,
+          closedReason: ClosedReason.impossible,
+          writLost: WritLost.bailiffs,
+        ),
+      ),
+      EnforcementState(
+        form: EnforcementForm(
+          status: EnforcementStatus.closed,
+          closedReason: ClosedReason.impossible,
+          writLost: WritLost.bailiffs,
+          closingOrderOnHand: YesNoUnknown.no,
+        ),
       ),
     ],
   );

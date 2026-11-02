@@ -5,14 +5,15 @@ import 'package:case_data/domain/entities/turn_input.dart';
 
 /// [TurnInput] → тело запуска хода.
 extension TurnInputMapper on TurnInput {
-  /// [UnsupportedTurnInput] отправить нельзя — это ошибка вызывающего:
-  /// экран с таким вводом «Повторить» не показывает.
+  /// [UnsupportedTurnInput] и [ErasedMessageTurnInput] отправить нельзя —
+  /// это ошибка вызывающего: экран с таким вводом ход не запускает.
   CreateTurnRequest toRequest() => switch (this) {
     MessageTurnInput(:final message) => CreateTurnRequest.message(message),
     AnswersTurnInput(:final answers) => CreateTurnRequest.answers(
       answers.map(_answer).toList(growable: false),
     ),
-    UnsupportedTurnInput() => throw ArgumentError.value(
+    UnsupportedTurnInput() ||
+    ErasedMessageTurnInput() => throw ArgumentError.value(
       this,
       'input',
       'Ход с неподдерживаемым вводом не запускается',

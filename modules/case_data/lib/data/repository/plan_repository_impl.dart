@@ -18,9 +18,20 @@ class PlanRepositoryImpl implements PlanRepository {
   static const _planNotFound = 'plan_not_found';
 
   @override
-  Future<Plan> getPlan({required String caseId}) async {
+  Future<Plan> getPlan({required String caseId}) =>
+      _notFoundMapped(() => _remoteDataSource.getPlan(caseId: caseId));
+
+  /// Версия плана для S8 в архиве (D72): нет версии — `plan_not_found`.
+  @override
+  Future<Plan> getPlanVersion({required String caseId, required int version}) =>
+      _notFoundMapped(
+        () =>
+            _remoteDataSource.getPlanVersion(caseId: caseId, version: version),
+      );
+
+  Future<Plan> _notFoundMapped(Future<Plan> Function() request) async {
     try {
-      return await _remoteDataSource.getPlan(caseId: caseId);
+      return await request();
     } on ServerFailure<ServerError> catch (failure) {
       if (failure.statusCode != _notFound) rethrow;
 

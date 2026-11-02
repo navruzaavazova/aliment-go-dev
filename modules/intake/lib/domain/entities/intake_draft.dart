@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:intake/domain/entities/child_draft.dart';
 import 'package:intake/domain/entities/debtor_draft.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
+import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:intake/domain/entities/writ_draft.dart';
@@ -23,7 +24,7 @@ part 'intake_draft.g.dart';
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class IntakeDraft extends Equatable {
   const IntakeDraft({
-    this.step = IntakeStep.parties,
+    this.step = IntakeStep.status,
     this.completedSteps = const {},
     this.parties = const PartiesDraft(),
     this.children = const [],
@@ -33,11 +34,26 @@ class IntakeDraft extends Equatable {
     this.submissions = const [],
   });
 
-  factory IntakeDraft.fromJson(Map<String, dynamic> json) =>
-      _$IntakeDraftFromJson(json);
+  /// Черновик до AG-0034 шага статуса не знает: статус в нём выбирался
+  /// на S4.4. Выбран — шаг статуса считается пройденным, иначе снимок
+  /// фактов потерял бы статус, а анкета открылась бы на шаге 1. Не выбран —
+  /// анкета откроется на шаге статуса ([resumeStep]).
+  factory IntakeDraft.fromJson(Map<String, dynamic> json) {
+    final draft = _$IntakeDraftFromJson(json);
+    final isStatusChosen = switch (draft.enforcement.status) {
+      EnforcementStatus.unknown || null => false,
+      _ => true,
+    };
+
+    return isStatusChosen && !draft.isCompleted(IntakeStep.status)
+        ? draft.copyWith(
+            completedSteps: {...draft.completedSteps, IntakeStep.status},
+          )
+        : draft;
+  }
 
   /// Где человек остановился — сюда он вернётся после перезапуска.
-  @JsonKey(unknownEnumValue: IntakeStep.parties)
+  @JsonKey(unknownEnumValue: IntakeStep.status)
   final IntakeStep step;
 
   /// Пройденные шаги — по ним собирается патч (D44): непройденный шаг ключей
@@ -45,7 +61,8 @@ class IntakeDraft extends Equatable {
   ///
   /// Не выводится из [step]: указатель едет назад, когда человек возвращается
   /// на прошлый шаг, а пройденный шаг пройденным и остаётся. Хранилище
-  /// объединяет набор с уже сохранённым — сузить его нельзя.
+  /// объединяет набор с уже сохранённым; сузить его может только смена
+  /// статуса ([withStatusChanged]).
   final Set<IntakeStep> completedSteps;
 
   final PartiesDraft parties;
@@ -63,7 +80,12 @@ class IntakeDraft extends Equatable {
 
   bool isCompleted(IntakeStep step) => completedSteps.contains(step);
 
-  /// Шаг, на котором анкета откроется. Обычно [step], но два возврата:
+  /// Шаги анкеты по выбранному статусу производства (D73).
+  IntakeRoute get route => IntakeRoute.of(enforcement.status);
+
+  /// Шаг, на котором анкета откроется. Обычно [step], но возвраты:
+  /// - шаг статуса не пройден, а черновик дальше него (до AG-0034 статус
+  ///   спрашивал S4.4) — на шаг статуса: от него зависят остальные шаги;
   /// - сумма долга (AG-0024, ответ клиента 17) и регион (D67, ответ
   ///   клиента 3.2) обязательны, и черновик, сохранённый дальше S4.4 без
   ///   них (дело до AG-0024 или AG-0028), открывается на S4.4 — иначе
@@ -71,19 +93,50 @@ class IntakeDraft extends Equatable {
   /// - черновик, сохранённый дальше S4.6, когда шага ещё не было (до
   ///   AG-0025), открывается на S4.6 — иначе вопросы группы 1 ушли бы в S7
   ///   и не поместились бы в лимит хода (D64). Шаг пройден — возврата нет,
-  ///   даже если он пуст: обязательных полей в нём нет.
+  ///   даже если он пуст: обязательных полей в нём нет. Только если S4.6
+  ///   есть в маршруте;
+  /// - шага нет в маршруте (черновик стоял на S4.6 или подачах, а статус —
+  ///   «не возбуждено» или «окончено») — на последний шаг маршрута.
   ///
   /// Сначала S4.4: с него «Дальше» и так ведёт на S4.6.
   IntakeStep get resumeStep {
+    final route = this.route;
+
+    if (!isCompleted(IntakeStep.status) && step != IntakeStep.status) {
+      return IntakeStep.status;
+    }
     if (_isBeyond(IntakeStep.enforcement) &&
         (enforcement.debtAmount == null || enforcement.region == null)) {
       return IntakeStep.enforcement;
     }
-    if (_isBeyond(IntakeStep.debtor) && !isCompleted(IntakeStep.debtor)) {
+    if (route.contains(IntakeStep.debtor) &&
+        _isBeyond(IntakeStep.debtor) &&
+        !isCompleted(IntakeStep.debtor)) {
       return IntakeStep.debtor;
     }
 
-    return step;
+    return route.contains(step) ? step : route.last;
+  }
+
+  /// Смена статуса производства (D73): поля S4.4 чужой ветки стираются
+  /// (`EnforcementDraft.withStatus`, D47), а шаги, которых в новом маршруте
+  /// нет, — вместе с ответами: S4.6 — пустой, подачи — пустой список, из
+  /// пройденных они уходят. Остальные пройденные шаги остаются пройденными:
+  /// их снимок сотрёт поля чужой ветки на сервере.
+  ///
+  /// Сужает [completedSteps] — сохранять только режимом записи, который
+  /// заменяет набор (`SaveIntakeStatusUseCase`).
+  IntakeDraft withStatusChanged(EnforcementStatus status) {
+    final route = IntakeRoute.of(status);
+
+    return copyWith(
+      completedSteps: completedSteps.where(route.contains).toSet(),
+      enforcement: enforcement.withStatus(status),
+      debtor: route.contains(IntakeStep.debtor) ? debtor : const DebtorDraft(),
+      submissions: route.contains(IntakeStep.submissions)
+          ? submissions
+          : const <Submission>[],
+    );
   }
 
   bool _isBeyond(IntakeStep other) => step.index > other.index;

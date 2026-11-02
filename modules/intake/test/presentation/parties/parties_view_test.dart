@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intake/domain/entities/field_value.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:intake/domain/failures/intake_failure.dart';
@@ -26,14 +27,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('каркас: шапка, шаг 1 из 6, группы и «Дальше»', (tester) async {
+  testWidgets('каркас: шапка, шаг 2 из 7, группы и «Дальше»', (tester) async {
     await harness.pumpParties(tester);
 
     expect(find.text('Стороны'), findsOneWidget);
-    expect(find.text('Анкета · шаг 1 из 6'), findsOneWidget);
+    expect(find.text('Анкета · шаг 2 из 7'), findsOneWidget);
     expect(
       tester.widget<StepProgress>(find.byType(StepProgress)).value,
-      IntakeStep.parties.progress,
+      IntakeRoute.full.progress(IntakeStep.parties),
     );
     expect(find.text('ВЗЫСКАТЕЛЬ — ВЫ'), findsOneWidget);
     expect(find.text('ДОЛЖНИК'), findsOneWidget);
@@ -182,13 +183,16 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('«назад» в шапке с S4.1 — выход из анкеты', (tester) async {
+  testWidgets('«назад» в шапке с S4.1 — шаг статуса, не выход (D73)', (
+    tester,
+  ) async {
     await harness.pumpParties(tester);
 
     await tester.tap(find.byType(IconCircleButton));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(harness.router.closeCalls, 1);
+    expect(harness.router.closeCalls, 0);
+    expect(harness.stepOf(tester), IntakeStep.status);
   });
 
   testWidgets('введённое остаётся в сессии анкеты — не в черновике', (
@@ -209,6 +213,6 @@ void main() {
       harness.session.formOf<PartiesForm>()?.creditorPhone,
       '+7 916 000-00-00',
     );
-    expect(harness.session.draft, const IntakeDraft());
+    expect(harness.session.draft.parties, const PartiesDraft());
   });
 }

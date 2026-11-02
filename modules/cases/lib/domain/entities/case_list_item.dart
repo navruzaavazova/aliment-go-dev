@@ -15,7 +15,10 @@ class CaseListItem extends Equatable {
   /// или «плана нет», если анкета закончена.
   CaseListItem.localDraft(LocalIntakeDraft draft)
     : summary = null,
-      state = CaseState.localDraft(finished: draft.finished, step: draft.step),
+      state = CaseState.localDraft(
+        finished: draft.finished,
+        step: draft.progress,
+      ),
       isTransferred = false;
 
   final CaseSummary? summary;

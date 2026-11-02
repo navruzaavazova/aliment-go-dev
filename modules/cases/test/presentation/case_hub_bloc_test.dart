@@ -155,7 +155,7 @@ void main() {
   });
 
   group('главное действие', () {
-    test('план — S5 с прошлым текстом', () async {
+    test('план — S5 дела (D72: без прошлого текста)', () async {
       final bloc = await opened(hubData());
       final commands = record(bloc);
 
@@ -163,7 +163,7 @@ void main() {
       await pumpEventQueue();
 
       final command = commands.single as CaseHubOpenSituationCommand;
-      expect(command.previousText, 'Пристав бездействует');
+      expect(command.caseTitle, hubData().title);
     });
 
     test('идёт разбор — S6 этого хода, нового не запускаем', () async {

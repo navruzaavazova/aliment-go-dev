@@ -2,13 +2,14 @@ import 'package:common_base/utils.dart';
 import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 
-/// Комплект «Скачать все» (D56): документы шагов «СЕЙЧАС» и «ПОТОМ».
+/// Комплект «Скачать все» (D56): документы шагов без условия (D73) — ответ,
+/// который запускает ветку, ещё не пришёл.
 ///
 /// - [ready] — строки `ready`, без повторов по `templateId`, в порядке плана:
 ///   они и уходят в архив.
 /// - [missing] — «НУЖНЫ ДАННЫЕ» тех же групп: в архив не войдут, их
 ///   перечисляет sheet «Готово N из M».
-/// - «ЕСЛИ» и документы без шаблона не входят и не считаются.
+/// - Шаги-ветки и документы без шаблона не входят и не считаются.
 class DownloadBundle extends Equatable {
   const DownloadBundle({required this.ready, required this.missing});
 
@@ -17,23 +18,21 @@ class DownloadBundle extends Equatable {
     final ready = <PlanDocumentItem>[];
     final missing = <PlanDocumentItem>[];
 
-    for (final group in data.groups) {
-      if (group.kind == PlanGroupKind.conditional) continue;
+    for (final step in data.steps) {
+      if (step.condition != null) continue;
 
-      for (final step in group.steps) {
-        for (final document in step.documents) {
-          if (document.status == PlanDocumentStatus.noTemplate) continue;
-          if (!seen.add(document.templateId)) continue;
+      for (final document in step.documents) {
+        if (document.status == PlanDocumentStatus.noTemplate) continue;
+        if (!seen.add(document.templateId)) continue;
 
-          switch (document.status) {
-            // Поданный документ собран — в архив, как готовый.
-            case PlanDocumentStatus.ready || PlanDocumentStatus.submitted:
-              ready.add(document);
-            case PlanDocumentStatus.missing:
-              missing.add(document);
-            case PlanDocumentStatus.noTemplate:
-              break;
-          }
+        switch (document.status) {
+          // Поданный документ собран — в архив, как готовый.
+          case PlanDocumentStatus.ready || PlanDocumentStatus.submitted:
+            ready.add(document);
+          case PlanDocumentStatus.missing:
+            missing.add(document);
+          case PlanDocumentStatus.noTemplate || PlanDocumentStatus.archived:
+            break;
         }
       }
     }

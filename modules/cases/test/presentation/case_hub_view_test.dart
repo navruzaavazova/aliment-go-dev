@@ -64,8 +64,31 @@ void main() {
     expect(harness.hubRouter.calls, [
       'plan:case-1:turn-1',
       'plan:case-1:turn-1',
-      'situation:case-1:Пристав бездействует',
+      'situation:case-1:active',
     ]);
+  });
+
+  testWidgets('«ИСТОРИЯ» под фактами — «Вся история» ведёт на S10 (AG-0033)', (
+    tester,
+  ) async {
+    whenData(hubData());
+    await harness.pumpHub(tester);
+
+    await tapText(tester, 'Вся история');
+
+    expect(find.text('ИСТОРИЯ'), findsOneWidget);
+    expect(harness.hubRouter.calls, ['history:Пристав бездействует']);
+  });
+
+  testWidgets('завершённое — «Вся история» четвёртой строкой (AG-0033)', (
+    tester,
+  ) async {
+    whenData(hubData(archivedAt: DateTime(2026, 8, 12)));
+    await harness.pumpHub(tester);
+
+    await tapText(tester, 'Вся история');
+
+    expect(harness.hubRouter.calls, ['history:Пристав бездействует']);
   });
 
   testWidgets('черновик — «Плана пока нет», «Описать ситуацию»', (
@@ -144,6 +167,66 @@ void main() {
     expect(find.byType(FactExpanded), findsOneWidget);
     expect(find.text('Номер ИП'), findsOneWidget);
     expect(find.text('Тверской ОСП'), findsWidgets);
+  });
+
+  testWidgets('«Не возбуждено»: «Подача листа» в фактах, подач нет (D73)', (
+    tester,
+  ) async {
+    whenData(
+      hubData(
+        facts: Facts(
+          debtor: hubFacts.debtor,
+          enforcement: Enforcement(
+            status: EnforcementStatus.notOpened,
+            writSent: true,
+            writChannel: SubmissionChannel.inPerson,
+            writReceivedAt: DateTime(2026, 10, 2),
+          ),
+        ),
+      ),
+    );
+
+    await harness.pumpHub(tester);
+    expect(find.text('Прошлые подачи'), findsNothing);
+    await tapText(tester, 'Производство и долг');
+
+    expect(find.text('Лист направлен в ОСП'), findsOneWidget);
+    expect(find.text('Лично через канцелярию (под штамп)'), findsOneWidget);
+    expect(find.text('Получен ОСП'), findsOneWidget);
+    expect(find.text('02.10.2026'), findsOneWidget);
+  });
+
+  testWidgets('«Окончено»: вопросы окончания, S5 без чипс (D73)', (
+    tester,
+  ) async {
+    whenData(
+      hubData(
+        facts: Facts(
+          debtor: hubFacts.debtor,
+          enforcement: const Enforcement(
+            status: EnforcementStatus.closed,
+            closedReason: ClosedReason.impossible,
+            writLost: WritLost.no,
+            closingOrderOnHand: YesNoUnknown.unknown,
+          ),
+        ),
+      ),
+    );
+
+    await harness.pumpHub(tester);
+    await tapText(tester, 'Производство и долг');
+
+    expect(find.text('Основание окончания'), findsOneWidget);
+    expect(
+      find.text('Невозможность взыскания (нет имущества)'),
+      findsOneWidget,
+    );
+    expect(find.text('Терялся ли лист'), findsOneWidget);
+    expect(find.text('Постановление об окончании'), findsOneWidget);
+
+    await tapText(tester, 'Ситуация изменилась');
+
+    expect(harness.hubRouter.calls.last, 'situation:case-1:closed');
   });
 
   testWidgets('дело не найдено — «К списку дел»', (tester) async {

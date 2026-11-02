@@ -44,7 +44,10 @@ void main() {
 
     expect(overview.cases.single.isLocalDraft, isTrue);
     expect(overview.cases.single.state.draftVariant, DraftVariant.step);
-    expect(overview.cases.single.state.draftStep, 3);
+    expect(
+      overview.cases.single.state.draftStep,
+      const IntakeProgress(step: 3, total: 7),
+    );
     expect(overview.now.top, isNull);
     expect(overview.isGuest, isTrue);
   });

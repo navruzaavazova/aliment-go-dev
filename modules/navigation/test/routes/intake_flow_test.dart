@@ -130,6 +130,7 @@ void main() {
     const IntakeDraft(
       step: IntakeStep.submissions,
       completedSteps: {
+        IntakeStep.status,
         IntakeStep.parties,
         IntakeStep.children,
         IntakeStep.writ,
@@ -145,13 +146,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testIntake('указатель на S4.3: открыт S4.3, «назад» ×3 — список дел', (
+  testIntake('указатель на S4.3: открыт S4.3, «назад» ×4 — список дел', (
     tester,
   ) async {
     await drafts().save(
       const IntakeDraft(
         step: IntakeStep.writ,
-        completedSteps: {IntakeStep.parties, IntakeStep.children},
+        completedSteps: {
+          IntakeStep.status,
+          IntakeStep.parties,
+          IntakeStep.children,
+        },
       ),
     );
 
@@ -161,10 +166,12 @@ void main() {
     expect(intakeStepOf(tester), IntakeStep.writ);
 
     await tapBack(tester);
-    expect(find.text('Анкета · шаг 2 из 6'), findsOneWidget);
+    expect(find.text('Анкета · шаг 3 из 7'), findsOneWidget);
     await tapBack(tester);
-    expect(find.text('Анкета · шаг 1 из 6'), findsOneWidget);
-    // С S4.1 — молча из анкеты.
+    expect(find.text('Анкета · шаг 2 из 7'), findsOneWidget);
+    await tapBack(tester);
+    expect(find.text('Анкета · шаг 1 из 7'), findsOneWidget);
+    // С шага статуса — молча из анкеты.
     await tapBack(tester);
 
     expect(stackOf(router), <String?>[CasesRoute.name]);
@@ -176,7 +183,11 @@ void main() {
     await drafts().save(
       const IntakeDraft(
         step: IntakeStep.writ,
-        completedSteps: {IntakeStep.parties, IntakeStep.children},
+        completedSteps: {
+          IntakeStep.status,
+          IntakeStep.parties,
+          IntakeStep.children,
+        },
       ),
     );
     final router = await pumpToIntake(tester);
@@ -191,7 +202,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(intakeStepOf(tester), IntakeStep.parties);
 
-    // С S4.1 системная «назад» снимает саму анкету.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(intakeStepOf(tester), IntakeStep.status);
+
+    // С шага статуса системная «назад» снимает саму анкету.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(stackOf(router), <String?>[CasesRoute.name]);
@@ -204,6 +219,7 @@ void main() {
       const IntakeDraft(
         step: IntakeStep.enforcement,
         completedSteps: {
+          IntakeStep.status,
           IntakeStep.parties,
           IntakeStep.children,
           IntakeStep.writ,
@@ -239,6 +255,7 @@ void main() {
       const IntakeDraft(
         step: IntakeStep.submissions,
         completedSteps: {
+          IntakeStep.status,
           IntakeStep.parties,
           IntakeStep.children,
           IntakeStep.writ,
@@ -256,17 +273,15 @@ void main() {
     expect(intakeStepOf(tester), IntakeStep.submissions);
 
     // Шаг пройден — повторный вход открывает S4.5, а не S4.6.
-    await tapBack(tester);
-    await tapBack(tester);
-    await tapBack(tester);
-    await tapBack(tester);
-    await tapBack(tester);
-    await tapBack(tester);
+    // Семь шагов с шагом статуса (D73): шесть «назад» до него и выход.
+    for (var step = 0; step < 7; step++) {
+      await tapBack(tester);
+    }
     expect(stackOf(router), <String?>[CasesRoute.name]);
 
     // Анкета не закончена — на S2 карточка-черновик с шагом ведёт
     // в анкету (D69: «Закончите анкету» в «Сейчас» больше нет).
-    await tester.tap(find.text('анкета 6 из 6 · плана нет'));
+    await tester.tap(find.text('анкета 7 из 7 · плана нет'));
     await tester.pumpAndSettle();
     expect(intakeStepOf(tester), IntakeStep.submissions);
   });
@@ -276,6 +291,7 @@ void main() {
       const IntakeDraft(
         step: IntakeStep.enforcement,
         completedSteps: {
+          IntakeStep.status,
           IntakeStep.parties,
           IntakeStep.children,
           IntakeStep.writ,
@@ -314,6 +330,7 @@ void main() {
       const IntakeDraft(
         step: IntakeStep.submissions,
         completedSteps: {
+          IntakeStep.status,
           IntakeStep.parties,
           IntakeStep.children,
           IntakeStep.writ,
@@ -405,6 +422,7 @@ void main() {
       const IntakeDraft(
         step: IntakeStep.submissions,
         completedSteps: {
+          IntakeStep.status,
           IntakeStep.parties,
           IntakeStep.children,
           IntakeStep.writ,
@@ -436,6 +454,7 @@ void main() {
       const IntakeDraft(
         step: IntakeStep.submissions,
         completedSteps: {
+          IntakeStep.status,
           IntakeStep.parties,
           IntakeStep.children,
           IntakeStep.writ,
@@ -473,7 +492,7 @@ void main() {
     await drafts().save(
       const IntakeDraft(
         step: IntakeStep.children,
-        completedSteps: {IntakeStep.parties},
+        completedSteps: {IntakeStep.status, IntakeStep.parties},
         parties: PartiesDraft(creditorFullName: 'Иванова Мария Сергеевна'),
       ),
     );
@@ -497,7 +516,11 @@ void main() {
       await drafts().save(
         IntakeDraft(
           step: IntakeStep.writ,
-          completedSteps: const {IntakeStep.parties, IntakeStep.children},
+          completedSteps: const {
+            IntakeStep.status,
+            IntakeStep.parties,
+            IntakeStep.children,
+          },
           parties: const PartiesDraft(
             creditorFullName: 'Иванова Мария Сергеевна',
             creditorAddress: 'Москва, ул. Тверская, д. 12',
@@ -527,7 +550,7 @@ void main() {
       expect(stored?.children.single.fullName, 'Артём');
       expect(stored?.parties.creditorFullName, 'Иванова Мария Сергеевна');
       // Шаг 2 открылся снова — с введённым, а не с сохранённым.
-      expect(find.text('Анкета · шаг 2 из 6'), findsOneWidget);
+      expect(find.text('Анкета · шаг 3 из 7'), findsOneWidget);
       expect(find.text('Артём'), findsNothing);
     },
   );

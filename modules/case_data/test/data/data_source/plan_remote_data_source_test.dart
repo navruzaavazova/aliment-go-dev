@@ -44,4 +44,24 @@ void main() {
     ).called(1);
     expect(PlanUrls.plan('case-1'), '/api/v1/cases/case-1/plan');
   });
+
+  test('версия плана — GET по адресу версии (D72)', () async {
+    final restClient = _MockRestClient();
+    when(() => restClient.get<Plan>(any(), parser: any(named: 'parser')))
+        .thenAnswer((_) async => throw UnimplementedError());
+
+    await expectLater(
+      PlanRemoteDataSourceImpl(restClient: restClient)
+          .getPlanVersion(caseId: 'case-1', version: 2),
+      throwsUnimplementedError,
+    );
+
+    verify(
+      () => restClient.get<Plan>(
+        '/api/v1/cases/case-1/plans/2',
+        parser: any(named: 'parser'),
+      ),
+    ).called(1);
+    expect(PlanUrls.version('case-1', 2), '/api/v1/cases/case-1/plans/2');
+  });
 }

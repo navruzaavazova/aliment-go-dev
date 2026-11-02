@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:case_data/case_data.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,9 +166,9 @@ void main() {
       'выход без почты — диалог без неё',
       build: build,
       seed: () => const ProfileState(data: AccountProfile()),
-      setUp: () => when(
-        () => prepareLogout(any()),
-      ).thenAnswer((_) async => const Result<AppFailure, int?>.success(null)),
+      setUp: () => when(() => prepareLogout(any())).thenAnswer(
+        (_) async => const Result<AppFailure, IntakeProgress?>.success(null),
+      ),
       act: (bloc) => bloc.add(const ProfileLogoutTapped()),
       verify: (_) => expect(
         commands.single,
@@ -185,13 +186,20 @@ void main() {
       'анкета без дела — диалог logout-draft с её шагом',
       build: build,
       seed: () => const ProfileState(data: session),
-      setUp: () => when(() => prepareLogout(any()))
-          .thenAnswer((_) async => const Result<AppFailure, int?>.success(3)),
+      setUp: () => when(() => prepareLogout(any())).thenAnswer(
+        (_) async => const Result<AppFailure, IntakeProgress?>.success(
+          IntakeProgress(step: 3, total: 7),
+        ),
+      ),
       act: (bloc) => bloc.add(const ProfileLogoutTapped()),
       verify: (_) => expect(
         commands.single,
         isA<ProfileConfirmLogoutCommand>()
-            .having((c) => c.draftStep, 'draftStep', 3)
+            .having(
+              (c) => c.draftStep,
+              'draftStep',
+              const IntakeProgress(step: 3, total: 7),
+            )
             .having((c) => c.email, 'email', 'm.ivanova@mail.ru'),
       ),
     );

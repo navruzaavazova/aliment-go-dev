@@ -11,6 +11,7 @@ import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/session_expiry.dart';
 import 'package:navigation/routes/transitions/root_transitions.dart';
 import 'package:navigation/screen_wrappers/account_created_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/case_history_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/case_hub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/cases_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/delete_account_screen_wrapper.dart';
@@ -20,6 +21,7 @@ import 'package:navigation/screen_wrappers/intake_flow_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/login_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/my_submissions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/password_reset_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/plan_archive_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/plan_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/privacy_policy_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/profile_screen_wrapper.dart';
@@ -148,6 +150,17 @@ class AppRouter extends RootStackRouter {
     AutoRoute(
       page: PlanRoute.page,
       path: '/plan',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    // S10 поверх S3, S8 в архиве поверх S10 (AG-0033, D72).
+    AutoRoute(
+      page: CaseHistoryRoute.page,
+      path: '/case/history',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    AutoRoute(
+      page: PlanArchiveRoute.page,
+      path: '/plan/archive',
       guards: <AutoRouteGuard>[authGuard],
     ),
     // S9 поверх S8: «назад» возвращает на план с его прокруткой (D61).

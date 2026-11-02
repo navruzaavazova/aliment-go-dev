@@ -408,37 +408,35 @@ void main() {
     });
   });
 
-  group('ConditionRow', () {
-    testWidgets('условие жирным, затем «→ что делаем»', (tester) async {
+  group('StepCard — шаг-ветка (AG-0034, D73)', () {
+    testWidgets('плашка условия и действие внизу', (tester) async {
+      var taps = 0;
       await pumpKit(
         tester,
-        const ConditionRow(
-          condition: 'Пришла отписка',
-          outcome: 'жалоба начальнику ОСП, 3 документа',
+        StepCard(
+          number: 3,
+          title: 'Обжалуйте отписку',
+          condition: 'Если пришла отписка',
+          actionLabel: 'Пришёл ответ',
+          onAction: () => taps++,
         ),
       );
 
-      expect(
-        find.text(
-          'Пришла отписка → жалоба начальнику ОСП, 3 документа',
-          findRichText: true,
-        ),
-        findsOneWidget,
-      );
-      expect(find.byType(GlassPanel), findsOneWidget);
+      expect(find.text('Если пришла отписка'), findsOneWidget);
+      await tester.tap(find.text('Пришёл ответ'));
+      expect(taps, 1);
     });
 
-    testWidgets('onTint — без стекла', (tester) async {
+    testWidgets('без onAction кнопки нет, без условия — плашки нет', (
+      tester,
+    ) async {
       await pumpKit(
         tester,
-        const ConditionRow(
-          condition: 'Пришла отписка',
-          outcome: 'жалоба',
-          onTint: true,
-        ),
+        const StepCard(number: 1, title: 'Шаг', actionLabel: 'Пришёл ответ'),
       );
 
-      expect(find.byType(GlassPanel), findsNothing);
+      expect(find.byType(TextLink), findsNothing);
+      expect(find.byIcon(AlgIcons.subdirectoryArrowRight), findsNothing);
     });
   });
 

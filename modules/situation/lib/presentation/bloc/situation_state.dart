@@ -17,6 +17,7 @@ class SituationState extends Equatable {
     this.status = SituationStatus.loading,
     this.text = '',
     this.hints = const {},
+    this.availableHints = SituationHint.values,
     this.caseId,
     this.caseTitle,
   });
@@ -34,6 +35,9 @@ class SituationState extends Equatable {
 
   /// Отмеченные чипсы — текст поля они не меняют (SPEC модуля 04 §3).
   final Set<SituationHint> hints;
+
+  /// Чипсы на экране (`SituationHint.visible`, D73); пусто — только поле.
+  final List<SituationHint> availableHints;
 
   bool get isSubmitting => status == SituationStatus.submitting;
 
@@ -58,10 +62,18 @@ class SituationState extends Equatable {
     status: status ?? this.status,
     text: text ?? this.text,
     hints: hints ?? this.hints,
+    availableHints: availableHints,
     caseId: caseId ?? this.caseId,
     caseTitle: caseTitle ?? this.caseTitle,
   );
 
   @override
-  List<Object?> get props => <Object?>[status, text, hints, caseId, caseTitle];
+  List<Object?> get props => <Object?>[
+    status,
+    text,
+    hints,
+    availableHints,
+    caseId,
+    caseTitle,
+  ];
 }

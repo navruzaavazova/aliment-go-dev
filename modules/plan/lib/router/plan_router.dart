@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/widgets.dart';
+import 'package:reference/reference.dart';
 
 /// Выходы с S8.
 abstract interface class PlanRouter {
@@ -7,15 +8,22 @@ abstract interface class PlanRouter {
   /// не возвращаются.
   void openCase(BuildContext context);
 
-  /// S5 поверх S8 по делу с прошлым текстом ситуации (D58): «Ситуация
-  /// изменилась» на S8 и S8-wait, «Это не так» у допущения
-  /// ([disputedAssumption]), «Изменить ответ» на S8-stop. «Назад» с S5 —
-  /// на эту S8.
+  /// S8 в архиве (D72): «Назад» — на S10, откуда открыли.
+  void back(BuildContext context);
+
+  /// S8 в архиве: текущая S8 по ходу [turnId] — вместо архивной в стеке.
+  void openCurrentPlan(BuildContext context, {required String turnId});
+
+  /// S5 поверх S8 по делу (D58): «Ситуация изменилась» на S8 и S8-wait,
+  /// «Это не так» у допущения ([disputedAssumption]), «Изменить ответ»
+  /// на S8-stop. Поле — черновик или пустое: прошлого текста нет (D72).
+  /// «Назад» с S5 — на эту S8. [enforcementStatus] — по нему S5 выбирает
+  /// чипсы (D73).
   void editSituation(
     BuildContext context, {
     required String caseTitle,
-    String? previousText,
     String? disputedAssumption,
+    EnforcementStatus? enforcementStatus,
   });
 
   /// S9 — документ [templateId] плана поверх S8; шаг — для подзаголовка
@@ -31,6 +39,15 @@ abstract interface class PlanRouter {
     String? stepTitle,
     Deadline? deadline,
     DateTime? planCreatedAt,
+  });
+
+  /// «Пришёл ответ» у шага-ветки (D73): правка подачи [submission] документа
+  /// [item] в S4.5b поверх S8 — ответ пристава. `true` — сохранили или
+  /// удалили: план перечитать, отписка делает его устаревшим (D63).
+  Future<bool> editSubmission(
+    BuildContext context, {
+    required Submission submission,
+    required CatalogItem item,
   });
 
   /// «Мои подачи» поверх S8 (AG-0023); [caseTitle] — подзаголовок шапки,

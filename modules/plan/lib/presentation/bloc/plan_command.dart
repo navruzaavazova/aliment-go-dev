@@ -16,6 +16,19 @@ final class PlanOpenCaseCommand extends PlanCommand {
   const PlanOpenCaseCommand();
 }
 
+/// S8 в архиве: «Назад» — туда, откуда открыли (S10), без смены стека.
+final class PlanCloseCommand extends PlanCommand {
+  const PlanCloseCommand();
+}
+
+/// S8 в архиве: «Открыть» в баннере и «К текущему плану» — текущая S8
+/// вместо этой.
+final class PlanOpenCurrentCommand extends PlanCommand {
+  const PlanOpenCurrentCommand(this.turnId);
+
+  final String turnId;
+}
+
 /// На S9 к документу [templateId]. Шаг — первый в плане, где документ
 /// стоит; `null` — ни в одном.
 final class PlanOpenDocumentCommand extends PlanCommand {
@@ -36,17 +49,31 @@ final class PlanOpenDocumentCommand extends PlanCommand {
   final DateTime? planCreatedAt;
 }
 
-/// S5 поверх S8 по делу с прошлым текстом ситуации (D58): «Ситуация
-/// изменилась», «Это не так» ([disputedAssumption]), «Изменить ответ».
+/// «Пришёл ответ» при поданном документе (D73): правка подачи
+/// [submission] документа [item] в S4.5b поверх S8.
+final class PlanOpenSubmissionEditCommand extends PlanCommand {
+  const PlanOpenSubmissionEditCommand({
+    required this.submission,
+    required this.item,
+  });
+
+  final Submission submission;
+  final CatalogItem item;
+}
+
+/// S5 поверх S8 по делу (D58): «Ситуация изменилась», «Это не так»
+/// ([disputedAssumption]), «Изменить ответ». Прошлого текста нет (D72).
 final class PlanEditSituationCommand extends PlanCommand {
   const PlanEditSituationCommand({
     required this.caseTitle,
-    required this.previousText,
     this.disputedAssumption,
+    this.enforcementStatus,
   });
 
   final String caseTitle;
-  final String? previousText;
+
+  /// Статус производства — чипсы S5 (D73).
+  final EnforcementStatus? enforcementStatus;
 
   /// Допущение, которое опровергают, — `null` для остальных входов.
   final String? disputedAssumption;

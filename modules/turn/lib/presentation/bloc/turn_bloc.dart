@@ -226,9 +226,15 @@ class TurnBloc extends BaseBloc<TurnEvent, TurnState>
 
   /// Новый ход с вводом прошлого — ситуацией или ответами. Ввода нет (первый
   /// ответ ещё не пришёл) или клиент его не знает — повторять нечем,
-  /// остаётся «Вернуться к делу».
+  /// остаётся «Вернуться к делу». Текст стёрт (D72) — к делу: там «Ситуация
+  /// изменилась» открывает S5 с пустым полем.
   Future<void> _restart(Emitter<TurnState> emit) async {
     final input = state.input;
+    if (input is ErasedMessageTurnInput) {
+      addUiCommand(const TurnOpenCaseCommand());
+
+      return;
+    }
     if (input == null || input is UnsupportedTurnInput) {
       emit(state.toError(TurnErrorKind.missing));
 

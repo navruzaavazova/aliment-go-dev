@@ -6,12 +6,18 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'enforcement_draft.g.dart';
 
-/// Шаг S4.4 — исполнительное производство и долг (ветки `enforcement`
-/// и `debt` фактов).
+/// Исполнительное производство и долг (ветки `enforcement` и `debt`
+/// фактов): [status] — первый шаг анкеты, остальное — шаг S4.4 (AG-0034, D73).
 ///
-/// Состав заполненных полей зависит от [status]: «не возбуждено» оставляет
-/// только ОСП и сумму долга как оценку взыскателя, «окончено» добавляет
-/// [closedAt] — постановление об окончании нужно для жалобы.
+/// Состав заполненных полей зависит от [status] (`withStatus`):
+/// - «возбуждено» — номер, дата, пристав, начальник, «проверяли на сайте
+///   ФССП», ОСП, долг с веткой постановления о расчёте;
+/// - «окончено» — то же с [closedAt] (постановление об окончании нужно для
+///   жалобы) и вопросами окончания [closedReason], [writLost],
+///   [closingOrderOnHand];
+/// - «не возбуждено» — «Подача листа» ([writSent], [writChannel],
+///   [writReceivedAt]), ОСП и долг без постановления о расчёте: расчёта
+///   без производства нет.
 ///
 /// ОСП — ручной ввод названия и адреса, пока справочника нет (⏳ Q13, D55):
 /// [ospName] и [ospAddress] необязательны, пустое — `null`. Регион — код
@@ -40,6 +46,12 @@ class EnforcementDraft extends Equatable {
     this.hasCalcOrder,
     this.calcDate,
     this.calcRequested,
+    this.writSent,
+    this.writChannel,
+    this.writReceivedAt,
+    this.closedReason,
+    this.writLost,
+    this.closingOrderOnHand,
   });
 
   factory EnforcementDraft.fromJson(Map<String, dynamic> json) =>
@@ -97,6 +109,30 @@ class EnforcementDraft extends Equatable {
   @JsonKey(unknownEnumValue: YesNoUnknown.unknown)
   final YesNoUnknown? calcRequested;
 
+  /// «Вы уже направляли исполнительный лист в ОСП?» — при «не возбуждено».
+  final bool? writSent;
+
+  /// Как направлен лист: лично (канцелярия под штамп) или почтой —
+  /// при [writSent] `true`.
+  @JsonKey(unknownEnumValue: SubmissionChannel.unknown)
+  final SubmissionChannel? writChannel;
+
+  /// Дата получения листа ОСП — при [writSent] `true`.
+  @DateOnlyNullableJson()
+  final DateTime? writReceivedAt;
+
+  /// Основание окончания — при «окончено».
+  @JsonKey(unknownEnumValue: ClosedReason.unknown)
+  final ClosedReason? closedReason;
+
+  /// «Терялся ли исполнительный лист?» — при «окончено».
+  @JsonKey(unknownEnumValue: WritLost.unknown)
+  final WritLost? writLost;
+
+  /// «Есть ли на руках постановление об окончании?» — при «окончено».
+  @JsonKey(unknownEnumValue: YesNoUnknown.unknown)
+  final YesNoUnknown? closingOrderOnHand;
+
   /// Период долга контракта: без «с» периода нет, «по сегодня» — `to: null`.
   Period? get debtPeriod => switch (debtPeriodFrom) {
     final from? => Period(
@@ -109,39 +145,48 @@ class EnforcementDraft extends Equatable {
   /// Выбор статуса производства: поля, которых при нём нет на экране,
   /// стираются в самом черновике (D47).
   ///
-  /// «Не возбуждено» оставляет только ОСП и долг как оценку взыскателя,
-  /// «Возбуждено» — всё, кроме даты окончания, «Окончено» — всё. Статус
-  /// `unknown` в интерфейсе не выбирается; пришёл из данных — поля не трогаем.
-  /// «Проверяли на сайте ФССП» при «не возбуждено» не спрашивается.
+  /// «Не возбуждено» оставляет ОСП, долг как оценку взыскателя и «Подачу
+  /// листа», «Возбуждено» — производство, ОСП и долг, «Окончено» — то же
+  /// с датой и вопросами окончания. Статус `unknown` в интерфейсе
+  /// не выбирается; пришёл из данных — поля не трогаем. «Проверяли на сайте
+  /// ФССП» и постановление о расчёте при «не возбуждено» не спрашиваются.
   ///
-  /// Ветка постановления о расчёте чистится здесь же (`withCalcOrder`):
-  /// черновик собирается одним проходом.
+  /// Ветки постановления о расчёте и «Подачи листа» чистятся здесь же
+  /// (`withCalcOrder`, `withWritSent`): черновик собирается одним проходом.
   EnforcementDraft withStatus(EnforcementStatus status) {
+    final isUnknown = status == EnforcementStatus.unknown;
     final isOpened = status != EnforcementStatus.notOpened;
-    final isClosed =
-        status == EnforcementStatus.closed ||
-        status == EnforcementStatus.unknown;
+    final isClosed = status == EnforcementStatus.closed || isUnknown;
+    final isNotOpened = status == EnforcementStatus.notOpened || isUnknown;
 
     return EnforcementDraft(
-      status: status,
-      number: isOpened ? number : null,
-      openedAt: isOpened ? openedAt : null,
-      closedAt: isClosed ? closedAt : null,
-      inFsspDatabase: isOpened ? inFsspDatabase : null,
-      region: region,
-      ospName: ospName,
-      ospAddress: ospAddress,
-      bailiffName: isOpened ? bailiffName : null,
-      ospHeadName: isOpened ? ospHeadName : const FieldEmpty(),
-      debtAmount: debtAmount,
-      debtApproximate: debtApproximate,
-      debtPeriodFrom: debtPeriodFrom,
-      debtPeriodTo: debtPeriodTo,
-      debtPeriodToToday: debtPeriodToToday,
-      hasCalcOrder: hasCalcOrder,
-      calcDate: calcDate,
-      calcRequested: calcRequested,
-    ).withCalcOrder(hasCalcOrder);
+          status: status,
+          number: isOpened ? number : null,
+          openedAt: isOpened ? openedAt : null,
+          closedAt: isClosed ? closedAt : null,
+          inFsspDatabase: isOpened ? inFsspDatabase : null,
+          region: region,
+          ospName: ospName,
+          ospAddress: ospAddress,
+          bailiffName: isOpened ? bailiffName : null,
+          ospHeadName: isOpened ? ospHeadName : const FieldEmpty(),
+          debtAmount: debtAmount,
+          debtApproximate: debtApproximate,
+          debtPeriodFrom: debtPeriodFrom,
+          debtPeriodTo: debtPeriodTo,
+          debtPeriodToToday: debtPeriodToToday,
+          hasCalcOrder: isOpened ? hasCalcOrder : null,
+          calcDate: calcDate,
+          calcRequested: calcRequested,
+          writSent: isNotOpened ? writSent : null,
+          writChannel: writChannel,
+          writReceivedAt: writReceivedAt,
+          closedReason: isClosed ? closedReason : null,
+          writLost: isClosed ? writLost : null,
+          closingOrderOnHand: isClosed ? closingOrderOnHand : null,
+        )
+        .withCalcOrder(isOpened ? hasCalcOrder : null)
+        .withWritSent(isSent: isNotOpened ? writSent : null);
   }
 
   /// Ответ о постановлении о расчёте: «да» оставляет дату постановления,
@@ -170,6 +215,43 @@ class EnforcementDraft extends Equatable {
       hasCalcOrder: value,
       calcDate: hasOrder ? calcDate : null,
       calcRequested: isAnswered && !hasOrder ? calcRequested : null,
+      writSent: writSent,
+      writChannel: writChannel,
+      writReceivedAt: writReceivedAt,
+      closedReason: closedReason,
+      writLost: writLost,
+      closingOrderOnHand: closingOrderOnHand,
+    );
+  }
+
+  /// Ответ «направляли ли лист»: не «да» — способ и дата получения
+  /// стираются (D47).
+  EnforcementDraft withWritSent({required bool? isSent}) {
+    return EnforcementDraft(
+      status: status,
+      number: number,
+      openedAt: openedAt,
+      closedAt: closedAt,
+      inFsspDatabase: inFsspDatabase,
+      region: region,
+      ospName: ospName,
+      ospAddress: ospAddress,
+      bailiffName: bailiffName,
+      ospHeadName: ospHeadName,
+      debtAmount: debtAmount,
+      debtApproximate: debtApproximate,
+      debtPeriodFrom: debtPeriodFrom,
+      debtPeriodTo: debtPeriodTo,
+      debtPeriodToToday: debtPeriodToToday,
+      hasCalcOrder: hasCalcOrder,
+      calcDate: calcDate,
+      calcRequested: calcRequested,
+      writSent: isSent,
+      writChannel: isSent == true ? writChannel : null,
+      writReceivedAt: isSent == true ? writReceivedAt : null,
+      closedReason: closedReason,
+      writLost: writLost,
+      closingOrderOnHand: closingOrderOnHand,
     );
   }
 
@@ -195,5 +277,11 @@ class EnforcementDraft extends Equatable {
     hasCalcOrder,
     calcDate,
     calcRequested,
+    writSent,
+    writChannel,
+    writReceivedAt,
+    closedReason,
+    writLost,
+    closingOrderOnHand,
   ];
 }

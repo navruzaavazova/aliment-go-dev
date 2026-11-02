@@ -13,7 +13,7 @@ abstract final class ProfileDialogs {
   static Future<bool> confirmLogout(
     BuildContext context, {
     String? email,
-    int? draftStep,
+    IntakeProgress? draftStep,
   }) {
     final locale = context.locale;
 
@@ -39,8 +39,8 @@ abstract final class ProfileDialogs {
                     AlgIcons.editNote,
                     locale.profileLogoutDraftRow(
                       locale.casesDraftTitle,
-                      draftStep,
-                      LocalIntakeDraft.stepCount,
+                      draftStep.step,
+                      draftStep.total,
                     ),
                   ),
                 ],

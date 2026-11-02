@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/intake.dart';
+import 'package:navigation/router_impls/situation_hints_of.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:situation/situation.dart';
 
@@ -11,10 +14,18 @@ import 'package:situation/situation.dart';
 class IntakeFlowRouterImpl implements IntakeFlowRouter {
   const IntakeFlowRouterImpl();
 
-  /// Ситуация поверх анкеты: анкета жива, «назад» с ситуации вернёт на S4.5.
+  /// Ситуация поверх анкеты: анкета жива, «назад» с ситуации вернёт
+  /// на последний шаг.
   @override
-  void openSituation(BuildContext context) => unawaited(
-    context.router.push(SituationRoute(args: const SituationArgs.pending())),
+  void openSituation(
+    BuildContext context, {
+    required EnforcementStatus? status,
+  }) => unawaited(
+    context.router.push(
+      SituationRoute(
+        args: SituationArgs.pending(hints: situationHintsOf(status)),
+      ),
+    ),
   );
 
   @override
@@ -23,6 +34,10 @@ class IntakeFlowRouterImpl implements IntakeFlowRouter {
   @override
   Future<void> showCaseGone(BuildContext context) =>
       IntakeDialogs.showCaseGone(context);
+
+  @override
+  Future<bool> confirmStatusChange(BuildContext context) =>
+      IntakeDialogs.confirmStatusChange(context);
 
   /// Список дел лежит под анкетой всегда (S1.4, S2): `navigate` снимает
   /// анкету и всё, что над ней, включая ситуацию.

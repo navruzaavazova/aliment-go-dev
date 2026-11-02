@@ -129,6 +129,21 @@ void main() {
     await expectGolden('wait');
   });
 
+  testWidgets('S8 — план устарел: плашка с «Обновить план» (D73)', (
+    tester,
+  ) async {
+    harness.whenOutcome(
+      PlanHarness.ready(
+        PlanFixture.withDocuments(),
+        staleSince: DateTime(2026, 9, 25, 12),
+      ),
+    );
+
+    await harness.pump(tester, surfaceSize: const Size(402, 1600));
+
+    await expectGolden('stale');
+  });
+
   testWidgets('S8-stop — нужен юрист', (tester) async {
     harness.whenOutcome(PlanHarness.stop(StopReason.abroad));
 
@@ -195,5 +210,23 @@ void main() {
     await harness.pump(tester);
 
     await expectGolden('error');
+  });
+
+  testWidgets('S8 в архиве — прежняя версия, только чтение (D72)', (
+    tester,
+  ) async {
+    harness.whenOutcome(
+      PlanHarness.ready(
+        PlanFixture.withDocuments(),
+        archive: PlanHarness.archive,
+      ),
+    );
+    await harness.pump(
+      tester,
+      target: PlanHarness.archiveTarget,
+      surfaceSize: const Size(402, 1500),
+    );
+
+    await expectGolden('archive');
   });
 }

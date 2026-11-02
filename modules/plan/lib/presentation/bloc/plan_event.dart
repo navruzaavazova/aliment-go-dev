@@ -15,7 +15,17 @@ final class PlanRefreshRequested extends PlanEvent {
   const PlanRefreshRequested();
 }
 
-/// Строка «Мои подачи» над шагами (AG-0023).
+/// «Пришёл ответ» у шага-ветки (D73).
+final class PlanReplyArrivedTapped extends PlanEvent {
+  const PlanReplyArrivedTapped(this.target);
+
+  final PlanReplyTarget target;
+
+  @override
+  List<Object?> get props => [target];
+}
+
+/// Строка «Мои подачи» под шагами (AG-0023, D73).
 final class PlanSubmissionsTapped extends PlanEvent {
   const PlanSubmissionsTapped();
 }
@@ -23,6 +33,11 @@ final class PlanSubmissionsTapped extends PlanEvent {
 /// «Назад» в шапке, системная «назад», «Вернуться к делу» на ошибке.
 final class PlanBackTapped extends PlanEvent {
   const PlanBackTapped();
+}
+
+/// S8 в архиве: «Открыть» в баннере и «К текущему плану» (D72).
+final class PlanToCurrentTapped extends PlanEvent {
+  const PlanToCurrentTapped();
 }
 
 /// Тап по строке документа — S9.
@@ -38,15 +53,15 @@ final class PlanSituationChangedTapped extends PlanEvent {
   const PlanSituationChangedTapped();
 }
 
-/// «Это не так» у допущения — S5 с прошлым текстом и строкой
-/// «Неверно: {допущение}» (D58).
+/// «Это не так» у допущения — S5 со строкой «Неверно: {допущение}»
+/// (D58, D72).
 final class PlanAssumptionWrongTapped extends PlanEvent {
   const PlanAssumptionWrongTapped(this.assumption);
 
   final String assumption;
 }
 
-/// «Изменить ответ» на S8-stop — S5 с прошлым текстом.
+/// «Изменить ответ» на S8-stop — S5 дела (D72: без прошлого текста).
 final class PlanEditAnswerTapped extends PlanEvent {
   const PlanEditAnswerTapped();
 }

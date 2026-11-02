@@ -1,3 +1,4 @@
+import 'package:case_data/case_data.dart';
 import 'package:equatable/equatable.dart';
 
 /// Состояние дела для карточки, «Сейчас» и порядка S2: главное [kind]
@@ -13,13 +14,15 @@ class CaseState extends Equatable {
   });
 
   /// Анкета на устройстве, по которой дела нет.
-  const CaseState.localDraft({required bool finished, required int step})
-    : kind = CaseStateKind.draft,
-      appealExit = null,
-      appealDeadline = null,
-      draftVariant = finished ? DraftVariant.noPlan : DraftVariant.step,
-      draftStep = step,
-      counters = const <CaseCounter>[];
+  const CaseState.localDraft({
+    required bool finished,
+    required IntakeProgress step,
+  }) : kind = CaseStateKind.draft,
+       appealExit = null,
+       appealDeadline = null,
+       draftVariant = finished ? DraftVariant.noPlan : DraftVariant.step,
+       draftStep = step,
+       counters = const <CaseCounter>[];
 
   /// `null` — сказать нечего: без пилюли (по SPEC §1 так не бывает).
   final CaseStateKind? kind;
@@ -31,8 +34,8 @@ class CaseState extends Equatable {
   /// У [CaseStateKind.draft].
   final DraftVariant? draftVariant;
 
-  /// Шаг 1–6 у [DraftVariant.step].
-  final int? draftStep;
+  /// Шаг анкеты и всего шагов ветки у [DraftVariant.step].
+  final IntakeProgress? draftStep;
 
   final List<CaseCounter> counters;
 

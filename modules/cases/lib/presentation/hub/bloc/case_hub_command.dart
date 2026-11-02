@@ -11,15 +11,17 @@ final class CaseHubOpenPlanCommand extends CaseHubCommand {
   final String turnId;
 }
 
-/// S5 с прошлым текстом ситуации.
+/// S5 дела — черновик или пустое поле (D72).
 final class CaseHubOpenSituationCommand extends CaseHubCommand {
   const CaseHubOpenSituationCommand({
     required this.caseTitle,
-    this.previousText,
+    this.enforcementStatus,
   });
 
   final String caseTitle;
-  final String? previousText;
+
+  /// Статус производства — чипсы S5 (D73).
+  final EnforcementStatus? enforcementStatus;
 }
 
 /// S6 идущего хода [turnId].
@@ -69,6 +71,13 @@ final class CaseHubOpenSubmissionsCommand extends CaseHubCommand {
 
   final String caseTitle;
   final String? turnId;
+}
+
+/// S10 «Вся история» дела (AG-0033).
+final class CaseHubOpenHistoryCommand extends CaseHubCommand {
+  const CaseHubOpenHistoryCommand(this.caseTitle);
+
+  final String caseTitle;
 }
 
 /// Итоги завершения и возврата (SPEC AG-0031 §4, Д-109).

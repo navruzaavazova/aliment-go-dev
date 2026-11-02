@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:alimony_core/alimony_core.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intake/intake.dart';
+import 'package:navigation/router_impls/situation_hints_of.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:plan/plan.dart';
+import 'package:reference/reference.dart';
 import 'package:situation/situation.dart';
 
 /// Выходы с S8. К делу — со сменой стека на `[список дел, дело]`: на S6
@@ -13,37 +16,74 @@ import 'package:situation/situation.dart';
 ///
 /// S9 — поверх S8, назад с флагом изменений (D61). «Как найти юриста» —
 /// заглушка: куда вести — ⏳ Q40.
+///
+/// S8 в архиве (D72) — поверх S10: «Назад» снимает её, «К текущему
+/// плану» заменяет её текущей S8. Хода у архива нет ([turnId] `null`):
+/// S9 и «Мои подачи» оттуда не открываются.
+///
+/// S8 поверх S10 ([overHistory]: ТЕКУЩАЯ и «К текущему плану») — «назад»
+/// и «к делу» снимают её: под ней журнал, а не S6 закончившегося хода
+/// (ревью AG-0033).
 class PlanRouterImpl implements PlanRouter {
-  const PlanRouterImpl({required this.caseId, required this.turnId});
+  const PlanRouterImpl({
+    required this.caseId,
+    required this.turnId,
+    this.overHistory = false,
+  });
 
   final String caseId;
 
-  /// Ход плана — S9 и «Мои подачи» открывают с ним выходы «в плане».
-  final String turnId;
+  /// Ход плана — S9 и «Мои подачи» открывают с ним выходы «в плане»;
+  /// `null` — S8 в архиве.
+  final String? turnId;
+
+  /// S8 открыта поверх журнала S10.
+  final bool overHistory;
 
   @override
-  void openCase(BuildContext context) => unawaited(
-    context.router.root.replaceAll(<PageRouteInfo>[
-      const CasesRoute(),
-      CaseHubRoute(caseId: caseId),
-    ]),
-  );
+  void openCase(BuildContext context) {
+    if (overHistory) {
+      back(context);
+
+      return;
+    }
+
+    unawaited(
+      context.router.root.replaceAll(<PageRouteInfo>[
+        const CasesRoute(),
+        CaseHubRoute(caseId: caseId),
+      ]),
+    );
+  }
+
+  /// `pop`, а не `maybePop`: у S8 `PopScope(canPop: false)`, и `maybePop`
+  /// снова отдал бы «назад» экрану — петля.
+  @override
+  void back(BuildContext context) => context.router.pop();
+
+  @override
+  void openCurrentPlan(BuildContext context, {required String turnId}) =>
+      unawaited(
+        context.router.replace(
+          PlanRoute(caseId: caseId, turnId: turnId, overHistory: true),
+        ),
+      );
 
   /// S5 поверх S8 — со всех трёх входов, в том числе со стопа (D58).
   @override
   void editSituation(
     BuildContext context, {
     required String caseTitle,
-    String? previousText,
     String? disputedAssumption,
+    EnforcementStatus? enforcementStatus,
   }) => unawaited(
     context.router.root.push(
       SituationRoute(
         args: SituationArgs.existing(
           caseId: caseId,
           caseTitle: caseTitle,
-          previousText: previousText,
           disputedAssumption: disputedAssumption,
+          hints: situationHintsOf(enforcementStatus),
         ),
       ),
     ),
@@ -70,6 +110,26 @@ class PlanRouterImpl implements PlanRouter {
         ),
       ) ??
       false;
+
+  /// «Пришёл ответ» (D73): правка подачи поверх S8, фокус — на ответе.
+  /// Сохранили или удалили — `true`: план перечитать.
+  @override
+  Future<bool> editSubmission(
+    BuildContext context, {
+    required Submission submission,
+    required CatalogItem item,
+  }) async =>
+      await context.router.push<SubmissionFormResult>(
+        SubmissionFormRoute(
+          args: SubmissionFormArgs.editInCase(
+            caseId: caseId,
+            submission: submission,
+            item: item,
+            focus: SubmissionFormFocus.response,
+          ),
+        ),
+      ) !=
+      null;
 
   /// «Мои подачи» поверх S8 (AG-0023); `true` — план перечитать.
   @override

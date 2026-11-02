@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:situation/di/situation_di_module.dart';
 import 'package:situation/domain/entities/situation_draft.dart';
+import 'package:situation/domain/entities/situation_hint.dart';
 import 'package:situation/domain/usecases/save_situation_draft_use_case.dart';
 import 'package:situation/presentation/bloc/situation_bloc.dart';
 import 'package:situation/presentation/situation_args.dart';
@@ -103,13 +104,13 @@ class SituationHarness {
 
   /// S5 в корпусе макета: безопасная зона 58 · 34, [keyboard] — высота
   /// открытой клавиатуры. [isPending] — S5 после анкеты без дела (D51);
-  /// [previousText] и [disputedAssumption] — вход с S8 (D58).
+  /// [disputedAssumption] — «Это не так» на S8 (D58).
   Future<void> pump(
     WidgetTester tester, {
     bool isPending = false,
     String caseTitle = caseTitle,
-    String? previousText,
     String? disputedAssumption,
+    SituationHintSet hints = SituationHintSet.withoutStatus,
     double textScale = 1,
     Size surfaceSize = situationSurfaceSize,
     double keyboard = 0,
@@ -140,12 +141,12 @@ class SituationHarness {
         ),
         home: SituationScreen(
           args: isPending
-              ? const SituationArgs.pending()
+              ? SituationArgs.pending(hints: hints)
               : SituationArgs.existing(
                   caseId: caseId,
                   caseTitle: caseTitle,
-                  previousText: previousText,
                   disputedAssumption: disputedAssumption,
+                  hints: hints,
                 ),
           router: router,
           module: module,

@@ -77,8 +77,8 @@ class CaseCardMapper {
       },
       CaseStateKind.draft => switch (state.draftVariant) {
         DraftVariant.step => _locale.casesLineDraftStep(
-          state.draftStep ?? 1,
-          LocalIntakeDraft.stepCount,
+          state.draftStep?.step ?? 1,
+          state.draftStep?.total ?? LocalIntakeDraft.fullStepCount,
         ),
         DraftVariant.noPlan => _locale.casesLineDraftNoPlan,
         DraftVariant.elsewhere || null => _locale.casesLineDraftElsewhere,

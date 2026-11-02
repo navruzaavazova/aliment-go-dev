@@ -16,7 +16,7 @@ void main() {
           tester,
           const PatternsSection(),
           brightness: brightness,
-          surfaceSize: const Size(390, 4000),
+          surfaceSize: const Size(390, 4100),
           // В секции живёт шиммер PlanSkeleton — снимок после одного кадра.
           settle: false,
         );
@@ -60,7 +60,7 @@ void main() {
   });
 
   group('План S8', () {
-    testWidgets('StepCard и ConditionRow — светлая тема (D48)', (tester) async {
+    testWidgets('StepCard — светлая тема (D48)', (tester) async {
       await pumpKit(
         tester,
         Column(
@@ -103,15 +103,21 @@ void main() {
             const SizedBox(height: 12),
             const StepCard(number: 3, title: 'Потом', isMuted: true),
             const SizedBox(height: 12),
-            const ConditionRow(
-              condition: 'Пришла отписка или срок истёк',
-              outcome: 'жалоба начальнику ОСП, 3 документа',
-            ),
-            const SizedBox(height: 12),
-            const ConditionRow(
-              condition: 'Пришла отписка или срок истёк',
-              outcome: 'жалоба начальнику ОСП, 3 документа',
-              onTint: true,
+            // Шаг-ветка (AG-0034, D73): плашка условия и «Пришёл ответ».
+            StepCard(
+              number: 4,
+              title: 'Обжалуйте отписку',
+              caption: 'Жалоба начальнику ОСП',
+              condition: 'Если пришла отписка или срок ответа истёк',
+              documents: <Widget>[
+                DocRow.ready(
+                  title: 'Жалоба начальнику ОСП',
+                  onTap: () {},
+                  onDownload: () {},
+                ),
+              ],
+              actionLabel: 'Пришёл ответ',
+              onAction: () {},
             ),
           ],
         ),

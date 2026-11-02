@@ -1,4 +1,3 @@
-import 'package:case_data/case_data.dart';
 import 'package:cases/domain/entities/case_action.dart';
 import 'package:cases/domain/entities/case_actions_menu.dart';
 import 'package:common_base/localization.dart';
@@ -16,7 +15,7 @@ abstract final class CaseActionsSheet {
     return ActionMenuSheet<CaseAction>(
       title: menu.caseTitle ?? locale.caseActionsNewCase,
       message: draftStep != null
-          ? locale.caseActionsDraftStep(draftStep, LocalIntakeDraft.stepCount)
+          ? locale.caseActionsDraftStep(draftStep.step, draftStep.total)
           : menu.debtor,
       items: [
         for (final item in menu.items)

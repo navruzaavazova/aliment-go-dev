@@ -1,10 +1,11 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:equatable/equatable.dart';
+import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 
 /// Готовый к показу план S8 — всё, что экран рисует, уже посчитано:
-/// группы, статусы строк документов, даты сроков. Виджеты только
-/// форматируют (AG-0015).
+/// шаги по порядку, статусы строк документов, даты сроков, куда ведёт
+/// «Пришёл ответ». Виджеты только форматируют (AG-0015, D73).
 class PlanScreenData extends Equatable {
   const PlanScreenData({
     required this.algorithm,
@@ -16,11 +17,13 @@ class PlanScreenData extends Equatable {
     required this.nearestDeadline,
     required this.warnings,
     required this.assumptions,
-    required this.groups,
+    required this.steps,
     required this.hasDocuments,
-    required this.situationText,
+    this.staleSince,
+    this.enforcementStatus,
     this.submissionsEntry,
     this.archivedAt,
+    this.archive,
   });
 
   /// `unknown` — шапка без названия алгоритма.
@@ -46,24 +49,40 @@ class PlanScreenData extends Equatable {
 
   final List<String> assumptions;
 
-  /// Группы шагов в порядке «сейчас», «потом», «если»; пустых нет.
-  final List<PlanStepGroup> groups;
+  /// Шаги подряд по `n` — «Шаг 1…N»; групп нет (D73, Q37 закрыт).
+  final List<PlanStepItem> steps;
 
   /// В `plan.documents` есть документ из каталога: S8, иначе S8-wait.
   final bool hasDocuments;
 
-  /// `facts.situation.text` дела — «Ситуация изменилась» и «Это не так»
-  /// открывают S5 с ним (D58); `null` — поле пустое.
-  final String? situationText;
+  /// План устарел — факты изменились после него (`plan.stale`,
+  /// `Case.plan_status`, D63): плашка с «Обновить план». Дата — последнее
+  /// изменение дела. `null` — актуален; у прежней версии всегда `null`.
+  final DateTime? staleSince;
 
-  /// Строка «Мои подачи» над шагами (AG-0023); `null` — подач нет.
+  /// Статус производства дела — по нему S5 с этого плана выбирает чипсы
+  /// (D73).
+  final EnforcementStatus? enforcementStatus;
+
+  /// Строка «Мои подачи» под шагами (AG-0023, D73); `null` — подач нет.
   final SubmissionsEntry? submissionsEntry;
 
   /// Дело завершено — S8 только для чтения (AG-0031, Д-111): баннер, без
   /// «Ситуация изменилась» и «Это не так»; `null` — в работе.
   final DateTime? archivedAt;
 
+  /// Прежняя версия плана — S8 в архиве с S10 (D72, SPEC AG-0033 §3):
+  /// шапка «План · версия N», баннер, «К текущему плану», документы без
+  /// статусов и скачивания; `null` — план хода.
+  final PlanVersionArchive? archive;
+
   bool get isArchived => archivedAt != null;
+
+  bool get isArchiveVersion => archive != null;
+
+  /// Только чтение — завершённое дело или прежняя версия: новых ходов
+  /// и ответов с этого экрана нет.
+  bool get isReadOnly => isArchived || isArchiveVersion;
 
   @override
   List<Object?> get props => [
@@ -76,34 +95,14 @@ class PlanScreenData extends Equatable {
     nearestDeadline,
     warnings,
     assumptions,
-    groups,
+    steps,
     hasDocuments,
-    situationText,
+    staleSince,
+    enforcementStatus,
     submissionsEntry,
     archivedAt,
+    archive,
   ];
-}
-
-/// Группа шагов S8.
-enum PlanGroupKind {
-  /// «СЕЙЧАС» — `phase: now` и незнакомая группа.
-  now,
-
-  /// «ПОТОМ».
-  later,
-
-  /// «ЕСЛИ» — шаги свёрнутой строкой-условием.
-  conditional,
-}
-
-class PlanStepGroup extends Equatable {
-  const PlanStepGroup({required this.kind, required this.steps});
-
-  final PlanGroupKind kind;
-  final List<PlanStepItem> steps;
-
-  @override
-  List<Object?> get props => [kind, steps];
 }
 
 /// Шаг плана для показа.
@@ -114,6 +113,7 @@ class PlanStepItem extends Equatable {
     required this.body,
     required this.documents,
     this.condition,
+    this.replyTarget,
     this.deadline,
     this.dueDate,
     this.showsWaitBadge = false,
@@ -127,8 +127,12 @@ class PlanStepItem extends Equatable {
   /// Строки документов, которые есть в каталоге, в порядке модели.
   final List<PlanDocumentItem> documents;
 
-  /// Текст условия — только у шагов группы «ЕСЛИ».
+  /// Текст условия ветки — плашка над шагом (`condition.text`, при любом
+  /// `phase`); `null` — шаг не ветка.
   final String? condition;
+
+  /// «Пришёл ответ» у ветки (D73); `null` — кнопки нет.
+  final PlanReplyTarget? replyTarget;
 
   /// Срок шага; `null` — срока нет.
   final Deadline? deadline;
@@ -147,6 +151,7 @@ class PlanStepItem extends Equatable {
     body,
     documents,
     condition,
+    replyTarget,
     deadline,
     dueDate,
     showsWaitBadge,
@@ -167,6 +172,10 @@ enum PlanDocumentStatus {
   /// Подан по этому плану (D62) — пилюля «ПОДАНО» вместо `download`;
   /// в «Скачать все» — как готовый.
   submitted,
+
+  /// Прежняя версия плана (D72): нейтральная `description`, без нажатия
+  /// и скачивания — хранение редакций по версиям не решено (⏳ Q69).
+  archived,
 }
 
 class PlanDocumentItem extends Equatable {
@@ -185,4 +194,25 @@ class PlanDocumentItem extends Equatable {
 
   @override
   List<Object?> get props => [templateId, title, status];
+}
+
+/// S8 в архиве: какая версия и какая сейчас действует.
+class PlanVersionArchive extends Equatable {
+  const PlanVersionArchive({
+    required this.version,
+    this.currentVersion,
+    this.currentTurnId,
+  });
+
+  final int version;
+
+  /// Номер действующей версии — в баннере; `null` — баннер без него.
+  final int? currentVersion;
+
+  /// Ход действующей версии — «Открыть» и «К текущему плану»; `null` —
+  /// переходов нет.
+  final String? currentTurnId;
+
+  @override
+  List<Object?> get props => [version, currentVersion, currentTurnId];
 }

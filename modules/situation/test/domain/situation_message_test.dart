@@ -120,4 +120,22 @@ void main() {
       expect(SituationLimits.fitsField(text(2001)), isFalse);
     });
   });
+
+  group('SituationHint.visible (D73)', () {
+    test('возбуждено — без «Не возбуждено» и «окончено», порядок прежний', () {
+      expect(SituationHint.visible(SituationHintSet.withoutStatus), [
+        SituationHint.bailiffInactive,
+        SituationHint.hidesIncome,
+        SituationHint.debtorHiding,
+      ]);
+    });
+
+    test('производства нет — чипс нет', () {
+      expect(SituationHint.visible(SituationHintSet.none), isEmpty);
+    });
+
+    test('статус неизвестен — все пять', () {
+      expect(SituationHint.visible(SituationHintSet.all), SituationHint.values);
+    });
+  });
 }

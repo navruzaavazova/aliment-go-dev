@@ -7,6 +7,9 @@ import 'package:network/network.dart';
 abstract interface class PlanRemoteDataSource {
   /// `GET` [PlanUrls.plan] — последняя версия плана дела.
   Future<Plan> getPlan({required String caseId});
+
+  /// `GET` [PlanUrls.version] — версия плана [version] (D72).
+  Future<Plan> getPlanVersion({required String caseId, required int version});
 }
 
 class PlanRemoteDataSourceImpl implements PlanRemoteDataSource {
@@ -21,4 +24,8 @@ class PlanRemoteDataSourceImpl implements PlanRemoteDataSource {
   @override
   Future<Plan> getPlan({required String caseId}) =>
       _restClient.get(PlanUrls.plan(caseId), parser: _plan);
+
+  @override
+  Future<Plan> getPlanVersion({required String caseId, required int version}) =>
+      _restClient.get(PlanUrls.version(caseId, version), parser: _plan);
 }

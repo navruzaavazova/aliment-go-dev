@@ -9,6 +9,7 @@ import 'package:intake/domain/usecases/delete_submission_use_case.dart';
 import 'package:intake/domain/usecases/load_catalog_use_case.dart';
 import 'package:intake/domain/usecases/load_document_catalog_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
+import 'package:intake/domain/usecases/save_intake_status_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/save_submissions_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
@@ -19,6 +20,9 @@ class MockReadIntakeDraftUseCase extends Mock
     implements ReadIntakeDraftUseCase {}
 
 class MockSaveIntakeStepUseCase extends Mock implements SaveIntakeStepUseCase {}
+
+class MockSaveIntakeStatusUseCase extends Mock
+    implements SaveIntakeStatusUseCase {}
 
 class MockSyncIntakeDraftUseCase extends Mock
     implements SyncIntakeDraftUseCase {}
@@ -80,6 +84,7 @@ class FixedClock implements Clock {
 class IntakeMocks {
   final MockReadIntakeDraftUseCase readDraft = MockReadIntakeDraftUseCase();
   final MockSaveIntakeStepUseCase saveStep = MockSaveIntakeStepUseCase();
+  final MockSaveIntakeStatusUseCase saveStatus = MockSaveIntakeStatusUseCase();
   final MockSyncIntakeDraftUseCase syncDraft = MockSyncIntakeDraftUseCase();
   final MockLoadCatalogUseCase loadCatalog = MockLoadCatalogUseCase();
   final MockLoadDocumentCatalogUseCase loadDocumentCatalog =

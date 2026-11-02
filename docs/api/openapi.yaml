@@ -66,7 +66,9 @@ tags:
   - name: cases
     description: Дела и их факты (S2–S4)
   - name: turns
-    description: Ходы — ситуация, уточнения, результат (S5–S7, S10)
+    description: Ходы — ситуация, уточнения, результат (S5–S7)
+  - name: history
+    description: История — лента разборов по всем делам и журнал дела S10, прежние версии плана (AG-0033, D72)
   - name: plan
     description: План дела (S8)
   - name: documents
@@ -566,8 +568,8 @@ paths:
       description: >
         Дело целиком — та же схема `Case`, что в ответе `createCase`. S8 берёт отсюда
         `title` (подзаголовок «{должник} · …»), `facts.submissions[].delivered_at`
-        (даты сроков по `Deadline.submission_template_id`) и `facts.situation.text`
-        («Изменить ответ» → S5 с прошлым текстом) (AG-0015). Через роуты дело не передаётся:
+        (даты сроков по `Deadline.submission_template_id`) (AG-0015). Текста ситуации в `facts`
+        нет — прошлого текста S5 не показывает (D72). Через роуты дело не передаётся:
         не переживает перезапуск. В ответе ПДн — клиент держит его в памяти экрана,
         на устройстве не кэширует и в логи prod-сборки не пишет (D7, D39).
       responses:
@@ -798,6 +800,38 @@ paths:
         '409':
           $ref: '#/components/responses/CaseArchived'
 
+  /api/v1/turns:
+    get:
+      x-status: proposed # AG-0033; ждёт подтверждения бэкенда
+      operationId: listTurnDigests
+      tags: [history]
+      summary: Лента разборов по всем делам
+      description: >
+        Разборы всех дел аккаунта, новые сверху (по `created_at`), страницами по курсору.
+        Строка — разбор, а не ход (`TurnDigest`, D72). Удалённых дел в ленте нет; разборы
+        завершённых — есть, клиент приглушает их по `listCases`. Названия дела в строке нет —
+        клиент берёт его из `listCases` по `case_id`: меньше ПДн в ответе. `case_id` — только
+        разборы одного дела (фильтр ленты). Кэш последнего ответа на устройстве — только
+        в `SecureStorage` вместе с `digest` дела. Dart-кода ленты пока нет — followups §26.
+      parameters:
+        - name: case_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: "Страница разборов; пусто — `items: []`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnDigestPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
   /api/v1/cases/{case_id}/turns:
     parameters:
       - $ref: '#/components/parameters/CaseId'
@@ -813,7 +847,10 @@ paths:
         или `answers` (S7 — ответы на вопросы последнего `need_info`).
         `message` — текст поля S5 и, если отмечены чипсы, их формулировки нумерованным
         списком, склеенные клиентом в одну строку (AG-0011); 40–2200 символов (D49), вне
-        границ — `422`. Ход с `message` **заменяет** `facts.situation.text`,
+        границ — `422`. Ход с `message` начинает новый разбор; в `facts` текст не пишется
+        (D72): бэкенд держит его в `Turn.input.message` только до итога разбора (`ready`,
+        `stop`) или до TTL (⏳ Q69) — для раундов S7, повтора модели с фидбеком валидатора
+        и «Повторить» после `failed`, — потом пишет туда `null`.
         `situation.clarifications` прошлых ходов не трогает. Ход с `answers` отвечает
         на вопросы последнего `need_info` — по одному ответу на каждый вопрос
         из `questions`, не больше четырёх (AG-0014). Ответы мержатся
@@ -822,7 +859,8 @@ paths:
         Повтор запроса с тем же `Idempotency-Key` отдаёт
         тот же ход, а не создаёт второй: на мобильной сети ответ `202` может потеряться.
         Пока у дела есть ход в `processing`, новый не запускается — `409 turn_in_progress`.
-        Повтор после `failed` или `cancelled` — новый ход с тем же вводом и новым ключом.
+        Повтор после `failed` или `cancelled` — новый ход с тем же вводом и новым ключом;
+        текст уже стёрт (`input.message: null`) — повтор только новым `message` с S5 (D72).
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -857,6 +895,8 @@ paths:
           description: >
             `turn_in_progress` — у дела уже идёт ход. Клиент возвращается к поллингу
             хода из `turn_id`. `case_archived` — дело завершено, ход не запускается (AG-0031).
+            `turn_expired` — ответы к разбору, чей текст уже стёрт по TTL: разбор не продолжить,
+            нужен новый `message` с S5 (AG-0033, D72, ⏳ Q69).
           content:
             application/json:
               schema:
@@ -870,25 +910,6 @@ paths:
                       turn_id: 7a1c2e9e-0f2b-4a4f-9d3b-2c0e5f8a1b6d
         '422':
           $ref: '#/components/responses/ValidationError'
-    get:
-      x-status: draft # AG-0001, набросок; обсуждается в задаче фичи с аналитиком
-      operationId: listTurns
-      tags: [turns]
-      summary: История ходов дела (S10)
-      description: >
-        По возрастанию `index`: ввод и результат каждого хода. Провенанс (версии правил
-        и каталога, модель, токены, латентность) хранится на бэкенде и наружу не отдаётся (D10).
-      responses:
-        '200':
-          description: "Ходы дела; пусто — `items: []`"
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TurnList'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/CaseNotFound'
 
   /api/v1/cases/{case_id}/turns/{turn_id}:
     parameters:
@@ -1045,6 +1066,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/v1/cases/{case_id}/plans/{version}:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+      - $ref: '#/components/parameters/PlanVersion'
+    get:
+      x-status: proposed # AG-0033; ждёт подтверждения бэкенда
+      operationId: getPlanVersion
+      tags: [history]
+      summary: Версия плана — S8 в архиве (S10 → «План · версия N»)
+      description: >
+        Сохранённая версия плана (D14) — та же схема `Plan`, что у `getPlan`; текущую версию
+        тоже можно запросить так. S8 в архиве только читает: `stale` и `missing_fields`
+        у прежней версии клиент не показывает, документы не скачиваются, пока не решено
+        хранение редакций (⏳ Q69). Номер текущей версии клиент берёт из события
+        `plan_version` S10 (`is_current`), отдельного запроса нет (D72).
+      responses:
+        '200':
+          description: Версия плана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: "`case_not_found` или `plan_not_found` — такой версии у дела нет"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/cases/{case_id}/events:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+    get:
+      x-status: proposed # AG-0033; ждёт подтверждения бэкенда
+      operationId: listCaseEvents
+      tags: [history]
+      summary: Журнал дела — S10 «Вся история»
+      description: >
+        События дела, новые сверху (по `at`), страницами по курсору. `case_created` есть
+        всегда — пустой страницы у дела не бывает. Виды — `CaseEvent.kind`; незнакомый
+        вид клиент пропускает (D15). Правки анкеты и фактов («было → стало») — позже
+        (followups §26). У завершённого дела журнал тот же, только чтение (AG-0031).
+        Текста ситуации в событиях нет: ход показан сутью `gist` и уточнениями (D72).
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Страница событий
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseEventPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
 
   /api/v1/cases/{case_id}/documents/{template_id}:
     parameters:
@@ -1888,7 +1969,12 @@ components:
               description: "`a` — доли, но не ниже ПМ; `b` — доли + ТДС."
         enforcement:
           type: object
-          description: Исполнительное производство.
+          description: >
+            Исполнительное производство. Состав полей зависит от `status` — его спрашивает первый
+            шаг анкеты (AG-0034, D73): `active` — номер, даты, пристав, ОСП; `closed` — то же
+            с `closed_at` и вопросами окончания (`closed_reason`, `writ_lost`,
+            `closing_order_on_hand`); `not_opened` — «Подача листа» (`writ_sent`, `writ_channel`,
+            `writ_received_at`) и ОСП. Поля чужой ветки на пройденном шаге уходят `null` (D47).
           properties:
             status: { type: [string, 'null'], enum: [not_opened, active, closed, unknown, null], x-pii: false }
             number: { type: [string, 'null'], x-pii: true }
@@ -1920,6 +2006,52 @@ components:
             osp_head_name: { type: [string, 'null'], x-pii: true }
             ufssp_head_name: { type: [string, 'null'], x-pii: true }
             in_fssp_database: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            writ_sent:
+              type: [boolean, 'null']
+              x-pii: false
+              description: >
+                «Вы уже направляли исполнительный лист в ОСП?» — только при `status: not_opened`
+                (AG-0034, D73). Не `true` — `writ_channel` и `writ_received_at` уходят `null`.
+            writ_channel:
+              type: [string, 'null']
+              enum: [in_person, post, null]
+              x-pii: false
+              description: >
+                Каким способом лист направлен в ОСП: `in_person` — канцелярия под штамп, `post` —
+                почта заказным с уведомлением; значения — как у `submissions[].channel`
+                (AG-0034, D73). Только при `writ_sent: true`.
+            writ_received_at:
+              type: [string, 'null']
+              format: date
+              x-pii: false
+              description: >
+                Дата получения листа службой судебных приставов (штамп канцелярии или вручение
+                почтой), не позже сегодняшней. От неё клиент считает срок возбуждения —
+                `Deadline.from: writ_received`; в compact бэкенд добавляет вычисляемые
+                `writ_initiation_due_at` и `writ_initiation_expired` (architecture §7.3, D13).
+                Только при `writ_sent: true` (AG-0034, D73).
+            closed_reason:
+              type: [string, 'null']
+              enum: [actual_execution, sent_to_employer, impossible, unknown, null]
+              x-pii: false
+              description: >
+                Основание окончания: `actual_execution` — фактическое исполнение,
+                `sent_to_employer` — документы направлены для удержания на работу, `impossible` —
+                невозможность взыскания, `unknown` — «не знаю». Только при `status: closed`
+                (AG-0034, D73).
+            writ_lost:
+              type: [string, 'null']
+              enum: [bailiffs, creditor, 'no', null]
+              x-pii: false
+              description: >
+                «Терялся ли исполнительный лист?»: `bailiffs` — потеряли приставы, `creditor` —
+                потерял взыскатель, `no` — нет. Только при `status: closed` (AG-0034, D73).
+            closing_order_on_hand:
+              $ref: '#/components/schemas/YesNoUnknown'
+              x-pii: false
+              description: >
+                «Есть ли на руках постановление об окончании?» — только при `status: closed`
+                (AG-0034, D73).
         debt:
           type: object
           properties:
@@ -2209,13 +2341,10 @@ components:
                   пустой текст допустим. В модель не уходит (AG-0026, D65, Q22).
         situation:
           type: object
+          description: >
+            Текста ситуации здесь нет (AG-0033, D72): исходный текст не храним — он живёт
+            в `Turn.input.message` до итога разбора или TTL. Остались только уточнения.
           properties:
-            text:
-              type: [string, 'null']
-              x-pii: true
-              description: >
-                Ситуация своими словами (S5). Может содержать ФИО и адреса, а v0.1 передаёт
-                её в модель (architecture §7.8) — как обезличивать, ⏳ Q22.
             clarifications:
               type: array
               x-pii: false
@@ -2253,8 +2382,8 @@ components:
               maxLength: 2200
               x-pii: true
               description: >
-                Ситуация своими словами — становится `facts.situation.text` (там же `x-pii`,
-                ⏳ Q22). Поле S5 — не больше 2000 символов и не меньше 40 без пробелов
+                Ситуация своими словами (⏳ Q22). В `facts` не пишется: живёт в `Turn.input`
+                до итога разбора или TTL (D72). Поле S5 — не больше 2000 символов и не меньше 40 без пробелов
                 по краям; запас до 2200 — строки отмеченных чипсов, которые клиент
                 дописывает нумерованным списком (D49).
           additionalProperties: false
@@ -2341,7 +2470,18 @@ components:
           type: integer
           minimum: 1
         input:
-          $ref: '#/components/schemas/TurnRequest'
+          description: >
+            Ввод хода как в `TurnRequest`, но `message` после итога разбора (`ready`, `stop`)
+            или TTL — `null`: текст стёрт (AG-0033, D72). Пока текст жив — для раундов S7,
+            повтора с фидбеком валидатора и «Повторить» на S6.
+          oneOf:
+            - $ref: '#/components/schemas/TurnRequest'
+            - type: object
+              required: [message]
+              properties:
+                message:
+                  type: 'null'
+              additionalProperties: false
         status:
           type: string
           enum: [processing, need_info, ready, stop, failed, cancelled]
@@ -2374,19 +2514,183 @@ components:
       properties:
         code:
           type: string
-          enum: [validation_failed, model_unavailable, internal_error]
+          enum: [validation_failed, model_unavailable, timeout, internal_error]
           description: >
             `validation_failed` — ответ модели не прошёл валидацию и после повтора
             с фидбеком (D9); `model_unavailable` — модель не ответила или вернула ошибку;
-            `internal_error` — всё остальное.
-    TurnList:
+            `timeout` — ход не уложился в лимит бэкенда (AG-0033, ⏳ Q69); `internal_error` —
+            всё остальное. Незнакомое значение клиент показывает как `unknown`.
+    # --- История (AG-0033, D72) ---------------------------------------------------
+    TurnDigest:
       type: object
-      required: [items]
+      x-status: proposed # AG-0033
+      required: [turn_id, case_id, index, status, gist, first, clarifications_count, plan_version, resumable, created_at]
+      description: >
+        Разбор — ход с `message` и следующие за ним ходы с `answers` (раунды S7). Строка
+        ленты и событие `turn` на S10; собирает бэкенд (D72). Текста ситуации нет.
+      properties:
+        turn_id:
+          type: string
+          format: uuid
+          x-pii: false
+          description: Последний ход разбора — по нему S6 (`processing`) и S7 (`need_info`).
+        case_id: { type: string, format: uuid, x-pii: false }
+        index:
+          type: integer
+          minimum: 1
+          x-pii: false
+          description: Номер разбора в деле с 1 — «ход N» на S10; не `Turn.index`.
+        status:
+          type: string
+          enum: [processing, need_info, ready, stop, failed, cancelled]
+          x-pii: false
+          description: Статус последнего хода разбора. Незнакомое значение — `unknown`.
+        failure:
+          description: Только при `failed`.
+          $ref: '#/components/schemas/TurnFailure'
+        gist:
+          $ref: '#/components/schemas/Gist'
+          description: >
+            Суть разбора — `gist` последнего итога модели в разборе. `null` — итога нет
+            (`processing`, `failed`, `cancelled` без итога) или суть не прошла проверку на ПДн;
+            тогда клиент показывает название события по `first`.
+        first:
+          type: boolean
+          x-pii: false
+          description: >
+            У дела нет более раннего разбора с итогом модели — «Ситуация описана»,
+            иначе «Ситуация изменилась». По ленте с курсором клиент этого не вычислит.
+        clarifications_count:
+          type: integer
+          minimum: 0
+          x-pii: false
+          description: Сколько вопросов S7 отвечено в разборе — «N уточнений».
+        plan_version:
+          type: [integer, 'null']
+          minimum: 1
+          x-pii: false
+          description: Версия плана, которую дал разбор (`ready`), иначе `null`.
+        resumable:
+          type: boolean
+          x-pii: false
+          description: >
+            `need_info` можно продолжить на S7: ход последний в деле и текст ещё не стёрт
+            по TTL. Иначе — `false`, нажатие ведёт на S10. О TTL клиент не знает.
+        created_at:
+          type: string
+          format: date-time
+          x-pii: false
+          description: Начало разбора — время хода с `message`.
+    TurnDigestPage:
+      type: object
+      required: [items, next_cursor]
       properties:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/Turn'
+            $ref: '#/components/schemas/TurnDigest'
+        next_cursor:
+          type: [string, 'null']
+          description: "`null` — страниц больше нет."
+    Clarification:
+      type: object
+      required: [question_id, answer, assumed]
+      description: >
+        Уточнение разбора — вопрос S7 и ответ. Текст вопроса и подписи вариантов клиент
+        берёт из банка вопросов (`/question-bank`).
+      properties:
+        question_id: { $ref: '#/components/schemas/QuestionId', x-pii: false }
+        answer:
+          description: >
+            Как в `situation.clarifications`: у ответа `fields` — `null`, значение с ПДн
+            не отдаётся (D66); у «Не знаю» — `unknown` или `null`.
+          x-pii: false
+          $ref: '#/components/schemas/AnswerValue'
+        assumed:
+          type: boolean
+          x-pii: false
+          description: >
+            Ответ «Не знаю»: поле `facts` осталось неизвестным, и план строит допущение.
+            Ставит бэкенд по исходному ответу — по `answer` у `fields` этого не отличить.
+    CaseEvent:
+      type: object
+      x-status: proposed # AG-0033
+      required: [id, kind, at]
+      description: >
+        Событие журнала дела S10 — ровно один блок по `kind`. Незнакомый `kind` клиент
+        пропускает (D15).
+      properties:
+        id: { type: string, x-pii: false }
+        kind:
+          type: string
+          enum: [case_created, turn, plan_version, submission, response]
+          x-pii: false
+        at:
+          type: string
+          format: date-time
+          x-pii: false
+        turn:
+          description: "Только при `kind: turn` — разбор с уточнениями."
+          allOf:
+            - $ref: '#/components/schemas/TurnDigest'
+            - type: object
+              required: [clarifications]
+              properties:
+                clarifications:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Clarification'
+        plan_version:
+          type: object
+          description: "Только при `kind: plan_version`."
+          required: [version, turn_id, steps_count, documents_count, is_current]
+          properties:
+            version: { type: integer, minimum: 1, x-pii: false }
+            turn_id:
+              type: string
+              format: uuid
+              x-pii: false
+              description: Ход, давший версию, — открыть текущую S8 (`ТЕКУЩАЯ`).
+            steps_count: { type: integer, minimum: 0, x-pii: false }
+            documents_count: { type: integer, minimum: 0, x-pii: false }
+            is_current: { type: boolean, x-pii: false }
+        submission:
+          type: object
+          description: >
+            Только при `kind: submission` — подачи одного дня и одного канала одним
+            событием (⏳ Q69). Нажатие — «Мои подачи».
+          required: [count, channel]
+          properties:
+            count: { type: integer, minimum: 1, x-pii: false }
+            channel: { type: string, enum: [in_person, post], x-pii: false }
+        response:
+          type: object
+          description: "Только при `kind: response` — ответ пристава по подаче. Нажатие — «Мои подачи»."
+          required: [submission_id, template_id, response, appeal_due_at]
+          properties:
+            submission_id: { type: string, format: uuid, x-pii: false }
+            template_id: { $ref: '#/components/schemas/TemplateId', x-pii: false }
+            response:
+              type: string
+              enum: [refusal, formal_reply, certificate, notice, fulfilled]
+              x-pii: false
+              description: Как `facts.submissions[].response`, без `none`.
+            appeal_due_at:
+              type: [string, 'null']
+              format: date
+              x-pii: false
+              description: Срок жалобы — `SubmissionTrack.due_at` при `appeal`, иначе `null`.
+    CaseEventPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseEvent'
+        next_cursor:
+          type: [string, 'null']
+          description: "`null` — страниц больше нет."
     # Итог хода. Модельная версия (contract/turn_result) — тот же oneOf, но у `ready`
     # вместо `Plan` — `PlanContent`: полей бэкенда модель не возвращает.
     TurnResult:
@@ -2401,13 +2705,24 @@ components:
           need_info: '#/components/schemas/NeedInfoResult'
           ready: '#/components/schemas/ReadyResult'
           stop: '#/components/schemas/StopResult'
+    Gist:
+      type: [string, 'null']
+      maxLength: 80
+      x-pii: true
+      description: >
+        Суть хода без имён, ≤ 80 символов — строка ленты и S10 (AG-0033, D72). Свободный
+        текст модели (запрет 3): в .docx не попадает. Проверку на ПДн делает бэкенд;
+        не прошла — `null`, повторно модель не зовём. По правилу имён нет, но гарантии
+        нет (⏳ Q22) — в модель и prod-логи не уходит.
     NeedInfoResult:
       type: object
-      required: [status, round, questions, reason]
+      required: [status, round, questions, reason, gist]
       properties:
         status:
           type: string
           const: need_info
+        gist:
+          $ref: '#/components/schemas/Gist'
         round:
           type: integer
           minimum: 1
@@ -2423,20 +2738,24 @@ components:
           type: string
     ReadyResult:
       type: object
-      required: [status, plan]
+      required: [status, plan, gist]
       properties:
         status:
           type: string
           const: ready
+        gist:
+          $ref: '#/components/schemas/Gist'
         plan:
           $ref: '#/components/schemas/Plan'
     StopResult:
       type: object
-      required: [status, reason_code, message]
+      required: [status, reason_code, message, gist]
       properties:
         status:
           type: string
           const: stop
+        gist:
+          $ref: '#/components/schemas/Gist'
         reason_code:
           type: string
           enum: [abroad, out_of_scope, appeal_cassation]
@@ -2500,10 +2819,11 @@ components:
           enum: [now, later, if]
           x-pii: false
           description: >
-            Группа шага на S8: `now` — «СЕЙЧАС», `later` — «ПОТОМ», `if` — «ЕСЛИ».
-            Ставит модель по правилам клиента (⏳ Q37); клиент своего деления не выводит
-            (запрет 9). `if` ⇔ `condition` не `null` — проверяет валидатор (architecture §7.7).
-            Добавлено в AG-0015 (D54).
+            Фаза шага: `now` — сейчас, `later` — потом, `if` — по условию. Ставит модель
+            по правилам клиента; `if` ⇔ `condition` не `null` — проверяет валидатор
+            (architecture §7.7). Добавлено в AG-0015 (D54). С AG-0034 S8 по `phase`
+            не группирует — шаги идут подряд по `n`, ветка видна по `condition` (D73, Q37 закрыт);
+            поле остаётся для модели и валидатора.
         title:
           type: string
         body:
@@ -2532,6 +2852,10 @@ components:
           type: string
         depends_on_step:
           type: [integer, 'null']
+          description: >
+            `n` шага, ответ на документ которого запускает эту ветку. По первому документу того
+            шага S8 показывает «Пришёл ответ»: подача есть — её правка (S4.5b), нет — S9 документа
+            для отметки. Шага нет или у него нет документа из каталога — кнопки нет (AG-0034, D73).
     Deadline:
       type: object
       required: [kind, value, from]
@@ -2546,10 +2870,13 @@ components:
           minimum: 1
         from:
           type: string
-          enum: [delivery, refusal]
+          enum: [delivery, refusal, writ_received]
           description: >
             `delivery` — штамп ОСП или вручение почтой; `refusal` — дата отказа
-            (architecture §6).
+            (architecture §6); `writ_received` — получение листа ОСП, отсчёт от
+            `facts.enforcement.writ_received_at`, `submission_template_id` не используется
+            (срок возбуждения, AG-0034, D73). Незнакомое значение клиент читает как `unknown`
+            и показывает срок относительным (D15).
         submission_template_id:
           oneOf:
             - $ref: '#/components/schemas/TemplateId'
@@ -2991,6 +3318,31 @@ components:
       schema:
         type: string
         format: uuid
+    PlanVersion:
+      name: version
+      in: path
+      required: true
+      description: "`Plan.version` (AG-0033)."
+      schema:
+        type: integer
+        minimum: 1
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: "`next_cursor` прошлой страницы; нет — первая страница (AG-0033)."
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Размер страницы (AG-0033).
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 30
     SubmissionId:
       name: submission_id
       in: path

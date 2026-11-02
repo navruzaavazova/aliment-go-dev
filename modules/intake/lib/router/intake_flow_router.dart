@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 
@@ -7,8 +8,13 @@ import 'package:intake/presentation/submission_form/submission_form_args.dart';
 /// Реализация — в модуле навигации.
 abstract interface class IntakeFlowRouter {
   /// Анкета пройдена: ситуация (S5) поверх анкеты — «назад» с неё вернёт
-  /// на S4.5. Дело из анкеты S5 найдёт или создаст сама (D51).
-  void openSituation(BuildContext context);
+  /// на последний шаг. Дело из анкеты S5 найдёт или создаст сама (D51).
+  /// [status] — статус производства черновика: по нему S5 выбирает чипсы
+  /// (D73).
+  void openSituation(
+    BuildContext context, {
+    required EnforcementStatus? status,
+  });
 
   /// «Назад» с S4.1 — закрыть анкету молча, черновик уже сохранён
   /// (SPEC §7.5).
@@ -30,6 +36,10 @@ abstract interface class IntakeFlowRouter {
     BuildContext context,
     SubmissionFormArgs args,
   );
+
+  /// Смена статуса на шаге 1 заполненной анкеты — диалог
+  /// (`IntakeDialogs.confirmStatusChange`). `true` — подтвердили.
+  Future<bool> confirmStatusChange(BuildContext context);
 
   /// Поле «Регион» на S4.4: выбор субъекта РФ поверх анкеты, [currentCode]
   /// отмечен. Код выбранного; `null` — ушли «назад», выбор не менялся.

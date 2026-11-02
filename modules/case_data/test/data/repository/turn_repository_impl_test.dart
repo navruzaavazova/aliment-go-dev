@@ -247,19 +247,26 @@ void main() {
       });
     });
 
-    test('UnsupportedTurnInput — ArgumentError, запроса нет', () {
-      expect(
-        () => create(input: const UnsupportedTurnInput()),
-        throwsArgumentError,
-      );
-      verifyNever(
-        () => remote.createTurn(
-          caseId: any(named: 'caseId'),
-          request: any(named: 'request'),
-          idempotencyKey: any(named: 'idempotencyKey'),
-        ),
-      );
-    });
+    test(
+      'UnsupportedTurnInput и стёртый текст — ArgumentError, запроса нет',
+      () {
+        expect(
+          () => create(input: const UnsupportedTurnInput()),
+          throwsArgumentError,
+        );
+        expect(
+          () => create(input: const ErasedMessageTurnInput()),
+          throwsArgumentError,
+        );
+        verifyNever(
+          () => remote.createTurn(
+            caseId: any(named: 'caseId'),
+            request: any(named: 'request'),
+            idempotencyKey: any(named: 'idempotencyKey'),
+          ),
+        );
+      },
+    );
 
     test('409 turn_in_progress — TurnInProgressFailure с turn_id', () {
       whenCreate().thenThrow(

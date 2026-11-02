@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:cases/cases.dart';
 import 'package:flutter/widgets.dart';
+import 'package:navigation/router_impls/situation_hints_of.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:situation/situation.dart';
 
@@ -26,14 +29,14 @@ class CaseHubRouterImpl implements CaseHubRouter {
     BuildContext context, {
     required String caseId,
     required String caseTitle,
-    String? previousText,
+    EnforcementStatus? enforcementStatus,
   }) => unawaited(
     context.router.push(
       SituationRoute(
         args: SituationArgs.existing(
           caseId: caseId,
           caseTitle: caseTitle,
-          previousText: previousText,
+          hints: situationHintsOf(enforcementStatus),
         ),
       ),
     ),
@@ -63,6 +66,15 @@ class CaseHubRouterImpl implements CaseHubRouter {
       MySubmissionsRoute(caseId: caseId, caseTitle: caseTitle, turnId: turnId),
     ),
   );
+
+  /// S10 поверх S3 (AG-0033): «назад» — на хаб.
+  @override
+  void openHistory(BuildContext context, {required String caseTitle}) =>
+      unawaited(
+        context.router.push(
+          CaseHistoryRoute(caseId: caseId, caseTitle: caseTitle),
+        ),
+      );
 
   @override
   void back(BuildContext context) => unawaited(context.router.maybePop());

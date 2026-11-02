@@ -20,6 +20,16 @@ class MessageTurnInput extends TurnInput {
   List<Object?> get props => [message];
 }
 
+/// Ход с S5, чей текст бэкенд уже стёр (`message: null`): после итога
+/// разбора или по TTL (D72). Повторить его нечем — «Повторить» ведёт к делу,
+/// а там «Ситуация изменилась» открывает S5 с пустым полем.
+class ErasedMessageTurnInput extends TurnInput {
+  const ErasedMessageTurnInput();
+
+  @override
+  List<Object?> get props => [];
+}
+
 /// Ответы на вопросы последнего `need_info` — ход с S7, не больше 4 (D8).
 class AnswersTurnInput extends TurnInput {
   const AnswersTurnInput(this.answers);

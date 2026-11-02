@@ -1,3 +1,4 @@
+import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -114,9 +115,9 @@ void main() {
       );
       when(() => loadAccount(any()))
           .thenAnswer((_) async => const Result.failure(NoConnectionFailure()));
-      when(
-        () => prepareLogout(any()),
-      ).thenAnswer((_) async => const Result<AppFailure, int?>.success(null));
+      when(() => prepareLogout(any())).thenAnswer(
+        (_) async => const Result<AppFailure, IntakeProgress?>.success(null),
+      );
       await pump(tester);
 
       expect(find.byType(AccountCard), findsNothing);
@@ -167,8 +168,11 @@ void main() {
   testWidgets('выход с анкетой без дела — плашка и «Выйти и удалить»', (
     tester,
   ) async {
-    when(() => prepareLogout(any()))
-        .thenAnswer((_) async => const Result<AppFailure, int?>.success(3));
+    when(() => prepareLogout(any())).thenAnswer(
+      (_) async => const Result<AppFailure, IntakeProgress?>.success(
+        IntakeProgress(step: 3, total: 7),
+      ),
+    );
     when(() => logout(any())).thenAnswer(
       (_) async =>
           const Result<AppFailure, String?>.success('m.ivanova@mail.ru'),
@@ -179,7 +183,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Выйти из аккаунта?'), findsOneWidget);
-    expect(find.text('Новое дело · анкета, 3 из 6 шагов'), findsOneWidget);
+    expect(find.text('Новое дело · анкета, 3 из 7 шагов'), findsOneWidget);
 
     await tester.tap(find.text('Выйти и удалить анкету'));
     await tester.pumpAndSettle();

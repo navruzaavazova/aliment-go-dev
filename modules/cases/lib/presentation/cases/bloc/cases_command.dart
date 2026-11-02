@@ -88,7 +88,7 @@ final class CasesShowActionsCommand extends CasesCommand {
 
   final CaseActionsMenu menu;
   final CaseSummary? summary;
-  final int? draftStep;
+  final IntakeProgress? draftStep;
 }
 
 /// Диалог удаления: дела — [summary], анкеты без дела — `null`.

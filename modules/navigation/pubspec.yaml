@@ -60,6 +60,10 @@ dependencies:
   plan:
     path: ../plan
 
+  # S10 «Вся история»: экран, цель и интерфейс роутера (AG-0033).
+  history:
+    path: ../history
+
   # Документ S9 — поверх плана.
   documents:
     path: ../documents

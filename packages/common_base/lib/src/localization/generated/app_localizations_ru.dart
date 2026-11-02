@@ -68,11 +68,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String kitConditionOutcome(String outcome) {
-    return ' → $outcome';
-  }
-
-  @override
   String kitQuestionTitle(int number, String question) {
     return '$number · $question';
   }
@@ -700,6 +695,92 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get intakeEnforcementCalcRequestedQuestion =>
       'Запрашивали помесячный расчёт?';
+
+  @override
+  String get intakeStatusTitle => 'Исполнительное производство';
+
+  @override
+  String get intakeStatusFsspLink => 'Проверить в базе ФССП';
+
+  @override
+  String get intakeErrorStatusMissing => 'Выберите, что с производством';
+
+  @override
+  String get intakeStatusChangeTitle => 'Сменить статус производства?';
+
+  @override
+  String get intakeStatusChangeText =>
+      'Ответы, которые к новому статусу не относятся, сотрутся.';
+
+  @override
+  String get intakeStatusChangeAction => 'Сменить';
+
+  @override
+  String get intakeStatusChangeCancel => 'Отмена';
+
+  @override
+  String get intakeWritDeliveryTitle => 'Подача листа';
+
+  @override
+  String get intakeWritSentQuestion =>
+      'Вы уже направляли исполнительный лист в ОСП?';
+
+  @override
+  String get intakeWritSentYes => 'Да, направлял(а)';
+
+  @override
+  String get intakeWritSentNo => 'Нет, ещё не направлял(а)';
+
+  @override
+  String get intakeWritChannelQuestion => 'Каким способом направляли?';
+
+  @override
+  String get intakeWritChannelInPerson => 'Лично через канцелярию (под штамп)';
+
+  @override
+  String get intakeWritChannelPost => 'Почтой (заказным с уведомлением)';
+
+  @override
+  String get intakeWritReceivedAtQuestion =>
+      'Дата получения ваших документов службой судебных приставов';
+
+  @override
+  String get intakeWritReceivedAtLabel => 'Дата получения';
+
+  @override
+  String get intakeWritFindOsp =>
+      'Найдите ОСП по месту жительства должника на сайте ФССП';
+
+  @override
+  String get intakeWritFindOspAction => 'Найти ОСП';
+
+  @override
+  String get intakeClosedReasonQuestion => 'По какому основанию окончено?';
+
+  @override
+  String get intakeClosedReasonActualExecution =>
+      'Фактическое исполнение (долг погашен)';
+
+  @override
+  String get intakeClosedReasonSentToEmployer =>
+      'Исполнительные документы направлены для удержания на работу должника';
+
+  @override
+  String get intakeClosedReasonImpossible =>
+      'Невозможность взыскания (нет имущества)';
+
+  @override
+  String get intakeWritLostQuestion => 'Терялся ли исполнительный лист?';
+
+  @override
+  String get intakeWritLostBailiffs => 'Да, потеряли приставы (при окончании)';
+
+  @override
+  String get intakeWritLostCreditor => 'Да, потерял(а) я';
+
+  @override
+  String get intakeClosingOrderQuestion =>
+      'Есть ли на руках постановление об окончании?';
 
   @override
   String get intakeAnswerYes => 'Да';
@@ -1465,83 +1546,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planAssumptionWrong => 'Это не так';
 
   @override
-  String planGroupNow(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Сейчас · $_temp0';
+  String get planStepsCaps => 'Шаги';
+
+  @override
+  String get planReplyArrived => 'Пришёл ответ';
+
+  @override
+  String planStaleBanner(String date) {
+    return 'Факты изменились $date — план собран до этого. Пересобрать займёт около 20 секунд.';
   }
 
   @override
-  String planGroupNowWait(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Сейчас · $_temp0 без документов';
-  }
+  String get planStaleBannerAction => 'Обновить план';
 
   @override
-  String planGroupLater(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Потом · $_temp0';
-  }
-
-  @override
-  String planGroupIf(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Если · $_temp0';
-  }
-
-  @override
-  String planGroupIfWait(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Если · $_temp0 наготове';
-  }
-
-  @override
-  String planConditionOutcome(String title, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$title, $count документа',
-      many: '$title, $count документов',
-      few: '$title, $count документа',
-      one: '$title, $count документ',
-      zero: '$title',
-    );
-    return '$_temp0';
-  }
+  String get planSubmitHint =>
+      'Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: срок ответа 16 рабочих дней — со дня штампа. Жалобы в ГУФССП и выше — только почтой.';
 
   @override
   String get planDocMissing => 'Нужны данные';
@@ -1593,6 +1613,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String planDeadlineFromRefusal(String amount) {
     return '$amount с отказа';
+  }
+
+  @override
+  String planDeadlineFromWritReceived(String amount) {
+    return '$amount с получения листа';
   }
 
   @override
@@ -2940,6 +2965,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get casesFactBailiff => 'Пристав';
 
   @override
+  String get casesFactWritSent => 'Лист направлен в ОСП';
+
+  @override
+  String get casesFactWritChannel => 'Способ';
+
+  @override
+  String get casesFactWritReceivedAt => 'Получен ОСП';
+
+  @override
+  String get casesFactClosedReason => 'Основание окончания';
+
+  @override
+  String get casesFactWritLost => 'Терялся ли лист';
+
+  @override
+  String get casesFactClosingOrder => 'Постановление об окончании';
+
+  @override
   String get casesFactDebt => 'Долг';
 
   @override
@@ -3365,4 +3408,226 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileDeleted => 'Аккаунт и данные удалены';
+
+  @override
+  String get historyTitle => 'История';
+
+  @override
+  String get historyDraftNote =>
+      'Когда опишете ситуацию, здесь появятся ходы разбора и версии плана.';
+
+  @override
+  String historyDateTime(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get historyCaseCreated => 'Дело создано';
+
+  @override
+  String get historyTurnFirst => 'Ситуация описана';
+
+  @override
+  String get historyTurnChanged => 'Ситуация изменилась';
+
+  @override
+  String historyTurnClarifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count уточнения',
+      many: '$count уточнений',
+      few: '$count уточнения',
+      one: '$count уточнение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyTurnIndex(String dateTime, int index) {
+    return '$dateTime · ход $index';
+  }
+
+  @override
+  String get historyTurnProcessing => 'Идёт разбор';
+
+  @override
+  String get historyTurnNeedInfo => 'Ждёт ответов';
+
+  @override
+  String get historyTurnStop => 'Нужен юрист';
+
+  @override
+  String get historyTurnTimeout => 'Таймаут';
+
+  @override
+  String get historyTurnFailed => 'Ошибка';
+
+  @override
+  String get historyTurnCancelled => 'Отменён';
+
+  @override
+  String historyClarificationsTitle(int count) {
+    return 'Уточнения · $count';
+  }
+
+  @override
+  String get historyAnswerUnknown => 'Не знаю';
+
+  @override
+  String get historyAnswerWithheld => 'Указано';
+
+  @override
+  String get historyAnswerUnavailable => '—';
+
+  @override
+  String historyAnswerPeriod(String label, int from, int to) {
+    return '$label, $from–$to';
+  }
+
+  @override
+  String historyAnswerPeriodOpen(String label, int from) {
+    return '$label, с $from по сегодня';
+  }
+
+  @override
+  String historyAssumptionNote(int version) {
+    return '«Не знаю» стало допущением в версии $version.';
+  }
+
+  @override
+  String historyPlanTitle(int version) {
+    return 'План · версия $version';
+  }
+
+  @override
+  String historyPlanSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шага',
+      many: '$count шагов',
+      few: '$count шага',
+      one: '$count шаг',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyPlanDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count документа',
+      many: '$count документов',
+      few: '$count документа',
+      one: '$count документ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyPlanMetrics(String steps, String documents) {
+    return '$steps · $documents';
+  }
+
+  @override
+  String get historyPlanCurrent => 'Текущая';
+
+  @override
+  String historySubmissionTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Подано $count документа',
+      many: 'Подано $count документов',
+      few: 'Подано $count документа',
+      one: 'Подан $count документ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historySubmissionInPerson => 'Лично';
+
+  @override
+  String get historySubmissionPost => 'Почтой';
+
+  @override
+  String historyResponseTitle(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'refusal': 'отказ',
+      'formal_reply': 'отписка',
+      'certificate': 'справка',
+      'notice': 'уведомление',
+      'fulfilled': 'выполнено',
+      'other': 'ответ',
+    });
+    return 'Ответ пристава: $_temp0';
+  }
+
+  @override
+  String get historyResponseUnknown => 'Ответ пристава';
+
+  @override
+  String historyResponseAppeal(String date) {
+    return 'жалобу — до $date';
+  }
+
+  @override
+  String get historyOfflineTitle => 'Нет связи';
+
+  @override
+  String get historyOfflineText =>
+      'История откроется, когда интернет вернётся.';
+
+  @override
+  String get historyServerTitle => 'Не удалось загрузить историю';
+
+  @override
+  String get historyServerText => 'Попробуйте ещё раз через минуту.';
+
+  @override
+  String get historyNotFoundTitle => 'Дело не найдено';
+
+  @override
+  String get historyNotFoundText => 'Его удалили или открыли по старой ссылке.';
+
+  @override
+  String get historyNotFoundAction => 'К списку дел';
+
+  @override
+  String get historyMoreFailed => 'Не удалось загрузить ещё';
+
+  @override
+  String planArchiveTitle(int version) {
+    return 'План · версия $version';
+  }
+
+  @override
+  String planArchiveSubtitle(String date) {
+    return '$date · архив';
+  }
+
+  @override
+  String planArchiveBanner(String date, int current) {
+    return 'Это прежняя версия от $date. Сейчас действует версия $current.';
+  }
+
+  @override
+  String planArchiveBannerNoCurrent(String date) {
+    return 'Это прежняя версия от $date.';
+  }
+
+  @override
+  String get planArchiveOpen => 'Открыть';
+
+  @override
+  String get planArchiveToCurrent => 'К текущему плану';
+
+  @override
+  String get casesHubHistoryCaps => 'История';
+
+  @override
+  String get casesHubAllHistory => 'Вся история';
 }

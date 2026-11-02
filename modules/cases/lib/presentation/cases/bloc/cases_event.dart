@@ -95,7 +95,7 @@ final class CasesActionsRequested extends CasesEvent {
   const CasesActionsRequested({this.summary, this.draftStep});
 
   final CaseSummary? summary;
-  final int? draftStep;
+  final IntakeProgress? draftStep;
 
   @override
   List<Object?> get props => [summary, draftStep];
@@ -107,7 +107,7 @@ final class CasesActionChosen extends CasesEvent {
 
   final CaseAction action;
   final CaseSummary? summary;
-  final int? draftStep;
+  final IntakeProgress? draftStep;
 
   @override
   List<Object?> get props => [action, summary, draftStep];

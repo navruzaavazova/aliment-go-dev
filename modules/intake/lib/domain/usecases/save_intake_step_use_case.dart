@@ -31,7 +31,7 @@ class SaveIntakeStepUseCase extends UseCase<void, SaveIntakeStepParams> {
     final pointer = switch (params.mode) {
       // Анкета идёт дальше; после последнего шага — ситуация, указатель
       // остаётся на нём.
-      IntakeMode.survey => step.next ?? step,
+      IntakeMode.survey => params.draft.route.next(step) ?? step,
       // Правка блока из S3 не двигает место, где человек остановился в анкете.
       IntakeMode.editBlock =>
         (await _draftRepository.read())?.step ?? params.draft.step,

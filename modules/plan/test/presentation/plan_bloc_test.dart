@@ -53,7 +53,6 @@ void main() {
   const stop = PlanStopped(
     reason: StopReason.abroad,
     caseTitle: PlanFixture.caseTitle,
-    situationText: PlanFixture.situationText,
   );
 
   setUpAll(() {
@@ -160,7 +159,7 @@ void main() {
     );
   }
 
-  group('S5 с прошлым текстом (D58)', () {
+  group('S5 по делу (D58, D72)', () {
     const assumption = 'Исходим из того, что должник не работает официально.';
 
     Future<List<PlanCommand>> commandsAfter(
@@ -182,14 +181,9 @@ void main() {
 
     Matcher edit({String? disputed}) => isA<PlanEditSituationCommand>()
         .having((c) => c.caseTitle, 'caseTitle', PlanFixture.caseTitle)
-        .having(
-          (c) => c.previousText,
-          'previousText',
-          PlanFixture.situationText,
-        )
         .having((c) => c.disputedAssumption, 'disputedAssumption', disputed);
 
-    test('«Ситуация изменилась» — дело и текст из плана', () async {
+    test('«Ситуация изменилась» — дело из плана', () async {
       expect(
         await commandsAfter(
           PlanReady(data),
@@ -209,7 +203,7 @@ void main() {
       );
     });
 
-    test('«Изменить ответ» — дело и текст из стопа', () async {
+    test('«Изменить ответ» — дело из стопа', () async {
       expect(await commandsAfter(stop, const PlanEditAnswerTapped()), [edit()]);
     });
 
@@ -326,7 +320,7 @@ void main() {
     final a = DownloadFixture.doc('a', title: 'Жалоба');
     final b = DownloadFixture.doc('b', title: 'Иск');
     final complete = DownloadFixture.data([
-      DownloadFixture.group(PlanGroupKind.now, [
+      DownloadFixture.steps([
         [a, b],
       ]),
     ]);
@@ -413,7 +407,7 @@ void main() {
     test('готовых нет — «Скачать все» ничего не делает', () async {
       final (bloc, commands) = await loaded(
         DownloadFixture.data([
-          DownloadFixture.group(PlanGroupKind.now, [
+          DownloadFixture.steps([
             [DownloadFixture.doc('x', status: PlanDocumentStatus.missing)],
           ]),
         ]),
@@ -557,5 +551,79 @@ void main() {
         expect(await finish(bloc, commands), isEmpty);
       });
     });
+  });
+
+  group('S8 в архиве (D72)', () {
+    const archiveTarget = PlanTarget.version(
+      caseId: PlanFixture.caseId,
+      version: 1,
+      currentVersion: 2,
+      currentTurnId: 'turn-v2',
+    );
+    final archiveData = PlanGrouping.build(
+      plan: PlanFixture.withDocuments(),
+      caseTitle: PlanFixture.caseTitle,
+      facts: PlanFixture.caseEntity().facts,
+      catalog: PlanFixture.catalog,
+      resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      today: PlanFixture.today,
+      archive: const PlanVersionArchive(
+        version: 1,
+        currentVersion: 2,
+        currentTurnId: 'turn-v2',
+      ),
+    );
+
+    Future<List<PlanCommand>> commandsAfter(PlanEvent event) async {
+      whenLoad(Result.success(PlanReady(archiveData)));
+      final bloc = PlanBloc(
+        target: archiveTarget,
+        loadPlan: loadPlan,
+        downloadPlanDocuments: downloadAll,
+        downloadDocument: downloadOne,
+        logger: logger,
+      );
+      final commands = bloc.uiCommandsStream.toList();
+      bloc.add(const PlanRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(event);
+      await Future<void>.delayed(Duration.zero);
+      await bloc.close();
+
+      return commands;
+    }
+
+    test('«Назад» — на S10, а не к делу', () async {
+      expect(await commandsAfter(const PlanBackTapped()), [
+        isA<PlanCloseCommand>(),
+      ]);
+    });
+
+    test('«К текущему плану» — S8 по ходу текущей версии', () async {
+      final commands = await commandsAfter(const PlanToCurrentTapped());
+
+      expect((commands.single as PlanOpenCurrentCommand).turnId, 'turn-v2');
+    });
+
+    blocTest<PlanBloc, PlanState>(
+      'версии нет — ошибка без «Повторить»',
+      setUp: () => whenLoad(const Result.failure(PlanNotFoundFailure())),
+      build: () => PlanBloc(
+        target: archiveTarget,
+        loadPlan: loadPlan,
+        downloadPlanDocuments: downloadAll,
+        downloadDocument: downloadOne,
+        logger: logger,
+      ),
+      act: (bloc) => bloc.add(const PlanRequested()),
+      skip: 1,
+      expect: () => [
+        const PlanState(
+          target: archiveTarget,
+          phase: PlanScreenPhase.error,
+          canRetry: false,
+        ),
+      ],
+    );
   });
 }

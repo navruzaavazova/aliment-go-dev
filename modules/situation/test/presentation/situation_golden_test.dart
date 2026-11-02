@@ -37,6 +37,12 @@ void main() {
     await expectGolden('empty');
   });
 
+  testWidgets('производства нет — только поле (D73)', (tester) async {
+    await harness.pump(tester, isPending: true, hints: SituationHintSet.none);
+
+    await expectGolden('no_hints');
+  });
+
   testWidgets('после анкеты, дела нет — «Новое дело» (D51)', (tester) async {
     await harness.pump(tester, isPending: true);
 
@@ -90,12 +96,12 @@ void main() {
     await expectGolden('over_limit');
   });
 
-  testWidgets('«Это не так» — прошлый текст и строка «Неверно» (D58)', (
+  testWidgets('«Это не так» — черновик и строка «Неверно» (D58)', (
     tester,
   ) async {
+    whenDraft(const SituationDraft(text: situation));
     await harness.pump(
       tester,
-      previousText: situation,
       disputedAssumption:
           'Исходим из того, что должник не работает официально.',
     );

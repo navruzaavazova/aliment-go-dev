@@ -24,4 +24,8 @@ enum EnforcementStatus {
   /// Карта — сгенерированная, руками значения не дублируются: разойтись
   /// с `@JsonValue` им негде.
   String? get wireValue => _$EnforcementStatusEnumMap[this];
+
+  /// Производства нет — не возбуждено или окончено (D73): короткая ветка
+  /// анкеты без S4.6 и подач, S5 без чипс про действующее дело.
+  bool get isInactive => this == notOpened || this == closed;
 }

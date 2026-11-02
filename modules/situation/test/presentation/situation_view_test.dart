@@ -17,6 +17,13 @@ void main() {
 
   setUp(() async => harness = await SituationHarness.setUp());
 
+  void whenDraft(String text) => when(() => harness.mocks.readDraft(any()))
+      .thenAnswer(
+        (_) async => Result<AppFailure, SituationDraft?>.success(
+          SituationDraft(text: text),
+        ),
+      );
+
   const situation =
       'Пристав за год ничего не сделал, должник не платит алименты.';
   const privacy = 'Имена и адреса не передаются модели — только суть ситуации';
@@ -54,7 +61,11 @@ void main() {
     expect(find.text(privacy), findsOneWidget);
     expect(find.text(shortHint), findsNothing);
     expect(submitButton(tester).isEnabled, isFalse);
-    expect(find.byType(FilterPill), findsNWidgets(5));
+    // Статус спросила анкета — «Не возбуждено» и «Производство окончено»
+    // на S5 не повторяем (D73).
+    expect(find.byType(FilterPill), findsNWidgets(3));
+    expect(find.text('Не возбуждено'), findsNothing);
+    expect(find.text('Производство окончено'), findsNothing);
     expect(
       tester
           .widgetList<FilterPill>(find.byType(FilterPill))
@@ -62,6 +73,51 @@ void main() {
       isEmpty,
     );
     expect(find.text('Прошлая ситуация'), findsNothing);
+  });
+
+  testWidgets('производства нет — только поле, без чипс и подписи (D73)', (
+    tester,
+  ) async {
+    await harness.pump(tester, hints: SituationHintSet.none);
+
+    expect(find.byType(FilterPill), findsNothing);
+    expect(find.text('Добавьте, если подходит'), findsNothing);
+    expect(find.text('0 / 2000'), findsOneWidget);
+  });
+
+  testWidgets('статус неизвестен (S2, дело до AG-0034) — все пять чипс', (
+    tester,
+  ) async {
+    await harness.pump(tester, hints: SituationHintSet.all);
+
+    expect(find.byType(FilterPill), findsNWidgets(5));
+    expect(find.text('Не возбуждено'), findsOneWidget);
+    expect(find.text('Производство окончено'), findsOneWidget);
+  });
+
+  testWidgets('чипса из старого черновика, которой нет на экране, — не в ход', (
+    tester,
+  ) async {
+    when(() => harness.mocks.readDraft(any())).thenAnswer(
+      (_) async => const Result<AppFailure, SituationDraft?>.success(
+        SituationDraft(
+          text: situation,
+          hints: {SituationHint.notInitiated, SituationHint.hidesIncome},
+        ),
+      ),
+    );
+    await harness.pump(tester);
+    whenSubmit(
+      const Result.success(SubmitAccepted(caseId: 'case-1', turnId: 'turn-1')),
+    );
+
+    await tester.tap(find.text('Разобрать ситуацию'));
+    await tester.pump();
+
+    final input =
+        verify(() => harness.mocks.submit(captureAny())).captured.single
+            as SituationInput;
+    expect(input.hints, {SituationHint.hidesIncome});
   });
 
   testWidgets('короткий текст — серая подсказка, от 40 — кнопка', (
@@ -112,35 +168,28 @@ void main() {
     );
   });
 
-  group('Вход с S8 (D58)', () {
+  group('Вход с S8 (D58, D72)', () {
     const assumption = 'Исходим из того, что должник не работает официально.';
 
     TextEditingController? field(WidgetTester tester) =>
         tester.widget<TextField>(find.byType(TextField)).controller;
 
-    testWidgets('прошлый текст в поле, курсор в конце, без кнопки', (
+    testWidgets('черновика нет — поле пустое, без «Прошлой ситуации»', (
       tester,
     ) async {
-      await harness.pump(tester, previousText: situation);
+      await harness.pump(tester);
 
-      expect(field(tester)?.text, situation);
-      expect(
-        field(tester)?.selection,
-        const TextSelection.collapsed(offset: situation.length),
-      );
+      expect(field(tester)?.text, isEmpty);
       expect(find.text('Дело · Иванов П. А.'), findsOneWidget);
       expect(find.text('Прошлая ситуация'), findsNothing);
-      expect(submitButton(tester).isEnabled, isTrue);
+      expect(submitButton(tester).isEnabled, isFalse);
     });
 
     testWidgets('«Это не так» — строка «Неверно» в конце, курсор за ней', (
       tester,
     ) async {
-      await harness.pump(
-        tester,
-        previousText: situation,
-        disputedAssumption: assumption,
-      );
+      whenDraft(situation);
+      await harness.pump(tester, disputedAssumption: assumption);
 
       const expected = '$situation\n\nНеверно: $assumption';
       expect(field(tester)?.text, expected);
@@ -151,15 +200,17 @@ void main() {
       expect(find.text('Прошлая ситуация'), findsNothing);
     });
 
-    testWidgets('прошлый текст длиннее 2000 — кнопка выключена', (
+    testWidgets('черновик со строкой длиннее 2000 — кнопка выключена', (
       tester,
     ) async {
-      final long = List<String>.filled(2050, 'а').join();
-      await harness.pump(tester, previousText: long);
+      final draft = List<String>.filled(1990, 'а').join();
+      final long = '$draft\n\nНеверно: $assumption';
+      whenDraft(draft);
+      await harness.pump(tester, disputedAssumption: assumption);
 
       expect(field(tester)?.text, long);
       expect(submitButton(tester).isEnabled, isFalse);
-      expect(find.text('2050 / 2000'), findsOneWidget);
+      expect(find.text('${long.length} / 2000'), findsOneWidget);
     });
   });
 
@@ -337,12 +388,8 @@ void main() {
     ('360 × 640 и шрифт ×2', const Size(360, 640), 2),
   ]) {
     testWidgets('$name — без переполнения', (tester) async {
-      await harness.pump(
-        tester,
-        surfaceSize: size,
-        textScale: scale,
-        previousText: situation,
-      );
+      whenDraft(situation);
+      await harness.pump(tester, surfaceSize: size, textScale: scale);
 
       expect(tester.takeException(), isNull);
       expect(find.text(privacy), findsOneWidget);

@@ -4,6 +4,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/plan_grouping.dart';
@@ -19,9 +20,13 @@ import 'package:reference/reference.dart';
 ///   (в нём ПДн, на устройстве не кэшируется).
 /// - `404` хода или дела — `TurnNotFoundFailure` / `CaseNotFoundFailure`,
 ///   они важнее сетевой ошибки соседнего запроса: повторять нечего.
+/// - Прежняя версия ([PlanVersionTarget], D72) — версия плана и дело
+///   параллельно: S8 в архиве, только чтение. Версии нет —
+///   `PlanNotFoundFailure`, тоже без повтора.
 class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   LoadPlanUseCase({
     required this._turnRepository,
+    required this._planRepository,
     required this._caseRepository,
     required this._catalogRepository,
     required this._resolver,
@@ -29,6 +34,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   });
 
   final TurnRepository _turnRepository;
+  final PlanRepository _planRepository;
   final CaseRepository _caseRepository;
   final CatalogRepository _catalogRepository;
   final DeadlineResolver _resolver;
@@ -37,27 +43,30 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   final AppClock _clock;
 
   Turn? _turn;
+  Plan? _version;
   Case? _case;
 
   /// Забыть загруженные ход и дело: следующий вызов перечитает их —
   /// возврат с S9 с изменениями (D61).
   void forget() {
     _turn = null;
+    _version = null;
     _case = null;
   }
 
   @override
-  Future<PlanOutcome> makeRequest(PlanTarget params) async {
-    final (turn, caseEntity) = await _load(params);
+  Future<PlanOutcome> makeRequest(PlanTarget params) => switch (params) {
+    final PlanTurnTarget target => _ofTurn(target),
+    final PlanVersionTarget target => _ofVersion(target),
+  };
+
+  Future<PlanOutcome> _ofTurn(PlanTurnTarget target) async {
+    final (turn, caseEntity) = await _load(target);
     final result = turn.result;
 
     switch (result) {
       case ReadyTurnResult(:final plan):
-        final ids = {
-          for (final document in plan.documents) document.templateId,
-          for (final step in plan.steps) ...step.documents,
-        };
-        final catalog = await _catalogRepository.get(ensureIds: ids);
+        final catalog = await _catalogOf(plan);
 
         return PlanReady(
           PlanGrouping.build(
@@ -69,6 +78,10 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
             today: _clock.today(),
             submissionsEntry: SubmissionsEntry.of(caseEntity),
             archivedAt: _archivedAt(caseEntity),
+            // Отписка по подаче (D63) или правка фактов после плана.
+            staleSince: plan.stale || caseEntity.planStatus == PlanStatus.stale
+                ? caseEntity.updatedAt
+                : null,
           ),
         );
       case StopTurnResult(:final reason):
@@ -76,13 +89,43 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
           reason: reason,
           caseTitle: caseEntity.displayTitle,
           completedAt: turn.completedAt,
-          situationText: caseEntity.facts.situation?.text,
           archivedAt: _archivedAt(caseEntity),
+          enforcementStatus: caseEntity.facts.enforcement?.status,
         );
       case NeedInfoTurnResult() || UnsupportedTurnResult() || null:
         return const PlanNotAvailable();
     }
   }
+
+  /// Прежняя версия: «Мои подачи» и завершённость дела не показываются —
+  /// баннер у архива свой (SPEC AG-0033 §3).
+  Future<PlanOutcome> _ofVersion(PlanVersionTarget target) async {
+    final (plan, caseEntity) = await _loadVersion(target);
+    final catalog = await _catalogOf(plan);
+
+    return PlanReady(
+      PlanGrouping.build(
+        plan: plan,
+        caseTitle: caseEntity.displayTitle,
+        facts: caseEntity.facts,
+        catalog: catalog,
+        resolver: _resolver,
+        today: _clock.today(),
+        archive: PlanVersionArchive(
+          version: plan.version,
+          currentVersion: target.currentVersion,
+          currentTurnId: target.currentTurnId,
+        ),
+      ),
+    );
+  }
+
+  Future<Catalog> _catalogOf(Plan plan) => _catalogRepository.get(
+    ensureIds: {
+      for (final document in plan.documents) document.templateId,
+      for (final step in plan.steps) ...step.documents,
+    },
+  );
 
   /// Завершено без даты (сервер её не прислал) — дата последней правки:
   /// только чтение важнее точной даты в баннере.
@@ -90,7 +133,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
       ? caseEntity.archivedAt ?? caseEntity.updatedAt
       : null;
 
-  Future<(Turn, Case)> _load(PlanTarget target) async {
+  Future<(Turn, Case)> _load(PlanTurnTarget target) async {
     AsyncError? turnError;
     AsyncError? caseError;
 
@@ -137,5 +180,53 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
     }
 
     return (turn, caseEntity);
+  }
+
+  Future<(Plan, Case)> _loadVersion(PlanVersionTarget target) async {
+    AsyncError? planError;
+    AsyncError? caseError;
+
+    Future<void> loadPlan() async {
+      try {
+        _version = await _planRepository.getPlanVersion(
+          caseId: target.caseId,
+          version: target.version,
+        );
+      } on Object catch (error, stackTrace) {
+        planError = AsyncError(error, stackTrace);
+      }
+    }
+
+    Future<void> loadCase() async {
+      try {
+        _case = await _caseRepository.getCase(caseId: target.caseId);
+      } on Object catch (error, stackTrace) {
+        caseError = AsyncError(error, stackTrace);
+      }
+    }
+
+    await Future.wait<void>([
+      if (_version == null) loadPlan(),
+      if (_case == null) loadCase(),
+    ]);
+
+    final errors = [?planError, ?caseError];
+    if (errors.isNotEmpty) {
+      final first = errors.firstWhere(
+        (failure) =>
+            failure.error is PlanNotFoundFailure ||
+            failure.error is CaseNotFoundFailure,
+        orElse: () => errors.first,
+      );
+      Error.throwWithStackTrace(first.error, first.stackTrace);
+    }
+
+    final plan = _version;
+    final caseEntity = _case;
+    if (plan == null || caseEntity == null) {
+      throw StateError('Версия и дело загружены без ошибок, но их нет');
+    }
+
+    return (plan, caseEntity);
   }
 }

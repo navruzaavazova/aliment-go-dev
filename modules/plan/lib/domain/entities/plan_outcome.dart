@@ -23,8 +23,8 @@ class PlanStopped extends PlanOutcome {
     required this.reason,
     required this.caseTitle,
     this.completedAt,
-    this.situationText,
     this.archivedAt,
+    this.enforcementStatus,
   });
 
   /// `unknown` — тексты `out_of_scope`.
@@ -35,19 +35,19 @@ class PlanStopped extends PlanOutcome {
   /// Когда ход закончился — дата в подзаголовке; `null` — без даты.
   final DateTime? completedAt;
 
-  /// Прошлый текст ситуации — «Изменить ответ» → S5 с ним.
-  final String? situationText;
-
   /// Дело завершено — без «Изменить ответ» (AG-0031); `null` — в работе.
   final DateTime? archivedAt;
+
+  /// Статус производства дела — чипсы S5 по «Изменить ответ» (D73).
+  final EnforcementStatus? enforcementStatus;
 
   @override
   List<Object?> get props => [
     reason,
     caseTitle,
     completedAt,
-    situationText,
     archivedAt,
+    enforcementStatus,
   ];
 }
 

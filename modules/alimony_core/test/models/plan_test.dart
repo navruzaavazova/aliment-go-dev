@@ -142,6 +142,32 @@ void main() {
       expect(step.deadline!.from, DeadlineFrom.unknown);
     });
 
+    test('срок от получения листа — from: writ_received (AG-0034)', () {
+      final plan = Plan.fromJson(
+        _planJson(
+          step: {
+            'n': 1,
+            'kind': 'wait',
+            'phase': 'now',
+            'title': 'Подождите',
+            'body': '…',
+            'documents': <String>[],
+            'condition': null,
+            'deadline': {
+              'kind': 'working_days',
+              'value': 6,
+              'from': 'writ_received',
+            },
+          },
+        ),
+      );
+      final deadline = plan.steps.single.deadline!;
+
+      expect(deadline.from, DeadlineFrom.writReceived);
+      expect(deadline.submissionTemplateId, isNull);
+      expect(deadline.toJson()['from'], 'writ_received');
+    });
+
     test('round trip toJson → fromJson', () {
       final plan = Plan.fromJson(_planJson());
 

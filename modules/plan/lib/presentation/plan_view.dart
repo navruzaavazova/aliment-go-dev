@@ -11,14 +11,22 @@ import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/router/plan_router.dart';
+import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S8 (SPEC AG-0015): план с документами, план без документов (S8-wait)
-/// и `stop` (S8-stop). Слои плана — резюме, предупреждения, допущения,
-/// группы шагов; пустой слой не рисуется вместе с заголовком.
+/// и `stop` (S8-stop). Слои плана — плашка «план устарел», резюме,
+/// предупреждения, допущения, шаги «Шаг 1…N» подряд, подсказка о способе
+/// подачи, «Мои подачи» (D73); пустой слой не рисуется вместе с заголовком.
 ///
 /// Загрузка — скелет плана; ошибка — как S6-err (⏳ Q34). Системная «назад» —
 /// к делу, как «Назад» в шапке: на S6 и S7 закончившегося хода не возвращаются.
+///
+/// S8 в архиве (D72, SPEC AG-0033 §3) — прежняя версия только для чтения:
+/// шапка «План · версия N» · «{дата} · архив», баннер с «Открыть», липкая
+/// «К текущему плану»; без «Ситуация изменилась», «Скачать все», «Это не
+/// так», отметки подачи и «Мои подачи»; документы без статусов. «Назад» —
+/// на S10.
 class PlanView extends StatefulWidget {
   const PlanView({required this.router, super.key});
 
@@ -39,20 +47,26 @@ class _PlanViewState extends State<PlanView>
     switch (command) {
       case PlanOpenCaseCommand():
         router.openCase(context);
+      case PlanCloseCommand():
+        router.back(context);
+      case PlanOpenCurrentCommand(:final turnId):
+        router.openCurrentPlan(context, turnId: turnId);
       case final PlanOpenDocumentCommand open:
         unawaited(_openDocument(context, open));
+      case PlanOpenSubmissionEditCommand(:final submission, :final item):
+        unawaited(_editSubmission(context, submission, item));
       case PlanOpenSubmissionsCommand(:final caseTitle):
         unawaited(_openSubmissions(context, caseTitle));
       case PlanEditSituationCommand(
         :final caseTitle,
-        :final previousText,
         :final disputedAssumption,
+        :final enforcementStatus,
       ):
         router.editSituation(
           context,
           caseTitle: caseTitle,
-          previousText: previousText,
           disputedAssumption: disputedAssumption,
+          enforcementStatus: enforcementStatus,
         );
       case PlanFindLawyerCommand():
         router.findLawyer(context);
@@ -80,6 +94,21 @@ class _PlanViewState extends State<PlanView>
       stepTitle: open.stepTitle,
       deadline: open.deadline,
       planCreatedAt: open.planCreatedAt,
+    );
+    if (mounted && changed) add(const PlanRefreshRequested());
+  }
+
+  /// «Пришёл ответ» при поданном документе — правка подачи (D73). Сохранили
+  /// ответ — план перечитывается: отписка делает его устаревшим (D63).
+  Future<void> _editSubmission(
+    BuildContext context,
+    Submission submission,
+    CatalogItem item,
+  ) async {
+    final changed = await widget.router.editSubmission(
+      context,
+      submission: submission,
+      item: item,
     );
     if (mounted && changed) add(const PlanRefreshRequested());
   }
@@ -292,7 +321,7 @@ class _PlanContent extends StatelessWidget {
   /// Что сейчас скачивается; `null` — ничего.
   final PlanDownloadTarget? download;
 
-  /// В комплекте «сейчас» и «потом» есть готовые — «Скачать все» видна.
+  /// В комплекте шагов без условия есть готовые — «Скачать все» видна.
   final bool hasReady;
   final GlobalKey actionsKey;
   final ValueChanged<PlanEvent> onEvent;
@@ -305,6 +334,10 @@ class _PlanContent extends StatelessWidget {
       data.createdAt,
       Localizations.localeOf(context),
     );
+    final archive = data.archive;
+    // «Это не так» запустил бы новый ход: у завершённого дела (Д-111)
+    // и у прежней версии (D72) его нет.
+    final isReadOnly = data.isArchived || archive != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -312,13 +345,19 @@ class _PlanContent extends StatelessWidget {
         SafeArea(
           bottom: false,
           // Незнакомый алгоритм — названия нет: заголовком встаёт дело.
-          child: ScreenHeader(
-            title: title ?? data.caseTitle,
-            subtitle: title == null
-                ? locale.planSubtitleNoAlgorithm(date)
-                : locale.planSubtitle(data.caseTitle, date),
-            onLeadingTap: () => onEvent(const PlanBackTapped()),
-          ),
+          child: archive != null
+              ? ScreenHeader(
+                  title: locale.planArchiveTitle(archive.version),
+                  subtitle: locale.planArchiveSubtitle(date),
+                  onLeadingTap: () => onEvent(const PlanBackTapped()),
+                )
+              : ScreenHeader(
+                  title: title ?? data.caseTitle,
+                  subtitle: title == null
+                      ? locale.planSubtitleNoAlgorithm(date)
+                      : locale.planSubtitle(data.caseTitle, date),
+                  onLeadingTap: () => onEvent(const PlanBackTapped()),
+                ),
         ),
         Expanded(
           child: SingleChildScrollView(
@@ -328,6 +367,12 @@ class _PlanContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                if (archive != null)
+                  _ArchiveBanner(
+                    archive: archive,
+                    date: date,
+                    onOpen: () => onEvent(const PlanToCurrentTapped()),
+                  ),
                 // Д-111 (а): тот же баннер, что на S3.
                 if (data.archivedAt case final archivedAt?)
                   InfoBanner(
@@ -339,6 +384,19 @@ class _PlanContent extends StatelessWidget {
                         Localizations.localeOf(context),
                       ),
                     ),
+                  ),
+                // План устарел (D73): как на S3 — «Обновить план» → S5.
+                if (data.staleSince case final staleSince? when !isReadOnly)
+                  InfoBanner(
+                    icon: AlgIcons.info,
+                    text: locale.planStaleBanner(
+                      AppDateFormat.dayMonth(
+                        staleSince.toLocal(),
+                        Localizations.localeOf(context),
+                      ),
+                    ),
+                    actionLabel: locale.planStaleBannerAction,
+                    onAction: () => onEvent(const PlanSituationChangedTapped()),
                   ),
                 _Summary(data: data),
                 if (data.warnings.isNotEmpty) ...<Widget>[
@@ -352,35 +410,41 @@ class _PlanContent extends StatelessWidget {
                       icon: AlgIcons.help,
                       text: assumption,
                       tone: BannerTone.surface,
-                      // У завершённого дела «Это не так» нет: S5 запустил бы
-                      // новый ход (Д-111).
-                      actionLabel: data.isArchived
+                      actionLabel: isReadOnly
                           ? null
                           : locale.planAssumptionWrong,
-                      onAction: data.isArchived
+                      onAction: isReadOnly
                           ? null
                           : () =>
                                 onEvent(PlanAssumptionWrongTapped(assumption)),
                     ),
                 ],
+                if (data.steps.isNotEmpty) ...<Widget>[
+                  SectionCaps(
+                    title: locale.planStepsCaps,
+                    count: data.steps.length,
+                  ),
+                  for (final step in data.steps)
+                    _Step(
+                      step: step,
+                      isReadOnly: isReadOnly,
+                      download: download,
+                      onEvent: onEvent,
+                    ),
+                ],
+                // Способ подачи — один на весь план (D73); в архиве
+                // подавать нечего.
+                if (archive == null)
+                  InfoBanner(
+                    icon: AlgIcons.info,
+                    tone: BannerTone.surface,
+                    text: locale.planSubmitHint,
+                  ),
                 if (data.submissionsEntry case final entry?)
                   _SubmissionsEntry(
                     entry: entry,
                     onTap: () => onEvent(const PlanSubmissionsTapped()),
                   ),
-                for (final group in data.groups) ...<Widget>[
-                  SectionCaps(
-                    title: _groupTitle(context, group, data.hasDocuments),
-                  ),
-                  for (final step in group.steps)
-                    _Step(
-                      step: step,
-                      group: group.kind,
-                      hasDocuments: data.hasDocuments,
-                      download: download,
-                      onEvent: onEvent,
-                    ),
-                ],
               ].divider(const SizedBox(height: AlgLayout.screenGap)),
             ),
           ),
@@ -388,6 +452,7 @@ class _PlanContent extends StatelessWidget {
         KeyedSubtree(
           key: actionsKey,
           child: _PlanActions(
+            archive: archive,
             isArchived: data.isArchived,
             hasDocuments: data.hasDocuments,
             hasReady: hasReady,
@@ -419,27 +484,6 @@ class _PlanContent extends StatelessWidget {
       PlanAlgorithm.search => locale.planAlgorithmSearch,
       PlanAlgorithm.reopen => locale.planAlgorithmReopen,
       PlanAlgorithm.unknown => null,
-    };
-  }
-
-  static String _groupTitle(
-    BuildContext context,
-    PlanStepGroup group,
-    bool hasDocuments,
-  ) {
-    final locale = context.locale;
-    final count = group.steps.length;
-
-    return switch (group.kind) {
-      PlanGroupKind.now =>
-        hasDocuments
-            ? locale.planGroupNow(count)
-            : locale.planGroupNowWait(count),
-      PlanGroupKind.later => locale.planGroupLater(count),
-      PlanGroupKind.conditional =>
-        hasDocuments
-            ? locale.planGroupIf(count)
-            : locale.planGroupIfWait(count),
     };
   }
 }
@@ -486,36 +530,30 @@ class _Summary extends StatelessWidget {
   }
 }
 
-/// Шаг: карточка или, в группе «ЕСЛИ», строка-условие.
+/// Шаг «Шаг N»: `wait` — с бейджем срока, ветка — с плашкой условия
+/// и «Пришёл ответ» (D73). План без `wait` и `condition` — те же карточки
+/// без бейджей и плашек.
 class _Step extends StatelessWidget {
   const _Step({
     required this.step,
-    required this.group,
-    required this.hasDocuments,
+    required this.isReadOnly,
     required this.download,
     required this.onEvent,
   });
 
   final PlanStepItem step;
-  final PlanGroupKind group;
-  final bool hasDocuments;
+
+  /// Завершённое дело или прежняя версия — без «Пришёл ответ».
+  final bool isReadOnly;
   final PlanDownloadTarget? download;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
-    final condition = step.condition;
     final dueDate = step.dueDate;
     final appLocale = Localizations.localeOf(context);
-
-    if (condition != null) {
-      return ConditionRow(
-        condition: condition,
-        outcome: locale.planConditionOutcome(step.title, step.documents.length),
-        onTint: !hasDocuments,
-      );
-    }
+    final replyTarget = isReadOnly ? null : step.replyTarget;
 
     final deadline = step.showsWaitBadge ? null : _deadlineText(context);
     final captionLines = <String>[
@@ -535,11 +573,15 @@ class _Step extends StatelessWidget {
               ),
             )
           : null,
-      isMuted: group == PlanGroupKind.later,
+      condition: step.condition,
       documents: <Widget>[
         for (final document in step.documents)
           _Document(document: document, download: download, onEvent: onEvent),
       ],
+      actionLabel: replyTarget == null ? null : locale.planReplyArrived,
+      onAction: replyTarget == null
+          ? null
+          : () => onEvent(PlanReplyArrivedTapped(replyTarget)),
     );
   }
 
@@ -570,6 +612,7 @@ class _Step extends StatelessWidget {
     return switch (deadline.from) {
       DeadlineFrom.delivery => locale.planDeadlineFromDelivery(amount),
       DeadlineFrom.refusal => locale.planDeadlineFromRefusal(amount),
+      DeadlineFrom.writReceived => locale.planDeadlineFromWritReceived(amount),
       DeadlineFrom.unknown => amount,
     };
   }
@@ -590,6 +633,7 @@ class _Document extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final templateId = document.templateId;
+    final muted = context.alg.onSurfaceMuted;
     void open() => onEvent(PlanDocumentTapped(templateId));
 
     return switch (document.status) {
@@ -619,8 +663,14 @@ class _Document extends StatelessWidget {
       PlanDocumentStatus.noTemplate => DocRow(
         icon: AlgIcons.description,
         title: document.title,
-        iconColor: context.alg.onSurfaceMuted,
+        iconColor: muted,
         onTap: open,
+      ),
+      // Прежняя версия — без статуса, нажатия и скачивания (D72).
+      PlanDocumentStatus.archived => DocRow(
+        icon: AlgIcons.description,
+        title: document.title,
+        iconColor: muted,
       ),
     };
   }
@@ -629,9 +679,10 @@ class _Document extends StatelessWidget {
 /// Липкая панель: S8 — «Ситуация изменилась» и «Скачать все»; S8-wait —
 /// одна «Ситуация изменилась» и подпись «Скачивать нечего…». Готовых
 /// в комплекте нет — «Скачать все» не показывается (D56). «Ситуация
-/// изменилась» — S5 с прошлым текстом (D58).
+/// изменилась» — S5 дела (D58, D72).
 class _PlanActions extends StatelessWidget {
   const _PlanActions({
+    required this.archive,
     required this.isArchived,
     required this.hasDocuments,
     required this.hasReady,
@@ -639,6 +690,10 @@ class _PlanActions extends StatelessWidget {
     required this.archiveName,
     required this.onEvent,
   });
+
+  /// Прежняя версия — одна «К текущему плану» `secondary md50`; нет хода
+  /// текущей — панели нет (D72).
+  final PlanVersionArchive? archive;
 
   /// Дело завершено — без «Ситуация изменилась» (Д-111); скачать можно.
   final bool isArchived;
@@ -662,6 +717,19 @@ class _PlanActions extends StatelessWidget {
       isLoading: current is PlanDownloadAll,
       isEnabled: current is! PlanDownloadDocument,
     );
+
+    if (archive case final version?) {
+      return version.currentTurnId == null
+          ? const SizedBox.shrink()
+          : StickyActionBar(
+              action: AppButton(
+                label: locale.planArchiveToCurrent,
+                onTap: () => onEvent(const PlanToCurrentTapped()),
+                variant: ButtonVariant.secondary,
+                size: ButtonSize.md50,
+              ),
+            );
+    }
 
     if (isArchived) {
       return hasDocuments && hasReady
@@ -855,5 +923,36 @@ class _SubmissionsEntry extends StatelessWidget {
             ? locale.planSubmissionsWaitingAppeal(waiting, date)
             : locale.planSubmissionsAppeal(date),
     };
+  }
+}
+
+/// Баннер S8 в архиве (SPEC AG-0033 §3, §4): «Это прежняя версия от {дата}.
+/// Сейчас действует версия M.» · «Открыть». Текущей нет в журнале — без
+/// номера и без «Открыть».
+class _ArchiveBanner extends StatelessWidget {
+  const _ArchiveBanner({
+    required this.archive,
+    required this.date,
+    required this.onOpen,
+  });
+
+  final PlanVersionArchive archive;
+  final String date;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final current = archive.currentVersion;
+    final canOpen = archive.currentTurnId != null;
+
+    return InfoBanner(
+      icon: AlgIcons.history,
+      text: current == null
+          ? locale.planArchiveBannerNoCurrent(date)
+          : locale.planArchiveBanner(date, current),
+      actionLabel: canOpen ? locale.planArchiveOpen : null,
+      onAction: canOpen ? onOpen : null,
+    );
   }
 }

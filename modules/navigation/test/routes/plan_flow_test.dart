@@ -124,11 +124,7 @@ class _ResultServer extends Fake implements RestClientService {
     'plan_status': 'actual',
     'created_at': '2026-09-01T00:00:00Z',
     'updated_at': '2026-09-19T10:00:09Z',
-    'facts': {
-      'schema_version': 1,
-      'situation': {'text': 'Пристав не отвечает полгода.'},
-      'submissions': submissions,
-    },
+    'facts': {'schema_version': 1, 'submissions': submissions},
     'submission_tracks': tracks,
   };
 
@@ -171,8 +167,56 @@ class _ResultServer extends Fake implements RestClientService {
   }) =>
       casesScreensGet(url, parser) ??
       Future.value(
-        parser!.parse(url.endsWith('/catalog') ? _catalog : _case()),
+        parser!.parse(switch (url) {
+          _ when url.endsWith('/catalog') => _catalog,
+          _ when url.endsWith('/events') => _events,
+          _ when url.endsWith('/question-bank') => _bank,
+          // Версия плана — S8 в архиве (D72): версия 1 — план `turn-ready`.
+          _ when url.contains('/plans/') => _plan('turn-ready'),
+          _ => _case(),
+        }),
       );
+
+  /// Журнал S10 (AG-0033): текущая версия 2 (`turn-v2`), прежняя 1.
+  static const _events = <String, dynamic>{
+    'items': [
+      {
+        'id': 'ev-plan-2',
+        'kind': 'plan_version',
+        'at': '2026-09-20T10:00:00Z',
+        'plan_version': {
+          'version': 2,
+          'turn_id': 'turn-v2',
+          'steps_count': 1,
+          'documents_count': 1,
+          'is_current': true,
+        },
+      },
+      {
+        'id': 'ev-plan-1',
+        'kind': 'plan_version',
+        'at': '2026-09-19T10:00:09Z',
+        'plan_version': {
+          'version': 1,
+          'turn_id': 'turn-ready',
+          'steps_count': 2,
+          'documents_count': 1,
+          'is_current': false,
+        },
+      },
+      {
+        'id': 'ev-created',
+        'kind': 'case_created',
+        'at': '2026-09-01T00:00:00Z',
+      },
+    ],
+    'next_cursor': null,
+  };
+
+  static const _bank = <String, dynamic>{
+    'version': 'v1',
+    'questions': <Object>[],
+  };
 
   @override
   Future<T> post<T>(
@@ -373,15 +417,13 @@ void main() {
     expect(server.turnRequests, turnRequests);
   });
 
-  group('S5 поверх S8 (D58)', () {
+  group('S5 поверх S8 (D58, D72)', () {
     for (final (name, turnId, button) in <(String, String, String)>[
       ('S8 · «Ситуация изменилась»', 'turn-ready', 'Ситуация изменилась'),
       ('S8-wait · «Ситуация изменилась»', 'turn-wait', 'Ситуация изменилась'),
       ('S8-stop · «Изменить ответ»', 'turn-stop', 'Изменить ответ'),
     ]) {
-      testWidgets('$name — прошлый текст, «назад» — на ту же S8', (
-        tester,
-      ) async {
+      testWidgets('$name — поле пустое, «назад» — на ту же S8', (tester) async {
         final router = await pumpPlan(tester, turnId);
 
         await tester.tap(find.text(button));
@@ -395,9 +437,8 @@ void main() {
         final args = (router.current.args! as SituationRouteArgs).args;
         expect(args.caseId, 'case-1');
         expect(args.caseTitle, 'Иванов И. И.');
-        expect(args.previousText, 'Пристав не отвечает полгода.');
         expect(args.disputedAssumption, isNull);
-        expect(fieldText(tester), 'Пристав не отвечает полгода.');
+        expect(fieldText(tester), isEmpty);
         expect(find.text('Дело · Иванов И. И.'), findsOneWidget);
 
         await tester.binding.handlePopRoute();
@@ -422,7 +463,7 @@ void main() {
         (router.current.args! as SituationRouteArgs).args.disputedAssumption,
         _assumption,
       );
-      const message = 'Пристав не отвечает полгода.\n\nНеверно: $_assumption';
+      const message = 'Неверно: $_assumption';
       expect(fieldText(tester), message);
 
       await tester.tap(find.text('Разобрать ситуацию'));
@@ -475,6 +516,9 @@ void main() {
       final router = await pumpPlan(tester, 'turn-ready');
 
       expect(find.text('1 ждёт ответа · ближайший 12 октября'), findsOneWidget);
+      // Строка — внизу S8, под шагами (D73).
+      await tester.ensureVisible(find.text('Мои подачи'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Мои подачи'));
       await frames(tester);
 
@@ -513,6 +557,9 @@ void main() {
     ) async {
       seedSubmission();
       final router = await pumpPlan(tester, 'turn-ready');
+      // Строка — внизу S8, под шагами (D73).
+      await tester.ensureVisible(find.text('Мои подачи'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Мои подачи'));
       await frames(tester);
 
@@ -530,6 +577,92 @@ void main() {
       await pumpPlan(tester, 'turn-ready');
 
       expect(find.text('Мои подачи'), findsNothing);
+    });
+  });
+
+  group('S10 и S8 в архиве (AG-0033, D72)', () {
+    Future<AppRouter> pumpHistory(WidgetTester tester) async {
+      final router = await pumpToCases(tester);
+      unawaited(
+        router.push(
+          CaseHistoryRoute(caseId: 'case-1', caseTitle: 'Иванов И. И.'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      return router;
+    }
+
+    testWidgets('прежняя версия → S8 в архиве, «назад» — в журнал', (
+      tester,
+    ) async {
+      final router = await pumpHistory(tester);
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+      ]);
+      await tester.tap(find.text('План · версия 1'));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+        PlanArchiveRoute.name,
+      ]);
+      expect(find.text('19 сентября · архив'), findsOneWidget);
+      expect(find.text('Ситуация изменилась'), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+      ]);
+    });
+
+    testWidgets('«К текущему плану» — текущая S8 вместо архивной', (
+      tester,
+    ) async {
+      final router = await pumpHistory(tester);
+      await tester.tap(find.text('План · версия 1'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('К текущему плану'));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+        PlanRoute.name,
+      ]);
+      expect((router.current.args! as PlanRouteArgs).turnId, 'turn-v2');
+      // «Назад» с текущей S8 — в журнал, а не на S3 (ревью AG-0033).
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+      ]);
+    });
+
+    testWidgets('ТЕКУЩАЯ — S8 по её ходу поверх журнала', (tester) async {
+      final router = await pumpHistory(tester);
+
+      await tester.tap(find.text('План · версия 2'));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router).last, PlanRoute.name);
+      expect((router.current.args! as PlanRouteArgs).turnId, 'turn-v2');
+      await tester.tap(find.bySemanticsLabel('Назад').last);
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+      ]);
     });
   });
 }

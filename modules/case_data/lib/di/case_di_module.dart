@@ -1,7 +1,9 @@
 import 'package:case_data/data/data_source/cases_remote_data_source.dart';
 import 'package:case_data/data/data_source/documents_remote_data_source.dart';
+import 'package:case_data/data/data_source/history_remote_data_source.dart';
 import 'package:case_data/data/data_source/plan_remote_data_source.dart';
 import 'package:case_data/data/data_source/turns_remote_data_source.dart';
+import 'package:case_data/data/repository/case_history_repository_impl.dart';
 import 'package:case_data/data/repository/case_repository_impl.dart';
 import 'package:case_data/data/repository/document_repository_impl.dart';
 import 'package:case_data/data/repository/plan_repository_impl.dart';
@@ -10,6 +12,7 @@ import 'package:case_data/data/service/case_list_cache_reset.dart';
 import 'package:case_data/data/service/case_removal_queue_impl.dart';
 import 'package:case_data/data/service/case_visit_service_impl.dart';
 import 'package:case_data/data/storage/case_list_cache.dart';
+import 'package:case_data/domain/repository_interfaces/case_history_repository.dart';
 import 'package:case_data/domain/repository_interfaces/case_repository.dart';
 import 'package:case_data/domain/repository_interfaces/document_repository.dart';
 import 'package:case_data/domain/repository_interfaces/plan_repository.dart';
@@ -28,7 +31,7 @@ import 'package:network/network.dart';
 /// любой фичи (D51). Регистрации — фабрики без состояния.
 ///
 /// Из корневого скоупа берётся `RestClientService` с `AuthInterceptor`:
-/// эндпоинты `cases`, `turns`, `plan` и `documents` требуют токен.
+/// эндпоинты `cases`, `turns`, `plan`, `documents` и `history` требуют токен.
 /// Отметки «последнее открытое» — в `LocalStorage` корня (D68).
 class CaseDiModule extends BaseDiModule {
   const CaseDiModule();
@@ -97,6 +100,17 @@ class CaseDiModule extends BaseDiModule {
       ..registerFactory<PlanRepository>(
         () =>
             PlanRepositoryImpl(remoteDataSource: getIt<PlanRemoteDataSource>()),
+      )
+      // Журнал дела S10 (D72).
+      ..registerFactory<HistoryRemoteDataSource>(
+        () =>
+            HistoryRemoteDataSourceImpl(restClient: getIt<RestClientService>()),
+      )
+      ..registerFactory<CaseHistoryRepository>(
+        () => CaseHistoryRepositoryImpl(
+          remoteDataSource: getIt<HistoryRemoteDataSource>(),
+          logger: getIt<Logger>(),
+        ),
       )
       ///
       /// Device

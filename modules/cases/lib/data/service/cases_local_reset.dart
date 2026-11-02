@@ -12,5 +12,6 @@ class CasesLocalReset implements LocalDataReset {
   final LocalStorage _localStorage;
 
   @override
-  Future<void> clear() => _localStorage.remove(CasesStorageKey.archivedCollapsed);
+  Future<void> clear() =>
+      _localStorage.remove(CasesStorageKey.archivedCollapsed);
 }

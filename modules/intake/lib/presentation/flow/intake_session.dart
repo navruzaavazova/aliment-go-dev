@@ -34,4 +34,9 @@ class IntakeSession {
   /// Ключ — тип самой формы, а не статический тип аргумента: форма,
   /// переданная как `IntakeStepForm`, найдётся по [formOf] своего шага.
   void keep(IntakeStepForm<Object> form) => _forms[form.runtimeType] = form;
+
+  /// Забыть введённое на шаге с формой [F] — шага больше нет в маршруте
+  /// анкеты (смена статуса, D73): иначе стёртые ответы вернулись бы
+  /// вместе с шагом.
+  void forget<F extends IntakeStepForm<Object>>() => _forms.remove(F);
 }

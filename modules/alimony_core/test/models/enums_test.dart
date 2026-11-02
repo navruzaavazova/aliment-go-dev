@@ -152,6 +152,68 @@ void main() {
     });
   });
 
+  group('Поля веток enforcement (AG-0034, D73)', () {
+    test('round trip «Подачи листа» и вопросов окончания', () {
+      final enforcement = Enforcement(
+        status: EnforcementStatus.closed,
+        writSent: true,
+        writChannel: SubmissionChannel.post,
+        writReceivedAt: DateTime(2026, 10, 20),
+        closedReason: ClosedReason.sentToEmployer,
+        writLost: WritLost.bailiffs,
+        closingOrderOnHand: YesNoUnknown.no,
+      );
+      final json = enforcement.toJson();
+
+      expect(json, containsPair('writ_sent', true));
+      expect(json, containsPair('writ_channel', 'post'));
+      expect(json, containsPair('writ_received_at', '2026-10-20'));
+      expect(json, containsPair('closed_reason', 'sent_to_employer'));
+      expect(json, containsPair('writ_lost', 'bailiffs'));
+      expect(json, containsPair('closing_order_on_hand', 'no'));
+      expect(Enforcement.fromJson(json), enforcement);
+    });
+
+    test('неизвестное значение → unknown, а не падение (D15)', () {
+      final enforcement = Enforcement.fromJson(const {
+        'writ_channel': 'courier',
+        'closed_reason': 'death',
+        'writ_lost': 'twice',
+        'closing_order_on_hand': 'maybe',
+      });
+
+      expect(enforcement.writChannel, SubmissionChannel.unknown);
+      expect(enforcement.closedReason, ClosedReason.unknown);
+      expect(enforcement.writLost, WritLost.unknown);
+      expect(enforcement.closingOrderOnHand, YesNoUnknown.unknown);
+    });
+
+    test('старое дело без новых ключей читается null', () {
+      final enforcement = Enforcement.fromJson(const {'status': 'active'});
+
+      expect(enforcement.writSent, isNull);
+      expect(enforcement.writChannel, isNull);
+      expect(enforcement.writReceivedAt, isNull);
+      expect(enforcement.closedReason, isNull);
+      expect(enforcement.writLost, isNull);
+      expect(enforcement.closingOrderOnHand, isNull);
+    });
+
+    test('wireValue: «не знаю» основания уходит, запасное writ_lost — нет', () {
+      expect(ClosedReason.unknown.wireValue, 'unknown');
+      expect(ClosedReason.impossible.wireValue, 'impossible');
+      expect(WritLost.no.wireValue, 'no');
+      expect(WritLost.unknown.wireValue, isNull);
+    });
+  });
+
+  test('isInactive — не возбуждено и окончено (D73)', () {
+    expect(EnforcementStatus.notOpened.isInactive, isTrue);
+    expect(EnforcementStatus.closed.isInactive, isTrue);
+    expect(EnforcementStatus.active.isInactive, isFalse);
+    expect(EnforcementStatus.unknown.isInactive, isFalse);
+  });
+
   group('wireValue', () {
     test('значения контракта берутся из сгенерированной карты', () {
       expect(WritType.courtOrder.wireValue, 'court_order');

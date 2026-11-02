@@ -216,7 +216,7 @@ void main() {
   group('Производство и долг', () {
     test('ОСП, «не знаю» у начальника отдела и долг', () {
       const draft = IntakeDraft(
-        completedSteps: {IntakeStep.enforcement},
+        completedSteps: {IntakeStep.status, IntakeStep.enforcement},
         enforcement: EnforcementDraft(
           status: EnforcementStatus.active,
           number: '12345/24/77001-ИП',
@@ -327,7 +327,7 @@ void main() {
         bailiffName: 'Сидоров С. С.',
       );
       final draft = IntakeDraft(
-        completedSteps: const {IntakeStep.enforcement},
+        completedSteps: const {IntakeStep.status, IntakeStep.enforcement},
         enforcement: opened.withStatus(EnforcementStatus.notOpened),
       );
 
@@ -342,7 +342,7 @@ void main() {
 
     test('доменное «не знаю» статуса уходит значением контракта', () {
       const draft = IntakeDraft(
-        completedSteps: {IntakeStep.enforcement},
+        completedSteps: {IntakeStep.status, IntakeStep.enforcement},
         enforcement: EnforcementDraft(status: EnforcementStatus.unknown),
       );
 
@@ -582,6 +582,129 @@ void main() {
       );
 
       expect(snapshot(draft).containsKey('submissions'), isFalse);
+    });
+  });
+
+  group('Шаг статуса и ветки (AG-0034, D73)', () {
+    test('пройден только шаг статуса — в enforcement один статус', () {
+      const draft = IntakeDraft(
+        completedSteps: {IntakeStep.status},
+        enforcement: EnforcementDraft(status: EnforcementStatus.active),
+      );
+
+      final patch = snapshot(draft);
+
+      expect(patch['enforcement'], {'status': 'active'});
+      expect(patch.containsKey('debt'), isFalse);
+      expect(patch.containsKey('debtor_profile'), isFalse);
+      expect(patch.containsKey('submissions'), isFalse);
+    });
+
+    test('статус не пройден — S4.4 уходит без статуса', () {
+      const draft = IntakeDraft(
+        completedSteps: {IntakeStep.enforcement},
+        enforcement: EnforcementDraft(status: EnforcementStatus.active),
+      );
+
+      expect(
+        branch(snapshot(draft), 'enforcement').containsKey('status'),
+        isFalse,
+      );
+    });
+
+    test('«не возбуждено»: «Подача листа», S4.6 — null, подачи — []', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.status, IntakeStep.enforcement},
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          region: '77',
+          debtAmount: 5000,
+          writSent: true,
+          writChannel: SubmissionChannel.inPerson,
+          writReceivedAt: DateTime.parse('2026-10-20'),
+        ),
+        // Остались от «возбуждено» в памяти — в патч не идут.
+        debtor: const DebtorDraft(wanted: YesNoUnknown.yes),
+      );
+
+      final patch = snapshot(draft);
+      final enforcement = branch(patch, 'enforcement');
+
+      expect(enforcement['status'], 'not_opened');
+      expect(enforcement['writ_sent'], isTrue);
+      expect(enforcement['writ_channel'], 'in_person');
+      expect(enforcement['writ_received_at'], '2026-10-20');
+      expect(enforcement['closed_reason'], isNull);
+      expect(branch(patch, 'debt')['has_calc_order'], isNull);
+      expect(branch(patch, 'debtor_profile')['wanted'], isNull);
+      expect(
+        branch(branch(patch, 'liability'), 'administrative')['status'],
+        isNull,
+      );
+      expect(branch(patch, 'bailiff_work')['documents_on_hand'], isNull);
+      expect(patch['submissions'], isEmpty);
+    });
+
+    test('«окончено»: вопросы окончания, сумма 0, «Подачи листа» нет', () {
+      const draft = IntakeDraft(
+        completedSteps: {IntakeStep.status, IntakeStep.enforcement},
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.closed,
+          region: '77',
+          debtAmount: 0,
+          closedReason: ClosedReason.actualExecution,
+          writLost: WritLost.no,
+          closingOrderOnHand: YesNoUnknown.unknown,
+        ),
+      );
+
+      final patch = snapshot(draft);
+      final enforcement = branch(patch, 'enforcement');
+
+      expect(enforcement['closed_reason'], 'actual_execution');
+      expect(enforcement['writ_lost'], 'no');
+      expect(enforcement['closing_order_on_hand'], 'unknown');
+      expect(enforcement['writ_sent'], isNull);
+      expect(branch(patch, 'debt')['amount'], 0);
+      expect(patch['submissions'], isEmpty);
+    });
+
+    test('«возбуждено»: S4.6 и подачи не пройдены — их ключей нет', () {
+      const draft = IntakeDraft(
+        completedSteps: {IntakeStep.status, IntakeStep.enforcement},
+        enforcement: EnforcementDraft(status: EnforcementStatus.active),
+      );
+
+      final patch = snapshot(draft);
+
+      expect(patch.containsKey('debtor_profile'), isFalse);
+      expect(patch.containsKey('submissions'), isFalse);
+    });
+
+    test('после смены статуса снимок стирает S4.6 и подачи', () {
+      final draft = IntakeDraft(
+        completedSteps: const {
+          IntakeStep.status,
+          IntakeStep.enforcement,
+          IntakeStep.debtor,
+          IntakeStep.submissions,
+        },
+        enforcement: const EnforcementDraft(status: EnforcementStatus.active),
+        debtor: const DebtorDraft(wanted: YesNoUnknown.yes),
+        submissions: [
+          Submission(
+            templateId: 'req_ip_status_info',
+            submittedAt: DateTime(2026, 9),
+            channel: SubmissionChannel.post,
+          ),
+        ],
+      ).withStatusChanged(EnforcementStatus.closed);
+
+      final patch = snapshot(draft);
+
+      expect(branch(patch, 'enforcement')['status'], 'closed');
+      expect(branch(patch, 'debtor_profile')['wanted'], isNull);
+      expect(patch['submissions'], isEmpty);
     });
   });
 }

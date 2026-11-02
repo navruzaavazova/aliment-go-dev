@@ -14,7 +14,8 @@ import 'package:reference/reference.dart';
 ///
 /// Своих данных у модуля нет: ход и дело — `case_data` (D46), каталог —
 /// `reference` (D54), документы — `case_data` (D56). Из корневого скоупа
-/// берутся `TurnRepository`, `CaseRepository`, `DocumentRepository`,
+/// берутся `TurnRepository`, `PlanRepository` (S8 в архиве, D72),
+/// `CaseRepository`, `DocumentRepository`,
 /// `CatalogRepository`, `FileSaveService`, `ZipService` и `Logger`.
 class PlanDiModule extends BaseDiModule {
   const PlanDiModule();
@@ -28,6 +29,7 @@ class PlanDiModule extends BaseDiModule {
       ..registerFactory(
         () => LoadPlanUseCase(
           turnRepository: getIt<TurnRepository>(),
+          planRepository: getIt<PlanRepository>(),
           caseRepository: getIt<CaseRepository>(),
           catalogRepository: getIt<CatalogRepository>(),
           resolver: getIt<DeadlineResolver>(),

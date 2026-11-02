@@ -45,6 +45,7 @@ TurnFailureResponse _$TurnFailureResponseFromJson(Map<String, dynamic> json) =>
 const _$TurnFailureCodeEnumMap = {
   TurnFailureCode.validationFailed: 'validation_failed',
   TurnFailureCode.modelUnavailable: 'model_unavailable',
+  TurnFailureCode.timeout: 'timeout',
   TurnFailureCode.internalError: 'internal_error',
   TurnFailureCode.unknown: 'unknown',
 };

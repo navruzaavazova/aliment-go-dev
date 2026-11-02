@@ -10,7 +10,6 @@ import 'package:ui_kit/cards/summary_card.dart';
 import 'package:ui_kit/cards/warning_card.dart';
 import 'package:ui_kit/chips/rule_chips.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
-import 'package:ui_kit/lists/condition_row.dart';
 import 'package:ui_kit/lists/doc_row.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 
@@ -283,20 +282,22 @@ class PatternsSection extends StatelessWidget {
         ),
       ),
       GallerySpecimen(
-        label: 'ConditionRow — на стекле и на neutralTintFill',
-        child: Column(
-          children: <Widget>[
-            ConditionRow(
-              condition: 'Пришла отписка или срок истёк',
-              outcome: 'жалоба начальнику ОСП, 3 документа',
-            ),
-            SizedBox(height: 12),
-            ConditionRow(
-              condition: 'Пришла отписка или срок истёк',
-              outcome: 'жалоба начальнику ОСП, 3 документа',
-              onTint: true,
+        label:
+            'StepCard — шаг-ветка: плашка условия и «Пришёл ответ» (AG-0034)',
+        child: StepCard(
+          number: 3,
+          title: 'Обжалуйте отписку',
+          caption: 'Жалоба начальнику ОСП',
+          condition: 'Если пришла отписка или срок ответа истёк',
+          documents: <Widget>[
+            DocRow.ready(
+              title: 'Жалоба начальнику ОСП',
+              onTap: _noop,
+              onDownload: _noop,
             ),
           ],
+          actionLabel: 'Пришёл ответ',
+          onAction: _noop,
         ),
       ),
     ],

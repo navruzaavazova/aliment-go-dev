@@ -2,6 +2,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/dto/turn_response.dart';
 import 'package:case_data/data/mapper/turn_mapper.dart';
 import 'package:case_data/domain/entities/question_answer.dart';
+import 'package:case_data/domain/entities/turn_failure_code.dart';
 import 'package:case_data/domain/entities/turn_input.dart';
 import 'package:case_data/domain/entities/turn_result.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
@@ -199,6 +200,10 @@ void main() {
       );
     });
 
+    test('message: null — текст стёрт (D72), ErasedMessageTurnInput', () {
+      expect(inputOf(const {'message': null}), const ErasedMessageTurnInput());
+    });
+
     test('ответы группы 2 (D66) — повтор хода разбирает объекты', () {
       expect(
         inputOf(const {
@@ -334,6 +339,21 @@ void main() {
         expect(inputOf(input), const UnsupportedTurnInput());
       });
     }
+  });
+
+  test('fromJson — failure.code timeout (D72)', () {
+    final turn = TurnResponse.fromJson(const {
+      'id': 'turn-1',
+      'case_id': 'case-1',
+      'index': 1,
+      'input': {'message': null},
+      'status': 'failed',
+      'failure': {'code': 'timeout'},
+      'created_at': '2026-09-19T10:00:00Z',
+    }).toEntity();
+
+    expect(turn.failureCode, TurnFailureCode.timeout);
+    expect(turn.input, const ErasedMessageTurnInput());
   });
 
   test('fromJson — result доходит до сущности', () {

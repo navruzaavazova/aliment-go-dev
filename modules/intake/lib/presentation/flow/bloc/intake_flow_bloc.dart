@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
 import 'package:common_base/bloc.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/sync_outcome.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
@@ -19,11 +21,14 @@ part 'intake_flow_state.dart';
 /// (D55): шаг, направление перехода и кнопка оболочки живут здесь.
 ///
 /// - Вход: черновик из хранилища → [IntakeSession], шаг — тот, где человек
-///   остановился (`IntakeDraft.resumeStep`: без суммы долга — не дальше
-///   S4.4, без пройденного S4.6 — не дальше него), без анимации. Черновика
-///   нет — S4.1.
-/// - Кнопка оболочки → команда телу шага; сохранённый шаг → следующий,
-///   S4.5 → ситуация. «Назад» — предыдущий шаг, с S4.1 — выход.
+///   остановился (`IntakeDraft.resumeStep`: без статуса — шаг статуса, без
+///   суммы долга — не дальше S4.4, без пройденного S4.6 — не дальше него),
+///   без анимации. Черновика нет — шаг статуса.
+/// - Шаги — по маршруту статуса (`IntakeRoute`, D73): после сохранения шага
+///   маршрут перечитывается из сессии — шаг статуса мог его сменить.
+/// - Кнопка оболочки → команда телу шага; сохранённый шаг → следующий
+///   по маршруту, последний (S4.5 или S4.4 в короткой ветке) → ситуация.
+///   «Назад» — предыдущий шаг, с первого — выход.
 /// - Пока шаг сохраняется, кнопка и «назад» не работают: двойное нажатие
 ///   не проскочит шаг, а «назад» не бросит сохранение на полпути.
 /// - Повтор отправки — на входе и на выходе (D45): больше его никто
@@ -90,8 +95,9 @@ class IntakeFlowBloc extends BaseBloc<IntakeFlowEvent, IntakeFlowState>
     emit(
       state
           .moveTo(
-            draft?.resumeStep ?? IntakeStep.parties,
+            draft?.resumeStep ?? IntakeStep.status,
             IntakeStepDirection.none,
+            enforcementStatus: _session.draft.enforcement.status,
           )
           .copyWith(status: IntakeFlowStatus.opened),
     );
@@ -110,21 +116,42 @@ class IntakeFlowBloc extends BaseBloc<IntakeFlowEvent, IntakeFlowState>
   void _onBackRequested(Emitter<IntakeFlowState> emit) {
     if (state.chrome.isSaving) return;
 
-    final previous = state.step.previous;
+    final previous = state.route.previous(state.step);
     if (previous == null || state.status != IntakeFlowStatus.opened) {
       addUiCommand(const IntakeLeaveCommand());
 
       return;
     }
 
-    emit(state.moveTo(previous, IntakeStepDirection.backward));
+    emit(
+      state.moveTo(
+        previous,
+        IntakeStepDirection.backward,
+        enforcementStatus: state.enforcementStatus,
+      ),
+    );
   }
 
+  /// После последнего шага маршрута — ситуация: в короткой ветке это S4.4
+  /// (S4.5 уходит к ситуации своей командой — `IntakeFinishedEvent`).
   void _onStepSaved(Emitter<IntakeFlowState> emit, IntakeStep step) {
-    final next = step.next;
-    if (step != state.step || next == null) return;
+    if (step != state.step) return;
 
-    emit(state.moveTo(next, IntakeStepDirection.forward));
+    final status = _session.draft.enforcement.status;
+    final next = IntakeRoute.of(status).next(step);
+    if (next == null) {
+      addUiCommand(const IntakeOpenSituationCommand());
+
+      return;
+    }
+
+    emit(
+      state.moveTo(
+        next,
+        IntakeStepDirection.forward,
+        enforcementStatus: status,
+      ),
+    );
   }
 
   /// Диалог — один раз: исходы приходят от каждой отправки, а их может

@@ -9,6 +9,9 @@ import 'package:intake/presentation/shared/intake_step_form.dart';
 
 /// Поля S4.4 в порядке экрана.
 enum EnforcementField {
+  /// «Дата получения ваших документов…» — «Подача листа», только при
+  /// «не возбуждено»: она стоит над ОСП.
+  writReceivedAt,
   number,
   openedAt,
   closedAt,
@@ -26,24 +29,32 @@ enum EnforcementField {
   calcDate,
 }
 
-/// Форма S4.4 — производство и долг (SPEC §3).
+/// Форма S4.4 — производство и долг (SPEC §3); при «не возбуждено» —
+/// «Подача листа» (D73).
 ///
-/// Статус всегда выбран: `SegmentedTabs` стоит на «Возбуждено», и оно
-/// пишется в форму. Состав полей следует статусу: «Не возбуждено»
-/// оставляет ОСП и долг, «Возбуждено» — всё, кроме даты окончания,
-/// «Окончено» — всё. Смена статуса стирает ввод скрытых полей, а черновик
-/// собирается через `EnforcementDraft.withStatus` (D47).
+/// Статус выбирают на шаге 1 анкеты, здесь он только читается: форма
+/// получает его из черновика, а сохранённую форму шага — через [withStatus].
+/// Состав полей следует статусу:
+/// - «Возбуждено» — номер, дата, пристав, начальник, «Проверяли на сайте
+///   ФССП», ОСП, долг с веткой постановления о расчёте;
+/// - «Окончено» — то же с датой и вопросами окончания (основание, утеря
+///   листа, постановление об окончании на руках);
+/// - «Не возбуждено» — «Подача листа», ОСП и долг без постановления
+///   о расчёте.
+/// Ввод скрытых полей стирается, а черновик собирается через
+/// `EnforcementDraft.withStatus` (D47).
 ///
-/// Обязательны статус, регион (ответ клиента 3.2, D67) и сумма долга (ответ
-/// клиента 17); даты проверяются по формату и «не позже сегодняшней», сумма —
-/// «только цифры». Регион — код из `RuRegions`, при любом статусе. ОСП — два
-/// необязательных поля ручного ввода, название и адрес, при любом статусе;
-/// справочника нет (⏳ Q13, D55). Пустое уходит как `null`.
+/// Обязательны регион (ответ клиента 3.2, D67) и сумма долга (ответ клиента
+/// 17) — при любом статусе; сумма 0 — «долга нет». Даты проверяются
+/// по формату и «не позже сегодняшней», сумма — «только цифры». ОСП — два
+/// необязательных поля ручного ввода; справочника нет (⏳ Q13, D55). Пустое
+/// уходит как `null`. Ответы-чипы необязательны.
 ///
 /// Период долга необязателен, но неполный — ошибка: «по» без «с» — у «с»,
 /// «с» без «по» и без «по сегодня» — у «по». Ветка постановления о расчёте:
 /// «да» — дата постановления, «нет» и «не знаю» — «запрашивали помесячный
-/// расчёт»; смена ответа стирает скрытую ветку.
+/// расчёт»; смена ответа стирает скрытую ветку. «Подача листа»: «да» —
+/// способ и дата получения, «нет» — подсказка, где найти ОСП.
 class EnforcementForm extends Equatable
     implements IntakeStepForm<EnforcementField> {
   const EnforcementForm({
@@ -66,13 +77,16 @@ class EnforcementForm extends Equatable
     this.hasCalcOrder,
     this.calcDate = '',
     this.calcRequested,
+    this.writSent,
+    this.writChannel,
+    this.writReceivedAt = '',
+    this.closedReason,
+    this.writLost,
+    this.closingOrderOnHand,
   });
 
   factory EnforcementForm.fromDraft(EnforcementDraft draft) => EnforcementForm(
-    status: switch (draft.status) {
-      EnforcementStatus.unknown || null => defaultStatus,
-      final status => status,
-    },
+    status: statusOf(draft),
     number: draft.number ?? '',
     openedAt: _dateText(draft.openedAt),
     closedAt: _dateText(draft.closedAt),
@@ -94,17 +108,27 @@ class EnforcementForm extends Equatable
     hasCalcOrder: draft.hasCalcOrder,
     calcDate: _dateText(draft.calcDate),
     calcRequested: draft.calcRequested,
+    writSent: draft.writSent,
+    writChannel: draft.writChannel,
+    writReceivedAt: _dateText(draft.writReceivedAt),
+    closedReason: draft.closedReason,
+    writLost: draft.writLost,
+    closingOrderOnHand: draft.closingOrderOnHand,
   );
 
-  /// Вкладки «Возбуждено · Не возбуждено · Окончено» по порядку.
-  static const List<EnforcementStatus> statuses = <EnforcementStatus>[
-    EnforcementStatus.active,
-    EnforcementStatus.notOpened,
-    EnforcementStatus.closed,
-  ];
-
-  /// Первая вкладка — «Возбуждено».
+  /// Статус не выбран или `unknown` из данных — поля как у «Возбуждено»:
+  /// маршрут у таких черновиков полный (`IntakeRoute`).
   static const EnforcementStatus defaultStatus = EnforcementStatus.active;
+
+  /// Статус черновика, каким его показывает S4.4.
+  static EnforcementStatus statusOf(EnforcementDraft draft) =>
+      switch (draft.status) {
+        EnforcementStatus.unknown || null => defaultStatus,
+        final status => status,
+      };
+
+  /// Маркер «не менять» для [_copy]: у nullable-ответа `null` — значение.
+  static const Object _keep = Object();
 
   final EnforcementStatus status;
   final String number;
@@ -151,24 +175,54 @@ class EnforcementForm extends Equatable
   /// «Запрашивали помесячный расчёт?» — да / нет.
   final YesNoUnknown? calcRequested;
 
+  /// «Вы уже направляли исполнительный лист в ОСП?» — `null` — не ответили.
+  final bool? writSent;
+
+  /// «Каким способом направляли?» — канцелярия или почта.
+  final SubmissionChannel? writChannel;
+
+  /// «Дата получения ваших документов…» как введена.
+  final String writReceivedAt;
+
+  final ClosedReason? closedReason;
+  final WritLost? writLost;
+  final YesNoUnknown? closingOrderOnHand;
+
   /// Номер, дата возбуждения, пристав и начальник ОСП.
   bool get showsProceedings => status != EnforcementStatus.notOpened;
 
+  /// Дата окончания и вопросы окончания.
+  bool get showsClosing => status == EnforcementStatus.closed;
+
   /// Дата окончания — постановление об окончании нужно для жалобы.
-  bool get showsClosedAt => status == EnforcementStatus.closed;
+  bool get showsClosedAt => showsClosing;
 
   /// «Проверяли на сайте ФССП?» — при возбуждённом и оконченном ИП.
   bool get showsFsspCheck => showsProceedings;
 
+  /// «Подача листа» — производства ещё нет.
+  bool get showsWritDelivery => status == EnforcementStatus.notOpened;
+
+  /// Способ и дата получения — лист направляли.
+  bool get showsWritReceipt => showsWritDelivery && writSent == true;
+
+  /// Подсказка «Найдите ОСП…» — лист ещё не направляли.
+  bool get showsOspSearch => showsWritDelivery && writSent == false;
+
+  /// Вопрос о постановлении о расчёте — расчёт бывает только в производстве.
+  bool get showsCalcOrder => showsProceedings;
+
   /// Дата постановления — есть постановление о расчёте.
-  bool get showsCalcDate => hasCalcOrder == YesNoUnknown.yes;
+  bool get showsCalcDate => showsCalcOrder && hasCalcOrder == YesNoUnknown.yes;
 
   /// «Запрашивали помесячный расчёт?» — постановления нет или не знают.
   bool get showsCalcRequested =>
-      hasCalcOrder == YesNoUnknown.no || hasCalcOrder == YesNoUnknown.unknown;
+      showsCalcOrder &&
+      (hasCalcOrder == YesNoUnknown.no || hasCalcOrder == YesNoUnknown.unknown);
 
   /// Текст поля — для контроллеров вида.
   String textOf(EnforcementField field) => switch (field) {
+    EnforcementField.writReceivedAt => writReceivedAt,
     EnforcementField.number => number,
     EnforcementField.openedAt => openedAt,
     EnforcementField.closedAt => closedAt,
@@ -185,22 +239,24 @@ class EnforcementForm extends Equatable
 
   EnforcementForm withText(EnforcementField field, String value) =>
       switch (field) {
-        EnforcementField.number => copyWith(number: value),
-        EnforcementField.openedAt => copyWith(openedAt: value),
-        EnforcementField.closedAt => copyWith(closedAt: value),
-        EnforcementField.ospName => copyWith(ospName: value),
-        EnforcementField.ospAddress => copyWith(ospAddress: value),
-        EnforcementField.bailiffName => copyWith(bailiffName: value),
-        EnforcementField.ospHeadName => copyWith(ospHeadName: value),
+        EnforcementField.writReceivedAt => _copy(writReceivedAt: value),
+        EnforcementField.number => _copy(number: value),
+        EnforcementField.openedAt => _copy(openedAt: value),
+        EnforcementField.closedAt => _copy(closedAt: value),
+        EnforcementField.ospName => _copy(ospName: value),
+        EnforcementField.ospAddress => _copy(ospAddress: value),
+        EnforcementField.bailiffName => _copy(bailiffName: value),
+        EnforcementField.ospHeadName => _copy(ospHeadName: value),
         // Регион — выбор из списка ([withRegion]), не текст.
         EnforcementField.region => this,
-        EnforcementField.debtAmount => copyWith(debtAmount: value),
-        EnforcementField.debtPeriodFrom => copyWith(debtPeriodFrom: value),
-        EnforcementField.debtPeriodTo => copyWith(debtPeriodTo: value),
-        EnforcementField.calcDate => copyWith(calcDate: value),
+        EnforcementField.debtAmount => _copy(debtAmount: value),
+        EnforcementField.debtPeriodFrom => _copy(debtPeriodFrom: value),
+        EnforcementField.debtPeriodTo => _copy(debtPeriodTo: value),
+        EnforcementField.calcDate => _copy(calcDate: value),
       };
 
-  /// Смена статуса: ввод полей, которых при нём нет, стирается.
+  /// Статус с шага 1: ввод полей, которых при нём нет, стирается. Форма,
+  /// введённая до смены статуса, возвращается в сессию анкеты уже другой.
   EnforcementForm withStatus(EnforcementStatus value) {
     final isOpened = value != EnforcementStatus.notOpened;
     final isClosed = value == EnforcementStatus.closed;
@@ -222,158 +278,88 @@ class EnforcementForm extends Equatable
       debtPeriodFrom: debtPeriodFrom,
       debtPeriodTo: debtPeriodTo,
       isDebtPeriodToToday: isDebtPeriodToToday,
-      hasCalcOrder: hasCalcOrder,
-      calcDate: calcDate,
-      calcRequested: calcRequested,
+      hasCalcOrder: isOpened ? hasCalcOrder : null,
+      calcDate: isOpened ? calcDate : '',
+      calcRequested: isOpened ? calcRequested : null,
+      writSent: isOpened ? null : writSent,
+      writChannel: isOpened ? null : writChannel,
+      writReceivedAt: isOpened ? '' : writReceivedAt,
+      closedReason: isClosed ? closedReason : null,
+      writLost: isClosed ? writLost : null,
+      closingOrderOnHand: isClosed ? closingOrderOnHand : null,
     );
   }
 
   /// «Не знаю» или «Ввести» у начальника ОСП. «Не знаю» стирает введённое.
-  EnforcementForm withOspHeadUnknown({required bool isUnknown}) => copyWith(
+  EnforcementForm withOspHeadUnknown({required bool isUnknown}) => _copy(
     ospHeadName: isUnknown ? '' : ospHeadName,
     isOspHeadNameUnknown: isUnknown,
   );
 
   EnforcementForm withDebtApproximate({required bool isApproximate}) =>
-      copyWith(isDebtApproximate: isApproximate);
-
-  // Ответы и регион собираются полным конструктором, а не `copyWith`:
-  // у nullable-ответа `copyWith` не отличит «снять» от «не менять».
+      _copy(isDebtApproximate: isApproximate);
 
   /// Регион выбран или сброшен (`null`). ОСП не трогает: справочника нет,
   /// отдел введён руками (D55).
-  EnforcementForm withRegion(String? code) => EnforcementForm(
-    status: status,
-    number: number,
-    openedAt: openedAt,
-    closedAt: closedAt,
-    inFsspDatabase: inFsspDatabase,
-    region: code,
-    ospName: ospName,
-    ospAddress: ospAddress,
-    bailiffName: bailiffName,
-    ospHeadName: ospHeadName,
-    isOspHeadNameUnknown: isOspHeadNameUnknown,
-    debtAmount: debtAmount,
-    isDebtApproximate: isDebtApproximate,
-    debtPeriodFrom: debtPeriodFrom,
-    debtPeriodTo: debtPeriodTo,
-    isDebtPeriodToToday: isDebtPeriodToToday,
-    hasCalcOrder: hasCalcOrder,
-    calcDate: calcDate,
-    calcRequested: calcRequested,
-  );
+  EnforcementForm withRegion(String? code) => _copy(region: code);
 
-  EnforcementForm withFsspChecked(YesNoUnknown value) => EnforcementForm(
-    status: status,
-    number: number,
-    openedAt: openedAt,
-    closedAt: closedAt,
-    inFsspDatabase: value,
-    region: region,
-    ospName: ospName,
-    ospAddress: ospAddress,
-    bailiffName: bailiffName,
-    ospHeadName: ospHeadName,
-    isOspHeadNameUnknown: isOspHeadNameUnknown,
-    debtAmount: debtAmount,
-    isDebtApproximate: isDebtApproximate,
-    debtPeriodFrom: debtPeriodFrom,
-    debtPeriodTo: debtPeriodTo,
-    isDebtPeriodToToday: isDebtPeriodToToday,
-    hasCalcOrder: hasCalcOrder,
-    calcDate: calcDate,
-    calcRequested: calcRequested,
-  );
+  EnforcementForm withFsspChecked(YesNoUnknown value) =>
+      _copy(inFsspDatabase: value);
 
   /// «По сегодня»: включили — введённое «по» стирается, выключили — «по»
   /// пустое.
   EnforcementForm withPeriodToToday({required bool isToToday}) =>
-      EnforcementForm(
-        status: status,
-        number: number,
-        openedAt: openedAt,
-        closedAt: closedAt,
-        inFsspDatabase: inFsspDatabase,
-        region: region,
-        ospName: ospName,
-        ospAddress: ospAddress,
-        bailiffName: bailiffName,
-        ospHeadName: ospHeadName,
-        isOspHeadNameUnknown: isOspHeadNameUnknown,
-        debtAmount: debtAmount,
-        isDebtApproximate: isDebtApproximate,
-        debtPeriodFrom: debtPeriodFrom,
-        // «По» стирается: по умолчанию оно пустое.
-        isDebtPeriodToToday: isToToday,
-        hasCalcOrder: hasCalcOrder,
-        calcDate: calcDate,
-        calcRequested: calcRequested,
-      );
+      _copy(debtPeriodTo: '', isDebtPeriodToToday: isToToday);
 
   /// Ответ о постановлении: ввод скрытой ветки стирается.
   EnforcementForm withCalcOrder(YesNoUnknown value) {
     final hasOrder = value == YesNoUnknown.yes;
 
-    return EnforcementForm(
-      status: status,
-      number: number,
-      openedAt: openedAt,
-      closedAt: closedAt,
-      inFsspDatabase: inFsspDatabase,
-      region: region,
-      ospName: ospName,
-      ospAddress: ospAddress,
-      bailiffName: bailiffName,
-      ospHeadName: ospHeadName,
-      isOspHeadNameUnknown: isOspHeadNameUnknown,
-      debtAmount: debtAmount,
-      isDebtApproximate: isDebtApproximate,
-      debtPeriodFrom: debtPeriodFrom,
-      debtPeriodTo: debtPeriodTo,
-      isDebtPeriodToToday: isDebtPeriodToToday,
+    return _copy(
       hasCalcOrder: value,
       calcDate: hasOrder ? calcDate : '',
       calcRequested: hasOrder ? null : calcRequested,
     );
   }
 
-  EnforcementForm withCalcRequested(YesNoUnknown value) => EnforcementForm(
-    status: status,
-    number: number,
-    openedAt: openedAt,
-    closedAt: closedAt,
-    inFsspDatabase: inFsspDatabase,
-    region: region,
-    ospName: ospName,
-    ospAddress: ospAddress,
-    bailiffName: bailiffName,
-    ospHeadName: ospHeadName,
-    isOspHeadNameUnknown: isOspHeadNameUnknown,
-    debtAmount: debtAmount,
-    isDebtApproximate: isDebtApproximate,
-    debtPeriodFrom: debtPeriodFrom,
-    debtPeriodTo: debtPeriodTo,
-    isDebtPeriodToToday: isDebtPeriodToToday,
-    hasCalcOrder: hasCalcOrder,
-    calcDate: calcDate,
-    calcRequested: value,
+  EnforcementForm withCalcRequested(YesNoUnknown value) =>
+      _copy(calcRequested: value);
+
+  /// «Направляли ли лист»: «нет» стирает способ и дату получения.
+  EnforcementForm withWritSent({required bool isSent}) => _copy(
+    writSent: isSent,
+    writChannel: isSent ? writChannel : null,
+    writReceivedAt: isSent ? writReceivedAt : '',
   );
+
+  EnforcementForm withWritChannel(SubmissionChannel value) =>
+      _copy(writChannel: value);
+
+  EnforcementForm withClosedReason(ClosedReason value) =>
+      _copy(closedReason: value);
+
+  EnforcementForm withWritLost(WritLost value) => _copy(writLost: value);
+
+  EnforcementForm withClosingOrder(YesNoUnknown value) =>
+      _copy(closingOrderOnHand: value);
 
   @override
   Map<EnforcementField, IntakeError> validate({required DateTime today}) {
+    final writReceivedAtError = showsWritReceipt
+        ? IntakeInput.dateError(writReceivedAt, today: today)
+        : null;
     final openedAtError = showsProceedings
         ? IntakeInput.dateError(openedAt, today: today)
         : null;
     final closedAtError = showsClosedAt
         ? IntakeInput.dateError(closedAt, today: today)
         : null;
-
     final calcDateError = showsCalcDate
         ? IntakeInput.dateError(calcDate, today: today)
         : null;
 
     return {
+      EnforcementField.writReceivedAt: ?writReceivedAtError,
       EnforcementField.openedAt: ?openedAtError,
       EnforcementField.closedAt: ?closedAtError,
       if (region == null) EnforcementField.region: IntakeError.regionMissing,
@@ -445,9 +431,19 @@ class EnforcementForm extends Equatable
       hasCalcOrder: hasCalcOrder,
       calcDate: IntakeInput.date(calcDate),
       calcRequested: calcRequested,
+      writSent: writSent,
+      writChannel: writChannel,
+      writReceivedAt: IntakeInput.date(writReceivedAt),
+      closedReason: closedReason,
+      writLost: writLost,
+      closingOrderOnHand: closingOrderOnHand,
     ).withStatus(status);
   }
 
+  /// Статус уходит в черновик из формы, но совпадает с черновиком: форма
+  /// приводится к его статусу при открытии шага (`EnforcementBloc`), а без
+  /// выбранного статуса S4.4 не откроется — `IntakeDraft.resumeStep` ведёт
+  /// на шаг 1. Меняет статус только шаг 1.
   @override
   IntakeDraft applyTo(IntakeDraft draft) =>
       draft.copyWith(enforcement: toDraft());
@@ -455,10 +451,14 @@ class EnforcementForm extends Equatable
   static String _dateText(DateTime? date) =>
       date == null ? '' : DateInput.format(date);
 
-  EnforcementForm copyWith({
+  /// Копия с заменой. Для nullable-ответов `null` — значение («снять»),
+  /// не меняется только то, что не передано.
+  EnforcementForm _copy({
     String? number,
     String? openedAt,
     String? closedAt,
+    Object? inFsspDatabase = _keep,
+    Object? region = _keep,
     String? ospName,
     String? ospAddress,
     String? bailiffName,
@@ -468,14 +468,25 @@ class EnforcementForm extends Equatable
     bool? isDebtApproximate,
     String? debtPeriodFrom,
     String? debtPeriodTo,
+    bool? isDebtPeriodToToday,
+    Object? hasCalcOrder = _keep,
     String? calcDate,
+    Object? calcRequested = _keep,
+    Object? writSent = _keep,
+    Object? writChannel = _keep,
+    String? writReceivedAt,
+    Object? closedReason = _keep,
+    Object? writLost = _keep,
+    Object? closingOrderOnHand = _keep,
   }) => EnforcementForm(
     status: status,
     number: number ?? this.number,
     openedAt: openedAt ?? this.openedAt,
     closedAt: closedAt ?? this.closedAt,
-    inFsspDatabase: inFsspDatabase,
-    region: region,
+    inFsspDatabase: identical(inFsspDatabase, _keep)
+        ? this.inFsspDatabase
+        : inFsspDatabase as YesNoUnknown?,
+    region: identical(region, _keep) ? this.region : region as String?,
     ospName: ospName ?? this.ospName,
     ospAddress: ospAddress ?? this.ospAddress,
     bailiffName: bailiffName ?? this.bailiffName,
@@ -485,10 +496,28 @@ class EnforcementForm extends Equatable
     isDebtApproximate: isDebtApproximate ?? this.isDebtApproximate,
     debtPeriodFrom: debtPeriodFrom ?? this.debtPeriodFrom,
     debtPeriodTo: debtPeriodTo ?? this.debtPeriodTo,
-    isDebtPeriodToToday: isDebtPeriodToToday,
-    hasCalcOrder: hasCalcOrder,
+    isDebtPeriodToToday: isDebtPeriodToToday ?? this.isDebtPeriodToToday,
+    hasCalcOrder: identical(hasCalcOrder, _keep)
+        ? this.hasCalcOrder
+        : hasCalcOrder as YesNoUnknown?,
     calcDate: calcDate ?? this.calcDate,
-    calcRequested: calcRequested,
+    calcRequested: identical(calcRequested, _keep)
+        ? this.calcRequested
+        : calcRequested as YesNoUnknown?,
+    writSent: identical(writSent, _keep) ? this.writSent : writSent as bool?,
+    writChannel: identical(writChannel, _keep)
+        ? this.writChannel
+        : writChannel as SubmissionChannel?,
+    writReceivedAt: writReceivedAt ?? this.writReceivedAt,
+    closedReason: identical(closedReason, _keep)
+        ? this.closedReason
+        : closedReason as ClosedReason?,
+    writLost: identical(writLost, _keep)
+        ? this.writLost
+        : writLost as WritLost?,
+    closingOrderOnHand: identical(closingOrderOnHand, _keep)
+        ? this.closingOrderOnHand
+        : closingOrderOnHand as YesNoUnknown?,
   );
 
   @override
@@ -512,5 +541,11 @@ class EnforcementForm extends Equatable
     hasCalcOrder,
     calcDate,
     calcRequested,
+    writSent,
+    writChannel,
+    writReceivedAt,
+    closedReason,
+    writLost,
+    closingOrderOnHand,
   ];
 }

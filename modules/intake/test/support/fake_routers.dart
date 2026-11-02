@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/presentation/shared/intake_dialogs.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
@@ -15,8 +16,17 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
   int caseGoneShown = 0;
   int leaveCalls = 0;
 
+  /// Статус производства каждого открытия S5 (D73).
+  final List<EnforcementStatus?> situationStatuses = <EnforcementStatus?>[];
+
   @override
-  void openSituation(BuildContext context) => situationCalls++;
+  void openSituation(
+    BuildContext context, {
+    required EnforcementStatus? status,
+  }) {
+    situationCalls++;
+    situationStatuses.add(status);
+  }
 
   @override
   void close(BuildContext context) => closeCalls++;
@@ -29,6 +39,18 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
 
   @override
   void leaveToCases(BuildContext context) => leaveCalls++;
+
+  /// Ответ на следующий диалог смены статуса.
+  bool nextStatusChangeAnswer = true;
+
+  int statusChangeAsked = 0;
+
+  @override
+  Future<bool> confirmStatusChange(BuildContext context) async {
+    statusChangeAsked++;
+
+    return nextStatusChangeAnswer;
+  }
 
   /// Итог следующей формы подачи; `null` — «назад».
   SubmissionFormResult? nextFormResult;

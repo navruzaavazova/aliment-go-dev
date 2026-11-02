@@ -84,13 +84,6 @@
       "title": {"type": "String"}
     }
   },
-  "kitConditionOutcome": " → {outcome}",
-  "@kitConditionOutcome": {
-    "description": "ConditionRow (S8, группа «ЕСЛИ»): хвост строки после жирного условия — «**{условие}** → {что делаем}, N документов» (SPEC AG-0015 §3).",
-    "placeholders": {
-      "outcome": {"type": "String"}
-    }
-  },
   "kitQuestionTitle": "{number} · {question}",
   "@kitQuestionTitle": {
     "description": "QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).",
@@ -891,6 +884,110 @@
   "intakeEnforcementCalcRequestedQuestion": "Запрашивали помесячный расчёт?",
   "@intakeEnforcementCalcRequestedQuestion": {
     "description": "S4.4: зависимый вопрос при «есть постановление о расчёте» = «Нет» или «Не знаю», чипы «Да · Нет» — формулировка клиента (группа 1, №6)."
+  },
+  "intakeStatusTitle": "Исполнительное производство",
+  "@intakeStatusTitle": {
+    "description": "Заголовок шага статуса — первый шаг анкеты; название из отзыва клиента 02.11. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusFsspLink": "Проверить в базе ФССП",
+  "@intakeStatusFsspLink": {
+    "description": "Шаг статуса: ссылка на банк данных исполнительных производств, адрес из инструкции клиента (AG-0034)."
+  },
+  "intakeErrorStatusMissing": "Выберите, что с производством",
+  "@intakeErrorStatusMissing": {
+    "description": "Шаг статуса: «Дальше» без выбора. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusChangeTitle": "Сменить статус производства?",
+  "@intakeStatusChangeTitle": {
+    "description": "Диалог смены статуса в заполненной анкете. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusChangeText": "Ответы, которые к новому статусу не относятся, сотрутся.",
+  "@intakeStatusChangeText": {
+    "description": "Диалог смены статуса: что сотрётся (D47) — общей фразой, без перечня: состав зависит от перехода (ревью AG-0034). Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusChangeAction": "Сменить",
+  "@intakeStatusChangeAction": {
+    "description": "Диалог смены статуса: подтверждение. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeStatusChangeCancel": "Отмена",
+  "@intakeStatusChangeCancel": {
+    "description": "Диалог смены статуса: отмена — статус прежний."
+  },
+  "intakeWritDeliveryTitle": "Подача листа",
+  "@intakeWritDeliveryTitle": {
+    "description": "Заголовок S4.4 при «Не возбуждено». Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeWritSentQuestion": "Вы уже направляли исполнительный лист в ОСП?",
+  "@intakeWritSentQuestion": {
+    "description": "S4.4 «Подача листа», вопрос 1. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritSentYes": "Да, направлял(а)",
+  "@intakeWritSentYes": {
+    "description": "S4.4 «Подача листа», вопрос 1: «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritSentNo": "Нет, ещё не направлял(а)",
+  "@intakeWritSentNo": {
+    "description": "S4.4 «Подача листа», вопрос 1: «нет». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritChannelQuestion": "Каким способом направляли?",
+  "@intakeWritChannelQuestion": {
+    "description": "S4.4 «Подача листа», вопрос 2 при «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritChannelInPerson": "Лично через канцелярию (под штамп)",
+  "@intakeWritChannelInPerson": {
+    "description": "S4.4 «Подача листа», способ: канцелярия. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritChannelPost": "Почтой (заказным с уведомлением)",
+  "@intakeWritChannelPost": {
+    "description": "S4.4 «Подача листа», способ: почта. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritReceivedAtQuestion": "Дата получения ваших документов службой судебных приставов",
+  "@intakeWritReceivedAtQuestion": {
+    "description": "S4.4 «Подача листа», вопрос 3 при «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritReceivedAtLabel": "Дата получения",
+  "@intakeWritReceivedAtLabel": {
+    "description": "S4.4 «Подача листа»: подпись поля даты. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeWritFindOsp": "Найдите ОСП по месту жительства должника на сайте ФССП",
+  "@intakeWritFindOsp": {
+    "description": "S4.4 «Подача листа» при «нет»: подсказка со ссылкой. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73)."
+  },
+  "intakeWritFindOspAction": "Найти ОСП",
+  "@intakeWritFindOspAction": {
+    "description": "S4.4 «Подача листа»: кнопка подсказки — поиск отделов на сайте ФССП. Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "intakeClosedReasonQuestion": "По какому основанию окончено?",
+  "@intakeClosedReasonQuestion": {
+    "description": "S4.4 при «Окончено», вопрос 2. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeClosedReasonActualExecution": "Фактическое исполнение (долг погашен)",
+  "@intakeClosedReasonActualExecution": {
+    "description": "S4.4 «Окончено»: основание. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeClosedReasonSentToEmployer": "Исполнительные документы направлены для удержания на работу должника",
+  "@intakeClosedReasonSentToEmployer": {
+    "description": "S4.4 «Окончено»: основание. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeClosedReasonImpossible": "Невозможность взыскания (нет имущества)",
+  "@intakeClosedReasonImpossible": {
+    "description": "S4.4 «Окончено»: основание. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeWritLostQuestion": "Терялся ли исполнительный лист?",
+  "@intakeWritLostQuestion": {
+    "description": "S4.4 при «Окончено», вопрос 4. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeWritLostBailiffs": "Да, потеряли приставы (при окончании)",
+  "@intakeWritLostBailiffs": {
+    "description": "S4.4 «Окончено»: лист потеряли приставы. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeWritLostCreditor": "Да, потерял(а) я",
+  "@intakeWritLostCreditor": {
+    "description": "S4.4 «Окончено»: лист потерял взыскатель. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
+  },
+  "intakeClosingOrderQuestion": "Есть ли на руках постановление об окончании?",
+  "@intakeClosingOrderQuestion": {
+    "description": "S4.4 при «Окончено», вопрос 5, чипы «Да · Нет · Не знаю». Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73)."
   },
   "intakeAnswerYes": "Да",
   "@intakeAnswerYes": {
@@ -1839,48 +1936,30 @@
   "@planAssumptionWrong": {
     "description": "S8: действие у допущения. Поведение — AG-0017, пока заглушка."
   },
-  "planGroupNow": "Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
-  "@planGroupNow": {
-    "description": "S8: заголовок группы шагов `now` со счётчиком (SPEC AG-0015 §3, чек-лист §8).",
+  "planStepsCaps": "Шаги",
+  "@planStepsCaps": {
+    "description": "S8: капс над шагами «Шаг 1…N», счётчик добавляет SectionCaps; групп СЕЙЧАС · ПОТОМ · ЕСЛИ нет (D73). Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "planReplyArrived": "Пришёл ответ",
+  "@planReplyArrived": {
+    "description": "S8: кнопка у шага-ветки — правка подачи документа шага `depends_on_step` (S4.5b) или S9 для отметки (отзыв клиента 02.11). Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "planStaleBanner": "Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.",
+  "@planStaleBanner": {
+    "description": "S8 план устарел (D73): плашка над резюме, текст — как на S3 (`casesHubStaleBanner`). Дата — последнее изменение дела. Черновик под ⏳ Q55 (AG-0034, D73).",
     "placeholders": {
-      "count": {"type": "int"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-  "planGroupNowWait": "Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} без документов",
-  "@planGroupNowWait": {
-    "description": "S8-wait: заголовок группы `now` (референс AG-0015).",
-    "placeholders": {
-      "count": {"type": "int"}
-    }
+  "planStaleBannerAction": "Обновить план",
+  "@planStaleBannerAction": {
+    "description": "S8 план устарел (D73): действие плашки — S5 поверх S8. Черновик под ⏳ Q55 (AG-0034, D73)."
   },
-  "planGroupLater": "Потом · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
-  "@planGroupLater": {
-    "description": "S8: заголовок группы `later` со счётчиком. В референсе не нарисован — по образцу «Сейчас», ⏳ Q37.",
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "planGroupIf": "Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
-  "@planGroupIf": {
-    "description": "S8: заголовок группы `if` со счётчиком (SPEC AG-0015 §3, чек-лист §8).",
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "planGroupIfWait": "Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} наготове",
-  "@planGroupIfWait": {
-    "description": "S8-wait: заголовок группы `if` (SPEC AG-0015 §4).",
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "planConditionOutcome": "{count, plural, =0{{title}} one{{title}, {count} документ} few{{title}, {count} документа} many{{title}, {count} документов} other{{title}, {count} документа}}",
-  "@planConditionOutcome": {
-    "description": "S8: что делаем в строке-условии группы «ЕСЛИ» — «{что делаем}, N документов» (SPEC AG-0015 §3).",
-    "placeholders": {
-      "title": {"type": "String"},
-      "count": {"type": "int"}
-    }
+  "planSubmitHint": "Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: срок ответа 16 рабочих дней — со дня штампа. Жалобы в ГУФССП и выше — только почтой.",
+  "@planSubmitHint": {
+    "description": "S8: подсказка о способе подачи внизу экрана (D73) — сжатый текст инструкции клиента «как направлять ходатайства и жалобы», «Способ отправки». Черновик под ⏳ Q55 (AG-0034, D73)."
   },
   "planDocMissing": "Нужны данные",
   "@planDocMissing": {
@@ -1928,6 +2007,13 @@
   "planDeadlineFromRefusal": "{amount} с отказа",
   "@planDeadlineFromRefusal": {
     "description": "S8: относительный срок от отказа. Черновик — в макете текста нет (AG-0015).",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "planDeadlineFromWritReceived": "{amount} с получения листа",
+  "@planDeadlineFromWritReceived": {
+    "description": "S8: относительный срок возбуждения от получения листа ОСП (`from: writ_received`). Черновик под ⏳ Q55 (AG-0034, D73).",
     "placeholders": {
       "amount": {"type": "String"}
     }
@@ -3676,6 +3762,30 @@
   "@casesFactBailiff": {
     "description": "S3 (AG-0029, «02 Дела»): ключ строки фактов."
   },
+  "casesFactWritSent": "Лист направлен в ОСП",
+  "@casesFactWritSent": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Не возбуждено». Черновик под ⏳ Q55."
+  },
+  "casesFactWritChannel": "Способ",
+  "@casesFactWritChannel": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Не возбуждено». Черновик под ⏳ Q55."
+  },
+  "casesFactWritReceivedAt": "Получен ОСП",
+  "@casesFactWritReceivedAt": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Не возбуждено». Черновик под ⏳ Q55."
+  },
+  "casesFactClosedReason": "Основание окончания",
+  "@casesFactClosedReason": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Окончено». Черновик под ⏳ Q55."
+  },
+  "casesFactWritLost": "Терялся ли лист",
+  "@casesFactWritLost": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Окончено». Черновик под ⏳ Q55."
+  },
+  "casesFactClosingOrder": "Постановление об окончании",
+  "@casesFactClosingOrder": {
+    "description": "S3 (AG-0034, D73): ключ строки фактов ветки «Окончено». Черновик под ⏳ Q55."
+  },
   "casesFactDebt": "Долг",
   "@casesFactDebt": {
     "description": "S3 (AG-0029, «02 Дела»): ключ строки фактов."
@@ -4245,5 +4355,308 @@
   "profileDeleted": "Аккаунт и данные удалены",
   "@profileDeleted": {
     "description": "После удаления: тост success на гостевом S2, 3 с. AG-0032 SPEC §5."
+  },
+  "historyTitle": "История",
+  "@historyTitle": {
+    "description": "S10 (AG-0033): заголовок шапки, подзаголовок — название дела. SPEC AG-0033 §2."
+  },
+  "historyDraftNote": "Когда опишете ситуацию, здесь появятся ходы разбора и версии плана.",
+  "@historyDraftNote": {
+    "description": "S10 (AG-0033): подпись под лентой, пока ходов разбора не было. SPEC AG-0033 §4."
+  },
+  "historyDateTime": "{date}, {time}",
+  "@historyDateTime": {
+    "description": "S10 (AG-0033): дата и время события — подпись «Дело создано» и раскрытого хода: «14 сентября, 19:05».",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCaseCreated": "Дело создано",
+  "@historyCaseCreated": {
+    "description": "S10 (AG-0033): событие создания дела. SPEC AG-0033 §2."
+  },
+  "historyTurnFirst": "Ситуация описана",
+  "@historyTurnFirst": {
+    "description": "S10 (AG-0033): ход — первый разбор дела. SPEC AG-0033 §2."
+  },
+  "historyTurnChanged": "Ситуация изменилась",
+  "@historyTurnChanged": {
+    "description": "S10 (AG-0033): ход — следующий разбор. SPEC AG-0033 §2."
+  },
+  "historyTurnClarifications": "{count, plural, one{{count} уточнение} few{{count} уточнения} many{{count} уточнений} other{{count} уточнения}}",
+  "@historyTurnClarifications": {
+    "description": "S10 (AG-0033): подпись хода — сколько вопросов S7 отвечено.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTurnIndex": "{dateTime} · ход {index}",
+  "@historyTurnIndex": {
+    "description": "S10 (AG-0033): подпись раскрытого хода — «18 сентября, 14:20 · ход 2».",
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTurnProcessing": "Идёт разбор",
+  "@historyTurnProcessing": {
+    "description": "S10 (AG-0033): исход хода `processing` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
+  },
+  "historyTurnNeedInfo": "Ждёт ответов",
+  "@historyTurnNeedInfo": {
+    "description": "S10 (AG-0033): исход хода `need_info` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
+  },
+  "historyTurnStop": "Нужен юрист",
+  "@historyTurnStop": {
+    "description": "S10 (AG-0033): исход хода `stop` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
+  },
+  "historyTurnTimeout": "Таймаут",
+  "@historyTurnTimeout": {
+    "description": "S10 (AG-0033): исход хода `failed · timeout` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
+  },
+  "historyTurnFailed": "Ошибка",
+  "@historyTurnFailed": {
+    "description": "S10 (AG-0033): исход хода `failed` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
+  },
+  "historyTurnCancelled": "Отменён",
+  "@historyTurnCancelled": {
+    "description": "S10 (AG-0033): исход хода `cancelled` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
+  },
+  "historyClarificationsTitle": "Уточнения · {count}",
+  "@historyClarificationsTitle": {
+    "description": "S10 (AG-0033): заголовок уточнений раскрытого хода — капс поднимает виджет. SPEC AG-0033 §2.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyAnswerUnknown": "Не знаю",
+  "@historyAnswerUnknown": {
+    "description": "S10 (AG-0033): ответ «Не знаю» в уточнениях."
+  },
+  "historyAnswerWithheld": "Указано",
+  "@historyAnswerWithheld": {
+    "description": "S10 (AG-0033): ответ `fields` (работодатель) — значение с ПДн сервер не отдаёт (D66). Черновик, ⏳ Д-127."
+  },
+  "historyAnswerUnavailable": "—",
+  "@historyAnswerUnavailable": {
+    "description": "S10 (AG-0033): ответ формы, которой клиент не показывает (число, дата, период). Черновик, ⏳ Д-127."
+  },
+  "historyAnswerPeriod": "{label}, {from}–{to}",
+  "@historyAnswerPeriod": {
+    "description": "S10 (AG-0033): ответ «Да» с периодом годами (D66). Черновик, ⏳ Д-127.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "historyAnswerPeriodOpen": "{label}, с {from} по сегодня",
+  "@historyAnswerPeriodOpen": {
+    "description": "S10 (AG-0033): ответ «Да» с периодом «по сегодня» (D67). Черновик, ⏳ Д-127.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      }
+    }
+  },
+  "historyAssumptionNote": "«Не знаю» стало допущением в версии {version}.",
+  "@historyAssumptionNote": {
+    "description": "S10 (AG-0033): строка под уточнениями, если ответ «Не знаю» и разбор дал план. SPEC AG-0033 §2.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPlanTitle": "План · версия {version}",
+  "@historyPlanTitle": {
+    "description": "S10 (AG-0033): событие версии плана. SPEC AG-0033 §2.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPlanSteps": "{count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
+  "@historyPlanSteps": {
+    "description": "S10 (AG-0033): подпись версии плана — число шагов.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPlanDocuments": "{count, plural, one{{count} документ} few{{count} документа} many{{count} документов} other{{count} документа}}",
+  "@historyPlanDocuments": {
+    "description": "S10 (AG-0033): подпись версии плана — число документов.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPlanMetrics": "{steps} · {documents}",
+  "@historyPlanMetrics": {
+    "description": "S10 (AG-0033): подпись версии плана — «10 шагов · 14 документов».",
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      },
+      "documents": {
+        "type": "String"
+      }
+    }
+  },
+  "historyPlanCurrent": "Текущая",
+  "@historyPlanCurrent": {
+    "description": "S10 (AG-0033): пилюля текущей версии плана — капс поднимает пилюля. SPEC AG-0033 §2."
+  },
+  "historySubmissionTitle": "{count, plural, one{Подан {count} документ} few{Подано {count} документа} many{Подано {count} документов} other{Подано {count} документа}}",
+  "@historySubmissionTitle": {
+    "description": "S10 (AG-0033): событие подачи. SPEC AG-0033 §2.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historySubmissionInPerson": "Лично",
+  "@historySubmissionInPerson": {
+    "description": "S10 (AG-0033): канал подачи в подписи события."
+  },
+  "historySubmissionPost": "Почтой",
+  "@historySubmissionPost": {
+    "description": "S10 (AG-0033): канал подачи в подписи события."
+  },
+  "historyResponseTitle": "Ответ пристава: {kind, select, refusal{отказ} formal_reply{отписка} certificate{справка} notice{уведомление} fulfilled{выполнено} other{ответ}}",
+  "@historyResponseTitle": {
+    "description": "S10 (AG-0033): событие ответа пристава по виду ответа. SPEC AG-0033 §2.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "historyResponseUnknown": "Ответ пристава",
+  "@historyResponseUnknown": {
+    "description": "S10 (AG-0033): событие ответа незнакомого вида."
+  },
+  "historyResponseAppeal": "жалобу — до {date}",
+  "@historyResponseAppeal": {
+    "description": "S10 (AG-0033): срок жалобы в подписи ответа пристава — «жалобу — до 16 октября».",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyOfflineTitle": "Нет связи",
+  "@historyOfflineTitle": {
+    "description": "S10 (AG-0033): нет сети на первой странице. Черновик — как у S3, ⏳ Д-128."
+  },
+  "historyOfflineText": "История откроется, когда интернет вернётся.",
+  "@historyOfflineText": {
+    "description": "S10 (AG-0033): нет сети на первой странице. Черновик — как у S3, ⏳ Д-128."
+  },
+  "historyServerTitle": "Не удалось загрузить историю",
+  "@historyServerTitle": {
+    "description": "S10 (AG-0033): `5xx` на первой странице. Черновик — как у S3, ⏳ Д-128."
+  },
+  "historyServerText": "Попробуйте ещё раз через минуту.",
+  "@historyServerText": {
+    "description": "S10 (AG-0033): `5xx` на первой странице. Черновик — как у S3, ⏳ Д-128."
+  },
+  "historyNotFoundTitle": "Дело не найдено",
+  "@historyNotFoundTitle": {
+    "description": "S10 (AG-0033): `404` дела — как у S3."
+  },
+  "historyNotFoundText": "Его удалили или открыли по старой ссылке.",
+  "@historyNotFoundText": {
+    "description": "S10 (AG-0033): `404` дела — как у S3."
+  },
+  "historyNotFoundAction": "К списку дел",
+  "@historyNotFoundAction": {
+    "description": "S10 (AG-0033): `404` дела — как у S3."
+  },
+  "historyMoreFailed": "Не удалось загрузить ещё",
+  "@historyMoreFailed": {
+    "description": "S10 (AG-0033): следующая страница не догрузилась — в конце ленты, рядом «Повторить». Черновик, ⏳ Д-128."
+  },
+  "planArchiveTitle": "План · версия {version}",
+  "@planArchiveTitle": {
+    "description": "S8 в архиве (AG-0033, D72): заголовок шапки. SPEC AG-0033 §3.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "planArchiveSubtitle": "{date} · архив",
+  "@planArchiveSubtitle": {
+    "description": "S8 в архиве (AG-0033, D72): подзаголовок шапки — дата версии. SPEC AG-0033 §3.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planArchiveBanner": "Это прежняя версия от {date}. Сейчас действует версия {current}.",
+  "@planArchiveBanner": {
+    "description": "S8 в архиве (AG-0033, D72): баннер `info` `history`. SPEC AG-0033 §4.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "planArchiveBannerNoCurrent": "Это прежняя версия от {date}.",
+  "@planArchiveBannerNoCurrent": {
+    "description": "S8 в архиве (AG-0033, D72): баннер, когда текущей версии нет в журнале S10. Черновик — в SPEC нет, ⏳ Д-128.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planArchiveOpen": "Открыть",
+  "@planArchiveOpen": {
+    "description": "S8 в архиве (AG-0033, D72): действие баннера — текущая S8. SPEC AG-0033 §3."
+  },
+  "planArchiveToCurrent": "К текущему плану",
+  "@planArchiveToCurrent": {
+    "description": "S8 в архиве (AG-0033, D72): липкая `secondary md50`. SPEC AG-0033 §3."
+  },
+  "casesHubHistoryCaps": "История",
+  "@casesHubHistoryCaps": {
+    "description": "S3 (AG-0033): заголовок секции «ИСТОРИЯ» — капс поднимает виджет; макет «02 Дела»."
+  },
+  "casesHubAllHistory": "Вся история",
+  "@casesHubAllHistory": {
+    "description": "S3 (AG-0033): строка в S10 — у активного дела в секции «ИСТОРИЯ», у завершённого — четвёртой строкой; макет «02 Дела»."
   }
 }
