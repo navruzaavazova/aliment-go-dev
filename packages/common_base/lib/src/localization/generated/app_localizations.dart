@@ -196,12 +196,6 @@ abstract class AppLocalizations {
   /// **'Скачивается «{title}»'**
   String kitDocDownloading(String title);
 
-  /// ConditionRow (S8, группа «ЕСЛИ»): хвост строки после жирного условия — «**{условие}** → {что делаем}, N документов» (SPEC AG-0015 §3).
-  ///
-  /// In ru, this message translates to:
-  /// **' → {outcome}'**
-  String kitConditionOutcome(String outcome);
-
   /// QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).
   ///
   /// In ru, this message translates to:
@@ -2686,41 +2680,35 @@ abstract class AppLocalizations {
   /// **'Это не так'**
   String get planAssumptionWrong;
 
-  /// S8: заголовок группы шагов `now` со счётчиком (SPEC AG-0015 §3, чек-лист §8).
+  /// S8: капс над шагами «Шаг 1…N», счётчик добавляет SectionCaps; групп СЕЙЧАС · ПОТОМ · ЕСЛИ нет (D73). Черновик под ⏳ Q55 (AG-0034, D73).
   ///
   /// In ru, this message translates to:
-  /// **'Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}'**
-  String planGroupNow(int count);
+  /// **'Шаги'**
+  String get planStepsCaps;
 
-  /// S8-wait: заголовок группы `now` (референс AG-0015).
+  /// S8: кнопка у шага-ветки — правка подачи документа шага `depends_on_step` (S4.5b) или S9 для отметки (отзыв клиента 02.11). Черновик под ⏳ Q55 (AG-0034, D73).
   ///
   /// In ru, this message translates to:
-  /// **'Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} без документов'**
-  String planGroupNowWait(int count);
+  /// **'Пришёл ответ'**
+  String get planReplyArrived;
 
-  /// S8: заголовок группы `later` со счётчиком. В референсе не нарисован — по образцу «Сейчас», ⏳ Q37.
+  /// S8 план устарел (D73): плашка над резюме, текст — как на S3 (`casesHubStaleBanner`). Дата — последнее изменение дела. Черновик под ⏳ Q55 (AG-0034, D73).
   ///
   /// In ru, this message translates to:
-  /// **'Потом · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}'**
-  String planGroupLater(int count);
+  /// **'Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.'**
+  String planStaleBanner(String date);
 
-  /// S8: заголовок группы `if` со счётчиком (SPEC AG-0015 §3, чек-лист §8).
+  /// S8 план устарел (D73): действие плашки — S5 поверх S8. Черновик под ⏳ Q55 (AG-0034, D73).
   ///
   /// In ru, this message translates to:
-  /// **'Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}'**
-  String planGroupIf(int count);
+  /// **'Обновить план'**
+  String get planStaleBannerAction;
 
-  /// S8-wait: заголовок группы `if` (SPEC AG-0015 §4).
+  /// S8: подсказка о способе подачи внизу экрана (D73) — сжатый текст инструкции клиента «как направлять ходатайства и жалобы», «Способ отправки». Черновик под ⏳ Q55 (AG-0034, D73).
   ///
   /// In ru, this message translates to:
-  /// **'Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} наготове'**
-  String planGroupIfWait(int count);
-
-  /// S8: что делаем в строке-условии группы «ЕСЛИ» — «{что делаем}, N документов» (SPEC AG-0015 §3).
-  ///
-  /// In ru, this message translates to:
-  /// **'{count, plural, =0{{title}} one{{title}, {count} документ} few{{title}, {count} документа} many{{title}, {count} документов} other{{title}, {count} документа}}'**
-  String planConditionOutcome(String title, int count);
+  /// **'Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп — с этой даты срок ответа 16 рабочих дней. Жалобы в ГУФССП и выше — только почтой.'**
+  String get planSubmitHint;
 
   /// S8: пилюля строки документа со статусом `missing`, капс поднимает виджет (SPEC AG-0015 §3.1).
   ///

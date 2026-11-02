@@ -16,6 +16,7 @@ import 'package:plan/domain/usecases/load_plan_use_case.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/presentation/plan_screen.dart';
 import 'package:plan/router/plan_router.dart';
+import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import 'plan_fixture.dart';
@@ -89,6 +90,23 @@ class FakePlanRouter implements PlanRouter {
     documentPlans.add((deadline, planCreatedAt));
 
     return documentChanged;
+  }
+
+  /// Подачи каждой правки по «Пришёл ответ» (D73).
+  final List<Submission> editedSubmissions = <Submission>[];
+
+  /// Что вернёт правка подачи: `true` — сохранили.
+  bool submissionEdited = false;
+
+  @override
+  Future<bool> editSubmission(
+    BuildContext context, {
+    required Submission submission,
+    required CatalogItem item,
+  }) async {
+    editedSubmissions.add(submission);
+
+    return submissionEdited;
   }
 
   /// Название дела каждого открытия «Мои подачи» (AG-0023).
@@ -182,6 +200,7 @@ class PlanHarness {
     Facts? facts,
     DateTime? archivedAt,
     PlanVersionArchive? archive,
+    DateTime? staleSince,
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
@@ -192,6 +211,7 @@ class PlanHarness {
       today: today ?? PlanFixture.today,
       archivedAt: archivedAt,
       archive: archive,
+      staleSince: staleSince,
     ),
   );
 

@@ -35,22 +35,121 @@ void main() {
       expect(find.text('Иванов И. И. · план от 19 сентября'), findsOneWidget);
     });
 
-    testWidgets('слои по порядку: резюме, предупреждения, допущения, шаги', (
+    testWidgets(
+      'слои: резюме, предупреждения, допущения, шаги, подсказка (D73)',
+      (tester) async {
+        await harness.pump(tester, surfaceSize: const Size(402, 2400));
+
+        double top(Finder finder) => tester.getTopLeft(finder).dy;
+        final summary = find.byType(SummaryCard);
+        final warnings = find.text('ПРЕДУПРЕЖДЕНИЯ');
+        final assumptions = find.text('ДОПУЩЕНИЯ');
+        final steps = find.text('ШАГИ · 3');
+        final hint = find.textContaining('Ходатайства отправляйте почтой');
+
+        expect(top(summary), lessThan(top(warnings)));
+        expect(top(warnings), lessThan(top(assumptions)));
+        expect(top(assumptions), lessThan(top(steps)));
+        expect(top(steps), lessThan(top(hint)));
+        // Групп СЕЙЧАС · ПОТОМ · ЕСЛИ нет: шаги «Шаг 1…N» подряд.
+        expect(find.textContaining('СЕЙЧАС'), findsNothing);
+        expect(
+          tester
+              .widgetList<StepCard>(find.byType(StepCard))
+              .map((card) => card.number),
+          [1, 2, 3],
+        );
+      },
+    );
+
+    testWidgets('ветка: плашка условия и «Пришёл ответ» → S9 документа', (
       tester,
     ) async {
-      await harness.pump(tester, surfaceSize: const Size(402, 2000));
+      await harness.pump(tester, surfaceSize: const Size(402, 2400));
 
-      double top(Finder finder) => tester.getTopLeft(finder).dy;
-      final summary = find.byType(SummaryCard);
-      final warnings = find.text('ПРЕДУПРЕЖДЕНИЯ');
-      final assumptions = find.text('ДОПУЩЕНИЯ');
-      final now = find.text('СЕЙЧАС · 2 ШАГА');
-      final conditional = find.text('ЕСЛИ · 1 ШАГ');
+      final branch = tester.widgetList<StepCard>(find.byType(StepCard)).last;
+      expect(branch.condition, 'Пришла отписка или срок истёк');
 
-      expect(top(summary), lessThan(top(warnings)));
-      expect(top(warnings), lessThan(top(assumptions)));
-      expect(top(assumptions), lessThan(top(now)));
-      expect(top(now), lessThan(top(conditional)));
+      await tester.tap(find.text('Пришёл ответ'));
+      await tester.pump();
+
+      expect(harness.router.documents, ['req_ip_status_info']);
+      expect(harness.router.editedSubmissions, isEmpty);
+    });
+
+    testWidgets(
+      '«Пришёл ответ» при подаче — её правка, сохранили — перечитать',
+      (tester) async {
+        final sent = Submission(
+          id: 'sub-1',
+          templateId: 'req_ip_status_info',
+          submittedAt: DateTime(2026, 9, 21),
+          channel: SubmissionChannel.post,
+        );
+        harness
+          ..whenOutcome(
+            PlanHarness.ready(
+              PlanFixture.withDocuments(),
+              facts: Facts(submissions: [sent]),
+            ),
+          )
+          ..router.submissionEdited = true;
+        await harness.pump(tester, surfaceSize: const Size(402, 2400));
+        clearInteractions(harness.loadPlan);
+
+        await tester.tap(find.text('Пришёл ответ'));
+        await tester.pumpAndSettle();
+
+        expect(harness.router.editedSubmissions, [sent]);
+        verify(() => harness.loadPlan(any())).called(1);
+      },
+    );
+
+    testWidgets('план устарел — плашка, «Обновить план» → S5 (D73)', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withDocuments(),
+          staleSince: DateTime(2026, 9, 25, 12),
+        ),
+      );
+      await harness.pump(tester, surfaceSize: const Size(402, 2400));
+
+      expect(
+        find.text(
+          'Факты изменились 25 сентября — план собран до этого. '
+          'Пересобрать займёт около 20 секунд.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Обновить план'));
+      await tester.pump();
+
+      expect(harness.router.situations, [(PlanFixture.caseTitle, null)]);
+    });
+
+    testWidgets('старый план без wait и condition — без бейджей и плашек', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withDocuments(
+            steps: [
+              PlanFixture.step(n: 1, title: 'Первый'),
+              PlanFixture.step(n: 2, title: 'Второй'),
+            ],
+          ),
+        ),
+      );
+      await harness.pump(tester);
+
+      final cards = tester.widgetList<StepCard>(find.byType(StepCard));
+      expect(cards.map((card) => card.condition), [null, null]);
+      expect(cards.map((card) => card.badge), [null, null]);
+      expect(find.text('Пришёл ответ'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('метрики: шагов, документов, срока нет — «—»', (tester) async {
@@ -73,13 +172,7 @@ void main() {
 
       expect(find.byIcon(AlgIcons.checkCircle), findsNWidgets(2));
       expect(find.text('НУЖНЫ ДАННЫЕ'), findsOneWidget);
-      expect(
-        find.text(
-          'Пришла отписка или срок истёк → жалоба начальнику ОСП, 1 документ',
-          findRichText: true,
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('жалоба начальнику ОСП'), findsOneWidget);
       expect(
         find.text('16 раб. дней с вручения', findRichText: true),
         findsNothing,
@@ -508,16 +601,13 @@ void main() {
       expect(strip.items.last.label, 'срок ответа');
     });
 
-    testWidgets('группы «без документов» и «наготове», строка на тинте', (
-      tester,
-    ) async {
+    testWidgets('шаги подряд, ветка — с плашкой условия (D73)', (tester) async {
       await harness.pump(tester, surfaceSize: const Size(402, 1400));
 
-      expect(find.text('СЕЙЧАС · 2 ШАГА БЕЗ ДОКУМЕНТОВ'), findsOneWidget);
-      expect(find.text('ЕСЛИ · 1 ШАГ НАГОТОВЕ'), findsOneWidget);
+      expect(find.text('ШАГИ · 3'), findsOneWidget);
       expect(
-        tester.widget<ConditionRow>(find.byType(ConditionRow)).onTint,
-        isTrue,
+        tester.widgetList<StepCard>(find.byType(StepCard)).last.condition,
+        'Пришла отписка или срок истёк',
       );
     });
 
@@ -673,7 +763,7 @@ void main() {
           nearestDeadline: data.nearestDeadline,
           warnings: data.warnings,
           assumptions: data.assumptions,
-          groups: data.groups,
+          steps: data.steps,
           hasDocuments: data.hasDocuments,
           submissionsEntry: entry,
         ),

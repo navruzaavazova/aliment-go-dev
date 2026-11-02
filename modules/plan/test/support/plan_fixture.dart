@@ -171,11 +171,14 @@ abstract final class PlanFixture {
   );
 
   /// Дело: подача базового запроса вручена 18 сентября 2026.
-  static Case caseEntity({List<Submission>? submissions}) => Case(
+  static Case caseEntity({
+    List<Submission>? submissions,
+    PlanStatus planStatus = PlanStatus.actual,
+  }) => Case(
     id: caseId,
     title: caseTitle,
     status: CaseStatus.active,
-    planStatus: PlanStatus.actual,
+    planStatus: planStatus,
     createdAt: DateTime.utc(2026, 9),
     updatedAt: createdAt,
     facts: Facts(

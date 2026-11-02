@@ -8,17 +8,17 @@ void main() {
   const f = DownloadFixture.doc;
 
   group('fromPlan', () {
-    test('«сейчас» и «потом» в порядке плана, «если» не входит', () {
+    test('шаги без условия в порядке плана, ветки не входят (D73)', () {
       final bundle = DownloadBundle.fromPlan(
         DownloadFixture.data([
-          DownloadFixture.group(PlanGroupKind.now, [
+          DownloadFixture.steps([
             [f('a'), f('b')],
             [f('c')],
           ]),
-          DownloadFixture.group(PlanGroupKind.later, [
+          DownloadFixture.steps([
             [f('d')],
           ]),
-          DownloadFixture.group(PlanGroupKind.conditional, [
+          DownloadFixture.steps(branch: true, [
             [f('e')],
           ]),
         ]),
@@ -32,10 +32,10 @@ void main() {
     test('повтор документа в другом шаге — один раз, на первом месте', () {
       final bundle = DownloadBundle.fromPlan(
         DownloadFixture.data([
-          DownloadFixture.group(PlanGroupKind.now, [
+          DownloadFixture.steps([
             [f('a'), f('b')],
           ]),
-          DownloadFixture.group(PlanGroupKind.later, [
+          DownloadFixture.steps([
             [f('b'), f('c'), f('a')],
           ]),
         ]),
@@ -48,7 +48,7 @@ void main() {
     test('«нужны данные» — в M, не в N; без шаблона — нигде', () {
       final bundle = DownloadBundle.fromPlan(
         DownloadFixture.data([
-          DownloadFixture.group(PlanGroupKind.now, [
+          DownloadFixture.steps([
             [
               f('a'),
               f('b', status: PlanDocumentStatus.missing),
@@ -68,10 +68,10 @@ void main() {
     test('готовых нет — hasReady false', () {
       final bundle = DownloadBundle.fromPlan(
         DownloadFixture.data([
-          DownloadFixture.group(PlanGroupKind.now, [
+          DownloadFixture.steps([
             [f('a', status: PlanDocumentStatus.missing)],
           ]),
-          DownloadFixture.group(PlanGroupKind.conditional, [
+          DownloadFixture.steps(branch: true, [
             [f('b')],
           ]),
         ]),
@@ -108,7 +108,7 @@ void main() {
   test('поданный — в архиве, как готовый (AG-0022)', () {
     final bundle = DownloadBundle.fromPlan(
       DownloadFixture.data([
-        DownloadFixture.group(PlanGroupKind.now, [
+        DownloadFixture.steps([
           [f('a', status: PlanDocumentStatus.submitted), f('b')],
         ]),
       ]),

@@ -77,6 +77,20 @@ void main() {
   AppFailure failure(Result<AppFailure, PlanOutcome> result) =>
       result.fold(onSuccess: (o) => fail('$o'), onFailure: (f) => f);
 
+  test(
+    'план устарел у дела — staleSince = последнее изменение (D73)',
+    () async {
+      whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
+      final stale = PlanFixture.caseEntity(planStatus: PlanStatus.stale);
+      when(() => cases.getCase(caseId: any(named: 'caseId')))
+          .thenAnswer((_) async => stale);
+
+      final outcome = success(await useCase(target));
+
+      expect((outcome as PlanReady).data.staleSince, stale.updatedAt);
+    },
+  );
+
   test('ready — план собран, каталог — по документам плана и шагов', () async {
     whenTurn(ReadyTurnResult(PlanFixture.withDocuments()));
 
@@ -85,7 +99,8 @@ void main() {
     expect(outcome, isA<PlanReady>());
     final data = (outcome as PlanReady).data;
     expect(data.caseTitle, PlanFixture.caseTitle);
-    expect(data.groups, hasLength(2));
+    expect(data.steps, hasLength(3));
+    expect(data.staleSince, isNull);
     verify(
       () => catalog.get(
         ensureIds: {...PlanFixture.baseDocuments, 'complaint_osp_head'},
@@ -260,8 +275,7 @@ void main() {
       expect(data.submissionsEntry, isNull);
       expect(data.archivedAt, isNull);
       expect(
-        data.groups
-            .expand((group) => group.steps)
+        data.steps
             .expand((step) => step.documents)
             .map((document) => document.status)
             .toSet(),

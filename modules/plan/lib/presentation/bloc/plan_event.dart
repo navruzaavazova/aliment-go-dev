@@ -15,7 +15,17 @@ final class PlanRefreshRequested extends PlanEvent {
   const PlanRefreshRequested();
 }
 
-/// Строка «Мои подачи» над шагами (AG-0023).
+/// «Пришёл ответ» у шага-ветки (D73).
+final class PlanReplyArrivedTapped extends PlanEvent {
+  const PlanReplyArrivedTapped(this.target);
+
+  final PlanReplyTarget target;
+
+  @override
+  List<Object?> get props => [target];
+}
+
+/// Строка «Мои подачи» под шагами (AG-0023, D73).
 final class PlanSubmissionsTapped extends PlanEvent {
   const PlanSubmissionsTapped();
 }

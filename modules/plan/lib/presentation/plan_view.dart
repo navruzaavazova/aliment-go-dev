@@ -11,11 +11,13 @@ import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/router/plan_router.dart';
+import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S8 (SPEC AG-0015): план с документами, план без документов (S8-wait)
-/// и `stop` (S8-stop). Слои плана — резюме, предупреждения, допущения,
-/// группы шагов; пустой слой не рисуется вместе с заголовком.
+/// и `stop` (S8-stop). Слои плана — плашка «план устарел», резюме,
+/// предупреждения, допущения, шаги «Шаг 1…N» подряд, подсказка о способе
+/// подачи, «Мои подачи» (D73); пустой слой не рисуется вместе с заголовком.
 ///
 /// Загрузка — скелет плана; ошибка — как S6-err (⏳ Q34). Системная «назад» —
 /// к делу, как «Назад» в шапке: на S6 и S7 закончившегося хода не возвращаются.
@@ -51,6 +53,8 @@ class _PlanViewState extends State<PlanView>
         router.openCurrentPlan(context, turnId: turnId);
       case final PlanOpenDocumentCommand open:
         unawaited(_openDocument(context, open));
+      case PlanOpenSubmissionEditCommand(:final submission, :final item):
+        unawaited(_editSubmission(context, submission, item));
       case PlanOpenSubmissionsCommand(:final caseTitle):
         unawaited(_openSubmissions(context, caseTitle));
       case PlanEditSituationCommand(
@@ -88,6 +92,21 @@ class _PlanViewState extends State<PlanView>
       stepTitle: open.stepTitle,
       deadline: open.deadline,
       planCreatedAt: open.planCreatedAt,
+    );
+    if (mounted && changed) add(const PlanRefreshRequested());
+  }
+
+  /// «Пришёл ответ» при поданном документе — правка подачи (D73). Сохранили
+  /// ответ — план перечитывается: отписка делает его устаревшим (D63).
+  Future<void> _editSubmission(
+    BuildContext context,
+    Submission submission,
+    CatalogItem item,
+  ) async {
+    final changed = await widget.router.editSubmission(
+      context,
+      submission: submission,
+      item: item,
     );
     if (mounted && changed) add(const PlanRefreshRequested());
   }
@@ -300,7 +319,7 @@ class _PlanContent extends StatelessWidget {
   /// Что сейчас скачивается; `null` — ничего.
   final PlanDownloadTarget? download;
 
-  /// В комплекте «сейчас» и «потом» есть готовые — «Скачать все» видна.
+  /// В комплекте шагов без условия есть готовые — «Скачать все» видна.
   final bool hasReady;
   final GlobalKey actionsKey;
   final ValueChanged<PlanEvent> onEvent;
@@ -364,6 +383,19 @@ class _PlanContent extends StatelessWidget {
                       ),
                     ),
                   ),
+                // План устарел (D73): как на S3 — «Обновить план» → S5.
+                if (data.staleSince case final staleSince? when !isReadOnly)
+                  InfoBanner(
+                    icon: AlgIcons.info,
+                    text: locale.planStaleBanner(
+                      AppDateFormat.dayMonth(
+                        staleSince.toLocal(),
+                        Localizations.localeOf(context),
+                      ),
+                    ),
+                    actionLabel: locale.planStaleBannerAction,
+                    onAction: () => onEvent(const PlanSituationChangedTapped()),
+                  ),
                 _Summary(data: data),
                 if (data.warnings.isNotEmpty) ...<Widget>[
                   SectionCaps(title: locale.planWarningsTitle),
@@ -385,24 +417,32 @@ class _PlanContent extends StatelessWidget {
                                 onEvent(PlanAssumptionWrongTapped(assumption)),
                     ),
                 ],
+                if (data.steps.isNotEmpty) ...<Widget>[
+                  SectionCaps(
+                    title: locale.planStepsCaps,
+                    count: data.steps.length,
+                  ),
+                  for (final step in data.steps)
+                    _Step(
+                      step: step,
+                      isReadOnly: isReadOnly,
+                      download: download,
+                      onEvent: onEvent,
+                    ),
+                ],
+                // Способ подачи — один на весь план (D73); в архиве
+                // подавать нечего.
+                if (archive == null)
+                  InfoBanner(
+                    icon: AlgIcons.info,
+                    tone: BannerTone.surface,
+                    text: locale.planSubmitHint,
+                  ),
                 if (data.submissionsEntry case final entry?)
                   _SubmissionsEntry(
                     entry: entry,
                     onTap: () => onEvent(const PlanSubmissionsTapped()),
                   ),
-                for (final group in data.groups) ...<Widget>[
-                  SectionCaps(
-                    title: _groupTitle(context, group, data.hasDocuments),
-                  ),
-                  for (final step in group.steps)
-                    _Step(
-                      step: step,
-                      group: group.kind,
-                      hasDocuments: data.hasDocuments,
-                      download: download,
-                      onEvent: onEvent,
-                    ),
-                ],
               ].divider(const SizedBox(height: AlgLayout.screenGap)),
             ),
           ),
@@ -442,27 +482,6 @@ class _PlanContent extends StatelessWidget {
       PlanAlgorithm.search => locale.planAlgorithmSearch,
       PlanAlgorithm.reopen => locale.planAlgorithmReopen,
       PlanAlgorithm.unknown => null,
-    };
-  }
-
-  static String _groupTitle(
-    BuildContext context,
-    PlanStepGroup group,
-    bool hasDocuments,
-  ) {
-    final locale = context.locale;
-    final count = group.steps.length;
-
-    return switch (group.kind) {
-      PlanGroupKind.now =>
-        hasDocuments
-            ? locale.planGroupNow(count)
-            : locale.planGroupNowWait(count),
-      PlanGroupKind.later => locale.planGroupLater(count),
-      PlanGroupKind.conditional =>
-        hasDocuments
-            ? locale.planGroupIf(count)
-            : locale.planGroupIfWait(count),
     };
   }
 }
@@ -509,36 +528,30 @@ class _Summary extends StatelessWidget {
   }
 }
 
-/// Шаг: карточка или, в группе «ЕСЛИ», строка-условие.
+/// Шаг «Шаг N»: `wait` — с бейджем срока, ветка — с плашкой условия
+/// и «Пришёл ответ» (D73). План без `wait` и `condition` — те же карточки
+/// без бейджей и плашек.
 class _Step extends StatelessWidget {
   const _Step({
     required this.step,
-    required this.group,
-    required this.hasDocuments,
+    required this.isReadOnly,
     required this.download,
     required this.onEvent,
   });
 
   final PlanStepItem step;
-  final PlanGroupKind group;
-  final bool hasDocuments;
+
+  /// Завершённое дело или прежняя версия — без «Пришёл ответ».
+  final bool isReadOnly;
   final PlanDownloadTarget? download;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
-    final condition = step.condition;
     final dueDate = step.dueDate;
     final appLocale = Localizations.localeOf(context);
-
-    if (condition != null) {
-      return ConditionRow(
-        condition: condition,
-        outcome: locale.planConditionOutcome(step.title, step.documents.length),
-        onTint: !hasDocuments,
-      );
-    }
+    final replyTarget = isReadOnly ? null : step.replyTarget;
 
     final deadline = step.showsWaitBadge ? null : _deadlineText(context);
     final captionLines = <String>[
@@ -558,11 +571,15 @@ class _Step extends StatelessWidget {
               ),
             )
           : null,
-      isMuted: group == PlanGroupKind.later,
+      condition: step.condition,
       documents: <Widget>[
         for (final document in step.documents)
           _Document(document: document, download: download, onEvent: onEvent),
       ],
+      actionLabel: replyTarget == null ? null : locale.planReplyArrived,
+      onAction: replyTarget == null
+          ? null
+          : () => onEvent(PlanReplyArrivedTapped(replyTarget)),
     );
   }
 

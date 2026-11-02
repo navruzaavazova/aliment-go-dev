@@ -6,12 +6,14 @@ import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/download_bundle.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
+import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
 import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
 import 'package:plan/presentation/bloc/plan_download_target.dart';
+import 'package:reference/reference.dart';
 
 export 'package:plan/presentation/bloc/plan_download_target.dart';
 
@@ -47,6 +49,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanBackTapped>(_onBackTapped);
     on<PlanToCurrentTapped>(_onToCurrentTapped);
     on<PlanDocumentTapped>(_onDocumentTapped);
+    on<PlanReplyArrivedTapped>(_onReplyArrivedTapped);
     on<PlanSituationChangedTapped>(_onSituationChangedTapped);
     on<PlanAssumptionWrongTapped>(_onAssumptionWrongTapped);
     on<PlanEditAnswerTapped>(_onEditAnswerTapped);
@@ -136,12 +139,33 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
   void _onDocumentTapped(PlanDocumentTapped event, Emitter<PlanState> emit) =>
       _openDocument(event.templateId);
 
+  /// «Пришёл ответ» (D73): подача есть — её правка, ответ пристава пишется
+  /// в неё; нет — S9 документа, где его отмечают поданным. Вернулись
+  /// с изменениями — план перечитывается, как после S9 (D61).
+  void _onReplyArrivedTapped(
+    PlanReplyArrivedTapped event,
+    Emitter<PlanState> emit,
+  ) {
+    final target = event.target;
+
+    switch (target.submission) {
+      case final submission?:
+        addUiCommand(
+          PlanOpenSubmissionEditCommand(
+            submission: submission,
+            item: target.item,
+          ),
+        );
+      case null:
+        _openDocument(target.templateId);
+    }
+  }
+
   /// S9 с шагом для подзаголовка и сроком — первым, где документ стоит,
   /// и днём плана (AG-0022). Одна точка для строки документа, тоста
   /// «Открыть» и «Дозаполнить».
   void _openDocument(String templateId) {
-    final step = state.data?.groups
-        .expand((group) => group.steps)
+    final step = state.data?.steps
         .where(
           (step) => step.documents.any((doc) => doc.templateId == templateId),
         )

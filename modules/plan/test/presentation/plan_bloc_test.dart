@@ -320,7 +320,7 @@ void main() {
     final a = DownloadFixture.doc('a', title: 'Жалоба');
     final b = DownloadFixture.doc('b', title: 'Иск');
     final complete = DownloadFixture.data([
-      DownloadFixture.group(PlanGroupKind.now, [
+      DownloadFixture.steps([
         [a, b],
       ]),
     ]);
@@ -407,7 +407,7 @@ void main() {
     test('готовых нет — «Скачать все» ничего не делает', () async {
       final (bloc, commands) = await loaded(
         DownloadFixture.data([
-          DownloadFixture.group(PlanGroupKind.now, [
+          DownloadFixture.steps([
             [DownloadFixture.doc('x', status: PlanDocumentStatus.missing)],
           ]),
         ]),

@@ -49,6 +49,18 @@ final class PlanOpenDocumentCommand extends PlanCommand {
   final DateTime? planCreatedAt;
 }
 
+/// «Пришёл ответ» при поданном документе (D73): правка подачи
+/// [submission] документа [item] в S4.5b поверх S8.
+final class PlanOpenSubmissionEditCommand extends PlanCommand {
+  const PlanOpenSubmissionEditCommand({
+    required this.submission,
+    required this.item,
+  });
+
+  final Submission submission;
+  final CatalogItem item;
+}
+
 /// S5 поверх S8 по делу (D58): «Ситуация изменилась», «Это не так»
 /// ([disputedAssumption]), «Изменить ответ». Прошлого текста нет (D72).
 final class PlanEditSituationCommand extends PlanCommand {

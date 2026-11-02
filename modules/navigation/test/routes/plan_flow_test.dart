@@ -516,6 +516,9 @@ void main() {
       final router = await pumpPlan(tester, 'turn-ready');
 
       expect(find.text('1 ждёт ответа · ближайший 12 октября'), findsOneWidget);
+      // Строка — внизу S8, под шагами (D73).
+      await tester.ensureVisible(find.text('Мои подачи'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Мои подачи'));
       await frames(tester);
 
@@ -554,6 +557,9 @@ void main() {
     ) async {
       seedSubmission();
       final router = await pumpPlan(tester, 'turn-ready');
+      // Строка — внизу S8, под шагами (D73).
+      await tester.ensureVisible(find.text('Мои подачи'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Мои подачи'));
       await frames(tester);
 

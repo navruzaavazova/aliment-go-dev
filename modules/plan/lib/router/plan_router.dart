@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/widgets.dart';
+import 'package:reference/reference.dart';
 
 /// Выходы с S8.
 abstract interface class PlanRouter {
@@ -36,6 +37,15 @@ abstract interface class PlanRouter {
     String? stepTitle,
     Deadline? deadline,
     DateTime? planCreatedAt,
+  });
+
+  /// «Пришёл ответ» у шага-ветки (D73): правка подачи [submission] документа
+  /// [item] в S4.5b поверх S8 — ответ пристава. `true` — сохранили или
+  /// удалили: план перечитать, отписка делает его устаревшим (D63).
+  Future<bool> editSubmission(
+    BuildContext context, {
+    required Submission submission,
+    required CatalogItem item,
   });
 
   /// «Мои подачи» поверх S8 (AG-0023); [caseTitle] — подзаголовок шапки,

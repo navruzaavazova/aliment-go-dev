@@ -84,13 +84,6 @@
       "title": {"type": "String"}
     }
   },
-  "kitConditionOutcome": " → {outcome}",
-  "@kitConditionOutcome": {
-    "description": "ConditionRow (S8, группа «ЕСЛИ»): хвост строки после жирного условия — «**{условие}** → {что делаем}, N документов» (SPEC AG-0015 §3).",
-    "placeholders": {
-      "outcome": {"type": "String"}
-    }
-  },
   "kitQuestionTitle": "{number} · {question}",
   "@kitQuestionTitle": {
     "description": "QuestionCard (S7): заголовок карточки — номер вопроса в раунде и формулировка из банка вопросов (SPEC AG-0011 §6).",
@@ -1943,48 +1936,30 @@
   "@planAssumptionWrong": {
     "description": "S8: действие у допущения. Поведение — AG-0017, пока заглушка."
   },
-  "planGroupNow": "Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
-  "@planGroupNow": {
-    "description": "S8: заголовок группы шагов `now` со счётчиком (SPEC AG-0015 §3, чек-лист §8).",
+  "planStepsCaps": "Шаги",
+  "@planStepsCaps": {
+    "description": "S8: капс над шагами «Шаг 1…N», счётчик добавляет SectionCaps; групп СЕЙЧАС · ПОТОМ · ЕСЛИ нет (D73). Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "planReplyArrived": "Пришёл ответ",
+  "@planReplyArrived": {
+    "description": "S8: кнопка у шага-ветки — правка подачи документа шага `depends_on_step` (S4.5b) или S9 для отметки (отзыв клиента 02.11). Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "planStaleBanner": "Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.",
+  "@planStaleBanner": {
+    "description": "S8 план устарел (D73): плашка над резюме, текст — как на S3 (`casesHubStaleBanner`). Дата — последнее изменение дела. Черновик под ⏳ Q55 (AG-0034, D73).",
     "placeholders": {
-      "count": {"type": "int"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-  "planGroupNowWait": "Сейчас · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} без документов",
-  "@planGroupNowWait": {
-    "description": "S8-wait: заголовок группы `now` (референс AG-0015).",
-    "placeholders": {
-      "count": {"type": "int"}
-    }
+  "planStaleBannerAction": "Обновить план",
+  "@planStaleBannerAction": {
+    "description": "S8 план устарел (D73): действие плашки — S5 поверх S8. Черновик под ⏳ Q55 (AG-0034, D73)."
   },
-  "planGroupLater": "Потом · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
-  "@planGroupLater": {
-    "description": "S8: заголовок группы `later` со счётчиком. В референсе не нарисован — по образцу «Сейчас», ⏳ Q37.",
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "planGroupIf": "Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
-  "@planGroupIf": {
-    "description": "S8: заголовок группы `if` со счётчиком (SPEC AG-0015 §3, чек-лист §8).",
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "planGroupIfWait": "Если · {count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}} наготове",
-  "@planGroupIfWait": {
-    "description": "S8-wait: заголовок группы `if` (SPEC AG-0015 §4).",
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "planConditionOutcome": "{count, plural, =0{{title}} one{{title}, {count} документ} few{{title}, {count} документа} many{{title}, {count} документов} other{{title}, {count} документа}}",
-  "@planConditionOutcome": {
-    "description": "S8: что делаем в строке-условии группы «ЕСЛИ» — «{что делаем}, N документов» (SPEC AG-0015 §3).",
-    "placeholders": {
-      "title": {"type": "String"},
-      "count": {"type": "int"}
-    }
+  "planSubmitHint": "Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп — с этой даты срок ответа 16 рабочих дней. Жалобы в ГУФССП и выше — только почтой.",
+  "@planSubmitHint": {
+    "description": "S8: подсказка о способе подачи внизу экрана (D73) — сжатый текст инструкции клиента «как направлять ходатайства и жалобы», «Способ отправки». Черновик под ⏳ Q55 (AG-0034, D73)."
   },
   "planDocMissing": "Нужны данные",
   "@planDocMissing": {

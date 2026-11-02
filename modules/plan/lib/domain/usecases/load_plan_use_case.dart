@@ -78,6 +78,10 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
             today: _clock.today(),
             submissionsEntry: SubmissionsEntry.of(caseEntity),
             archivedAt: _archivedAt(caseEntity),
+            // Отписка по подаче (D63) или правка фактов после плана.
+            staleSince: plan.stale || caseEntity.planStatus == PlanStatus.stale
+                ? caseEntity.updatedAt
+                : null,
           ),
         );
       case StopTurnResult(:final reason):

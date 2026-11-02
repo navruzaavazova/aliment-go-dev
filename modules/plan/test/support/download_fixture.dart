@@ -1,7 +1,8 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 
-/// Готовые данные S8 для скачивания (AG-0017): группы со строками документов.
+/// Готовые данные S8 для скачивания (AG-0017): шаги со строками документов;
+/// шаги-ветки (D73) — с условием.
 abstract final class DownloadFixture {
   static PlanDocumentItem doc(
     String templateId, {
@@ -13,23 +14,24 @@ abstract final class DownloadFixture {
     status: status,
   );
 
-  static PlanStepGroup group(
-    PlanGroupKind kind,
-    List<List<PlanDocumentItem>> steps,
-  ) => PlanStepGroup(
-    kind: kind,
-    steps: [
-      for (final (i, documents) in steps.indexed)
-        PlanStepItem(
-          number: i + 1,
-          title: 'Шаг',
-          body: 'Что делать',
-          documents: documents,
-        ),
-    ],
-  );
+  /// Шаги с документами; [branch] — шаги с условием, в «Скачать все»
+  /// не входят.
+  static List<PlanStepItem> steps(
+    List<List<PlanDocumentItem>> steps, {
+    bool branch = false,
+  }) => [
+    for (final (i, documents) in steps.indexed)
+      PlanStepItem(
+        number: i + 1,
+        title: 'Шаг',
+        body: 'Что делать',
+        documents: documents,
+        condition: branch ? 'Пришла отписка' : null,
+      ),
+  ];
 
-  static PlanScreenData data(List<PlanStepGroup> groups) => PlanScreenData(
+  /// План из частей шагов подряд.
+  static PlanScreenData data(List<List<PlanStepItem>> parts) => PlanScreenData(
     algorithm: PlanAlgorithm.base,
     caseTitle: 'Иванов И. И.',
     createdAt: DateTime.utc(2026, 9, 19, 10),
@@ -39,7 +41,7 @@ abstract final class DownloadFixture {
     nearestDeadline: null,
     warnings: const [],
     assumptions: const [],
-    groups: groups,
+    steps: [for (final part in parts) ...part],
     hasDocuments: true,
   );
 }

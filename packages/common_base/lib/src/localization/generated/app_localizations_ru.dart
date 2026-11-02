@@ -68,11 +68,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String kitConditionOutcome(String outcome) {
-    return ' → $outcome';
-  }
-
-  @override
   String kitQuestionTitle(int number, String question) {
     return '$number · $question';
   }
@@ -1551,83 +1546,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planAssumptionWrong => 'Это не так';
 
   @override
-  String planGroupNow(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Сейчас · $_temp0';
+  String get planStepsCaps => 'Шаги';
+
+  @override
+  String get planReplyArrived => 'Пришёл ответ';
+
+  @override
+  String planStaleBanner(String date) {
+    return 'Факты изменились $date — план собран до этого. Пересобрать займёт около 20 секунд.';
   }
 
   @override
-  String planGroupNowWait(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Сейчас · $_temp0 без документов';
-  }
+  String get planStaleBannerAction => 'Обновить план';
 
   @override
-  String planGroupLater(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Потом · $_temp0';
-  }
-
-  @override
-  String planGroupIf(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Если · $_temp0';
-  }
-
-  @override
-  String planGroupIfWait(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count шага',
-      many: '$count шагов',
-      few: '$count шага',
-      one: '$count шаг',
-    );
-    return 'Если · $_temp0 наготове';
-  }
-
-  @override
-  String planConditionOutcome(String title, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$title, $count документа',
-      many: '$title, $count документов',
-      few: '$title, $count документа',
-      one: '$title, $count документ',
-      zero: '$title',
-    );
-    return '$_temp0';
-  }
+  String get planSubmitHint =>
+      'Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп — с этой даты срок ответа 16 рабочих дней. Жалобы в ГУФССП и выше — только почтой.';
 
   @override
   String get planDocMissing => 'Нужны данные';

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:alimony_core/alimony_core.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intake/intake.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:plan/plan.dart';
+import 'package:reference/reference.dart';
 import 'package:situation/situation.dart';
 
 /// Выходы с S8. К делу — со сменой стека на `[список дел, дело]`: на S6
@@ -105,6 +107,26 @@ class PlanRouterImpl implements PlanRouter {
         ),
       ) ??
       false;
+
+  /// «Пришёл ответ» (D73): правка подачи поверх S8, фокус — на ответе.
+  /// Сохранили или удалили — `true`: план перечитать.
+  @override
+  Future<bool> editSubmission(
+    BuildContext context, {
+    required Submission submission,
+    required CatalogItem item,
+  }) async =>
+      await context.router.push<SubmissionFormResult>(
+        SubmissionFormRoute(
+          args: SubmissionFormArgs.editInCase(
+            caseId: caseId,
+            submission: submission,
+            item: item,
+            focus: SubmissionFormFocus.response,
+          ),
+        ),
+      ) !=
+      null;
 
   /// «Мои подачи» поверх S8 (AG-0023); `true` — план перечитать.
   @override
