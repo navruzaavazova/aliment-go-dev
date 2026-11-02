@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:cases/cases.dart';
 import 'package:flutter/widgets.dart';
+import 'package:navigation/router_impls/situation_hints_of.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:situation/situation.dart';
 
@@ -26,14 +29,14 @@ class CaseHubRouterImpl implements CaseHubRouter {
     BuildContext context, {
     required String caseId,
     required String caseTitle,
-    bool showsHints = true,
+    EnforcementStatus? enforcementStatus,
   }) => unawaited(
     context.router.push(
       SituationRoute(
         args: SituationArgs.existing(
           caseId: caseId,
           caseTitle: caseTitle,
-          showsHints: showsHints,
+          hints: situationHintsOf(enforcementStatus),
         ),
       ),
     ),

@@ -46,10 +46,9 @@ class IntakeFlowView extends StatelessWidget {
       case IntakeSubmitStepCommand():
         break;
       case IntakeOpenSituationCommand():
-        final status = context.read<IntakeFlowBloc>().state.enforcementStatus;
         router.openSituation(
           context,
-          showsHints: !(status?.isInactive ?? false),
+          status: context.read<IntakeFlowBloc>().state.enforcementStatus,
         );
       case IntakeLeaveCommand():
         router.close(context);

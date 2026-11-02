@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/presentation/shared/intake_dialogs.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
@@ -15,13 +16,16 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
   int caseGoneShown = 0;
   int leaveCalls = 0;
 
-  /// `showsHints` каждого открытия S5 (D73).
-  final List<bool> situationHints = <bool>[];
+  /// Статус производства каждого открытия S5 (D73).
+  final List<EnforcementStatus?> situationStatuses = <EnforcementStatus?>[];
 
   @override
-  void openSituation(BuildContext context, {required bool showsHints}) {
+  void openSituation(
+    BuildContext context, {
+    required EnforcementStatus? status,
+  }) {
     situationCalls++;
-    situationHints.add(showsHints);
+    situationStatuses.add(status);
   }
 
   @override

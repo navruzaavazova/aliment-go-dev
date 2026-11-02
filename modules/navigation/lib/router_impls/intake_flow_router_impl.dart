@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:alimony_core/alimony_core.dart';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/intake.dart';
+import 'package:navigation/router_impls/situation_hints_of.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:situation/situation.dart';
 
@@ -14,12 +17,16 @@ class IntakeFlowRouterImpl implements IntakeFlowRouter {
   /// Ситуация поверх анкеты: анкета жива, «назад» с ситуации вернёт
   /// на последний шаг.
   @override
-  void openSituation(BuildContext context, {required bool showsHints}) =>
-      unawaited(
-        context.router.push(
-          SituationRoute(args: SituationArgs.pending(showsHints: showsHints)),
-        ),
-      );
+  void openSituation(
+    BuildContext context, {
+    required EnforcementStatus? status,
+  }) => unawaited(
+    context.router.push(
+      SituationRoute(
+        args: SituationArgs.pending(hints: situationHintsOf(status)),
+      ),
+    ),
+  );
 
   @override
   void close(BuildContext context) => unawaited(context.router.maybePop());

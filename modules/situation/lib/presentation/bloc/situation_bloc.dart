@@ -50,7 +50,7 @@ class SituationBloc extends BaseBloc<SituationEvent, SituationState>
          SituationState(
            caseId: args.caseId,
            caseTitle: args.caseTitle,
-           availableHints: SituationHint.visible(showsHints: args.showsHints),
+           availableHints: SituationHint.visible(args.hints),
          ),
        ) {
     on<SituationEvent>(_onEvent);

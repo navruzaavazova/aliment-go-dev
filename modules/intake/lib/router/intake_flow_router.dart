@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/presentation/submission_form/submission_form_args.dart';
 
@@ -8,8 +9,12 @@ import 'package:intake/presentation/submission_form/submission_form_args.dart';
 abstract interface class IntakeFlowRouter {
   /// Анкета пройдена: ситуация (S5) поверх анкеты — «назад» с неё вернёт
   /// на последний шаг. Дело из анкеты S5 найдёт или создаст сама (D51).
-  /// [showsHints] `false` — производства нет, S5 без чипс (D73).
-  void openSituation(BuildContext context, {required bool showsHints});
+  /// [status] — статус производства черновика: по нему S5 выбирает чипсы
+  /// (D73).
+  void openSituation(
+    BuildContext context, {
+    required EnforcementStatus? status,
+  });
 
   /// «Назад» с S4.1 — закрыть анкету молча, черновик уже сохранён
   /// (SPEC §7.5).

@@ -203,19 +203,19 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     final target = switch ((state.data, state.stop)) {
       (final PlanScreenData data, _) => (
         data.caseTitle,
-        data.showsSituationHints,
+        data.enforcementStatus,
       ),
-      (_, final PlanStopped stop) => (stop.caseTitle, stop.showsSituationHints),
+      (_, final PlanStopped stop) => (stop.caseTitle, stop.enforcementStatus),
       _ => null,
     };
     if (target == null) return;
 
-    final (caseTitle, showsHints) = target;
+    final (caseTitle, status) = target;
     addUiCommand(
       PlanEditSituationCommand(
         caseTitle: caseTitle,
         disputedAssumption: disputedAssumption,
-        showsHints: showsHints,
+        enforcementStatus: status,
       ),
     );
   }

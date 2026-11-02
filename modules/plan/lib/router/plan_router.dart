@@ -17,12 +17,13 @@ abstract interface class PlanRouter {
   /// S5 поверх S8 по делу (D58): «Ситуация изменилась» на S8 и S8-wait,
   /// «Это не так» у допущения ([disputedAssumption]), «Изменить ответ»
   /// на S8-stop. Поле — черновик или пустое: прошлого текста нет (D72).
-  /// «Назад» с S5 — на эту S8. [showsHints] `false` — S5 без чипс (D73).
+  /// «Назад» с S5 — на эту S8. [enforcementStatus] — по нему S5 выбирает
+  /// чипсы (D73).
   void editSituation(
     BuildContext context, {
     required String caseTitle,
     String? disputedAssumption,
-    bool showsHints = true,
+    EnforcementStatus? enforcementStatus,
   });
 
   /// S9 — документ [templateId] плана поверх S8; шаг — для подзаголовка

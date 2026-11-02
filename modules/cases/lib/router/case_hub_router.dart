@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/widgets.dart';
 
 /// Выходы с хаба дела S3 (D68). Реализация — в модуле навигации.
@@ -11,13 +12,13 @@ abstract interface class CaseHubRouter {
   });
 
   /// S5 дела: «Ситуация изменилась», «Описать ситуацию», «Обновить план».
-  /// Поле — черновик или пустое: прошлого текста нет (D72). [showsHints]
-  /// `false` — производства нет, S5 без чипс (D73).
+  /// Поле — черновик или пустое: прошлого текста нет (D72).
+  /// [enforcementStatus] — по нему S5 выбирает чипсы (D73).
   void openSituation(
     BuildContext context, {
     required String caseId,
     required String caseTitle,
-    bool showsHints = true,
+    EnforcementStatus? enforcementStatus,
   });
 
   /// Ожидание S6 идущего хода [turnId] — «Смотреть разбор».

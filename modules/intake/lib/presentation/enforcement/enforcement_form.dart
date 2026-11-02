@@ -440,8 +440,10 @@ class EnforcementForm extends Equatable
     ).withStatus(status);
   }
 
-  /// Статус в черновике не меняется: его пишет шаг 1, форма его только
-  /// читает.
+  /// Статус уходит в черновик из формы, но совпадает с черновиком: форма
+  /// приводится к его статусу при открытии шага (`EnforcementBloc`), а без
+  /// выбранного статуса S4.4 не откроется — `IntakeDraft.resumeStep` ведёт
+  /// на шаг 1. Меняет статус только шаг 1.
   @override
   IntakeDraft applyTo(IntakeDraft draft) =>
       draft.copyWith(enforcement: toDraft());

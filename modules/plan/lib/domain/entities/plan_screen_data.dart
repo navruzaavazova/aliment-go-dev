@@ -20,7 +20,7 @@ class PlanScreenData extends Equatable {
     required this.steps,
     required this.hasDocuments,
     this.staleSince,
-    this.showsSituationHints = true,
+    this.enforcementStatus,
     this.submissionsEntry,
     this.archivedAt,
     this.archive,
@@ -60,9 +60,9 @@ class PlanScreenData extends Equatable {
   /// изменение дела. `null` — актуален; у прежней версии всегда `null`.
   final DateTime? staleSince;
 
-  /// Чипсы на S5 с этого плана (D73): `false` — производство
-  /// не возбуждено или окончено, S5 только с полем.
-  final bool showsSituationHints;
+  /// Статус производства дела — по нему S5 с этого плана выбирает чипсы
+  /// (D73).
+  final EnforcementStatus? enforcementStatus;
 
   /// Строка «Мои подачи» под шагами (AG-0023, D73); `null` — подач нет.
   final SubmissionsEntry? submissionsEntry;
@@ -98,7 +98,7 @@ class PlanScreenData extends Equatable {
     steps,
     hasDocuments,
     staleSince,
-    showsSituationHints,
+    enforcementStatus,
     submissionsEntry,
     archivedAt,
     archive,

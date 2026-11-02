@@ -60,13 +60,13 @@ class _PlanViewState extends State<PlanView>
       case PlanEditSituationCommand(
         :final caseTitle,
         :final disputedAssumption,
-        :final showsHints,
+        :final enforcementStatus,
       ):
         router.editSituation(
           context,
           caseTitle: caseTitle,
           disputedAssumption: disputedAssumption,
-          showsHints: showsHints,
+          enforcementStatus: enforcementStatus,
         );
       case PlanFindLawyerCommand():
         router.findLawyer(context);

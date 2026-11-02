@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:cases/domain/case_actions_resolver.dart';
 import 'package:cases/domain/entities/case_action.dart';
@@ -84,8 +85,7 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
               ? CaseHubOpenPlanCommand(stopTurnId)
               : CaseHubOpenSituationCommand(
                   caseTitle: data.title,
-                  showsHints:
-                      !(data.facts.enforcement?.status?.isInactive ?? false),
+                  enforcementStatus: data.facts.enforcement?.status,
                 ),
         );
       case CaseHubBackTapped():

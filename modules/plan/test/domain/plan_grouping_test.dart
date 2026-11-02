@@ -108,6 +108,22 @@ void main() {
       expect(target?.submission, sent);
     });
 
+    test('подача до дня плана — S9: старую подачу не перезаписываем', () {
+      final old = Submission(
+        id: 'sub-old',
+        templateId: 'req_ip_status_info',
+        submittedAt: DateTime(2026, 8, 10),
+        channel: SubmissionChannel.post,
+      );
+      final target = build(
+        PlanFixture.withDocuments(),
+        facts: Facts(submissions: [old]),
+      ).steps.last.replyTarget;
+
+      expect(target?.templateId, 'req_ip_status_info');
+      expect(target?.submission, isNull);
+    });
+
     test('подача без id — как не подавали: S9', () {
       final target = build(
         PlanFixture.withDocuments(),
@@ -157,16 +173,22 @@ void main() {
       expect(data.staleSince, isNull);
     });
 
-    test('чипсы S5: производства нет — без них (D73)', () {
-      expect(build(PlanFixture.withDocuments()).showsSituationHints, isTrue);
+    test('статус производства для чипс S5 — из фактов дела (D73)', () {
       expect(
         build(
           PlanFixture.withDocuments(),
           facts: const Facts(
             enforcement: Enforcement(status: EnforcementStatus.notOpened),
           ),
-        ).showsSituationHints,
-        isFalse,
+        ).enforcementStatus,
+        EnforcementStatus.notOpened,
+      );
+      expect(
+        build(
+          PlanFixture.withDocuments(),
+          facts: const Facts(),
+        ).enforcementStatus,
+        isNull,
       );
     });
 

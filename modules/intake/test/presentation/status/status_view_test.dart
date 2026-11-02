@@ -109,6 +109,16 @@ void main() {
     expect(harness.router.statusChangeAsked, 1);
     expect(harness.stepOf(tester), IntakeStep.status);
     verifyNever(() => harness.mocks.saveStatus(any()));
+    // «Отмена» — выбран прежний «Возбуждено».
+    expect(
+      tester
+          .widget<FilterPill>(find.widgetWithText(FilterPill, 'Возбуждено'))
+          .selected,
+      isTrue,
+    );
+
+    await tester.tap(find.text('Не возбуждено'));
+    await tester.pump();
 
     harness.router.nextStatusChangeAnswer = true;
     await tester.tap(find.text('Дальше'));

@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:cases/di/case_hub_di_module.dart';
 import 'package:cases/di/cases_di_module.dart';
@@ -64,10 +65,7 @@ class FakeCasesRouter implements CasesRouter {
     BuildContext context, {
     required String caseId,
     required String caseTitle,
-    bool showsHints = true,
-  }) => calls.add(
-    showsHints ? 'situation:$caseId' : 'situation:$caseId:no-hints',
-  );
+  }) => calls.add('situation:$caseId');
 
   @override
   void openIntake(BuildContext context) => calls.add('intake');
@@ -95,9 +93,11 @@ class FakeCaseHubRouter implements CaseHubRouter {
     BuildContext context, {
     required String caseId,
     required String caseTitle,
-    bool showsHints = true,
+    EnforcementStatus? enforcementStatus,
   }) => calls.add(
-    showsHints ? 'situation:$caseId' : 'situation:$caseId:no-hints',
+    enforcementStatus == null
+        ? 'situation:$caseId'
+        : 'situation:$caseId:${enforcementStatus.name}',
   );
 
   @override

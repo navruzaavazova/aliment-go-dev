@@ -145,6 +145,9 @@ void main() {
 
     verifyNever(() => mocks.saveStatus(any()));
     expect(session.draft, filled);
+    // Чип и сессия — прежний статус: экран не расходится с черновиком.
+    expect(bloc.state.form.status, EnforcementStatus.active);
+    expect(session.formOf<StatusForm>()?.status, EnforcementStatus.active);
     await bloc.close();
   });
 

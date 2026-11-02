@@ -241,7 +241,9 @@ void main() {
       resendAfter: const Duration(seconds: 42),
     );
 
-    testWidgets('S1.1 → S1.2 → S1.3 → S1.4 → анкета с шага статуса', (tester) async {
+    testWidgets('S1.1 → S1.2 → S1.3 → S1.4 → анкета с шага статуса', (
+      tester,
+    ) async {
       // Гость пошёл во вход с S2 — дальше регистрация.
       stubSession(tokensService, isLive: false);
 

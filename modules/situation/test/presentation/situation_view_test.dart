@@ -78,11 +78,21 @@ void main() {
   testWidgets('производства нет — только поле, без чипс и подписи (D73)', (
     tester,
   ) async {
-    await harness.pump(tester, showsHints: false);
+    await harness.pump(tester, hints: SituationHintSet.none);
 
     expect(find.byType(FilterPill), findsNothing);
     expect(find.text('Добавьте, если подходит'), findsNothing);
     expect(find.text('0 / 2000'), findsOneWidget);
+  });
+
+  testWidgets('статус неизвестен (S2, дело до AG-0034) — все пять чипс', (
+    tester,
+  ) async {
+    await harness.pump(tester, hints: SituationHintSet.all);
+
+    expect(find.byType(FilterPill), findsNWidgets(5));
+    expect(find.text('Не возбуждено'), findsOneWidget);
+    expect(find.text('Производство окончено'), findsOneWidget);
   });
 
   testWidgets('чипса из старого черновика, которой нет на экране, — не в ход', (

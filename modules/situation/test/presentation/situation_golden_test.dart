@@ -38,7 +38,7 @@ void main() {
   });
 
   testWidgets('производства нет — только поле (D73)', (tester) async {
-    await harness.pump(tester, isPending: true, showsHints: false);
+    await harness.pump(tester, isPending: true, hints: SituationHintSet.none);
 
     await expectGolden('no_hints');
   });

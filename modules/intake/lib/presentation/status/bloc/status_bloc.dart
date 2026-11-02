@@ -62,7 +62,11 @@ class StatusBloc extends BaseBloc<StatusEvent, StatusState>
       case StatusSubmittedEvent():
         await _onSubmitted(emit);
       case StatusChangeAnsweredEvent(:final isConfirmed):
-        if (isConfirmed) await _save(emit);
+        if (isConfirmed) {
+          await _save(emit);
+        } else {
+          _restoreSaved(emit);
+        }
     }
   }
 
@@ -84,6 +88,14 @@ class StatusBloc extends BaseBloc<StatusEvent, StatusState>
     }
 
     await _save(emit);
+  }
+
+  /// «Отмена» в диалоге: статус не меняется — чип возвращается к статусу
+  /// черновика, а введённое забывается и в сессии (ревью AG-0034).
+  void _restoreSaved(Emitter<StatusState> emit) {
+    final form = StatusForm.fromDraft(_session.draft);
+    _session.keep(form);
+    emit(StatusState(form: form));
   }
 
   bool _needsConfirm(IntakeDraft draft) {

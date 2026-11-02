@@ -15,13 +15,29 @@ enum SituationHint {
 
   final String phrase;
 
-  /// Чипсы на экране в порядке [values] (D73): [showsHints] `false` — ни
-  /// одной (производство не возбуждено или окончено, только текст);
-  /// `true` — без «Не возбуждено» и «Производство окончено»: статус уже
-  /// спросила анкета. Нумерация в `message` — по отмеченным, как раньше (D49).
-  static List<SituationHint> visible({required bool showsHints}) => showsHints
-      ? values
-            .where((hint) => hint != notInitiated && hint != proceedingsClosed)
-            .toList(growable: false)
-      : const <SituationHint>[];
+  /// Чипсы на экране в порядке [values] для набора [set] (D73). Нумерация
+  /// в `message` — по отмеченным, как раньше (D49).
+  static List<SituationHint> visible(SituationHintSet set) => switch (set) {
+    SituationHintSet.none => const <SituationHint>[],
+    SituationHintSet.withoutStatus =>
+      values
+          .where((hint) => hint != notInitiated && hint != proceedingsClosed)
+          .toList(growable: false),
+    SituationHintSet.all => values,
+  };
+}
+
+/// Какие чипсы показывает S5 (D73). Выбирает вызывающий экран по статусу
+/// производства дела — сама S5 статуса не знает.
+enum SituationHintSet {
+  /// Производства нет (не возбуждено, окончено) — только поле: чипсы
+  /// про действующее дело.
+  none,
+
+  /// «Возбуждено» — без «Не возбуждено» и «Производство окончено»: статус
+  /// известен с шага 1 анкеты.
+  withoutStatus,
+
+  /// Статус неизвестен (дело до AG-0034, «не знаю», S2 без фактов) — все.
+  all,
 }

@@ -9,9 +9,10 @@ import 'package:reference/reference.dart';
 /// - Шаги — подряд по `n`, групп нет (D73, Q37 закрыт): `phase` не читается.
 ///   Шаг с `condition` — ветка: плашка условия при любом `phase`.
 /// - «Пришёл ответ» у ветки — по первому документу из каталога шага
-///   `condition.depends_on_step`; подача по нему (`PlanSubmissions.latest`
-///   с `id`, D63) — её правка, нет — S9. Шага нет, документа нет или
-///   прежняя версия — кнопки нет.
+///   `condition.depends_on_step`; подача по нему не раньше дня плана
+///   (`PlanSubmissions.latestSince` с `id`, как ПОДАНО у строки, D62, D63) —
+///   её правка, нет — S9 «Отметить»: старую подачу ответ этого плана
+///   не перезапишет. Шага нет, документа нет или прежняя версия — кнопки нет.
 /// - «План устарел» — `staleSince` от вызывающего; у прежней версии нет.
 /// - Статус строки: нет шаблона — `noTemplate`; подан не раньше дня плана
 ///   (`PlanSubmissions.latestSince`, D62) — `submitted`; `missing_fields`
@@ -73,7 +74,7 @@ abstract final class PlanGrouping {
       archivedAt: archivedAt,
       archive: archive,
       staleSince: archive == null ? staleSince : null,
-      showsSituationHints: !(facts.enforcement?.status?.isInactive ?? false),
+      enforcementStatus: facts.enforcement?.status,
     );
   }
 
@@ -131,7 +132,11 @@ abstract final class PlanGrouping {
         .firstOrNull;
     if (item == null) return null;
 
-    final submission = PlanSubmissions.latest(facts.submissions, item.id);
+    final submission = PlanSubmissions.latestSince(
+      facts.submissions,
+      item.id,
+      plan.createdAt,
+    );
 
     return PlanReplyTarget(
       item: item,

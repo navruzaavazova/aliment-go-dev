@@ -64,7 +64,7 @@ void main() {
     expect(harness.hubRouter.calls, [
       'plan:case-1:turn-1',
       'plan:case-1:turn-1',
-      'situation:case-1',
+      'situation:case-1:active',
     ]);
   });
 
@@ -226,7 +226,7 @@ void main() {
 
     await tapText(tester, 'Ситуация изменилась');
 
-    expect(harness.hubRouter.calls.last, 'situation:case-1:no-hints');
+    expect(harness.hubRouter.calls.last, 'situation:case-1:closed');
   });
 
   testWidgets('дело не найдено — «К списку дел»', (tester) async {

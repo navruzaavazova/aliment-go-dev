@@ -146,7 +146,7 @@ void main() {
       await tester.tap(find.text('Ситуация изменилась'));
       await tester.pump();
 
-      expect(harness.router.situationHints, [false]);
+      expect(harness.router.situationStatuses, [EnforcementStatus.closed]);
     });
 
     testWidgets('старый план без wait и condition — без бейджей и плашек', (

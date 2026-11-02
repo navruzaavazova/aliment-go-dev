@@ -4,6 +4,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/intake.dart';
+import 'package:navigation/router_impls/situation_hints_of.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:plan/plan.dart';
 import 'package:reference/reference.dart';
@@ -74,7 +75,7 @@ class PlanRouterImpl implements PlanRouter {
     BuildContext context, {
     required String caseTitle,
     String? disputedAssumption,
-    bool showsHints = true,
+    EnforcementStatus? enforcementStatus,
   }) => unawaited(
     context.router.root.push(
       SituationRoute(
@@ -82,7 +83,7 @@ class PlanRouterImpl implements PlanRouter {
           caseId: caseId,
           caseTitle: caseTitle,
           disputedAssumption: disputedAssumption,
-          showsHints: showsHints,
+          hints: situationHintsOf(enforcementStatus),
         ),
       ),
     ),

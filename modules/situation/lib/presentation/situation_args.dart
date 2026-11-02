@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:situation/domain/entities/situation_hint.dart';
 
 /// С чем открывается S5.
 ///
@@ -11,10 +12,10 @@ import 'package:equatable/equatable.dart';
 ///
 /// [caseTitle] — подзаголовок «Дело · …». [disputedAssumption] — допущение
 /// плана, которое человек опровергает: к полю дописывается строка
-/// «Неверно: …». [showsHints] — чипсы ситуации (D73): `false` у дел, где
-/// производства нет, — ставит вызывающий экран, S5 статуса дела не знает.
+/// «Неверно: …». [hints] — набор чипс ситуации (D73): ставит вызывающий
+/// экран по статусу дела, S5 статуса не знает.
 class SituationArgs extends Equatable {
-  const SituationArgs.pending({this.showsHints = true})
+  const SituationArgs.pending({this.hints = SituationHintSet.all})
     : caseId = null,
       caseTitle = null,
       disputedAssumption = null;
@@ -23,13 +24,13 @@ class SituationArgs extends Equatable {
     required String this.caseId,
     required String this.caseTitle,
     this.disputedAssumption,
-    this.showsHints = true,
+    this.hints = SituationHintSet.all,
   });
 
   final String? caseId;
   final String? caseTitle;
   final String? disputedAssumption;
-  final bool showsHints;
+  final SituationHintSet hints;
 
   /// Дело из анкеты, которое ещё может быть не создано.
   bool get isPending => caseId == null;
@@ -39,6 +40,6 @@ class SituationArgs extends Equatable {
     caseId,
     caseTitle,
     disputedAssumption,
-    showsHints,
+    hints,
   ];
 }

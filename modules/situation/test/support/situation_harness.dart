@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:situation/di/situation_di_module.dart';
 import 'package:situation/domain/entities/situation_draft.dart';
+import 'package:situation/domain/entities/situation_hint.dart';
 import 'package:situation/domain/usecases/save_situation_draft_use_case.dart';
 import 'package:situation/presentation/bloc/situation_bloc.dart';
 import 'package:situation/presentation/situation_args.dart';
@@ -109,7 +110,7 @@ class SituationHarness {
     bool isPending = false,
     String caseTitle = caseTitle,
     String? disputedAssumption,
-    bool showsHints = true,
+    SituationHintSet hints = SituationHintSet.withoutStatus,
     double textScale = 1,
     Size surfaceSize = situationSurfaceSize,
     double keyboard = 0,
@@ -140,12 +141,12 @@ class SituationHarness {
         ),
         home: SituationScreen(
           args: isPending
-              ? SituationArgs.pending(showsHints: showsHints)
+              ? SituationArgs.pending(hints: hints)
               : SituationArgs.existing(
                   caseId: caseId,
                   caseTitle: caseTitle,
                   disputedAssumption: disputedAssumption,
-                  showsHints: showsHints,
+                  hints: hints,
                 ),
           router: router,
           module: module,

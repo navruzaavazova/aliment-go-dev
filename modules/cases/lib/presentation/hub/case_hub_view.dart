@@ -41,12 +41,15 @@ class CaseHubView extends StatelessWidget {
     switch (command) {
       case CaseHubOpenPlanCommand(:final turnId):
         router.openPlan(context, caseId: caseId, turnId: turnId);
-      case CaseHubOpenSituationCommand(:final caseTitle, :final showsHints):
+      case CaseHubOpenSituationCommand(
+        :final caseTitle,
+        :final enforcementStatus,
+      ):
         router.openSituation(
           context,
           caseId: caseId,
           caseTitle: caseTitle,
-          showsHints: showsHints,
+          enforcementStatus: enforcementStatus,
         );
       case CaseHubOpenTurnCommand(:final turnId):
         router.openTurn(context, caseId: caseId, turnId: turnId);

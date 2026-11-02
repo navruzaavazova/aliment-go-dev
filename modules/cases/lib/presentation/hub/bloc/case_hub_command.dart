@@ -15,13 +15,13 @@ final class CaseHubOpenPlanCommand extends CaseHubCommand {
 final class CaseHubOpenSituationCommand extends CaseHubCommand {
   const CaseHubOpenSituationCommand({
     required this.caseTitle,
-    this.showsHints = true,
+    this.enforcementStatus,
   });
 
   final String caseTitle;
 
-  /// Чипсы на S5: `false` — производства нет (D73).
-  final bool showsHints;
+  /// Статус производства — чипсы S5 (D73).
+  final EnforcementStatus? enforcementStatus;
 }
 
 /// S6 идущего хода [turnId].
