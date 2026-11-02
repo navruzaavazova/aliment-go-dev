@@ -37,5 +37,6 @@ const _$DeadlineKindEnumMap = {
 const _$DeadlineFromEnumMap = {
   DeadlineFrom.delivery: 'delivery',
   DeadlineFrom.refusal: 'refusal',
+  DeadlineFrom.writReceived: 'writ_received',
   DeadlineFrom.unknown: 'unknown',
 };

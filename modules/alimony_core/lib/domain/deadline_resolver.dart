@@ -14,6 +14,8 @@ import 'package:alimony_core/models/submission.dart';
 ///   по `submitted_at` ([PlanSubmissions.latest]);
 /// - `from: delivery` — от `delivered_at`; `from: refusal` — от `response_at`,
 ///   если ответ — отказ;
+/// - `from: writ_received` — от `enforcement.writ_received_at`, подача
+///   не нужна: срок возбуждения производства (AG-0034, D73);
 /// - дата отсчёта — день 0; `working_days` — N-й рабочий день после неё,
 ///   `calendar_days` — N суток.
 ///
@@ -25,26 +27,12 @@ class DeadlineResolver {
   final WorkingDayCalendar _calendar;
 
   DateTime? resolve(Deadline deadline, Facts facts) {
-    final templateId = deadline.submissionTemplateId;
-    if (templateId == null) return null;
-
-    final submission = PlanSubmissions.latest(facts.submissions, templateId);
-    if (submission == null) return null;
-
-    final start = _startDate(deadline.from, submission);
+    final start = deadline.from == DeadlineFrom.writReceived
+        ? facts.enforcement?.writReceivedAt
+        : _submissionStart(deadline, facts);
     if (start == null) return null;
 
-    return switch (deadline.kind) {
-      DeadlineKind.workingDays => _calendar.addWorkingDays(
-        start,
-        deadline.value,
-      ),
-      DeadlineKind.calendarDays =>
-        deadline.value < 1
-            ? null
-            : _calendar.addCalendarDays(start, deadline.value),
-      DeadlineKind.unknown => null,
-    };
+    return _due(deadline, start);
   }
 
   /// Срок ответа по подаче, врученной [deliveredAt], — подпись под датой
@@ -55,17 +43,26 @@ class DeadlineResolver {
   DateTime? dueAfterDelivery(Deadline deadline, DateTime deliveredAt) {
     if (deadline.from != DeadlineFrom.delivery) return null;
 
-    return switch (deadline.kind) {
-      DeadlineKind.workingDays => _calendar.addWorkingDays(
-        deliveredAt,
-        deadline.value,
-      ),
-      DeadlineKind.calendarDays =>
-        deadline.value < 1
-            ? null
-            : _calendar.addCalendarDays(deliveredAt, deadline.value),
-      DeadlineKind.unknown => null,
-    };
+    return _due(deadline, deliveredAt);
+  }
+
+  DateTime? _due(Deadline deadline, DateTime start) => switch (deadline.kind) {
+    DeadlineKind.workingDays => _calendar.addWorkingDays(start, deadline.value),
+    DeadlineKind.calendarDays =>
+      deadline.value < 1
+          ? null
+          : _calendar.addCalendarDays(start, deadline.value),
+    DeadlineKind.unknown => null,
+  };
+
+  static DateTime? _submissionStart(Deadline deadline, Facts facts) {
+    final templateId = deadline.submissionTemplateId;
+    if (templateId == null) return null;
+
+    final submission = PlanSubmissions.latest(facts.submissions, templateId);
+    if (submission == null) return null;
+
+    return _startDate(deadline.from, submission);
   }
 
   static DateTime? _startDate(DeadlineFrom from, Submission submission) =>
@@ -75,6 +72,6 @@ class DeadlineResolver {
           submission.response == SubmissionResponse.refusal
               ? submission.responseAt
               : null,
-        DeadlineFrom.unknown => null,
+        DeadlineFrom.writReceived || DeadlineFrom.unknown => null,
       };
 }

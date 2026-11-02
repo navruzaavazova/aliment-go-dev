@@ -593,6 +593,7 @@ class _Step extends StatelessWidget {
     return switch (deadline.from) {
       DeadlineFrom.delivery => locale.planDeadlineFromDelivery(amount),
       DeadlineFrom.refusal => locale.planDeadlineFromRefusal(amount),
+      DeadlineFrom.writReceived => locale.planDeadlineFromWritReceived(amount),
       DeadlineFrom.unknown => amount,
     };
   }

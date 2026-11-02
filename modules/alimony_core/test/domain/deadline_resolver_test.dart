@@ -169,6 +169,76 @@ void main() {
       expect(resolver.resolve(unknownKind, facts), isNull);
       expect(resolver.resolve(unknownFrom, facts), isNull);
     });
+    group('from: writ_received (AG-0034, D73)', () {
+      const writReceived = Deadline(
+        kind: DeadlineKind.workingDays,
+        value: 6,
+        from: DeadlineFrom.writReceived,
+      );
+
+      Facts writFacts(DateTime? receivedAt) => Facts(
+        enforcement: Enforcement(
+          status: EnforcementStatus.notOpened,
+          writSent: true,
+          writChannel: SubmissionChannel.inPerson,
+          writReceivedAt: receivedAt,
+        ),
+      );
+
+      test('от writ_received_at — N-й рабочий день, выходные пропускаются', () {
+        // Пт 02.10.2026 → Пн 05.10 … Пт 09.10 — пятый, Пн 12.10 — шестой.
+        expect(
+          resolver.resolve(writReceived, writFacts(DateTime(2026, 10, 2))),
+          DateTime(2026, 10, 12),
+        );
+      });
+
+      test('праздники — по производственному календарю', () {
+        // Пт 30.10.2026: 02, 03, 05, 06, 09, 10.11 — 04.11 праздник.
+        expect(
+          resolver.resolve(writReceived, writFacts(DateTime(2026, 10, 30))),
+          DateTime(2026, 11, 10),
+        );
+      });
+
+      test('нет даты получения или ветки enforcement — null', () {
+        expect(resolver.resolve(writReceived, writFacts(null)), isNull);
+        expect(resolver.resolve(writReceived, const Facts()), isNull);
+      });
+
+      test('submission_template_id и подачи на расчёт не влияют', () {
+        const withTemplate = Deadline(
+          kind: DeadlineKind.workingDays,
+          value: 6,
+          from: DeadlineFrom.writReceived,
+          submissionTemplateId: _templateId,
+        );
+        final facts = Facts(
+          enforcement: Enforcement(
+            writSent: true,
+            writReceivedAt: DateTime(2026, 10, 2),
+          ),
+          submissions: [_submission(deliveredAt: DateTime(2026, 9, 3))],
+        );
+
+        expect(resolver.resolve(withTemplate, facts), DateTime(2026, 10, 12));
+      });
+
+      test('вне календаря — null', () {
+        expect(
+          resolver.resolve(writReceived, writFacts(DateTime(2026, 12, 28))),
+          isNull,
+        );
+      });
+
+      test('dueAfterDelivery — null: отсчёт не от вручения', () {
+        expect(
+          resolver.dueAfterDelivery(writReceived, DateTime(2026, 10, 2)),
+          isNull,
+        );
+      });
+    });
+
     group('DeadlineResolver.dueAfterDelivery', () {
       final delivered = DateTime(2026, 9, 3);
 

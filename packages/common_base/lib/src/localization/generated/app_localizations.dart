@@ -2614,6 +2614,12 @@ abstract class AppLocalizations {
   /// **'{amount} с отказа'**
   String planDeadlineFromRefusal(String amount);
 
+  /// S8: относительный срок возбуждения от получения листа ОСП (`from: writ_received`). Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} с получения листа'**
+  String planDeadlineFromWritReceived(String amount);
+
   /// S8: кнопка липкой панели. Пока заглушка.
   ///
   /// In ru, this message translates to:

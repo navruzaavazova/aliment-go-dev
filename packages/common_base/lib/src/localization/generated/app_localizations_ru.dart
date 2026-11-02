@@ -1596,6 +1596,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String planDeadlineFromWritReceived(String amount) {
+    return '$amount с получения листа';
+  }
+
+  @override
   String get planSituationChanged => 'Ситуация изменилась';
 
   @override

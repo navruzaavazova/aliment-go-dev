@@ -1932,6 +1932,13 @@
       "amount": {"type": "String"}
     }
   },
+  "planDeadlineFromWritReceived": "{amount} с получения листа",
+  "@planDeadlineFromWritReceived": {
+    "description": "S8: относительный срок возбуждения от получения листа ОСП (`from: writ_received`). Черновик под ⏳ Q55 (AG-0034, D73).",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
   "planSituationChanged": "Ситуация изменилась",
   "@planSituationChanged": {
     "description": "S8: кнопка липкой панели. Пока заглушка."
