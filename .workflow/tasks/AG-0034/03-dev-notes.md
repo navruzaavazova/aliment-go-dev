@@ -119,3 +119,33 @@
 - S2 открывает S5 со стандартным набором чипс: статуса дела у `CaseSummary` нет.
 - Правил клиента для веток «Не возбуждено» и «Окончено» в `rules/` нет — план по новым полям корректен только после их переноса (followup со спецблоками). Контракт — `proposed`, ждёт бэкенда.
 - В моке на устройстве `case_id` всегда `…0001`: даты веток и факты S3 видны только с флажком «по умолчанию» на ответах `not-opened` и `closed`.
+
+## Исправления по ревью/тестам (итерация 1)
+
+Коммит `b02101b`. Исправлены все семь пунктов `04-review.md`.
+
+**Важные**
+- **«Отмена» смены статуса** (`intake/lib/presentation/status/bloc/status_bloc.dart`). На `StatusChangeAnsweredEvent(isConfirmed: false)` форма возвращается к `StatusForm.fromDraft(_session.draft)`, кладётся в сессию и показывается (`_restoreSaved`). Тесты: `status_bloc_test` проверяет `state.form.status` и форму в сессии; `status_view_test` — что после «Отмены» выбран прежний чип «Возбуждено».
+- **«Пришёл ответ» и старая подача** (`plan/lib/domain/plan_grouping.dart`). `_replyTarget` берёт `PlanSubmissions.latestSince(…, plan.createdAt)` — так же, как пилюля ПОДАНО у строки (D62). Подача раньше дня плана → S9 «Отметить». Тест «подача до дня плана — S9». D73 дополнен.
+- **Чипсы S5 при неизвестном статусе.** Флаг `bool showsHints` заменён набором `SituationHintSet { none, withoutStatus, all }` в `situation` (`SituationArgs.hints`, `SituationHint.visible(set)`).
+  - Роутеры анкеты (`IntakeFlowRouter.openSituation`), S8 (`PlanRouter.editSituation`, в том числе со стопа) и S3 (`CaseHubRouter.openSituation`) получают `EnforcementStatus?`.
+  - Перевод статуса в набор — `navigation/lib/router_impls/situation_hints_of.dart`: не возбуждено или окончено → `none`, возбуждено → `withoutStatus`, `null` / `unknown` → `all`.
+  - S2 (`CasesRouter`) статус не передаёт → `all`.
+  - В `PlanScreenData` и `PlanStopped` вместо `showsSituationHints` теперь `enforcementStatus`.
+  - Тесты: `situation_hints_of_test`, `SituationHint.visible` для трёх наборов, S5 «статус неизвестен — все пять чипс»; в вызывающих тестах проверяется переданный статус.
+  - D73 и `design-documentation.md` (S5) обновлены.
+
+**Незначительные**
+- `CLAUDE.md`: строка Q37 убрана из «Открытых решений»; в перечне задач — `SituationHintSet`.
+- `intakeStatusChangeText` — общей фразой «Ответы, которые к новому статусу не относятся, сотрутся.»: состав стираемого зависит от перехода. Черновик под Q55, описание в ARB дополнено.
+- `planSubmitHint` — срок привязан к штампу: «…под штамп: срок ответа 16 рабочих дней — со дня штампа. Жалобы в ГУФССП и выше — только почтой.» Сверить при согласовании Q55.
+- `enforcement_form.dart` (`applyTo`): комментарий исправлен — статус уходит из формы, но совпадает с черновиком (форма приводится к нему при открытии шага, без выбранного статуса S4.4 не откроется). Поведение не менялось.
+
+**Снимки, обновлены осознанно:** `status_change_dialog` (новый текст), S8 `plan_ready`, `plan_closed`, `plan_downloading_document`, `plan_stale` (новый текст подсказки). Снимки S5 не изменились: по умолчанию в харнессе набор `withoutStatus` — те же 3 чипса.
+
+**Проверка**
+- `fvm dart run melos run analyze` — exit 0.
+- `fvm dart run melos run test` — все пакеты зелёные, кроме известного дрейфа `auth` −27 и `ui_kit` −19.
+  - `plan` 169, `intake` 743 — после пересъёмки снимков с новыми текстами;
+  - `situation` 122, `cases` 228, `navigation` 122, остальные без изменений.
+- На устройстве — по-прежнему не прогонялось (блокер для тестировщика, сценарии — в разделе «Проверка» выше). Дополнительно проверить: «Отмена» в диалоге смены статуса (чип и шапка — прежние), S5 после S2 и у дела без статуса — пять чипс.
