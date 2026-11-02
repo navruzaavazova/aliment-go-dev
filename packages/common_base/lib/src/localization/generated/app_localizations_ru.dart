@@ -697,6 +697,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запрашивали помесячный расчёт?';
 
   @override
+  String get intakeStatusQuestion => 'Что с исполнительным производством?';
+
+  @override
+  String get intakeStatusExplanation =>
+      'От ответа зависят следующие вопросы анкеты. Не уверены — проверьте дело в базе ФССП по ссылке ниже.';
+
+  @override
   String get intakeStatusTitle => 'Исполнительное производство';
 
   @override

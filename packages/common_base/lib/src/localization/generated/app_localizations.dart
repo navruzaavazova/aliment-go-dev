@@ -1282,6 +1282,18 @@ abstract class AppLocalizations {
   /// **'Запрашивали помесячный расчёт?'**
   String get intakeEnforcementCalcRequestedQuestion;
 
+  /// Шаг статуса: вопрос под иллюстрацией (StepHero). Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'Что с исполнительным производством?'**
+  String get intakeStatusQuestion;
+
+  /// Шаг статуса: пояснение под вопросом. Черновик под ⏳ Q55 (AG-0034, D73).
+  ///
+  /// In ru, this message translates to:
+  /// **'От ответа зависят следующие вопросы анкеты. Не уверены — проверьте дело в базе ФССП по ссылке ниже.'**
+  String get intakeStatusExplanation;
+
   /// Заголовок шага статуса — первый шаг анкеты; название из отзыва клиента 02.11. Черновик под ⏳ Q55 (AG-0034, D73).
   ///
   /// In ru, this message translates to:

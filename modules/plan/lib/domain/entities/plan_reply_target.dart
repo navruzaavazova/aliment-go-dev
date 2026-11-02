@@ -14,7 +14,8 @@ class PlanReplyTarget extends Equatable {
   /// Документ из каталога — первый документ шага, на который пришёл ответ.
   final CatalogItem item;
 
-  /// Последняя подача по документу; `null` — не подавали или подача без `id`.
+  /// Последняя подача по документу не раньше дня плана (`latestSince`, D62);
+  /// `null` — по этому плану не подавали или подача без `id`.
   final Submission? submission;
 
   String get templateId => item.id;

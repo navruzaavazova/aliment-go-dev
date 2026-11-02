@@ -18,10 +18,10 @@ import 'package:intake/presentation/status/status_form.dart';
 import 'package:intake/router/intake_flow_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// Шаг «Исполнительное производство» (D73): три чипа статуса и «Проверить
-/// в базе ФССП» — банк данных исполнительных производств, адрес
-/// из инструкции клиента. Вопрос над чипами не пишем: заголовок шага
-/// и есть вопрос, своих формулировок не сочиняем (⏳ Q55).
+/// Шаг «Исполнительное производство» (D73): по центру экрана — иллюстрация
+/// с вопросом и пояснением (`StepHero`), под ней три чипа статуса
+/// и «Проверить в базе ФССП» — банк данных исполнительных производств, адрес
+/// из инструкции клиента. Вопрос и пояснение — черновики (⏳ Q55).
 class StatusView extends StatefulWidget {
   const StatusView({required this.router, required this.links, super.key});
 
@@ -80,12 +80,18 @@ class _StatusViewState extends State<StatusView>
             isSaving: state.isSaving,
             onSubmit: () => add(const StatusSubmittedEvent()),
             child: IntakeStepBody(
+              isCentered: true,
               children: <Widget>[
+                StepHero(
+                  icon: AlgIcons.gavel,
+                  title: locale.intakeStatusQuestion,
+                  text: locale.intakeStatusExplanation,
+                ),
                 Column(
                   key: _keys.of(StatusField.status),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     IntakeChoiceChips<EnforcementStatus>(
+                      alignment: WrapAlignment.center,
                       options: <(EnforcementStatus, String)>[
                         for (final status in StatusForm.statuses)
                           (status, labelOf(status)),
@@ -96,12 +102,10 @@ class _StatusViewState extends State<StatusView>
                     if (error != null) IntakeBlockError(error),
                   ],
                 ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
+                Center(
                   child: TextLink(
                     label: locale.intakeStatusFsspLink,
                     icon: AlgIcons.openInNew,
-                    textAlign: TextAlign.start,
                     onTap: () => unawaited(widget.links.openFsspDatabase()),
                   ),
                 ),

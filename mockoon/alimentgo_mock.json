@@ -667,7 +667,7 @@
       "responses": [
         {
           "uuid": "a9d1f0c2-0009-4a01-9b21-3f6c1d20b001",
-          "body": "{\n  \"id\": \"0aa00009-0000-4000-8000-000000000001\",\n  \"title\": \"Дело о взыскании алиментов\",\n  \"status\": \"draft\",\n  \"plan_status\": \"none\",\n  \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {{#if (bodyRaw 'facts')}}{{{stringify (bodyRaw 'facts')}}}{{else}}{\"schema_version\": 1}{{/if}},\n  \"submission_tracks\": []\n}",
+          "body": "{{setGlobalVar (concat 'deleted_' '0aa00009-0000-4000-8000-000000000001') ''}}{{setGlobalVar (concat 'archived_' '0aa00009-0000-4000-8000-000000000001') ''}}{{setGlobalVar (concat 'archived_at_' '0aa00009-0000-4000-8000-000000000001') ''}}{{setGlobalVar (concat 'title_' '0aa00009-0000-4000-8000-000000000001') ''}}{{setGlobalVar (concat 'turned_' '0aa00009-0000-4000-8000-000000000001') ''}}{{setGlobalVar 'created_case' 'yes'}}{{setGlobalVar 'created_debtor' (bodyRaw 'facts.debtor.full_name')}}{\n  \"id\": \"0aa00009-0000-4000-8000-000000000001\",\n  \"title\": \"Дело о взыскании алиментов\",\n  \"status\": \"draft\",\n  \"plan_status\": \"none\",\n  \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"facts\": {{#if (bodyRaw 'facts')}}{{{stringify (bodyRaw 'facts')}}}{{else}}{\"schema_version\": 1}{{/if}},\n  \"submission_tracks\": []\n}",
           "latency": 0,
           "statusCode": 201,
           "label": "Дело создано — факты из запроса",
@@ -949,6 +949,25 @@
       "endpoint": "api/v1/cases",
       "responses": [
         {
+          "uuid": "3ca62880-47ef-4290-8296-8ec07c335e58",
+          "body": "{\n  \"items\": [\n    {{#if (eq (getGlobalVar 'created_case') 'yes')}}{{#unless (getGlobalVar (concat 'deleted_' '0aa00009-0000-4000-8000-000000000001'))}}\n    {\n      \"id\": \"0aa00009-0000-4000-8000-000000000001\",\n      \"title\": \"Дело о взыскании алиментов\",\n      \"custom_title\": {{#if (getGlobalVar (concat 'title_' '0aa00009-0000-4000-8000-000000000001'))}}\"{{getGlobalVar (concat 'title_' '0aa00009-0000-4000-8000-000000000001')}}\"{{else}}null{{/if}},\n      \"status\": {{#if (eq (getGlobalVar (concat 'archived_' '0aa00009-0000-4000-8000-000000000001')) 'yes')}}\"archived\"{{else if (eq (getGlobalVar (concat 'turned_' '0aa00009-0000-4000-8000-000000000001')) 'yes')}}\"active\"{{else}}\"draft\"{{/if}},\n      \"archived_at\": {{#if (eq (getGlobalVar (concat 'archived_' '0aa00009-0000-4000-8000-000000000001')) 'yes')}}\"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"{{else}}null{{/if}},\n      \"plan_status\": {{#if (eq (getGlobalVar (concat 'turned_' '0aa00009-0000-4000-8000-000000000001')) 'yes')}}\"actual\"{{else}}\"none\"{{/if}},\n      \"active_turn_id\": null,\n      \"next_action\": null,\n      \"digest\": {\n        \"debtor_short_name\": {{#if (getGlobalVar 'created_debtor')}}\"{{getGlobalVar 'created_debtor'}}\"{{else}}null{{/if}},\n        \"submissions\": 0,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },{{/unless}}{{/if}}\n    {\n      \"id\": \"waiting\",\n      \"title\": \"Ждём ответа пристава\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": null,\n      \"digest\": {\n        \"debtor_short_name\": \"Петров К. И.\",\n        \"submissions\": 3,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 2\n        },\n        \"nearest_reply\": {\n          \"submission_id\": \"sub-wait\",\n          \"due_at\": \"{{dateTimeShift date=(now) days=10 format='yyyy-MM-dd'}}\",\n          \"deadline_kind\": \"working_days\",\n          \"deadline_total\": 16,\n          \"elapsed\": 5\n        },\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "По умолчанию: дело, созданное анкетой в этом сеансе (черновик, после хода — в работе), и одно дело-пример «Ждём ответа» (AG-0034). Сброс — перезапуск Mockoon",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "a2404f11-b717-4034-85c0-6743efa8948c",
           "body": "{\n  \"items\": [\n    {\n      \"id\": \"case-overdue\",\n      \"title\": \"Производство не возбуждено\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"response_overdue\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-overdue\",\n        \"exit_reason\": null,\n        \"response_at\": null,\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": true,\n        \"due_at\": \"2026-09-30\",\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Петров К. И.\",\n        \"submissions\": 4,\n        \"counts\": {\n          \"appeals\": 1,\n          \"missing_data\": 2,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 1\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"case-appeal\",\n      \"title\": \"Отказ в розыске\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"appeal_running\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-appeal\",\n        \"exit_reason\": \"refusal\",\n        \"response_at\": \"{{dateTimeShift date=(now) days=-6 format='yyyy-MM-dd'}}\",\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": false,\n        \"due_at\": \"{{dateTimeShift date=(now) days=4 format='yyyy-MM-dd'}}\",\n        \"deadline_kind\": \"working_days\",\n        \"deadline_total\": 10,\n        \"elapsed\": 6,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Иванов П. А.\",\n        \"submissions\": 2,\n        \"counts\": {\n          \"appeals\": 1,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"case-ruling\",\n      \"title\": \"Должник скрывает доход\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"appeal_running\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-ruling\",\n        \"exit_reason\": \"ruling\",\n        \"response_at\": \"{{dateTimeShift date=(now) days=-4 format='yyyy-MM-dd'}}\",\n        \"template_id\": \"complaint_koap_refusal_ruling\",\n        \"in_plan\": true,\n        \"due_at\": \"{{dateTimeShift date=(now) days=6 format='yyyy-MM-dd'}}\",\n        \"deadline_kind\": \"calendar_days\",\n        \"deadline_total\": 10,\n        \"elapsed\": 4,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Орлов Д. В.\",\n        \"submissions\": 1,\n        \"counts\": {\n          \"appeals\": 1,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"case-reply\",\n      \"title\": \"Пристав прислал отписку\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"appeal_running\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-reply\",\n        \"exit_reason\": \"formal_reply\",\n        \"response_at\": \"{{dateTimeShift date=(now) days=-3 format='yyyy-MM-dd'}}\",\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": true,\n        \"due_at\": null,\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Смирнов А. А.\",\n        \"submissions\": 3,\n        \"counts\": {\n          \"appeals\": 1,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"case-reply-out\",\n      \"title\": \"Справка вместо розыска\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"appeal_running\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-certificate\",\n        \"exit_reason\": \"certificate\",\n        \"response_at\": \"{{dateTimeShift date=(now) days=-12 format='yyyy-MM-dd'}}\",\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": false,\n        \"due_at\": null,\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Фёдоров Н. С.\",\n        \"submissions\": 1,\n        \"counts\": {\n          \"appeals\": 1,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"case-uk157\",\n      \"title\": \"Отказ по 157 УК\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"appeal_running\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-uk157\",\n        \"exit_reason\": \"refusal\",\n        \"response_at\": \"{{dateTimeShift date=(now) days=-20 format='yyyy-MM-dd'}}\",\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": true,\n        \"due_at\": null,\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Козлов И. П.\",\n        \"submissions\": 2,\n        \"counts\": {\n          \"appeals\": 1,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"case-expired\",\n      \"title\": \"Срок жалобы пропущен\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"appeal_running\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-expired\",\n        \"exit_reason\": \"refusal\",\n        \"response_at\": \"2026-09-26\",\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": true,\n        \"due_at\": \"2026-10-10\",\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Белов С. Р.\",\n        \"submissions\": 2,\n        \"counts\": {\n          \"appeals\": 1,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"stop\",\n      \"title\": \"Должник за границей\",\n      \"status\": \"draft\",\n      \"plan_status\": \"none\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"stop\",\n        \"turn_id\": \"mock-stop\",\n        \"submission_id\": null,\n        \"exit_reason\": null,\n        \"response_at\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Козлов И. П.\",\n        \"submissions\": 0,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"stop-hidden\",\n      \"title\": \"Отказ и стоп\",\n      \"status\": \"draft\",\n      \"plan_status\": \"none\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"response_overdue\",\n        \"turn_id\": null,\n        \"submission_id\": \"sub-overdue\",\n        \"exit_reason\": null,\n        \"response_at\": null,\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": false,\n        \"due_at\": \"2026-09-30\",\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Николаев В. В.\",\n        \"submissions\": 1,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"case-missing\",\n      \"title\": \"Пристав бездействует\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"missing_data\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"exit_reason\": null,\n        \"response_at\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": 3\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Иванов П. А.\",\n        \"submissions\": 2,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 3,\n          \"ready_to_submit\": 2,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"2026-10-18T10:00:00+03:00\"\n    },\n    {\n      \"id\": \"case-ready\",\n      \"title\": \"Долг растёт\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"ready_to_submit\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"exit_reason\": null,\n        \"response_at\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": 2\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Орлов Д. В.\",\n        \"submissions\": 2,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 2,\n          \"awaiting_reply\": 2\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"plan-stale\",\n      \"title\": \"Должник сменил работу\",\n      \"status\": \"active\",\n      \"plan_status\": \"stale\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"plan_stale\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"exit_reason\": null,\n        \"response_at\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Смирнов А. А.\",\n        \"submissions\": 1,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": \"2026-09-18T12:00:00+03:00\"\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"waiting\",\n      \"title\": \"Ждём ответа пристава\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": null,\n      \"digest\": {\n        \"debtor_short_name\": \"Петров К. И.\",\n        \"submissions\": 3,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 2\n        },\n        \"nearest_reply\": {\n          \"submission_id\": \"sub-wait\",\n          \"due_at\": \"{{dateTimeShift date=(now) days=10 format='yyyy-MM-dd'}}\",\n          \"deadline_kind\": \"working_days\",\n          \"deadline_total\": 16,\n          \"elapsed\": 5\n        },\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"transit\",\n      \"title\": \"Письма в пути\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": null,\n      \"digest\": {\n        \"debtor_short_name\": \"Сидоров А. В.\",\n        \"submissions\": 2,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 2\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"busy\",\n      \"title\": \"Идёт разбор\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": \"mock-slow\",\n      \"next_action\": null,\n      \"digest\": {\n        \"debtor_short_name\": \"Фёдоров Н. С.\",\n        \"submissions\": 1,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"busy-overdue\",\n      \"title\": \"Разбор при вышедшем сроке\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": \"mock-slow\",\n      \"next_action\": {\n        \"kind\": \"response_overdue\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": \"sub-overdue\",\n        \"exit_reason\": null,\n        \"response_at\": null,\n        \"template_id\": \"complaint_osp_head\",\n        \"in_plan\": true,\n        \"due_at\": \"2026-09-30\",\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Николаев В. В.\",\n        \"submissions\": 2,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 1,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 1\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"draft\",\n      \"title\": \"Новое дело\",\n      \"status\": \"draft\",\n      \"plan_status\": \"none\",\n      \"active_turn_id\": null,\n      \"next_action\": null,\n      \"digest\": {\n        \"debtor_short_name\": \"Сидоров А. В.\",\n        \"submissions\": 0,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    },\n    {\n      \"id\": \"future\",\n      \"title\": \"Новый вид повода\",\n      \"status\": \"active\",\n      \"plan_status\": \"actual\",\n      \"active_turn_id\": null,\n      \"next_action\": {\n        \"kind\": \"something_new\",\n        \"turn_id\": \"mock-ready\",\n        \"submission_id\": null,\n        \"exit_reason\": null,\n        \"response_at\": null,\n        \"template_id\": null,\n        \"in_plan\": null,\n        \"due_at\": null,\n        \"deadline_kind\": null,\n        \"deadline_total\": null,\n        \"elapsed\": null,\n        \"documents\": null\n      },\n      \"digest\": {\n        \"debtor_short_name\": \"Иванов П. А.\",\n        \"submissions\": 1,\n        \"counts\": {\n          \"appeals\": 0,\n          \"missing_data\": 0,\n          \"ready_to_submit\": 0,\n          \"awaiting_reply\": 0\n        },\n        \"nearest_reply\": null,\n        \"facts_updated_at\": null\n      },\n      \"created_at\": \"2026-09-01T09:00:00+03:00\",\n      \"updated_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\"\n    }\n  ]\n}",
           "latency": 0,
@@ -963,7 +982,7 @@
           "rulesOperator": "OR",
           "disableTemplating": false,
           "fallbackTo404": false,
-          "default": true,
+          "default": false,
           "crudKey": "id",
           "callbacks": []
         },
@@ -1923,7 +1942,7 @@
         },
         {
           "uuid": "0c58338e-76af-4c80-8f28-032e3de2b482",
-          "body": "{\n  \"turn_id\": \"mock-ready-steps\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-ready-steps\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S8: message содержит «ready_steps» — план шагами подряд: документ → ожидание → ветки с «Пришёл ответ» (AG-0034)",
@@ -1950,7 +1969,7 @@
         },
         {
           "uuid": "5bdd0cbf-d8a3-420d-a013-2f3d9d21459f",
-          "body": "{\n  \"turn_id\": \"mock-not-opened-wait\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-not-opened-wait\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S8: message содержит «not_opened_wait» — «Не возбуждено», срок не истёк — S8-wait «Подождите до …» от writ_received_at (AG-0034)",
@@ -1977,7 +1996,7 @@
         },
         {
           "uuid": "86a532be-8822-4a78-835e-919e551a164a",
-          "body": "{\n  \"turn_id\": \"mock-not-opened-expired\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-not-opened-expired\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S8: message содержит «not_opened_expired» — «Не возбуждено», срок истёк — жалобы с контролем 16 р.д. (AG-0034)",
@@ -2004,7 +2023,7 @@
         },
         {
           "uuid": "0e816c08-7ad5-46f8-b777-8e691da46307",
-          "body": "{\n  \"turn_id\": \"mock-closed\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-closed\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S8: message содержит «closed_plan» — «Окончено» с долгом — заявление о возобновлении, шаблон готовится (AG-0034)",
@@ -2031,7 +2050,7 @@
         },
         {
           "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20c001",
-          "body": "{\n  \"turn_id\": \"mock-need-info\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-need-info\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S6: message содержит «need_info» — уточняющие вопросы S7",
@@ -2058,7 +2077,7 @@
         },
         {
           "uuid": "7c536511-dc2f-45be-b198-dfbc8547ecbf",
-          "body": "{\n  \"turn_id\": \"mock-stop-scope\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-stop-scope\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S8: message содержит «stop_scope» — stop out_of_scope",
@@ -2085,7 +2104,7 @@
         },
         {
           "uuid": "9a34a885-3f3a-4a66-b530-1074e57a3028",
-          "body": "{\n  \"turn_id\": \"mock-stop-appeal\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-stop-appeal\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S8: message содержит «stop_appeal» — stop appeal_cassation",
@@ -2112,7 +2131,7 @@
         },
         {
           "uuid": "00550fba-e5a1-40b7-9c46-cedff09936e7",
-          "body": "{\n  \"turn_id\": \"mock-ready-wait\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-ready-wait\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S8: message содержит «wait» — план без документов, идёт срок ответа",
@@ -2139,7 +2158,7 @@
         },
         {
           "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20c002",
-          "body": "{\n  \"turn_id\": \"mock-stop\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-stop\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S6: message содержит «stop» — ситуация вне алгоритмов",
@@ -2166,7 +2185,7 @@
         },
         {
           "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20c003",
-          "body": "{\n  \"turn_id\": \"mock-failed\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-failed\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S6: message содержит «failed» — ход упал — S6-err",
@@ -2193,7 +2212,7 @@
         },
         {
           "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20c004",
-          "body": "{\n  \"turn_id\": \"mock-slow\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-slow\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S6: message содержит «slow» — ход дольше 45 с — S6-slow сразу",
@@ -2220,7 +2239,7 @@
         },
         {
           "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20c005",
-          "body": "{\n  \"turn_id\": \"mock-gone\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-gone\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S6: message содержит «gone» — хода нет — 404",
@@ -2247,7 +2266,7 @@
         },
         {
           "uuid": "a9d1f0c2-0013-4a01-9b21-3f6c1d20c006",
-          "body": "{\n  \"turn_id\": \"mock-race\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-race\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S6: message содержит «race» — гонка отмены и готовности",
@@ -2274,7 +2293,7 @@
         },
         {
           "uuid": "7229572d-b544-4709-9883-8d8f00e60d83",
-          "body": "{\n  \"turn_id\": \"mock-need-info-g2\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-need-info-g2\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S7 (AG-0027): message содержит «group2» — вопросы группы 2, три новых вида карточки",
@@ -2301,7 +2320,7 @@
         },
         {
           "uuid": "12fbaf8a-a2b6-4c65-be35-6bb622e5a7d7",
-          "body": "{\n  \"turn_id\": \"mock-need-info-g2-2\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-need-info-g2-2\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S7 (AG-0027): ответы на раунд 1 группы 2 (первый — q5_7) — второй раунд",
@@ -2328,7 +2347,7 @@
         },
         {
           "uuid": "7eba48ab-a4d2-41c5-97b8-9d57d71fb9c6",
-          "body": "{\n  \"turn_id\": \"mock-need-info-2\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-need-info-2\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S7: ответы на раунд 1 (первый — q5_1) — второй раунд вопросов",
@@ -2355,7 +2374,7 @@
         },
         {
           "uuid": "70d64cba-2aa4-4df9-a212-65ee8f187568",
-          "body": "{\n  \"turn_id\": \"mock-ready-v2\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-ready-v2\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S8 (AG-0018): message содержит «Неверно:» — «Это не так», новая версия плана",
@@ -2382,7 +2401,7 @@
         },
         {
           "uuid": "affe02a8-3996-4202-9a01-fa6fc49d4103",
-          "body": "{\n  \"turn_id\": \"mock-timeout\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-timeout\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S6 (AG-0033): message содержит «timeout» — ход упал по таймауту",
@@ -2409,7 +2428,7 @@
         },
         {
           "uuid": "ca0e1745-9a4a-4725-ac67-4ded7377ab74",
-          "body": "{\n  \"turn_id\": \"mock-failed-expired\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-failed-expired\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Сценарий S6 (AG-0033): message содержит «expired» — ход упал, текст стёрт — «Повторить» → S5",
@@ -2436,7 +2455,7 @@
         },
         {
           "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20b003",
-          "body": "{\n  \"turn_id\": \"mock-ready\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-ready\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
           "label": "Ход принят",

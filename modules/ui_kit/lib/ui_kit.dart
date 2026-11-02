@@ -49,6 +49,7 @@ export 'feedback/empty_state.dart';
 export 'feedback/info_banner.dart';
 export 'feedback/skeleton_shimmer_line.dart';
 export 'feedback/spinner.dart';
+export 'feedback/step_hero.dart';
 export 'feedback/step_progress.dart';
 export 'feedback/toast.dart';
 export 'inputs/amount_field.dart';
