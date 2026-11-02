@@ -301,7 +301,10 @@ iOS: запрос на IP в локальной сети без исключен
 | `POST cases/{case_id}/turns` (S7) | ответы на раунд 2 | ход `mock-ready` → план S8 |
 | `POST cases/{case_id}/turns` (S5, AG-0027) | текст ситуации содержит `group2` | ход `mock-need-info-g2`: S6 → S7 группы 2 (D66) — работодатель (`q5_7`, поля), больничные и вычеты (`q5_9`, `q5_10`, «Да» раскрывает период годами), исключения правила 10 (`q5_13`, «Ничего из этого») |
 | `POST cases/{case_id}/turns` (S7, AG-0027) | ответы на раунд 1 группы 2 (первый — `q5_7`) | ход `mock-need-info-g2-2`: S6 → S7, раунд 2 — вид пенсии, аренда, имущество в другом регионе; ответы на него — `mock-ready` |
-| `POST cases/{case_id}/turns` (S5) | — (любой другой текст) | ход `mock-ready` → S8: план с документами, группы «сейчас», «потом», «если», строка «Нужны данные» и документ без шаблона |
+| `POST cases/{case_id}/turns` (S5) | — (любой другой текст) | ход `mock-ready` → S8: план с документами, шаги «Шаг 1…N» подряд (D73), ветка «Пришла отписка или срок истёк» с «Пришёл ответ» по документу шага 1, строка «Нужны данные» и документ без шаблона |
+| `POST cases/{case_id}/turns` (S5, AG-0034) | текст ситуации содержит `ready_steps` | ход `mock-ready-steps` → S8 шагами по порядку: заявление → ожидание «Ответ до» → ветка «Если пришла отписка…» (жалоба начальнику ОСП, «Пришёл ответ» — правка подачи `req_ip_status_info`, если она в деле, иначе S9) → ветка «Если начальник ОСП не ответил…» (ГУФССП, `depends_on_step: 3`) |
+| `POST cases/{case_id}/turns` (S5, AG-0034) | текст содержит `not_opened_wait` / `not_opened_expired` | ход `mock-not-opened-wait` → S8-wait: ожидание 6 р.д. `from: writ_received` — с датой, если в деле есть `writ_received_at` (`GET cases/not-opened`), иначе «6 раб. дней с получения листа» / ход `mock-not-opened-expired` → жалоба начальнику ОСП, ожидание 16 р.д., ветка в ГУФССП. Слова пишутся раньше `wait`: сценарий с `wait` их не перехватит |
+| `POST cases/{case_id}/turns` (S5, AG-0034) | текст содержит `closed_plan` | ход `mock-closed` → «Окончено» с долгом: заявление о возобновлении (шаблон готовится), ожидание, ветка с жалобой |
 | `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `wait` | ход `mock-ready-wait` → S8-wait: документов нет, «ОТВЕТ ДО 12 ОКТЯБРЯ» от подачи в деле |
 | `POST cases/{case_id}/turns` (S5) | текст содержит `stop` / `stop_scope` / `stop_appeal` | S8-stop: `abroad` / `out_of_scope` / `appeal_cassation` |
 | `POST cases/{case_id}/turns` (S5) | текст содержит `Неверно:` — «Это не так» на S8 (D58) | ход `mock-ready-v2` → S8 новой версии: `version: 2`, другое резюме, допущения «должник не работает официально» нет. Слова сценариев выше (`wait`, `stop`…) важнее — в тексте их быть не должно |
@@ -312,6 +315,8 @@ iOS: запрос на IP в локальной сети без исключен
 | `GET cases` (S2) | — | флажок «по умолчанию»: 5 дел `s2-sorted` (AG-0030: «Сейчас» — срок вышел, «Ещё 2 дела») / 1 дело «ждём ответ» — полная карточка с прогрессом / 3 дела (`start-2b`) / 1 дело (`start-2a`) / 0 дел — S2 пусто / 500 — «Нет связи» / 401 |
 | `GET cases/{case_id}/plan` (S3, AG-0029) | — / `case_id` = `plan-stale` / `draft`, `stop`, `stop-hidden`, `subs-none` / `gone` | план хода `mock-ready` / `stale: true`, версия 2 / 404 `plan_not_found` — S3 черновика и stop / 404 `case_not_found`; 500 — флажок «по умолчанию» |
 | `GET cases/{case_id}` (S3, AG-0029) | `case_id` = `draft` / `stop` / `plan-stale` | черновик без плана / `next_action: stop` по ходу `mock-stop` — «Что делать дальше» на S8 stop / `plan_status: stale` |
+| `GET cases/{case_id}` (S3, S8, AG-0034) | `case_id` = `not-opened` / `closed`; на устройстве — флажок «по умолчанию» на этом ответе | «Не возбуждено»: лист направлен под штамп, `writ_received_at` — 2 дня назад (срок на S8-wait — датой) / «Окончено»: невозможность взыскания, лист не терялся, постановление на руках. У обоих S5 открывается без чипс, «Прошлых подач» на S3 нет |
+| S8 «план устарел» (AG-0034) | `PUT …/submissions/{submission_id}` с ответом `formal_reply` по «Пришёл ответ» или дело `plan-stale` | после сохранения S8 перечитывает план — плашка «Факты изменились …» с «Обновить план» → S5 |
 | `GET cases/{case_id}` (S3, ревью AG-0029) | `case_id` = `stop-hidden` / остальные | `next_action` — жалоба (срок вышел), `last_turn` — stop `mock-stop`: S3 всё равно показывает stop / `last_turn` — ход `mock-ready`, `ready`; у `draft` — `null` |
 | `POST cases/{case_id}/turns` (S5, AG-0033) | текст ситуации содержит `timeout` / `expired` | ход `mock-timeout`: S6-err, `failure.code: timeout`, текст жив — «Повторить» тем же вводом / ход `mock-failed-expired`: `internal_error`, `input.message: null` — «Повторить» ведёт на S5 с пустым полем (D72) |
 | `GET cases/{case_id}/turns/{turn_id}` (S6–S8, AG-0033) | — | у итогов есть `gist`; у `ready` и `stop` — `input.message: null` (текст стёрт после итога), у `need_info` текст жив; у `mock-stop-scope` — `gist: null` (суть не прошла проверку на ПДн) |
@@ -350,7 +355,7 @@ iOS: запрос на IP в локальной сети без исключен
 | `POST auth/logout` (S11, AG-0032) | — | всегда 204; клиент ответа не ждёт, без сети выход тоже работает |
 | любой | — | 500 — флажок «по умолчанию» на запасном ответе роута; нет сети — остановить Mockoon |
 
-Ходы `mock-need-info`, `mock-need-info-2`, `mock-need-info-g2`, `mock-need-info-g2-2`, `mock-ready`, `mock-ready-v2`, `mock-ready-wait` и `mock-stop*`
+Ходы `mock-need-info`, `mock-need-info-2`, `mock-need-info-g2`, `mock-need-info-g2-2`, `mock-ready`, `mock-ready-v2`, `mock-ready-wait`, `mock-ready-steps`, `mock-not-opened-wait`, `mock-not-opened-expired`, `mock-closed` и `mock-stop*`
 отвечают по номеру запроса: 1–3 — `processing` по стадиям, дальше всегда итог — S7 и S8
 перечитывают тот же ход. Стадии на S6 видны только
 в первом прогоне; заново — перезапуск окружения Mockoon.
