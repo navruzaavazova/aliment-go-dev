@@ -99,6 +99,7 @@ S10 журнал дела → GET /cases/{id}/events: разборы (TurnDigest
 - несколько подач с одним `template_id` — берётся самая свежая по `submitted_at`;
 - подачи нет, нет нужной даты или путь выходит за покрытые календарём годы — даты нет, на экране срок относительный («16 раб. дней с вручения»).
 - дата раньше сегодняшней — на S8 как непосчитанная: без бейджа и не «ближайший срок» (⏳ Q42).
+- `from: writ_received` — срок возбуждения производства: от `enforcement.writ_received_at` (получение листа ОСП), `submission_template_id` не нужен (AG-0034, D73). Правило клиента — 6 рабочих дней (вкладка «Не возбуждено» документа 30.10.2026); день получения — день 0, как у подач.
 
 ## 7. Данные и контракт v0
 
@@ -147,7 +148,9 @@ D44, D47), и это сигнал модели, что здесь можно с�
 (`works_served: not_assigned`, `employment: official_and_pension`, `has_property`, `spouse_property`,
 `spouse_property_kinds`) — в контракте и коде с AG-0025. Поля вопросов группы 2 на S7
 (`pension_kind`, `sick_leave`, `tax_deductions`, `rents_out`, `property_other_region`,
-`license_exceptions`) — в контракте с AG-0027 (D66).
+`license_exceptions`) — в контракте с AG-0027 (D66). Поля веток «Не возбуждено» и «Окончено»
+(`writ_sent`, `writ_channel`, `writ_received_at`, `closed_reason`, `writ_lost`, `closing_order_on_hand`) —
+в контракте с AG-0034 (D73).
 
 ```jsonc
 {
@@ -207,7 +210,15 @@ D44, D47), и это сигнал модели, что здесь можно с�
     "bailiff_name": null,          // PII
     "osp_head_name": null,         // PII
     "ufssp_head_name": null,       // PII
-    "in_fssp_database": "yes|no|unknown"   // S4.4 «Проверяли на сайте ФССП?», при not_opened — null
+    "in_fssp_database": "yes|no|unknown",  // S4.4 «Проверяли на сайте ФССП?», при not_opened — null
+    // AG-0034 (D73): «Подача листа» — только при not_opened
+    "writ_sent": true,                     // «Вы уже направляли исполнительный лист в ОСП?»
+    "writ_channel": "in_person|post",      // канцелярия под штамп | почта заказным; только при writ_sent
+    "writ_received_at": "2026-10-20",      // получение листа ОСП, не позже сегодня; только при writ_sent
+    // AG-0034 (D73): вопросы окончания — только при closed
+    "closed_reason": "actual_execution|sent_to_employer|impossible|unknown",
+    "writ_lost": "bailiffs|creditor|no",
+    "closing_order_on_hand": "yes|no|unknown"
   },
 
   "debt": {
@@ -315,6 +326,9 @@ AG-0026 (D65, ⏳ Q55): реквизиты ответа (`tracking_number`, `res
 | `clarifications[]`, ответ `fields` — без значения | значение ответа `fields` (AG-0027) |
 | вид имущества и год | марка, госномер, адрес имущества |
 | `submissions[]` с `template_id`, `elapsed_working_days`, `response`, `refusal_kind` | — |
+| поля веток `enforcement` (`writ_sent`, `writ_channel`, `writ_received_at`, `closed_reason`, `writ_lost`, `closing_order_on_hand`) и вычисляемые `writ_initiation_due_at`, `writ_initiation_expired` (AG-0034) | — |
+
+**Срок возбуждения в compact (AG-0034, D73).** При `writ_sent: true` и дате `writ_received_at` бэкенд добавляет в `enforcement` компактных фактов `writ_initiation_due_at` — 6-й рабочий день после получения листа — и `writ_initiation_expired` — сегодня позже этой даты. Дни считает код (D13), эталон — `WritInitiationDeadline` в `alimony_core`; модель выбирает по признаку «срок истёк» между ожиданием и жалобой. Листа не направляли или даты нет — обоих ключей нет.
 
 Реализация: `Pseudonymizer.compact(facts) → CompactFacts`, обратного преобразования нет — модель никогда не возвращает персональных данных, она возвращает id.
 
@@ -498,7 +512,11 @@ system (одинаков для всех дел, версионируется):
   [ФОРМАТ] — JSON-схема TurnResult; правила: не задавать вопрос по заполненному полю;
              не выдавать документ, который уже подан и получил ответ; не писать текст документов;
              при abroad=да → stop; при сомнении — assumptions, а не вопрос;
-             gist — суть хода одной фразой до 80 символов, без имён, адресов и номеров (D72)
+             gist — суть хода одной фразой до 80 символов, без имён, адресов и номеров (D72);
+             шаги — в хронологическом порядке по n; ожидание ответа — отдельный шаг kind: wait
+             с deadline; ветка «если пришёл ответ» — отдельный шаг с condition и depends_on_step
+             (n шага, на документ которого пришёл ответ); срок возбуждения при not_opened —
+             from: writ_received (AG-0034, D73)
 
 user (уникально для дела):
   ДЕЛО: <compact_facts>
