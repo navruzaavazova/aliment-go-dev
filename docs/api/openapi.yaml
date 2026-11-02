@@ -1969,7 +1969,12 @@ components:
               description: "`a` — доли, но не ниже ПМ; `b` — доли + ТДС."
         enforcement:
           type: object
-          description: Исполнительное производство.
+          description: >
+            Исполнительное производство. Состав полей зависит от `status` — его спрашивает первый
+            шаг анкеты (AG-0034, D73): `active` — номер, даты, пристав, ОСП; `closed` — то же
+            с `closed_at` и вопросами окончания (`closed_reason`, `writ_lost`,
+            `closing_order_on_hand`); `not_opened` — «Подача листа» (`writ_sent`, `writ_channel`,
+            `writ_received_at`) и ОСП. Поля чужой ветки на пройденном шаге уходят `null` (D47).
           properties:
             status: { type: [string, 'null'], enum: [not_opened, active, closed, unknown, null], x-pii: false }
             number: { type: [string, 'null'], x-pii: true }
@@ -2001,6 +2006,52 @@ components:
             osp_head_name: { type: [string, 'null'], x-pii: true }
             ufssp_head_name: { type: [string, 'null'], x-pii: true }
             in_fssp_database: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            writ_sent:
+              type: [boolean, 'null']
+              x-pii: false
+              description: >
+                «Вы уже направляли исполнительный лист в ОСП?» — только при `status: not_opened`
+                (AG-0034, D73). Не `true` — `writ_channel` и `writ_received_at` уходят `null`.
+            writ_channel:
+              type: [string, 'null']
+              enum: [in_person, post, null]
+              x-pii: false
+              description: >
+                Каким способом лист направлен в ОСП: `in_person` — канцелярия под штамп, `post` —
+                почта заказным с уведомлением; значения — как у `submissions[].channel`
+                (AG-0034, D73). Только при `writ_sent: true`.
+            writ_received_at:
+              type: [string, 'null']
+              format: date
+              x-pii: false
+              description: >
+                Дата получения листа службой судебных приставов (штамп канцелярии или вручение
+                почтой), не позже сегодняшней. От неё клиент считает срок возбуждения —
+                `Deadline.from: writ_received`; в compact бэкенд добавляет вычисляемые
+                `writ_initiation_due_at` и `writ_initiation_expired` (architecture §7.3, D13).
+                Только при `writ_sent: true` (AG-0034, D73).
+            closed_reason:
+              type: [string, 'null']
+              enum: [actual_execution, sent_to_employer, impossible, unknown, null]
+              x-pii: false
+              description: >
+                Основание окончания: `actual_execution` — фактическое исполнение,
+                `sent_to_employer` — документы направлены для удержания на работу, `impossible` —
+                невозможность взыскания, `unknown` — «не знаю». Только при `status: closed`
+                (AG-0034, D73).
+            writ_lost:
+              type: [string, 'null']
+              enum: [bailiffs, creditor, 'no', null]
+              x-pii: false
+              description: >
+                «Терялся ли исполнительный лист?»: `bailiffs` — потеряли приставы, `creditor` —
+                потерял взыскатель, `no` — нет. Только при `status: closed` (AG-0034, D73).
+            closing_order_on_hand:
+              $ref: '#/components/schemas/YesNoUnknown'
+              x-pii: false
+              description: >
+                «Есть ли на руках постановление об окончании?» — только при `status: closed`
+                (AG-0034, D73).
         debt:
           type: object
           properties:
@@ -2768,10 +2819,11 @@ components:
           enum: [now, later, if]
           x-pii: false
           description: >
-            Группа шага на S8: `now` — «СЕЙЧАС», `later` — «ПОТОМ», `if` — «ЕСЛИ».
-            Ставит модель по правилам клиента (⏳ Q37); клиент своего деления не выводит
-            (запрет 9). `if` ⇔ `condition` не `null` — проверяет валидатор (architecture §7.7).
-            Добавлено в AG-0015 (D54).
+            Фаза шага: `now` — сейчас, `later` — потом, `if` — по условию. Ставит модель
+            по правилам клиента; `if` ⇔ `condition` не `null` — проверяет валидатор
+            (architecture §7.7). Добавлено в AG-0015 (D54). С AG-0034 S8 по `phase`
+            не группирует — шаги идут подряд по `n`, ветка видна по `condition` (D73, Q37 закрыт);
+            поле остаётся для модели и валидатора.
         title:
           type: string
         body:
@@ -2800,6 +2852,10 @@ components:
           type: string
         depends_on_step:
           type: [integer, 'null']
+          description: >
+            `n` шага, ответ на документ которого запускает эту ветку. По первому документу того
+            шага S8 показывает «Пришёл ответ»: подача есть — её правка (S4.5b), нет — S9 документа
+            для отметки. Шага нет или у него нет документа из каталога — кнопки нет (AG-0034, D73).
     Deadline:
       type: object
       required: [kind, value, from]
@@ -2814,10 +2870,13 @@ components:
           minimum: 1
         from:
           type: string
-          enum: [delivery, refusal]
+          enum: [delivery, refusal, writ_received]
           description: >
             `delivery` — штамп ОСП или вручение почтой; `refusal` — дата отказа
-            (architecture §6).
+            (architecture §6); `writ_received` — получение листа ОСП, отсчёт от
+            `facts.enforcement.writ_received_at`, `submission_template_id` не используется
+            (срок возбуждения, AG-0034, D73). Незнакомое значение клиент читает как `unknown`
+            и показывает срок относительным (D15).
         submission_template_id:
           oneOf:
             - $ref: '#/components/schemas/TemplateId'
