@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/buttons/text_link.dart';
 import 'package:ui_kit/cards/glass_panel.dart';
+import 'package:ui_kit/theme/alg_icons.dart';
+import 'package:ui_kit/theme/alg_shapes.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
 
@@ -7,8 +10,10 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// `rowStrong`, подпись `caption`, под ней — бейдж срока и строки документов
 /// под волосяной линией.
 ///
-/// Шаг всегда раскрыт: сворачивания тела в макете нет (AG-0015). Номер
-/// нейтральный ([isMuted]) — у шагов «потом».
+/// Шаг всегда раскрыт: сворачивания тела в макете нет (AG-0015). Шаг-ветка
+/// (AG-0034, D73) — с плашкой условия [condition] над содержимым и текстовой
+/// кнопкой [actionLabel] внизу («Пришёл ответ»). Номер нейтральный
+/// ([isMuted]) — приглушённый шаг.
 class StepCard extends StatelessWidget {
   const StepCard({
     required this.number,
@@ -16,6 +21,9 @@ class StepCard extends StatelessWidget {
     this.caption,
     this.badge,
     this.documents = const <Widget>[],
+    this.condition,
+    this.actionLabel,
+    this.onAction,
     this.isMuted = false,
     super.key,
   });
@@ -26,6 +34,14 @@ class StepCard extends StatelessWidget {
   static const double _captionGap = 3;
   static const EdgeInsets _badgePadding = EdgeInsets.only(top: 11, bottom: 2);
   static const double _documentsGap = 12;
+  static const EdgeInsets _conditionPadding = EdgeInsets.symmetric(
+    horizontal: 10,
+    vertical: 8,
+  );
+  static const double _conditionIconGap = 6;
+  static const double _conditionIconSize = 18;
+  static const double _conditionGap = 12;
+  static const double _actionGap = 8;
 
   final int number;
   final String title;
@@ -39,6 +55,14 @@ class StepCard extends StatelessWidget {
   /// Строки документов шага — `DocRow`; линии между ними рисует карточка.
   final List<Widget> documents;
 
+  /// Условие ветки — «Если пришла отписка или срок истёк»: плашка над
+  /// номером и заголовком. Текст — как есть, без своего «Если».
+  final String? condition;
+
+  /// Текстовая кнопка внизу карточки; без [onAction] не рисуется.
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
   /// Номер на нейтральной заливке вместо тинта акцента.
   final bool isMuted;
 
@@ -47,12 +71,48 @@ class StepCard extends StatelessWidget {
     final colors = context.alg;
     final body = caption;
     final dateBadge = badge;
+    final branch = condition;
+    final action = actionLabel;
+    final onActionTap = onAction;
 
     return GlassPanel(
       padding: _padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          if (branch != null) ...<Widget>[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.neutralTintFill,
+                borderRadius: BorderRadius.circular(AlgShapes.radiusField),
+              ),
+              child: Padding(
+                padding: _conditionPadding,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    ExcludeSemantics(
+                      child: Icon(
+                        AlgIcons.subdirectoryArrowRight,
+                        size: _conditionIconSize,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: _conditionIconGap),
+                    Expanded(
+                      child: Text(
+                        branch,
+                        style: AlgTypography.label.copyWith(
+                          color: colors.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: _conditionGap),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -113,6 +173,14 @@ class StepCard extends StatelessWidget {
               if (index > 0) _Hairline(color: colors.outlineVariant),
               documents[index],
             ],
+          ],
+          if (action != null && onActionTap != null) ...<Widget>[
+            const SizedBox(height: _actionGap),
+            TextLink(
+              label: action,
+              onTap: onActionTap,
+              textAlign: TextAlign.start,
+            ),
           ],
         ],
       ),
