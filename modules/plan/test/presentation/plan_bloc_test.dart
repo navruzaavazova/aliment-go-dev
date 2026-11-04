@@ -103,6 +103,18 @@ void main() {
     ],
   );
 
+  blocTest<PlanBloc, PlanState>(
+    'no_action — «Действий не требуется» (D74)',
+    setUp: () => whenLoad(Result.success(PlanNoAction(data))),
+    build: build,
+    act: (bloc) => bloc.add(const PlanRequested()),
+    // Первое — загрузка.
+    skip: 1,
+    expect: () => [
+      PlanState(target: target, phase: PlanScreenPhase.noAction, data: data),
+    ],
+  );
+
   test('ход без плана и стопа — к делу', () async {
     whenLoad(const Result.success(PlanNotAvailable()));
     final bloc = build();
@@ -188,6 +200,16 @@ void main() {
       expect(
         await commandsAfter(
           PlanReady(data),
+          const PlanSituationChangedTapped(),
+        ),
+        [edit()],
+      );
+    });
+
+    test('«Ситуация изменилась» из «Действий не требуется» (D74)', () async {
+      expect(
+        await commandsAfter(
+          PlanNoAction(data),
           const PlanSituationChangedTapped(),
         ),
         [edit()],

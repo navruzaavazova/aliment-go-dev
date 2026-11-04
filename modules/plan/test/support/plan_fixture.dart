@@ -57,6 +57,10 @@ abstract final class PlanFixture {
     Deadline? deadline,
     String? blockId,
     String? goToBlock,
+    List<PlanWarning> warnings = const [],
+    String? checklistId,
+    List<StepLink> links = const [],
+    List<StepAlternative> alternatives = const [],
   }) => PlanStep(
     n: n,
     kind: kind,
@@ -68,6 +72,10 @@ abstract final class PlanFixture {
     deadline: deadline,
     blockId: blockId,
     goToBlock: goToBlock,
+    warnings: warnings,
+    checklistId: checklistId,
+    links: links,
+    alternatives: alternatives,
   );
 
   /// S8: база с документами, предупреждение, допущение, «сейчас» и «если».
@@ -172,8 +180,81 @@ abstract final class PlanFixture {
         title: 'Неустойка',
         hint: 'Взыскать неустойку',
         order: 4,
+        checklists: [
+          BlockChecklist(
+            id: 'penalty_docs',
+            items: const ['Расчёт неустойки', 'Копия решения суда'],
+          ),
+        ],
       ),
     ],
+  );
+
+  /// Шаги спецблока изнутри (D74, AG-0038): шаг 1 — срок взыскателя от
+  /// вручения (вручено 18.09 → 12.10), шаг 2 — плашки, чек-лист чужого
+  /// блока, сайты с `unknown`, выбор «или» с документом вне каталога.
+  static Plan withStepDetails() => Plan(
+    id: 'plan-4',
+    caseId: caseId,
+    turnId: turnId,
+    version: 4,
+    createdAt: createdAt,
+    algorithm: PlanAlgorithm.base,
+    summary: 'Шаги спецблока.',
+    steps: [
+      step(
+        n: 1,
+        kind: StepKind.document,
+        title: 'Обжалуйте отказ в районном суде',
+        body: 'Срок в сутках — выходные считаются',
+        blockId: 'koap_5_35_1',
+        deadline: const Deadline(
+          kind: DeadlineKind.workingDays,
+          value: 16,
+          from: DeadlineFrom.delivery,
+          submissionTemplateId: 'req_ip_status_info',
+        ),
+      ),
+      step(
+        n: 2,
+        kind: StepKind.document,
+        title: 'Выберите, как оспорить расчёт',
+        body: 'Один из двух путей',
+        blockId: 'search',
+        warnings: const [
+          PlanWarning(code: 'lawyer_required', text: 'Оба пути — через суд.'),
+          PlanWarning(code: 'state_fee', text: 'Госпошлина — 3 000 ₽.'),
+          PlanWarning(code: 'limitation', text: 'Срок давности — 3 года.'),
+        ],
+        checklistId: 'penalty_docs',
+        links: const [StepLink.penaltyCalc, StepLink.unknown],
+        alternatives: const [
+          StepAlternative(
+            title: 'Административный иск',
+            body: 'Оспаривает постановление пристава',
+            documents: ['req_ip_status_info', 'not_in_catalog'],
+          ),
+          StepAlternative(
+            title: 'Иск в твёрдой сумме',
+            body: 'Суд сам определит размер долга',
+          ),
+        ],
+      ),
+    ],
+  );
+
+  /// «Действий не требуется» (D74): `no_action` без шагов.
+  static Plan noAction({List<PlanStep> steps = const []}) => Plan(
+    id: 'plan-5',
+    caseId: caseId,
+    turnId: turnId,
+    version: 5,
+    createdAt: createdAt,
+    algorithm: PlanAlgorithm.noAction,
+    summary:
+        'Производство окончено: долг погашен полностью. Подавать ничего '
+        'не нужно.',
+    steps: steps,
   );
 
   /// План со спецблоками: шаги 2–3 — «Розыск», шаг 4 ведёт в «157 УК»,

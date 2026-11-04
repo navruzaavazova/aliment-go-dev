@@ -21,8 +21,9 @@ import 'package:reference/reference.dart';
 ///   отметить можно только собранный документ, а `missing_fields` плана
 ///   мог устареть. `template_id`, которого нет в каталоге, скрыт.
 /// - Дата срока — [DeadlineResolver]. Дата раньше сегодняшней — как
-///   непосчитанная: бейджа нет, срок относительный (⏳ Q42). Бейдж «ОТВЕТ ДО» —
-///   только у `wait` с датой; «ближайший срок» — минимальная из оставшихся.
+///   непосчитанная: бейджа нет, срок относительный (⏳ Q42). Вид бейджа — из
+///   вида шага (D74): `wait` с датой — «ОТВЕТ ДО», другой вид с датой —
+///   «ПОДАТЬ ДО»; «ближайший срок» — минимальная из оставшихся.
 /// - Прежняя версия (S8 в архиве, D72) — сроки только относительные: дат,
 ///   бейджа и ближайшего срока нет. Подачи и ответы на день той версии
 ///   неизвестны, а по нынешнему делу срок был бы не тот (ревью AG-0033).
@@ -30,6 +31,10 @@ import 'package:reference/reference.dart';
 ///   к блоку», список «Что ещё можно сделать» ([PlanBlocks]) — только при
 ///   «Возбуждено», не в завершённом деле и не на прежней версии. Банка
 ///   нет — ни меток, ни списка: план рисуется без них.
+/// - Содержимое шага (D74): плашки по `warnings[].code` (незнакомый код —
+///   нейтральная справка), чек-лист из банка по `checklist_id` (id нет —
+///   без чек-листа), сайты без `unknown`, варианты «или» со строками
+///   документов из каталога — по тем же правилам статуса, что у шага.
 abstract final class PlanGrouping {
   static PlanScreenData build({
     required Plan plan,
@@ -129,12 +134,48 @@ abstract final class PlanGrouping {
           : _replyTarget(step, plan: plan, facts: facts, catalog: catalog),
       deadline: deadline,
       dueDate: dueDate,
-      showsWaitBadge: step.kind == StepKind.wait && dueDate != null,
+      deadlineBadge: badgeOf(step.kind, dueDate),
       blockTitle: PlanBlocks.labelOf(step, bank),
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
+      notes: [
+        for (final warning in step.warnings)
+          PlanStepNote(kind: _noteKind(warning.code), text: warning.text),
+      ],
+      checklist: PlanBlocks.checklistOf(step, bank),
+      links: [
+        for (final link in step.links)
+          if (link != StepLink.unknown) link,
+      ],
+      alternatives: [
+        for (final alternative in step.alternatives)
+          PlanAlternativeItem(
+            title: alternative.title,
+            body: alternative.body,
+            documents: [
+              for (final id in alternative.documents)
+                if (catalog[id] case final item?)
+                  _document(item, plan, facts, isArchive: isArchive),
+            ],
+          ),
+      ],
     );
   }
+
+  /// Вид бейджа срока (D74): даты нет — без бейджа; `wait` — ждём вторую
+  /// сторону, остальное — срок самого взыскателя.
+  static PlanDeadlineBadge badgeOf(StepKind kind, DateTime? dueDate) =>
+      switch ((kind, dueDate)) {
+        (_, null) => PlanDeadlineBadge.none,
+        (StepKind.wait, _) => PlanDeadlineBadge.reply,
+        _ => PlanDeadlineBadge.submit,
+      };
+
+  static PlanStepNoteKind _noteKind(String code) => switch (code) {
+    'lawyer_required' => PlanStepNoteKind.lawyer,
+    'state_fee' => PlanStepNoteKind.stateFee,
+    _ => PlanStepNoteKind.other,
+  };
 
   static PlanReplyTarget? _replyTarget(
     PlanStep step, {

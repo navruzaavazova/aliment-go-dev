@@ -34,6 +34,9 @@ part 'plan_state.dart';
 ///   Экран закрыт — сборка брошена, тоста нет.
 /// - «Ситуация изменилась», «Это не так» и «Изменить ответ» — S5 поверх S8
 ///   (прошлого текста нет, D72); «Это не так» передаёт допущение (D58).
+/// - «Действий не требуется» (D74) — план `no_action` без шагов: та же
+///   [PlanScreenData], своё состояние; «Ситуация изменилась» и «К текущему
+///   плану» — как у плана.
 /// - Прежняя версия ([PlanVersionTarget], D72) — S8 в архиве: «Назад»
 ///   возвращает на S10, «К текущему плану» — текущая S8 вместо этой.
 class PlanBloc extends BaseBloc<PlanEvent, PlanState>
@@ -81,6 +84,9 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
         PlanReady(:final data) => emit(
           state.copyWith(phase: PlanScreenPhase.plan, data: data),
         ),
+        PlanNoAction(:final data) => emit(
+          state.copyWith(phase: PlanScreenPhase.noAction, data: data),
+        ),
         PlanStopped() => emit(
           state.copyWith(phase: PlanScreenPhase.stop, stop: outcome),
         ),
@@ -117,7 +123,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     result.fold(
       onSuccess: (outcome) => switch (outcome) {
         PlanReady(:final data) => emit(state.copyWith(data: data)),
-        PlanStopped() || PlanNotAvailable() => _logger.info(
+        PlanNoAction() || PlanStopped() || PlanNotAvailable() => _logger.info(
           'S8: после S9 ход не план — показанный план остаётся',
         ),
       },

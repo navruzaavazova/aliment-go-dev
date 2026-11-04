@@ -229,4 +229,27 @@ void main() {
 
     await expectGolden('archive');
   });
+
+  testWidgets('S8 — шаг спецблока изнутри: «Подать до», плашки, «или» (D74)', (
+    tester,
+  ) async {
+    harness.whenOutcome(
+      PlanHarness.ready(
+        PlanFixture.withStepDetails(),
+        bank: PlanFixture.blockBank,
+      ),
+    );
+
+    await harness.pump(tester, surfaceSize: const Size(402, 1500));
+
+    await expectGolden('step_details');
+  });
+
+  testWidgets('S8 — «Действий не требуется» (D74, П9)', (tester) async {
+    harness.whenOutcome(PlanHarness.noAction(PlanFixture.noAction()));
+
+    await harness.pump(tester);
+
+    await expectGolden('no_action');
+  });
 }

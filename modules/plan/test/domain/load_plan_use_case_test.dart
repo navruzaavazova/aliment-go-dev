@@ -136,6 +136,57 @@ void main() {
     expect(data.steps[1].blockTitle, 'Розыск');
   });
 
+  group('«Действий не требуется» (D74)', () {
+    test('no_action без шагов — PlanNoAction с сутью модели', () async {
+      whenTurn(ReadyTurnResult(PlanFixture.noAction()));
+
+      final outcome = success(await useCase(target));
+
+      expect(outcome, isA<PlanNoAction>());
+      expect(
+        (outcome as PlanNoAction).data.summary,
+        PlanFixture.noAction().summary,
+      );
+    });
+
+    test('no_action с шагами — обычный план: шаги не теряются', () async {
+      whenTurn(
+        ReadyTurnResult(PlanFixture.noAction(steps: [PlanFixture.step(n: 1)])),
+      );
+
+      final outcome = success(await useCase(target));
+
+      expect((outcome as PlanReady).data.steps, hasLength(1));
+    });
+
+    test('прежняя версия no_action — тоже PlanNoAction, в архиве', () async {
+      when(
+        () => plans.getPlanVersion(
+          caseId: any(named: 'caseId'),
+          version: any(named: 'version'),
+        ),
+      ).thenAnswer((_) async => PlanFixture.noAction());
+
+      final outcome = success(
+        await useCase(
+          const PlanTarget.version(caseId: PlanFixture.caseId, version: 5),
+        ),
+      );
+
+      expect((outcome as PlanNoAction).data.isArchiveVersion, isTrue);
+    });
+  });
+
+  test('каталог — и документы вариантов «или» (D74)', () async {
+    whenTurn(ReadyTurnResult(PlanFixture.withStepDetails()));
+
+    await useCase(target);
+
+    verify(
+      () => catalog.get(ensureIds: {'req_ip_status_info', 'not_in_catalog'}),
+    ).called(1);
+  });
+
   test('stop — причина, название дела, дата хода и текст ситуации', () async {
     whenTurn(const StopTurnResult(StopReason.abroad), status: TurnStatus.stop);
 

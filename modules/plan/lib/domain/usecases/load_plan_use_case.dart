@@ -23,9 +23,12 @@ import 'package:reference/reference.dart';
 /// - Прежняя версия ([PlanVersionTarget], D72) — версия плана и дело
 ///   параллельно: S8 в архиве, только чтение. Версии нет —
 ///   `PlanNotFoundFailure`, тоже без повтора.
-/// - Банк вопросов — названия спецблоков (D74): меток, перехода и списка
-///   «Что ещё можно сделать». Не загрузился — план без них, а не ошибка:
-///   блоки — дополнение к плану.
+/// - Банк вопросов — названия спецблоков (D74): меток, перехода, списка
+///   «Что ещё можно сделать» и чек-листов шагов. Не загрузился — план без
+///   них, а не ошибка: блоки — дополнение к плану.
+/// - `no_action` без шагов — [PlanNoAction] «Действий не требуется» (D74),
+///   и у хода, и у прежней версии. `no_action` с шагами нарушает контракт —
+///   рисуется обычным планом, чтобы шаги не потерялись.
 class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   LoadPlanUseCase({
     required this._turnRepository,
@@ -74,7 +77,8 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
         final catalog = await _catalogOf(plan);
         final bank = await _bankOrNull();
 
-        return PlanReady(
+        return _outcomeOf(
+          plan,
           PlanGrouping.build(
             plan: plan,
             caseTitle: caseEntity.displayTitle,
@@ -111,7 +115,8 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
     final catalog = await _catalogOf(plan);
     final bank = await _bankOrNull();
 
-    return PlanReady(
+    return _outcomeOf(
+      plan,
       PlanGrouping.build(
         plan: plan,
         caseTitle: caseEntity.displayTitle,
@@ -129,6 +134,11 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
     );
   }
 
+  static PlanOutcome _outcomeOf(Plan plan, PlanScreenData data) =>
+      plan.algorithm == PlanAlgorithm.noAction && plan.steps.isEmpty
+      ? PlanNoAction(data)
+      : PlanReady(data);
+
   /// Банк для спецблоков; не загрузился — `null`, план без блоков.
   Future<QuestionBank?> _bankOrNull() async {
     try {
@@ -142,6 +152,8 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
     ensureIds: {
       for (final document in plan.documents) document.templateId,
       for (final step in plan.steps) ...step.documents,
+      for (final step in plan.steps)
+        for (final alternative in step.alternatives) ...alternative.documents,
     },
   );
 

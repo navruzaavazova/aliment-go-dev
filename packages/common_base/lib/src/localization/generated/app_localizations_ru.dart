@@ -1655,6 +1655,44 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String planSubmitBadge(String date) {
+    return 'Подать до $date';
+  }
+
+  @override
+  String get planNoteLawyerTitle => 'Нужна помощь юриста';
+
+  @override
+  String get planChecklistTitle => 'Что приложить';
+
+  @override
+  String get planAlternativesOr => 'или';
+
+  @override
+  String get planLinkFsspOspSearch => 'Поиск отдела ФССП';
+
+  @override
+  String get planLinkFsspIpDatabase => 'Банк данных ФССП';
+
+  @override
+  String get planLinkRosimRegional => 'Сайт Росимущества';
+
+  @override
+  String get planLinkTorgiGovLots => 'Реестр лотов torgi.gov.ru';
+
+  @override
+  String get planLinkAlimonyIndexationCalc => 'Калькулятор индексации';
+
+  @override
+  String get planLinkRosstatSalaries => 'Зарплаты — Росстат';
+
+  @override
+  String get planLinkPenaltyCalc => 'Калькулятор неустойки';
+
+  @override
+  String get planNoActionTitle => 'Действий не требуется';
+
+  @override
   String planDeadlineDate(String date) {
     return 'до $date';
   }

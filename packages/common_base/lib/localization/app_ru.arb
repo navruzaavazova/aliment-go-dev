@@ -2069,6 +2069,57 @@
       "date": {"type": "String"}
     }
   },
+  "planSubmitBadge": "Подать до {date}",
+  "@planSubmitBadge": {
+    "description": "S8 (D74): бейдж срока самого взыскателя у шага не `wait` — «ПОДАТЬ ДО 14 НОЯБРЯ», тон primary; капс поднимает SubmitBadge (макет AG-0035, П5).",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "planNoteLawyerTitle": "Нужна помощь юриста",
+  "@planNoteLawyerTitle": {
+    "description": "S8 (D74): заголовок плашки шага `lawyer_required` — под ним текст модели и «Как найти юриста» (макет AG-0035, П7). Наш текст — ⏳ Q72."
+  },
+  "planChecklistTitle": "Что приложить",
+  "@planChecklistTitle": {
+    "description": "S8 (D74): заголовок чек-листа шага только для чтения; пункты — тексты клиента по `checklist_id` (макет AG-0035, П7). Наш текст — ⏳ Q72."
+  },
+  "planAlternativesOr": "или",
+  "@planAlternativesOr": {
+    "description": "S8 (D74): разделитель вариантов «или» в шаге; капс поднимает StepAlternatives (макет AG-0035, П7)."
+  },
+  "planLinkFsspOspSearch": "Поиск отдела ФССП",
+  "@planLinkFsspOspSearch": {
+    "description": "S8 (D74): «Открыть сайт» шага — `fssp_osp_search`, поиск ОСП на сайте ФССП. Наш текст — ⏳ Q72."
+  },
+  "planLinkFsspIpDatabase": "Банк данных ФССП",
+  "@planLinkFsspIpDatabase": {
+    "description": "S8 (D74): «Открыть сайт» шага — `fssp_ip_database`, банк данных исполнительных производств. Наш текст — ⏳ Q72."
+  },
+  "planLinkRosimRegional": "Сайт Росимущества",
+  "@planLinkRosimRegional": {
+    "description": "S8 (D74): «Открыть сайт» шага — `rosim_regional`, сайты ТУ Росимущества (адрес — ⏳ Q72 (12)). Наш текст — ⏳ Q72."
+  },
+  "planLinkTorgiGovLots": "Реестр лотов torgi.gov.ru",
+  "@planLinkTorgiGovLots": {
+    "description": "S8 (D74): «Открыть сайт» шага — `torgi_gov_lots`, реестр лотов torgi.gov.ru. Наш текст — ⏳ Q72."
+  },
+  "planLinkAlimonyIndexationCalc": "Калькулятор индексации",
+  "@planLinkAlimonyIndexationCalc": {
+    "description": "S8 (D74): «Открыть сайт» шага — `alimony_indexation_calc`, калькулятор индексации алиментов в твёрдой сумме. Наш текст — ⏳ Q72."
+  },
+  "planLinkRosstatSalaries": "Зарплаты — Росстат",
+  "@planLinkRosstatSalaries": {
+    "description": "S8 (D74): «Открыть сайт» шага — `rosstat_salaries`, таблица Росстата по среднемесячной зарплате. Наш текст — ⏳ Q72."
+  },
+  "planLinkPenaltyCalc": "Калькулятор неустойки",
+  "@planLinkPenaltyCalc": {
+    "description": "S8 (D74): «Открыть сайт» шага — `penalty_calc`, калькулятор неустойки по алиментам (макет AG-0035, П7)."
+  },
+  "planNoActionTitle": "Действий не требуется",
+  "@planNoActionTitle": {
+    "description": "S8 «Действий не требуется» (D74): план `no_action` без шагов — заголовок под зелёной галочкой, ниже суть от модели (макет AG-0035, П9; текст из ТЗ)."
+  },
   "planDeadlineDate": "до {date}",
   "@planDeadlineDate": {
     "description": "S8: срок шага с посчитанной датой, строкой под телом шага. Черновик — в макете текста нет (AG-0015).",

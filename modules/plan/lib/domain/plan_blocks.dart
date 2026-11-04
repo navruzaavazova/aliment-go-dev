@@ -69,6 +69,22 @@ abstract final class PlanBlocks {
     );
   }
 
+  /// Пункты чек-листа шага по `checklist_id` — сначала в блоке шага, затем
+  /// во всём банке; id нет в банке или банка нет — пусто, шаг без чек-листа.
+  static List<String> checklistOf(PlanStep step, QuestionBank? bank) {
+    final id = step.checklistId;
+    if (id == null || bank == null) return const [];
+
+    final own = bank.block(step.blockId);
+    for (final block in [?own, ...bank.blocks]) {
+      for (final checklist in block.checklists) {
+        if (checklist.id == id) return checklist.items;
+      }
+    }
+
+    return const [];
+  }
+
   static PlanBlockItem _item(
     QuestionBlock block,
     Plan plan,

@@ -2860,6 +2860,78 @@ abstract class AppLocalizations {
   /// **'Ответ до {date}'**
   String planWaitBadge(String date);
 
+  /// S8 (D74): бейдж срока самого взыскателя у шага не `wait` — «ПОДАТЬ ДО 14 НОЯБРЯ», тон primary; капс поднимает SubmitBadge (макет AG-0035, П5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Подать до {date}'**
+  String planSubmitBadge(String date);
+
+  /// S8 (D74): заголовок плашки шага `lawyer_required` — под ним текст модели и «Как найти юриста» (макет AG-0035, П7). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужна помощь юриста'**
+  String get planNoteLawyerTitle;
+
+  /// S8 (D74): заголовок чек-листа шага только для чтения; пункты — тексты клиента по `checklist_id` (макет AG-0035, П7). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что приложить'**
+  String get planChecklistTitle;
+
+  /// S8 (D74): разделитель вариантов «или» в шаге; капс поднимает StepAlternatives (макет AG-0035, П7).
+  ///
+  /// In ru, this message translates to:
+  /// **'или'**
+  String get planAlternativesOr;
+
+  /// S8 (D74): «Открыть сайт» шага — `fssp_osp_search`, поиск ОСП на сайте ФССП. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск отдела ФССП'**
+  String get planLinkFsspOspSearch;
+
+  /// S8 (D74): «Открыть сайт» шага — `fssp_ip_database`, банк данных исполнительных производств. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Банк данных ФССП'**
+  String get planLinkFsspIpDatabase;
+
+  /// S8 (D74): «Открыть сайт» шага — `rosim_regional`, сайты ТУ Росимущества (адрес — ⏳ Q72 (12)). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сайт Росимущества'**
+  String get planLinkRosimRegional;
+
+  /// S8 (D74): «Открыть сайт» шага — `torgi_gov_lots`, реестр лотов torgi.gov.ru. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реестр лотов torgi.gov.ru'**
+  String get planLinkTorgiGovLots;
+
+  /// S8 (D74): «Открыть сайт» шага — `alimony_indexation_calc`, калькулятор индексации алиментов в твёрдой сумме. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Калькулятор индексации'**
+  String get planLinkAlimonyIndexationCalc;
+
+  /// S8 (D74): «Открыть сайт» шага — `rosstat_salaries`, таблица Росстата по среднемесячной зарплате. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарплаты — Росстат'**
+  String get planLinkRosstatSalaries;
+
+  /// S8 (D74): «Открыть сайт» шага — `penalty_calc`, калькулятор неустойки по алиментам (макет AG-0035, П7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Калькулятор неустойки'**
+  String get planLinkPenaltyCalc;
+
+  /// S8 «Действий не требуется» (D74): план `no_action` без шагов — заголовок под зелёной галочкой, ниже суть от модели (макет AG-0035, П9; текст из ТЗ).
+  ///
+  /// In ru, this message translates to:
+  /// **'Действий не требуется'**
+  String get planNoActionTitle;
+
   /// S8: срок шага с посчитанной датой, строкой под телом шага. Черновик — в макете текста нет (AG-0015).
   ///
   /// In ru, this message translates to:

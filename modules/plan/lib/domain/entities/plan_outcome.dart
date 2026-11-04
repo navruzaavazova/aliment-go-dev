@@ -17,6 +17,18 @@ class PlanReady extends PlanOutcome {
   List<Object?> get props => [data];
 }
 
+/// «Действий не требуется» (D74): план `no_action` без шагов — S8 с сутью
+/// [PlanScreenData.summary] и «Ситуация изменилась». Это не `stop`:
+/// обычная версия плана, в архиве — так же, только для чтения.
+class PlanNoAction extends PlanOutcome {
+  const PlanNoAction(this.data);
+
+  final PlanScreenData data;
+
+  @override
+  List<Object?> get props => [data];
+}
+
 /// Ход `stop` — S8-stop «нужен юрист».
 class PlanStopped extends PlanOutcome {
   const PlanStopped({

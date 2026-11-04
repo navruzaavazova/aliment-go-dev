@@ -10,6 +10,7 @@ import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
+import 'package:plan/domain/services/plan_links.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/router/plan_router.dart';
 import 'package:reference/reference.dart';
@@ -28,10 +29,18 @@ import 'package:ui_kit/ui_kit.dart';
 /// «К текущему плану»; без «Ситуация изменилась», «Скачать все», «Это не
 /// так», отметки подачи и «Мои подачи»; документы без статусов. «Назад» —
 /// на S10.
+///
+/// Шаг спецблока (D74, AG-0038) — бейдж «ПОДАТЬ ДО» у срока взыскателя,
+/// плашки юриста и госпошлины, чек-лист, «Открыть сайт» ([links]), выбор
+/// «или». План `no_action` без шагов — «Действий не требуется»: галочка,
+/// суть и «Ситуация изменилась» secondary, без резюме, блоков и «Скачать все».
 class PlanView extends StatefulWidget {
-  const PlanView({required this.router, super.key});
+  const PlanView({required this.router, required this.links, super.key});
 
   final PlanRouter router;
+
+  /// «Открыть сайт» в шаге — экран адресов не знает.
+  final PlanLinks links;
 
   @override
   State<PlanView> createState() => _PlanViewState();
@@ -266,6 +275,11 @@ class _PlanViewState extends State<PlanView>
                   hasReady: state.bundle?.hasReady ?? false,
                   actionsKey: _actionsKey,
                   stepKey: _stepKey,
+                  onOpenLink: (link) => unawaited(widget.links.open(link)),
+                  onEvent: add,
+                ),
+                (PlanScreenPhase.noAction, final data?, _) => _NoActionContent(
+                  data: data,
                   onEvent: add,
                 ),
                 (PlanScreenPhase.stop, _, final stop?) => _StopContent(
@@ -338,6 +352,7 @@ class _PlanContent extends StatelessWidget {
     required this.hasReady,
     required this.actionsKey,
     required this.stepKey,
+    required this.onOpenLink,
     required this.onEvent,
   });
 
@@ -352,12 +367,12 @@ class _PlanContent extends StatelessWidget {
 
   /// Ключ карточки шага по номеру — прокрутка к шагам блока.
   final GlobalKey Function(int number) stepKey;
+  final ValueChanged<StepLink> onOpenLink;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
-    final title = _algorithmTitle(context, data.algorithm);
     final date = AppDateFormat.dayMonth(
       data.createdAt,
       Localizations.localeOf(context),
@@ -370,23 +385,7 @@ class _PlanContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SafeArea(
-          bottom: false,
-          // Незнакомый алгоритм — названия нет: заголовком встаёт дело.
-          child: archive != null
-              ? ScreenHeader(
-                  title: locale.planArchiveTitle(archive.version),
-                  subtitle: locale.planArchiveSubtitle(date),
-                  onLeadingTap: () => onEvent(const PlanBackTapped()),
-                )
-              : ScreenHeader(
-                  title: title ?? data.caseTitle,
-                  subtitle: title == null
-                      ? locale.planSubtitleNoAlgorithm(date)
-                      : locale.planSubtitle(data.caseTitle, date),
-                  onLeadingTap: () => onEvent(const PlanBackTapped()),
-                ),
-        ),
+        _PlanHeader(data: data, onEvent: onEvent),
         Expanded(
           child: SingleChildScrollView(
             padding: AlgLayout.scrollPadding.copyWith(
@@ -403,16 +402,7 @@ class _PlanContent extends StatelessWidget {
                   ),
                 // Д-111 (а): тот же баннер, что на S3.
                 if (data.archivedAt case final archivedAt?)
-                  InfoBanner(
-                    icon: AlgIcons.taskAlt,
-                    tone: BannerTone.surface,
-                    text: locale.casesArchivedBanner(
-                      AppDateFormat.dayMonth(
-                        archivedAt.toLocal(),
-                        Localizations.localeOf(context),
-                      ),
-                    ),
-                  ),
+                  _CaseArchivedBanner(archivedAt: archivedAt),
                 // План устарел (D73): как на S3 — «Обновить план» → S5.
                 if (data.staleSince case final staleSince? when !isReadOnly)
                   InfoBanner(
@@ -458,6 +448,7 @@ class _PlanContent extends StatelessWidget {
                       step: step,
                       isReadOnly: isReadOnly,
                       download: download,
+                      onOpenLink: onOpenLink,
                       onEvent: onEvent,
                     ),
                 ],
@@ -517,6 +508,44 @@ class _PlanContent extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Шапка S8: «{алгоритм}» · «{дело} · план от {дата}»; прежняя версия —
+/// «План · версия N» · «{дата} · архив» (D72).
+class _PlanHeader extends StatelessWidget {
+  const _PlanHeader({required this.data, required this.onEvent});
+
+  final PlanScreenData data;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final title = _algorithmTitle(context, data.algorithm);
+    final date = AppDateFormat.dayMonth(
+      data.createdAt,
+      Localizations.localeOf(context),
+    );
+    final archive = data.archive;
+
+    return SafeArea(
+      bottom: false,
+      // Незнакомый алгоритм — названия нет: заголовком встаёт дело.
+      child: archive != null
+          ? ScreenHeader(
+              title: locale.planArchiveTitle(archive.version),
+              subtitle: locale.planArchiveSubtitle(date),
+              onLeadingTap: () => onEvent(const PlanBackTapped()),
+            )
+          : ScreenHeader(
+              title: title ?? data.caseTitle,
+              subtitle: title == null
+                  ? locale.planSubtitleNoAlgorithm(date)
+                  : locale.planSubtitle(data.caseTitle, date),
+              onLeadingTap: () => onEvent(const PlanBackTapped()),
+            ),
+    );
+  }
 
   static String? _algorithmTitle(
     BuildContext context,
@@ -531,9 +560,109 @@ class _PlanContent extends StatelessWidget {
       PlanAlgorithm.hiddenIncome => locale.planAlgorithmHiddenIncome,
       PlanAlgorithm.search => locale.planAlgorithmSearch,
       PlanAlgorithm.reopen => locale.planAlgorithmReopen,
-      // Подписи «Действий не требуется» в шапке нет: состояние S8 — AG-0038.
+      // «Действий не требуется» — заголовок в теле экрана, не в шапке (П9).
       PlanAlgorithm.noAction || PlanAlgorithm.unknown => null,
     };
+  }
+}
+
+/// Дело завершено — тот же баннер, что на S3 (Д-111 (а)).
+class _CaseArchivedBanner extends StatelessWidget {
+  const _CaseArchivedBanner({required this.archivedAt});
+
+  final DateTime archivedAt;
+
+  @override
+  Widget build(BuildContext context) => InfoBanner(
+    icon: AlgIcons.taskAlt,
+    tone: BannerTone.surface,
+    text: context.locale.casesArchivedBanner(
+      AppDateFormat.dayMonth(
+        archivedAt.toLocal(),
+        Localizations.localeOf(context),
+      ),
+    ),
+  );
+}
+
+/// «Действий не требуется» (D74, макет AG-0035, П9): план закрыт целиком —
+/// галочка и суть по центру, одна «Ситуация изменилась» secondary: ничего
+/// не торопит. Без резюме, предупреждений, блоков и «Скачать все».
+///
+/// Завершённое дело — баннер и без кнопки (Д-111); прежняя версия — шапка
+/// и баннер архива, «К текущему плану» (D72).
+class _NoActionContent extends StatelessWidget {
+  const _NoActionContent({required this.data, required this.onEvent});
+
+  final PlanScreenData data;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final archive = data.archive;
+    final date = AppDateFormat.dayMonth(
+      data.createdAt,
+      Localizations.localeOf(context),
+    );
+    final action = switch ((archive, data.isArchived)) {
+      (final PlanVersionArchive version, _) =>
+        version.currentTurnId == null
+            ? null
+            : AppButton(
+                label: locale.planArchiveToCurrent,
+                onTap: () => onEvent(const PlanToCurrentTapped()),
+                variant: ButtonVariant.secondary,
+                size: ButtonSize.md50,
+              ),
+      (null, true) => null,
+      (null, false) => AppButton(
+        label: locale.planSituationChanged,
+        onTap: () => onEvent(const PlanSituationChangedTapped()),
+        variant: ButtonVariant.secondary,
+      ),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _PlanHeader(data: data, onEvent: onEvent),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: AlgLayout.scrollPadding.copyWith(
+                bottom: AlgLayout.screenGap,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight:
+                      constraints.maxHeight - AlgLayout.scrollPadding.vertical,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (archive != null)
+                      _ArchiveBanner(
+                        archive: archive,
+                        date: date,
+                        onOpen: () => onEvent(const PlanToCurrentTapped()),
+                      ),
+                    if (data.archivedAt case final archivedAt?)
+                      _CaseArchivedBanner(archivedAt: archivedAt),
+                    CalmState(
+                      title: locale.planNoActionTitle,
+                      text: data.summary.isEmpty ? null : data.summary,
+                    ),
+                  ].divider(const SizedBox(height: AlgLayout.screenGap)),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (action != null) StickyActionBar(action: action),
+      ],
+    );
   }
 }
 
@@ -587,6 +716,7 @@ class _Step extends StatelessWidget {
     required this.step,
     required this.isReadOnly,
     required this.download,
+    required this.onOpenLink,
     required this.onEvent,
     super.key,
   });
@@ -596,6 +726,7 @@ class _Step extends StatelessWidget {
   /// Завершённое дело или прежняя версия — без «Пришёл ответ».
   final bool isReadOnly;
   final PlanDownloadTarget? download;
+  final ValueChanged<StepLink> onOpenLink;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
@@ -606,7 +737,10 @@ class _Step extends StatelessWidget {
     final replyTarget = isReadOnly ? null : step.replyTarget;
     final goToBlock = isReadOnly ? null : step.goToBlock;
 
-    final deadline = step.showsWaitBadge ? null : _deadlineText(context);
+    final deadline = step.showsBadge ? null : _deadlineText(context);
+    final dueLabel = dueDate == null
+        ? null
+        : AppDateFormat.dayMonth(dueDate, appLocale);
     final captionLines = <String>[
       if (step.body.isNotEmpty) step.body,
       ?deadline,
@@ -617,14 +751,50 @@ class _Step extends StatelessWidget {
       title: step.title,
       // Ни тела, ни срока — подписи нет совсем, а не пустая строка с отступом.
       caption: captionLines.isEmpty ? null : captionLines.join('\n'),
-      badge: step.showsWaitBadge && dueDate != null
-          ? WaitBadge(
-              label: locale.planWaitBadge(
-                AppDateFormat.dayMonth(dueDate, appLocale),
-              ),
-            )
-          : null,
+      badge: switch ((step.deadlineBadge, dueLabel)) {
+        (PlanDeadlineBadge.reply, final date?) => WaitBadge(
+          label: locale.planWaitBadge(date),
+        ),
+        (PlanDeadlineBadge.submit, final date?) => SubmitBadge(
+          label: locale.planSubmitBadge(date),
+        ),
+        _ => null,
+      },
       condition: step.condition,
+      choice: step.alternatives.isEmpty
+          ? null
+          : StepAlternatives(
+              orLabel: locale.planAlternativesOr,
+              options: <StepAlternativeOption>[
+                for (final alternative in step.alternatives)
+                  StepAlternativeOption(
+                    title: alternative.title,
+                    caption: alternative.body.isEmpty ? null : alternative.body,
+                    documents: <Widget>[
+                      for (final document in alternative.documents)
+                        _Document(
+                          document: document,
+                          download: download,
+                          onEvent: onEvent,
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+      links: <Widget>[
+        for (final link in step.links)
+          if (_linkLabel(locale, link) case final label?)
+            SiteButton(label: label, onTap: () => onOpenLink(link)),
+      ],
+      notes: <Widget>[
+        for (final note in step.notes) _Note(note: note, onEvent: onEvent),
+      ],
+      checklist: step.checklist.isEmpty
+          ? null
+          : StepChecklist(
+              title: locale.planChecklistTitle,
+              items: step.checklist,
+            ),
       blockLabel: step.blockTitle,
       goToLabel: goToBlock == null
           ? null
@@ -642,6 +812,19 @@ class _Step extends StatelessWidget {
           : () => onEvent(PlanReplyArrivedTapped(replyTarget)),
     );
   }
+
+  /// Подпись «Открыть сайт» — название сервиса; `unknown` — кнопки нет.
+  static String? _linkLabel(AppLocalizations locale, StepLink link) =>
+      switch (link) {
+        StepLink.fsspOspSearch => locale.planLinkFsspOspSearch,
+        StepLink.fsspIpDatabase => locale.planLinkFsspIpDatabase,
+        StepLink.rosimRegional => locale.planLinkRosimRegional,
+        StepLink.torgiGovLots => locale.planLinkTorgiGovLots,
+        StepLink.alimonyIndexationCalc => locale.planLinkAlimonyIndexationCalc,
+        StepLink.rosstatSalaries => locale.planLinkRosstatSalaries,
+        StepLink.penaltyCalc => locale.planLinkPenaltyCalc,
+        StepLink.unknown => null,
+      };
 
   /// Срок под телом шага: дата, если посчиталась, иначе относительный.
   String? _deadlineText(BuildContext context) {
@@ -672,6 +855,36 @@ class _Step extends StatelessWidget {
       DeadlineFrom.refusal => locale.planDeadlineFromRefusal(amount),
       DeadlineFrom.writReceived => locale.planDeadlineFromWritReceived(amount),
       DeadlineFrom.unknown => amount,
+    };
+  }
+}
+
+/// Плашка шага: юрист — заголовок наш, текст модели и «Как найти
+/// юриста», как у S8-stop; госпошлина и прочее — нейтрально, текст модели.
+class _Note extends StatelessWidget {
+  const _Note({required this.note, required this.onEvent});
+
+  final PlanStepNote note;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+
+    return switch (note.kind) {
+      PlanStepNoteKind.lawyer => StepNote(
+        icon: AlgIcons.gavel,
+        tone: StepNoteTone.lawyer,
+        title: locale.planNoteLawyerTitle,
+        text: note.text,
+        linkLabel: locale.planStopFindLawyer,
+        onLink: () => onEvent(const PlanFindLawyerTapped()),
+      ),
+      PlanStepNoteKind.stateFee => StepNote(
+        icon: AlgIcons.payments,
+        text: note.text,
+      ),
+      PlanStepNoteKind.other => StepNote(icon: AlgIcons.info, text: note.text),
     };
   }
 }

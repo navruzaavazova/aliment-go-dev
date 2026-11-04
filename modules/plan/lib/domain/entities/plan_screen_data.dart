@@ -123,9 +123,13 @@ class PlanStepItem extends Equatable {
     this.replyTarget,
     this.deadline,
     this.dueDate,
-    this.showsWaitBadge = false,
+    this.deadlineBadge = PlanDeadlineBadge.none,
     this.blockTitle,
     this.goToBlock,
+    this.notes = const [],
+    this.checklist = const [],
+    this.links = const [],
+    this.alternatives = const [],
   });
 
   /// `PlanStep.n`.
@@ -149,15 +153,31 @@ class PlanStepItem extends Equatable {
   /// Посчитанная дата срока (`DeadlineResolver`); `null` — срок относительный.
   final DateTime? dueDate;
 
-  /// Бейдж «ОТВЕТ ДО» — шаг `wait` с посчитанной датой. Тогда строки срока
-  /// под телом нет: дата названа в бейдже.
-  final bool showsWaitBadge;
+  /// Бейдж срока — у шага с посчитанной датой (D74): `wait` — «ОТВЕТ ДО»,
+  /// другой вид — «ПОДАТЬ ДО». С бейджем строки срока под телом нет: дата
+  /// названа в нём.
+  final PlanDeadlineBadge deadlineBadge;
 
   /// Метка спецблока над заголовком (D74); у базовых шагов `null`.
   final String? blockTitle;
 
   /// «Перейти к блоку «…»» (`go_to_block`); `null` — перехода нет.
   final PlanBlockLink? goToBlock;
+
+  /// Плашки внутри шага — `steps[].warnings[]` в порядке модели (D74).
+  final List<PlanStepNote> notes;
+
+  /// Пункты чек-листа клиента по `checklist_id`; пусто — чек-листа нет
+  /// или id нет в банке.
+  final List<String> checklist;
+
+  /// «Открыть сайт» — без [StepLink.unknown].
+  final List<StepLink> links;
+
+  /// Выбор пути «или»; пусто — выбора нет.
+  final List<PlanAlternativeItem> alternatives;
+
+  bool get showsBadge => deadlineBadge != PlanDeadlineBadge.none;
 
   @override
   List<Object?> get props => [
@@ -169,10 +189,65 @@ class PlanStepItem extends Equatable {
     replyTarget,
     deadline,
     dueDate,
-    showsWaitBadge,
+    deadlineBadge,
     blockTitle,
     goToBlock,
+    notes,
+    checklist,
+    links,
+    alternatives,
   ];
+}
+
+/// Вид бейджа срока шага (D74).
+enum PlanDeadlineBadge {
+  /// Даты нет — срок строкой под телом или срока нет.
+  none,
+
+  /// «ОТВЕТ ДО» — ждём вторую сторону, шаг `wait`.
+  reply,
+
+  /// «ПОДАТЬ ДО» — срок самого взыскателя, шаг другого вида.
+  submit,
+}
+
+/// Вид плашки шага по `warnings[].code` (D74).
+enum PlanStepNoteKind {
+  /// `lawyer_required` — «Нужна помощь юриста» с «Как найти юриста».
+  lawyer,
+
+  /// `state_fee` — госпошлина.
+  stateFee,
+
+  /// Код вне перечня — нейтральная справка: текст модели не теряем.
+  other,
+}
+
+/// Плашка шага: вид и свободный текст модели (D6, D74).
+class PlanStepNote extends Equatable {
+  const PlanStepNote({required this.kind, required this.text});
+
+  final PlanStepNoteKind kind;
+  final String text;
+
+  @override
+  List<Object?> get props => [kind, text];
+}
+
+/// Вариант «или» для показа: документы — строки каталога, как у шага.
+class PlanAlternativeItem extends Equatable {
+  const PlanAlternativeItem({
+    required this.title,
+    required this.body,
+    required this.documents,
+  });
+
+  final String title;
+  final String body;
+  final List<PlanDocumentItem> documents;
+
+  @override
+  List<Object?> get props => [title, body, documents];
 }
 
 /// Статус строки документа (SPEC AG-0015 §3.1). `pending` — ⏳ Q23.
