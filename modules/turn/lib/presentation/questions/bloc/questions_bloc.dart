@@ -8,8 +8,9 @@ import 'package:equatable/equatable.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
-import 'package:turn/domain/entities/turn_target.dart';
+import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/services/answer_choice_validator.dart';
+import 'package:turn/domain/services/block_question_rules.dart';
 import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 import 'package:turn/domain/usecases/save_answers_draft_use_case.dart';
 import 'package:turn/domain/usecases/submit_answers_use_case.dart';
@@ -29,22 +30,33 @@ part 'questions_state.dart';
 /// - «Продолжить» активна всегда: неполные ответы — ошибки у карточек и
 ///   прокрутка к первой (D66). Полные — ход с ответами
 ///   ([SubmitAnswersUseCase]) и на S6. Нет сети — тост, ответы на месте.
+/// - Вопросы спецблока (D74): видны только по `show_if`, ответ — ход блока.
+///   Всё отвечено в `facts` ([BlockAllAnswered]) — сразу ход без ответов,
+///   экран вопросов не показывается. «Назад» с блока — на S8.
 class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
     with UiCommands<QuestionsCommand> {
   QuestionsBloc({
-    required TurnTarget target,
+    required QuestionsTarget target,
     required this._loadRound,
     required this._saveDraft,
     required this._submitAnswers,
     required AppClock clock,
     Duration draftDelay = QuestionsBloc.draftDelay,
   }) : _debouncer = Debouncer(delay: draftDelay),
-       super(QuestionsState(target: target, currentYear: clock.now().year)) {
+       super(
+         QuestionsState(
+           target: target,
+           currentYear: clock.now().year,
+           today: clock.now(),
+         ),
+       ) {
     on<QuestionsRequested>(_onRequested, transformer: droppable());
     on<QuestionSingleSelected>(_onSingleSelected);
     on<QuestionMultiToggled>(_onMultiToggled);
     on<QuestionFieldChanged>(_onFieldChanged);
     on<QuestionPeriodChanged>(_onPeriodChanged);
+    on<QuestionDateChanged>(_onDateChanged);
+    on<QuestionTextChanged>(_onTextChanged);
     on<QuestionUnknownTapped>(_onUnknownTapped);
     on<QuestionChooseTapped>(_onChooseTapped);
     // Второе нажатие, пока ответы уходят, — второй ход, которого не хотели.
@@ -72,30 +84,49 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
     final result = await _loadRound(state.target);
     if (isClosed) return;
 
-    result.fold(
-      onSuccess: (outcome) => switch (outcome) {
-        QuestionRound(:final round, :final questions, :final choices) => emit(
-          state.copyWith(
-            phase: QuestionsPhase.questions,
-            round: round,
-            questions: questions,
-            choices: choices,
-          ),
-        ),
-        QuestionRoundGone() => addUiCommand(const QuestionsOpenCaseCommand()),
-      },
+    final outcome = result.fold(
+      onSuccess: (outcome) => outcome,
       onFailure: (failure) {
-        switch (failure) {
-          // Хода или дела нет — ждать на экране нечего.
-          case TurnNotFoundFailure():
-            addUiCommand(const QuestionsOpenCaseCommand());
-          case UnauthorizedFailure() || RequestCancelledFailure():
-            break;
-          default:
-            emit(state.copyWith(phase: QuestionsPhase.error));
-        }
+        _onLoadFailure(failure, emit);
+
+        return null;
       },
     );
+    switch (outcome) {
+      case final QuestionRound round:
+        emit(
+          state.copyWith(
+            phase: QuestionsPhase.questions,
+            round: round.round,
+            questions: round.questions,
+            choices: round.choices,
+            blockId: round.blockId,
+            block: round.block,
+            answeredInFacts: round.answeredInFacts,
+            hasSkipped: round.hasSkipped,
+          ),
+        );
+      case QuestionRoundGone():
+        addUiCommand(const QuestionsOpenCaseCommand());
+      // Всё отвечено в `facts` — ход блока без ответов, сразу на S6.
+      case BlockAllAnswered(:final blockId):
+        emit(state.copyWith(blockId: blockId));
+        await _submit(emit, questions: const []);
+      case null:
+        break;
+    }
+  }
+
+  void _onLoadFailure(AppFailure failure, Emitter<QuestionsState> emit) {
+    switch (failure) {
+      // Хода или дела нет — ждать на экране нечего.
+      case TurnNotFoundFailure() || CaseNotFoundFailure():
+        addUiCommand(const QuestionsOpenCaseCommand());
+      case UnauthorizedFailure() || RequestCancelledFailure():
+        break;
+      default:
+        emit(state.copyWith(phase: QuestionsPhase.error));
+    }
   }
 
   void _onSingleSelected(
@@ -143,10 +174,20 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
       values.add(event.value);
     }
 
+    // Текст «Другое» живёт, пока отмечен его вариант (D74).
+    final onValue = question?.supportedFollowUp?.onValue;
+    final text = onValue != null && values.contains(onValue)
+        ? current?.text
+        : null;
+
     _choose(
       emit,
       event.questionId,
-      values.isEmpty ? null : AnswerChoice.values(values),
+      values.isEmpty
+          ? null
+          : text == null
+          ? AnswerChoice.values(values)
+          : AnswerChoice.withText(values, text),
     );
   }
 
@@ -196,6 +237,43 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
       ),
       isTyping: true,
     );
+  }
+
+  void _onDateChanged(QuestionDateChanged event, Emitter<QuestionsState> emit) {
+    final current = _openFollowUp(event.questionId);
+    if (current == null) return;
+
+    _choose(
+      emit,
+      event.questionId,
+      AnswerChoice.values(current.values, date: event.text),
+      isTyping: true,
+    );
+  }
+
+  void _onTextChanged(QuestionTextChanged event, Emitter<QuestionsState> emit) {
+    final current = _openFollowUp(event.questionId);
+    if (current == null) return;
+
+    _choose(
+      emit,
+      event.questionId,
+      AnswerChoice.withText(current.values, event.text),
+      isTyping: true,
+    );
+  }
+
+  /// Выбор вопроса, если раскрытие открыто: отмечен `on_value`.
+  AnswerChoice? _openFollowUp(String questionId) {
+    final current = state.choices[questionId];
+    final onValue = _question(questionId)?.supportedFollowUp?.onValue;
+
+    return current != null &&
+            onValue != null &&
+            !current.isUnknown &&
+            current.values.contains(onValue)
+        ? current
+        : null;
   }
 
   void _onUnknownTapped(
@@ -260,7 +338,7 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
 
     _isDraftDirty = false;
     final input = AnswersDraftInput(
-      turnId: state.target.turnId,
+      turnId: state.target.draftKey,
       choices: state.choices,
     );
     unawaited(Future<void>.sync(() => _saveDraft(input)));
@@ -273,9 +351,10 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
     if (!state.canSubmit) return;
 
     final errors = state.errors;
+    final visible = state.visibleQuestions;
     if (errors.isNotEmpty) {
       emit(state.copyWith(showErrors: true));
-      final first = state.questions.firstWhere(
+      final first = visible.firstWhere(
         (question) => errors.containsKey(question.id),
       );
       addUiCommand(QuestionsScrollToCommand(first.id));
@@ -287,12 +366,21 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
     _debouncer.cancel();
     _isDraftDirty = false;
 
+    await _submit(emit, questions: visible);
+  }
+
+  /// Ход с ответами на [questions] — скрытые `show_if` не отвечаются.
+  Future<void> _submit(
+    Emitter<QuestionsState> emit, {
+    required List<Question> questions,
+  }) async {
     emit(state.copyWith(isSubmitting: true));
     final result = await _submitAnswers(
       SubmitAnswersParams(
         target: state.target,
-        questions: state.questions,
+        questions: questions,
         choices: state.choices,
+        blockId: state.blockId,
       ),
     );
     if (isClosed) return;
@@ -300,7 +388,20 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
     emit(state.copyWith(isSubmitting: false));
     result.fold(
       onSuccess: (turnId) => addUiCommand(QuestionsOpenTurnCommand(turnId)),
-      onFailure: _onSubmitFailure,
+      onFailure: (failure) {
+        // Ход без экрана вопросов не ушёл — показать нечего: ошибка
+        // с «Повторить», как у загрузки.
+        if (state.phase == QuestionsPhase.loading &&
+            failure is! TurnNotFoundFailure &&
+            failure is! CaseArchivedFailure &&
+            failure is! UnauthorizedFailure &&
+            failure is! RequestCancelledFailure) {
+          emit(state.copyWith(phase: QuestionsPhase.error));
+
+          return;
+        }
+        _onSubmitFailure(failure);
+      },
     );
   }
 
@@ -322,7 +423,10 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
   }
 
   void _onBackTapped(QuestionsBackTapped event, Emitter<QuestionsState> emit) =>
-      addUiCommand(const QuestionsOpenCaseCommand());
+      addUiCommand(switch (state.target) {
+        BlockQuestionsTarget() => const QuestionsCloseCommand(),
+        RoundQuestionsTarget() => const QuestionsOpenCaseCommand(),
+      });
 
   @override
   Future<void> close() {

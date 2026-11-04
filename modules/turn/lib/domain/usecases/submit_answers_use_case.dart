@@ -6,19 +6,23 @@ import 'package:equatable/equatable.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/answers_draft.dart';
-import 'package:turn/domain/entities/turn_target.dart';
+import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/repository_interfaces/answers_draft_repository.dart';
 import 'package:turn/domain/services/answer_choice_validator.dart';
 
-/// «Продолжить» на S7: ход с ответами — `POST /turns` с `answers`.
-/// Результат — `turn_id` хода, который S6 поллит дальше.
+/// «Продолжить» на S7: ход с ответами — `POST /turns` с `answers`, у
+/// вопросов спецблока — ход блока `{block_id, answers}` (D74), в том числе
+/// пустой: всё отвечено в `facts`. Результат — `turn_id` хода, который S6
+/// поллит дальше.
 ///
 /// - «Не знаю» — `unknown`, если такой вариант есть у вопроса, иначе `null`
 ///   (AG-0014; правило одно для всех типов, решает банк). У `fields` —
 ///   `null` целиком (D66).
 /// - Поля `fields` — объект по всем ключам банка, пустое — `null`; значения
 ///   обрезаны по краям. ПДн: в лог не пишутся.
-/// - Раскрытие — `{status, period}`: `period` только при `follow_up.on_value`.
+/// - Раскрытие — `{status, period | date | text}` по виду (D66, D74),
+///   `multi` с текстом — `{values, text}`: значение раскрытия только при
+///   `follow_up.on_value`, пустое — `null`. Текст — ПДн, в лог не пишется.
 /// - Исключающий вариант в ответ не попадает: «Ничего из этого» — `[]`.
 /// - Неполный ответ (`AnswerChoiceValidator`) — `ArgumentError`: экран
 ///   с ошибками не отправляет.
@@ -47,20 +51,16 @@ class SubmitAnswersUseCase extends UseCase<String, SubmitAnswersParams> {
 
   @override
   Future<String> makeRequest(SubmitAnswersParams params) async {
-    final currentYear = _clock.now().year;
+    final today = _clock.now();
     final answers = [
       for (final question in params.questions)
         QuestionAnswer(
           questionId: question.id,
-          value: _value(
-            question,
-            params.choices[question.id],
-            currentYear: currentYear,
-          ),
+          value: _value(question, params.choices[question.id], today: today),
         ),
     ];
 
-    final turnId = params.target.turnId;
+    final turnId = params.target.draftKey;
     final stored = await _draftRepository.read(turnId);
     final storedKey = stored?.idempotencyKey;
     final sentChoices = stored?.sentChoices;
@@ -83,7 +83,10 @@ class SubmitAnswersUseCase extends UseCase<String, SubmitAnswersParams> {
     try {
       final newTurnId = await _turnRepository.createTurn(
         caseId: params.target.caseId,
-        input: AnswersTurnInput(answers),
+        input: switch (params.blockId) {
+          final blockId? => BlockTurnInput(blockId: blockId, answers: answers),
+          null => AnswersTurnInput(answers),
+        },
         idempotencyKey: idempotencyKey,
       );
       await _draftRepository.remove(turnId);
@@ -101,12 +104,13 @@ class SubmitAnswersUseCase extends UseCase<String, SubmitAnswersParams> {
   static AnswerValue _value(
     Question question,
     AnswerChoice? choice, {
-    required int currentYear,
+    required DateTime today,
   }) {
     final error = AnswerChoiceValidator.validate(
       question,
       choice,
-      currentYear: currentYear,
+      currentYear: today.year,
+      today: today,
     );
     if (choice == null || error != null) {
       throw ArgumentError.value(question.id, 'choices', 'Ответ неполный');
@@ -120,7 +124,7 @@ class SubmitAnswersUseCase extends UseCase<String, SubmitAnswersParams> {
       }
       final hasUnknown = question.options.any((o) => o.value == _unknown);
       if (followUp != null && hasUnknown) {
-        return const FollowUpAnswerValue(status: _unknown);
+        return _followUp(followUp, _unknown, choice, today: today);
       }
 
       return hasUnknown
@@ -128,28 +132,12 @@ class SubmitAnswersUseCase extends UseCase<String, SubmitAnswersParams> {
           : const NullAnswerValue();
     }
 
-    if (followUp != null) {
-      final status = choice.values.single;
-
-      return FollowUpAnswerValue(
-        status: status,
-        period: status == followUp.onValue
-            ? AnswerChoiceValidator.parsePeriod(
-                choice.period,
-                currentYear: currentYear,
-              )
-            : null,
-      );
+    if (followUp != null && question.type == QuestionType.single) {
+      return _followUp(followUp, choice.values.single, choice, today: today);
     }
 
     return switch (question.type) {
-      QuestionType.multi => StringListAnswerValue([
-        // Порядок банка, а не порядок нажатий: одинаковый выбор — одинаковое
-        // тело запроса. Исключающий вариант не уходит: он и есть `[]`.
-        for (final option in question.options)
-          if (!option.exclusive && choice.values.contains(option.value))
-            option.value,
-      ]),
+      QuestionType.multi => _multi(question, followUp, choice),
       QuestionType.fields => FieldsAnswerValue({
         for (final field in question.fields)
           field.key: switch (choice.fieldValues[field.key]?.trim()) {
@@ -160,22 +148,97 @@ class SubmitAnswersUseCase extends UseCase<String, SubmitAnswersParams> {
       _ => StringAnswerValue(choice.values.single),
     };
   }
+
+  /// `single` с раскрытием → `FollowUpAnswer` формы вида раскрытия:
+  /// значение раскрытия — только при `on_value`.
+  static AnswerValue _followUp(
+    QuestionFollowUp followUp,
+    String status,
+    AnswerChoice choice, {
+    required DateTime today,
+  }) {
+    final isOpen = status == followUp.onValue;
+
+    return switch (followUp.kind) {
+      QuestionFollowUpKind.monthPeriod => MonthFollowUpAnswerValue(
+        status: status,
+        period: isOpen
+            ? AnswerChoiceValidator.parseMonthPeriod(
+                choice.period,
+                today: today,
+              )
+            : null,
+      ),
+      QuestionFollowUpKind.date => DateFollowUpAnswerValue(
+        status: status,
+        date: isOpen
+            ? AnswerChoiceValidator.parseDate(choice.date, today: today)
+            : null,
+      ),
+      QuestionFollowUpKind.text => TextFollowUpAnswerValue(
+        status: status,
+        text: isOpen ? _text(choice) : null,
+      ),
+      QuestionFollowUpKind.yearPeriod ||
+      QuestionFollowUpKind.unknown => FollowUpAnswerValue(
+        status: status,
+        period: isOpen
+            ? AnswerChoiceValidator.parsePeriod(
+                choice.period,
+                currentYear: today.year,
+              )
+            : null,
+      ),
+    };
+  }
+
+  /// `multi`: порядок банка, а не порядок нажатий — одинаковый выбор,
+  /// одинаковое тело запроса. Исключающий вариант не уходит: он и есть
+  /// `[]`. С раскрытием `text` — `MultiFollowUpAnswer` (D74).
+  static AnswerValue _multi(
+    Question question,
+    QuestionFollowUp? followUp,
+    AnswerChoice choice,
+  ) {
+    final values = [
+      for (final option in question.options)
+        if (!option.exclusive && choice.values.contains(option.value))
+          option.value,
+    ];
+    if (followUp == null) return StringListAnswerValue(values);
+
+    return MultiFollowUpAnswerValue(
+      values: values,
+      text: values.contains(followUp.onValue) ? _text(choice) : null,
+    );
+  }
+
+  /// Текст раскрытия без пробелов по краям; пустой — `null`.
+  static String? _text(AnswerChoice choice) => switch (choice.text?.trim()) {
+    final String text when text.isNotEmpty => text,
+    _ => null,
+  };
 }
 
-/// Ход с вопросами, вопросы раунда в порядке экрана и выбор по ним.
+/// Цель S7, видимые вопросы в порядке экрана и выбор по ним.
 class SubmitAnswersParams extends Equatable {
   const SubmitAnswersParams({
     required this.target,
     required this.questions,
     required this.choices,
+    this.blockId,
   });
 
-  /// Ход с `need_info`: его `turn_id` — ключ черновика.
-  final TurnTarget target;
+  /// Раунд хода или блок: ключ черновика — `draftKey`.
+  final QuestionsTarget target;
 
+  /// Только видимые: скрытые `show_if` не отвечаются (D74).
   final List<Question> questions;
   final Map<String, AnswerChoice> choices;
 
+  /// Ход блока; `null` — ход с ответами раунда.
+  final String? blockId;
+
   @override
-  List<Object?> get props => [target, questions, choices];
+  List<Object?> get props => [target, questions, choices, blockId];
 }

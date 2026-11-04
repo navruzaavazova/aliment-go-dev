@@ -2602,6 +2602,36 @@ abstract class AppLocalizations {
   /// **'Уточнение {round} из 3'**
   String questionsTitle(int round);
 
+  /// S7 блока (AG-0037, D74): шапка вместо «Уточнение N из 3», без прогресса раундов; block — название спецблока из банка (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'{block} · вопросы'**
+  String questionsBlockTitle(String block);
+
+  /// S7 блока (AG-0037, D74): плашка над вопросами, когда часть вопросов блока отброшена — ответ уже есть в фактах дела (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть ответов уже есть в анкете — эти вопросы пропускаем.'**
+  String get questionsBlockSkipped;
+
+  /// S7 блока (D74): ошибка раскрытия «дата» — не дата или в будущем. Текста в макете нет — наш, ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата — дд.мм.гггг, не позже сегодня'**
+  String get questionsAnswerDateInvalid;
+
+  /// S7 блока (D74): ошибка периода «месяц и год» — не мм.гггг или будущий месяц (макет AG-0035, Д-144: «будущий месяц»). Текста в макете нет — наш, ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц — мм.гггг, не позже текущего'**
+  String get questionsAnswerMonthInvalid;
+
+  /// S7 блока (D74): ошибка периода «месяц и год» — «По месяц» раньше «С месяца» (макет AG-0035, Д-144). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раньше начала периода'**
+  String get questionsAnswerMonthBeforeStart;
+
   /// S7 (SPEC AG-0011 §6): подзаголовок шапки.
   ///
   /// In ru, this message translates to:

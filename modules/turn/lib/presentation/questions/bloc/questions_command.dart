@@ -24,6 +24,12 @@ final class QuestionsOpenCaseCommand extends QuestionsCommand {
   const QuestionsOpenCaseCommand();
 }
 
+/// Назад на экран, с которого открыли вопросы блока (S8, D74): хода ещё
+/// нет, черновик на месте.
+final class QuestionsCloseCommand extends QuestionsCommand {
+  const QuestionsCloseCommand();
+}
+
 /// Тост «Нет сети» — ответы на месте.
 final class QuestionsNoConnectionCommand extends QuestionsCommand {
   const QuestionsNoConnectionCommand();

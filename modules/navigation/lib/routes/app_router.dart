@@ -11,6 +11,7 @@ import 'package:navigation/guards/auth_guard.dart';
 import 'package:navigation/routes/session_expiry.dart';
 import 'package:navigation/routes/transitions/root_transitions.dart';
 import 'package:navigation/screen_wrappers/account_created_screen_wrapper.dart';
+import 'package:navigation/screen_wrappers/block_questions_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/case_history_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/case_hub_screen_wrapper.dart';
 import 'package:navigation/screen_wrappers/cases_screen_wrapper.dart';
@@ -150,6 +151,12 @@ class AppRouter extends RootStackRouter {
     AutoRoute(
       page: PlanRoute.page,
       path: '/plan',
+      guards: <AutoRouteGuard>[authGuard],
+    ),
+    // S7 вопросов спецблока поверх S8 (AG-0037, D74): «назад» — на план.
+    AutoRoute(
+      page: BlockQuestionsRoute.page,
+      path: '/plan/block',
       guards: <AutoRouteGuard>[authGuard],
     ),
     // S10 поверх S3, S8 в архиве поверх S10 (AG-0033, D72).

@@ -1,0 +1,232 @@
+import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
+import 'package:reference/reference.dart';
+import 'package:turn/domain/entities/answer_choice.dart';
+
+/// Правила вопросов спецблока на S7 (architecture §7.4 «Когда вопрос блока
+/// отвечен», D74) — чистые, без состояния.
+///
+/// 1. Вопрос отвечен в `facts`, только если значение его поля — из его
+///    вариантов ([isAnsweredInFacts]).
+/// 2. `show_if` — по ответу этого хода; целевой отброшен как отвеченный —
+///    по `facts`; целевой скрыт — зависимый тоже ([visibleQuestions]).
+abstract final class BlockQuestionRules {
+  /// Значения ответа в поле `facts`: строка — она сама, массив — его
+  /// элементы, объект — `status` (`FollowUpAnswer`, `liability.administrative`)
+  /// или `values` (`MultiFollowUpAnswer`). Поля нет, `null` или другая
+  /// форма — `null`: не отвечено.
+  static Set<String>? factValues(Question question, RawFacts facts) =>
+      switch (facts.at(question.field)) {
+        FactPresent(:final value) => _valuesOf(value),
+        FactAbsent() => null,
+      };
+
+  /// Правило 1: значения поля — из `options[].value` вопроса; `[]` —
+  /// ответ, только если у вопроса есть исключающий вариант.
+  static bool isAnsweredInFacts(Question question, RawFacts facts) {
+    final values = factValues(question, facts);
+    if (values == null) return false;
+    if (values.isEmpty) {
+      return question.options.any((option) => option.exclusive);
+    }
+
+    final options = {for (final option in question.options) option.value};
+
+    return options.containsAll(values);
+  }
+
+  /// Правило 2: какие из [questions] видны при выборе [choices].
+  ///
+  /// [answeredInFacts] — значения отброшенных как отвеченные вопросов блока
+  /// по `question_id`: по ним условие, если целевой вопрос не задаётся.
+  /// Целевого нет ни среди вопросов, ни среди отброшенных — зависимый
+  /// скрыт: условие проверить не по чему.
+  static List<Question> visibleQuestions(
+    List<Question> questions,
+    Map<String, AnswerChoice> choices, {
+    Map<String, Set<String>> answeredInFacts = const {},
+  }) {
+    final byId = {for (final question in questions) question.id: question};
+    final visible = <String, bool>{};
+
+    bool isVisible(Question question, Set<String> path) {
+      if (visible[question.id] case final known?) return known;
+
+      final showIf = question.showIf;
+      final bool result;
+      if (showIf == null) {
+        result = true;
+      } else if (byId[showIf.questionId] case final target?) {
+        final choice = choices[target.id];
+        // Цикл условий — битый банк: вопрос скрыт, а не зависание.
+        result =
+            !path.contains(target.id) &&
+            isVisible(target, {...path, question.id}) &&
+            choice != null &&
+            !choice.isUnknown &&
+            choice.values.any(showIf.values.contains);
+      } else {
+        final values = answeredInFacts[showIf.questionId];
+        result = values != null && values.any(showIf.values.contains);
+      }
+
+      return visible[question.id] = result;
+    }
+
+    return [
+      for (final question in questions)
+        if (isVisible(question, const {})) question,
+    ];
+  }
+
+  /// «Пройти заново»: прежний ответ из `facts` → выбор на карточке.
+  /// Ответ, который карточка не покажет (не из вариантов, другой формы),
+  /// — `null`: вопрос без ответа, данные в деле целы (план AG-0037, риски).
+  static AnswerChoice? choiceFromFacts(Question question, RawFacts facts) {
+    if (!question.isAnswerable) return null;
+
+    final value = switch (facts.at(question.field)) {
+      FactPresent(:final value) => value,
+      FactAbsent() => null,
+    };
+    if (value == null) return null;
+
+    final options = {for (final option in question.options) option.value};
+    final followUp = question.supportedFollowUp;
+
+    return switch (question.type) {
+      QuestionType.single => switch (followUp) {
+        final followUp? => _followUpChoice(followUp, value, options),
+        null => _singleChoice(value, options),
+      },
+      QuestionType.multi => _multiChoice(question, value, options),
+      _ => null,
+    };
+  }
+
+  /// «Не знаю» у вопроса блока — обычный вариант `unknown` (Д-135):
+  /// ссылки нет, отметка — вариантом.
+  static AnswerChoice? _singleChoice(Object value, Set<String> options) =>
+      value is String && options.contains(value)
+      ? AnswerChoice.values({value})
+      : null;
+
+  static AnswerChoice? _followUpChoice(
+    QuestionFollowUp followUp,
+    Object value,
+    Set<String> options,
+  ) {
+    if (value is! Map<String, Object?>) return null;
+
+    final status = value['status'];
+    if (status is! String || !options.contains(status)) return null;
+    if (status != followUp.onValue) return AnswerChoice.values({status});
+
+    return switch (followUp.kind) {
+      QuestionFollowUpKind.date => AnswerChoice.values(
+        {status},
+        date: switch (value['date']) {
+          final String date => _dateText(DateTime.tryParse(date)),
+          _ => null,
+        },
+      ),
+      QuestionFollowUpKind.monthPeriod => _withPeriod(
+        status,
+        _monthPeriod(value['period']),
+      ),
+      QuestionFollowUpKind.yearPeriod => _withPeriod(
+        status,
+        _yearPeriod(value['period']),
+      ),
+      QuestionFollowUpKind.text => switch (value['text']) {
+        final String text => AnswerChoice.withText({status}, text),
+        _ => AnswerChoice.values({status}),
+      },
+      QuestionFollowUpKind.unknown => null,
+    };
+  }
+
+  static AnswerChoice _withPeriod(String status, AnswerPeriodDraft? period) =>
+      AnswerChoice.values({status}, period: period);
+
+  static AnswerChoice? _multiChoice(
+    Question question,
+    Object value,
+    Set<String> options,
+  ) {
+    final (Object? list, Object? text) = switch (value) {
+      final List<Object?> list => (list, null),
+      {'values': final Object? list, 'text': final Object? text} => (
+        list,
+        text,
+      ),
+      _ => (null, null),
+    };
+    final values = _strings(list);
+    if (values == null || !options.containsAll(values)) return null;
+    if (values.isEmpty) {
+      final exclusive = question.options.where((option) => option.exclusive);
+
+      return exclusive.isEmpty
+          ? null
+          : AnswerChoice.values({exclusive.first.value});
+    }
+
+    return text is String
+        ? AnswerChoice.withText(values, text)
+        : AnswerChoice.values(values);
+  }
+
+  static Set<String>? _valuesOf(Object? value) => switch (value) {
+    final String value => {value},
+    {'status': final String status} => {status},
+    _ => _strings(value is Map<String, Object?> ? value['values'] : value),
+  };
+
+  /// Массив строк → множество; не массив строк — `null`.
+  static Set<String>? _strings(Object? list) =>
+      list is List<Object?> && list.every((v) => v is String)
+      ? list.cast<String>().toSet()
+      : null;
+
+  /// `ГГГГ-ММ-ДД` → как вводят: `дд.мм.гггг`.
+  static String? _dateText(DateTime? date) => date == null
+      ? null
+      : '${_two(date.day)}.${_two(date.month)}.${date.year}';
+
+  static AnswerPeriodDraft? _monthPeriod(Object? period) {
+    if (period is! Map<String, Object?>) return null;
+
+    final from = _month(period['from_month']);
+    if (from == null) return null;
+    final to = _month(period['to_month']);
+
+    return AnswerPeriodDraft(
+      from: _monthText(from),
+      to: to == null ? '' : _monthText(to),
+      toToday: to == null,
+    );
+  }
+
+  static YearMonth? _month(Object? value) =>
+      value is String ? YearMonth.tryParse(value) : null;
+
+  static AnswerPeriodDraft? _yearPeriod(Object? period) {
+    if (period is! Map<String, Object?>) return null;
+
+    final from = period['from_year'];
+    if (from is! int) return null;
+    final to = period['to_year'];
+
+    return AnswerPeriodDraft(
+      from: '$from',
+      to: to is int ? '$to' : '',
+      toToday: to == null,
+    );
+  }
+
+  static String _monthText(YearMonth month) =>
+      '${_two(month.month)}.${month.year}';
+
+  static String _two(int value) => value.toString().padLeft(2, '0');
+}

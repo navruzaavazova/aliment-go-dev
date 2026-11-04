@@ -1479,6 +1479,26 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String questionsBlockTitle(String block) {
+    return '$block · вопросы';
+  }
+
+  @override
+  String get questionsBlockSkipped =>
+      'Часть ответов уже есть в анкете — эти вопросы пропускаем.';
+
+  @override
+  String get questionsAnswerDateInvalid =>
+      'Дата — дд.мм.гггг, не позже сегодня';
+
+  @override
+  String get questionsAnswerMonthInvalid =>
+      'Месяц — мм.гггг, не позже текущего';
+
+  @override
+  String get questionsAnswerMonthBeforeStart => 'Раньше начала периода';
+
+  @override
   String get questionsSubtitle => 'Ответы уточняют план';
 
   @override

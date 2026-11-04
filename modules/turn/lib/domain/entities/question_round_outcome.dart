@@ -9,24 +9,68 @@ sealed class QuestionRoundOutcome extends Equatable {
 }
 
 /// Раунд вопросов: вопросы банка в порядке модели и выбор из черновика.
+///
+/// Вопросы спецблока (D74) — с [block]: шапка «{Блок} · вопросы», ответ —
+/// ход блока. Вход из S8 — без хода: вопросы блока из банка без отвеченных
+/// в `facts` ([hasSkipped] — плашка «Часть ответов уже есть в анкете»).
 class QuestionRound extends QuestionRoundOutcome {
   const QuestionRound({
     required this.round,
     required this.questions,
     this.choices = const {},
+    this.blockId,
+    this.block,
+    this.answeredInFacts = const {},
+    this.hasSkipped = false,
   });
 
-  /// Номер раунда, 1–3.
+  /// Номер раунда, 1–3; у вопросов блока без хода — 1, на экран не идёт.
   final int round;
 
+  /// Все вопросы, в том числе скрытые `show_if`: что видно, решает выбор.
   final List<Question> questions;
 
   /// Выбор из черновика по `question_id` — только по вопросам раунда
-  /// и только существующие в банке варианты.
+  /// и только существующие в банке варианты. У «Пройти заново» без
+  /// черновика — прежние ответы из `facts`.
   final Map<String, AnswerChoice> choices;
 
+  /// Спецблок вопросов — ответ уходит ходом блока; `null` — обычный раунд.
+  final String? blockId;
+
+  /// Блок [blockId] из банка — название в шапке; `null` — обычный раунд
+  /// или блока нет в банке этой версии (шапка раунда, ход — всё равно
+  /// блока).
+  final QuestionBlock? block;
+
+  /// Значения отброшенных как отвеченные вопросов блока — для `show_if`
+  /// зависимых (architecture §7.4, правило 2).
+  final Map<String, Set<String>> answeredInFacts;
+
+  /// Часть вопросов блока отброшена: ответ есть в `facts`.
+  final bool hasSkipped;
+
   @override
-  List<Object?> get props => [round, questions, choices];
+  List<Object?> get props => [
+    round,
+    questions,
+    choices,
+    blockId,
+    block,
+    answeredInFacts,
+    hasSkipped,
+  ];
+}
+
+/// На вопросы блока [blockId] уже ответили в `facts` — S7 пропускается,
+/// сразу ход блока без ответов и S6 (D74).
+class BlockAllAnswered extends QuestionRoundOutcome {
+  const BlockAllAnswered(this.blockId);
+
+  final String blockId;
+
+  @override
+  List<Object?> get props => [blockId];
 }
 
 /// Ход больше не ждёт ответов — отменён, упал или уже с другим итогом

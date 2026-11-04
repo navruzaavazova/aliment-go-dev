@@ -1873,6 +1873,27 @@
       }
     }
   },
+  "questionsBlockTitle": "{block} · вопросы",
+  "@questionsBlockTitle": {
+    "description": "S7 блока (AG-0037, D74): шапка вместо «Уточнение N из 3», без прогресса раундов; block — название спецблока из банка (макет AG-0035, П2). Наш текст — ⏳ Q72.",
+    "placeholders": {"block": {"type": "String", "example": "Розыск"}}
+  },
+  "questionsBlockSkipped": "Часть ответов уже есть в анкете — эти вопросы пропускаем.",
+  "@questionsBlockSkipped": {
+    "description": "S7 блока (AG-0037, D74): плашка над вопросами, когда часть вопросов блока отброшена — ответ уже есть в фактах дела (макет AG-0035, П2). Наш текст — ⏳ Q72."
+  },
+  "questionsAnswerDateInvalid": "Дата — дд.мм.гггг, не позже сегодня",
+  "@questionsAnswerDateInvalid": {
+    "description": "S7 блока (D74): ошибка раскрытия «дата» — не дата или в будущем. Текста в макете нет — наш, ⏳ Q72."
+  },
+  "questionsAnswerMonthInvalid": "Месяц — мм.гггг, не позже текущего",
+  "@questionsAnswerMonthInvalid": {
+    "description": "S7 блока (D74): ошибка периода «месяц и год» — не мм.гггг или будущий месяц (макет AG-0035, Д-144: «будущий месяц»). Текста в макете нет — наш, ⏳ Q72."
+  },
+  "questionsAnswerMonthBeforeStart": "Раньше начала периода",
+  "@questionsAnswerMonthBeforeStart": {
+    "description": "S7 блока (D74): ошибка периода «месяц и год» — «По месяц» раньше «С месяца» (макет AG-0035, Д-144). Наш текст — ⏳ Q72."
+  },
   "questionsSubtitle": "Ответы уточняют план",
   "@questionsSubtitle": {
     "description": "S7 (SPEC AG-0011 §6): подзаголовок шапки."

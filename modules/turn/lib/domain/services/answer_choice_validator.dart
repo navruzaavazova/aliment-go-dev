@@ -17,21 +17,36 @@ enum QuestionAnswerError {
 
   /// `multi` с «Ничего из этого»: ничего не отмечено.
   nothingSelected,
+
+  /// Дата раскрытия не `дд.мм.гггг` или позже сегодня (D74). Пустая —
+  /// не ошибка: поле внутри раскрытия необязательно (контракт
+  /// `FollowUpAnswer`).
+  dateInvalid,
+
+  /// Месяц периода не `мм.гггг` или позже текущего, «по» без «с» (D74).
+  monthInvalid,
+
+  /// «По месяц» раньше «С месяца» — «Раньше начала периода» (Д-144).
+  monthBeforeStart,
 }
 
 /// Проверка выбора на карточке S7 перед отправкой — чистая, без состояния.
 ///
-/// Текущий год — параметром: «позже текущего» в тестах не должно плыть
-/// вместе с календарём.
+/// Текущий год и день — параметрами: «позже текущего» в тестах не должно
+/// плыть вместе с календарём. Без `today` граница даты и месяца — конец
+/// `currentYear`.
 abstract final class AnswerChoiceValidator {
   static const int _minYear = 1900;
   static final RegExp _year = RegExp(r'^\d{4}$');
+  static final RegExp _date = RegExp(r'^(\d{2})\.(\d{2})\.(\d{4})$');
+  static final RegExp _month = RegExp(r'^(\d{2})\.(\d{4})$');
 
   /// Ошибка ответа на [question]; `null` — ответ полный.
   static QuestionAnswerError? validate(
     Question question,
     AnswerChoice? choice, {
     required int currentYear,
+    DateTime? today,
   }) {
     if (choice != null && choice.isUnknown) return null;
 
@@ -53,11 +68,98 @@ abstract final class AnswerChoiceValidator {
 
     final followUp = question.supportedFollowUp;
     if (followUp != null && values.contains(followUp.onValue)) {
-      return _periodError(choice?.period, currentYear);
+      final day = today ?? DateTime(currentYear, 12, 31);
+      final period = choice?.period;
+
+      return switch (followUp.kind) {
+        QuestionFollowUpKind.yearPeriod => _periodError(period, currentYear),
+        QuestionFollowUpKind.monthPeriod => monthPeriodError(
+          period,
+          today: day,
+        ),
+        QuestionFollowUpKind.date => _dateError(choice?.date, day),
+        QuestionFollowUpKind.text || QuestionFollowUpKind.unknown => null,
+      };
     }
 
     return null;
   }
+
+  /// Дата как введена (`дд.мм.гггг`) → день; пусто, не дата, раньше 1900
+  /// или позже [today] — `null`.
+  static DateTime? parseDate(String? text, {required DateTime today}) {
+    final match = text == null ? null : _date.firstMatch(text);
+    if (match == null) return null;
+
+    final [day, month, year] = [
+      for (final group in [1, 2, 3]) int.parse(match.group(group) ?? ''),
+    ];
+    final date = DateTime(year, month, day);
+    // `DateTime` переносит 31.02 на март — такая дата не та, что ввели.
+    if (date.day != day || date.month != month || year < _minYear) {
+      return null;
+    }
+
+    return date.isAfter(DateTime(today.year, today.month, today.day))
+        ? null
+        : date;
+  }
+
+  /// Период «месяц и год» как введён → `MonthPeriod` (D74): «с» без «по» —
+  /// один месяц, «по сегодня» — `toMonth` `null`. Пусто или с ошибкой —
+  /// `null`: что из этого ошибка, решает [monthPeriodError].
+  static MonthPeriod? parseMonthPeriod(
+    AnswerPeriodDraft? period, {
+    required DateTime today,
+  }) => period == null || monthPeriodError(period, today: today) != null
+      ? null
+      : switch (_parseMonth(period.from, today)) {
+          final from? => MonthPeriod(
+            fromMonth: from,
+            toMonth: period.toToday
+                ? null
+                : _parseMonth(period.to, today) ?? from,
+          ),
+          null => null,
+        };
+
+  /// Ошибка периода «месяц и год»; пустой — не ошибка, как у годов (D67).
+  static QuestionAnswerError? monthPeriodError(
+    AnswerPeriodDraft? period, {
+    required DateTime today,
+  }) {
+    if (period == null || period.isEmpty) return null;
+
+    final from = _parseMonth(period.from, today);
+    if (from == null) return QuestionAnswerError.monthInvalid;
+    if (period.toToday || period.to.isEmpty) return null;
+
+    final to = _parseMonth(period.to, today);
+    if (to == null) return QuestionAnswerError.monthInvalid;
+
+    return to.compareTo(from) < 0 ? QuestionAnswerError.monthBeforeStart : null;
+  }
+
+  /// `мм.гггг` → месяц не позже текущего; иначе `null`.
+  static YearMonth? _parseMonth(String text, DateTime today) {
+    final match = _month.firstMatch(text);
+    if (match == null) return null;
+
+    final month = int.parse(match.group(1) ?? '');
+    final year = int.parse(match.group(2) ?? '');
+    if (month < 1 || month > 12 || year < _minYear) return null;
+
+    final value = YearMonth(year, month);
+
+    return value.compareTo(YearMonth(today.year, today.month)) > 0
+        ? null
+        : value;
+  }
+
+  static QuestionAnswerError? _dateError(String? date, DateTime today) =>
+      date == null || date.isEmpty || parseDate(date, today: today) != null
+      ? null
+      : QuestionAnswerError.dateInvalid;
 
   /// Пустые обязательные поля — по `key`. Экран красит именно их.
   static Set<String> emptyRequiredFields(

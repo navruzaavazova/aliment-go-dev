@@ -8,6 +8,7 @@ import 'package:reference/reference.dart';
 import 'package:turn/di/questions_di_module.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
+import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 import 'package:turn/domain/usecases/save_answers_draft_use_case.dart';
@@ -33,6 +34,7 @@ class MockSubmitAnswersUseCase extends Mock implements SubmitAnswersUseCase {}
 class FakeQuestionsRouter implements QuestionsRouter {
   final List<String> turns = <String>[];
   int caseCalls = 0;
+  int backCalls = 0;
 
   @override
   void openTurn(BuildContext context, {required String turnId}) =>
@@ -40,6 +42,9 @@ class FakeQuestionsRouter implements QuestionsRouter {
 
   @override
   void openCase(BuildContext context) => caseCalls++;
+
+  @override
+  void back(BuildContext context) => backCalls++;
 }
 
 /// Use case'ы S7 — один набор на тест.
@@ -57,7 +62,7 @@ class QuestionsTestDiModule extends QuestionsDiModule {
 
   @override
   void initModule(GetIt getIt) =>
-      getIt.registerFactoryParam<QuestionsBloc, TurnTarget, void>(
+      getIt.registerFactoryParam<QuestionsBloc, QuestionsTarget, void>(
         (target, _) => QuestionsBloc(
           target: target,
           loadRound: mocks.loadRound,
@@ -91,7 +96,9 @@ class QuestionsHarness {
     return QuestionsHarness._();
   }
 
-  static const target = TurnTarget(caseId: 'case-1', turnId: 'turn-1');
+  static const target = RoundQuestionsTarget(
+    TurnTarget(caseId: 'case-1', turnId: 'turn-1'),
+  );
 
   final QuestionsMocks mocks = QuestionsMocks();
   final FakeQuestionsRouter router = FakeQuestionsRouter();
@@ -114,6 +121,11 @@ class QuestionsHarness {
     ),
   );
 
+  /// Загрузка отвечает [outcome] — вопросы блока и прочее (D74).
+  void whenOutcome(QuestionRoundOutcome outcome) =>
+      when(() => mocks.loadRound(any()))
+          .thenAnswer((_) async => Result.success(outcome));
+
   /// Загрузка отвечает [result] — `Future` из тела теста.
   void whenLoad(Future<Result<AppFailure, QuestionRoundOutcome>> result) =>
       when(() => mocks.loadRound(any())).thenAnswer((_) => result);
@@ -121,6 +133,7 @@ class QuestionsHarness {
   /// S7 в корпусе макета: безопасная зона 58 · 34.
   Future<void> pump(
     WidgetTester tester, {
+    QuestionsTarget target = QuestionsHarness.target,
     double textScale = 1,
     Size surfaceSize = turnSurfaceSize,
     bool settle = true,

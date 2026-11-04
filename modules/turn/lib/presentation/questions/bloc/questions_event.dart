@@ -36,8 +36,8 @@ final class QuestionFieldChanged extends QuestionsEvent {
   final String text;
 }
 
-/// Период раскрытия изменён — «С года» и «По год» как введены (D66),
-/// «По сегодня» (D67).
+/// Период раскрытия изменён — «С года» и «По год» (D66) или «С месяца»
+/// и «По месяц» (D74) как введены, «По сегодня» (D67).
 final class QuestionPeriodChanged extends QuestionsEvent {
   const QuestionPeriodChanged({
     required this.questionId,
@@ -50,6 +50,22 @@ final class QuestionPeriodChanged extends QuestionsEvent {
   final String from;
   final String to;
   final bool toToday;
+}
+
+/// Дата раскрытия `date` изменена — как введена, `дд.мм.гггг` (D74).
+final class QuestionDateChanged extends QuestionsEvent {
+  const QuestionDateChanged({required this.questionId, required this.text});
+
+  final String questionId;
+  final String text;
+}
+
+/// Текст раскрытия `text` изменён (D74). ПДн — в лог не пишется.
+final class QuestionTextChanged extends QuestionsEvent {
+  const QuestionTextChanged({required this.questionId, required this.text});
+
+  final String questionId;
+  final String text;
 }
 
 /// Вариант вопроса с несколькими ответами — отметить или снять.
@@ -82,6 +98,7 @@ final class QuestionsSubmitTapped extends QuestionsEvent {
 }
 
 /// «Назад» в шапке, системная «назад», «Вернуться к делу» на ошибке.
+/// У вопросов блока из S8 — назад на S8.
 final class QuestionsBackTapped extends QuestionsEvent {
   const QuestionsBackTapped();
 }
