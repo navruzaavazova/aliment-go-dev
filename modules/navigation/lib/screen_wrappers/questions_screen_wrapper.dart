@@ -19,7 +19,7 @@ class QuestionsScreenWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => QuestionsScreen(
-    target: TurnTarget(caseId: caseId, turnId: turnId),
+    target: RoundQuestionsTarget(TurnTarget(caseId: caseId, turnId: turnId)),
     router: QuestionsRouterImpl(caseId: caseId),
   );
 }

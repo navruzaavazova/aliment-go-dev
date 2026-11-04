@@ -13,6 +13,9 @@ QuestionBankResponse _$QuestionBankResponseFromJson(
   questions: (json['questions'] as List<dynamic>)
       .map((e) => QuestionDto.fromJson(e as Map<String, dynamic>))
       .toList(),
+  blocks: (json['blocks'] as List<dynamic>?)
+      ?.map((e) => QuestionBlockDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$QuestionBankResponseToJson(
@@ -20,6 +23,7 @@ Map<String, dynamic> _$QuestionBankResponseToJson(
 ) => <String, dynamic>{
   'version': instance.version,
   'questions': instance.questions.map((e) => e.toJson()).toList(),
+  'blocks': instance.blocks?.map((e) => e.toJson()).toList(),
 };
 
 QuestionDto _$QuestionDtoFromJson(Map<String, dynamic> json) => QuestionDto(
@@ -43,6 +47,9 @@ QuestionDto _$QuestionDtoFromJson(Map<String, dynamic> json) => QuestionDto(
   followUp: json['follow_up'] == null
       ? null
       : QuestionFollowUpDto.fromJson(json['follow_up'] as Map<String, dynamic>),
+  showIf: json['show_if'] == null
+      ? null
+      : QuestionShowIfDto.fromJson(json['show_if'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$QuestionDtoToJson(QuestionDto instance) =>
@@ -55,6 +62,7 @@ Map<String, dynamic> _$QuestionDtoToJson(QuestionDto instance) =>
       'field': instance.field,
       'fields': instance.fields.map((e) => e.toJson()).toList(),
       'follow_up': instance.followUp?.toJson(),
+      'show_if': instance.showIf?.toJson(),
     };
 
 const _$QuestionTypeEnumMap = {
@@ -105,6 +113,8 @@ QuestionFollowUpDto _$QuestionFollowUpDtoFromJson(Map<String, dynamic> json) =>
         json['type'],
         unknownValue: QuestionFollowUpKind.unknown,
       ),
+      label: json['label'] as String?,
+      maxLength: (json['max_length'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$QuestionFollowUpDtoToJson(
@@ -112,9 +122,77 @@ Map<String, dynamic> _$QuestionFollowUpDtoToJson(
 ) => <String, dynamic>{
   'on_value': instance.onValue,
   'type': _$QuestionFollowUpKindEnumMap[instance.type]!,
+  'label': instance.label,
+  'max_length': instance.maxLength,
 };
 
 const _$QuestionFollowUpKindEnumMap = {
   QuestionFollowUpKind.yearPeriod: 'year_period',
+  QuestionFollowUpKind.monthPeriod: 'month_period',
+  QuestionFollowUpKind.date: 'date',
+  QuestionFollowUpKind.text: 'text',
   QuestionFollowUpKind.unknown: 'unknown',
 };
+
+QuestionShowIfDto _$QuestionShowIfDtoFromJson(Map<String, dynamic> json) =>
+    QuestionShowIfDto(
+      questionId: json['question_id'] as String,
+      values: (json['values'] as List<dynamic>)
+          .map((e) => e as String)
+          .toList(),
+    );
+
+Map<String, dynamic> _$QuestionShowIfDtoToJson(QuestionShowIfDto instance) =>
+    <String, dynamic>{
+      'question_id': instance.questionId,
+      'values': instance.values,
+    };
+
+QuestionBlockDto _$QuestionBlockDtoFromJson(
+  Map<String, dynamic> json,
+) => QuestionBlockDto(
+  id: json['id'] as String,
+  title: json['title'] as String,
+  hint: json['hint'] as String,
+  order: (json['order'] as num).toInt(),
+  closedReasons:
+      (json['closed_reasons'] as List<dynamic>?)
+          ?.map((e) => BlockClosedReasonDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
+  checklists:
+      (json['checklists'] as List<dynamic>?)
+          ?.map((e) => BlockChecklistDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
+);
+
+Map<String, dynamic> _$QuestionBlockDtoToJson(QuestionBlockDto instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'title': instance.title,
+      'hint': instance.hint,
+      'order': instance.order,
+      'closed_reasons': instance.closedReasons.map((e) => e.toJson()).toList(),
+      'checklists': instance.checklists.map((e) => e.toJson()).toList(),
+    };
+
+BlockClosedReasonDto _$BlockClosedReasonDtoFromJson(
+  Map<String, dynamic> json,
+) => BlockClosedReasonDto(
+  code: json['code'] as String,
+  text: json['text'] as String,
+);
+
+Map<String, dynamic> _$BlockClosedReasonDtoToJson(
+  BlockClosedReasonDto instance,
+) => <String, dynamic>{'code': instance.code, 'text': instance.text};
+
+BlockChecklistDto _$BlockChecklistDtoFromJson(Map<String, dynamic> json) =>
+    BlockChecklistDto(
+      id: json['id'] as String,
+      items: (json['items'] as List<dynamic>).map((e) => e as String).toList(),
+    );
+
+Map<String, dynamic> _$BlockChecklistDtoToJson(BlockChecklistDto instance) =>
+    <String, dynamic>{'id': instance.id, 'items': instance.items};

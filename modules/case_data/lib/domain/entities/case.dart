@@ -5,6 +5,7 @@ import 'package:case_data/domain/entities/case_summary.dart';
 import 'package:case_data/domain/entities/last_turn.dart';
 import 'package:case_data/domain/entities/next_action.dart';
 import 'package:case_data/domain/entities/plan_status.dart';
+import 'package:case_data/domain/entities/raw_facts.dart';
 import 'package:case_data/domain/entities/submission_track.dart';
 import 'package:equatable/equatable.dart';
 
@@ -20,6 +21,7 @@ class Case extends Equatable {
     required this.createdAt,
     required this.updatedAt,
     required this.facts,
+    this.rawFacts = RawFacts.empty,
     this.customTitle,
     this.archivedAt,
     this.activeTurnId,
@@ -44,6 +46,10 @@ class Case extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
   final Facts facts;
+
+  /// Те же факты сырым JSON: по пути `Question.field` S7 блока видит,
+  /// отвечен ли вопрос (D74). ПДн.
+  final RawFacts rawFacts;
 
   /// Ход в `processing`; `null` — разбора нет.
   final String? activeTurnId;
@@ -106,6 +112,7 @@ class Case extends Equatable {
     createdAt,
     updatedAt,
     facts,
+    rawFacts,
     activeTurnId,
     nextAction,
     digest,

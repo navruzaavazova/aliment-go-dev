@@ -253,10 +253,9 @@ void main() {
       );
       await tester.pump();
 
-      final card = tester
-          .widgetList<QuestionCard>(find.byType(QuestionCard))
-          .elementAt(1);
-      final field = card.followUp! as QuestionYearPeriodField;
+      final field = tester.widget<QuestionYearPeriodField>(
+        find.byType(QuestionYearPeriodField),
+      );
       expect(field.from, '2022');
 
       await tester.tap(find.text('Нет'));

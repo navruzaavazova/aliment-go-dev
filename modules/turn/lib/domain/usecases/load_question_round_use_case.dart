@@ -2,39 +2,64 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
-import 'package:turn/domain/entities/turn_target.dart';
+import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
 import 'package:turn/domain/repository_interfaces/answers_draft_repository.dart';
+import 'package:turn/domain/services/block_question_rules.dart';
 
-/// Раунд вопросов S7: ход перечитывается с сервера, а не берётся из
-/// аргументов роута — экран переживает перезапуск и возврат из списка дел.
+/// Вопросы S7 по цели экрана.
 ///
+/// **Раунд хода** — ход перечитывается с сервера, а не берётся из
+/// аргументов роута: экран переживает перезапуск и возврат из списка дел.
 /// - Итог хода не `need_info` — [QuestionRoundGone], S7 ведёт к делу.
 /// - Банк — из кэша; среди вопросов раунда есть id, которого в кэше нет, —
 ///   банк перезапрашивается. Не нашёлся и после этого — вопрос молча
 ///   пропускается; не осталось ни одного — [QuestionsUnavailableFailure].
-/// - Выбор — из черновика этого хода.
-/// - Сеть и прочее — `Result.failure`.
+/// - `need_info` с `block_id` — раунд блока (D74): модель спрашивает только
+///   неотвеченное, поэтому вопросы блока, отвеченные в `facts`, нужны для
+///   `show_if` зависимых — дело перечитывается. Дело не загрузилось —
+///   ошибка, как у хода: без `facts` зависимый скрылся бы (ревью AG-0037).
+/// - Видимых по `show_if` вопросов раунда нет — [QuestionsUnavailableFailure]:
+///   пустой S7 отправил бы ход без ответов, о которых модель спрашивала.
+///
+/// **Вопросы блока** без хода (AG-0037, D74) — из банка и дела:
+/// - блока нет в банке и после перезапроса или у него нет вопросов —
+///   [QuestionsUnavailableFailure];
+/// - отвеченные в `facts` отбрасываются (architecture §7.4); не осталось
+///   видимых — [BlockAllAnswered]: S7 пропускается, сразу ход;
+/// - «Пройти заново» — все вопросы блока, прежние ответы из `facts`.
+///
+/// Выбор — из черновика цели; у «Пройти заново» он поверх ответов `facts`.
+/// Сеть и прочее — `Result.failure`.
 class LoadQuestionRoundUseCase
-    extends UseCase<QuestionRoundOutcome, TurnTarget> {
+    extends UseCase<QuestionRoundOutcome, QuestionsTarget> {
   const LoadQuestionRoundUseCase({
     required this._turnRepository,
+    required this._caseRepository,
     required this._bankRepository,
     required this._draftRepository,
     required this._logger,
   });
 
   final TurnRepository _turnRepository;
+  final CaseRepository _caseRepository;
   final QuestionBankRepository _bankRepository;
   final AnswersDraftRepository _draftRepository;
   final Logger _logger;
 
   @override
-  Future<QuestionRoundOutcome> makeRequest(TurnTarget params) async {
+  Future<QuestionRoundOutcome> makeRequest(QuestionsTarget params) =>
+      switch (params) {
+        final RoundQuestionsTarget target => _round(target),
+        final BlockQuestionsTarget target => _block(target),
+      };
+
+  Future<QuestionRoundOutcome> _round(RoundQuestionsTarget target) async {
     final snapshot = await _turnRepository.getTurn(
-      caseId: params.caseId,
-      turnId: params.turnId,
+      caseId: target.turn.caseId,
+      turnId: target.turn.turnId,
     );
     final turn = snapshot.turn;
     final result = turn.result;
@@ -42,8 +67,12 @@ class LoadQuestionRoundUseCase
     if (result is! NeedInfoTurnResult) return QuestionRoundGone(turn.status);
 
     final ids = result.questionIds;
+    final blockId = result.blockId;
     var bank = await _bankRepository.get();
-    if (!_hasAll(bank, ids)) bank = await _bankRepository.get(refresh: true);
+    if (!_hasAll(bank, ids) || !_hasBlock(bank, blockId)) {
+      bank = await _bankRepository.get(refresh: true);
+    }
+    final block = bank.block(blockId);
 
     final questions = [for (final id in ids) ?bank[id]];
     if (questions.length != ids.length) {
@@ -54,22 +83,110 @@ class LoadQuestionRoundUseCase
     }
     if (questions.isEmpty) throw const QuestionsUnavailableFailure();
 
-    final draft = await _draftRepository.read(params.turnId);
+    final answered = blockId == null
+        ? const <String, AnsweredFact>{}
+        : await _answeredInRound(target.caseId, bank, blockId, ids);
+    final draft = await _draftRepository.read(target.draftKey);
+    final choices = _validChoices(questions, draft?.choices ?? const {});
+
+    final visible = BlockQuestionRules.visibleQuestions(
+      questions,
+      choices,
+      answeredInFacts: answered,
+    );
+    if (visible.isEmpty) {
+      _logger.warning(
+        'Вопросы раунда ${ids.join(', ')} скрыты show_if — показать нечего',
+      );
+      throw const QuestionsUnavailableFailure();
+    }
 
     return QuestionRound(
       round: result.round,
       questions: List.unmodifiable(questions),
-      choices: _validChoices(questions, draft?.choices ?? const {}),
+      choices: choices,
+      blockId: blockId,
+      block: block,
+      answeredInFacts: answered,
+    );
+  }
+
+  /// Вопросы блока [blockId], отвеченные в `facts` и не заданные в раунде
+  /// [askedIds]. Дело не загрузилось — ошибка наверх.
+  Future<Map<String, AnsweredFact>> _answeredInRound(
+    String caseId,
+    QuestionBank bank,
+    String blockId,
+    List<String> askedIds,
+  ) async {
+    final facts = (await _caseRepository.getCase(caseId: caseId)).rawFacts;
+    final notAsked = [
+      for (final question in bank.questionsOf(blockId))
+        if (!askedIds.contains(question.id)) question,
+    ];
+
+    return BlockQuestionRules.answeredInFacts(notAsked, facts);
+  }
+
+  Future<QuestionRoundOutcome> _block(BlockQuestionsTarget target) async {
+    var bank = await _bankRepository.get();
+    if (bank.block(target.blockId) == null) {
+      bank = await _bankRepository.get(refresh: true);
+    }
+    final block = bank.block(target.blockId);
+    final all = bank.questionsOf(target.blockId);
+    if (block == null || all.isEmpty) {
+      _logger.warning('Блока ${target.blockId} нет в банке ${bank.version}');
+      throw const QuestionsUnavailableFailure();
+    }
+
+    final facts = (await _caseRepository.getCase(caseId: target.caseId))
+        .rawFacts;
+    final answered = target.isRestart
+        ? const <String, AnsweredFact>{}
+        : BlockQuestionRules.answeredInFacts(all, facts);
+    final questions = List<Question>.unmodifiable([
+      for (final question in all)
+        if (!answered.containsKey(question.id)) question,
+    ]);
+
+    final draft = await _draftRepository.read(target.draftKey);
+    final choices = _validChoices(questions, {
+      if (target.isRestart)
+        for (final question in questions)
+          question.id: ?BlockQuestionRules.choiceFromFacts(question, facts),
+      ...?draft?.choices,
+    });
+
+    final visible = BlockQuestionRules.visibleQuestions(
+      questions,
+      choices,
+      answeredInFacts: answered,
+    );
+    if (visible.isEmpty) return BlockAllAnswered(target.blockId);
+
+    return QuestionRound(
+      round: 1,
+      questions: questions,
+      choices: choices,
+      blockId: block.id,
+      block: block,
+      answeredInFacts: answered,
+      hasSkipped: answered.isNotEmpty,
     );
   }
 
   static bool _hasAll(QuestionBank bank, List<String> ids) =>
       ids.every((id) => bank[id] != null);
 
+  /// Блока раунда нет в кэше — банк старше хода.
+  static bool _hasBlock(QuestionBank bank, String? blockId) =>
+      blockId == null || bank.block(blockId) != null;
+
   /// Выбор из черновика, который ещё можно показать: по вопросам раунда,
   /// с вариантами и полями, которые есть в банке, и формы вида вопроса
-  /// (D66). Остальное отбрасывается — банк мог обновиться между запусками,
-  /// черновик мог остаться от другой формы вопроса.
+  /// (D66, D74). Остальное отбрасывается — банк мог обновиться между
+  /// запусками, черновик мог остаться от другой формы вопроса.
   static Map<String, AnswerChoice> _validChoices(
     List<Question> questions,
     Map<String, AnswerChoice> stored,
@@ -92,21 +209,15 @@ class LoadQuestionRoundUseCase
 
       return choice.values.isEmpty &&
           choice.period == null &&
+          choice.date == null &&
           choice.fieldValues.isNotEmpty &&
           keys.containsAll(choice.fieldValues.keys);
     }
 
     final values = choice.values;
     final options = {for (final option in question.options) option.value};
-    if (values.isEmpty ||
-        choice.fieldValues.isNotEmpty ||
-        !options.containsAll(values)) {
-      return false;
-    }
-    if (choice.period != null &&
-        (followUp == null || !values.contains(followUp.onValue))) {
-      return false;
-    }
+    if (values.isEmpty || !options.containsAll(values)) return false;
+    if (!_fitsFollowUp(followUp, choice)) return false;
 
     return switch (question.type) {
       QuestionType.single => values.length == 1,
@@ -114,6 +225,22 @@ class LoadQuestionRoundUseCase
         values.length == 1 || !_hasExclusive(question, values),
       _ => false,
     };
+  }
+
+  /// Раскрытие черновика — того вида, что у вопроса, и только под
+  /// `on_value`; текст — только у раскрытия `text`.
+  static bool _fitsFollowUp(QuestionFollowUp? followUp, AnswerChoice choice) {
+    final isOpen = followUp != null && choice.values.contains(followUp.onValue);
+    final kind = isOpen ? followUp.kind : null;
+    final fieldKeys = choice.fieldValues.keys;
+
+    return (choice.period == null ||
+            kind == QuestionFollowUpKind.yearPeriod ||
+            kind == QuestionFollowUpKind.monthPeriod) &&
+        (choice.date == null || kind == QuestionFollowUpKind.date) &&
+        (fieldKeys.isEmpty ||
+            (kind == QuestionFollowUpKind.text &&
+                fieldKeys.every((key) => key == AnswerChoice.textKey)));
   }
 
   /// Среди отмеченных есть исключающий вариант.

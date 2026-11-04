@@ -146,6 +146,22 @@ class PlanRouterImpl implements PlanRouter {
       ) ??
       false;
 
+  /// S7 блока поверх S8, как S5 (D58, D74).
+  @override
+  void openBlock(
+    BuildContext context, {
+    required String blockId,
+    bool isRestart = false,
+  }) => unawaited(
+    context.router.root.push(
+      BlockQuestionsRoute(
+        caseId: caseId,
+        blockId: blockId,
+        isRestart: isRestart,
+      ),
+    ),
+  );
+
   @override
   void findLawyer(BuildContext context) {
     // TODO(Javoh): «Как найти юриста» — по ответу на Q40.

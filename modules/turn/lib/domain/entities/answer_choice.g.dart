@@ -12,6 +12,7 @@ AnswerChoice _$AnswerChoiceFromJson(Map<String, dynamic> json) => AnswerChoice(
   period: json['period'] == null
       ? null
       : AnswerPeriodDraft.fromJson(json['period'] as Map<String, dynamic>),
+  date: json['date'] as String?,
 );
 
 Map<String, dynamic> _$AnswerChoiceToJson(AnswerChoice instance) =>
@@ -19,6 +20,7 @@ Map<String, dynamic> _$AnswerChoiceToJson(AnswerChoice instance) =>
       'values': instance.values.toList(),
       'isUnknown': instance.isUnknown,
       'period': instance.period?.toJson(),
+      'date': instance.date,
     };
 
 AnswerPeriodDraft _$AnswerPeriodDraftFromJson(Map<String, dynamic> json) =>

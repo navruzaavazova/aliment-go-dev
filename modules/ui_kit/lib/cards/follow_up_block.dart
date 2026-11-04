@@ -10,11 +10,12 @@ import 'package:ui_kit/theme/alg_typography.dart';
 ///
 /// Подложка `containerLow` с обводкой `outlineVariant`, радиус поля;
 /// заголовок — вопрос со стрелкой `subdirectory_arrow_right`, под ним ответ
-/// ([child]): поле или чипы.
+/// ([child]): поле или чипы. Без [title] — одно поле, подписанное само
+/// («Опишите своими словами» под «Другое», макет AG-0035, П2).
 class FollowUpBlock extends StatelessWidget {
   const FollowUpBlock({
-    required this.title,
     required this.child,
+    this.title,
     this.borderColor,
     super.key,
   });
@@ -27,7 +28,7 @@ class FollowUpBlock extends StatelessWidget {
   static const double _iconGap = 6;
   static const double _iconSize = 18;
 
-  final String title;
+  final String? title;
   final Widget child;
 
   /// Обводка вместо `outlineVariant`. На белой карточке вопроса (S4.6)
@@ -37,6 +38,7 @@ class FollowUpBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.alg;
+    final heading = title;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -50,28 +52,30 @@ class FollowUpBlock extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                ExcludeSemantics(
-                  child: Icon(
-                    AlgIcons.subdirectoryArrowRight,
-                    size: _iconSize,
-                    color: colors.onSurfaceMuted,
-                  ),
-                ),
-                const SizedBox(width: _iconGap),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: AlgTypography.label.copyWith(
-                      color: colors.onSurface,
+            if (heading != null) ...<Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  ExcludeSemantics(
+                    child: Icon(
+                      AlgIcons.subdirectoryArrowRight,
+                      size: _iconSize,
+                      color: colors.onSurfaceMuted,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: _gap),
+                  const SizedBox(width: _iconGap),
+                  Expanded(
+                    child: Text(
+                      heading,
+                      style: AlgTypography.label.copyWith(
+                        color: colors.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: _gap),
+            ],
             child,
           ],
         ),

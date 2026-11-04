@@ -4,6 +4,7 @@ import 'package:case_data/data/mapper/submission_track_mapper.dart';
 import 'package:case_data/domain/entities/case.dart';
 import 'package:case_data/domain/entities/case_digest.dart';
 import 'package:case_data/domain/entities/last_turn.dart';
+import 'package:case_data/domain/entities/raw_facts.dart';
 
 /// `CaseResponse` → [Case].
 extension CaseMapper on CaseResponse {
@@ -17,6 +18,7 @@ extension CaseMapper on CaseResponse {
     createdAt: createdAt,
     updatedAt: updatedAt,
     facts: facts,
+    rawFacts: RawFacts(rawFacts),
     activeTurnId: activeTurnId,
     nextAction: nextAction?.toEntity(),
     digest: digest?.toEntity() ?? CaseDigest.empty,

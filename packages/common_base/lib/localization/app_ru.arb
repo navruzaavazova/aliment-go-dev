@@ -130,6 +130,47 @@
   "@kitQuestionYearHint": {
     "description": "QuestionYearPeriodField (S7): подсказка в пустом поле года — четыре цифры (макет AG-0027)."
   },
+  "kitQuestionDate": "Дата",
+  "@kitQuestionDate": {
+    "description": "QuestionDateField (S7 блока, D74): подпись поля даты под «Да (укажите дату)» и заголовок раскрытия, если банк не дал своего (макет AG-0035, П2). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionMonthFrom": "С месяца",
+  "@kitQuestionMonthFrom": {
+    "description": "QuestionMonthPeriodField (S7 блока, D74): начало периода «месяц и год» (макет AG-0035, Д-144). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionMonthTo": "По месяц",
+  "@kitQuestionMonthTo": {
+    "description": "QuestionMonthPeriodField (S7 блока, D74): конец периода «месяц и год» (макет AG-0035, Д-144). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionMonthHint": "ММ.ГГГГ",
+  "@kitQuestionMonthHint": {
+    "description": "QuestionMonthPeriodField (S7 блока, D74): подсказка в пустом поле месяца (макет AG-0035, Д-144). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionTextLabel": "Опишите своими словами",
+  "@kitQuestionTextLabel": {
+    "description": "QuestionTextField (S7 блока, D74): поле под «Другое (свободный текст)» (макет AG-0035, П2). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionTextHelper": "Без имён и адресов",
+  "@kitQuestionTextHelper": {
+    "description": "QuestionTextField (S7 блока, D74): подсказка под полем свободного текста — правило 07 кита (макет AG-0035, П2). Наш текст — ⏳ Q72."
+  },
+  "kitBlockInPlan": "В плане",
+  "@kitBlockInPlan": {
+    "description": "BlockRow (S8, D74): пилюля у спецблока, чьи шаги уже в плане; капс — у пилюли (макет AG-0035, П1). Наш текст — ⏳ Q72."
+  },
+  "kitBlockRestart": "Пройти заново",
+  "@kitBlockRestart": {
+    "description": "BlockRow (S8, D74): действие у закрытого спецблока — вопросы блока с прежними ответами (макет AG-0035, П1). Наш текст — ⏳ Q72."
+  },
+  "kitBlockListMore": "Ещё {count}",
+  "@kitBlockListMore": {
+    "description": "BlockList (S8, D74): раскрыть свёрнутый список спецблоков; count — сколько строк скрыто (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72.",
+    "placeholders": {"count": {"type": "int", "example": "8"}}
+  },
+  "kitBlockListCollapse": "Свернуть",
+  "@kitBlockListCollapse": {
+    "description": "BlockList (S8, D74): свернуть раскрытый список спецблоков (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72."
+  },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
     "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."
@@ -1832,6 +1873,31 @@
       }
     }
   },
+  "questionsBlockTitle": "{block} · вопросы",
+  "@questionsBlockTitle": {
+    "description": "S7 блока (AG-0037, D74): шапка вместо «Уточнение N из 3», без прогресса раундов; block — название спецблока из банка (макет AG-0035, П2). Наш текст — ⏳ Q72.",
+    "placeholders": {"block": {"type": "String", "example": "Розыск"}}
+  },
+  "questionsBackToPlan": "Вернуться к плану",
+  "@questionsBackToPlan": {
+    "description": "S7 блока (AG-0037, D74): второй выход с экрана ошибки — вопросы открыты поверх S8, «назад» ведёт на план (ревью AG-0037). Текст — как у S9 (`documentBackToPlan`); черновик — ⏳ Q36."
+  },
+  "questionsBlockSkipped": "Часть ответов уже есть в анкете — эти вопросы пропускаем.",
+  "@questionsBlockSkipped": {
+    "description": "S7 блока (AG-0037, D74): плашка над вопросами, когда часть вопросов блока отброшена — ответ уже есть в фактах дела (макет AG-0035, П2). Наш текст — ⏳ Q72."
+  },
+  "questionsAnswerDateInvalid": "Дата — дд.мм.гггг, не позже сегодня",
+  "@questionsAnswerDateInvalid": {
+    "description": "S7 блока (D74): ошибка раскрытия «дата» — не дата или в будущем. Текста в макете нет — наш, ⏳ Q72."
+  },
+  "questionsAnswerMonthInvalid": "Месяц — мм.гггг, не позже текущего",
+  "@questionsAnswerMonthInvalid": {
+    "description": "S7 блока (D74): ошибка периода «месяц и год» — не мм.гггг или будущий месяц (макет AG-0035, Д-144: «будущий месяц»). Текста в макете нет — наш, ⏳ Q72."
+  },
+  "questionsAnswerMonthBeforeStart": "Раньше начала периода",
+  "@questionsAnswerMonthBeforeStart": {
+    "description": "S7 блока (D74): ошибка периода «месяц и год» — «По месяц» раньше «С месяца» (макет AG-0035, Д-144). Наш текст — ⏳ Q72."
+  },
   "questionsSubtitle": "Ответы уточняют план",
   "@questionsSubtitle": {
     "description": "S7 (SPEC AG-0011 §6): подзаголовок шапки."
@@ -1873,6 +1939,25 @@
   "@questionsFieldOptional": {
     "description": "S7: подпись необязательного поля карточки «поля»; label — подпись из банка вопросов (D66).",
     "placeholders": {"label": {"type": "String"}}
+  },
+  "planBlocksTitle": "Что ещё можно сделать",
+  "@planBlocksTitle": {
+    "description": "S8 (AG-0037, D74): заголовок списка спецблоков после шагов, перед «Мои подачи»; счётчик блоков добавляет SectionCaps (макет AG-0035, П1). Наш текст — ⏳ Q72."
+  },
+  "planBlockSteps": "Шаги {from}–{to} в плане",
+  "@planBlockSteps": {
+    "description": "S8 (D74): подпись строки спецблока «в плане» — номера первого и последнего шага блока (макет AG-0035, П1). Наш текст — ⏳ Q72.",
+    "placeholders": {"from": {"type": "int", "example": "5"}, "to": {"type": "int", "example": "6"}}
+  },
+  "planBlockStep": "Шаг {number} в плане",
+  "@planBlockStep": {
+    "description": "S8 (D74): подпись строки спецблока «в плане», когда у блока один шаг. В макете только «Шаги N–M» — наш текст, ⏳ Q72.",
+    "placeholders": {"number": {"type": "int", "example": "5"}}
+  },
+  "planGoToBlock": "Перейти к блоку «{block}»",
+  "@planGoToBlock": {
+    "description": "S8 (D74): переход из шага в вопросы другого спецблока по go_to_block; block — название блока из банка (макет AG-0035, П4). Наш текст — ⏳ Q72.",
+    "placeholders": {"block": {"type": "String", "example": "157 УК"}}
   },
   "planAlgorithmBase": "Пристав бездействует",
   "@planAlgorithmBase": {
@@ -1983,6 +2068,57 @@
     "placeholders": {
       "date": {"type": "String"}
     }
+  },
+  "planSubmitBadge": "Подать до {date}",
+  "@planSubmitBadge": {
+    "description": "S8 (D74): бейдж срока самого взыскателя у шага не `wait` — «ПОДАТЬ ДО 14 НОЯБРЯ», тон primary; капс поднимает SubmitBadge (макет AG-0035, П5).",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "planNoteLawyerTitle": "Нужна помощь юриста",
+  "@planNoteLawyerTitle": {
+    "description": "S8 (D74): заголовок плашки шага `lawyer_required` — под ним текст модели и «Как найти юриста» (макет AG-0035, П7). Наш текст — ⏳ Q72."
+  },
+  "planChecklistTitle": "Что приложить",
+  "@planChecklistTitle": {
+    "description": "S8 (D74): заголовок чек-листа шага только для чтения; пункты — тексты клиента по `checklist_id` (макет AG-0035, П7). Наш текст — ⏳ Q72."
+  },
+  "planAlternativesOr": "или",
+  "@planAlternativesOr": {
+    "description": "S8 (D74): разделитель вариантов «или» в шаге; капс поднимает StepAlternatives (макет AG-0035, П7)."
+  },
+  "planLinkFsspOspSearch": "Поиск отдела ФССП",
+  "@planLinkFsspOspSearch": {
+    "description": "S8 (D74): «Открыть сайт» шага — `fssp_osp_search`, поиск ОСП на сайте ФССП. Наш текст — ⏳ Q72."
+  },
+  "planLinkFsspIpDatabase": "Банк данных ФССП",
+  "@planLinkFsspIpDatabase": {
+    "description": "S8 (D74): «Открыть сайт» шага — `fssp_ip_database`, банк данных исполнительных производств. Наш текст — ⏳ Q72."
+  },
+  "planLinkRosimRegional": "Сайт Росимущества",
+  "@planLinkRosimRegional": {
+    "description": "S8 (D74): «Открыть сайт» шага — `rosim_regional`, сайты ТУ Росимущества (адрес — ⏳ Q72 (12)). Наш текст — ⏳ Q72."
+  },
+  "planLinkTorgiGovLots": "Реестр лотов torgi.gov.ru",
+  "@planLinkTorgiGovLots": {
+    "description": "S8 (D74): «Открыть сайт» шага — `torgi_gov_lots`, реестр лотов torgi.gov.ru. Наш текст — ⏳ Q72."
+  },
+  "planLinkAlimonyIndexationCalc": "Калькулятор индексации",
+  "@planLinkAlimonyIndexationCalc": {
+    "description": "S8 (D74): «Открыть сайт» шага — `alimony_indexation_calc`, калькулятор индексации алиментов в твёрдой сумме. Наш текст — ⏳ Q72."
+  },
+  "planLinkRosstatSalaries": "Зарплаты — Росстат",
+  "@planLinkRosstatSalaries": {
+    "description": "S8 (D74): «Открыть сайт» шага — `rosstat_salaries`, таблица Росстата по среднемесячной зарплате. Наш текст — ⏳ Q72."
+  },
+  "planLinkPenaltyCalc": "Калькулятор неустойки",
+  "@planLinkPenaltyCalc": {
+    "description": "S8 (D74): «Открыть сайт» шага — `penalty_calc`, калькулятор неустойки по алиментам (макет AG-0035, П7)."
+  },
+  "planNoActionTitle": "Действий не требуется",
+  "@planNoActionTitle": {
+    "description": "S8 «Действий не требуется» (D74): план `no_action` без шагов — заголовок под зелёной галочкой, ниже суть от модели (макет AG-0035, П9; текст из ТЗ)."
   },
   "planDeadlineDate": "до {date}",
   "@planDeadlineDate": {

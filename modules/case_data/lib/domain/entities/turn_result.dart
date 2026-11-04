@@ -16,6 +16,7 @@ class NeedInfoTurnResult extends TurnResult {
     required this.round,
     required this.questionIds,
     required this.reason,
+    this.blockId,
   });
 
   /// Номер раунда, 1–3.
@@ -28,8 +29,12 @@ class NeedInfoTurnResult extends TurnResult {
   /// Зачем модели уточнения — свободный текст модели, ПДн в нём нет.
   final String reason;
 
+  /// Вопросы спецблока (D74): S7 в шапке пишет «{Блок} · вопросы», ответ —
+  /// ход блока. `null` — обычный раунд.
+  final String? blockId;
+
   @override
-  List<Object?> get props => [round, questionIds, reason];
+  List<Object?> get props => [round, questionIds, reason, blockId];
 }
 
 /// План готов — экран S8 (AG-0015).

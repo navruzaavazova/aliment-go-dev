@@ -5,8 +5,11 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
+import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
 import 'package:turn/domain/services/answer_choice_validator.dart';
@@ -15,6 +18,7 @@ import 'package:turn/domain/usecases/save_answers_draft_use_case.dart';
 import 'package:turn/domain/usecases/submit_answers_use_case.dart';
 import 'package:turn/presentation/questions/bloc/questions_bloc.dart';
 
+import '../../../support/block_fixture.dart';
 import '../../../support/memory_storage.dart';
 import '../../../support/questions_fixture.dart';
 
@@ -31,7 +35,10 @@ void main() {
   late _MockSaveDraft saveDraft;
   late _MockSubmit submit;
 
-  const target = TurnTarget(caseId: 'case-1', turnId: 'turn-1');
+  final today = DateTime(2026, 10, 14);
+  const target = RoundQuestionsTarget(
+    TurnTarget(caseId: 'case-1', turnId: 'turn-1'),
+  );
   const answered = {
     'q5_1': AnswerChoice.values({'employed'}),
     'q7_2': AnswerChoice.unknown(),
@@ -61,7 +68,7 @@ void main() {
     loadRound: loadRound,
     saveDraft: saveDraft,
     submitAnswers: submit,
-    clock: FixedClock(DateTime(2026, 10, 14)),
+    clock: FixedClock(today),
   );
 
   When<FutureOr<Result<AppFailure, QuestionRoundOutcome>>> whenLoad() =>
@@ -89,6 +96,7 @@ void main() {
       QuestionsState(
         target: target,
         currentYear: 2026,
+        today: today,
         phase: QuestionsPhase.questions,
         round: 2,
         questions: fixtureRound,
@@ -102,7 +110,7 @@ void main() {
       build: build,
       act: (bloc) => bloc.add(const QuestionsRequested()),
       expect: () => [
-        QuestionsState(target: target, currentYear: 2026),
+        QuestionsState(target: target, currentYear: 2026, today: today),
         loaded(const {'q9_1': AnswerChoice.unknown()}),
       ],
     );
@@ -156,9 +164,10 @@ void main() {
           QuestionsState(
             target: target,
             currentYear: 2026,
+            today: today,
             phase: QuestionsPhase.error,
           ),
-          QuestionsState(target: target, currentYear: 2026),
+          QuestionsState(target: target, currentYear: 2026, today: today),
           loaded(),
         ],
       );
@@ -384,6 +393,7 @@ void main() {
         QuestionsState(
           target: target,
           currentYear: 2026,
+          today: today,
           phase: QuestionsPhase.questions,
           round: 2,
           questions: fixtureGroup2Round,
@@ -641,6 +651,209 @@ void main() {
       await bloc.close();
 
       verify(() => saveDraft(any())).called(1);
+    });
+  });
+
+  group('вопросы блока (D74)', () {
+    const search = BlockQuestionsTarget(caseId: 'case-1', blockId: 'search');
+
+    QuestionsBloc buildBlock() => QuestionsBloc(
+      target: search,
+      loadRound: loadRound,
+      saveDraft: saveDraft,
+      submitAnswers: submit,
+      clock: FixedClock(today),
+    );
+
+    void whenBlock(List<Question> questions) => whenLoad().thenAnswer(
+      (_) async => Result.success(
+        QuestionRound(
+          round: 1,
+          questions: questions,
+          blockId: 'search',
+          block: fixtureSearchBank.block('search'),
+        ),
+      ),
+    );
+
+    test('всё отвечено в facts — сразу ход блока без ответов, на S6', () async {
+      whenLoad().thenAnswer(
+        (_) async => const Result.success(BlockAllAnswered('search')),
+      );
+      whenSubmit().thenAnswer((_) async => const Result.success('turn-9'));
+      final bloc = buildBlock();
+      final commands = commandsOf(bloc);
+
+      bloc.add(const QuestionsRequested());
+      await pumpEventQueue();
+
+      expect(commands.single, isA<QuestionsOpenTurnCommand>());
+      verify(
+        () => submit(
+          const SubmitAnswersParams(
+            target: search,
+            questions: [],
+            choices: {},
+            blockId: 'search',
+          ),
+        ),
+      ).called(1);
+      expect(bloc.state.phase, QuestionsPhase.loading);
+      await bloc.close();
+    });
+
+    test('всё отвечено, нет сети — экран ошибки с «Повторить»', () async {
+      whenLoad().thenAnswer(
+        (_) async => const Result.success(BlockAllAnswered('search')),
+      );
+      whenSubmit().thenAnswer(
+        (_) async => const Result.failure(NoConnectionFailure()),
+      );
+      final bloc = buildBlock()..add(const QuestionsRequested());
+      await pumpEventQueue();
+
+      expect(bloc.state.phase, QuestionsPhase.error);
+      await bloc.close();
+    });
+
+    test('show_if: скрытый вопрос не проверяется и не уходит', () async {
+      whenBlock(fixtureSearchBank.questions);
+      whenSubmit().thenAnswer((_) async => const Result.success('turn-9'));
+      final bloc = buildBlock()
+        ..add(const QuestionsRequested())
+        ..add(const QuestionSingleSelected(questionId: 'q4_1', value: 'yes'))
+        ..add(const QuestionsSubmitTapped());
+      await pumpEventQueue();
+
+      expect(bloc.state.visibleQuestions.map((q) => q.id), ['q4_1']);
+      final params =
+          verify(() => submit(captureAny())).captured.single
+              as SubmitAnswersParams;
+      expect(params.questions.map((q) => q.id), ['q4_1']);
+      expect(params.blockId, 'search');
+      await bloc.close();
+    });
+
+    test(
+      'show_if: «Нет» открывает зависимый — без ответа ошибка у него',
+      () async {
+        whenBlock(fixtureSearchBank.questions);
+        final bloc = buildBlock();
+        final commands = commandsOf(bloc);
+
+        bloc
+          ..add(const QuestionsRequested())
+          ..add(const QuestionSingleSelected(questionId: 'q4_1', value: 'no'))
+          ..add(const QuestionsSubmitTapped());
+        await pumpEventQueue();
+
+        expect(bloc.state.visibleErrors.keys, ['q4_2']);
+        expect(
+          (commands.single as QuestionsScrollToCommand).questionId,
+          'q4_2',
+        );
+        verifyNever(() => submit(any()));
+        await bloc.close();
+      },
+    );
+
+    test(
+      'раунд модели: зависимый при целевом в facts — виден, уходит',
+      () async {
+        whenLoad().thenAnswer(
+          (_) async => Result.success(
+            QuestionRound(
+              round: 1,
+              questions: [fixtureHidingSigns],
+              blockId: 'search',
+              block: fixtureSearchBank.block('search'),
+              answeredInFacts: {
+                'q4_1': AnsweredFact(
+                  question: fixtureSearchBank['q4_1']!,
+                  values: {'no'},
+                ),
+              },
+            ),
+          ),
+        );
+        whenSubmit().thenAnswer((_) async => const Result.success('turn-9'));
+        final bloc = build()
+          ..add(const QuestionsRequested())
+          ..add(
+            const QuestionSingleSelected(
+              questionId: 'q4_2',
+              value: 'self_hiding',
+            ),
+          )
+          ..add(const QuestionsSubmitTapped());
+        await pumpEventQueue();
+
+        expect(bloc.state.visibleQuestions, [fixtureHidingSigns]);
+        final params =
+            verify(() => submit(captureAny())).captured.single
+                as SubmitAnswersParams;
+        expect(params.questions, [fixtureHidingSigns]);
+        expect(params.blockId, 'search');
+        await bloc.close();
+      },
+    );
+
+    test('«Назад» — снять S7, а не к делу', () async {
+      whenBlock(fixtureSearchBank.questions);
+      final bloc = buildBlock();
+      final commands = commandsOf(bloc);
+
+      bloc.add(const QuestionsBackTapped());
+      await pumpEventQueue();
+
+      expect(commands, [isA<QuestionsCloseCommand>()]);
+      await bloc.close();
+    });
+
+    test('дата и текст раскрытия — только под on_value', () async {
+      whenLoad().thenAnswer(
+        (_) async => Result.success(
+          QuestionRound(
+            round: 1,
+            questions: [fixtureBlockBank['q15_2']!, fixtureBlockBank['q13_2']!],
+            blockId: 'koap_5_35_1',
+          ),
+        ),
+      );
+      final bloc = buildBlock()
+        ..add(const QuestionsRequested())
+        ..add(
+          const QuestionDateChanged(questionId: 'q15_2', text: '01.02.2026'),
+        )
+        ..add(const QuestionSingleSelected(questionId: 'q15_2', value: 'yes'))
+        ..add(
+          const QuestionDateChanged(questionId: 'q15_2', text: '04.03.2026'),
+        )
+        ..add(const QuestionMultiToggled(questionId: 'q13_2', value: 'other'))
+        ..add(const QuestionTextChanged(questionId: 'q13_2', text: 'Платёж'))
+        ..add(
+          const QuestionMultiToggled(questionId: 'q13_2', value: 'arithmetic'),
+        );
+      await pumpEventQueue();
+
+      expect(
+        bloc.state.choices['q15_2'],
+        const AnswerChoice.values({'yes'}, date: '04.03.2026'),
+      );
+      expect(
+        bloc.state.choices['q13_2'],
+        AnswerChoice.withText({'other', 'arithmetic'}, 'Платёж'),
+      );
+
+      bloc.add(const QuestionMultiToggled(questionId: 'q13_2', value: 'other'));
+      await pumpEventQueue();
+
+      // «Другое» снято — текст ушёл вместе с ним.
+      expect(
+        bloc.state.choices['q13_2'],
+        const AnswerChoice.values({'arithmetic'}),
+      );
+      await bloc.close();
     });
   });
 }

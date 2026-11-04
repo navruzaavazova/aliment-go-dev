@@ -27,6 +27,78 @@ class AccountCreatedRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [BlockQuestionsScreenWrapper]
+class BlockQuestionsRoute extends PageRouteInfo<BlockQuestionsRouteArgs> {
+  BlockQuestionsRoute({
+    required String caseId,
+    required String blockId,
+    bool isRestart = false,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         BlockQuestionsRoute.name,
+         args: BlockQuestionsRouteArgs(
+           caseId: caseId,
+           blockId: blockId,
+           isRestart: isRestart,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'BlockQuestionsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<BlockQuestionsRouteArgs>();
+      return BlockQuestionsScreenWrapper(
+        caseId: args.caseId,
+        blockId: args.blockId,
+        isRestart: args.isRestart,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class BlockQuestionsRouteArgs {
+  const BlockQuestionsRouteArgs({
+    required this.caseId,
+    required this.blockId,
+    this.isRestart = false,
+    this.key,
+  });
+
+  final String caseId;
+
+  final String blockId;
+
+  final bool isRestart;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'BlockQuestionsRouteArgs{caseId: $caseId, blockId: $blockId, isRestart: $isRestart, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! BlockQuestionsRouteArgs) return false;
+    return caseId == other.caseId &&
+        blockId == other.blockId &&
+        isRestart == other.isRestart &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      caseId.hashCode ^ blockId.hashCode ^ isRestart.hashCode ^ key.hashCode;
+}
+
+/// generated route for
 /// [CaseHistoryScreenWrapper]
 class CaseHistoryRoute extends PageRouteInfo<CaseHistoryRouteArgs> {
   CaseHistoryRoute({

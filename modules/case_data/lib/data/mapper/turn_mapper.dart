@@ -24,11 +24,12 @@ extension TurnMapper on TurnResponse {
     result: _result(logger),
   );
 
-  /// `TurnRequest` — `oneOf`: ход с ситуацией (`message`) либо ход с ответами
-  /// на вопросы (`answers`). Незнакомый вариант и ответы формы, которой клиент
-  /// не отправляет (число, `Period`), — [UnsupportedTurnInput]: повторить такой
-  /// ход один в один клиент не может. `message: null` — текст стёрт после
-  /// итога разбора или по TTL (D72): [ErasedMessageTurnInput].
+  /// `TurnRequest` — `oneOf`: ход с ситуацией (`message`), ход с ответами
+  /// на вопросы (`answers`) или ход блока (`block_id` + `answers`, D74).
+  /// Незнакомый вариант и ответы формы, которой клиент не отправляет (число,
+  /// `Period`), — [UnsupportedTurnInput]: повторить такой ход один в один
+  /// клиент не может. `message: null` — текст стёрт после итога разбора или
+  /// по TTL (D72): [ErasedMessageTurnInput].
   TurnInput _input() {
     final message = input['message'];
     if (message is String) return MessageTurnInput(message);
@@ -37,25 +38,39 @@ extension TurnMapper on TurnResponse {
     }
 
     final answers = input['answers'];
+    final blockId = input['block_id'];
+    if (blockId is String && answers is List) {
+      final parsed = _answers(answers);
+
+      return parsed == null
+          ? const UnsupportedTurnInput()
+          : BlockTurnInput(blockId: blockId, answers: parsed);
+    }
     if (answers is! List || answers.isEmpty) {
       return const UnsupportedTurnInput();
     }
 
+    final parsed = _answers(answers);
+
+    return parsed == null
+        ? const UnsupportedTurnInput()
+        : AnswersTurnInput(parsed);
+  }
+
+  /// Ответы хода; хоть один не по схеме или формы, которой клиент
+  /// не отправляет, — `null`.
+  static List<QuestionAnswer>? _answers(List<Object?> answers) {
     final parsed = <QuestionAnswer>[];
     for (final answer in answers) {
       // `value` обязателен: `null` — это «Не знаю», а не отсутствие ключа.
-      if (answer is! Map || !answer.containsKey('value')) {
-        return const UnsupportedTurnInput();
-      }
+      if (answer is! Map || !answer.containsKey('value')) return null;
       final questionId = answer['question_id'];
       final value = answerValueFromJson(answer['value']);
-      if (questionId is! String || value == null) {
-        return const UnsupportedTurnInput();
-      }
+      if (questionId is! String || value == null) return null;
       parsed.add(QuestionAnswer(questionId: questionId, value: value));
     }
 
-    return AnswersTurnInput(List.unmodifiable(parsed));
+    return List.unmodifiable(parsed);
   }
 
   /// `TurnResult` — `oneOf` с дискриминатором `status`: `need_info`, `ready`
@@ -84,8 +99,12 @@ extension TurnMapper on TurnResponse {
     final round = result['round'];
     final questions = result['questions'];
     final reason = result['reason'];
+    final blockId = result['block_id'];
 
-    if (round is! int || questions is! List || reason is! String) {
+    if (round is! int ||
+        questions is! List ||
+        reason is! String ||
+        blockId is! String?) {
       return const UnsupportedTurnResult();
     }
 
@@ -98,6 +117,7 @@ extension TurnMapper on TurnResponse {
       round: round,
       questionIds: questionIds,
       reason: reason,
+      blockId: blockId,
     );
   }
 

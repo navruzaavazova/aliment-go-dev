@@ -74,7 +74,10 @@ void main() {
       );
 
       expect(data.steps.map((s) => s.condition), [null, null]);
-      expect(data.steps.map((s) => s.showsWaitBadge), [false, false]);
+      expect(data.steps.map((s) => s.deadlineBadge), [
+        PlanDeadlineBadge.none,
+        PlanDeadlineBadge.none,
+      ]);
       expect(data.steps.map((s) => s.replyTarget), [null, null]);
     });
 
@@ -283,7 +286,7 @@ void main() {
 
       expect(data.nearestDeadline, isNull);
       expect(data.steps.first.dueDate, isNull);
-      expect(data.steps.first.showsWaitBadge, isFalse);
+      expect(data.steps.first.deadlineBadge, PlanDeadlineBadge.none);
     });
   });
 
@@ -302,7 +305,7 @@ void main() {
 
       expect(wait.deadline, isNotNull);
       expect(wait.dueDate, isNull);
-      expect(wait.showsWaitBadge, isFalse);
+      expect(wait.deadlineBadge, PlanDeadlineBadge.none);
       expect(data.nearestDeadline, isNull);
     });
 
@@ -313,7 +316,7 @@ void main() {
       expect(data.hasDocuments, isFalse);
       // Вручено 18.09 (пт) + 16 рабочих дней.
       expect(wait.dueDate, DateTime(2026, 10, 12));
-      expect(wait.showsWaitBadge, isTrue);
+      expect(wait.deadlineBadge, PlanDeadlineBadge.reply);
       expect(data.nearestDeadline, DateTime(2026, 10, 12));
     });
 
@@ -333,11 +336,11 @@ void main() {
       final wait = data.steps.first;
 
       expect(wait.dueDate, isNull);
-      expect(wait.showsWaitBadge, isFalse);
+      expect(wait.deadlineBadge, PlanDeadlineBadge.none);
       expect(data.nearestDeadline, isNull);
     });
 
-    test('дата у шага не wait — без бейджа', () {
+    test('дата у шага не wait — «ПОДАТЬ ДО» (D74), строки срока нет', () {
       final data = build(
         PlanFixture.withDocuments(
           steps: [
@@ -356,7 +359,7 @@ void main() {
       final step = data.steps.single;
 
       expect(step.dueDate, DateTime(2026, 10, 12));
-      expect(step.showsWaitBadge, isFalse);
+      expect(step.deadlineBadge, PlanDeadlineBadge.submit);
     });
   });
 
@@ -366,14 +369,14 @@ void main() {
       final wait = data.steps.first;
 
       expect(wait.dueDate, isNull);
-      expect(wait.showsWaitBadge, isFalse);
+      expect(wait.deadlineBadge, PlanDeadlineBadge.none);
       expect(data.nearestDeadline, isNull);
     });
 
     test('срок сегодня — ещё не прошёл', () {
       final data = build(PlanFixture.waiting(), today: DateTime(2026, 10, 12));
 
-      expect(data.steps.first.showsWaitBadge, isTrue);
+      expect(data.steps.first.deadlineBadge, PlanDeadlineBadge.reply);
       expect(data.nearestDeadline, DateTime(2026, 10, 12));
     });
 

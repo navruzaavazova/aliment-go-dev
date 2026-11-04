@@ -1,3 +1,4 @@
+import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,17 +6,22 @@ import 'package:mocktail/mocktail.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/data/repository/answers_draft_repository_impl.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
+import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
 import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 
+import '../../support/block_fixture.dart';
 import '../../support/memory_storage.dart';
 import '../../support/questions_fixture.dart';
 
 class _MockTurnRepository extends Mock implements TurnRepository {}
 
 class _MockBankRepository extends Mock implements QuestionBankRepository {}
+
+class _MockCaseRepository extends Mock implements CaseRepository {}
 
 void main() {
   late _MockTurnRepository turns;
@@ -24,8 +30,11 @@ void main() {
   late MemoryLocalStorage storage;
   late MockLogger logger;
   late LoadQuestionRoundUseCase useCase;
+  late _MockCaseRepository cases;
 
-  const target = TurnTarget(caseId: 'case-1', turnId: 'turn-1');
+  const target = RoundQuestionsTarget(
+    TurnTarget(caseId: 'case-1', turnId: 'turn-1'),
+  );
   final bank = fixtureBank;
   final emptyBank = QuestionBank(version: 'v0', questions: const []);
 
@@ -39,8 +48,10 @@ void main() {
       secureStorage: MemorySecureStorage(),
       logger: logger,
     );
+    cases = _MockCaseRepository();
     useCase = LoadQuestionRoundUseCase(
       turnRepository: turns,
+      caseRepository: cases,
       bankRepository: banks,
       draftRepository: drafts,
       logger: logger,
@@ -241,6 +252,281 @@ void main() {
       expect((await load() as QuestionRound?)?.choices, const {
         'q5_1': AnswerChoice.values({'employed'}),
       });
+    });
+  });
+
+  void whenCaseFacts(Map<String, Object?> json) =>
+      when(() => cases.getCase(caseId: 'case-1')).thenAnswer(
+        (_) async => Case(
+          id: 'case-1',
+          title: 'Дело',
+          status: CaseStatus.active,
+          planStatus: PlanStatus.actual,
+          createdAt: DateTime.utc(2026, 11),
+          updatedAt: DateTime.utc(2026, 11),
+          facts: const Facts(),
+          rawFacts: RawFacts(json),
+        ),
+      );
+
+  group('need_info с block_id (D74)', () {
+    setUp(() => whenCaseFacts(const {}));
+
+    test(
+      'модель прислала зависимый, целевой в facts — в answeredInFacts',
+      () async {
+        whenTurn(
+          result: const NeedInfoTurnResult(
+            round: 1,
+            questionIds: ['q4_2'],
+            reason: 'блок',
+            blockId: 'search',
+          ),
+        );
+        whenBank(fixtureSearchBank);
+        whenCaseFacts(const {
+          'debtor_profile': {'wanted': 'no'},
+        });
+
+        final round = await load() as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q4_2']);
+        expect(round?.answeredInFacts.keys, ['q4_1']);
+        expect(round?.answeredInFacts['q4_1']?.values, {'no'});
+      },
+    );
+
+    test('дело не загрузилось — ошибка, а не раунд без facts', () async {
+      whenTurn(
+        result: const NeedInfoTurnResult(
+          round: 1,
+          questionIds: ['q4_2'],
+          reason: 'блок',
+          blockId: 'search',
+        ),
+      );
+      whenBank(fixtureSearchBank);
+      when(() => cases.getCase(caseId: 'case-1'))
+          .thenThrow(const NoConnectionFailure());
+
+      final result = await useCase(target);
+
+      expect(
+        result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+        isA<NoConnectionFailure>(),
+      );
+    });
+
+    test('видимых вопросов нет — QuestionsUnavailableFailure', () async {
+      // q4_2 — при «Нет» на q4_1, а в анкете «Да»: пустой S7 не рисуем.
+      whenTurn(
+        result: const NeedInfoTurnResult(
+          round: 1,
+          questionIds: ['q4_2'],
+          reason: 'блок',
+          blockId: 'search',
+        ),
+      );
+      whenBank(fixtureSearchBank);
+      whenCaseFacts(const {
+        'debtor_profile': {'wanted': 'yes'},
+      });
+
+      final result = await useCase(target);
+
+      expect(
+        result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+        isA<QuestionsUnavailableFailure>(),
+      );
+      verify(() => logger.warning(any())).called(1);
+    });
+
+    test('раунд без block_id — дело не читается', () async {
+      whenTurn(result: needInfo(['q5_1']));
+      whenBank(bank);
+
+      await load();
+
+      verifyNever(() => cases.getCase(caseId: any(named: 'caseId')));
+    });
+
+    test('раунд блока — блок из банка для шапки', () async {
+      whenTurn(
+        result: const NeedInfoTurnResult(
+          round: 1,
+          questionIds: ['q4_1'],
+          reason: 'блок',
+          blockId: 'search',
+        ),
+      );
+      whenBank(fixtureBlockBank);
+
+      final round = await load() as QuestionRound?;
+
+      expect(round?.blockId, 'search');
+      expect(round?.block?.title, 'Розыск');
+      verifyNever(() => banks.get(refresh: true));
+    });
+
+    test('блока нет в кэше — банк перезапрошен', () async {
+      whenTurn(
+        result: const NeedInfoTurnResult(
+          round: 1,
+          questionIds: ['q4_1'],
+          reason: 'блок',
+          blockId: 'search',
+        ),
+      );
+      whenBank(
+        QuestionBank(version: 'v1', questions: fixtureBlockBank.questions),
+        fresh: fixtureBlockBank,
+      );
+
+      final round = await load() as QuestionRound?;
+
+      expect(round?.blockId, 'search');
+      verify(() => banks.get(refresh: true)).called(1);
+    });
+  });
+
+  group('вопросы блока без хода (AG-0037, D74)', () {
+    const search = BlockQuestionsTarget(caseId: 'case-1', blockId: 'search');
+
+    void whenFacts(Map<String, Object?> json) =>
+        when(() => cases.getCase(caseId: 'case-1')).thenAnswer(
+          (_) async => Case(
+            id: 'case-1',
+            title: 'Дело',
+            status: CaseStatus.active,
+            planStatus: PlanStatus.actual,
+            createdAt: DateTime.utc(2026, 11),
+            updatedAt: DateTime.utc(2026, 11),
+            facts: const Facts(),
+            rawFacts: RawFacts(json),
+          ),
+        );
+
+    Future<QuestionRoundOutcome?> loadBlock(QuestionsTarget target) async =>
+        (await useCase(target))
+            .fold(onSuccess: (value) => value, onFailure: (_) => null);
+
+    test('ничего не отвечено — все вопросы блока, без плашки', () async {
+      whenBank(fixtureSearchBank);
+      whenFacts(const {});
+
+      final round = await loadBlock(search) as QuestionRound?;
+
+      expect(round?.questions.map((q) => q.id), ['q4_1', 'q4_2']);
+      expect(round?.block?.title, 'Розыск');
+      expect(round?.hasSkipped, isFalse);
+      verifyNever(
+        () => turns.getTurn(
+          caseId: any(named: 'caseId'),
+          turnId: any(named: 'turnId'),
+        ),
+      );
+    });
+
+    test('отвеченный в facts отброшен, show_if — по его значению', () async {
+      whenBank(fixtureSearchBank);
+      whenFacts(const {
+        'debtor_profile': {'wanted': 'no'},
+      });
+
+      final round = await loadBlock(search) as QuestionRound?;
+
+      expect(round?.questions.map((q) => q.id), ['q4_2']);
+      expect(round?.answeredInFacts, {
+        'q4_1': AnsweredFact(
+          question: fixtureSearchBank['q4_1']!,
+          values: {'no'},
+        ),
+      });
+      expect(round?.hasSkipped, isTrue);
+    });
+
+    test(
+      'wanted: unknown из S4.6 — не из вариантов q4_1, вопрос задаётся',
+      () async {
+        whenBank(fixtureSearchBank);
+        whenFacts(const {
+          'debtor_profile': {'wanted': 'unknown'},
+        });
+
+        final round = await loadBlock(search) as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q4_1', 'q4_2']);
+      },
+    );
+
+    test('всё отвечено или скрыто — BlockAllAnswered', () async {
+      whenBank(fixtureSearchBank);
+
+      // q4_1 «Да» — q4_2 по show_if не показывается.
+      whenFacts(const {
+        'debtor_profile': {'wanted': 'yes'},
+      });
+      expect(await loadBlock(search), const BlockAllAnswered('search'));
+
+      whenFacts(const {
+        'debtor_profile': {'wanted': 'no', 'hiding_signs': 'no'},
+      });
+      expect(await loadBlock(search), const BlockAllAnswered('search'));
+    });
+
+    test(
+      '«Пройти заново» — все вопросы, ответы из facts, черновик поверх',
+      () async {
+        const restart = BlockQuestionsTarget(
+          caseId: 'case-1',
+          blockId: 'search',
+          isRestart: true,
+        );
+        whenBank(fixtureSearchBank);
+        whenFacts(const {
+          'debtor_profile': {'wanted': 'no', 'hiding_signs': 'no'},
+        });
+        await drafts.saveChoices(restart.draftKey, const {
+          'q4_2': AnswerChoice.values({'self_hiding'}),
+        });
+
+        final round = await loadBlock(restart) as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q4_1', 'q4_2']);
+        expect(round?.choices, const {
+          'q4_1': AnswerChoice.values({'no'}),
+          'q4_2': AnswerChoice.values({'self_hiding'}),
+        });
+        expect(round?.hasSkipped, isFalse);
+      },
+    );
+
+    test(
+      'блока нет и после перезапроса — QuestionsUnavailableFailure',
+      () async {
+        whenBank(bank);
+
+        final result = await useCase(search);
+
+        expect(
+          result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+          isA<QuestionsUnavailableFailure>(),
+        );
+        verify(() => banks.get(refresh: true)).called(1);
+      },
+    );
+
+    test('дела нет — failure наверх', () async {
+      whenBank(fixtureSearchBank);
+      when(() => cases.getCase(caseId: 'case-1'))
+          .thenThrow(const CaseNotFoundFailure());
+
+      final result = await useCase(search);
+
+      expect(
+        result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+        isA<CaseNotFoundFailure>(),
+      );
     });
   });
 }

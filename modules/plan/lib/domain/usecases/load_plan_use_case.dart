@@ -23,12 +23,19 @@ import 'package:reference/reference.dart';
 /// - Прежняя версия ([PlanVersionTarget], D72) — версия плана и дело
 ///   параллельно: S8 в архиве, только чтение. Версии нет —
 ///   `PlanNotFoundFailure`, тоже без повтора.
+/// - Банк вопросов — названия спецблоков (D74): меток, перехода, списка
+///   «Что ещё можно сделать» и чек-листов шагов. Не загрузился — план без
+///   них, а не ошибка: блоки — дополнение к плану.
+/// - `no_action` без шагов — [PlanNoAction] «Действий не требуется» (D74),
+///   и у хода, и у прежней версии. `no_action` с шагами нарушает контракт —
+///   рисуется обычным планом, чтобы шаги не потерялись.
 class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   LoadPlanUseCase({
     required this._turnRepository,
     required this._planRepository,
     required this._caseRepository,
     required this._catalogRepository,
+    required this._bankRepository,
     required this._resolver,
     required this._clock,
   });
@@ -37,6 +44,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   final PlanRepository _planRepository;
   final CaseRepository _caseRepository;
   final CatalogRepository _catalogRepository;
+  final QuestionBankRepository _bankRepository;
   final DeadlineResolver _resolver;
 
   /// «Сегодня» — прошедшие сроки не показываются как будущие (⏳ Q42).
@@ -67,8 +75,10 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
     switch (result) {
       case ReadyTurnResult(:final plan):
         final catalog = await _catalogOf(plan);
+        final bank = await _bankOrNull();
 
-        return PlanReady(
+        return _outcomeOf(
+          plan,
           PlanGrouping.build(
             plan: plan,
             caseTitle: caseEntity.displayTitle,
@@ -82,6 +92,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
             staleSince: plan.stale || caseEntity.planStatus == PlanStatus.stale
                 ? caseEntity.updatedAt
                 : null,
+            bank: bank,
           ),
         );
       case StopTurnResult(:final reason):
@@ -102,8 +113,10 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   Future<PlanOutcome> _ofVersion(PlanVersionTarget target) async {
     final (plan, caseEntity) = await _loadVersion(target);
     final catalog = await _catalogOf(plan);
+    final bank = await _bankOrNull();
 
-    return PlanReady(
+    return _outcomeOf(
+      plan,
       PlanGrouping.build(
         plan: plan,
         caseTitle: caseEntity.displayTitle,
@@ -116,14 +129,31 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
           currentVersion: target.currentVersion,
           currentTurnId: target.currentTurnId,
         ),
+        bank: bank,
       ),
     );
+  }
+
+  static PlanOutcome _outcomeOf(Plan plan, PlanScreenData data) =>
+      plan.algorithm == PlanAlgorithm.noAction && plan.steps.isEmpty
+      ? PlanNoAction(data)
+      : PlanReady(data);
+
+  /// Банк для спецблоков; не загрузился — `null`, план без блоков.
+  Future<QuestionBank?> _bankOrNull() async {
+    try {
+      return await _bankRepository.get();
+    } on AppFailure {
+      return null;
+    }
   }
 
   Future<Catalog> _catalogOf(Plan plan) => _catalogRepository.get(
     ensureIds: {
       for (final document in plan.documents) document.templateId,
       for (final step in plan.steps) ...step.documents,
+      for (final step in plan.steps)
+        for (final alternative in step.alternatives) ...alternative.documents,
     },
   );
 

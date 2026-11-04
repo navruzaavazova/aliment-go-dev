@@ -15,11 +15,14 @@ class Question extends Equatable {
     required this.field,
     this.fields = const [],
     this.followUp,
+    this.showIf,
   });
 
   /// `q<блок>_<номер>` по нумерации клиента (D18).
   final String id;
 
+  /// Группа вопроса; у вопросов спецблока — id блока
+  /// (`QuestionBank.blocks`, D74).
   final String block;
   final String text;
   final QuestionType type;
@@ -33,8 +36,12 @@ class Question extends Equatable {
   /// Поля карточки [QuestionType.fields]; у остальных типов — пусто (D66).
   final List<QuestionField> fields;
 
-  /// Раскрытие под вариантом `single` (D66); у остальных — `null`.
+  /// Раскрытие под вариантом `single` (D66) или `text` под вариантом `multi`
+  /// (D74); у остальных — `null`.
   final QuestionFollowUp? followUp;
+
+  /// Условие показа внутри блока (D74); `null` — показывается всегда.
+  final QuestionShowIf? showIf;
 
   /// Ключи, запрещённые у `fields`: они у других форм ответа (D66).
   static const Set<String> _reservedFieldKeys = {
@@ -51,27 +58,33 @@ class Question extends Equatable {
   /// `facts` ждёт объект, и строка варианта в него не годится (ревью
   /// AG-0027). `fields` с ключом другой формы ответа — так же.
   bool get isAnswerable => switch (type) {
-    QuestionType.single => followUp == null || supportedFollowUp != null,
-    QuestionType.multi => true,
+    QuestionType.single ||
+    QuestionType.multi => followUp == null || supportedFollowUp != null,
     QuestionType.fields =>
       fields.isNotEmpty &&
           !fields.any((field) => _reservedFieldKeys.contains(field.key)),
     _ => false,
   };
 
-  /// Раскрытие, которое приложение умеет показать: у `single`, известного
-  /// вида и на значение из вариантов. Иначе `null`, а вопрос с [followUp] —
-  /// без ввода ([isAnswerable]).
+  /// Раскрытие, которое приложение умеет показать: у `single` — любого
+  /// известного вида, у `multi` — только `text` (D74); на значение
+  /// из вариантов. Иначе `null`, а вопрос с [followUp] — без ввода
+  /// ([isAnswerable]).
   QuestionFollowUp? get supportedFollowUp {
     final followUp = this.followUp;
     if (followUp == null ||
-        type != QuestionType.single ||
-        followUp.kind == QuestionFollowUpKind.unknown ||
         !options.any((option) => option.value == followUp.onValue)) {
       return null;
     }
 
-    return followUp;
+    final supported = switch ((type, followUp.kind)) {
+      (_, QuestionFollowUpKind.unknown) => false,
+      (QuestionType.single, _) => true,
+      (QuestionType.multi, QuestionFollowUpKind.text) => true,
+      _ => false,
+    };
+
+    return supported ? followUp : null;
   }
 
   @override
@@ -84,6 +97,7 @@ class Question extends Equatable {
     field,
     fields,
     followUp,
+    showIf,
   ];
 }
 
@@ -122,15 +136,33 @@ class QuestionField extends Equatable {
   List<Object?> get props => [key, label, required];
 }
 
-/// Раскрытие под вариантом [onValue]: поле вида [kind] (D66).
+/// Раскрытие под вариантом [onValue]: поле вида [kind] (D66, D74).
 class QuestionFollowUp extends Equatable {
-  const QuestionFollowUp({required this.onValue, required this.kind});
+  const QuestionFollowUp({
+    required this.onValue,
+    required this.kind,
+    this.label,
+    this.maxLength,
+  });
+
+  /// Длина `text` по умолчанию — `max_length: null` контракта.
+  static const int defaultMaxLength = 300;
 
   final String onValue;
   final QuestionFollowUpKind kind;
 
+  /// Подпись поля — «Дата постановления» (⏳ Q72); `null` — подпись
+  /// приложения по виду.
+  final String? label;
+
+  /// Только у [QuestionFollowUpKind.text]; `null` — [defaultMaxLength].
+  final int? maxLength;
+
+  /// Предел длины текста раскрытия.
+  int get textMaxLength => maxLength ?? defaultMaxLength;
+
   @override
-  List<Object?> get props => [onValue, kind];
+  List<Object?> get props => [onValue, kind, label, maxLength];
 }
 
 /// Вид раскрытия.
@@ -139,8 +171,33 @@ enum QuestionFollowUpKind {
   @JsonValue('year_period')
   yearPeriod,
 
+  /// Период «месяц и год» — `MonthPeriod` (D74).
+  @JsonValue('month_period')
+  monthPeriod,
+
+  /// Одна дата — «Да (укажите дату)» (D74).
+  @JsonValue('date')
+  date,
+
+  /// Свободный текст до [QuestionFollowUp.textMaxLength] — «Другое» (D74).
+  @JsonValue('text')
+  text,
+
   /// Вид, которого нет в контракте этой версии: вопрос — обычный `single`.
   unknown,
+}
+
+/// Условие показа: вопрос виден, когда ответ на [questionId] — один из
+/// [values] (у `multi` — среди отмеченных), D74.
+class QuestionShowIf extends Equatable {
+  QuestionShowIf({required this.questionId, required Iterable<String> values})
+    : values = Set.unmodifiable(values);
+
+  final String questionId;
+  final Set<String> values;
+
+  @override
+  List<Object?> get props => [questionId, values];
 }
 
 /// Тип ответа. Клиент рисует поля только для [single], [multi] и [fields];

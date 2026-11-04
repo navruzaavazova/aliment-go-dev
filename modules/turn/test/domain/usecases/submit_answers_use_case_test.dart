@@ -8,9 +8,11 @@ import 'package:reference/reference.dart';
 import 'package:turn/data/repository/answers_draft_repository_impl.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/answers_draft.dart';
+import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/usecases/submit_answers_use_case.dart';
 
+import '../../support/block_fixture.dart';
 import '../../support/memory_storage.dart';
 import '../../support/questions_fixture.dart';
 
@@ -26,12 +28,19 @@ class _SequentialUuid implements UuidGenerator {
 /// «Да» раскрытия (D66).
 const _yes = {'yes'};
 
+const _penaltyToToday = AnswerChoice.values(
+  _yes,
+  period: AnswerPeriodDraft(from: '03.2024', toToday: true),
+);
+
 void main() {
   late _MockTurnRepository turns;
   late AnswersDraftRepositoryImpl drafts;
   late SubmitAnswersUseCase useCase;
 
-  const target = TurnTarget(caseId: 'case-1', turnId: 'turn-1');
+  const target = RoundQuestionsTarget(
+    TurnTarget(caseId: 'case-1', turnId: 'turn-1'),
+  );
   final bank = fixtureBank;
   final questions = [bank['q5_1']!, bank['q7_2']!, bank['q9_1']!];
 
@@ -409,5 +418,131 @@ void main() {
         idempotencyKey: 'key-1',
       ),
     ).called(1);
+  });
+
+  group('ход блока (D74)', () {
+    const search = BlockQuestionsTarget(caseId: 'case-1', blockId: 'search');
+    final block = fixtureBlockBank;
+
+    Future<Result<AppFailure, String>> submitBlock(
+      List<Question> asked,
+      Map<String, AnswerChoice> selected,
+    ) async => useCase(
+      SubmitAnswersParams(
+        target: search,
+        questions: asked,
+        choices: selected,
+        blockId: 'search',
+      ),
+    );
+
+    TurnInput sentInput() =>
+        verify(
+              () => turns.createTurn(
+                caseId: 'case-1',
+                input: captureAny(named: 'input'),
+                idempotencyKey: any(named: 'idempotencyKey'),
+              ),
+            ).captured.single
+            as TurnInput;
+
+    test(
+      'всё отвечено — ход блока без ответов, черновик блока стёрт',
+      () async {
+        whenCreate().thenAnswer((_) async => 'turn-9');
+        await drafts.saveChoices(search.draftKey, const {
+          'q4_1': AnswerChoice.values({'no'}),
+        });
+
+        final result = await submitBlock(const [], const {});
+
+        expect(result, const Result<AppFailure, String>.success('turn-9'));
+        expect(
+          sentInput(),
+          const BlockTurnInput(blockId: 'search', answers: []),
+        );
+        expect(await drafts.read(search.draftKey), isNull);
+      },
+    );
+
+    test('раскрытия по виду: месяц, дата, multi с текстом', () async {
+      whenCreate().thenAnswer((_) async => 'turn-9');
+
+      await submitBlock(
+        [block['q14_2']!, block['q15_2']!, block['q13_2']!, block['q4_1']!],
+        {
+          'q14_2': _penaltyToToday,
+          'q15_2': const AnswerChoice.values({'yes'}, date: '04.03.2026'),
+          'q13_2': AnswerChoice.withText({'other', 'arithmetic'}, '  Платёж '),
+          'q4_1': const AnswerChoice.values({'no'}),
+        },
+      );
+
+      expect(
+        sentInput(),
+        BlockTurnInput(
+          blockId: 'search',
+          answers: [
+            const QuestionAnswer(
+              questionId: 'q14_2',
+              value: MonthFollowUpAnswerValue(
+                status: 'yes',
+                period: MonthPeriod(fromMonth: YearMonth(2024, 3)),
+              ),
+            ),
+            QuestionAnswer(
+              questionId: 'q15_2',
+              value: DateFollowUpAnswerValue(
+                status: 'yes',
+                date: DateTime(2026, 3, 4),
+              ),
+            ),
+            const QuestionAnswer(
+              questionId: 'q13_2',
+              value: MultiFollowUpAnswerValue(
+                values: ['arithmetic', 'other'],
+                text: 'Платёж',
+              ),
+            ),
+            const QuestionAnswer(
+              questionId: 'q4_1',
+              value: StringAnswerValue('no'),
+            ),
+          ],
+        ),
+      );
+    });
+
+    test(
+      'раскрытие не под on_value — значение null; текст без «Другое» — null',
+      () async {
+        whenCreate().thenAnswer((_) async => 'turn-9');
+
+        await submitBlock(
+          [block['q15_2']!, block['q13_2']!],
+          {
+            'q15_2': const AnswerChoice.values({'unknown'}),
+            'q13_2': const AnswerChoice.values({'arithmetic'}),
+          },
+        );
+
+        expect(
+          sentInput(),
+          const BlockTurnInput(
+            blockId: 'search',
+            answers: [
+              QuestionAnswer(
+                questionId: 'q15_2',
+                value: DateFollowUpAnswerValue(status: 'unknown'),
+              ),
+              QuestionAnswer(
+                questionId: 'q13_2',
+                value: MultiFollowUpAnswerValue(values: ['arithmetic']),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   });
 }

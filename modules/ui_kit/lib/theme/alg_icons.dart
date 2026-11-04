@@ -24,6 +24,9 @@ abstract final class AlgIcons {
   /// Следующий шаг; строка-выход у отписки.
   static const IconData arrowForward = Symbols.arrow_forward_rounded;
 
+  /// Вниз по экрану: строка спецблока «в плане» прокручивает к его шагам.
+  static const IconData arrowDownward = Symbols.arrow_downward_rounded;
+
   /// Закрыть модальный экран или шит.
   static const IconData close = Symbols.close_rounded;
 
@@ -55,6 +58,9 @@ abstract final class AlgIcons {
 
   /// Ответ получен, срок закрыт.
   static const IconData eventAvailable = Symbols.event_available_rounded;
+
+  /// Срок самого взыскателя — бейдж «Подать до» (`SubmitBadge`, D74).
+  static const IconData editCalendar = Symbols.edit_calendar_rounded;
 
   /// Недоступно.
   static const IconData block = Symbols.block_rounded;
@@ -130,6 +136,9 @@ abstract final class AlgIcons {
 
   /// Реквизиты, выплаты.
   static const IconData receipt = Symbols.receipt_long_rounded;
+
+  /// Госпошлина — плашка шага (`StepNote`, D74).
+  static const IconData payments = Symbols.payments_rounded;
 
   /// Документ.
   static const IconData description = Symbols.description_rounded;

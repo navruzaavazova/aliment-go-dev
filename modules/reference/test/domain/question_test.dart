@@ -113,13 +113,54 @@ void main() {
       );
     });
 
-    test('не single — нет', () {
+    test('single — любой известный вид (D74)', () {
+      for (final kind in [
+        QuestionFollowUpKind.monthPeriod,
+        QuestionFollowUpKind.date,
+        QuestionFollowUpKind.text,
+      ]) {
+        final followUp = QuestionFollowUp(onValue: 'yes', kind: kind);
+
+        expect(
+          question(followUp: followUp).supportedFollowUp,
+          followUp,
+          reason: '$kind',
+        );
+      }
+    });
+
+    test('multi — только text (D74)', () {
+      const text = QuestionFollowUp(
+        onValue: 'yes',
+        kind: QuestionFollowUpKind.text,
+      );
+
+      expect(
+        question(type: QuestionType.multi, followUp: text).supportedFollowUp,
+        text,
+      );
       expect(
         question(
           type: QuestionType.multi,
           followUp: followUp,
         ).supportedFollowUp,
         isNull,
+      );
+      expect(
+        question(type: QuestionType.multi, followUp: followUp).isAnswerable,
+        isFalse,
+      );
+    });
+
+    test('textMaxLength — 300 по умолчанию', () {
+      expect(followUp.textMaxLength, 300);
+      expect(
+        const QuestionFollowUp(
+          onValue: 'yes',
+          kind: QuestionFollowUpKind.text,
+          maxLength: 120,
+        ).textMaxLength,
+        120,
       );
     });
   });

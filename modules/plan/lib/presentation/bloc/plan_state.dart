@@ -8,6 +8,9 @@ enum PlanScreenPhase {
   /// План: S8 или S8-wait — по [PlanScreenData.hasDocuments].
   plan,
 
+  /// «Действий не требуется» — план `no_action` без шагов (D74).
+  noAction,
+
   /// S8-stop «нужен юрист».
   stop,
 
@@ -29,7 +32,7 @@ class PlanState extends Equatable {
   final PlanTarget target;
   final PlanScreenPhase phase;
 
-  /// План — при [PlanScreenPhase.plan].
+  /// План — при [PlanScreenPhase.plan] и [PlanScreenPhase.noAction].
   final PlanScreenData? data;
 
   /// Стоп — при [PlanScreenPhase.stop].

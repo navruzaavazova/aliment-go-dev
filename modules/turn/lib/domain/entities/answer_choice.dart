@@ -4,13 +4,15 @@ import 'package:json_annotation/json_annotation.dart';
 part 'answer_choice.g.dart';
 
 /// Выбор на карточке вопроса S7: отмеченные варианты, введённые поля,
-/// период раскрытия или «Не знаю».
+/// раскрытие — период, дата или текст (D66, D74) — или «Не знаю».
 ///
 /// Не ответ хода: во что превращается «Не знаю» — `unknown` или `null`, —
 /// решается при отправке по банку вопросов (AG-0014, D66).
 ///
 /// [fieldValues] — ПДн (работодатель, D66): в JSON черновика их нет,
 /// их хранит `SecureStorage` отдельно (`AnswersDraftRepositoryImpl`).
+/// Свободный текст раскрытия ([text], ПДн, D74) лежит там же — под ключом
+/// [textKey]: у вопроса с раскрытием полей `fields` нет.
 // Имена ключей — как в черновике D53 (`isUnknown`): старый черновик читается
 // без миграции.
 @JsonSerializable(explicitToJson: true)
@@ -20,41 +22,62 @@ class AnswerChoice extends Equatable {
     required this.values,
     required this.isUnknown,
     this.period,
+    this.date,
     this.fieldValues = const {},
   });
 
-  /// Отмеченные варианты: у `single` — один, у `multi` — сколько угодно.
-  const AnswerChoice.values(this.values, {this.period})
+  /// Отмеченные варианты: у `single` — один, у `multi` — сколько угодно;
+  /// раскрытие под `on_value` — [period] или [date].
+  const AnswerChoice.values(this.values, {this.period, this.date})
     : isUnknown = false,
       fieldValues = const {};
+
+  /// Варианты с текстом раскрытия `text` (D74); пустой текст — без него.
+  AnswerChoice.withText(this.values, String text)
+    : isUnknown = false,
+      period = null,
+      date = null,
+      fieldValues = text.isEmpty ? const {} : Map.unmodifiable({textKey: text});
 
   /// Поля карточки `fields` — как введены, по `key` банка.
   const AnswerChoice.fields(this.fieldValues)
     : values = const {},
       isUnknown = false,
-      period = null;
+      period = null,
+      date = null;
 
   /// «Не знаю».
   const AnswerChoice.unknown()
     : values = const {},
       isUnknown = true,
       period = null,
+      date = null,
       fieldValues = const {};
 
   factory AnswerChoice.fromJson(Map<String, dynamic> json) =>
       _$AnswerChoiceFromJson(json);
+
+  /// Ключ [text] в [fieldValues] — свободный текст раскрытия.
+  static const String textKey = 'text';
 
   /// `value` отмеченных вариантов.
   final Set<String> values;
 
   final bool isUnknown;
 
-  /// Период раскрытия под вариантом `follow_up.on_value` (D66).
+  /// Период раскрытия под вариантом `follow_up.on_value`: годами (D66)
+  /// или «месяц и год» — `мм.гггг` (D74); какой — решает вид раскрытия.
   final AnswerPeriodDraft? period;
+
+  /// Дата раскрытия `date` как введена — `дд.мм.гггг` (D74).
+  final String? date;
 
   /// Поля карточки `fields` по `key`. ПДн — мимо JSON.
   @JsonKey(includeFromJson: false, includeToJson: false)
   final Map<String, String> fieldValues;
+
+  /// Свободный текст раскрытия `text` (D74); ПДн — мимо JSON.
+  String? get text => fieldValues[textKey];
 
   /// Карточка тронута: есть вариант, непустое поле или «Не знаю». Полный
   /// ли это ответ, решает `AnswerChoiceValidator`.
@@ -68,13 +91,14 @@ class AnswerChoice extends Equatable {
     values: values,
     isUnknown: isUnknown,
     period: period,
+    date: date,
     fieldValues: fieldValues,
   );
 
   Map<String, dynamic> toJson() => _$AnswerChoiceToJson(this);
 
   @override
-  List<Object?> get props => [values, isUnknown, period, fieldValues];
+  List<Object?> get props => [values, isUnknown, period, date, fieldValues];
 }
 
 /// Период раскрытия как введён: «С года» и «По год» — сырой текст,

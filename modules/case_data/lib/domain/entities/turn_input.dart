@@ -40,6 +40,18 @@ class AnswersTurnInput extends TurnInput {
   List<Object?> get props => [answers];
 }
 
+/// Ход спецблока [blockId] — S7 блока (D74): ответы только на вопросы
+/// блока, не отвеченные в `facts`, от 0 до 6; пусто — всё уже отвечено.
+class BlockTurnInput extends TurnInput {
+  const BlockTurnInput({required this.blockId, required this.answers});
+
+  final String blockId;
+  final List<QuestionAnswer> answers;
+
+  @override
+  List<Object?> get props => [blockId, answers];
+}
+
 /// Ввод, который клиент этой версии повторить не может: незнакомый вариант
 /// от бэкенда или ответ формы, которой клиент не отправляет (число, период).
 /// S6 в этом случае предлагает только «Вернуться к делу»; запустить ход

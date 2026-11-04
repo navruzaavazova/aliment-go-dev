@@ -3,7 +3,9 @@ import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:plan/data/service/plan_links_impl.dart';
 import 'package:plan/domain/entities/plan_target.dart';
+import 'package:plan/domain/services/plan_links.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
 import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
@@ -12,17 +14,24 @@ import 'package:reference/reference.dart';
 
 /// DI плана (S8). Скоуп — экрана: открывает `PlanScreen`.
 ///
-/// Своих данных у модуля нет: ход и дело — `case_data` (D46), каталог —
+/// Своих данных у модуля нет, кроме адресов сайтов шагов (`PlanLinks`,
+/// D74): ход и дело — `case_data` (D46), каталог —
 /// `reference` (D54), документы — `case_data` (D56). Из корневого скоупа
 /// берутся `TurnRepository`, `PlanRepository` (S8 в архиве, D72),
 /// `CaseRepository`, `DocumentRepository`,
-/// `CatalogRepository`, `FileSaveService`, `ZipService` и `Logger`.
+/// `CatalogRepository`, `FileSaveService`, `ZipService`, `AppUrlLauncher`
+/// и `Logger`.
 class PlanDiModule extends BaseDiModule {
   const PlanDiModule();
 
   @override
   void initModule(GetIt getIt) {
     getIt
+      ///
+      /// Data
+      ..registerFactory<PlanLinks>(
+        () => PlanLinksImpl(launcher: getIt<AppUrlLauncher>()),
+      )
       ///
       /// Domain
       ..registerFactory(() => DeadlineResolver(WorkingDayCalendar.ru()))
@@ -32,6 +41,7 @@ class PlanDiModule extends BaseDiModule {
           planRepository: getIt<PlanRepository>(),
           caseRepository: getIt<CaseRepository>(),
           catalogRepository: getIt<CatalogRepository>(),
+          bankRepository: getIt<QuestionBankRepository>(),
           resolver: getIt<DeadlineResolver>(),
           clock: const SystemAppClock(),
         ),

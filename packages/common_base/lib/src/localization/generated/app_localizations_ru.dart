@@ -98,6 +98,38 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kitQuestionYearHint => 'ГГГГ';
 
   @override
+  String get kitQuestionDate => 'Дата';
+
+  @override
+  String get kitQuestionMonthFrom => 'С месяца';
+
+  @override
+  String get kitQuestionMonthTo => 'По месяц';
+
+  @override
+  String get kitQuestionMonthHint => 'ММ.ГГГГ';
+
+  @override
+  String get kitQuestionTextLabel => 'Опишите своими словами';
+
+  @override
+  String get kitQuestionTextHelper => 'Без имён и адресов';
+
+  @override
+  String get kitBlockInPlan => 'В плане';
+
+  @override
+  String get kitBlockRestart => 'Пройти заново';
+
+  @override
+  String kitBlockListMore(int count) {
+    return 'Ещё $count';
+  }
+
+  @override
+  String get kitBlockListCollapse => 'Свернуть';
+
+  @override
   String get authWordmark => 'AlimentGo';
 
   @override
@@ -1447,6 +1479,29 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String questionsBlockTitle(String block) {
+    return '$block · вопросы';
+  }
+
+  @override
+  String get questionsBackToPlan => 'Вернуться к плану';
+
+  @override
+  String get questionsBlockSkipped =>
+      'Часть ответов уже есть в анкете — эти вопросы пропускаем.';
+
+  @override
+  String get questionsAnswerDateInvalid =>
+      'Дата — дд.мм.гггг, не позже сегодня';
+
+  @override
+  String get questionsAnswerMonthInvalid =>
+      'Месяц — мм.гггг, не позже текущего';
+
+  @override
+  String get questionsAnswerMonthBeforeStart => 'Раньше начала периода';
+
+  @override
   String get questionsSubtitle => 'Ответы уточняют план';
 
   @override
@@ -1482,6 +1537,24 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String questionsFieldOptional(String label) {
     return '$label · необязательно';
+  }
+
+  @override
+  String get planBlocksTitle => 'Что ещё можно сделать';
+
+  @override
+  String planBlockSteps(int from, int to) {
+    return 'Шаги $from–$to в плане';
+  }
+
+  @override
+  String planBlockStep(int number) {
+    return 'Шаг $number в плане';
+  }
+
+  @override
+  String planGoToBlock(String block) {
+    return 'Перейти к блоку «$block»';
   }
 
   @override
@@ -1580,6 +1653,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String planWaitBadge(String date) {
     return 'Ответ до $date';
   }
+
+  @override
+  String planSubmitBadge(String date) {
+    return 'Подать до $date';
+  }
+
+  @override
+  String get planNoteLawyerTitle => 'Нужна помощь юриста';
+
+  @override
+  String get planChecklistTitle => 'Что приложить';
+
+  @override
+  String get planAlternativesOr => 'или';
+
+  @override
+  String get planLinkFsspOspSearch => 'Поиск отдела ФССП';
+
+  @override
+  String get planLinkFsspIpDatabase => 'Банк данных ФССП';
+
+  @override
+  String get planLinkRosimRegional => 'Сайт Росимущества';
+
+  @override
+  String get planLinkTorgiGovLots => 'Реестр лотов torgi.gov.ru';
+
+  @override
+  String get planLinkAlimonyIndexationCalc => 'Калькулятор индексации';
+
+  @override
+  String get planLinkRosstatSalaries => 'Зарплаты — Росстат';
+
+  @override
+  String get planLinkPenaltyCalc => 'Калькулятор неустойки';
+
+  @override
+  String get planNoActionTitle => 'Действий не требуется';
 
   @override
   String planDeadlineDate(String date) {

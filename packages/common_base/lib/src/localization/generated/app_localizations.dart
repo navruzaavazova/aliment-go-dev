@@ -250,6 +250,66 @@ abstract class AppLocalizations {
   /// **'ГГГГ'**
   String get kitQuestionYearHint;
 
+  /// QuestionDateField (S7 блока, D74): подпись поля даты под «Да (укажите дату)» и заголовок раскрытия, если банк не дал своего (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get kitQuestionDate;
+
+  /// QuestionMonthPeriodField (S7 блока, D74): начало периода «месяц и год» (макет AG-0035, Д-144). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'С месяца'**
+  String get kitQuestionMonthFrom;
+
+  /// QuestionMonthPeriodField (S7 блока, D74): конец периода «месяц и год» (макет AG-0035, Д-144). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'По месяц'**
+  String get kitQuestionMonthTo;
+
+  /// QuestionMonthPeriodField (S7 блока, D74): подсказка в пустом поле месяца (макет AG-0035, Д-144). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'ММ.ГГГГ'**
+  String get kitQuestionMonthHint;
+
+  /// QuestionTextField (S7 блока, D74): поле под «Другое (свободный текст)» (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите своими словами'**
+  String get kitQuestionTextLabel;
+
+  /// QuestionTextField (S7 блока, D74): подсказка под полем свободного текста — правило 07 кита (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без имён и адресов'**
+  String get kitQuestionTextHelper;
+
+  /// BlockRow (S8, D74): пилюля у спецблока, чьи шаги уже в плане; капс — у пилюли (макет AG-0035, П1). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'В плане'**
+  String get kitBlockInPlan;
+
+  /// BlockRow (S8, D74): действие у закрытого спецблока — вопросы блока с прежними ответами (макет AG-0035, П1). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пройти заново'**
+  String get kitBlockRestart;
+
+  /// BlockList (S8, D74): раскрыть свёрнутый список спецблоков; count — сколько строк скрыто (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё {count}'**
+  String kitBlockListMore(int count);
+
+  /// BlockList (S8, D74): свернуть раскрытый список спецблоков (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свернуть'**
+  String get kitBlockListCollapse;
+
   /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
   ///
   /// In ru, this message translates to:
@@ -2542,6 +2602,42 @@ abstract class AppLocalizations {
   /// **'Уточнение {round} из 3'**
   String questionsTitle(int round);
 
+  /// S7 блока (AG-0037, D74): шапка вместо «Уточнение N из 3», без прогресса раундов; block — название спецблока из банка (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'{block} · вопросы'**
+  String questionsBlockTitle(String block);
+
+  /// S7 блока (AG-0037, D74): второй выход с экрана ошибки — вопросы открыты поверх S8, «назад» ведёт на план (ревью AG-0037). Текст — как у S9 (`documentBackToPlan`); черновик — ⏳ Q36.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к плану'**
+  String get questionsBackToPlan;
+
+  /// S7 блока (AG-0037, D74): плашка над вопросами, когда часть вопросов блока отброшена — ответ уже есть в фактах дела (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Часть ответов уже есть в анкете — эти вопросы пропускаем.'**
+  String get questionsBlockSkipped;
+
+  /// S7 блока (D74): ошибка раскрытия «дата» — не дата или в будущем. Текста в макете нет — наш, ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата — дд.мм.гггг, не позже сегодня'**
+  String get questionsAnswerDateInvalid;
+
+  /// S7 блока (D74): ошибка периода «месяц и год» — не мм.гггг или будущий месяц (макет AG-0035, Д-144: «будущий месяц»). Текста в макете нет — наш, ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц — мм.гггг, не позже текущего'**
+  String get questionsAnswerMonthInvalid;
+
+  /// S7 блока (D74): ошибка периода «месяц и год» — «По месяц» раньше «С месяца» (макет AG-0035, Д-144). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раньше начала периода'**
+  String get questionsAnswerMonthBeforeStart;
+
   /// S7 (SPEC AG-0011 §6): подзаголовок шапки.
   ///
   /// In ru, this message translates to:
@@ -2601,6 +2697,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{label} · необязательно'**
   String questionsFieldOptional(String label);
+
+  /// S8 (AG-0037, D74): заголовок списка спецблоков после шагов, перед «Мои подачи»; счётчик блоков добавляет SectionCaps (макет AG-0035, П1). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что ещё можно сделать'**
+  String get planBlocksTitle;
+
+  /// S8 (D74): подпись строки спецблока «в плане» — номера первого и последнего шага блока (макет AG-0035, П1). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаги {from}–{to} в плане'**
+  String planBlockSteps(int from, int to);
+
+  /// S8 (D74): подпись строки спецблока «в плане», когда у блока один шаг. В макете только «Шаги N–M» — наш текст, ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {number} в плане'**
+  String planBlockStep(int number);
+
+  /// S8 (D74): переход из шага в вопросы другого спецблока по go_to_block; block — название блока из банка (макет AG-0035, П4). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти к блоку «{block}»'**
+  String planGoToBlock(String block);
 
   /// S8: название алгоритма `base` в шапке. В макете — только это (SPEC AG-0015 §3); остальные пять — черновики, ⏳ Q39.
   ///
@@ -2739,6 +2859,78 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ответ до {date}'**
   String planWaitBadge(String date);
+
+  /// S8 (D74): бейдж срока самого взыскателя у шага не `wait` — «ПОДАТЬ ДО 14 НОЯБРЯ», тон primary; капс поднимает SubmitBadge (макет AG-0035, П5).
+  ///
+  /// In ru, this message translates to:
+  /// **'Подать до {date}'**
+  String planSubmitBadge(String date);
+
+  /// S8 (D74): заголовок плашки шага `lawyer_required` — под ним текст модели и «Как найти юриста» (макет AG-0035, П7). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужна помощь юриста'**
+  String get planNoteLawyerTitle;
+
+  /// S8 (D74): заголовок чек-листа шага только для чтения; пункты — тексты клиента по `checklist_id` (макет AG-0035, П7). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что приложить'**
+  String get planChecklistTitle;
+
+  /// S8 (D74): разделитель вариантов «или» в шаге; капс поднимает StepAlternatives (макет AG-0035, П7).
+  ///
+  /// In ru, this message translates to:
+  /// **'или'**
+  String get planAlternativesOr;
+
+  /// S8 (D74): «Открыть сайт» шага — `fssp_osp_search`, поиск ОСП на сайте ФССП. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск отдела ФССП'**
+  String get planLinkFsspOspSearch;
+
+  /// S8 (D74): «Открыть сайт» шага — `fssp_ip_database`, банк данных исполнительных производств. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Банк данных ФССП'**
+  String get planLinkFsspIpDatabase;
+
+  /// S8 (D74): «Открыть сайт» шага — `rosim_regional`, сайты ТУ Росимущества (адрес — ⏳ Q72 (12)). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сайт Росимущества'**
+  String get planLinkRosimRegional;
+
+  /// S8 (D74): «Открыть сайт» шага — `torgi_gov_lots`, реестр лотов torgi.gov.ru. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реестр лотов torgi.gov.ru'**
+  String get planLinkTorgiGovLots;
+
+  /// S8 (D74): «Открыть сайт» шага — `alimony_indexation_calc`, калькулятор индексации алиментов в твёрдой сумме. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Калькулятор индексации'**
+  String get planLinkAlimonyIndexationCalc;
+
+  /// S8 (D74): «Открыть сайт» шага — `rosstat_salaries`, таблица Росстата по среднемесячной зарплате. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарплаты — Росстат'**
+  String get planLinkRosstatSalaries;
+
+  /// S8 (D74): «Открыть сайт» шага — `penalty_calc`, калькулятор неустойки по алиментам (макет AG-0035, П7).
+  ///
+  /// In ru, this message translates to:
+  /// **'Калькулятор неустойки'**
+  String get planLinkPenaltyCalc;
+
+  /// S8 «Действий не требуется» (D74): план `no_action` без шагов — заголовок под зелёной галочкой, ниже суть от модели (макет AG-0035, П9; текст из ТЗ).
+  ///
+  /// In ru, this message translates to:
+  /// **'Действий не требуется'**
+  String get planNoActionTitle;
 
   /// S8: срок шага с посчитанной датой, строкой под телом шага. Черновик — в макете текста нет (AG-0015).
   ///

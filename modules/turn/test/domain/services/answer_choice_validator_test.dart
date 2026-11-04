@@ -4,6 +4,7 @@ import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/services/answer_choice_validator.dart';
 
+import '../../support/block_fixture.dart';
 import '../../support/questions_fixture.dart';
 
 /// «Да» раскрытия (D66).
@@ -151,6 +152,109 @@ void main() {
         isNull,
       );
       expect(validate(exceptions, const AnswerChoice.unknown()), isNull);
+    });
+  });
+
+  group('раскрытия спецблоков (D74)', () {
+    final today = DateTime(2026, 11, 4);
+    final liable = fixtureBlockBank['q15_2']!;
+    final penalty = fixtureBlockBank['q14_2']!;
+    final errors = fixtureBlockBank['q13_2']!;
+
+    QuestionAnswerError? check(Question question, AnswerChoice choice) =>
+        AnswerChoiceValidator.validate(
+          question,
+          choice,
+          currentYear: today.year,
+          today: today,
+        );
+
+    AnswerChoice month(String from, String to, {bool toToday = false}) =>
+        AnswerChoice.values(
+          _yes,
+          period: AnswerPeriodDraft(from: from, to: to, toToday: toToday),
+        );
+
+    test('дата: пусто — ответ, дд.мм.гггг до сегодня — ответ', () {
+      expect(check(liable, const AnswerChoice.values(_yes)), isNull);
+      expect(
+        check(liable, const AnswerChoice.values(_yes, date: '04.11.2026')),
+        isNull,
+      );
+    });
+
+    test('дата: недописана, 31.02, в будущем — dateInvalid', () {
+      for (final date in ['04.11', '31.02.2026', '05.11.2026', '01.01.1899']) {
+        expect(
+          check(liable, AnswerChoice.values(_yes, date: date)),
+          QuestionAnswerError.dateInvalid,
+          reason: date,
+        );
+      }
+    });
+
+    test('дата под «Нет» не проверяется', () {
+      expect(
+        check(liable, const AnswerChoice.values({'no'}, date: '99')),
+        isNull,
+      );
+    });
+
+    test('месяц: пусто, «с» без «по», «по сегодня», по порядку — ответ', () {
+      expect(check(penalty, const AnswerChoice.values(_yes)), isNull);
+      expect(check(penalty, month('03.2024', '')), isNull);
+      expect(check(penalty, month('03.2024', '', toToday: true)), isNull);
+      expect(check(penalty, month('03.2024', '11.2026')), isNull);
+    });
+
+    test('месяц: не мм.гггг, 13-й, будущий — monthInvalid', () {
+      for (final (from, to) in [
+        ('3.2024', ''),
+        ('13.2024', ''),
+        ('12.2026', ''),
+        ('03.2024', '12.2026'),
+        ('', '03.2024'),
+      ]) {
+        expect(
+          check(penalty, month(from, to)),
+          QuestionAnswerError.monthInvalid,
+          reason: '$from–$to',
+        );
+      }
+    });
+
+    test('месяц: «по» раньше «с» — monthBeforeStart', () {
+      expect(
+        check(penalty, month('12.2025', '03.2024')),
+        QuestionAnswerError.monthBeforeStart,
+      );
+    });
+
+    test(
+      'parseMonthPeriod: «с» без «по» — один месяц, «по сегодня» — null',
+      () {
+        expect(
+          AnswerChoiceValidator.parseMonthPeriod(
+            const AnswerPeriodDraft(from: '03.2024'),
+            today: today,
+          ),
+          const MonthPeriod(
+            fromMonth: YearMonth(2024, 3),
+            toMonth: YearMonth(2024, 3),
+          ),
+        );
+        expect(
+          AnswerChoiceValidator.parseMonthPeriod(
+            const AnswerPeriodDraft(from: '03.2024', toToday: true),
+            today: today,
+          ),
+          const MonthPeriod(fromMonth: YearMonth(2024, 3)),
+        );
+      },
+    );
+
+    test('текст под «Другое» необязателен', () {
+      expect(check(errors, const AnswerChoice.values({'other'})), isNull);
     });
   });
 }

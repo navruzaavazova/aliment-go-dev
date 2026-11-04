@@ -19,6 +19,8 @@ class _MockPlans extends Mock implements PlanRepository {}
 
 class _MockCatalog extends Mock implements CatalogRepository {}
 
+class _MockBank extends Mock implements QuestionBankRepository {}
+
 class _FixedClock implements AppClock {
   @override
   DateTime now() => PlanFixture.today;
@@ -29,6 +31,7 @@ void main() {
   late _MockCases cases;
   late _MockPlans plans;
   late _MockCatalog catalog;
+  late _MockBank bank;
   late LoadPlanUseCase useCase;
 
   const target = PlanTarget(
@@ -58,11 +61,16 @@ void main() {
     cases = _MockCases();
     plans = _MockPlans();
     catalog = _MockCatalog();
+    bank = _MockBank();
+    when(
+      bank.get,
+    ).thenAnswer((_) async => QuestionBank(version: 'v1', questions: const []));
     useCase = LoadPlanUseCase(
       turnRepository: turns,
       planRepository: plans,
       caseRepository: cases,
       catalogRepository: catalog,
+      bankRepository: bank,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
       clock: _FixedClock(),
     );
@@ -105,6 +113,77 @@ void main() {
       () => catalog.get(
         ensureIds: {...PlanFixture.baseDocuments, 'complaint_osp_head'},
       ),
+    ).called(1);
+  });
+
+  test('банк не загрузился — план без спецблоков, а не ошибка (D74)', () async {
+    whenTurn(ReadyTurnResult(PlanFixture.withBlocks()));
+    when(bank.get).thenThrow(const NoConnectionFailure());
+
+    final data = (success(await useCase(target)) as PlanReady).data;
+
+    expect(data.steps, hasLength(5));
+    expect(data.blocks, isEmpty);
+    expect(data.steps.map((step) => step.blockTitle), everyElement(isNull));
+  });
+
+  test('банк есть — метки шагов блока', () async {
+    whenTurn(ReadyTurnResult(PlanFixture.withBlocks()));
+    when(bank.get).thenAnswer((_) async => PlanFixture.blockBank);
+
+    final data = (success(await useCase(target)) as PlanReady).data;
+
+    expect(data.steps[1].blockTitle, 'Розыск');
+  });
+
+  group('«Действий не требуется» (D74)', () {
+    test('no_action без шагов — PlanNoAction с сутью модели', () async {
+      whenTurn(ReadyTurnResult(PlanFixture.noAction()));
+
+      final outcome = success(await useCase(target));
+
+      expect(outcome, isA<PlanNoAction>());
+      expect(
+        (outcome as PlanNoAction).data.summary,
+        PlanFixture.noAction().summary,
+      );
+    });
+
+    test('no_action с шагами — обычный план: шаги не теряются', () async {
+      whenTurn(
+        ReadyTurnResult(PlanFixture.noAction(steps: [PlanFixture.step(n: 1)])),
+      );
+
+      final outcome = success(await useCase(target));
+
+      expect((outcome as PlanReady).data.steps, hasLength(1));
+    });
+
+    test('прежняя версия no_action — тоже PlanNoAction, в архиве', () async {
+      when(
+        () => plans.getPlanVersion(
+          caseId: any(named: 'caseId'),
+          version: any(named: 'version'),
+        ),
+      ).thenAnswer((_) async => PlanFixture.noAction());
+
+      final outcome = success(
+        await useCase(
+          const PlanTarget.version(caseId: PlanFixture.caseId, version: 5),
+        ),
+      );
+
+      expect((outcome as PlanNoAction).data.isArchiveVersion, isTrue);
+    });
+  });
+
+  test('каталог — и документы вариантов «или» (D74)', () async {
+    whenTurn(ReadyTurnResult(PlanFixture.withStepDetails()));
+
+    await useCase(target);
+
+    verify(
+      () => catalog.get(ensureIds: {'req_ip_status_info', 'not_in_catalog'}),
     ).called(1);
   });
 
@@ -196,6 +275,7 @@ void main() {
         planRepository: plans,
         caseRepository: cases,
         catalogRepository: catalog,
+        bankRepository: bank,
         resolver: DeadlineResolver(WorkingDayCalendar.ru()),
         clock: _FixedClock(),
       );

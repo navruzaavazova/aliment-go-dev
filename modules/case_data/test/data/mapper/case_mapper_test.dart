@@ -2,6 +2,7 @@ import 'package:case_data/data/dto/case_response.dart';
 import 'package:case_data/data/mapper/case_mapper.dart';
 import 'package:case_data/domain/entities/last_turn.dart';
 import 'package:case_data/domain/entities/next_action_kind.dart';
+import 'package:case_data/domain/entities/raw_facts.dart';
 import 'package:case_data/domain/entities/submission_track.dart';
 import 'package:case_data/domain/entities/turn_status.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,27 @@ Map<String, dynamic> _caseJson({List<Map<String, dynamic>>? tracks}) => {
 };
 
 void main() {
+  group('CaseMapper — rawFacts (D74)', () {
+    test('ветки вне Facts ядра остаются в rawFacts', () {
+      final json = _caseJson();
+      (json['facts'] as Map<String, dynamic>)['blocks'] = {
+        'search': {'reason': null},
+      };
+
+      final kase = CaseResponse.fromJson(json).toEntity();
+
+      expect(
+        kase.rawFacts.at('blocks.search.reason'),
+        isA<FactPresent>().having((fact) => fact.value, 'value', isNull),
+      );
+      expect(kase.rawFacts.at('blocks.penalty'), isA<FactAbsent>());
+      expect(
+        kase.rawFacts.at('submissions'),
+        isA<FactPresent>().having((fact) => fact.value, 'value', isA<List<Object?>>()),
+      );
+    });
+  });
+
   group('CaseMapper — submission_tracks (D63)', () {
     test('трек переносится целиком', () {
       final entity = CaseResponse.fromJson(

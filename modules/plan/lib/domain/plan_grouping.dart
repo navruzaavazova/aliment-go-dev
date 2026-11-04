@@ -2,6 +2,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
+import 'package:plan/domain/plan_blocks.dart';
 import 'package:reference/reference.dart';
 
 /// План хода → [PlanScreenData]: чистые функции логики показа S8 (AG-0015).
@@ -20,11 +21,22 @@ import 'package:reference/reference.dart';
 ///   отметить можно только собранный документ, а `missing_fields` плана
 ///   мог устареть. `template_id`, которого нет в каталоге, скрыт.
 /// - Дата срока — [DeadlineResolver]. Дата раньше сегодняшней — как
-///   непосчитанная: бейджа нет, срок относительный (⏳ Q42). Бейдж «ОТВЕТ ДО» —
-///   только у `wait` с датой; «ближайший срок» — минимальная из оставшихся.
+///   непосчитанная: бейджа нет, срок относительный (⏳ Q42). Вид бейджа — из
+///   вида шага (D74): `wait` с датой — «ОТВЕТ ДО», другой вид с датой —
+///   «ПОДАТЬ ДО»; «ближайший срок» — минимальная из оставшихся. Все
+///   документы шага поданы — бейджа нет, срок строкой, в «ближайший» шаг
+///   не идёт: своё взыскатель уже сделал.
 /// - Прежняя версия (S8 в архиве, D72) — сроки только относительные: дат,
 ///   бейджа и ближайшего срока нет. Подачи и ответы на день той версии
 ///   неизвестны, а по нынешнему делу срок был бы не тот (ревью AG-0033).
+/// - Спецблоки (D74) — по банку `bank`: метка у шага блока, «Перейти
+///   к блоку», список «Что ещё можно сделать» ([PlanBlocks]) — только при
+///   «Возбуждено», не в завершённом деле и не на прежней версии. Банка
+///   нет — ни меток, ни списка: план рисуется без них.
+/// - Содержимое шага (D74): плашки по `warnings[].code` (незнакомый код —
+///   нейтральная справка), чек-лист из банка по `checklist_id` (id нет —
+///   без чек-листа), сайты без `unknown`, варианты «или» со строками
+///   документов из каталога — по тем же правилам статуса, что у шага.
 abstract final class PlanGrouping {
   static PlanScreenData build({
     required Plan plan,
@@ -37,6 +49,7 @@ abstract final class PlanGrouping {
     DateTime? archivedAt,
     PlanVersionArchive? archive,
     DateTime? staleSince,
+    QuestionBank? bank,
   }) {
     final steps = [...plan.steps]..sort((a, b) => a.n.compareTo(b.n));
     final items = [
@@ -49,9 +62,15 @@ abstract final class PlanGrouping {
           resolver: resolver,
           today: today,
           isArchive: archive != null,
+          bank: bank,
         ),
     ];
-    final dates = [for (final item in items) ?item.dueDate]..sort();
+    // Поданный шаг (AG-0038, ревью) — срок взыскателя уже не ближайший.
+    final dates = [
+      for (final item in items)
+        if (!item.isSubmitted) ?item.dueDate,
+    ]..sort();
+    final enforcementStatus = facts.enforcement?.status;
     final documentCount = plan.documents
         .where((document) => catalog[document.templateId] != null)
         .length;
@@ -74,7 +93,17 @@ abstract final class PlanGrouping {
       archivedAt: archivedAt,
       archive: archive,
       staleSince: archive == null ? staleSince : null,
-      enforcementStatus: facts.enforcement?.status,
+      enforcementStatus: enforcementStatus,
+      blocks: bank == null
+          ? const []
+          : PlanBlocks.list(
+              plan,
+              bank,
+              showList:
+                  archive == null &&
+                  archivedAt == null &&
+                  enforcementStatus == EnforcementStatus.active,
+            ),
     );
   }
 
@@ -86,6 +115,7 @@ abstract final class PlanGrouping {
     required DeadlineResolver resolver,
     required DateTime today,
     required bool isArchive,
+    required QuestionBank? bank,
   }) {
     final deadline = step.deadline;
     final resolved = deadline == null || isArchive
@@ -94,25 +124,75 @@ abstract final class PlanGrouping {
     final dueDate = resolved == null || resolved.isBefore(today)
         ? null
         : resolved;
+    final documents = [
+      for (final id in step.documents)
+        if (catalog[id] case final item?)
+          _document(item, plan, facts, isArchive: isArchive),
+    ];
+    // Все документы шага поданы — звать «ПОДАТЬ ДО» больше не к чему:
+    // бейджа нет, срок — тихой строкой «до {дата}» (ревью AG-0038).
+    final isSubmitted =
+        documents.isNotEmpty &&
+        documents.every(
+          (document) => document.status == PlanDocumentStatus.submitted,
+        );
 
     return PlanStepItem(
       number: step.n,
       title: step.title,
       body: step.body,
-      documents: [
-        for (final id in step.documents)
-          if (catalog[id] case final item?)
-            _document(item, plan, facts, isArchive: isArchive),
-      ],
+      documents: documents,
+      isSubmitted: isSubmitted,
       condition: step.condition?.text,
       replyTarget: isArchive
           ? null
           : _replyTarget(step, plan: plan, facts: facts, catalog: catalog),
       deadline: deadline,
       dueDate: dueDate,
-      showsWaitBadge: step.kind == StepKind.wait && dueDate != null,
+      deadlineBadge: isSubmitted
+          ? PlanDeadlineBadge.none
+          : badgeOf(step.kind, dueDate),
+      blockTitle: PlanBlocks.labelOf(step, bank),
+      // Из архива и завершённого дела новых ходов нет — перехода тоже.
+      goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
+      notes: [
+        for (final warning in step.warnings)
+          PlanStepNote(kind: _noteKind(warning.code), text: warning.text),
+      ],
+      checklist: PlanBlocks.checklistOf(step, bank),
+      links: [
+        for (final link in step.links)
+          if (link != StepLink.unknown) link,
+      ],
+      alternatives: [
+        for (final alternative in step.alternatives)
+          PlanAlternativeItem(
+            title: alternative.title,
+            body: alternative.body,
+            documents: [
+              for (final id in alternative.documents)
+                if (catalog[id] case final item?)
+                  _document(item, plan, facts, isArchive: isArchive),
+            ],
+          ),
+      ],
     );
   }
+
+  /// Вид бейджа срока (D74): даты нет — без бейджа; `wait` — ждём вторую
+  /// сторону, остальное — срок самого взыскателя.
+  static PlanDeadlineBadge badgeOf(StepKind kind, DateTime? dueDate) =>
+      switch ((kind, dueDate)) {
+        (_, null) => PlanDeadlineBadge.none,
+        (StepKind.wait, _) => PlanDeadlineBadge.reply,
+        _ => PlanDeadlineBadge.submit,
+      };
+
+  static PlanStepNoteKind _noteKind(String code) => switch (code) {
+    'lawyer_required' => PlanStepNoteKind.lawyer,
+    'state_fee' => PlanStepNoteKind.stateFee,
+    _ => PlanStepNoteKind.other,
+  };
 
   static PlanReplyTarget? _replyTarget(
     PlanStep step, {

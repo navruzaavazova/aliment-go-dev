@@ -5,6 +5,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/download_bundle.dart';
+import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
@@ -33,6 +34,9 @@ part 'plan_state.dart';
 ///   Экран закрыт — сборка брошена, тоста нет.
 /// - «Ситуация изменилась», «Это не так» и «Изменить ответ» — S5 поверх S8
 ///   (прошлого текста нет, D72); «Это не так» передаёт допущение (D58).
+/// - «Действий не требуется» (D74) — план `no_action` без шагов: та же
+///   [PlanScreenData], своё состояние; «Ситуация изменилась» и «К текущему
+///   плану» — как у плана.
 /// - Прежняя версия ([PlanVersionTarget], D72) — S8 в архиве: «Назад»
 ///   возвращает на S10, «К текущему плану» — текущая S8 вместо этой.
 class PlanBloc extends BaseBloc<PlanEvent, PlanState>
@@ -58,6 +62,8 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanDownloadRequested>(_onDownloadRequested, transformer: droppable());
     on<PlanFillMissingTapped>(_onFillMissingTapped);
     on<PlanSubmissionsTapped>(_onSubmissionsTapped);
+    on<PlanBlockTapped>(_onBlockTapped);
+    on<PlanGoToBlockTapped>(_onGoToBlockTapped);
   }
 
   final LoadPlanUseCase _loadPlan;
@@ -77,6 +83,9 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
       onSuccess: (outcome) => switch (outcome) {
         PlanReady(:final data) => emit(
           state.copyWith(phase: PlanScreenPhase.plan, data: data),
+        ),
+        PlanNoAction(:final data) => emit(
+          state.copyWith(phase: PlanScreenPhase.noAction, data: data),
         ),
         PlanStopped() => emit(
           state.copyWith(phase: PlanScreenPhase.stop, stop: outcome),
@@ -114,7 +123,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     result.fold(
       onSuccess: (outcome) => switch (outcome) {
         PlanReady(:final data) => emit(state.copyWith(data: data)),
-        PlanStopped() || PlanNotAvailable() => _logger.info(
+        PlanNoAction() || PlanStopped() || PlanNotAvailable() => _logger.info(
           'S8: после S9 ход не план — показанный план остаётся',
         ),
       },
@@ -255,6 +264,42 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     if (data == null || data.submissionsEntry == null) return;
 
     addUiCommand(PlanOpenSubmissionsCommand(data.caseTitle));
+  }
+
+  void _onBlockTapped(PlanBlockTapped event, Emitter<PlanState> emit) {
+    final data = state.data;
+    if (data == null || data.isReadOnly) return;
+
+    final block = data.blocks
+        .where((item) => item.blockId == event.blockId)
+        .firstOrNull;
+    if (block == null) return;
+
+    final firstStep = block.firstStep;
+    addUiCommand(switch (block.state) {
+      PlanBlockState.inPlan when firstStep != null => PlanScrollToStepCommand(
+        firstStep,
+      ),
+      PlanBlockState.inPlan ||
+      PlanBlockState.notStarted => PlanOpenBlockCommand(block.blockId),
+      PlanBlockState.closed => PlanOpenBlockCommand(
+        block.blockId,
+        isRestart: true,
+      ),
+    });
+  }
+
+  void _onGoToBlockTapped(PlanGoToBlockTapped event, Emitter<PlanState> emit) {
+    if (state.data?.isReadOnly ?? true) return;
+
+    final link = event.link;
+    final firstStep = link.firstStep;
+    // Блок уже в плане — к его шагам, без нового хода (ревью AG-0037).
+    addUiCommand(
+      firstStep != null
+          ? PlanScrollToStepCommand(firstStep)
+          : PlanOpenBlockCommand(link.blockId, isRestart: link.isClosed),
+    );
   }
 
   void _onFillMissingTapped(

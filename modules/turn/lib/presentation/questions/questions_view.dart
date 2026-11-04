@@ -12,7 +12,10 @@ import 'package:turn/router/questions_router.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S7 (SPEC AG-0011 §6): шапка «Уточнение N из 3» с прогрессом раундов,
-/// баннер, карточка на вопрос и липкая «Продолжить».
+/// баннер, карточка на вопрос и липкая «Продолжить». Вопросы спецблока
+/// (AG-0037, D74, макет AG-0035 П2) — шапка «{Блок} · вопросы» без
+/// прогресса, плашка «Часть ответов уже есть в анкете», карточки только
+/// видимых по `show_if` вопросов.
 ///
 /// Вопросы не показать — экран ошибки, как S6-err: «Повторить» и «Вернуться
 /// к делу». Системная «назад» — к делу, как «Назад» в шапке.
@@ -57,6 +60,8 @@ class _QuestionsViewState extends State<QuestionsView>
         router.openTurn(context, turnId: turnId);
       case QuestionsOpenCaseCommand():
         router.openCase(context);
+      case QuestionsCloseCommand():
+        router.back(context);
       case QuestionsCaseArchivedCommand():
         Toast(
           icon: AlgIcons.error,
@@ -91,7 +96,10 @@ class _QuestionsViewState extends State<QuestionsView>
             child: Scaffold(
               body: switch (state.phase) {
                 QuestionsPhase.loading => const _QuestionsLoading(),
-                QuestionsPhase.error => _QuestionsError(onEvent: add),
+                QuestionsPhase.error => _QuestionsError(
+                  isBlockEntry: state.isBlockEntry,
+                  onEvent: add,
+                ),
                 QuestionsPhase.questions => _QuestionsContent(
                   state: state,
                   onEvent: add,
@@ -116,7 +124,10 @@ class _QuestionsLoading extends StatelessWidget {
 /// Вопросы не показать: нет сети, банк не загрузился, ни одного вопроса
 /// раунда нет в банке. Тексты — черновики (⏳ Q36).
 class _QuestionsError extends StatelessWidget {
-  const _QuestionsError({required this.onEvent});
+  const _QuestionsError({required this.isBlockEntry, required this.onEvent});
+
+  /// Вопросы блока поверх S8 (D74): второй выход — на план, а не к делу.
+  final bool isBlockEntry;
 
   final ValueChanged<QuestionsEvent> onEvent;
 
@@ -133,7 +144,9 @@ class _QuestionsError extends StatelessWidget {
             text: locale.questionsErrorText,
             actionLabel: locale.commonRetry,
             onAction: () => onEvent(const QuestionsRequested()),
-            secondaryLabel: locale.turnBackToCase,
+            secondaryLabel: isBlockEntry
+                ? locale.questionsBackToPlan
+                : locale.turnBackToCase,
             onSecondary: () => onEvent(const QuestionsBackTapped()),
           ),
         ),
@@ -157,6 +170,13 @@ class _QuestionsContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.locale;
     final errors = state.visibleErrors;
+    final block = state.block;
+    final isBlockEntry = state.isBlockEntry;
+    final banner = switch ((isBlockEntry, state.hasSkipped)) {
+      (true, true) => locale.questionsBlockSkipped,
+      (true, false) => null,
+      (false, _) => locale.questionsBanner,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,9 +184,13 @@ class _QuestionsContent extends StatelessWidget {
         SafeArea(
           bottom: false,
           child: ScreenHeader(
-            title: locale.questionsTitle(state.round),
+            title: block == null
+                ? locale.questionsTitle(state.round)
+                : locale.questionsBlockTitle(block.title),
             subtitle: locale.questionsSubtitle,
-            progress: state.round / QuestionsView.maxRounds,
+            progress: block == null
+                ? state.round / QuestionsView.maxRounds
+                : null,
             onLeadingTap: () => onEvent(const QuestionsBackTapped()),
           ),
         ),
@@ -178,8 +202,9 @@ class _QuestionsContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                InfoBanner(icon: AlgIcons.info, text: locale.questionsBanner),
-                for (final (index, question) in state.questions.indexed)
+                if (banner != null)
+                  InfoBanner(icon: AlgIcons.info, text: banner),
+                for (final (index, question) in state.visibleQuestions.indexed)
                   _QuestionItem(
                     key: cardKey(question.id),
                     number: index + 1,
@@ -187,6 +212,7 @@ class _QuestionsContent extends StatelessWidget {
                     choice: state.choices[question.id],
                     error: errors[question.id],
                     currentYear: state.currentYear,
+                    isBlock: state.blockId != null,
                     onEvent: state.isSubmitting ? null : onEvent,
                   ),
               ].divider(const SizedBox(height: AlgLayout.screenGap)),
@@ -214,6 +240,10 @@ class _QuestionsContent extends StatelessWidget {
 /// - раскрытие — `unknown` вариантом, ссылки нет, период под `on_value`
 ///   (макет AG-0027);
 /// - поля и «Ничего из этого» — «Не знаю» переключателем;
+/// - вопрос спецблока — без ссылки «Не знаю» (Д-135): «Не знаю» есть,
+///   только если оно среди вариантов клиента, и стоит вариантом;
+/// - раскрытие по виду: период годами или «месяц и год», дата, текст
+///   (D74);
 /// - остальное — карточка без ввода с единственным «Не знаю».
 class _QuestionItem extends StatelessWidget {
   const _QuestionItem({
@@ -222,6 +252,7 @@ class _QuestionItem extends StatelessWidget {
     required this.choice,
     required this.error,
     required this.currentYear,
+    required this.isBlock,
     required this.onEvent,
     super.key,
   });
@@ -237,6 +268,9 @@ class _QuestionItem extends StatelessWidget {
   final QuestionAnswerError? error;
   final int currentYear;
 
+  /// Вопрос спецблока: «Не знаю» — только вариантом (Д-135).
+  final bool isBlock;
+
   /// `null` — ответы уходят, выбор не меняется.
   final ValueChanged<QuestionsEvent>? onEvent;
 
@@ -246,10 +280,6 @@ class _QuestionItem extends StatelessWidget {
     final choice = this.choice;
     final isUnknown = choice?.isUnknown ?? false;
     final selected = choice?.values ?? const <String>{};
-    final period = choice?.period;
-    final from = period?.from ?? '';
-    final to = period?.to ?? '';
-    final toToday = period?.toToday ?? false;
     final followUp = question.supportedFollowUp;
     final kind = switch (question.type) {
       _ when !question.isAnswerable => QuestionCardKind.unsupported,
@@ -261,7 +291,7 @@ class _QuestionItem extends StatelessWidget {
     final isToggle =
         kind == QuestionCardKind.fields ||
         AnswerChoiceValidator.hasExclusive(question);
-    final options = followUp != null
+    final options = followUp != null || isBlock
         ? question.options
         : question.options
               .where((option) => option.value != _unknownValue)
@@ -280,7 +310,7 @@ class _QuestionItem extends StatelessWidget {
       number: number,
       question: question.text,
       kind: kind,
-      unknown: followUp != null
+      unknown: followUp != null || isBlock
           ? QuestionCardUnknown.none
           : isToggle
           ? QuestionCardUnknown.toggle
@@ -313,50 +343,23 @@ class _QuestionItem extends StatelessWidget {
         QuestionAnswerError.notAnswered => locale.questionsAnswerRequired,
         QuestionAnswerError.nothingSelected =>
           locale.questionsAnswerNothingSelected,
-        // У периода и полей строка — под ними, а не под вариантами.
+        // У раскрытий и полей строка — под ними, а не под вариантами.
         QuestionAnswerError.periodInvalid ||
         QuestionAnswerError.requiredFieldEmpty ||
+        QuestionAnswerError.dateInvalid ||
+        QuestionAnswerError.monthInvalid ||
+        QuestionAnswerError.monthBeforeStart ||
         null => null,
       },
       followUpIndex: followUpIndex,
       followUp: isOpen
-          ? QuestionYearPeriodField(
-              from: from,
-              to: to,
-              isToToday: toToday,
-              errorText: error == QuestionAnswerError.periodInvalid
-                  ? locale.questionsAnswerPeriodInvalid('$currentYear')
-                  : null,
-              onFromChanged: onEvent == null
-                  ? null
-                  : (from) => _send(
-                      QuestionPeriodChanged(
-                        questionId: id,
-                        from: from,
-                        to: to,
-                        toToday: toToday,
-                      ),
-                    ),
-              onToChanged: onEvent == null
-                  ? null
-                  : (to) => _send(
-                      QuestionPeriodChanged(
-                        questionId: id,
-                        from: from,
-                        to: to,
-                        toToday: toToday,
-                      ),
-                    ),
-              onToTodayChanged: onEvent == null
-                  ? null
-                  : (toToday) => _send(
-                      QuestionPeriodChanged(
-                        questionId: id,
-                        from: from,
-                        to: to,
-                        toToday: toToday,
-                      ),
-                    ),
+          ? _FollowUpField(
+              question: question,
+              followUp: followUp,
+              choice: choice,
+              error: error,
+              currentYear: currentYear,
+              onEvent: onEvent,
             )
           : null,
       onOptionTap: (index) {
@@ -382,6 +385,141 @@ class _QuestionItem extends StatelessWidget {
       onChooseTap: () => _send(QuestionChooseTapped(id)),
     );
   }
+
+  void _send(QuestionsEvent event) => onEvent?.call(event);
+}
+
+/// Раскрытие под `on_value` по виду (D66, D74): период годами или «месяц
+/// и год», дата, текст. Ошибка — строкой под полями.
+class _FollowUpField extends StatelessWidget {
+  const _FollowUpField({
+    required this.question,
+    required this.followUp,
+    required this.choice,
+    required this.error,
+    required this.currentYear,
+    required this.onEvent,
+  });
+
+  final Question question;
+  final QuestionFollowUp followUp;
+  final AnswerChoice? choice;
+  final QuestionAnswerError? error;
+  final int currentYear;
+
+  /// `null` — ответы уходят, поля не правятся.
+  final ValueChanged<QuestionsEvent>? onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final choice = this.choice;
+    final error = this.error;
+    final onEvent = this.onEvent;
+    final period = choice?.period;
+    final from = period?.from ?? '';
+    final to = period?.to ?? '';
+    final toToday = period?.toToday ?? false;
+    final id = question.id;
+
+    return switch (followUp.kind) {
+      QuestionFollowUpKind.monthPeriod => QuestionMonthPeriodField(
+        title: followUp.label,
+        from: from,
+        to: to,
+        isToToday: toToday,
+        errorText: switch (error) {
+          QuestionAnswerError.monthInvalid =>
+            locale.questionsAnswerMonthInvalid,
+          QuestionAnswerError.monthBeforeStart =>
+            locale.questionsAnswerMonthBeforeStart,
+          _ => null,
+        },
+        isFromError: error == QuestionAnswerError.monthInvalid,
+        isToError:
+            error == QuestionAnswerError.monthInvalid ||
+            error == QuestionAnswerError.monthBeforeStart,
+        onFromChanged: onEvent == null
+            ? null
+            : (from) => _period(from: from, to: to, toToday: toToday),
+        onToChanged: onEvent == null
+            ? null
+            : (to) => _period(from: from, to: to, toToday: toToday),
+        onToTodayChanged: onEvent == null
+            ? null
+            : (toToday) => _period(from: from, to: to, toToday: toToday),
+      ),
+      QuestionFollowUpKind.date => QuestionDateField(
+        title: followUp.label,
+        value: choice?.date ?? '',
+        errorText: error == QuestionAnswerError.dateInvalid
+            ? locale.questionsAnswerDateInvalid
+            : null,
+        onChanged: onEvent == null
+            ? null
+            : (text) => _send(QuestionDateChanged(questionId: id, text: text)),
+      ),
+      QuestionFollowUpKind.text => QuestionTextField(
+        value: choice?.text ?? '',
+        maxLength: followUp.textMaxLength,
+        onChanged: onEvent == null
+            ? null
+            : (text) => _send(QuestionTextChanged(questionId: id, text: text)),
+      ),
+      QuestionFollowUpKind.yearPeriod ||
+      QuestionFollowUpKind.unknown => QuestionYearPeriodField(
+        from: from,
+        to: to,
+        isToToday: toToday,
+        errorText: error == QuestionAnswerError.periodInvalid
+            ? locale.questionsAnswerPeriodInvalid('$currentYear')
+            : null,
+        onFromChanged: onEvent == null
+            ? null
+            : (from) => _send(
+                QuestionPeriodChanged(
+                  questionId: id,
+                  from: from,
+                  to: to,
+                  toToday: toToday,
+                ),
+              ),
+        onToChanged: onEvent == null
+            ? null
+            : (to) => _send(
+                QuestionPeriodChanged(
+                  questionId: id,
+                  from: from,
+                  to: to,
+                  toToday: toToday,
+                ),
+              ),
+        onToTodayChanged: onEvent == null
+            ? null
+            : (toToday) => _send(
+                QuestionPeriodChanged(
+                  questionId: id,
+                  from: from,
+                  to: to,
+                  toToday: toToday,
+                ),
+              ),
+      ),
+    };
+  }
+
+  void _period({
+    required String from,
+    required String to,
+    required bool toToday,
+  }) => _send(
+    QuestionPeriodChanged(
+      questionId: question.id,
+      from: from,
+      to: to,
+      toToday: toToday,
+    ),
+  );
 
   void _send(QuestionsEvent event) => onEvent?.call(event);
 }

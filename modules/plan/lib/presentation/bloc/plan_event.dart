@@ -93,3 +93,18 @@ final class PlanDownloadRequested extends PlanEvent {
 final class PlanFillMissingTapped extends PlanEvent {
   const PlanFillMissingTapped();
 }
+
+/// Строка «Что ещё можно сделать» (D74): «в плане» — к шагам блока,
+/// «не начат» — вопросы блока, «закрыт» — «Пройти заново».
+final class PlanBlockTapped extends PlanEvent {
+  const PlanBlockTapped(this.blockId);
+
+  final String blockId;
+}
+
+/// «Перейти к блоку «…»» у шага (`go_to_block`, D74).
+final class PlanGoToBlockTapped extends PlanEvent {
+  const PlanGoToBlockTapped(this.link);
+
+  final PlanBlockLink link;
+}

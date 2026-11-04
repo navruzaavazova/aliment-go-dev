@@ -11,6 +11,7 @@ export 'calendar/ru_production_calendar_2026.dart';
 export 'domain/child_age.dart';
 export 'domain/deadline_resolver.dart';
 export 'domain/fssp_region_site.dart';
+export 'domain/fssp_sites.dart';
 export 'domain/plan_submissions.dart';
 export 'domain/ru_region.dart';
 export 'domain/ru_regions.dart';

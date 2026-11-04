@@ -10,6 +10,7 @@ import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/plan_grouping.dart';
+import 'package:plan/domain/services/plan_links.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
 import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
@@ -30,6 +31,14 @@ class MockDownloadDocumentUseCase extends Mock
     implements DownloadDocumentUseCase {}
 
 class MockLogger extends Mock implements Logger {}
+
+/// «Открыть сайт» шага: запоминает, какой сайт просили.
+class FakePlanLinks implements PlanLinks {
+  final List<StepLink> opened = [];
+
+  @override
+  Future<void> open(StepLink link) async => opened.add(link);
+}
 
 class FakeDownloadPlanDocumentsParams extends Fake
     implements DownloadPlanDocumentsParams {}
@@ -54,6 +63,16 @@ class FakePlanRouter implements PlanRouter {
 
   @override
   void openCase(BuildContext context) => caseCalls++;
+
+  /// `openBlock`: блок и «Пройти заново» (D74).
+  final List<(String, bool)> blocks = <(String, bool)>[];
+
+  @override
+  void openBlock(
+    BuildContext context, {
+    required String blockId,
+    bool isRestart = false,
+  }) => blocks.add((blockId, isRestart));
 
   /// S8 в архиве: «Назад» и текущая S8 по ходу (D72).
   int backCalls = 0;
@@ -143,24 +162,27 @@ class PlanTestDiModule extends PlanDiModule {
     required this.downloadPlanDocuments,
     required this.downloadDocument,
     required this.logger,
+    required this.links,
   });
 
   final MockLoadPlanUseCase loadPlan;
   final MockDownloadPlanDocumentsUseCase downloadPlanDocuments;
   final MockDownloadDocumentUseCase downloadDocument;
   final MockLogger logger;
+  final FakePlanLinks links;
 
   @override
-  void initModule(GetIt getIt) =>
-      getIt.registerFactoryParam<PlanBloc, PlanTarget, void>(
-        (target, _) => PlanBloc(
-          target: target,
-          loadPlan: loadPlan,
-          downloadPlanDocuments: downloadPlanDocuments,
-          downloadDocument: downloadDocument,
-          logger: logger,
-        ),
-      );
+  void initModule(GetIt getIt) => getIt
+    ..registerFactory<PlanLinks>(() => links)
+    ..registerFactoryParam<PlanBloc, PlanTarget, void>(
+      (target, _) => PlanBloc(
+        target: target,
+        loadPlan: loadPlan,
+        downloadPlanDocuments: downloadPlanDocuments,
+        downloadDocument: downloadDocument,
+        logger: logger,
+      ),
+    );
 }
 
 /// Корпус макета 402 × 874.
@@ -193,11 +215,13 @@ class PlanHarness {
       MockDownloadDocumentUseCase();
   final MockLogger logger = MockLogger();
   final FakePlanRouter router = FakePlanRouter();
+  final FakePlanLinks links = FakePlanLinks();
   late final PlanTestDiModule module = PlanTestDiModule(
     loadPlan: loadPlan,
     downloadPlanDocuments: downloadPlanDocuments,
     downloadDocument: downloadDocument,
     logger: logger,
+    links: links,
   );
 
   /// План из фикстуры через настоящую группировку.
@@ -208,6 +232,7 @@ class PlanHarness {
     DateTime? archivedAt,
     PlanVersionArchive? archive,
     DateTime? staleSince,
+    QuestionBank? bank,
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
@@ -219,8 +244,17 @@ class PlanHarness {
       archivedAt: archivedAt,
       archive: archive,
       staleSince: staleSince,
+      bank: bank,
     ),
   );
+
+  /// «Действий не требуется» (D74) из фикстуры через настоящую группировку.
+  static PlanNoAction noAction(
+    Plan plan, {
+    DateTime? archivedAt,
+    PlanVersionArchive? archive,
+  }) =>
+      PlanNoAction(ready(plan, archivedAt: archivedAt, archive: archive).data);
 
   /// S8 в архиве: версия 1, текущая — 2 по ходу `turn-v2` (D72).
   static const archiveTarget = PlanTarget.version(

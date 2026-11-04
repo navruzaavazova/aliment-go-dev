@@ -40,6 +40,7 @@ void main() {
         '/case',
         '/questions',
         '/plan',
+        '/plan/block',
         '/case/history',
         '/plan/archive',
         '/document',
@@ -63,6 +64,8 @@ void main() {
         CaseHubRoute.name,
         QuestionsRoute.name,
         PlanRoute.name,
+        // S7 вопросов блока поверх S8 (AG-0037).
+        BlockQuestionsRoute.name,
         // S10 и S8 в архиве (AG-0033).
         CaseHistoryRoute.name,
         PlanArchiveRoute.name,
