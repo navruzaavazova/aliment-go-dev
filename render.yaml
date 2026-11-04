@@ -13,6 +13,7 @@ services:
       paths:
         - mockoon/**
         - question_bank/**
+        - .dockerignore
     envVars:
       - key: PORT
         value: "10000"
