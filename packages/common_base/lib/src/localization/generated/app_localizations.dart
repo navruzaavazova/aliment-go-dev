@@ -2692,6 +2692,30 @@ abstract class AppLocalizations {
   /// **'{label} · необязательно'**
   String questionsFieldOptional(String label);
 
+  /// S8 (AG-0037, D74): заголовок списка спецблоков после шагов, перед «Мои подачи»; счётчик блоков добавляет SectionCaps (макет AG-0035, П1). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что ещё можно сделать'**
+  String get planBlocksTitle;
+
+  /// S8 (D74): подпись строки спецблока «в плане» — номера первого и последнего шага блока (макет AG-0035, П1). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаги {from}–{to} в плане'**
+  String planBlockSteps(int from, int to);
+
+  /// S8 (D74): подпись строки спецблока «в плане», когда у блока один шаг. В макете только «Шаги N–M» — наш текст, ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {number} в плане'**
+  String planBlockStep(int number);
+
+  /// S8 (D74): переход из шага в вопросы другого спецблока по go_to_block; block — название блока из банка (макет AG-0035, П4). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перейти к блоку «{block}»'**
+  String planGoToBlock(String block);
+
   /// S8: название алгоритма `base` в шапке. В макете — только это (SPEC AG-0015 §3); остальные пять — черновики, ⏳ Q39.
   ///
   /// In ru, this message translates to:

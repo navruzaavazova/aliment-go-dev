@@ -7,6 +7,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
+import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
@@ -625,5 +626,79 @@ void main() {
         ),
       ],
     );
+  });
+
+  group('спецблоки (D74)', () {
+    PlanScreenData blocksData({DateTime? archivedAt}) => PlanGrouping.build(
+      plan: PlanFixture.withBlocks(),
+      caseTitle: PlanFixture.caseTitle,
+      facts: PlanFixture.factsWith(EnforcementStatus.active),
+      catalog: PlanFixture.catalog,
+      resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      today: PlanFixture.today,
+      archivedAt: archivedAt,
+      bank: PlanFixture.blockBank,
+    );
+
+    Future<List<PlanCommand>> commandsAfter(
+      PlanEvent event, {
+      DateTime? archivedAt,
+    }) async {
+      whenLoad(Result.success(PlanReady(blocksData(archivedAt: archivedAt))));
+      final bloc = build();
+      final commands = bloc.uiCommandsStream.toList();
+
+      bloc.add(const PlanRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(event);
+      await Future<void>.delayed(Duration.zero);
+      await bloc.close();
+
+      return commands;
+    }
+
+    test('«в плане» — прокрутка к первому шагу блока', () async {
+      final commands = await commandsAfter(const PlanBlockTapped('search'));
+
+      expect((commands.single as PlanScrollToStepCommand).stepNumber, 2);
+    });
+
+    test('«не начат» — вопросы блока', () async {
+      final commands = await commandsAfter(const PlanBlockTapped('penalty'));
+      final open = commands.single as PlanOpenBlockCommand;
+
+      expect((open.blockId, open.isRestart), ('penalty', false));
+    });
+
+    test('«закрыт» — «Пройти заново»', () async {
+      final commands = await commandsAfter(const PlanBlockTapped('uk_157'));
+      final open = commands.single as PlanOpenBlockCommand;
+
+      expect((open.blockId, open.isRestart), ('uk_157', true));
+    });
+
+    test('«Перейти к блоку» закрытого — как «Пройти заново»', () async {
+      final commands = await commandsAfter(
+        const PlanGoToBlockTapped(
+          PlanBlockLink(blockId: 'uk_157', title: '157 УК', isClosed: true),
+        ),
+      );
+      final open = commands.single as PlanOpenBlockCommand;
+
+      expect((open.blockId, open.isRestart), ('uk_157', true));
+    });
+
+    test('только чтение и неизвестный блок — ничего', () async {
+      expect(
+        await commandsAfter(
+          const PlanGoToBlockTapped(
+            PlanBlockLink(blockId: 'uk_157', title: '157 УК'),
+          ),
+          archivedAt: DateTime(2026, 10),
+        ),
+        isEmpty,
+      );
+      expect(await commandsAfter(const PlanBlockTapped('ghost')), isEmpty);
+    });
   });
 }

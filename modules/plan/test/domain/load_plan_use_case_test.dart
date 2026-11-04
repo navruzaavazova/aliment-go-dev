@@ -19,6 +19,8 @@ class _MockPlans extends Mock implements PlanRepository {}
 
 class _MockCatalog extends Mock implements CatalogRepository {}
 
+class _MockBank extends Mock implements QuestionBankRepository {}
+
 class _FixedClock implements AppClock {
   @override
   DateTime now() => PlanFixture.today;
@@ -29,6 +31,7 @@ void main() {
   late _MockCases cases;
   late _MockPlans plans;
   late _MockCatalog catalog;
+  late _MockBank bank;
   late LoadPlanUseCase useCase;
 
   const target = PlanTarget(
@@ -58,11 +61,16 @@ void main() {
     cases = _MockCases();
     plans = _MockPlans();
     catalog = _MockCatalog();
+    bank = _MockBank();
+    when(
+      bank.get,
+    ).thenAnswer((_) async => QuestionBank(version: 'v1', questions: const []));
     useCase = LoadPlanUseCase(
       turnRepository: turns,
       planRepository: plans,
       caseRepository: cases,
       catalogRepository: catalog,
+      bankRepository: bank,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
       clock: _FixedClock(),
     );
@@ -106,6 +114,26 @@ void main() {
         ensureIds: {...PlanFixture.baseDocuments, 'complaint_osp_head'},
       ),
     ).called(1);
+  });
+
+  test('банк не загрузился — план без спецблоков, а не ошибка (D74)', () async {
+    whenTurn(ReadyTurnResult(PlanFixture.withBlocks()));
+    when(bank.get).thenThrow(const NoConnectionFailure());
+
+    final data = (success(await useCase(target)) as PlanReady).data;
+
+    expect(data.steps, hasLength(5));
+    expect(data.blocks, isEmpty);
+    expect(data.steps.map((step) => step.blockTitle), everyElement(isNull));
+  });
+
+  test('банк есть — метки шагов блока', () async {
+    whenTurn(ReadyTurnResult(PlanFixture.withBlocks()));
+    when(bank.get).thenAnswer((_) async => PlanFixture.blockBank);
+
+    final data = (success(await useCase(target)) as PlanReady).data;
+
+    expect(data.steps[1].blockTitle, 'Розыск');
   });
 
   test('stop — причина, название дела, дата хода и текст ситуации', () async {
@@ -196,6 +224,7 @@ void main() {
         planRepository: plans,
         caseRepository: cases,
         catalogRepository: catalog,
+        bankRepository: bank,
         resolver: DeadlineResolver(WorkingDayCalendar.ru()),
         clock: _FixedClock(),
       );

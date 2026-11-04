@@ -23,12 +23,16 @@ import 'package:reference/reference.dart';
 /// - Прежняя версия ([PlanVersionTarget], D72) — версия плана и дело
 ///   параллельно: S8 в архиве, только чтение. Версии нет —
 ///   `PlanNotFoundFailure`, тоже без повтора.
+/// - Банк вопросов — названия спецблоков (D74): меток, перехода и списка
+///   «Что ещё можно сделать». Не загрузился — план без них, а не ошибка:
+///   блоки — дополнение к плану.
 class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   LoadPlanUseCase({
     required this._turnRepository,
     required this._planRepository,
     required this._caseRepository,
     required this._catalogRepository,
+    required this._bankRepository,
     required this._resolver,
     required this._clock,
   });
@@ -37,6 +41,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   final PlanRepository _planRepository;
   final CaseRepository _caseRepository;
   final CatalogRepository _catalogRepository;
+  final QuestionBankRepository _bankRepository;
   final DeadlineResolver _resolver;
 
   /// «Сегодня» — прошедшие сроки не показываются как будущие (⏳ Q42).
@@ -67,6 +72,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
     switch (result) {
       case ReadyTurnResult(:final plan):
         final catalog = await _catalogOf(plan);
+        final bank = await _bankOrNull();
 
         return PlanReady(
           PlanGrouping.build(
@@ -82,6 +88,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
             staleSince: plan.stale || caseEntity.planStatus == PlanStatus.stale
                 ? caseEntity.updatedAt
                 : null,
+            bank: bank,
           ),
         );
       case StopTurnResult(:final reason):
@@ -102,6 +109,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
   Future<PlanOutcome> _ofVersion(PlanVersionTarget target) async {
     final (plan, caseEntity) = await _loadVersion(target);
     final catalog = await _catalogOf(plan);
+    final bank = await _bankOrNull();
 
     return PlanReady(
       PlanGrouping.build(
@@ -116,8 +124,18 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
           currentVersion: target.currentVersion,
           currentTurnId: target.currentTurnId,
         ),
+        bank: bank,
       ),
     );
+  }
+
+  /// Банк для спецблоков; не загрузился — `null`, план без блоков.
+  Future<QuestionBank?> _bankOrNull() async {
+    try {
+      return await _bankRepository.get();
+    } on AppFailure {
+      return null;
+    }
   }
 
   Future<Catalog> _catalogOf(Plan plan) => _catalogRepository.get(

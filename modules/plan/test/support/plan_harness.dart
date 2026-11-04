@@ -55,6 +55,16 @@ class FakePlanRouter implements PlanRouter {
   @override
   void openCase(BuildContext context) => caseCalls++;
 
+  /// `openBlock`: блок и «Пройти заново» (D74).
+  final List<(String, bool)> blocks = <(String, bool)>[];
+
+  @override
+  void openBlock(
+    BuildContext context, {
+    required String blockId,
+    bool isRestart = false,
+  }) => blocks.add((blockId, isRestart));
+
   /// S8 в архиве: «Назад» и текущая S8 по ходу (D72).
   int backCalls = 0;
   final List<String> currentPlans = <String>[];
@@ -208,6 +218,7 @@ class PlanHarness {
     DateTime? archivedAt,
     PlanVersionArchive? archive,
     DateTime? staleSince,
+    QuestionBank? bank,
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
@@ -219,6 +230,7 @@ class PlanHarness {
       archivedAt: archivedAt,
       archive: archive,
       staleSince: staleSince,
+      bank: bank,
     ),
   );
 

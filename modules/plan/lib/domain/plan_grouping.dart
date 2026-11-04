@@ -2,6 +2,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
+import 'package:plan/domain/plan_blocks.dart';
 import 'package:reference/reference.dart';
 
 /// План хода → [PlanScreenData]: чистые функции логики показа S8 (AG-0015).
@@ -25,6 +26,10 @@ import 'package:reference/reference.dart';
 /// - Прежняя версия (S8 в архиве, D72) — сроки только относительные: дат,
 ///   бейджа и ближайшего срока нет. Подачи и ответы на день той версии
 ///   неизвестны, а по нынешнему делу срок был бы не тот (ревью AG-0033).
+/// - Спецблоки (D74) — по банку `bank`: метка у шага блока, «Перейти
+///   к блоку», список «Что ещё можно сделать» ([PlanBlocks]) — только при
+///   «Возбуждено», не в завершённом деле и не на прежней версии. Банка
+///   нет — ни меток, ни списка: план рисуется без них.
 abstract final class PlanGrouping {
   static PlanScreenData build({
     required Plan plan,
@@ -37,6 +42,7 @@ abstract final class PlanGrouping {
     DateTime? archivedAt,
     PlanVersionArchive? archive,
     DateTime? staleSince,
+    QuestionBank? bank,
   }) {
     final steps = [...plan.steps]..sort((a, b) => a.n.compareTo(b.n));
     final items = [
@@ -49,9 +55,11 @@ abstract final class PlanGrouping {
           resolver: resolver,
           today: today,
           isArchive: archive != null,
+          bank: bank,
         ),
     ];
     final dates = [for (final item in items) ?item.dueDate]..sort();
+    final enforcementStatus = facts.enforcement?.status;
     final documentCount = plan.documents
         .where((document) => catalog[document.templateId] != null)
         .length;
@@ -74,7 +82,17 @@ abstract final class PlanGrouping {
       archivedAt: archivedAt,
       archive: archive,
       staleSince: archive == null ? staleSince : null,
-      enforcementStatus: facts.enforcement?.status,
+      enforcementStatus: enforcementStatus,
+      blocks: bank == null
+          ? const []
+          : PlanBlocks.list(
+              plan,
+              bank,
+              showList:
+                  archive == null &&
+                  archivedAt == null &&
+                  enforcementStatus == EnforcementStatus.active,
+            ),
     );
   }
 
@@ -86,6 +104,7 @@ abstract final class PlanGrouping {
     required DeadlineResolver resolver,
     required DateTime today,
     required bool isArchive,
+    required QuestionBank? bank,
   }) {
     final deadline = step.deadline;
     final resolved = deadline == null || isArchive
@@ -111,6 +130,9 @@ abstract final class PlanGrouping {
       deadline: deadline,
       dueDate: dueDate,
       showsWaitBadge: step.kind == StepKind.wait && dueDate != null,
+      blockTitle: PlanBlocks.labelOf(step, bank),
+      // Из архива и завершённого дела новых ходов нет — перехода тоже.
+      goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
     );
   }
 

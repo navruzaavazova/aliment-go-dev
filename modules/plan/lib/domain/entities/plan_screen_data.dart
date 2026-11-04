@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:equatable/equatable.dart';
+import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 
@@ -24,6 +25,7 @@ class PlanScreenData extends Equatable {
     this.submissionsEntry,
     this.archivedAt,
     this.archive,
+    this.blocks = const [],
   });
 
   /// `unknown` — шапка без названия алгоритма.
@@ -76,6 +78,10 @@ class PlanScreenData extends Equatable {
   /// статусов и скачивания; `null` — план хода.
   final PlanVersionArchive? archive;
 
+  /// «Что ещё можно сделать» после шагов, перед «Мои подачи» (D74); пусто —
+  /// секции нет: не «Возбуждено», только чтение, банк не загрузился.
+  final List<PlanBlockItem> blocks;
+
   bool get isArchived => archivedAt != null;
 
   bool get isArchiveVersion => archive != null;
@@ -102,6 +108,7 @@ class PlanScreenData extends Equatable {
     submissionsEntry,
     archivedAt,
     archive,
+    blocks,
   ];
 }
 
@@ -117,6 +124,8 @@ class PlanStepItem extends Equatable {
     this.deadline,
     this.dueDate,
     this.showsWaitBadge = false,
+    this.blockTitle,
+    this.goToBlock,
   });
 
   /// `PlanStep.n`.
@@ -144,6 +153,12 @@ class PlanStepItem extends Equatable {
   /// под телом нет: дата названа в бейдже.
   final bool showsWaitBadge;
 
+  /// Метка спецблока над заголовком (D74); у базовых шагов `null`.
+  final String? blockTitle;
+
+  /// «Перейти к блоку «…»» (`go_to_block`); `null` — перехода нет.
+  final PlanBlockLink? goToBlock;
+
   @override
   List<Object?> get props => [
     number,
@@ -155,6 +170,8 @@ class PlanStepItem extends Equatable {
     deadline,
     dueDate,
     showsWaitBadge,
+    blockTitle,
+    goToBlock,
   ];
 }
 

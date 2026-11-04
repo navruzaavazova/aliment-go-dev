@@ -58,6 +58,15 @@ abstract interface class PlanRouter {
     required String caseTitle,
   });
 
+  /// S7 вопросов спецблока [blockId] поверх S8 (D74): строка «Что ещё
+  /// можно сделать» или «Перейти к блоку». [isRestart] — «Пройти заново».
+  /// «Назад» с S7 — на эту S8; ход с S7 сам схлопывает стек.
+  void openBlock(
+    BuildContext context, {
+    required String blockId,
+    bool isRestart = false,
+  });
+
   /// «Как найти юриста» (⏳ Q40).
   void findLawyer(BuildContext context);
 }

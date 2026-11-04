@@ -6,6 +6,7 @@ import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
@@ -38,8 +39,17 @@ class PlanView extends StatefulWidget {
 
 class _PlanViewState extends State<PlanView>
     with AddEventStateful<PlanView, PlanBloc, PlanEvent> {
+  static const Duration _scrollDuration = Duration(milliseconds: 300);
+
   /// Липкая панель: тосты скачивания встают над ней.
   final GlobalKey _actionsKey = GlobalKey();
+
+  /// Карточки шагов по номеру — строка блока «в плане» прокручивает
+  /// к первому шагу блока (D74).
+  final Map<int, GlobalKey> _stepKeys = {};
+
+  GlobalKey _stepKey(int number) =>
+      _stepKeys.putIfAbsent(number, GlobalKey.new);
 
   void _onCommand(BuildContext context, PlanCommand command) {
     final router = widget.router;
@@ -70,6 +80,19 @@ class _PlanViewState extends State<PlanView>
         );
       case PlanFindLawyerCommand():
         router.findLawyer(context);
+      case PlanOpenBlockCommand(:final blockId, :final isRestart):
+        router.openBlock(context, blockId: blockId, isRestart: isRestart);
+      case PlanScrollToStepCommand(:final stepNumber):
+        final card = _stepKeys[stepNumber]?.currentContext;
+        if (card != null) {
+          unawaited(
+            Scrollable.ensureVisible(
+              card,
+              duration: _scrollDuration,
+              curve: Curves.easeOut,
+            ),
+          );
+        }
       case final PlanShowIncompleteSheetCommand sheet:
         unawaited(_showIncompleteSheet(context, sheet));
       case final PlanDownloadToastCommand toast:
@@ -242,6 +265,7 @@ class _PlanViewState extends State<PlanView>
                   download: state.download,
                   hasReady: state.bundle?.hasReady ?? false,
                   actionsKey: _actionsKey,
+                  stepKey: _stepKey,
                   onEvent: add,
                 ),
                 (PlanScreenPhase.stop, _, final stop?) => _StopContent(
@@ -313,6 +337,7 @@ class _PlanContent extends StatelessWidget {
     required this.download,
     required this.hasReady,
     required this.actionsKey,
+    required this.stepKey,
     required this.onEvent,
   });
 
@@ -324,6 +349,9 @@ class _PlanContent extends StatelessWidget {
   /// В комплекте шагов без условия есть готовые — «Скачать все» видна.
   final bool hasReady;
   final GlobalKey actionsKey;
+
+  /// Ключ карточки шага по номеру — прокрутка к шагам блока.
+  final GlobalKey Function(int number) stepKey;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
@@ -426,6 +454,7 @@ class _PlanContent extends StatelessWidget {
                   ),
                   for (final step in data.steps)
                     _Step(
+                      key: stepKey(step.number),
                       step: step,
                       isReadOnly: isReadOnly,
                       download: download,
@@ -439,6 +468,25 @@ class _PlanContent extends StatelessWidget {
                     icon: AlgIcons.info,
                     tone: BannerTone.surface,
                     text: locale.planSubmitHint,
+                  ),
+                // Спецблоки — после шагов, перед «Мои подачи» (D74).
+                if (data.blocks.isNotEmpty)
+                  BlockList(
+                    title: locale.planBlocksTitle,
+                    rows: <BlockRow>[
+                      for (final block in data.blocks)
+                        BlockRow(
+                          title: block.title,
+                          subtitle: _blockSubtitle(locale, block),
+                          state: switch (block.state) {
+                            PlanBlockState.inPlan => BlockRowState.inPlan,
+                            PlanBlockState.notStarted =>
+                              BlockRowState.notStarted,
+                            PlanBlockState.closed => BlockRowState.closed,
+                          },
+                          onTap: () => onEvent(PlanBlockTapped(block.blockId)),
+                        ),
+                    ],
                   ),
                 if (data.submissionsEntry case final entry?)
                   _SubmissionsEntry(
@@ -534,12 +582,29 @@ class _Summary extends StatelessWidget {
 /// Шаг «Шаг N»: `wait` — с бейджем срока, ветка — с плашкой условия
 /// и «Пришёл ответ» (D73). План без `wait` и `condition` — те же карточки
 /// без бейджей и плашек.
+/// Подпись строки блока: номера шагов «в плане», пояснение «не начат»,
+/// причина «закрыт» (макет AG-0035, П1).
+String? _blockSubtitle(AppLocalizations locale, PlanBlockItem block) =>
+    switch (block) {
+      PlanBlockItem(
+        state: PlanBlockState.inPlan,
+        firstStep: final first?,
+        lastStep: final last?,
+      ) =>
+        first == last
+            ? locale.planBlockStep(first)
+            : locale.planBlockSteps(first, last),
+      PlanBlockItem(state: PlanBlockState.closed) => block.closedReason,
+      PlanBlockItem() => block.hint,
+    };
+
 class _Step extends StatelessWidget {
   const _Step({
     required this.step,
     required this.isReadOnly,
     required this.download,
     required this.onEvent,
+    super.key,
   });
 
   final PlanStepItem step;
@@ -555,6 +620,7 @@ class _Step extends StatelessWidget {
     final dueDate = step.dueDate;
     final appLocale = Localizations.localeOf(context);
     final replyTarget = isReadOnly ? null : step.replyTarget;
+    final goToBlock = isReadOnly ? null : step.goToBlock;
 
     final deadline = step.showsWaitBadge ? null : _deadlineText(context);
     final captionLines = <String>[
@@ -575,6 +641,13 @@ class _Step extends StatelessWidget {
             )
           : null,
       condition: step.condition,
+      blockLabel: step.blockTitle,
+      goToLabel: goToBlock == null
+          ? null
+          : locale.planGoToBlock(goToBlock.title),
+      onGoTo: goToBlock == null
+          ? null
+          : () => onEvent(PlanGoToBlockTapped(goToBlock)),
       documents: <Widget>[
         for (final document in step.documents)
           _Document(document: document, download: download, onEvent: onEvent),

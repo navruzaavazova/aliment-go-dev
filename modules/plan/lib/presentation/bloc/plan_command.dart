@@ -152,3 +152,19 @@ final class PlanDocumentDownloadFailedToast extends PlanDownloadToastCommand {
 
   final String templateId;
 }
+
+/// Вопросы спецблока [blockId] на S7 поверх S8 (D74); [isRestart] —
+/// «Пройти заново»: все вопросы с прежними ответами.
+final class PlanOpenBlockCommand extends PlanCommand {
+  const PlanOpenBlockCommand(this.blockId, {this.isRestart = false});
+
+  final String blockId;
+  final bool isRestart;
+}
+
+/// Строка «в плане» — прокрутить к шагу [stepNumber], первому шагу блока.
+final class PlanScrollToStepCommand extends PlanCommand {
+  const PlanScrollToStepCommand(this.stepNumber);
+
+  final int stepNumber;
+}

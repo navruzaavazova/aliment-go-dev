@@ -55,6 +55,8 @@ abstract final class PlanFixture {
     List<String> documents = const [],
     StepCondition? condition,
     Deadline? deadline,
+    String? blockId,
+    String? goToBlock,
   }) => PlanStep(
     n: n,
     kind: kind,
@@ -64,6 +66,8 @@ abstract final class PlanFixture {
     documents: documents,
     condition: condition,
     deadline: deadline,
+    blockId: blockId,
+    goToBlock: goToBlock,
   );
 
   /// S8: база с документами, предупреждение, допущение, «сейчас» и «если».
@@ -129,6 +133,87 @@ abstract final class PlanFixture {
         PlanDocument(templateId: id, required: true),
     ],
   );
+
+  /// Банк со спецблоками (D74): порядок клиента — Розыск, 5.35.1, 157 УК,
+  /// Неустойка. Тексты — заглушки.
+  static final QuestionBank blockBank = QuestionBank(
+    version: 'v2',
+    questions: const [],
+    blocks: [
+      QuestionBlock(
+        id: 'search',
+        title: 'Розыск',
+        hint: 'Объявить розыск',
+        order: 1,
+        closedReasons: const [
+          BlockClosedReason(code: 'not_hiding', text: 'Розыск не требуется.'),
+        ],
+      ),
+      QuestionBlock(
+        id: 'koap_5_35_1',
+        title: '5.35.1 КоАП',
+        hint: 'Привлечь должника',
+        order: 2,
+        closedReasons: const [
+          BlockClosedReason(
+            code: 'no_grounds',
+            text: 'Нет оснований — нужно 3 месяца неуплаты',
+          ),
+        ],
+      ),
+      QuestionBlock(
+        id: 'uk_157',
+        title: '157 УК',
+        hint: 'Уголовная ответственность',
+        order: 3,
+      ),
+      QuestionBlock(
+        id: 'penalty',
+        title: 'Неустойка',
+        hint: 'Взыскать неустойку',
+        order: 4,
+      ),
+    ],
+  );
+
+  /// План со спецблоками: шаги 2–3 — «Розыск», шаг 4 ведёт в «157 УК»,
+  /// «5.35.1» закрыт, блок вне банка — `ghost`.
+  static Plan withBlocks() => Plan(
+    id: 'plan-3',
+    caseId: caseId,
+    turnId: turnId,
+    version: 3,
+    createdAt: createdAt,
+    algorithm: PlanAlgorithm.base,
+    summary: 'План со спецблоками.',
+    steps: [
+      step(n: 1, title: 'Базовые ходатайства'),
+      step(n: 3, title: 'Проверьте розыск', blockId: 'search'),
+      step(n: 2, title: 'Заявление о розыске', blockId: 'search'),
+      step(
+        n: 4,
+        title: 'Можно заявлять по 157 УК',
+        blockId: 'koap_5_35_1',
+        goToBlock: 'uk_157',
+      ),
+      step(n: 5, title: 'Шаг блока вне банка', blockId: 'ghost'),
+    ],
+    blocks: const [
+      PlanBlock(blockId: 'search', state: BlockState.inPlan),
+      PlanBlock(
+        blockId: 'koap_5_35_1',
+        state: BlockState.closed,
+        reasonCode: 'no_grounds',
+      ),
+      PlanBlock(blockId: 'uk_157', state: BlockState.closed),
+      PlanBlock(blockId: 'ghost', state: BlockState.inPlan),
+    ],
+  );
+
+  /// Факты со статусом производства [status] — список блоков только при
+  /// «Возбуждено».
+  static Facts factsWith(EnforcementStatus? status) =>
+      Facts(enforcement: Enforcement(status: status));
 
   /// S8-wait: документов нет, шаг ожидания ссылается на подачу.
   static Plan waiting() => Plan(

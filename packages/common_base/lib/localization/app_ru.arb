@@ -1936,6 +1936,25 @@
     "description": "S7: подпись необязательного поля карточки «поля»; label — подпись из банка вопросов (D66).",
     "placeholders": {"label": {"type": "String"}}
   },
+  "planBlocksTitle": "Что ещё можно сделать",
+  "@planBlocksTitle": {
+    "description": "S8 (AG-0037, D74): заголовок списка спецблоков после шагов, перед «Мои подачи»; счётчик блоков добавляет SectionCaps (макет AG-0035, П1). Наш текст — ⏳ Q72."
+  },
+  "planBlockSteps": "Шаги {from}–{to} в плане",
+  "@planBlockSteps": {
+    "description": "S8 (D74): подпись строки спецблока «в плане» — номера первого и последнего шага блока (макет AG-0035, П1). Наш текст — ⏳ Q72.",
+    "placeholders": {"from": {"type": "int", "example": "5"}, "to": {"type": "int", "example": "6"}}
+  },
+  "planBlockStep": "Шаг {number} в плане",
+  "@planBlockStep": {
+    "description": "S8 (D74): подпись строки спецблока «в плане», когда у блока один шаг. В макете только «Шаги N–M» — наш текст, ⏳ Q72.",
+    "placeholders": {"number": {"type": "int", "example": "5"}}
+  },
+  "planGoToBlock": "Перейти к блоку «{block}»",
+  "@planGoToBlock": {
+    "description": "S8 (D74): переход из шага в вопросы другого спецблока по go_to_block; block — название блока из банка (макет AG-0035, П4). Наш текст — ⏳ Q72.",
+    "placeholders": {"block": {"type": "String", "example": "157 УК"}}
+  },
   "planAlgorithmBase": "Пристав бездействует",
   "@planAlgorithmBase": {
     "description": "S8: название алгоритма `base` в шапке. В макете — только это (SPEC AG-0015 §3); остальные пять — черновики, ⏳ Q39."

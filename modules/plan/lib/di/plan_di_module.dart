@@ -32,6 +32,7 @@ class PlanDiModule extends BaseDiModule {
           planRepository: getIt<PlanRepository>(),
           caseRepository: getIt<CaseRepository>(),
           catalogRepository: getIt<CatalogRepository>(),
+          bankRepository: getIt<QuestionBankRepository>(),
           resolver: getIt<DeadlineResolver>(),
           clock: const SystemAppClock(),
         ),

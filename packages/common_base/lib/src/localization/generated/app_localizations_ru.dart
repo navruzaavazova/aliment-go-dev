@@ -1537,6 +1537,24 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get planBlocksTitle => 'Что ещё можно сделать';
+
+  @override
+  String planBlockSteps(int from, int to) {
+    return 'Шаги $from–$to в плане';
+  }
+
+  @override
+  String planBlockStep(int number) {
+    return 'Шаг $number в плане';
+  }
+
+  @override
+  String planGoToBlock(String block) {
+    return 'Перейти к блоку «$block»';
+  }
+
+  @override
   String get planAlgorithmBase => 'Пристав бездействует';
 
   @override

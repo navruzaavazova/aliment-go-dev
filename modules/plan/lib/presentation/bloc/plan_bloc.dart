@@ -5,6 +5,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/download_bundle.dart';
+import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
@@ -58,6 +59,8 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanDownloadRequested>(_onDownloadRequested, transformer: droppable());
     on<PlanFillMissingTapped>(_onFillMissingTapped);
     on<PlanSubmissionsTapped>(_onSubmissionsTapped);
+    on<PlanBlockTapped>(_onBlockTapped);
+    on<PlanGoToBlockTapped>(_onGoToBlockTapped);
   }
 
   final LoadPlanUseCase _loadPlan;
@@ -255,6 +258,37 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     if (data == null || data.submissionsEntry == null) return;
 
     addUiCommand(PlanOpenSubmissionsCommand(data.caseTitle));
+  }
+
+  void _onBlockTapped(PlanBlockTapped event, Emitter<PlanState> emit) {
+    final data = state.data;
+    if (data == null || data.isReadOnly) return;
+
+    final block = data.blocks
+        .where((item) => item.blockId == event.blockId)
+        .firstOrNull;
+    if (block == null) return;
+
+    final firstStep = block.firstStep;
+    addUiCommand(switch (block.state) {
+      PlanBlockState.inPlan when firstStep != null => PlanScrollToStepCommand(
+        firstStep,
+      ),
+      PlanBlockState.inPlan ||
+      PlanBlockState.notStarted => PlanOpenBlockCommand(block.blockId),
+      PlanBlockState.closed => PlanOpenBlockCommand(
+        block.blockId,
+        isRestart: true,
+      ),
+    });
+  }
+
+  void _onGoToBlockTapped(PlanGoToBlockTapped event, Emitter<PlanState> emit) {
+    if (state.data?.isReadOnly ?? true) return;
+
+    addUiCommand(
+      PlanOpenBlockCommand(event.link.blockId, isRestart: event.link.isClosed),
+    );
   }
 
   void _onFillMissingTapped(
