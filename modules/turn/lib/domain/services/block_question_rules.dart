@@ -2,6 +2,7 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 
 /// Правила вопросов спецблока на S7 (architecture §7.4 «Когда вопрос блока
 /// отвечен», D74) — чистые, без состояния.
@@ -35,16 +36,30 @@ abstract final class BlockQuestionRules {
     return options.containsAll(values);
   }
 
+  /// Правило 1 по списку: какие из [questions] отвечены в [facts] —
+  /// по `question_id`, со значениями поля.
+  static Map<String, AnsweredFact> answeredInFacts(
+    Iterable<Question> questions,
+    RawFacts facts,
+  ) => Map.unmodifiable({
+    for (final question in questions)
+      if (isAnsweredInFacts(question, facts))
+        if (factValues(question, facts) case final values?)
+          question.id: AnsweredFact(question: question, values: values),
+  });
+
   /// Правило 2: какие из [questions] видны при выборе [choices].
   ///
-  /// [answeredInFacts] — значения отброшенных как отвеченные вопросов блока
-  /// по `question_id`: по ним условие, если целевой вопрос не задаётся.
+  /// [answeredInFacts] — отброшенные как отвеченные вопросы блока: условие
+  /// по их значению, если целевой вопрос не задаётся. Отброшенный целевой
+  /// сам виден, только если видна его цепочка `show_if` — иначе скрыт
+  /// и зависимый (устаревшее значение в `facts` не открывает вопрос).
   /// Целевого нет ни среди вопросов, ни среди отброшенных — зависимый
   /// скрыт: условие проверить не по чему.
   static List<Question> visibleQuestions(
     List<Question> questions,
     Map<String, AnswerChoice> choices, {
-    Map<String, Set<String>> answeredInFacts = const {},
+    Map<String, AnsweredFact> answeredInFacts = const {},
   }) {
     final byId = {for (final question in questions) question.id: question};
     final visible = <String, bool>{};
@@ -53,21 +68,28 @@ abstract final class BlockQuestionRules {
       if (visible[question.id] case final known?) return known;
 
       final showIf = question.showIf;
+      final targetId = showIf?.questionId;
+      // Цикл условий — битый банк: вопрос скрыт, а не зависание.
+      final inCycle = targetId != null && path.contains(targetId);
+      final next = {...path, question.id};
       final bool result;
       if (showIf == null) {
         result = true;
-      } else if (byId[showIf.questionId] case final target?) {
+      } else if (inCycle) {
+        result = false;
+      } else if (byId[targetId] case final target?) {
         final choice = choices[target.id];
-        // Цикл условий — битый банк: вопрос скрыт, а не зависание.
         result =
-            !path.contains(target.id) &&
-            isVisible(target, {...path, question.id}) &&
+            isVisible(target, next) &&
             choice != null &&
             !choice.isUnknown &&
             choice.values.any(showIf.values.contains);
+      } else if (answeredInFacts[targetId] case final fact?) {
+        result =
+            isVisible(fact.question, next) &&
+            fact.values.any(showIf.values.contains);
       } else {
-        final values = answeredInFacts[showIf.questionId];
-        result = values != null && values.any(showIf.values.contains);
+        result = false;
       }
 
       return visible[question.id] = result;

@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/data/repository/answers_draft_repository_impl.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
@@ -254,7 +255,78 @@ void main() {
     });
   });
 
+  void whenCaseFacts(Map<String, Object?> json) =>
+      when(() => cases.getCase(caseId: 'case-1')).thenAnswer(
+        (_) async => Case(
+          id: 'case-1',
+          title: 'Дело',
+          status: CaseStatus.active,
+          planStatus: PlanStatus.actual,
+          createdAt: DateTime.utc(2026, 11),
+          updatedAt: DateTime.utc(2026, 11),
+          facts: const Facts(),
+          rawFacts: RawFacts(json),
+        ),
+      );
+
   group('need_info с block_id (D74)', () {
+    setUp(() => whenCaseFacts(const {}));
+
+    test(
+      'модель прислала зависимый, целевой в facts — в answeredInFacts',
+      () async {
+        whenTurn(
+          result: const NeedInfoTurnResult(
+            round: 1,
+            questionIds: ['q4_2'],
+            reason: 'блок',
+            blockId: 'search',
+          ),
+        );
+        whenBank(fixtureSearchBank);
+        whenCaseFacts(const {
+          'debtor_profile': {'wanted': 'no'},
+        });
+
+        final round = await load() as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q4_2']);
+        expect(round?.answeredInFacts.keys, ['q4_1']);
+        expect(round?.answeredInFacts['q4_1']?.values, {'no'});
+      },
+    );
+
+    test(
+      'дело не загрузилось — раунд без answeredInFacts, не ошибка',
+      () async {
+        whenTurn(
+          result: const NeedInfoTurnResult(
+            round: 1,
+            questionIds: ['q4_2'],
+            reason: 'блок',
+            blockId: 'search',
+          ),
+        );
+        whenBank(fixtureSearchBank);
+        when(() => cases.getCase(caseId: 'case-1'))
+            .thenThrow(const NoConnectionFailure());
+
+        final round = await load() as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q4_2']);
+        expect(round?.answeredInFacts, isEmpty);
+      },
+    );
+
+    test('раунд без block_id — дело не читается', () async {
+      whenTurn(result: needInfo(['q5_1']));
+      whenBank(bank);
+
+      await load();
+
+      verifyNever(() => cases.getCase(caseId: any(named: 'caseId')));
+    });
+
     test('раунд блока — блок из банка для шапки', () async {
       whenTurn(
         result: const NeedInfoTurnResult(
@@ -342,7 +414,10 @@ void main() {
 
       expect(round?.questions.map((q) => q.id), ['q4_2']);
       expect(round?.answeredInFacts, {
-        'q4_1': {'no'},
+        'q4_1': AnsweredFact(
+          question: fixtureSearchBank['q4_1']!,
+          values: {'no'},
+        ),
       });
       expect(round?.hasSkipped, isTrue);
     });

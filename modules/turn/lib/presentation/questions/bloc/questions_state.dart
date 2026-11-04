@@ -60,8 +60,8 @@ class QuestionsState extends Equatable {
   /// раунда.
   final QuestionBlock? block;
 
-  /// Значения отброшенных как отвеченные вопросов блока — для `show_if`.
-  final Map<String, Set<String>> answeredInFacts;
+  /// Вопросы блока, отвеченные в `facts`, — для `show_if`.
+  final Map<String, AnsweredFact> answeredInFacts;
 
   /// Часть вопросов блока отброшена — плашка «Часть ответов уже есть
   /// в анкете».
@@ -115,7 +115,7 @@ class QuestionsState extends Equatable {
     Map<String, AnswerChoice>? choices,
     String? blockId,
     QuestionBlock? block,
-    Map<String, Set<String>>? answeredInFacts,
+    Map<String, AnsweredFact>? answeredInFacts,
     bool? hasSkipped,
     bool? isSubmitting,
     bool? showErrors,

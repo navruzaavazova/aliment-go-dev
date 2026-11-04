@@ -2,6 +2,7 @@ import 'package:case_data/case_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/services/block_question_rules.dart';
 
 import '../../support/block_fixture.dart';
@@ -134,8 +135,8 @@ void main() {
         BlockQuestionRules.visibleQuestions(
           [fixtureHidingSigns],
           const {},
-          answeredInFacts: const {
-            'q4_1': {'no'},
+          answeredInFacts: {
+            'q4_1': AnsweredFact(question: wanted, values: {'no'}),
           },
         ),
         [fixtureHidingSigns],
@@ -144,11 +145,89 @@ void main() {
         BlockQuestionRules.visibleQuestions(
           [fixtureHidingSigns],
           const {},
-          answeredInFacts: const {
-            'q4_1': {'yes'},
+          answeredInFacts: {
+            'q4_1': AnsweredFact(question: wanted, values: {'yes'}),
           },
         ),
         isEmpty,
+      );
+    });
+
+    test(
+      'отброшенный целевой скрыт своим show_if — зависимый скрыт (ревью)',
+      () {
+        // Контроль: q17_1 «нет» в этом ходе, а в facts осталось старое
+        // works_served: no — q17_2 отброшен, но по цепочке скрыт.
+        final assigned = Question(
+          id: 'q17_1',
+          block: 'punishment_control',
+          text: 'Назначены работы?',
+          type: QuestionType.single,
+          options: const [
+            QuestionOption(value: 'yes', label: 'Да'),
+            QuestionOption(value: 'no', label: 'Нет'),
+          ],
+          field: 'blocks.punishment_control.works_assigned',
+        );
+        final served = Question(
+          id: 'q17_2',
+          block: 'punishment_control',
+          text: 'Отработал?',
+          type: QuestionType.single,
+          options: const [
+            QuestionOption(value: 'yes', label: 'Да'),
+            QuestionOption(value: 'no', label: 'Нет'),
+          ],
+          field: 'liability.administrative.works_served',
+          showIf: QuestionShowIf(questionId: 'q17_1', values: const ['yes']),
+        );
+        final evading = Question(
+          id: 'q17_3',
+          block: 'punishment_control',
+          text: 'Уклоняется?',
+          type: QuestionType.single,
+          options: const [QuestionOption(value: 'yes', label: 'Да')],
+          field: 'blocks.punishment_control.evading',
+          showIf: QuestionShowIf(questionId: 'q17_2', values: const ['no']),
+        );
+        final answered = {
+          'q17_2': AnsweredFact(question: served, values: {'no'}),
+        };
+
+        expect(
+          BlockQuestionRules.visibleQuestions(
+            [assigned, evading],
+            const {
+              'q17_1': AnswerChoice.values({'no'}),
+            },
+            answeredInFacts: answered,
+          ),
+          [assigned],
+        );
+        expect(
+          BlockQuestionRules.visibleQuestions(
+            [assigned, evading],
+            const {
+              'q17_1': AnswerChoice.values({'yes'}),
+            },
+            answeredInFacts: answered,
+          ),
+          [assigned, evading],
+        );
+      },
+    );
+
+    test('answeredInFacts — только отвеченные из вариантов, со значениями', () {
+      expect(
+        BlockQuestionRules.answeredInFacts(
+          [wanted, fixtureHidingSigns],
+          facts({
+            'debtor_profile': {'wanted': 'no', 'hiding_signs': 'unknown'},
+          }),
+        ),
+        {
+          'q4_1': AnsweredFact(question: wanted, values: {'no'}),
+        },
       );
     });
 

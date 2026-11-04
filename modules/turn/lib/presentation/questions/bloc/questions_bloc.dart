@@ -7,6 +7,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/services/answer_choice_validator.dart';

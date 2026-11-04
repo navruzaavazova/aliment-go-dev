@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
@@ -752,6 +753,47 @@ void main() {
           'q4_2',
         );
         verifyNever(() => submit(any()));
+        await bloc.close();
+      },
+    );
+
+    test(
+      'раунд модели: зависимый при целевом в facts — виден, уходит',
+      () async {
+        whenLoad().thenAnswer(
+          (_) async => Result.success(
+            QuestionRound(
+              round: 1,
+              questions: [fixtureHidingSigns],
+              blockId: 'search',
+              block: fixtureSearchBank.block('search'),
+              answeredInFacts: {
+                'q4_1': AnsweredFact(
+                  question: fixtureSearchBank['q4_1']!,
+                  values: {'no'},
+                ),
+              },
+            ),
+          ),
+        );
+        whenSubmit().thenAnswer((_) async => const Result.success('turn-9'));
+        final bloc = build()
+          ..add(const QuestionsRequested())
+          ..add(
+            const QuestionSingleSelected(
+              questionId: 'q4_2',
+              value: 'self_hiding',
+            ),
+          )
+          ..add(const QuestionsSubmitTapped());
+        await pumpEventQueue();
+
+        expect(bloc.state.visibleQuestions, [fixtureHidingSigns]);
+        final params =
+            verify(() => submit(captureAny())).captured.single
+                as SubmitAnswersParams;
+        expect(params.questions, [fixtureHidingSigns]);
+        expect(params.blockId, 'search');
         await bloc.close();
       },
     );

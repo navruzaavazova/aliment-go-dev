@@ -2,6 +2,7 @@ import 'package:case_data/case_data.dart';
 import 'package:equatable/equatable.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 
 /// Что показать на S7 по ходу.
 sealed class QuestionRoundOutcome extends Equatable {
@@ -43,9 +44,10 @@ class QuestionRound extends QuestionRoundOutcome {
   /// блока).
   final QuestionBlock? block;
 
-  /// Значения отброшенных как отвеченные вопросов блока — для `show_if`
-  /// зависимых (architecture §7.4, правило 2).
-  final Map<String, Set<String>> answeredInFacts;
+  /// Вопросы блока, отвеченные в `facts` и не заданные в этом раунде, —
+  /// для `show_if` зависимых (architecture §7.4, правило 2). У раунда
+  /// модели с `block_id` — тоже: модель спрашивает только неотвеченное.
+  final Map<String, AnsweredFact> answeredInFacts;
 
   /// Часть вопросов блока отброшена: ответ есть в `facts`.
   final bool hasSkipped;

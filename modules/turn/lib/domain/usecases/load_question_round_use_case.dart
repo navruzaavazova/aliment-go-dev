@@ -2,6 +2,7 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
+import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
@@ -16,7 +17,10 @@ import 'package:turn/domain/services/block_question_rules.dart';
 /// - Банк — из кэша; среди вопросов раунда есть id, которого в кэше нет, —
 ///   банк перезапрашивается. Не нашёлся и после этого — вопрос молча
 ///   пропускается; не осталось ни одного — [QuestionsUnavailableFailure].
-/// - `need_info` с `block_id` — раунд блока (D74).
+/// - `need_info` с `block_id` — раунд блока (D74): модель спрашивает только
+///   неотвеченное, поэтому вопросы блока, отвеченные в `facts`, нужны для
+///   `show_if` зависимых — дело перечитывается. Дело не загрузилось —
+///   раунд без них: зависимый от отвеченного вопроса скрыт, а не ошибка.
 ///
 /// **Вопросы блока** без хода (AG-0037, D74) — из банка и дела:
 /// - блока нет в банке и после перезапроса или у него нет вопросов —
@@ -85,7 +89,38 @@ class LoadQuestionRoundUseCase
       choices: _validChoices(questions, draft?.choices ?? const {}),
       blockId: blockId,
       block: block,
+      answeredInFacts: blockId == null
+          ? const {}
+          : await _answeredInRound(target.caseId, bank, blockId, ids),
     );
+  }
+
+  /// Вопросы блока [blockId], отвеченные в `facts` и не заданные в раунде
+  /// [askedIds].
+  Future<Map<String, AnsweredFact>> _answeredInRound(
+    String caseId,
+    QuestionBank bank,
+    String blockId,
+    List<String> askedIds,
+  ) async {
+    final RawFacts facts;
+    try {
+      facts = (await _caseRepository.getCase(caseId: caseId)).rawFacts;
+    } on AppFailure catch (failure) {
+      _logger.warning(
+        'Дело для show_if раунда блока $blockId не загрузилось: '
+        '${failure.runtimeType}',
+      );
+
+      return const {};
+    }
+
+    final notAsked = [
+      for (final question in bank.questionsOf(blockId))
+        if (!askedIds.contains(question.id)) question,
+    ];
+
+    return BlockQuestionRules.answeredInFacts(notAsked, facts);
   }
 
   Future<QuestionRoundOutcome> _block(BlockQuestionsTarget target) async {
@@ -103,12 +138,8 @@ class LoadQuestionRoundUseCase
     final facts = (await _caseRepository.getCase(caseId: target.caseId))
         .rawFacts;
     final answered = target.isRestart
-        ? const <String, Set<String>>{}
-        : {
-            for (final question in all)
-              if (BlockQuestionRules.isAnsweredInFacts(question, facts))
-                question.id: ?BlockQuestionRules.factValues(question, facts),
-          };
+        ? const <String, AnsweredFact>{}
+        : BlockQuestionRules.answeredInFacts(all, facts);
     final questions = List<Question>.unmodifiable([
       for (final question in all)
         if (!answered.containsKey(question.id)) question,
@@ -135,7 +166,7 @@ class LoadQuestionRoundUseCase
       choices: choices,
       blockId: block.id,
       block: block,
-      answeredInFacts: Map.unmodifiable(answered),
+      answeredInFacts: answered,
       hasSkipped: answered.isNotEmpty,
     );
   }
