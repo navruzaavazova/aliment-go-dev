@@ -30,6 +30,7 @@ export 'domain/entities/next_action.dart';
 export 'domain/entities/next_action_kind.dart';
 export 'domain/entities/plan_status.dart';
 export 'domain/entities/question_answer.dart';
+export 'domain/entities/raw_facts.dart';
 export 'domain/entities/rendered_document.dart';
 export 'domain/entities/submission_due.dart';
 export 'domain/entities/submission_tab.dart';

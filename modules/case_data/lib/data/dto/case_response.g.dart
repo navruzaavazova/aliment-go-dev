@@ -22,6 +22,8 @@ CaseResponse _$CaseResponseFromJson(Map<String, dynamic> json) => CaseResponse(
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
   facts: Facts.fromJson(json['facts'] as Map<String, dynamic>),
+  rawFacts:
+      _readRawFacts(json, 'raw_facts') as Map<String, dynamic>? ?? const {},
   customTitle: json['custom_title'] as String?,
   archivedAt: json['archived_at'] == null
       ? null

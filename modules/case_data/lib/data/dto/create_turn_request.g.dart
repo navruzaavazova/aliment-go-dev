@@ -9,5 +9,6 @@ part of 'create_turn_request.dart';
 Map<String, dynamic> _$CreateTurnRequestToJson(CreateTurnRequest instance) =>
     <String, dynamic>{
       'message': ?instance.message,
+      'block_id': ?instance.blockId,
       'answers': ?instance.answers?.map((e) => e.toJson()).toList(),
     };

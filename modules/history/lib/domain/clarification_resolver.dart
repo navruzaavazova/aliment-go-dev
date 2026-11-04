@@ -42,9 +42,7 @@ abstract final class ClarificationResolver {
         StringListAnswerValue(:final values) when values.isEmpty => _exclusive(
           question,
         ),
-        StringListAnswerValue(:final values) => ClarificationLabels(
-          List.unmodifiable(values.map((value) => _label(question, value))),
-        ),
+        StringListAnswerValue(:final values) => _labels(question, values),
         FollowUpAnswerValue(:final status) when status == _unknown =>
           const ClarificationUnknown(),
         FollowUpAnswerValue(:final status, :final period) =>
@@ -52,7 +50,25 @@ abstract final class ClarificationResolver {
             label: _label(question, status),
             period: period,
           ),
+        // Раскрытия спецблоков (D74): в журнале — только подпись варианта,
+        // дата, месяцы и текст не показываются (AG-0037, S10 вне задачи).
+        MonthFollowUpAnswerValue(:final status) ||
+        DateFollowUpAnswerValue(:final status) ||
+        TextFollowUpAnswerValue(
+          :final status,
+        ) when status == _unknown => const ClarificationUnknown(),
+        MonthFollowUpAnswerValue(:final status) ||
+        DateFollowUpAnswerValue(:final status) ||
+        TextFollowUpAnswerValue(
+          :final status,
+        ) => ClarificationLabels([_label(question, status)]),
+        MultiFollowUpAnswerValue(:final values) => _labels(question, values),
       };
+
+  static ClarificationLabels _labels(Question question, List<String> values) =>
+      ClarificationLabels(
+        List.unmodifiable(values.map((value) => _label(question, value))),
+      );
 
   /// Подпись варианта; ответ `text` и `region` — как есть.
   static String _label(Question question, String value) {

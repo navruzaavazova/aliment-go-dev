@@ -176,6 +176,27 @@ void main() {
       });
     }
 
+    test('need_info с block_id (D74) — вопросы блока', () {
+      final result = response(result: {...needInfo, 'block_id': 'uk_157'})
+          .toEntity()
+          .result;
+
+      expect(result, isA<NeedInfoTurnResult>());
+      expect((result! as NeedInfoTurnResult).blockId, 'uk_157');
+      expect(
+        (response(result: needInfo).toEntity().result! as NeedInfoTurnResult)
+            .blockId,
+        isNull,
+      );
+    });
+
+    test('need_info с block_id не строкой — UnsupportedTurnResult', () {
+      expect(
+        response(result: {...needInfo, 'block_id': 7}).toEntity().result,
+        const UnsupportedTurnResult(),
+      );
+    });
+
     test('need_info с не-строкой среди вопросов — UnsupportedTurnResult', () {
       expect(
         response(
@@ -263,7 +284,117 @@ void main() {
       );
     });
 
+    test('ход блока (D74) — формы раскрытий и MultiFollowUpAnswer', () {
+      expect(
+        inputOf(const {
+          'block_id': 'koap_5_35_1',
+          'answers': [
+            {
+              'question_id': 'q15_2',
+              'value': {'status': 'yes', 'date': '2026-03-14'},
+            },
+            {
+              'question_id': 'q14_2',
+              'value': {
+                'status': 'yes',
+                'period': {'from_month': '2025-01', 'to_month': null},
+              },
+            },
+            {
+              'question_id': 'q13_2',
+              'value': {
+                'values': ['arithmetic', 'other'],
+                'text': 'Не учли платёж',
+              },
+            },
+            {
+              'question_id': 'q15_9',
+              'value': {'status': 'no', 'text': null},
+            },
+            {
+              'question_id': 'q15_3',
+              'value': {'status': 'no', 'date': null},
+            },
+          ],
+        }),
+        BlockTurnInput(
+          blockId: 'koap_5_35_1',
+          answers: [
+            QuestionAnswer(
+              questionId: 'q15_2',
+              value: DateFollowUpAnswerValue(
+                status: 'yes',
+                date: DateTime(2026, 3, 14),
+              ),
+            ),
+            const QuestionAnswer(
+              questionId: 'q14_2',
+              value: MonthFollowUpAnswerValue(
+                status: 'yes',
+                period: MonthPeriod(fromMonth: YearMonth(2025, 1)),
+              ),
+            ),
+            const QuestionAnswer(
+              questionId: 'q13_2',
+              value: MultiFollowUpAnswerValue(
+                values: ['arithmetic', 'other'],
+                text: 'Не учли платёж',
+              ),
+            ),
+            const QuestionAnswer(
+              questionId: 'q15_9',
+              value: TextFollowUpAnswerValue(status: 'no'),
+            ),
+            const QuestionAnswer(
+              questionId: 'q15_3',
+              value: DateFollowUpAnswerValue(status: 'no'),
+            ),
+          ],
+        ),
+      );
+    });
+
+    test('ход блока без ответов — BlockTurnInput с пустым списком', () {
+      expect(
+        inputOf(const {'block_id': 'search', 'answers': <Object>[]}),
+        const BlockTurnInput(blockId: 'search', answers: []),
+      );
+    });
+
     final unsupported = <String, Map<String, dynamic>>{
+      'ход блока с ответом не по схеме': const {
+        'block_id': 'search',
+        'answers': [
+          {'question_id': 'q4_1', 'value': 1},
+        ],
+      },
+      'дата раскрытия не дата': const {
+        'answers': [
+          {
+            'question_id': 'q15_2',
+            'value': {'status': 'yes', 'date': 'вчера'},
+          },
+        ],
+      },
+      'месяц раскрытия не ГГГГ-ММ': const {
+        'answers': [
+          {
+            'question_id': 'q14_2',
+            'value': {
+              'status': 'yes',
+              'period': {'from_month': '2025-13', 'to_month': null},
+            },
+          },
+        ],
+      },
+      'раскрытие с двумя ключами формы': const {
+        'answers': [
+          {
+            'question_id': 'q15_2',
+            'value': {'status': 'yes', 'date': null, 'text': null},
+          },
+        ],
+      },
       'ни message, ни answers': const {},
       'пустой answers': const {'answers': <Object>[]},
       'ответ-число': const {

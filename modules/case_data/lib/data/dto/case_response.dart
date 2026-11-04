@@ -24,6 +24,7 @@ class CaseResponse {
     required this.createdAt,
     required this.updatedAt,
     required this.facts,
+    this.rawFacts = const {},
     this.customTitle,
     this.archivedAt,
     this.activeTurnId,
@@ -59,6 +60,10 @@ class CaseResponse {
   final DateTime updatedAt;
   final Facts facts;
 
+  /// Тот же `facts` без разбора — [Facts] теряет ветки вне анкеты (D74).
+  @JsonKey(readValue: _readRawFacts)
+  final Map<String, Object?> rawFacts;
+
   /// Ход в `processing` (AG-0011); `null` — разбора нет.
   final String? activeTurnId;
 
@@ -72,3 +77,10 @@ class CaseResponse {
   @JsonKey(defaultValue: <SubmissionTrackResponse>[])
   final List<SubmissionTrackResponse> submissionTracks;
 }
+
+/// `facts` ответа как есть; не объект — пусто (тогда упадёт разбор [Facts]).
+Object? _readRawFacts(Map<dynamic, dynamic> json, String _) =>
+    switch (json['facts']) {
+      final Map<String, Object?> facts => facts,
+      _ => const <String, Object?>{},
+    };

@@ -124,6 +124,34 @@ void main() {
       );
     });
 
+    test('раскрытия спецблоков (D74) — подпись варианта без значения', () {
+      expect(
+        answerOf(
+          'q5_6',
+          DateFollowUpAnswerValue(status: 'yes', date: DateTime(2026, 3, 14)),
+        ),
+        const ClarificationLabels(['Да']),
+      );
+      expect(
+        answerOf('q5_6', const MonthFollowUpAnswerValue(status: 'unknown')),
+        const ClarificationUnknown(),
+      );
+      expect(
+        answerOf('q5_6', const TextFollowUpAnswerValue(status: 'yes')),
+        const ClarificationLabels(['Да']),
+      );
+    });
+
+    test('multi с текстом (D74) — подписи вариантов, текст не показываем', () {
+      expect(
+        answerOf(
+          'q7_2',
+          const MultiFollowUpAnswerValue(values: ['inaction'], text: 'ПДн'),
+        ),
+        const ClarificationLabels(['Пристав бездействует']),
+      );
+    });
+
     test('незнакомая форма — недоступно', () {
       expect(answerOf('q5_6', null), const ClarificationUnavailable());
     });
