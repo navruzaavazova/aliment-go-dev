@@ -29,6 +29,30 @@ PlanStep _$PlanStepFromJson(Map<String, dynamic> json) => PlanStep(
   deadline: json['deadline'] == null
       ? null
       : Deadline.fromJson(json['deadline'] as Map<String, dynamic>),
+  blockId: json['block_id'] as String?,
+  warnings:
+      (json['warnings'] as List<dynamic>?)
+          ?.map((e) => PlanWarning.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  checklistId: json['checklist_id'] as String?,
+  links:
+      (json['links'] as List<dynamic>?)
+          ?.map(
+            (e) => $enumDecode(
+              _$StepLinkEnumMap,
+              e,
+              unknownValue: StepLink.unknown,
+            ),
+          )
+          .toList() ??
+      const [],
+  goToBlock: json['go_to_block'] as String?,
+  alternatives:
+      (json['alternatives'] as List<dynamic>?)
+          ?.map((e) => StepAlternative.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$PlanStepToJson(PlanStep instance) => <String, dynamic>{
@@ -40,6 +64,12 @@ Map<String, dynamic> _$PlanStepToJson(PlanStep instance) => <String, dynamic>{
   'documents': instance.documents,
   'condition': instance.condition?.toJson(),
   'deadline': instance.deadline?.toJson(),
+  'block_id': instance.blockId,
+  'warnings': instance.warnings.map((e) => e.toJson()).toList(),
+  'checklist_id': instance.checklistId,
+  'links': instance.links.map((e) => _$StepLinkEnumMap[e]!).toList(),
+  'go_to_block': instance.goToBlock,
+  'alternatives': instance.alternatives.map((e) => e.toJson()).toList(),
 };
 
 const _$StepKindEnumMap = {
@@ -55,4 +85,15 @@ const _$PlanPhaseEnumMap = {
   PlanPhase.later: 'later',
   PlanPhase.conditional: 'if',
   PlanPhase.unknown: 'unknown',
+};
+
+const _$StepLinkEnumMap = {
+  StepLink.fsspOspSearch: 'fssp_osp_search',
+  StepLink.fsspIpDatabase: 'fssp_ip_database',
+  StepLink.rosimRegional: 'rosim_regional',
+  StepLink.torgiGovLots: 'torgi_gov_lots',
+  StepLink.alimonyIndexationCalc: 'alimony_indexation_calc',
+  StepLink.rosstatSalaries: 'rosstat_salaries',
+  StepLink.penaltyCalc: 'penalty_calc',
+  StepLink.unknown: 'unknown',
 };

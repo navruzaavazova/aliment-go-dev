@@ -45,6 +45,11 @@ Plan _$PlanFromJson(Map<String, dynamic> json) => Plan(
           ?.map((e) => PlanDocument.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
+  blocks:
+      (json['blocks'] as List<dynamic>?)
+          ?.map((e) => PlanBlock.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$PlanToJson(Plan instance) => <String, dynamic>{
@@ -61,6 +66,7 @@ Map<String, dynamic> _$PlanToJson(Plan instance) => <String, dynamic>{
   'warnings': instance.warnings.map((e) => e.toJson()).toList(),
   'steps': instance.steps.map((e) => e.toJson()).toList(),
   'documents': instance.documents.map((e) => e.toJson()).toList(),
+  'blocks': instance.blocks.map((e) => e.toJson()).toList(),
 };
 
 const _$PlanAlgorithmEnumMap = {
@@ -70,5 +76,6 @@ const _$PlanAlgorithmEnumMap = {
   PlanAlgorithm.hiddenIncome: 'hidden_income',
   PlanAlgorithm.search: 'search',
   PlanAlgorithm.reopen: 'reopen',
+  PlanAlgorithm.noAction: 'no_action',
   PlanAlgorithm.unknown: 'unknown',
 };
