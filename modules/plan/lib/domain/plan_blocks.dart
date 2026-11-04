@@ -25,8 +25,19 @@ abstract final class PlanBlocks {
       for (final block in plan.blocks)
         if (block.state == BlockState.closed) block.blockId: block.reasonCode,
     };
+    // Пара «состояние, порядок банка»: на стабильность `sort` не опираемся —
+    // у списков длиннее 32 она в Dart не гарантирована (ревью AG-0037).
+    final order = {
+      for (final (index, block) in bank.blocks.indexed) block.id: index,
+    };
     final items = [for (final block in bank.blocks) _item(block, plan, closed)]
-      ..sort((a, b) => a.state.index.compareTo(b.state.index));
+      ..sort((a, b) {
+        final byState = a.state.index.compareTo(b.state.index);
+
+        return byState != 0
+            ? byState
+            : (order[a.blockId] ?? 0).compareTo(order[b.blockId] ?? 0);
+      });
 
     return List.unmodifiable(items);
   }

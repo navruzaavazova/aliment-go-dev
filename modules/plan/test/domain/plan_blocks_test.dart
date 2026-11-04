@@ -4,6 +4,7 @@ import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/plan_blocks.dart';
 import 'package:plan/domain/plan_grouping.dart';
+import 'package:reference/reference.dart';
 
 import '../support/plan_fixture.dart';
 
@@ -73,6 +74,58 @@ void main() {
 
     test('не начат — пояснение из банка', () {
       expect(items[2].hint, 'Взыскать неустойку');
+    });
+
+    test('40 блоков — внутри состояния по order банка (без опоры на sort)', () {
+      final many = QuestionBank(
+        version: 'v9',
+        questions: const [],
+        blocks: [
+          for (var order = 1; order <= 40; order++)
+            QuestionBlock(
+              id: 'b$order',
+              title: 'Блок $order',
+              hint: '',
+              order: order,
+            ),
+        ],
+      );
+      // Каждый третий — в плане, каждый пятый — закрыт: состояния вперемешку.
+      final mixed = Plan(
+        id: 'p',
+        caseId: 'c',
+        turnId: 't',
+        version: 1,
+        createdAt: PlanFixture.createdAt,
+        algorithm: PlanAlgorithm.base,
+        summary: '',
+        steps: [
+          for (var order = 3; order <= 40; order += 3)
+            PlanFixture.step(n: order, blockId: 'b$order'),
+        ],
+        blocks: [
+          for (var order = 5; order <= 40; order += 5)
+            if (order % 3 != 0)
+              PlanBlock(blockId: 'b$order', state: BlockState.closed),
+        ],
+      );
+
+      final items = PlanBlocks.list(mixed, many, showList: true);
+      final orders = [
+        for (final item in items) int.parse(item.blockId.substring(1)),
+      ];
+
+      for (final state in PlanBlockState.values) {
+        final inState = [
+          for (final (index, item) in items.indexed)
+            if (item.state == state) orders[index],
+        ];
+        expect(inState, [...inState]..sort(), reason: '$state');
+      }
+      expect(
+        items.map((item) => item.state.index).toList(),
+        [...items.map((item) => item.state.index)]..sort(),
+      );
     });
 
     test('showList: false — пусто', () {
