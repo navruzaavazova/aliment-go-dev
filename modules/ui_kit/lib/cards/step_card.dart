@@ -18,6 +18,11 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// Шаг спецблока (AG-0037, D74) — с меткой блока [blockLabel] капсом
 /// над заголовком и переходом [goToLabel] «Перейти к блоку «…»» на всю
 /// ширину под содержимым (макет AG-0035, П3, П4).
+///
+/// Содержимое шага спецблока (AG-0038, D74, П5–П7) — под документами по
+/// порядку: выбор пути [choice] («или», `StepAlternatives`), сайты [links]
+/// (`SiteButton`), плашки [notes] (`StepNote`: юрист, госпошлина) и чек-лист
+/// [checklist] (`StepChecklist`). Срок взыскателя в [badge] — `SubmitBadge`.
 class StepCard extends StatelessWidget {
   const StepCard({
     required this.number,
@@ -26,6 +31,10 @@ class StepCard extends StatelessWidget {
     this.badge,
     this.documents = const <Widget>[],
     this.condition,
+    this.choice,
+    this.links = const <Widget>[],
+    this.notes = const <Widget>[],
+    this.checklist,
     this.blockLabel,
     this.goToLabel,
     this.onGoTo,
@@ -51,6 +60,8 @@ class StepCard extends StatelessWidget {
   static const double _actionGap = 8;
   static const double _blockLabelGap = 6;
   static const double _goToGap = 12;
+  static const double _detailsGap = 12;
+  static const double _linksSpacing = 8;
 
   final int number;
   final String title;
@@ -58,7 +69,8 @@ class StepCard extends StatelessWidget {
   /// Тело шага: что и как делать.
   final String? caption;
 
-  /// Срок под текстом — `WaitBadge` «Ответ до …».
+  /// Срок под текстом — `WaitBadge` «Ответ до …» или `SubmitBadge`
+  /// «Подать до …».
   final Widget? badge;
 
   /// Строки документов шага — `DocRow`; линии между ними рисует карточка.
@@ -67,6 +79,18 @@ class StepCard extends StatelessWidget {
   /// Условие ветки — «Если пришла отписка или срок истёк»: плашка над
   /// номером и заголовком. Текст — как есть, без своего «Если».
   final String? condition;
+
+  /// Выбор пути «или» — `StepAlternatives`.
+  final Widget? choice;
+
+  /// «Открыть сайт» — `SiteButton`, в строку с переносом.
+  final List<Widget> links;
+
+  /// Плашки внутри шага — `StepNote`, друг под другом.
+  final List<Widget> notes;
+
+  /// Чек-лист только для чтения — `StepChecklist`.
+  final Widget? checklist;
 
   /// Название спецблока шага — метка капсом над заголовком; у базовых
   /// шагов `null`.
@@ -95,6 +119,8 @@ class StepCard extends StatelessWidget {
     final block = blockLabel;
     final goTo = goToLabel;
     final onGoToTap = onGoTo;
+    final choiceWidget = choice;
+    final checklistWidget = checklist;
 
     return GlassPanel(
       padding: _padding,
@@ -198,6 +224,26 @@ class StepCard extends StatelessWidget {
               if (index > 0) _Hairline(color: colors.outlineVariant),
               documents[index],
             ],
+          ],
+          if (choiceWidget != null) ...<Widget>[
+            const SizedBox(height: _detailsGap),
+            choiceWidget,
+          ],
+          if (links.isNotEmpty) ...<Widget>[
+            const SizedBox(height: _detailsGap),
+            Wrap(
+              spacing: _linksSpacing,
+              runSpacing: _linksSpacing,
+              children: links,
+            ),
+          ],
+          for (final note in notes) ...<Widget>[
+            const SizedBox(height: _detailsGap),
+            note,
+          ],
+          if (checklistWidget != null) ...<Widget>[
+            const SizedBox(height: _detailsGap),
+            checklistWidget,
           ],
           if (goTo != null && onGoToTap != null) ...<Widget>[
             const SizedBox(height: _goToGap),
