@@ -21,17 +21,17 @@ void main() {
       expect(period.toJson(), {'from_month': '2023-03', 'to_month': null});
     });
 
-    test('нечитаемое начало — FormatException, конец — null', () {
+    test('нечитаемые начало и конец — FormatException, а не «по сегодня»', () {
       expect(
         () => MonthPeriod.fromJson(const {'from_month': '2023-13'}),
         throwsFormatException,
       );
       expect(
-        MonthPeriod.fromJson(const {
+        () => MonthPeriod.fromJson(const {
           'from_month': '2023-03',
           'to_month': '03.2024',
-        }).toMonth,
-        isNull,
+        }),
+        throwsFormatException,
       );
     });
 
