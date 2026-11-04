@@ -11,12 +11,12 @@ class PlanLinksImpl implements PlanLinks {
 
   /// Адрес сайта [link]; `null` — у `unknown` адреса нет.
   ///
-  /// Адреса — из текста клиента (`rules/v1/special_blocks.md`); поиск ОСП —
-  /// тот же, что в анкете (`IntakeLinks`). Сайты ТУ Росимущества у клиента
+  /// Адреса — из текста клиента (`rules/v1/special_blocks.md`); сайты ФССП —
+  /// общие с анкетой, [FsspSites] ядра. Сайты ТУ Росимущества у клиента
   /// по регионам («https://***rosim.gov.ru») — пока общий сайт, ⏳ Q72 (12).
   static String? urlOf(StepLink link) => switch (link) {
-    StepLink.fsspOspSearch => 'https://r98.fssp.gov.ru/iss/osp',
-    StepLink.fsspIpDatabase => 'https://fssp.gov.ru/iss/ip',
+    StepLink.fsspOspSearch => FsspSites.ospSearch,
+    StepLink.fsspIpDatabase => FsspSites.ipDatabase,
     StepLink.rosimRegional => 'https://rosim.gov.ru',
     StepLink.torgiGovLots => 'https://torgi.gov.ru/new/public/lots/reg',
     StepLink.alimonyIndexationCalc =>
