@@ -23,7 +23,9 @@ import 'package:reference/reference.dart';
 /// - Дата срока — [DeadlineResolver]. Дата раньше сегодняшней — как
 ///   непосчитанная: бейджа нет, срок относительный (⏳ Q42). Вид бейджа — из
 ///   вида шага (D74): `wait` с датой — «ОТВЕТ ДО», другой вид с датой —
-///   «ПОДАТЬ ДО»; «ближайший срок» — минимальная из оставшихся.
+///   «ПОДАТЬ ДО»; «ближайший срок» — минимальная из оставшихся. Все
+///   документы шага поданы — бейджа нет, срок строкой, в «ближайший» шаг
+///   не идёт: своё взыскатель уже сделал.
 /// - Прежняя версия (S8 в архиве, D72) — сроки только относительные: дат,
 ///   бейджа и ближайшего срока нет. Подачи и ответы на день той версии
 ///   неизвестны, а по нынешнему делу срок был бы не тот (ревью AG-0033).
@@ -63,7 +65,11 @@ abstract final class PlanGrouping {
           bank: bank,
         ),
     ];
-    final dates = [for (final item in items) ?item.dueDate]..sort();
+    // Поданный шаг (AG-0038, ревью) — срок взыскателя уже не ближайший.
+    final dates = [
+      for (final item in items)
+        if (!item.isSubmitted) ?item.dueDate,
+    ]..sort();
     final enforcementStatus = facts.enforcement?.status;
     final documentCount = plan.documents
         .where((document) => catalog[document.templateId] != null)
@@ -118,23 +124,34 @@ abstract final class PlanGrouping {
     final dueDate = resolved == null || resolved.isBefore(today)
         ? null
         : resolved;
+    final documents = [
+      for (final id in step.documents)
+        if (catalog[id] case final item?)
+          _document(item, plan, facts, isArchive: isArchive),
+    ];
+    // Все документы шага поданы — звать «ПОДАТЬ ДО» больше не к чему:
+    // бейджа нет, срок — тихой строкой «до {дата}» (ревью AG-0038).
+    final isSubmitted =
+        documents.isNotEmpty &&
+        documents.every(
+          (document) => document.status == PlanDocumentStatus.submitted,
+        );
 
     return PlanStepItem(
       number: step.n,
       title: step.title,
       body: step.body,
-      documents: [
-        for (final id in step.documents)
-          if (catalog[id] case final item?)
-            _document(item, plan, facts, isArchive: isArchive),
-      ],
+      documents: documents,
+      isSubmitted: isSubmitted,
       condition: step.condition?.text,
       replyTarget: isArchive
           ? null
           : _replyTarget(step, plan: plan, facts: facts, catalog: catalog),
       deadline: deadline,
       dueDate: dueDate,
-      deadlineBadge: badgeOf(step.kind, dueDate),
+      deadlineBadge: isSubmitted
+          ? PlanDeadlineBadge.none
+          : badgeOf(step.kind, dueDate),
       blockTitle: PlanBlocks.labelOf(step, bank),
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),

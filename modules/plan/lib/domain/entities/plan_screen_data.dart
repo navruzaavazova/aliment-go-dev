@@ -124,6 +124,7 @@ class PlanStepItem extends Equatable {
     this.deadline,
     this.dueDate,
     this.deadlineBadge = PlanDeadlineBadge.none,
+    this.isSubmitted = false,
     this.blockTitle,
     this.goToBlock,
     this.notes = const [],
@@ -158,6 +159,10 @@ class PlanStepItem extends Equatable {
   /// названа в нём.
   final PlanDeadlineBadge deadlineBadge;
 
+  /// Все документы шага поданы по этому плану (`submitted`): бейджа срока
+  /// нет, в «ближайший срок» шаг не идёт. Шаг без документов — `false`.
+  final bool isSubmitted;
+
   /// Метка спецблока над заголовком (D74); у базовых шагов `null`.
   final String? blockTitle;
 
@@ -190,6 +195,7 @@ class PlanStepItem extends Equatable {
     deadline,
     dueDate,
     deadlineBadge,
+    isSubmitted,
     blockTitle,
     goToBlock,
     notes,

@@ -92,6 +92,46 @@ void main() {
     });
   });
 
+  testWidgets('поданный шаг — ПОДАНО без «ПОДАТЬ ДО», срок строкой (ревью)', (
+    tester,
+  ) async {
+    harness.whenOutcome(
+      PlanHarness.ready(
+        PlanFixture.withDocuments(
+          steps: [
+            PlanFixture.step(
+              n: 1,
+              kind: StepKind.document,
+              body: '',
+              documents: const ['req_ip_status_info'],
+              deadline: const Deadline(
+                kind: DeadlineKind.workingDays,
+                value: 16,
+                from: DeadlineFrom.delivery,
+                submissionTemplateId: 'req_ip_status_info',
+              ),
+            ),
+          ],
+        ),
+        facts: Facts(
+          submissions: [
+            Submission(
+              templateId: 'req_ip_status_info',
+              submittedAt: DateTime(2026, 9, 22),
+              deliveredAt: DateTime(2026, 9, 22),
+              channel: SubmissionChannel.inPerson,
+            ),
+          ],
+        ),
+      ),
+    );
+    await harness.pump(tester);
+
+    expect(find.text('ПОДАНО'), findsOneWidget);
+    expect(find.byType(SubmitBadge), findsNothing);
+    expect(find.textContaining('до 14 октября'), findsOneWidget);
+  });
+
   group('«Действий не требуется» (D74, П9)', () {
     testWidgets('галочка, суть, одна «Ситуация изменилась» → S5', (
       tester,
