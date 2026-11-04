@@ -483,7 +483,8 @@ class _PlanContent extends StatelessWidget {
       PlanAlgorithm.hiddenIncome => locale.planAlgorithmHiddenIncome,
       PlanAlgorithm.search => locale.planAlgorithmSearch,
       PlanAlgorithm.reopen => locale.planAlgorithmReopen,
-      PlanAlgorithm.unknown => null,
+      // Подписи «Действий не требуется» в шапке нет: состояние S8 — AG-0038.
+      PlanAlgorithm.noAction || PlanAlgorithm.unknown => null,
     };
   }
 }

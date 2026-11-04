@@ -1,4 +1,5 @@
 import 'package:alimony_core/models/enums/plan_algorithm.dart';
+import 'package:alimony_core/models/plan/plan_block.dart';
 import 'package:alimony_core/models/plan/plan_document.dart';
 import 'package:alimony_core/models/plan/plan_step.dart';
 import 'package:alimony_core/models/plan/plan_warning.dart';
@@ -27,6 +28,7 @@ class Plan extends Equatable {
     this.warnings = const [],
     this.steps = const [],
     this.documents = const [],
+    this.blocks = const [],
   });
 
   factory Plan.fromJson(Map<String, dynamic> json) => _$PlanFromJson(json);
@@ -57,6 +59,10 @@ class Plan extends Equatable {
   final List<PlanStep> steps;
   final List<PlanDocument> documents;
 
+  /// Спецблоки, которых коснулся план (D74). Блока банка здесь нет — он
+  /// «не начат». У старых версий плана ключа нет — пусто.
+  final List<PlanBlock> blocks;
+
   Map<String, dynamic> toJson() => _$PlanToJson(this);
 
   @override
@@ -74,5 +80,6 @@ class Plan extends Equatable {
     warnings,
     steps,
     documents,
+    blocks,
   ];
 }

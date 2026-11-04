@@ -174,4 +174,147 @@ void main() {
       expect(Plan.fromJson(plan.toJson()), plan);
     });
   });
+
+  group('Plan — спецблоки (D74)', () {
+    Map<String, dynamic> blockStep() => {
+      'n': 5,
+      'kind': 'document',
+      'phase': 'now',
+      'title': 'Заявление по 5.35.1 КоАП',
+      'body': '…',
+      'documents': ['req_koap_5_35_1'],
+      'condition': null,
+      'deadline': null,
+      'block_id': 'koap_5_35_1',
+      'warnings': [
+        {'code': 'lawyer_required', 'text': 'Нужна помощь юриста.'},
+      ],
+      'checklist_id': 'admin_claim_docs',
+      'links': ['fssp_ip_database', 'penalty_calc'],
+      'go_to_block': 'uk_157',
+      'alternatives': [
+        {
+          'title': 'Административный иск',
+          'body': '…',
+          'documents': ['claim_admin_calc'],
+        },
+        {
+          'title': 'Иск об определении задолженности',
+          'body': '…',
+          'documents': <String>[],
+        },
+      ],
+    };
+
+    test('старый план без blocks и полей шага блока разбирается', () {
+      final plan = Plan.fromJson(_planJson());
+      final step = plan.steps.single;
+
+      expect(plan.blocks, isEmpty);
+      expect(step.blockId, isNull);
+      expect(step.warnings, isEmpty);
+      expect(step.checklistId, isNull);
+      expect(step.links, isEmpty);
+      expect(step.goToBlock, isNull);
+      expect(step.alternatives, isEmpty);
+    });
+
+    test(
+      'шаг блока: метка, предупреждения, чек-лист, сайты, переход, «или»',
+      () {
+        final step = Plan.fromJson(_planJson(step: blockStep())).steps.single;
+
+        expect(step.blockId, 'koap_5_35_1');
+        expect(step.warnings.single.code, 'lawyer_required');
+        expect(step.checklistId, 'admin_claim_docs');
+        expect(step.links, [StepLink.fsspIpDatabase, StepLink.penaltyCalc]);
+        expect(step.goToBlock, 'uk_157');
+        expect(step.alternatives, hasLength(2));
+        expect(
+          step.alternatives.first,
+          const StepAlternative(
+            title: 'Административный иск',
+            body: '…',
+            documents: ['claim_admin_calc'],
+          ),
+        );
+      },
+    );
+
+    test('blocks: в плане и закрыт с кодом причины', () {
+      final plan = Plan.fromJson({
+        ..._planJson(step: blockStep()),
+        'blocks': [
+          {'block_id': 'search', 'state': 'in_plan', 'reason_code': null},
+          {
+            'block_id': 'koap_5_35_1',
+            'state': 'closed',
+            'reason_code': 'no_grounds',
+          },
+        ],
+      });
+
+      expect(plan.blocks, const [
+        PlanBlock(blockId: 'search', state: BlockState.inPlan),
+        PlanBlock(
+          blockId: 'koap_5_35_1',
+          state: BlockState.closed,
+          reasonCode: 'no_grounds',
+        ),
+      ]);
+    });
+
+    test('«Действий не требуется» — no_action без шагов', () {
+      final plan = Plan.fromJson({
+        ..._planJson(algorithm: 'no_action'),
+        'steps': <Object>[],
+        'documents': <Object>[],
+      });
+
+      expect(plan.algorithm, PlanAlgorithm.noAction);
+      expect(plan.steps, isEmpty);
+    });
+
+    test('незнакомые состояние блока и сайт → unknown (D15)', () {
+      final plan = Plan.fromJson({
+        ..._planJson(
+          step: {
+            ...blockStep(),
+            'links': ['gosuslugi', 'torgi_gov_lots'],
+          },
+        ),
+        'blocks': [
+          {'block_id': 'search', 'state': 'paused', 'reason_code': null},
+        ],
+      });
+
+      expect(plan.blocks.single.state, BlockState.unknown);
+      expect(plan.steps.single.links, [
+        StepLink.unknown,
+        StepLink.torgiGovLots,
+      ]);
+    });
+
+    test('round trip со спецблоками', () {
+      final plan = Plan.fromJson({
+        ..._planJson(step: blockStep()),
+        'blocks': [
+          {
+            'block_id': 'koap_5_35_1',
+            'state': 'closed',
+            'reason_code': 'no_grounds',
+          },
+        ],
+      });
+
+      expect(Plan.fromJson(plan.toJson()), plan);
+      expect(plan.toJson()['blocks'], [
+        {
+          'block_id': 'koap_5_35_1',
+          'state': 'closed',
+          'reason_code': 'no_grounds',
+        },
+      ]);
+    });
+  });
 }

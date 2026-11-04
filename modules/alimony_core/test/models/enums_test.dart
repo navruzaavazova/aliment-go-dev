@@ -132,6 +132,7 @@ void main() {
       expect(Employment.hiddenIncome.wireValue, 'hidden_income');
       expect(HidingSigns.bailiffSaysMissing.wireValue, 'bailiff_says_missing');
       expect(HidingSigns.selfHiding.wireValue, 'self_hiding');
+      expect(HidingSigns.notAppearing.wireValue, 'not_appearing');
       expect(HasProperty.real.wireValue, 'real');
       expect(WorksServed.notAssigned.wireValue, 'not_assigned');
       expect(SpousePropertyKind.land.wireValue, 'land');

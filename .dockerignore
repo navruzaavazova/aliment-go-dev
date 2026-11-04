@@ -1,0 +1,5 @@
+# Контекст сборки mockoon/Dockerfile — корень репозитория (AG-0036): в образ нужны только мок и банк вопросов.
+*
+!mockoon/alimentgo_mock.json
+!mockoon/files
+!question_bank/v2.json

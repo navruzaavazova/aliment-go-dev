@@ -13,6 +13,11 @@ enum HidingSigns {
   /// Скрывается сам.
   @JsonValue('self_hiding')
   selfHiding,
+
+  /// Не приходит в отдел, не привлекается к ответственности — вариант блока
+  /// «Розыск» (D74); S4.6 его не предлагает.
+  @JsonValue('not_appearing')
+  notAppearing,
   @JsonValue('no')
   no,
 

@@ -836,15 +836,16 @@ paths:
     parameters:
       - $ref: '#/components/parameters/CaseId'
     post:
-      x-status: proposed # AG-0011, вариант `answers` — AG-0014; ждёт подтверждения бэкенда
+      x-status: proposed # AG-0011, вариант `answers` — AG-0014, вариант `block_id` — AG-0036; ждёт подтверждения бэкенда
       operationId: createTurn
       tags: [turns]
-      summary: Запустить ход — ситуация или ответы на вопросы (S5, S7)
+      summary: Запустить ход — ситуация, ответы на вопросы или блок (S5, S7)
       description: >
         Ход асинхронный (D11): `202` сразу, результат — поллингом
         `GET /cases/{case_id}/turns/{turn_id}` каждые 2 с (architecture §4).
-        Тело — ровно одно из двух: `message` (S5 — первый ход и «Ситуация изменилась»)
-        или `answers` (S7 — ответы на вопросы последнего `need_info`).
+        Тело — ровно одно из трёх: `message` (S5 — первый ход и «Ситуация изменилась»),
+        `answers` (S7 — ответы на вопросы последнего `need_info`) или `block_id` с `answers`
+        (S7 блока — спецблок из `QuestionBank.blocks`, AG-0036, D74).
         `message` — текст поля S5 и, если отмечены чипсы, их формулировки нумерованным
         списком, склеенные клиентом в одну строку (AG-0011); 40–2200 символов (D49), вне
         границ — `422`. Ход с `message` начинает новый разбор; в `facts` текст не пишется
@@ -861,6 +862,14 @@ paths:
         Пока у дела есть ход в `processing`, новый не запускается — `409 turn_in_progress`.
         Повтор после `failed` или `cancelled` — новый ход с тем же вводом и новым ключом;
         текст уже стёрт (`input.message: null`) — повтор только новым `message` с S5 (D72).
+        Ход блока (`block_id`) — новый разбор без текста ситуации: клиент берёт вопросы блока
+        из банка (`Question.block`, условие `show_if`), отбрасывает отвеченные в `facts` и шлёт
+        от нуля до шести ответов. Ответы мержатся в `facts` и `situation.clarifications`, как
+        у `answers`. `answers: []` — всё уже отвечено (или «Пройти заново» без изменений):
+        модель строит шаги блока сразу или возвращает `need_info` с тем же `block_id`; ответ
+        на такой `need_info` — снова ход с `block_id`, а не `answers`. Модель видит `block_id`
+        и решает по правилам блока (`rules/v1/special_blocks.md`); итог — новая версия плана
+        дела, шаги блока помечены `block_id` (D74). `block_id` вне банка — `422`.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -880,6 +889,20 @@ paths:
                       value: unemployed
                     - question_id: q7_2
                       value: [inaction, formal_replies]
+              block:
+                summary: Ход блока «5.35.1 КоАП» (AG-0036)
+                value:
+                  block_id: koap_5_35_1
+                  answers:
+                    - question_id: q15_1
+                      value: 'yes'
+                    - question_id: q15_2
+                      value: { status: 'no', date: null }
+              blockAllAnswered:
+                summary: Ход блока — всё уже отвечено в `facts`
+                value:
+                  block_id: search
+                  answers: []
       responses:
         '202':
           description: Ход принят, результат — поллингом
@@ -1251,7 +1274,7 @@ paths:
 
   /api/v1/question-bank:
     get:
-      x-status: proposed # AG-0014; ждёт подтверждения бэкенда
+      x-status: proposed # AG-0014, blocks и show_if — AG-0036; ждёт подтверждения бэкенда
       operationId: getQuestionBank
       tags: [reference]
       summary: Банк вопросов с вариантами ответов
@@ -1459,19 +1482,82 @@ components:
           description: "Не меньше `from_year`, не позже текущего года; `null` — по сегодня."
       additionalProperties: false
     FollowUpAnswer:
+      description: >
+        Ответ «да / нет / не знаю» с раскрытием под вариантом `QuestionFollowUp.on_value`
+        (AG-0027, D66). Форма — по виду раскрытия, ровно один ключ кроме `status`:
+        `period` — `year_period` (`YearPeriod`) и `month_period` (`MonthPeriod`); `date` —
+        дата; `text` — свободный текст (AG-0036, D74). Раскрытие не `null` только при
+        `status` = `on_value`; поле необязательное внутри раскрытия — `null` и при нём.
+        Поле `facts` с этим объектом заполнено, когда `status` не `null` (architecture §7.7).
+      oneOf:
+        - type: object
+          required: [status, period]
+          properties:
+            status: { type: string, enum: ['yes', 'no', unknown] }
+            period:
+              oneOf:
+                - $ref: '#/components/schemas/YearPeriod'
+                - $ref: '#/components/schemas/MonthPeriod'
+                - type: 'null'
+          additionalProperties: false
+        - type: object
+          required: [status, date]
+          properties:
+            status: { type: string, enum: ['yes', 'no', unknown] }
+            date: { type: [string, 'null'], format: date }
+          additionalProperties: false
+        - type: object
+          required: [status, text]
+          properties:
+            status: { type: string, enum: ['yes', 'no', unknown] }
+            text:
+              type: [string, 'null']
+              maxLength: 300
+              x-pii: true
+              description: Свободный текст — может содержать ПДн, ⏳ Q22.
+          additionalProperties: false
+    MultiFollowUpAnswer:
       type: object
       description: >
-        Ответ «да / нет / не знаю» с раскрытием периода под «да» (AG-0027, D66). `period` не `null`
-        только при `status` = `yes`. Поле `facts` с этим объектом заполнено, когда `status` не `null`
-        (architecture §7.7).
-      required: [status, period]
+        Ответ `multi` с раскрытием `text` под вариантом `on_value` — «Другое (свободный текст)»
+        (AG-0036, D74). `values` — как обычный ответ `multi`; `text` не `null` только при
+        `on_value` в `values`. **ПДн:** `text` — свободный текст (⏳ Q22): в
+        `situation.clarifications` и в модель не уходит, только в поле `facts` вопроса.
+      required: [values, text]
       properties:
-        status: { type: string, enum: ['yes', 'no', unknown] }
-        period:
-          oneOf:
-            - $ref: '#/components/schemas/YearPeriod'
-            - type: 'null'
+        values:
+          type: array
+          items:
+            type: string
+        text:
+          type: [string, 'null']
+          maxLength: 300
+          x-pii: true
       additionalProperties: false
+    MonthPeriod:
+      type: object
+      description: >
+        Период «месяц и год» — раскрытие `month_period`: неустойка считается помесячно
+        (AG-0036, D74). Ключи — не `from`/`to` и не `from_year`/`to_year`: иначе `oneOf`
+        совпал бы с `Period` или `YearPeriod` (урок D66). «По сегодня» — `to_month: null`.
+      required: [from_month, to_month]
+      properties:
+        from_month:
+          type: string
+          pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+          example: '2023-03'
+          description: "`ГГГГ-ММ`, не позже текущего месяца."
+        to_month:
+          type: [string, 'null']
+          pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+          description: "Не раньше `from_month`, не позже текущего месяца; `null` — по сегодня."
+      additionalProperties: false
+    BailiffReaction:
+      type: [string, 'null']
+      description: >
+        «Что сделал пристав?» по заявлению взыскателя — вопросы блоков «Выдел доли», «Оспаривание
+        сделки», «Земельный участок» (AG-0036, D74). `arrested_no_claim` — только «Выдел доли».
+      enum: [nothing, refused, arrested_no_claim, claim_filed, null]
     Period:
       type: object
       description: >
@@ -2092,14 +2178,14 @@ components:
                   x-pii: true
                   description: Свободный текст — может содержать ПДн, ⏳ Q22.
             penalty_claimed:
-              type: object
-              properties:
-                status: { type: [string, 'null'], enum: ['yes', 'no', planned, null], x-pii: false }
-                period:
-                  oneOf:
-                    - $ref: '#/components/schemas/Period'
-                    - type: 'null'
-                  x-pii: false
+              x-pii: false
+              description: >
+                Взыскивали ли неустойку и за какой период — q14_2 блока «Неустойка», `FollowUpAnswer`
+                с `month_period` (AG-0036, D74). До AG-0036 — набросок `{status: yes|no|planned,
+                period: Period}`, которого никто не писал.
+              oneOf:
+                - $ref: '#/components/schemas/FollowUpAnswer'
+                - type: 'null'
         property:
           type: array
           x-pii: false
@@ -2203,8 +2289,12 @@ components:
             wanted: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
             hiding_signs:
               type: [string, 'null']
-              enum: [bailiff_says_missing, self_hiding, 'no', unknown, null]
+              enum: [bailiff_says_missing, self_hiding, not_appearing, 'no', unknown, null]
               x-pii: false
+              description: >
+                Признаки, что скрывается — S4.6 и q4_2 блока «Розыск». `not_appearing` — «не приходит
+                в отдел, не привлекается к ответственности», вариант блока (AG-0036, D74); S4.6 его
+                не предлагает.
         payments:
           type: object
           properties:
@@ -2339,6 +2429,152 @@ components:
                   Суть ответа своими словами — при `response_essence = other`, а также при
                   `response` `certificate` и `notice` (списка сути у них нет, D67), иначе `null`;
                   пустой текст допустим. В модель не уходит (AG-0026, D65, Q22).
+        blocks:
+          type: object
+          x-pii: false
+          description: >
+            Ответы на вопросы спецблоков (AG-0036, D74) — ветка на блок, ключ — `QuestionBank.blocks[].id`.
+            Пишет ход (`answers` или `block_id`) по `field` вопроса; анкета их не касается, модель
+            ядра их не разбирает. Вопросы, совпавшие с анкетой по тексту и вариантам, пишут в
+            прежние поля (`debtor_profile.wanted`, `debtor_profile.hiding_signs`,
+            `liability.administrative`, `liability.administrative.works_served`,
+            `liability.penalty_claimed`), здесь их нет. Значения enum — предложение фронта,
+            подписи — клиента 🔒. ПДн — только свободный текст `debt_calc.errors` (⏳ Q22).
+          properties:
+            arrest_sale:
+              type: object
+              description: Блок «Арест и реализация», q12_1…q12_4.
+              properties:
+                property_kinds:
+                  type: [array, 'null']
+                  x-pii: false
+                  items: { type: string, enum: [car, real_estate, land] }
+                has_details: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                auction_stage:
+                  type: [string, 'null']
+                  enum: [first_running, first_failed, repeat_running, repeat_failed, unknown, null]
+                  x-pii: false
+                keep_offer_received: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            debt_calc:
+              type: object
+              description: Блок «Расчёт задолженности», q13_1…q13_3.
+              properties:
+                agreement:
+                  type: [string, 'null']
+                  enum: [wrong, correct, unknown, null]
+                  x-pii: false
+                errors:
+                  x-pii: true
+                  description: >
+                    `MultiFollowUpAnswer`: `values` — из `debt_cut`, `fake_payments`,
+                    `fixed_not_indexed`, `arithmetic`, `income_understated`, `hidden_income`,
+                    `other`; `text` — «Другое», свободный текст (⏳ Q22). В модель уходит только
+                    `values` (architecture §7.3).
+                  oneOf:
+                    - $ref: '#/components/schemas/MultiFollowUpAnswer'
+                    - type: 'null'
+                moved_region: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            penalty:
+              type: object
+              description: Блок «Неустойка», q14_1; q14_2 — `liability.penalty_claimed`.
+              properties:
+                has_monthly_calc: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            koap_5_35_1:
+              type: object
+              description: Блок «5.35.1 КоАП», q15_1, q15_2.
+              properties:
+                unpaid_3_months: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                liable_last_year:
+                  x-pii: false
+                  description: "`FollowUpAnswer` с `date` — дата постановления под «Да»."
+                  oneOf:
+                    - $ref: '#/components/schemas/FollowUpAnswer'
+                    - type: 'null'
+            uk_157:
+              type: object
+              description: Блок «157 УК», q16_2, q16_3; q16_1 — `liability.administrative`.
+              properties:
+                within_year: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                unpaid_after: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            punishment_control:
+              type: object
+              description: Блок «Контроль административного наказания», q17_1, q17_3; q17_2 — `liability.administrative.works_served`.
+              properties:
+                works_assigned: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                evading: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            tds_change:
+              type: object
+              description: Блок «Изменение формы на ТДС», q18_1…q18_3.
+              properties:
+                reason:
+                  type: [string, 'null']
+                  enum: [mrot_job, unemployed, self_employed, null]
+                  x-pii: false
+                goal:
+                  type: [string, 'null']
+                  enum: [fixed, share_not_below_fixed, unknown, null]
+                  x-pii: false
+                has_evidence: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+            spouse_share:
+              type: object
+              description: Блок «Выдел доли», q19_1…q19_5.
+              properties:
+                property_kind:
+                  type: [string, 'null']
+                  enum: [real_estate, car, both, null]
+                  x-pii: false
+                has_details: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                acquired:
+                  type: [string, 'null']
+                  enum: [during_marriage, before_marriage, after_divorce, unknown, null]
+                  x-pii: false
+                applied: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                bailiff_reaction:
+                  $ref: '#/components/schemas/BailiffReaction'
+                  x-pii: false
+            deal_challenge:
+              type: object
+              description: Блок «Оспаривание сделки», q20_1…q20_5.
+              properties:
+                deal_kind:
+                  type: [string, 'null']
+                  enum: [sold, gifted, marriage_contract, null]
+                  x-pii: false
+                owner_now:
+                  type: [string, 'null']
+                  enum: [spouse, relative, partner, stranger, null]
+                  x-pii: false
+                learned:
+                  type: [string, 'null']
+                  enum: [recent, long_ago, null]
+                  x-pii: false
+                  description: "`recent` — менее 3 лет назад, `long_ago` — более."
+                applied: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                bailiff_reaction:
+                  $ref: '#/components/schemas/BailiffReaction'
+                  x-pii: false
+            land_plot:
+              type: object
+              description: Блок «Земельный участок», q21_1…q21_4.
+              properties:
+                has_details: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                registration_ban: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                applied: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                bailiff_reaction:
+                  $ref: '#/components/schemas/BailiffReaction'
+                  x-pii: false
+            admin_claim:
+              type: object
+              description: Блок «Административный иск», q22_1, q22_2.
+              properties:
+                violation:
+                  type: [string, 'null']
+                  enum: [bailiff_inaction, unlawful_order, head_inaction, null]
+                  x-pii: false
+                appeal_levels:
+                  type: [string, 'null']
+                  enum: [all_levels, osp_ufssp, osp_only, none, null]
+                  x-pii: false
         situation:
           type: object
           description: >
@@ -2369,9 +2605,10 @@ components:
     # --- Ход (architecture §7.5, D11) ------------------------------------------
     TurnRequest:
       description: >
-        Ввод хода — ровно одно из двух (переезжает в contract/turn_request).
+        Ввод хода — ровно одно из трёх (переезжает в contract/turn_request).
         `message` — ситуация своими словами; `answers` — ответы на вопросы последнего
-        `need_info`, не больше 4 (D8).
+        `need_info`, не больше 4 (D8); `block_id` + `answers` — ход спецблока, от 0 до 6
+        ответов на вопросы этого блока (AG-0036, D74).
       oneOf:
         - type: object
           required: [message]
@@ -2397,6 +2634,33 @@ components:
               items:
                 $ref: '#/components/schemas/Answer'
           additionalProperties: false
+        - type: object
+          required: [block_id, answers]
+          properties:
+            block_id:
+              $ref: '#/components/schemas/BlockId'
+            answers:
+              type: array
+              minItems: 0
+              maxItems: 6
+              description: >
+                Ответы только на вопросы блока (`Question.block` = `block_id`), не отвеченные
+                в `facts`: отвечен — только значением поля из `options[].value` этого вопроса
+                (у объекта — `status`, у массива — каждый элемент), иначе задаётся и ответ
+                перезаписывает поле (architecture §7.4). Вопрос, скрытый условием `show_if`, не
+                отвечается; `show_if` — по ответу этого хода, для отброшенного целевого вопроса —
+                по `facts`. Пусто — всё
+                отвечено. Шесть — запас: в блоках клиента до пяти вопросов (D74).
+              items:
+                $ref: '#/components/schemas/Answer'
+          additionalProperties: false
+    BlockId:
+      type: string
+      description: >
+        Id спецблока — `QuestionBank.blocks[].id`, латиница `snake_case` (AG-0036, D74).
+        Незнакомый клиенту id (банк в кэше старше плана) — блок не показывается.
+      pattern: '^[a-z][a-z0-9_]*$'
+      example: koap_5_35_1
     Answer:
       type: object
       required: [question_id, value]
@@ -2412,8 +2676,10 @@ components:
         число; `date` — дата ISO 8601; `period` — `Period`; `fields` — объект по
         `Question.fields[].key` со значениями `string | null`, «Не знаю» — `null` целиком;
         `single` с `follow_up` — `FollowUpAnswer`, «Не знаю» — `{status: unknown, period: null}`
-        (AG-0027, D66). У `multi` исключающий вариант (`QuestionOption.exclusive`) в массив не
-        попадает: «Ничего из этого» — `[]`. **ПДн:** у `fields` значения — ПДн (`x-pii: true`,
+        (AG-0027, D66); `single` с раскрытием `date`, `text`, `month_period` — `FollowUpAnswer`
+        той же формы с ключом `date`, `text` или `period` (AG-0036, D74); `multi` с раскрытием
+        `text` («Другое») — `MultiFollowUpAnswer`. У `multi` исключающий вариант
+        (`QuestionOption.exclusive`) в массив не попадает: «Ничего из этого» — `[]`. **ПДн:** у `fields` значения — ПДн (`x-pii: true`,
         работодатель): бэкенд пишет их только в поле `facts` вопроса, в `situation.clarifications`
         — без значения, в логи и в модель не отдаёт (architecture §7.3). В `Turn.input` ответ
         хранится как есть — это ПДн, хранение и логи ⏳ Q59. У остальных форм ПДн нет.
@@ -2433,6 +2699,7 @@ components:
             type: string
         - $ref: '#/components/schemas/Period'
         - $ref: '#/components/schemas/FollowUpAnswer'
+        - $ref: '#/components/schemas/MultiFollowUpAnswer'
         - type: object
           description: >
             Ответ `fields` — ключи из `Question.fields[].key`. Ключи `status`, `period`, `from`,
@@ -2730,12 +2997,23 @@ components:
         questions:
           type: array
           minItems: 1
-          maxItems: 4
-          description: Id вопросов банка; текст и варианты — `/question-bank`.
+          maxItems: 6
+          description: >
+            Id вопросов банка; текст и варианты — `/question-bank`. Без `block_id` — не больше
+            четырёх (D8), с `block_id` — только вопросы этого блока, не больше шести (AG-0036).
           items:
             $ref: '#/components/schemas/QuestionId'
         reason:
           type: string
+        block_id:
+          description: >
+            Вопросы спецблока — S7 в шапке пишет «{Блок} · вопросы» вместо «Уточнение N из 3»;
+            ответ на них — ход с `block_id` (AG-0036, D74). Нет ключа или `null` — обычный раунд.
+            Модель ставит его сама, когда включает блок по правилам, или повторяет `block_id`
+            хода блока; из банка — проверяет валидатор (architecture §7.7).
+          oneOf:
+            - $ref: '#/components/schemas/BlockId'
+            - type: 'null'
     ReadyResult:
       type: object
       required: [status, plan, gist]
@@ -2767,13 +3045,19 @@ components:
       type: object
       description: >
         План в том виде, в каком его возвращает модель, после валидации (architecture §7.7).
-        Свободный текст модели — только `summary`, `steps[].body`, `assumptions[]`,
-        `warnings[].text` (D6).
+        Свободный текст модели — только `summary`, `steps[].title`, `steps[].body`,
+        `steps[].alternatives[].title` и `.body`, `assumptions[]`, `warnings[].text`
+        и `steps[].warnings[].text` (D6, D74).
       required: [algorithm, summary, assumptions, warnings, steps, documents]
       properties:
         algorithm:
           type: string
-          enum: [base, not_opened, closed_with_debt, hidden_income, search, reopen]
+          enum: [base, not_opened, closed_with_debt, hidden_income, search, reopen, no_action]
+          description: >
+            `no_action` — «Действий не требуется»: план дела закрыт целиком («Окончено» →
+            «Фактическое исполнение»), это не `stop` (AG-0036, D74). `no_action` ⇔ `steps: []` —
+            проверяет валидатор; суть — в `summary`, S8 показывает её без шагов с «Ситуация
+            изменилась». Обычная версия плана, видна в S10.
         summary:
           type: string
         assumptions:
@@ -2791,17 +3075,51 @@ components:
             $ref: '#/components/schemas/PlanStep'
         documents:
           type: array
-          description: Дедуплицированный список для экрана документов; привязка к шагам — `steps[].documents`.
+          description: >
+            Дедуплицированный список для экрана документов; привязка к шагам — `steps[].documents`
+            и `steps[].alternatives[].documents`.
           items:
             $ref: '#/components/schemas/PlanDocument'
+        blocks:
+          type: array
+          description: >
+            Спецблоки, которых коснулся план (AG-0036, D74): `in_plan` — у блока есть шаги
+            (`steps[].block_id`), `closed` — блок закрыт по ответам, шагов у него нет. Блока банка
+            здесь нет — «не начат». Каждый `block_id` — не больше одного раза. Нет ключа —
+            пусто: старые версии плана. Список целиком — в каждой версии: блок, которого
+            не коснулся ход, бэкенд переносит из прошлой версии (⏳ Q69).
+          items:
+            $ref: '#/components/schemas/PlanBlock'
+    PlanBlock:
+      type: object
+      required: [block_id, state, reason_code]
+      properties:
+        block_id:
+          $ref: '#/components/schemas/BlockId'
+        state:
+          type: string
+          enum: [in_plan, closed]
+          description: >
+            Незнакомое значение клиент читает как `unknown` и показывает блок «не начат» (D15).
+        reason_code:
+          type: [string, 'null']
+          description: >
+            Только при `closed`: код из `QuestionBank.blocks[].closed_reasons` этого блока —
+            причину на S8 пишет текст клиента из банка, а не модель (запрет 3). Код вне банка
+            отбрасывает валидатор; при `in_plan` — `null`.
+          example: no_grounds
     PlanWarning:
       type: object
       required: [code, text]
       properties:
         code:
           type: string
-          description: Из перечня кодов (architecture §7.7 п. 2).
-          examples: [no_gosuslugi, lawyer_recommended]
+          description: >
+            Из перечня кодов (architecture §7.7 п. 2). У предупреждений шага
+            (`steps[].warnings`) — `lawyer_required` (плашка «Нужна помощь юриста» у искового
+            шага) и `state_fee` (госпошлина), AG-0036, D74. Код строкой: незнакомый клиент
+            показывает нейтрально по `text`.
+          examples: [no_gosuslugi, lawyer_recommended, lawyer_required, state_fee]
         text:
           type: string
     PlanStep:
@@ -2844,6 +3162,79 @@ components:
         howto_id:
           type: [string, 'null']
           description: Зарезервировано под методичку «Как подать» — основной проект.
+        block_id:
+          description: >
+            Шаг спецблока — метка с названием блока на S8; у базовых шагов `null` (AG-0036, D74).
+            Из банка и из `blocks[]` плана со `state: in_plan` — проверяет валидатор. Нет ключа —
+            `null`: старые версии плана. Шаги блока вливаются в общий список `steps` по `n`.
+          oneOf:
+            - $ref: '#/components/schemas/BlockId'
+            - type: 'null'
+        warnings:
+          type: array
+          description: >
+            Предупреждения внутри шага — коды `lawyer_required`, `state_fee` (AG-0036, D74).
+            Нет ключа — пусто.
+          items:
+            $ref: '#/components/schemas/PlanWarning'
+        checklist_id:
+          type: [string, 'null']
+          description: >
+            Чек-лист только для чтения — id из `QuestionBank.blocks[].checklists` блока шага
+            (`block_id`); пункты — тексты клиента из банка, модель их не пишет (AG-0036, D74).
+            Вне банка — отбрасывает валидатор.
+          example: deal_evidence
+        links:
+          type: array
+          maxItems: 2
+          description: >
+            Сайты для инструкции шага — «Открыть сайт», не больше двух. Только id: адреса
+            зашиты в приложении (`PlanLinks`, как `IntakeLinks` и `DocumentLinks`). Незнакомый
+            id клиент пропускает (AG-0036, D74). Нет ключа — пусто.
+          items:
+            $ref: '#/components/schemas/StepLink'
+        go_to_block:
+          description: >
+            Шаг перехода «Перейти к блоку …» — S7 вопросов этого блока, ход с `block_id`
+            (157 УК → 5.35.1, «Расчёт верный» → «Неустойка»). Из банка — проверяет валидатор;
+            незнакомый клиенту — шаг без кнопки (AG-0036, D74).
+          oneOf:
+            - $ref: '#/components/schemas/BlockId'
+            - type: 'null'
+        alternatives:
+          type: array
+          maxItems: 2
+          description: >
+            Выбор пути — один шаг с двумя вариантами «или» («Административный иск ИЛИ иск
+            об определении задолженности»). Пусто — шаг без выбора; иначе ровно два — проверяет
+            валидатор. Документы вариантов тоже в `documents` плана (AG-0036, D74). Нет ключа —
+            пусто.
+          items:
+            $ref: '#/components/schemas/StepAlternative'
+    StepAlternative:
+      type: object
+      required: [title, body, documents]
+      description: Вариант «или» внутри шага — свободный текст модели той же категории, что `steps[].title` / `body` (D6, D74).
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+          maxLength: 600
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateId'
+    StepLink:
+      type: string
+      description: >
+        Сайт инструкции шага (AG-0036, D74). Адреса — у приложения (`PlanLinks`), список —
+        из правил клиента (`rules/v1/special_blocks.md`): `fssp_osp_search` — поиск ОСП на сайте
+        ФССП; `fssp_ip_database` — банк данных исполнительных производств; `rosim_regional` —
+        сайты ТУ Росимущества; `torgi_gov_lots` — реестр лотов torgi.gov.ru;
+        `alimony_indexation_calc` — калькулятор индексации твёрдой суммы; `rosstat_salaries` —
+        таблица Росстата по СЗП; `penalty_calc` — калькулятор неустойки.
+      enum: [fssp_osp_search, fssp_ip_database, rosim_regional, torgi_gov_lots, alimony_indexation_calc, rosstat_salaries, penalty_calc]
     StepCondition:
       type: object
       required: [text]
@@ -3142,6 +3533,10 @@ components:
         block:
           type: string
           example: debtor
+          description: >
+            Группа вопроса. Для вопросов спецблока — id блока из `blocks[]` банка: по нему S7
+            блока собирает вопросы (AG-0036, D74). Остальные значения — группы базового банка
+            (`debt`, `debtor`, `bailiff`…), в `blocks[]` их нет.
         text:
           type: string
         type:
@@ -3165,10 +3560,21 @@ components:
         follow_up:
           description: >
             Раскрытие под вариантом `single` (AG-0027): при выборе `on_value` под ним появляется
-            поле вида `type`, ответ — `FollowUpAnswer`. Незнакомый `type` — вопрос без ввода
+            поле вида `type`, ответ — `FollowUpAnswer`. У `multi` — только вид `text` («Другое»),
+            ответ — `MultiFollowUpAnswer` (AG-0036, D74). Незнакомый `type` — вопрос без ввода
             с единственным «Не знаю», ответ `null` (ревью AG-0027).
           oneOf:
             - $ref: '#/components/schemas/QuestionFollowUp'
+            - type: 'null'
+        show_if:
+          description: >
+            Условие показа внутри блока — «(Показывать, если …)» клиента (AG-0036, D74): вопрос
+            виден, когда ответ на `question_id` — один из `values` (у `multi` — среди отмеченных).
+            Условие не выполнено или вопрос `question_id` скрыт сам — вопрос не показывается и
+            не отвечается. Решает клиент на S7 блока; модели — подсказка, как `ask_when`.
+            Нет ключа или `null` — показывается всегда.
+          oneOf:
+            - $ref: '#/components/schemas/QuestionShowIf'
             - type: 'null'
         field:
           type: string
@@ -3217,18 +3623,94 @@ components:
           example: 'yes'
         type:
           type: string
-          enum: [year_period]
+          enum: [year_period, date, text, month_period]
+          description: >
+            `year_period` — годы (AG-0027); `date` — одна дата («Да (укажите дату)»), `text` —
+            свободный текст до `max_length` («Другое»), `month_period` — месяц и год
+            (`MonthPeriod`) — AG-0036, D74.
+        label:
+          type: [string, 'null']
+          description: >
+            Подпись поля раскрытия — «Дата постановления», «Период» (наш текст, ⏳ Q72). `null` —
+            подпись по умолчанию из приложения.
+        max_length:
+          type: [integer, 'null']
+          minimum: 1
+          description: Только у `text`; `null` — 300.
+    QuestionShowIf:
+      type: object
+      required: [question_id, values]
+      properties:
+        question_id:
+          $ref: '#/components/schemas/QuestionId'
+        values:
+          type: array
+          minItems: 1
+          items:
+            type: string
+          description: "`value` вариантов вопроса `question_id`; подходит любой."
+      additionalProperties: false
     QuestionBank:
       type: object
       required: [version, questions]
       properties:
         version:
           type: string
-          example: v1
+          example: v2
         questions:
           type: array
           items:
             $ref: '#/components/schemas/Question'
+        blocks:
+          type: array
+          description: >
+            Справочник спецблоков (AG-0036, D74) — список «Что ещё можно сделать» на S8 и шапка
+            S7 блока. Версия и кэш — общие с банком, отдельного эндпоинта нет. Нет ключа — пусто:
+            старый кэш.
+          items:
+            $ref: '#/components/schemas/QuestionBlock'
+    QuestionBlock:
+      type: object
+      required: [id, title, hint, order, closed_reasons, checklists]
+      properties:
+        id:
+          $ref: '#/components/schemas/BlockId'
+        title:
+          type: string
+          description: Название блока — строка списка на S8, метка шага, шапка S7 «{title} · вопросы».
+          example: 5.35.1 КоАП
+        hint:
+          type: string
+          description: Пояснение строки «не начат» — наш текст, ⏳ Q72.
+          example: Привлечь должника к административной ответственности
+        order:
+          type: integer
+          minimum: 1
+          description: Порядок блоков у клиента; на S8 строки сортируются по состоянию, затем по `order`.
+        closed_reasons:
+          type: array
+          description: >
+            Причины закрытия блока — коды для `Plan.blocks[].reason_code` и текст строки «закрыт»
+            на S8. Текст — клиента 🔒 (без «Блок закрыт»).
+          items:
+            type: object
+            required: [code, text]
+            properties:
+              code: { type: string, pattern: '^[a-z][a-z0-9_]*$', example: no_grounds }
+              text: { type: string }
+        checklists:
+          type: array
+          description: Чек-листы шагов блока — `PlanStep.checklist_id`; пункты — клиента 🔒.
+          items:
+            type: object
+            required: [id, items]
+            properties:
+              id: { type: string, pattern: '^[a-z][a-z0-9_]*$', example: deal_evidence }
+              items:
+                type: array
+                minItems: 1
+                items:
+                  type: string
 
   responses:
     Unauthorized:
