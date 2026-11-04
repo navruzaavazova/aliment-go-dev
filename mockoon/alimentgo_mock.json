@@ -1855,7 +1855,7 @@
     {
       "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20a001",
       "type": "http",
-      "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress, «invalid» — 422. Сценарии S6 (AG-0013) выбираются словом в `message`: need_info, stop, failed, slow, gone, race; без слова — mock-ready. turn_id сценария ведёт на свой роут GET ниже. Ход с answers (AG-0014): ответы на раунд 1 — mock-need-info-2, на раунд 2 — «Ход принят» (mock-ready). Группа 2 (AG-0027, D66): «group2» в message — mock-need-info-g2 (поля, раскрытие, «Ничего из этого»), ответы на него — mock-need-info-g2-2 (вид пенсии, аренда, имущество в другом регионе), ответы на раунд 2 — mock-ready. AG-0031: case_id «race-409» — 409 case_archived (Д-112).",
+      "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress, «invalid» — 422. Сценарии S6 (AG-0013) выбираются словом в `message`: need_info, stop, failed, slow, gone, race; без слова — mock-ready. turn_id сценария ведёт на свой роут GET ниже. Ход с answers (AG-0014): ответы на раунд 1 — mock-need-info-2, на раунд 2 — «Ход принят» (mock-ready). Группа 2 (AG-0027, D66): «group2» в message — mock-need-info-g2 (поля, раскрытие, «Ничего из этого»), ответы на него — mock-need-info-g2-2 (вид пенсии, аренда, имущество в другом регионе), ответы на раунд 2 — mock-ready. AG-0031: case_id «race-409» — 409 case_archived (Д-112). AG-0036 (D74): ход блока по block_id — koap_5_35_1 (Э2; с answers: [] — need_info с block_id), uk_157 (Э2), arrest_sale (Э3), debt_calc, admin_claim, search (закрыт), остальные — шаг-заглушка, вне банка — 422; message «no_action» — «Действий не требуется».",
       "method": "post",
       "endpoint": "api/v1/cases/:case_id/turns",
       "responses": [
@@ -1929,6 +1929,283 @@
               "target": "body",
               "modifier": "message",
               "value": "invalid",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "ed97d461-b5ab-4519-9471-370c07c438aa",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-need-info\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока: block_id «koap_5_35_1» и answers: [] → need_info с block_id (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "koap_5_35_1",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "answers",
+              "value": "",
+              "invert": false,
+              "operator": "empty_array"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "0e9e1287-6710-44d4-a5b5-96a0d9060a54",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-koap\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока: block_id «koap_5_35_1» → Э2, шаги 5.35.1 КоАП (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "koap_5_35_1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "24d4edf0-39c7-4046-8e15-668a68e8a192",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-uk157\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока: block_id «uk_157» → Э2, шаги 157 УК с «или» (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "uk_157",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "b67ca78f-e86d-41af-a07c-747d99cfc6c6",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-arrest\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока: block_id «arrest_sale» → Э3, арест и реализация (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "arrest_sale",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "d934458a-5709-4de1-84f1-6c631830ed11",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-debt-calc\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока: block_id «debt_calc» → чек-лист, сайты, «или», юрист (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "debt_calc",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "4f761e7e-8b9c-4068-9941-6a804f69a2b6",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-admin-claim\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока: block_id «admin_claim» → госпошлина и юрист (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "admin_claim",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "29cc84eb-726d-4d11-b28d-41be7e21efef",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-search-closed\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока: block_id «search» → блок закрыт, not_hiding (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "search",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "fc5f63d8-d3eb-44bf-9ade-afd04edfdfd2",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-any-{{body 'block_id'}}\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока: остальные block_id банка → шаг-заглушка (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "^(penalty|punishment_control|tds_change|spouse_share|deal_challenge|land_plot)$",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "75877720-16cd-42ad-a1e4-c75b896a59f1",
+          "body": "{\n  \"detail\": [\n    {\n      \"loc\": [\n        \"body\",\n        \"block_id\"\n      ],\n      \"msg\": \"Unknown block_id\",\n      \"type\": \"value_error\"\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 422,
+          "label": "validation_error — block_id вне банка (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": ".+",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "e826088c-5e42-4f23-bea5-25037b9dfd99",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-no-action\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Сценарий S8: message содержит «no_action» — «Действий не требуется», no_action без шагов (AG-0036)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "message",
+              "value": "no_action",
               "invert": false,
               "operator": "regex"
             }
@@ -3680,19 +3957,19 @@
     {
       "uuid": "3b20024c-03f4-49fa-93c7-8386e6815faf",
       "type": "http",
-      "documentation": "Банк вопросов (AG-0014, proposed): блоки architecture §7.4, все семь типов. Формулировки — наши заглушки, не банк клиента 🔒. Экран «не удалось показать вопросы» на S7 — флажок «по умолчанию» на запасном 500; после первой загрузки банк в кэше приложения — ошибка видна после очистки данных или при новом id в ответе хода. AG-0028 (D67): версия `mock-3` — у q5_13 нет вариантов «долг < 10 тыс.» и «не управляет ТС» (ответ клиента 3.4).",
+      "documentation": "Банк вопросов (AG-0014, proposed) — файл `question_bank/v2.json` (AG-0036, D74): базовые вопросы (заглушки, не банк клиента 🔒) и вопросы спецблоков клиента со справочником `blocks`. Экран «не удалось показать вопросы» на S7 — флажок «по умолчанию» на запасном 500; после первой загрузки банк в кэше приложения — ошибка видна после очистки данных или при новом id в ответе хода.",
       "method": "get",
       "endpoint": "api/v1/question-bank",
       "responses": [
         {
           "uuid": "3858190e-390e-45f9-a2b9-cd95b9cacb87",
-          "body": "{\n  \"version\": \"mock-3\",\n  \"questions\": [\n    {\n      \"id\": \"q3_1\",\n      \"block\": \"debt\",\n      \"text\": \"Какой сейчас долг по алиментам?\",\n      \"type\": \"number\",\n      \"options\": [],\n      \"field\": \"debt.amount\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q3_2\",\n      \"block\": \"debt\",\n      \"text\": \"Когда возбудили производство?\",\n      \"type\": \"date\",\n      \"options\": [],\n      \"field\": \"enforcement.opened_at\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q3_3\",\n      \"block\": \"debt\",\n      \"text\": \"В каком регионе ведётся производство?\",\n      \"type\": \"region\",\n      \"options\": [],\n      \"field\": \"enforcement.region\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q3_5\",\n      \"block\": \"debt\",\n      \"text\": \"За какой период накопился долг?\",\n      \"type\": \"period\",\n      \"options\": [],\n      \"field\": \"debt.period\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q5_1\",\n      \"block\": \"debtor\",\n      \"text\": \"Чем занимается должник?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"official\",\n          \"label\": \"Работает официально\"\n        },\n        {\n          \"value\": \"unofficial\",\n          \"label\": \"Работает неофициально\"\n        },\n        {\n          \"value\": \"pension\",\n          \"label\": \"Получает пенсию\"\n        },\n        {\n          \"value\": \"disabled\",\n          \"label\": \"Получает пособие по инвалидности\"\n        },\n        {\n          \"value\": \"unemployed\",\n          \"label\": \"Не работает\"\n        },\n        {\n          \"value\": \"hidden_income\",\n          \"label\": \"Скрывает доходы\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"field\": \"debtor_profile.employment\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q5_6\",\n      \"block\": \"debtor\",\n      \"text\": \"Ездит ли должник на автомобиле?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"yes\",\n          \"label\": \"Да\"\n        },\n        {\n          \"value\": \"no\",\n          \"label\": \"Нет\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"field\": \"debtor_profile.drives_car\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q5_7\",\n      \"block\": \"debtor\",\n      \"text\": \"Работодатель — название, адрес\",\n      \"type\": \"fields\",\n      \"options\": [],\n      \"fields\": [\n        {\n          \"key\": \"name\",\n          \"label\": \"Название\",\n          \"required\": true\n        },\n        {\n          \"key\": \"address\",\n          \"label\": \"Адрес\",\n          \"required\": false\n        }\n      ],\n      \"follow_up\": null,\n      \"field\": \"debtor.employer\",\n      \"ask_when\": \"if:debtor_profile.employment in [official, official_and_pension]\"\n    },\n    {\n      \"id\": \"q5_8\",\n      \"block\": \"debtor\",\n      \"text\": \"Вид пенсии\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"old_age\",\n          \"label\": \"По старости\"\n        },\n        {\n          \"value\": \"disability\",\n          \"label\": \"По инвалидности\"\n        },\n        {\n          \"value\": \"military\",\n          \"label\": \"Военная\"\n        }\n      ],\n      \"field\": \"debtor_profile.pension_kind\",\n      \"ask_when\": \"if:debtor_profile.employment in [pension, official_and_pension]\"\n    },\n    {\n      \"id\": \"q5_9\",\n      \"block\": \"debtor\",\n      \"text\": \"Уходил ли должник на больничный?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"yes\",\n          \"label\": \"Да\"\n        },\n        {\n          \"value\": \"no\",\n          \"label\": \"Нет\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"follow_up\": {\n        \"on_value\": \"yes\",\n        \"type\": \"year_period\"\n      },\n      \"field\": \"debtor_profile.sick_leave\",\n      \"ask_when\": \"if:debtor_profile.employment in [official, official_and_pension]\"\n    },\n    {\n      \"id\": \"q5_10\",\n      \"block\": \"debtor\",\n      \"text\": \"Получал ли должник налоговые вычеты?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"yes\",\n          \"label\": \"Да\"\n        },\n        {\n          \"value\": \"no\",\n          \"label\": \"Нет\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"follow_up\": {\n        \"on_value\": \"yes\",\n        \"type\": \"year_period\"\n      },\n      \"field\": \"debtor_profile.tax_deductions\",\n      \"ask_when\": \"if:debtor_profile.employment in [official, official_and_pension] or debtor_profile.is_entrepreneur==ip\"\n    },\n    {\n      \"id\": \"q5_11\",\n      \"block\": \"debtor\",\n      \"text\": \"Сдаёт ли должник имущество в аренду?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"yes\",\n          \"label\": \"Да\"\n        },\n        {\n          \"value\": \"no\",\n          \"label\": \"Нет\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"field\": \"debtor_profile.rents_out\",\n      \"ask_when\": \"if:debtor_profile.has_property!=no\"\n    },\n    {\n      \"id\": \"q5_12\",\n      \"block\": \"debtor\",\n      \"text\": \"Есть ли у должника имущество в другом регионе?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"yes\",\n          \"label\": \"Да\"\n        },\n        {\n          \"value\": \"no\",\n          \"label\": \"Нет\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"field\": \"debtor_profile.property_other_region\",\n      \"ask_when\": \"if:debtor_profile.has_property!=no\"\n    },\n    {\n      \"id\": \"q5_13\",\n      \"block\": \"debtor\",\n      \"text\": \"Что из этого относится к должнику?\",\n      \"type\": \"multi\",\n      \"options\": [\n        {\n          \"value\": \"poor_transport_access\",\n          \"label\": \"Должник живет в местности с плохой транспортной развязкой и автомобиль для должника – единственный источник обеспечения жизнедеятельности\"\n        },\n        {\n          \"value\": \"driving_main_income\",\n          \"label\": \"Основной доход — водительские права\"\n        },\n        {\n          \"value\": \"disabled_debtor\",\n          \"label\": \"Должник Инвалид I или II группы\"\n        },\n        {\n          \"value\": \"disabled_dependent\",\n          \"label\": \"Если на иждивении должника находится гражданин – инвалид 1 или 2 группы, либо ребенок инвалид, транспорт нужен из-за инвалидности\"\n        },\n        {\n          \"value\": \"none\",\n          \"label\": \"Ничего из этого\",\n          \"exclusive\": true\n        }\n      ],\n      \"field\": \"debtor_profile.license_exceptions\",\n      \"ask_when\": \"if:debtor_profile.drives_car==yes\"\n    },\n    {\n      \"id\": \"q7_1\",\n      \"block\": \"bailiff\",\n      \"text\": \"Что пристав делал в последний раз?\",\n      \"type\": \"text\",\n      \"options\": [],\n      \"field\": \"bailiff_work.last_actions\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q7_2\",\n      \"block\": \"bailiff\",\n      \"text\": \"Что мешает взысканию?\",\n      \"type\": \"multi\",\n      \"options\": [\n        {\n          \"value\": \"inaction\",\n          \"label\": \"Пристав ничего не делает\"\n        },\n        {\n          \"value\": \"formal_replies\",\n          \"label\": \"Отвечает отписками\"\n        },\n        {\n          \"value\": \"unlawful_orders\",\n          \"label\": \"Выносит незаконные постановления\"\n        },\n        {\n          \"value\": \"no_response\",\n          \"label\": \"Не отвечает на обращения\"\n        },\n        {\n          \"value\": \"other\",\n          \"label\": \"Другое\"\n        }\n      ],\n      \"field\": \"bailiff_work.problems\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q7_3\",\n      \"block\": \"bailiff\",\n      \"text\": \"Какие документы у вас на руках?\",\n      \"type\": \"multi\",\n      \"options\": [\n        {\n          \"value\": \"opening_order\",\n          \"label\": \"Постановление о возбуждении\"\n        },\n        {\n          \"value\": \"debt_calc\",\n          \"label\": \"Расчёт задолженности\"\n        },\n        {\n          \"value\": \"refusals\",\n          \"label\": \"Отказы пристава\"\n        },\n        {\n          \"value\": \"complaints_and_replies\",\n          \"label\": \"Жалобы и ответы на них\"\n        },\n        {\n          \"value\": \"other\",\n          \"label\": \"Другое\"\n        }\n      ],\n      \"field\": \"bailiff_work.documents_on_hand\",\n      \"ask_when\": \"always\"\n    },\n    {\n      \"id\": \"q9_1\",\n      \"block\": \"business\",\n      \"text\": \"Должник — ИП или директор фирмы?\",\n      \"type\": \"single\",\n      \"options\": [\n        {\n          \"value\": \"ip\",\n          \"label\": \"ИП\"\n        },\n        {\n          \"value\": \"llc_director\",\n          \"label\": \"Директор фирмы\"\n        },\n        {\n          \"value\": \"no\",\n          \"label\": \"Нет\"\n        },\n        {\n          \"value\": \"unknown\",\n          \"label\": \"Не знаю\"\n        }\n      ],\n      \"field\": \"debtor_profile.is_entrepreneur\",\n      \"ask_when\": \"always\"\n    }\n  ]\n}",
+          "body": "",
           "latency": 0,
           "statusCode": 200,
-          "label": "Банк вопросов",
+          "label": "Банк вопросов — question_bank/v2.json (AG-0036)",
           "headers": [],
-          "bodyType": "INLINE",
-          "filePath": "",
+          "bodyType": "FILE",
+          "filePath": "../question_bank/v2.json",
           "databucketID": "",
           "sendFileAsBody": false,
           "rules": [],
@@ -6513,6 +6790,1014 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "7729c94e-b215-4772-8558-0ae7bad3a1a0",
+      "type": "http",
+      "documentation": "Э2 (AG-0036, D74): ход блока «5.35.1 КоАП» с ответами → план версии 2: базовые шаги + шаги блока с block_id, ветки ответа пристава, «ПОДАТЬ ДО» (calendar_days от refusal), go_to_block uk_157. Plan.blocks: koap_5_35_1 в плане, search закрыт; остальные блоки банка — не начаты.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-koap",
+      "responses": [
+        {
+          "uuid": "bb046d7f-aa95-42e2-8b84-d30b8b16a023",
+          "body": "{\n  \"id\": \"mock-block-koap\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q15_1\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q15_2\",\n        \"value\": {\n          \"status\": \"no\",\n          \"date\": null\n        }\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "b5db3569-f7a1-41e8-ad7a-7ddaa60edad8",
+          "body": "{\n  \"id\": \"mock-block-koap\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q15_1\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q15_2\",\n        \"value\": {\n          \"status\": \"no\",\n          \"date\": null\n        }\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "91f4111a-9702-472c-9d24-d9dd13c743a8",
+          "body": "{\n  \"id\": \"mock-block-koap\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q15_1\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q15_2\",\n        \"value\": {\n          \"status\": \"no\",\n          \"date\": null\n        }\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "3fcb190e-b4b6-4695-82c0-1315a5efe1de",
+          "body": "{\n  \"id\": \"mock-block-koap\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q15_1\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q15_2\",\n        \"value\": {\n          \"status\": \"no\",\n          \"date\": null\n        }\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Неуплата 3 месяца — привлечение по 5.35.1 КоАП\",\n    \"plan\": {\n      \"id\": \"085f4f94-f38c-593e-ae1f-82839be95a73\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-koap\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Должник не платит больше 3 месяцев. Подаём заявление о привлечении по ст. 5.35.1 КоАП.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте ходатайство о розыске имущества\",\n          \"body\": \"Запросы в банки, ГИБДД, Росреестр\",\n          \"documents\": [\n            \"pet_base_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_base_mock_01\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте заявление о привлечении по ст. 5.35.1 КоАП\",\n          \"body\": \"Должник не платит 3 месяца подряд и ещё не привлекался\",\n          \"documents\": [\n            \"req_koap_5_35_1\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"10 дней на рассмотрение и по 3 дня на доставку\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"req_koap_5_35_1\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 5,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Обжалуйте определение в районный суд\",\n          \"body\": \"Вы вправе обжаловать определение по гл. 30 КоАП РФ\",\n          \"documents\": [\n            \"complaint_koap_refusal_ruling\"\n          ],\n          \"condition\": {\n            \"text\": \"Если пришло мотивированное определение об отказе\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": {\n            \"kind\": \"calendar_days\",\n            \"value\": 10,\n            \"from\": \"refusal\",\n            \"submission_template_id\": \"req_koap_5_35_1\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 6,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Пожалуйтесь по линии ФССП\",\n          \"body\": \"Пристав обязан был вынести определение по КоАП, а не отписку\",\n          \"documents\": [\n            \"complaint_fssp_koap\"\n          ],\n          \"condition\": {\n            \"text\": \"Если пришло постановление об отказе по ФЗ-229 или ответа нет\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 7,\n          \"kind\": \"action\",\n          \"phase\": \"later\",\n          \"title\": \"Перейдите к блоку «157 УК»\",\n          \"body\": \"Если после привлечения должник снова не платит 3 месяца подряд — это уже уголовная ответственность\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\",\n          \"go_to_block\": \"uk_157\"\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"pet_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"req_koap_5_35_1\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_koap_refusal_ruling\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_fssp_koap\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"koap_5_35_1\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        },\n        {\n          \"block_id\": \"search\",\n          \"state\": \"closed\",\n          \"reason_code\": \"not_hiding\"\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — шаги блока «5.35.1 КоАП» (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "7b246d70-deac-43f9-8d61-5d833d2626b9",
+      "type": "http",
+      "documentation": "AG-0036, D74: ход блока «5.35.1 КоАП» с answers: [] → need_info с block_id — S7 «5.35.1 КоАП · вопросы». Ответ на него — снова ход с block_id.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-need-info",
+      "responses": [
+        {
+          "uuid": "ee6ea456-091b-47f9-8153-26bfa36105ea",
+          "body": "{\n  \"id\": \"mock-block-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": []\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "d70200a9-7394-4a2c-bcc3-98aa7f1d65ea",
+          "body": "{\n  \"id\": \"mock-block-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": []\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "0949bc6a-7866-4a23-8f1f-36cd74d4dcdb",
+          "body": "{\n  \"id\": \"mock-block-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": []\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "9707a64c-965b-4dba-966e-8e8fa6e31af0",
+          "body": "{\n  \"id\": \"mock-block-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": []\n  },\n  \"status\": \"need_info\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"need_info\",\n    \"gist\": \"Нужны ответы по блоку 5.35.1 КоАП\",\n    \"round\": 1,\n    \"questions\": [\n      \"q15_1\",\n      \"q15_2\"\n    ],\n    \"reason\": \"нужно знать, сколько месяцев нет оплаты и привлекался ли должник\",\n    \"block_id\": \"koap_5_35_1\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "need_info — вопросы блока, block_id koap_5_35_1 (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "f4f545b7-7e7a-4656-8e46-23f1b5f63430",
+      "type": "http",
+      "documentation": "Э2 (AG-0036, D74): ход блока «157 УК» → шаги блока, выбор пути «или» (alternatives из двух), go_to_block punishment_control. Plan.blocks: uk_157 в плане.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-uk157",
+      "responses": [
+        {
+          "uuid": "e82f58be-d506-40d0-8fe7-45c6a671b7fd",
+          "body": "{\n  \"id\": \"mock-block-uk157\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"uk_157\",\n    \"answers\": [\n      {\n        \"question_id\": \"q16_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q16_3\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a8a0f480-1103-4850-837f-bef9c469cbcf",
+          "body": "{\n  \"id\": \"mock-block-uk157\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"uk_157\",\n    \"answers\": [\n      {\n        \"question_id\": \"q16_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q16_3\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "bc3f161e-1559-4742-914b-0bc8b59fed57",
+          "body": "{\n  \"id\": \"mock-block-uk157\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"uk_157\",\n    \"answers\": [\n      {\n        \"question_id\": \"q16_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q16_3\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "1c2968fe-d146-4d61-b6e0-d6abe541bdd2",
+          "body": "{\n  \"id\": \"mock-block-uk157\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"uk_157\",\n    \"answers\": [\n      {\n        \"question_id\": \"q16_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q16_3\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Повторная неуплата — заявление по 157 УК\",\n    \"plan\": {\n      \"id\": \"58dca7c7-2159-57f7-bd1f-55120222ba1c\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-uk157\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Условия соблюдены: подаём заявление о привлечении к уголовной ответственности.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте ходатайство о розыске имущества\",\n          \"body\": \"Запросы в банки, ГИБДД, Росреестр\",\n          \"documents\": [\n            \"pet_base_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_base_mock_01\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте заявление о привлечении по ст. 157 УК РФ\",\n          \"body\": \"Проверку проводит дознаватель, срок проверки — 3–10 дней\",\n          \"documents\": [\n            \"req_uk_157\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"uk_157\"\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь решения дознавателя\",\n          \"body\": \"По 157 УК работают нормы УПК РФ\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"uk_157\"\n        },\n        {\n          \"n\": 5,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Обжалуйте отказ в возбуждении дела\",\n          \"body\": \"Сроков для оспаривания нет\",\n          \"documents\": [],\n          \"condition\": {\n            \"text\": \"Если пришло постановление об отказе в возбуждении уголовного дела\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"uk_157\",\n          \"alternatives\": [\n            {\n              \"title\": \"Жалоба прокурору\",\n              \"body\": \"По ст. 124 УПК РФ\",\n              \"documents\": []\n            },\n            {\n              \"title\": \"Жалоба в суд\",\n              \"body\": \"По ст. 125 УПК РФ\",\n              \"documents\": []\n            }\n          ]\n        },\n        {\n          \"n\": 6,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Пожалуйтесь прокурору на нарушение сроков проверки\",\n          \"body\": \"По ст. 144–145 УПК РФ\",\n          \"documents\": [],\n          \"condition\": {\n            \"text\": \"Если постановление не получено\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"uk_157\"\n        },\n        {\n          \"n\": 7,\n          \"kind\": \"action\",\n          \"phase\": \"later\",\n          \"title\": \"Перейдите к блоку «Контроль адм. наказания»\",\n          \"body\": \"Необязательно: заставить должника отрабатывать обязательные работы\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"uk_157\",\n          \"go_to_block\": \"punishment_control\"\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"pet_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"req_uk_157\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"uk_157\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — шаги блока «157 УК» с вариантами «или» (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "77095867-6126-4207-9e2f-b9fb795d214d",
+      "type": "http",
+      "documentation": "Э3 (AG-0036, D74): ход блока «Арест и реализация» → три документа одним шагом, таймер 16 р.д., проверка торгов с двумя «Открыть сайт» (links), сроки 10 и 5 дней без точки отсчёта — относительные (⏳ Q72 (5), (6)).",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-arrest",
+      "responses": [
+        {
+          "uuid": "a1eec186-f8a3-4941-8efb-c177d6662b7f",
+          "body": "{\n  \"id\": \"mock-block-arrest\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": [\n      {\n        \"question_id\": \"q12_1\",\n        \"value\": [\n          \"car\"\n        ]\n      },\n      {\n        \"question_id\": \"q12_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q12_3\",\n        \"value\": \"unknown\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "6c698d76-be5c-436c-b11a-c66199a097c1",
+          "body": "{\n  \"id\": \"mock-block-arrest\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": [\n      {\n        \"question_id\": \"q12_1\",\n        \"value\": [\n          \"car\"\n        ]\n      },\n      {\n        \"question_id\": \"q12_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q12_3\",\n        \"value\": \"unknown\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "5c953d0a-80e6-4b5b-8ca1-8d3ad0a74b20",
+          "body": "{\n  \"id\": \"mock-block-arrest\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": [\n      {\n        \"question_id\": \"q12_1\",\n        \"value\": [\n          \"car\"\n        ]\n      },\n      {\n        \"question_id\": \"q12_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q12_3\",\n        \"value\": \"unknown\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "ba2a61ee-c9f5-45e5-9587-c2ec7b66b369",
+          "body": "{\n  \"id\": \"mock-block-arrest\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": [\n      {\n        \"question_id\": \"q12_1\",\n        \"value\": [\n          \"car\"\n        ]\n      },\n      {\n        \"question_id\": \"q12_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q12_3\",\n        \"value\": \"unknown\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Автомобиль должника — арест и реализация\",\n    \"plan\": {\n      \"id\": \"fc52aba2-6eba-5908-abc1-7bd3f40402ff\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-arrest\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Известен автомобиль должника. Подаём заявления об аресте, оценке и передаче на реализацию.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте ходатайство о розыске имущества\",\n          \"body\": \"Запросы в банки, ГИБДД, Росреестр\",\n          \"documents\": [\n            \"pet_base_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_base_mock_01\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте три заявления по имуществу\",\n          \"body\": \"Арест и запрет регистрационных действий, оценка, передача на реализацию\",\n          \"documents\": [\n            \"pet_arrest_mock_01\",\n            \"pet_arrest_mock_02\",\n            \"pet_arrest_mock_03\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"arrest_sale\"\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Рассмотрение и ответ пристава\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_arrest_mock_01\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"arrest_sale\"\n        },\n        {\n          \"n\": 5,\n          \"kind\": \"check\",\n          \"phase\": \"if\",\n          \"title\": \"Проверьте имущество на торгах\",\n          \"body\": \"Найдите лот по региону и кадастровому номеру или госномеру\",\n          \"documents\": [],\n          \"condition\": {\n            \"text\": \"Если пристав сообщил, что передал имущество на торги\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"arrest_sale\",\n          \"links\": [\n            \"rosim_regional\",\n            \"torgi_gov_lots\"\n          ]\n        },\n        {\n          \"n\": 6,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Оспорьте оценку\",\n          \"body\": \"Для оспаривания нужна независимая оценочная экспертиза за свой счёт\",\n          \"documents\": [\n            \"pet_arrest_mock_04\"\n          ],\n          \"condition\": {\n            \"text\": \"Если не согласны с оценкой пристава\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": {\n            \"kind\": \"calendar_days\",\n            \"value\": 10,\n            \"from\": \"delivery\",\n            \"submission_template_id\": null\n          },\n          \"howto_id\": null,\n          \"block_id\": \"arrest_sale\"\n        },\n        {\n          \"n\": 7,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Направьте согласие оставить имущество за собой\",\n          \"body\": \"Долг уменьшится на стоимость имущества\",\n          \"documents\": [\n            \"pet_arrest_mock_05\"\n          ],\n          \"condition\": {\n            \"text\": \"Если пришло уведомление после несостоявшихся повторных торгов\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": {\n            \"kind\": \"calendar_days\",\n            \"value\": 5,\n            \"from\": \"delivery\",\n            \"submission_template_id\": null\n          },\n          \"howto_id\": null,\n          \"block_id\": \"arrest_sale\"\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"pet_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_02\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_03\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_04\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_05\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"arrest_sale\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — шаги блока «Арест и реализация» (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "5a9f4e14-8f01-4f1a-bfcb-cc9c9d1efc5e",
+      "type": "http",
+      "documentation": "AG-0036, D74: ход блока «Расчёт задолженности» → шаг с вариантами «или» и плашкой юриста (warnings lawyer_required), шаг с чек-листом relocation_docs, шаг с двумя сайтами.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-debt-calc",
+      "responses": [
+        {
+          "uuid": "21e2fa5c-5ac8-40c2-9fd2-c8bedafcb688",
+          "body": "{\n  \"id\": \"mock-block-debt-calc\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"debt_calc\",\n    \"answers\": [\n      {\n        \"question_id\": \"q13_1\",\n        \"value\": \"wrong\"\n      },\n      {\n        \"question_id\": \"q13_2\",\n        \"value\": {\n          \"values\": [\n            \"fixed_not_indexed\",\n            \"other\"\n          ],\n          \"text\": \"не учтён период\"\n        }\n      },\n      {\n        \"question_id\": \"q13_3\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "e2118455-9438-4cb8-b2b8-7bc1d338115d",
+          "body": "{\n  \"id\": \"mock-block-debt-calc\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"debt_calc\",\n    \"answers\": [\n      {\n        \"question_id\": \"q13_1\",\n        \"value\": \"wrong\"\n      },\n      {\n        \"question_id\": \"q13_2\",\n        \"value\": {\n          \"values\": [\n            \"fixed_not_indexed\",\n            \"other\"\n          ],\n          \"text\": \"не учтён период\"\n        }\n      },\n      {\n        \"question_id\": \"q13_3\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "543e8884-d10a-432e-aed8-a0e8e4bf80aa",
+          "body": "{\n  \"id\": \"mock-block-debt-calc\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"debt_calc\",\n    \"answers\": [\n      {\n        \"question_id\": \"q13_1\",\n        \"value\": \"wrong\"\n      },\n      {\n        \"question_id\": \"q13_2\",\n        \"value\": {\n          \"values\": [\n            \"fixed_not_indexed\",\n            \"other\"\n          ],\n          \"text\": \"не учтён период\"\n        }\n      },\n      {\n        \"question_id\": \"q13_3\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "e91139df-94ad-4799-95e4-ebfdcf69b670",
+          "body": "{\n  \"id\": \"mock-block-debt-calc\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"debt_calc\",\n    \"answers\": [\n      {\n        \"question_id\": \"q13_1\",\n        \"value\": \"wrong\"\n      },\n      {\n        \"question_id\": \"q13_2\",\n        \"value\": {\n          \"values\": [\n            \"fixed_not_indexed\",\n            \"other\"\n          ],\n          \"text\": \"не учтён период\"\n        }\n      },\n      {\n        \"question_id\": \"q13_3\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Неверный расчёт пристава — жалоба и перерасчёт\",\n    \"plan\": {\n      \"id\": \"2e7417c2-6274-53d8-8e37-60e87b534633\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-debt-calc\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Расчёт пристава неверный. Жалуемся и просим пересчитать долг.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте ходатайство о розыске имущества\",\n          \"body\": \"Запросы в банки, ГИБДД, Росреестр\",\n          \"documents\": [\n            \"pet_base_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_base_mock_01\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Пожалуйтесь на незаконный расчёт\",\n          \"body\": \"Начальнику ОСП и в УФССП\",\n          \"documents\": [\n            \"pet_debt_calc_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\"\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа на жалобу\",\n          \"body\": \"\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_debt_calc_mock_01\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\"\n        },\n        {\n          \"n\": 5,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Обратитесь в суд\",\n          \"body\": \"Выберите один из двух путей\",\n          \"documents\": [],\n          \"condition\": {\n            \"text\": \"Если жалоба не помогла\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\",\n          \"warnings\": [\n            {\n              \"code\": \"lawyer_required\",\n              \"text\": \"Обратитесь к юристу: это судебный процесс.\"\n            }\n          ],\n          \"alternatives\": [\n            {\n              \"title\": \"Административный иск об оспаривании расчёта\",\n              \"body\": \"Оспаривает постановление пристава\",\n              \"documents\": [\n                \"pet_debt_calc_mock_02\"\n              ]\n            },\n            {\n              \"title\": \"Иск об определении задолженности в твёрдой сумме\",\n              \"body\": \"Суд сам определит размер долга\",\n              \"documents\": [\n                \"claim_tds_debt\"\n              ]\n            }\n          ]\n        },\n        {\n          \"n\": 6,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте ходатайство о перерасчёте\",\n          \"body\": \"Пристав обязан пересчитать долг по прожиточному минимуму нового региона (ст. 113 СК РФ)\",\n          \"documents\": [\n            \"pet_debt_calc_mock_03\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\",\n          \"checklist_id\": \"relocation_docs\"\n        },\n        {\n          \"n\": 7,\n          \"kind\": \"check\",\n          \"phase\": \"now\",\n          \"title\": \"Проверьте индексацию сами\",\n          \"body\": \"Калькулятор индексации и таблица Росстата по СЗП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\",\n          \"links\": [\n            \"alimony_indexation_calc\",\n            \"rosstat_salaries\"\n          ]\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"pet_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_debt_calc_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_debt_calc_mock_02\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"claim_tds_debt\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_debt_calc_mock_03\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"debt_calc\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — шаги блока «Расчёт задолженности» (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "48211aa3-6e73-47c9-9c67-4b2774d9c822",
+      "type": "http",
+      "documentation": "AG-0036, D74: ход блока «Административный иск» → шаг с чек-листом admin_claim_docs и двумя предупреждениями шага: lawyer_required и state_fee.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-admin-claim",
+      "responses": [
+        {
+          "uuid": "388c91ac-4e13-4c29-82a6-575e798f2f34",
+          "body": "{\n  \"id\": \"mock-block-admin-claim\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"admin_claim\",\n    \"answers\": [\n      {\n        \"question_id\": \"q22_1\",\n        \"value\": \"bailiff_inaction\"\n      },\n      {\n        \"question_id\": \"q22_2\",\n        \"value\": \"osp_ufssp\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "aae18587-8192-48f9-80fc-9b97835b369b",
+          "body": "{\n  \"id\": \"mock-block-admin-claim\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"admin_claim\",\n    \"answers\": [\n      {\n        \"question_id\": \"q22_1\",\n        \"value\": \"bailiff_inaction\"\n      },\n      {\n        \"question_id\": \"q22_2\",\n        \"value\": \"osp_ufssp\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "61ede155-1289-40d1-89f3-06aed2b7db41",
+          "body": "{\n  \"id\": \"mock-block-admin-claim\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"admin_claim\",\n    \"answers\": [\n      {\n        \"question_id\": \"q22_1\",\n        \"value\": \"bailiff_inaction\"\n      },\n      {\n        \"question_id\": \"q22_2\",\n        \"value\": \"osp_ufssp\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "6736b87f-2282-447d-9970-d2359df28d11",
+          "body": "{\n  \"id\": \"mock-block-admin-claim\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"admin_claim\",\n    \"answers\": [\n      {\n        \"question_id\": \"q22_1\",\n        \"value\": \"bailiff_inaction\"\n      },\n      {\n        \"question_id\": \"q22_2\",\n        \"value\": \"osp_ufssp\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Досудебный порядок пройден — административный иск\",\n    \"plan\": {\n      \"id\": \"a1442e3e-0f08-515e-9d9a-21730e4d8da6\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-admin-claim\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Досудебный порядок пройден. Можно подавать административный иск.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте ходатайство о розыске имущества\",\n          \"body\": \"Запросы в банки, ГИБДД, Росреестр\",\n          \"documents\": [\n            \"pet_base_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_base_mock_01\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте административный иск\",\n          \"body\": \"В районный суд по месту нахождения ОСП\",\n          \"documents\": [\n            \"complaint_osp_head\"\n          ],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"calendar_days\",\n            \"value\": 10,\n            \"from\": \"refusal\",\n            \"submission_template_id\": \"complaint_osp_head\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"admin_claim\",\n          \"checklist_id\": \"admin_claim_docs\",\n          \"warnings\": [\n            {\n              \"code\": \"lawyer_required\",\n              \"text\": \"Рекомендуем вести дело с юристом.\"\n            },\n            {\n              \"code\": \"state_fee\",\n              \"text\": \"Госпошлина — 3 000 ₽ (ст. 333.19 НК РФ). Приложите квитанцию к иску.\"\n            }\n          ]\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"pet_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_osp_head\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"admin_claim\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — административный иск с госпошлиной (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "8e87ecac-875b-4973-8ba2-c4faad8be06b",
+      "type": "http",
+      "documentation": "AG-0036, D74: ход блока «Розыск» → блок закрыт по ответам (reason_code not_hiding), шагов блока нет — в плане только базовые шаги.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-search-closed",
+      "responses": [
+        {
+          "uuid": "ff1969ed-9c19-486b-a60c-63fbd220e4ac",
+          "body": "{\n  \"id\": \"mock-block-search-closed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"search\",\n    \"answers\": [\n      {\n        \"question_id\": \"q4_1\",\n        \"value\": \"no\"\n      },\n      {\n        \"question_id\": \"q4_2\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "a19e5ee7-eb1c-4676-917b-5323b3d1fdc7",
+          "body": "{\n  \"id\": \"mock-block-search-closed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"search\",\n    \"answers\": [\n      {\n        \"question_id\": \"q4_1\",\n        \"value\": \"no\"\n      },\n      {\n        \"question_id\": \"q4_2\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "4cd1ea5c-fdb0-4f44-9387-e958e822a4bb",
+          "body": "{\n  \"id\": \"mock-block-search-closed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"search\",\n    \"answers\": [\n      {\n        \"question_id\": \"q4_1\",\n        \"value\": \"no\"\n      },\n      {\n        \"question_id\": \"q4_2\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "f1c06b66-0269-4f54-b276-59e2a50c243d",
+          "body": "{\n  \"id\": \"mock-block-search-closed\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"search\",\n    \"answers\": [\n      {\n        \"question_id\": \"q4_1\",\n        \"value\": \"no\"\n      },\n      {\n        \"question_id\": \"q4_2\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Должник на месте — розыск не нужен\",\n    \"plan\": {\n      \"id\": \"0c0a253b-6b8e-5fc2-921d-5e3abcfa8bae\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-search-closed\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Должник на месте, розыск не требуется.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте ходатайство о розыске имущества\",\n          \"body\": \"Запросы в банки, ГИБДД, Росреестр\",\n          \"documents\": [\n            \"pet_base_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_base_mock_01\"\n          },\n          \"howto_id\": null\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"pet_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"search\",\n          \"state\": \"closed\",\n          \"reason_code\": \"not_hiding\"\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — блок «Розыск» закрыт (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "b4db011f-3a0d-47d6-ab85-b51b5755b6a0",
+      "type": "http",
+      "documentation": "AG-0036, D74: остальные блоки (penalty, punishment_control, tds_change, spouse_share, deal_challenge, land_plot) → один шаг-заглушка; block_id — из turn_id «mock-block-any-{block_id}».",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-any-:block_id",
+      "responses": [
+        {
+          "uuid": "e7871163-7c41-4b43-9d3a-e3adb36e9715",
+          "body": "{\n  \"id\": \"mock-block-any-{{urlParam 'block_id'}}\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"{{urlParam 'block_id'}}\",\n    \"answers\": []\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "2c8860cb-bbb9-467a-99c8-57feebb01db7",
+          "body": "{\n  \"id\": \"mock-block-any-{{urlParam 'block_id'}}\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"{{urlParam 'block_id'}}\",\n    \"answers\": []\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "1912e2c8-8fe4-45f5-ac6e-804c27950727",
+          "body": "{\n  \"id\": \"mock-block-any-{{urlParam 'block_id'}}\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"{{urlParam 'block_id'}}\",\n    \"answers\": []\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "0d416aee-d30f-46b6-b462-e0b312220c6a",
+          "body": "{\n  \"id\": \"mock-block-any-{{urlParam 'block_id'}}\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"{{urlParam 'block_id'}}\",\n    \"answers\": []\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Шаги блока (мок)\",\n    \"plan\": {\n      \"id\": \"d13c2ed6-2bc6-55b8-b2ca-4306725496c0\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-any-{{urlParam 'block_id'}}\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Шаги блока по ответам.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте ходатайство о розыске имущества\",\n          \"body\": \"Запросы в банки, ГИБДД, Росреестр\",\n          \"documents\": [\n            \"pet_base_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_base_mock_01\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"action\",\n          \"phase\": \"now\",\n          \"title\": \"Шаг блока (мок)\",\n          \"body\": \"Шаблоны блока ещё не готовы — здесь будет шаг по правилам клиента\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"{{urlParam 'block_id'}}\"\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"pet_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"{{urlParam 'block_id'}}\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — шаг-заглушка блока (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "ffe99f8c-39df-4536-a01b-e06c1982868a",
+      "type": "http",
+      "documentation": "AG-0036, D74: «Окончено» → «Фактическое исполнение» — ready с algorithm: no_action и пустыми steps; S8 «Действий не требуется» (AG-0038).",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-no-action",
+      "responses": [
+        {
+          "uuid": "d3086d57-7f36-47df-be46-35fa6560198e",
+          "body": "{\n  \"id\": \"mock-no-action\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"message\": null\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "7c830ca8-060d-4acb-a912-47c4d2002ded",
+          "body": "{\n  \"id\": \"mock-no-action\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"message\": null\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "bdac62be-0a9c-426b-aa10-f4d8441f8186",
+          "body": "{\n  \"id\": \"mock-no-action\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"message\": null\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "f56405f9-7503-4838-821e-5e8383948491",
+          "body": "{\n  \"id\": \"mock-no-action\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"message\": null\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Долг погашен — действий не требуется\",\n    \"plan\": {\n      \"id\": \"4b1939fd-f23f-576b-9512-36df93889f61\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-no-action\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"no_action\",\n      \"summary\": \"Долг погашен. Дальнейшие действия пока не требуются.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [],\n      \"documents\": [],\n      \"blocks\": []\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — no_action без шагов (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -6711,6 +7996,42 @@
     {
       "type": "route",
       "uuid": "94ecb3e1-71e2-4cf7-acbe-732890948b21"
+    },
+    {
+      "type": "route",
+      "uuid": "7729c94e-b215-4772-8558-0ae7bad3a1a0"
+    },
+    {
+      "type": "route",
+      "uuid": "7b246d70-deac-43f9-8d61-5d833d2626b9"
+    },
+    {
+      "type": "route",
+      "uuid": "f4f545b7-7e7a-4656-8e46-23f1b5f63430"
+    },
+    {
+      "type": "route",
+      "uuid": "77095867-6126-4207-9e2f-b9fb795d214d"
+    },
+    {
+      "type": "route",
+      "uuid": "5a9f4e14-8f01-4f1a-bfcb-cc9c9d1efc5e"
+    },
+    {
+      "type": "route",
+      "uuid": "48211aa3-6e73-47c9-9c67-4b2774d9c822"
+    },
+    {
+      "type": "route",
+      "uuid": "8e87ecac-875b-4973-8ba2-c4faad8be06b"
+    },
+    {
+      "type": "route",
+      "uuid": "b4db011f-3a0d-47d6-ab85-b51b5755b6a0"
+    },
+    {
+      "type": "route",
+      "uuid": "ffe99f8c-39df-4536-a01b-e06c1982868a"
     }
   ],
   "proxyMode": false,

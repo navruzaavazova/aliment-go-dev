@@ -6,12 +6,13 @@ services:
     plan: free
     region: frankfurt
     dockerfilePath: ./mockoon/Dockerfile
-    dockerContext: ./mockoon
+    dockerContext: .
     healthCheckPath: /api/v1/catalog
     autoDeploy: true
     buildFilter:
       paths:
         - mockoon/**
+        - question_bank/**
     envVars:
       - key: PORT
         value: "10000"
