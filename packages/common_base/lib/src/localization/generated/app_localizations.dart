@@ -250,6 +250,66 @@ abstract class AppLocalizations {
   /// **'ГГГГ'**
   String get kitQuestionYearHint;
 
+  /// QuestionDateField (S7 блока, D74): подпись поля даты под «Да (укажите дату)» и заголовок раскрытия, если банк не дал своего (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get kitQuestionDate;
+
+  /// QuestionMonthPeriodField (S7 блока, D74): начало периода «месяц и год» (макет AG-0035, Д-144). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'С месяца'**
+  String get kitQuestionMonthFrom;
+
+  /// QuestionMonthPeriodField (S7 блока, D74): конец периода «месяц и год» (макет AG-0035, Д-144). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'По месяц'**
+  String get kitQuestionMonthTo;
+
+  /// QuestionMonthPeriodField (S7 блока, D74): подсказка в пустом поле месяца (макет AG-0035, Д-144). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'ММ.ГГГГ'**
+  String get kitQuestionMonthHint;
+
+  /// QuestionTextField (S7 блока, D74): поле под «Другое (свободный текст)» (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Опишите своими словами'**
+  String get kitQuestionTextLabel;
+
+  /// QuestionTextField (S7 блока, D74): подсказка под полем свободного текста — правило 07 кита (макет AG-0035, П2). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без имён и адресов'**
+  String get kitQuestionTextHelper;
+
+  /// BlockRow (S8, D74): пилюля у спецблока, чьи шаги уже в плане; капс — у пилюли (макет AG-0035, П1). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'В плане'**
+  String get kitBlockInPlan;
+
+  /// BlockRow (S8, D74): действие у закрытого спецблока — вопросы блока с прежними ответами (макет AG-0035, П1). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пройти заново'**
+  String get kitBlockRestart;
+
+  /// BlockList (S8, D74): раскрыть свёрнутый список спецблоков; count — сколько строк скрыто (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё {count}'**
+  String kitBlockListMore(int count);
+
+  /// BlockList (S8, D74): свернуть раскрытый список спецблоков (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свернуть'**
+  String get kitBlockListCollapse;
+
   /// S0: вордмарк на стартовом экране — имя продукта, не переводится.
   ///
   /// In ru, this message translates to:

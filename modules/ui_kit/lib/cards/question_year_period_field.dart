@@ -99,7 +99,7 @@ class QuestionYearPeriodField extends StatelessWidget {
               ),
             ],
           ),
-          _ToTodayRow(
+          QuestionToTodayRow(
             label: locale.kitQuestionYearToToday,
             value: isToToday,
             onChanged: onToTodayChanged,
@@ -159,12 +159,14 @@ class _YearField extends StatelessWidget {
 }
 
 /// «По сегодня»: подпись слева, `AppSwitch` справа, нажимается вся строка
-/// высотой не меньше [AlgShapes.minTouch] — как на S4.4.
-class _ToTodayRow extends StatelessWidget {
-  const _ToTodayRow({
+/// высотой не меньше [AlgShapes.minTouch] — как на S4.4. Общая у периодов
+/// годами и «месяц и год» (D74).
+class QuestionToTodayRow extends StatelessWidget {
+  const QuestionToTodayRow({
     required this.label,
     required this.value,
     required this.onChanged,
+    super.key,
   });
 
   final String label;

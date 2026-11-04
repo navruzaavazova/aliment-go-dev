@@ -24,6 +24,9 @@ abstract final class AlgIcons {
   /// Следующий шаг; строка-выход у отписки.
   static const IconData arrowForward = Symbols.arrow_forward_rounded;
 
+  /// Вниз по экрану: строка спецблока «в плане» прокручивает к его шагам.
+  static const IconData arrowDownward = Symbols.arrow_downward_rounded;
+
   /// Закрыть модальный экран или шит.
   static const IconData close = Symbols.close_rounded;
 

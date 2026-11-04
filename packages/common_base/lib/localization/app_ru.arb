@@ -130,6 +130,47 @@
   "@kitQuestionYearHint": {
     "description": "QuestionYearPeriodField (S7): подсказка в пустом поле года — четыре цифры (макет AG-0027)."
   },
+  "kitQuestionDate": "Дата",
+  "@kitQuestionDate": {
+    "description": "QuestionDateField (S7 блока, D74): подпись поля даты под «Да (укажите дату)» и заголовок раскрытия, если банк не дал своего (макет AG-0035, П2). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionMonthFrom": "С месяца",
+  "@kitQuestionMonthFrom": {
+    "description": "QuestionMonthPeriodField (S7 блока, D74): начало периода «месяц и год» (макет AG-0035, Д-144). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionMonthTo": "По месяц",
+  "@kitQuestionMonthTo": {
+    "description": "QuestionMonthPeriodField (S7 блока, D74): конец периода «месяц и год» (макет AG-0035, Д-144). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionMonthHint": "ММ.ГГГГ",
+  "@kitQuestionMonthHint": {
+    "description": "QuestionMonthPeriodField (S7 блока, D74): подсказка в пустом поле месяца (макет AG-0035, Д-144). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionTextLabel": "Опишите своими словами",
+  "@kitQuestionTextLabel": {
+    "description": "QuestionTextField (S7 блока, D74): поле под «Другое (свободный текст)» (макет AG-0035, П2). Наш текст — ⏳ Q72."
+  },
+  "kitQuestionTextHelper": "Без имён и адресов",
+  "@kitQuestionTextHelper": {
+    "description": "QuestionTextField (S7 блока, D74): подсказка под полем свободного текста — правило 07 кита (макет AG-0035, П2). Наш текст — ⏳ Q72."
+  },
+  "kitBlockInPlan": "В плане",
+  "@kitBlockInPlan": {
+    "description": "BlockRow (S8, D74): пилюля у спецблока, чьи шаги уже в плане; капс — у пилюли (макет AG-0035, П1). Наш текст — ⏳ Q72."
+  },
+  "kitBlockRestart": "Пройти заново",
+  "@kitBlockRestart": {
+    "description": "BlockRow (S8, D74): действие у закрытого спецблока — вопросы блока с прежними ответами (макет AG-0035, П1). Наш текст — ⏳ Q72."
+  },
+  "kitBlockListMore": "Ещё {count}",
+  "@kitBlockListMore": {
+    "description": "BlockList (S8, D74): раскрыть свёрнутый список спецблоков; count — сколько строк скрыто (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72.",
+    "placeholders": {"count": {"type": "int", "example": "8"}}
+  },
+  "kitBlockListCollapse": "Свернуть",
+  "@kitBlockListCollapse": {
+    "description": "BlockList (S8, D74): свернуть раскрытый список спецблоков (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72."
+  },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
     "description": "S0: вордмарк на стартовом экране — имя продукта, не переводится."

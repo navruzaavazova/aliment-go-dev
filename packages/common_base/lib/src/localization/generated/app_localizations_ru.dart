@@ -98,6 +98,38 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kitQuestionYearHint => 'ГГГГ';
 
   @override
+  String get kitQuestionDate => 'Дата';
+
+  @override
+  String get kitQuestionMonthFrom => 'С месяца';
+
+  @override
+  String get kitQuestionMonthTo => 'По месяц';
+
+  @override
+  String get kitQuestionMonthHint => 'ММ.ГГГГ';
+
+  @override
+  String get kitQuestionTextLabel => 'Опишите своими словами';
+
+  @override
+  String get kitQuestionTextHelper => 'Без имён и адресов';
+
+  @override
+  String get kitBlockInPlan => 'В плане';
+
+  @override
+  String get kitBlockRestart => 'Пройти заново';
+
+  @override
+  String kitBlockListMore(int count) {
+    return 'Ещё $count';
+  }
+
+  @override
+  String get kitBlockListCollapse => 'Свернуть';
+
+  @override
   String get authWordmark => 'AlimentGo';
 
   @override

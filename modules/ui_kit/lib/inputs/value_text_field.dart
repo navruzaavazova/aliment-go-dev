@@ -22,6 +22,7 @@ class ValueTextField extends StatefulWidget {
     this.hint,
     this.state = FieldState.normal,
     this.errorText,
+    this.helperText,
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters,
@@ -34,6 +35,9 @@ class ValueTextField extends StatefulWidget {
   final String? hint;
   final FieldState state;
   final String? errorText;
+
+  /// Подсказка под полем, пока нет ошибки — «Без имён и адресов».
+  final String? helperText;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final List<TextInputFormatter>? inputFormatters;
@@ -72,6 +76,7 @@ class _ValueTextFieldState extends State<ValueTextField> {
     hint: widget.hint,
     state: widget.state,
     errorText: widget.errorText,
+    helperText: widget.helperText,
     keyboardType: widget.keyboardType,
     textInputAction: widget.textInputAction,
     inputFormatters: widget.inputFormatters,

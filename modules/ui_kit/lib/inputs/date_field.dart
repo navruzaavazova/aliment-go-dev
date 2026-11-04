@@ -78,13 +78,16 @@ class DateField extends StatelessWidget {
 /// точку на каждое удаление. Курсор остаётся после той же цифры, что до
 /// маски, — правка в середине не уводит его в конец.
 class DateMaskFormatter extends TextInputFormatter {
-  const DateMaskFormatter();
+  const DateMaskFormatter() : _maxDigits = 8, _dotsAfter = const <int>{2, 4};
+
+  /// Маска месяца `мм.гггг` — период «месяц и год» на S7 (D74).
+  const DateMaskFormatter.month() : _maxDigits = 6, _dotsAfter = const <int>{2};
 
   /// Лишние цифры (вставили дату со временем) отрезаются с конца.
-  static const int _maxDigits = 8;
+  final int _maxDigits;
 
   /// После скольких цифр стоит точка.
-  static const Set<int> _dotsAfter = <int>{2, 4};
+  final Set<int> _dotsAfter;
 
   @override
   TextEditingValue formatEditUpdate(
