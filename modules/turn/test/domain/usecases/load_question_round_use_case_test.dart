@@ -296,27 +296,50 @@ void main() {
       },
     );
 
-    test(
-      'дело не загрузилось — раунд без answeredInFacts, не ошибка',
-      () async {
-        whenTurn(
-          result: const NeedInfoTurnResult(
-            round: 1,
-            questionIds: ['q4_2'],
-            reason: 'блок',
-            blockId: 'search',
-          ),
-        );
-        whenBank(fixtureSearchBank);
-        when(() => cases.getCase(caseId: 'case-1'))
-            .thenThrow(const NoConnectionFailure());
+    test('дело не загрузилось — ошибка, а не раунд без facts', () async {
+      whenTurn(
+        result: const NeedInfoTurnResult(
+          round: 1,
+          questionIds: ['q4_2'],
+          reason: 'блок',
+          blockId: 'search',
+        ),
+      );
+      whenBank(fixtureSearchBank);
+      when(() => cases.getCase(caseId: 'case-1'))
+          .thenThrow(const NoConnectionFailure());
 
-        final round = await load() as QuestionRound?;
+      final result = await useCase(target);
 
-        expect(round?.questions.map((q) => q.id), ['q4_2']);
-        expect(round?.answeredInFacts, isEmpty);
-      },
-    );
+      expect(
+        result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+        isA<NoConnectionFailure>(),
+      );
+    });
+
+    test('видимых вопросов нет — QuestionsUnavailableFailure', () async {
+      // q4_2 — при «Нет» на q4_1, а в анкете «Да»: пустой S7 не рисуем.
+      whenTurn(
+        result: const NeedInfoTurnResult(
+          round: 1,
+          questionIds: ['q4_2'],
+          reason: 'блок',
+          blockId: 'search',
+        ),
+      );
+      whenBank(fixtureSearchBank);
+      whenCaseFacts(const {
+        'debtor_profile': {'wanted': 'yes'},
+      });
+
+      final result = await useCase(target);
+
+      expect(
+        result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+        isA<QuestionsUnavailableFailure>(),
+      );
+      verify(() => logger.warning(any())).called(1);
+    });
 
     test('раунд без block_id — дело не читается', () async {
       whenTurn(result: needInfo(['q5_1']));

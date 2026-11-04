@@ -20,7 +20,9 @@ import 'package:turn/domain/services/block_question_rules.dart';
 /// - `need_info` с `block_id` — раунд блока (D74): модель спрашивает только
 ///   неотвеченное, поэтому вопросы блока, отвеченные в `facts`, нужны для
 ///   `show_if` зависимых — дело перечитывается. Дело не загрузилось —
-///   раунд без них: зависимый от отвеченного вопроса скрыт, а не ошибка.
+///   ошибка, как у хода: без `facts` зависимый скрылся бы (ревью AG-0037).
+/// - Видимых по `show_if` вопросов раунда нет — [QuestionsUnavailableFailure]:
+///   пустой S7 отправил бы ход без ответов, о которых модель спрашивала.
 ///
 /// **Вопросы блока** без хода (AG-0037, D74) — из банка и дела:
 /// - блока нет в банке и после перезапроса или у него нет вопросов —
@@ -81,40 +83,43 @@ class LoadQuestionRoundUseCase
     }
     if (questions.isEmpty) throw const QuestionsUnavailableFailure();
 
+    final answered = blockId == null
+        ? const <String, AnsweredFact>{}
+        : await _answeredInRound(target.caseId, bank, blockId, ids);
     final draft = await _draftRepository.read(target.draftKey);
+    final choices = _validChoices(questions, draft?.choices ?? const {});
+
+    final visible = BlockQuestionRules.visibleQuestions(
+      questions,
+      choices,
+      answeredInFacts: answered,
+    );
+    if (visible.isEmpty) {
+      _logger.warning(
+        'Вопросы раунда ${ids.join(', ')} скрыты show_if — показать нечего',
+      );
+      throw const QuestionsUnavailableFailure();
+    }
 
     return QuestionRound(
       round: result.round,
       questions: List.unmodifiable(questions),
-      choices: _validChoices(questions, draft?.choices ?? const {}),
+      choices: choices,
       blockId: blockId,
       block: block,
-      answeredInFacts: blockId == null
-          ? const {}
-          : await _answeredInRound(target.caseId, bank, blockId, ids),
+      answeredInFacts: answered,
     );
   }
 
   /// Вопросы блока [blockId], отвеченные в `facts` и не заданные в раунде
-  /// [askedIds].
+  /// [askedIds]. Дело не загрузилось — ошибка наверх.
   Future<Map<String, AnsweredFact>> _answeredInRound(
     String caseId,
     QuestionBank bank,
     String blockId,
     List<String> askedIds,
   ) async {
-    final RawFacts facts;
-    try {
-      facts = (await _caseRepository.getCase(caseId: caseId)).rawFacts;
-    } on AppFailure catch (failure) {
-      _logger.warning(
-        'Дело для show_if раунда блока $blockId не загрузилось: '
-        '${failure.runtimeType}',
-      );
-
-      return const {};
-    }
-
+    final facts = (await _caseRepository.getCase(caseId: caseId)).rawFacts;
     final notAsked = [
       for (final question in bank.questionsOf(blockId))
         if (!askedIds.contains(question.id)) question,
