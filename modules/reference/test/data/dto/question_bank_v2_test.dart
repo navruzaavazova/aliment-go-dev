@@ -6,9 +6,8 @@ import 'package:reference/data/dto/question_bank_response.dart';
 import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/domain/entities/question.dart';
 
-/// Банк `question_bank/v2.json` (AG-0036, D74) — его отдаёт Mockoon. Клиент
-/// до AG-0037 не знает `blocks`, `show_if` и новых видов раскрытия: банк
-/// должен читаться без падения, новые раскрытия — без ввода.
+/// Банк `question_bank/v2.json` (AG-0036, D74) — его отдаёт Mockoon:
+/// блоки, `show_if` и новые виды раскрытия (AG-0037).
 void main() {
   final json = jsonDecode(
     File('../../question_bank/v2.json').readAsStringSync(),
@@ -24,14 +23,37 @@ void main() {
     );
   });
 
-  test('новые виды раскрытия — unknown, вопрос без ввода', () {
+  test('раскрытия блоков разобраны, на вопросы блоков можно ответить', () {
     final bank = QuestionBankResponse.fromJson(json).toEntity();
-    final penalty = bank.questions.singleWhere((q) => q.id == 'q14_2');
-    final koap = bank.questions.singleWhere((q) => q.id == 'q15_2');
 
-    expect(penalty.followUp?.kind, QuestionFollowUpKind.unknown);
-    expect(koap.followUp?.kind, QuestionFollowUpKind.unknown);
-    expect(koap.isAnswerable, isFalse);
+    expect(
+      bank['q14_2']?.supportedFollowUp?.kind,
+      QuestionFollowUpKind.monthPeriod,
+    );
+    expect(bank['q15_2']?.supportedFollowUp?.kind, QuestionFollowUpKind.date);
+    expect(bank['q15_2']?.supportedFollowUp?.label, 'Дата постановления');
+    expect(bank['q13_2']?.supportedFollowUp?.kind, QuestionFollowUpKind.text);
+    expect(bank['q13_2']?.supportedFollowUp?.textMaxLength, 300);
+    for (final block in bank.blocks) {
+      expect(
+        bank.questionsOf(block.id).every((q) => q.isAnswerable),
+        isTrue,
+        reason: block.id,
+      );
+    }
+  });
+
+  test('блоки — по order, show_if разобран', () {
+    final bank = QuestionBankResponse.fromJson(json).toEntity();
+
+    expect(bank.blocks, hasLength(12));
+    expect(bank.blocks.first.id, 'search');
+    expect(
+      bank.block('search')?.closedReasonText('not_hiding'),
+      'Розыск не требуется.',
+    );
+    expect(bank['q4_2']?.showIf?.questionId, 'q4_1');
+    expect(bank['q4_2']?.showIf?.values, {'no'});
   });
 
   test('id вопросов блоков — по шаблону q<блок>_<номер>', () {

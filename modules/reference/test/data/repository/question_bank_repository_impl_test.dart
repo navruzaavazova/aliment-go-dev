@@ -51,9 +51,18 @@ void main() {
     clock: clock,
   );
 
-  /// Кэш версии [version], полученный [age] назад.
-  String cachedBank(String version, {Duration age = Duration.zero}) {
-    final bank = {...questionBankJson, 'version': version};
+  /// Кэш версии [version], полученный [age] назад; без [blocks] — кэш
+  /// клиента до AG-0037.
+  String cachedBank(
+    String version, {
+    Duration age = Duration.zero,
+    bool blocks = true,
+  }) {
+    final bank = {
+      ...questionBankJson,
+      'version': version,
+      if (blocks) 'blocks': <Object>[],
+    };
 
     return cacheEnvelope(bank, fetchedAt: now.subtract(age));
   }
@@ -109,6 +118,53 @@ void main() {
     expect(bank['q5_1']?.options.every((o) => !o.exclusive), isTrue);
     expect(bank['q5_1']?.isAnswerable, isTrue);
     expect(bank['q9_1']?.isAnswerable, isFalse);
+  });
+
+  test('свежий кэш до AG-0037 без blocks — с сервера (D74)', () async {
+    storage.values[cacheKey] = cachedBank('v1', blocks: false);
+    when(remote.get).thenAnswer(
+      (_) async => QuestionBankResponse.fromJson(questionBankBlocksJson),
+    );
+
+    final bank = await repository().get();
+
+    verify(remote.get).called(1);
+    expect(bank.blocks.map((block) => block.id), ['search', 'penalty']);
+  });
+
+  test('сервер без blocks — в кэш пустым списком, кэш свежий', () async {
+    when(remote.get).thenAnswer((_) async => serverBank);
+    await repository().get();
+    clearInteractions(remote);
+
+    final bank = await repository().get();
+
+    verifyNever(remote.get);
+    expect(bank.blocks, isEmpty);
+    expect(stored()['value'], containsPair('blocks', <Object>[]));
+  });
+
+  test('блоки, show_if и раскрытия D74 переживают кэш', () async {
+    when(remote.get).thenAnswer(
+      (_) async => QuestionBankResponse.fromJson(questionBankBlocksJson),
+    );
+    final fresh = await repository().get();
+    clearInteractions(remote);
+
+    final bank = await repository().get();
+
+    verifyNever(remote.get);
+    expect(bank, fresh);
+    expect(bank.block('search')?.closedReasonText('not_hiding'), 'Не нужен.');
+    expect(bank['q4_2']?.showIf?.values, {'no'});
+    expect(
+      bank['q14_2']?.followUp,
+      const QuestionFollowUp(
+        onValue: 'yes',
+        kind: QuestionFollowUpKind.monthPeriod,
+        label: 'Период',
+      ),
+    );
   });
 
   test('свежий кэш — сервер не трогаем', () async {

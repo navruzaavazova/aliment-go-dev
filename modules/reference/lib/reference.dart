@@ -9,5 +9,6 @@ export 'di/reference_di_module.dart';
 export 'domain/entities/catalog.dart';
 export 'domain/entities/question.dart';
 export 'domain/entities/question_bank.dart';
+export 'domain/entities/question_block.dart';
 export 'domain/repository_interfaces/catalog_repository.dart';
 export 'domain/repository_interfaces/question_bank_repository.dart';

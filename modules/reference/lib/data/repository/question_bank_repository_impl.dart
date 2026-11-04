@@ -27,12 +27,17 @@ class QuestionBankRepositoryImpl implements QuestionBankRepository {
   Future<QuestionBank> get({bool refresh = false}) async {
     final now = _clock.now();
     final cached = await _localDataSource.read();
-    if (!refresh && cached != null && cached.isFreshAt(now)) {
+    // Кэш без `blocks` записан клиентом до AG-0037 — без блоков и `show_if`,
+    // как протухший.
+    if (!refresh &&
+        cached != null &&
+        cached.isFreshAt(now) &&
+        cached.value.hasBlocks) {
       return cached.value.toEntity();
     }
 
     try {
-      final bank = await _remoteDataSource.get();
+      final bank = (await _remoteDataSource.get()).withBlocks();
       await _localDataSource.write(bank, fetchedAt: now);
 
       return bank.toEntity();
