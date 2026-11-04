@@ -103,27 +103,29 @@ void main() {
       StepAlternativeOption(title: 'Жалоба в суд'),
     ];
 
-    testWidgets('свёрнуты; тап раскрывает пояснение и документы, повтор — '
-        'сворачивает', (tester) async {
-      await pumpKit(
-        tester,
-        const StepAlternatives(options: options, orLabel: 'или'),
-      );
+    testWidgets(
+      'свёрнуты; тап раскрывает пояснение и документы, повтор — сворачивает',
+      (tester) async {
+        await pumpKit(
+          tester,
+          const StepAlternatives(options: options, orLabel: 'или'),
+        );
 
-      expect(find.text('ИЛИ'), findsOneWidget);
-      expect(find.text('По ст. 124 УПК РФ'), findsNothing);
+        expect(find.text('ИЛИ'), findsOneWidget);
+        expect(find.text('По ст. 124 УПК РФ'), findsNothing);
 
-      await tester.tap(find.text('Жалоба прокурору'));
-      await tester.pump();
+        await tester.tap(find.text('Жалоба прокурору'));
+        await tester.pump();
 
-      expect(find.text('По ст. 124 УПК РФ'), findsOneWidget);
-      expect(find.byType(DocRow), findsOneWidget);
+        expect(find.text('По ст. 124 УПК РФ'), findsOneWidget);
+        expect(find.byType(DocRow), findsOneWidget);
 
-      await tester.tap(find.text('Жалоба прокурору').first);
-      await tester.pump();
+        await tester.tap(find.text('Жалоба прокурору').first);
+        await tester.pump();
 
-      expect(find.text('По ст. 124 УПК РФ'), findsNothing);
-    });
+        expect(find.text('По ст. 124 УПК РФ'), findsNothing);
+      },
+    );
 
     testWidgets('вариант без пояснения и документов не раскрывается', (
       tester,
