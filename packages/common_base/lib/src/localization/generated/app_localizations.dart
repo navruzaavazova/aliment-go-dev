@@ -2608,6 +2608,12 @@ abstract class AppLocalizations {
   /// **'{block} · вопросы'**
   String questionsBlockTitle(String block);
 
+  /// S7 блока (AG-0037, D74): второй выход с экрана ошибки — вопросы открыты поверх S8, «назад» ведёт на план (ревью AG-0037). Текст — как у S9 (`documentBackToPlan`); черновик — ⏳ Q36.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к плану'**
+  String get questionsBackToPlan;
+
   /// S7 блока (AG-0037, D74): плашка над вопросами, когда часть вопросов блока отброшена — ответ уже есть в фактах дела (макет AG-0035, П2). Наш текст — ⏳ Q72.
   ///
   /// In ru, this message translates to:

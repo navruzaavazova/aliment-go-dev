@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
+import 'package:turn/domain/failures/questions_unavailable_failure.dart';
 import 'package:turn/presentation/questions/questions_screen.dart';
 
 import '../../support/block_fixture.dart';
@@ -95,6 +96,22 @@ void main() {
 
     expect(harness.router.turns, ['turn-9']);
     expect(find.text('Продолжить'), findsNothing);
+  });
+
+  testWidgets('ошибка у блока — «Вернуться к плану», снимает S7 (ревью)', (
+    tester,
+  ) async {
+    harness.whenLoad(
+      Future.value(const Result.failure(QuestionsUnavailableFailure())),
+    );
+
+    await harness.pump(tester, target: search);
+
+    expect(find.text('Вернуться к делу'), findsNothing);
+    await tester.tap(find.text('Вернуться к плану'));
+    await tester.pumpAndSettle();
+
+    expect(harness.router.backCalls, 1);
   });
 
   testWidgets('need_info с block_id — шапка блока и обычная плашка раунда', (

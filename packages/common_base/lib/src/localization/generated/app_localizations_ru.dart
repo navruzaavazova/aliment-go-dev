@@ -1484,6 +1484,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get questionsBackToPlan => 'Вернуться к плану';
+
+  @override
   String get questionsBlockSkipped =>
       'Часть ответов уже есть в анкете — эти вопросы пропускаем.';
 

@@ -96,7 +96,10 @@ class _QuestionsViewState extends State<QuestionsView>
             child: Scaffold(
               body: switch (state.phase) {
                 QuestionsPhase.loading => const _QuestionsLoading(),
-                QuestionsPhase.error => _QuestionsError(onEvent: add),
+                QuestionsPhase.error => _QuestionsError(
+                  isBlockEntry: state.isBlockEntry,
+                  onEvent: add,
+                ),
                 QuestionsPhase.questions => _QuestionsContent(
                   state: state,
                   onEvent: add,
@@ -121,7 +124,10 @@ class _QuestionsLoading extends StatelessWidget {
 /// Вопросы не показать: нет сети, банк не загрузился, ни одного вопроса
 /// раунда нет в банке. Тексты — черновики (⏳ Q36).
 class _QuestionsError extends StatelessWidget {
-  const _QuestionsError({required this.onEvent});
+  const _QuestionsError({required this.isBlockEntry, required this.onEvent});
+
+  /// Вопросы блока поверх S8 (D74): второй выход — на план, а не к делу.
+  final bool isBlockEntry;
 
   final ValueChanged<QuestionsEvent> onEvent;
 
@@ -138,7 +144,9 @@ class _QuestionsError extends StatelessWidget {
             text: locale.questionsErrorText,
             actionLabel: locale.commonRetry,
             onAction: () => onEvent(const QuestionsRequested()),
-            secondaryLabel: locale.turnBackToCase,
+            secondaryLabel: isBlockEntry
+                ? locale.questionsBackToPlan
+                : locale.turnBackToCase,
             onSecondary: () => onEvent(const QuestionsBackTapped()),
           ),
         ),
