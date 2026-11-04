@@ -72,6 +72,43 @@ void main() {
     });
   });
 
+  testWidgets('StepChecklist — точка по центру первой строки и при 1.3', (
+    tester,
+  ) async {
+    for (final scale in <double>[1, 1.3]) {
+      await pumpKit(
+        tester,
+        const StepChecklist(
+          title: 'Что приложить',
+          items: <String>['Копия ИП'],
+        ),
+        textScale: scale,
+      );
+
+      final text = tester.getRect(find.text('Копия ИП'));
+      final dot = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(StepChecklist),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is DecoratedBox &&
+                    widget.decoration is BoxDecoration &&
+                    (widget.decoration as BoxDecoration).shape ==
+                        BoxShape.circle,
+              ),
+            )
+            .first,
+      );
+
+      expect(
+        (dot.center.dy - text.center.dy).abs(),
+        lessThan(1),
+        reason: 'textScale $scale',
+      );
+    }
+  });
+
   group('SiteButton', () {
     testWidgets('нажатие зовёт onTap', (tester) async {
       var taps = 0;

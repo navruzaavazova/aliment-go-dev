@@ -24,9 +24,6 @@ class StepChecklist extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.alg;
     final rowStyle = AlgTypography.row.copyWith(color: colors.onSurface);
-    // Точка — по центру первой строки пункта.
-    final dotTop =
-        ((rowStyle.fontSize ?? 0) * (rowStyle.height ?? 1) - _dotSize) / 2;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -55,14 +52,30 @@ class StepChecklist extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Padding(
-                      padding: EdgeInsets.only(top: dotTop),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.onSurfaceMuted,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const SizedBox.square(dimension: _dotSize),
+                    // Точка — по центру первой строки пункта: высоту строки
+                    // задаёт невидимый символ того же стиля, так она
+                    // следует за системным масштабом шрифта.
+                    SizedBox(
+                      width: _dotSize,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: <Widget>[
+                          ExcludeSemantics(
+                            child: Text(
+                              '\u00A0',
+                              style: rowStyle,
+                              softWrap: false,
+                            ),
+                          ),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors.onSurfaceMuted,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const SizedBox.square(dimension: _dotSize),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: _dotGap),
