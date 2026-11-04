@@ -688,6 +688,19 @@ void main() {
       expect((open.blockId, open.isRestart), ('uk_157', true));
     });
 
+    test(
+      '«Перейти к блоку» в блок «в плане» — к его шагам, без хода',
+      () async {
+        final commands = await commandsAfter(
+          const PlanGoToBlockTapped(
+            PlanBlockLink(blockId: 'search', title: 'Розыск', firstStep: 2),
+          ),
+        );
+
+        expect((commands.single as PlanScrollToStepCommand).stepNumber, 2);
+      },
+    );
+
     test('только чтение и неизвестный блок — ничего', () async {
       expect(
         await commandsAfter(

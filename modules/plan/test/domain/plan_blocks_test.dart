@@ -90,6 +90,15 @@ void main() {
       expect(PlanBlocks.labelOf(steps[2]!, null), isNull);
     });
 
+    test('go_to_block в блок «в плане» — первый шаг блока (ревью)', () {
+      final step = PlanFixture.step(n: 9, goToBlock: 'search');
+
+      expect(
+        PlanBlocks.linkOf(step, plan, bank),
+        const PlanBlockLink(blockId: 'search', title: 'Розыск', firstStep: 2),
+      );
+    });
+
     test('go_to_block — название и «закрыт», если шагов блока нет', () {
       final step = plan.steps.firstWhere((step) => step.n == 4);
 

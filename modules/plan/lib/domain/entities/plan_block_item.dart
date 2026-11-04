@@ -62,6 +62,7 @@ class PlanBlockLink extends Equatable {
     required this.blockId,
     required this.title,
     this.isClosed = false,
+    this.firstStep,
   });
 
   final String blockId;
@@ -70,6 +71,11 @@ class PlanBlockLink extends Equatable {
   /// Блок закрыт в этом плане — вопросы открываются как «Пройти заново».
   final bool isClosed;
 
+  /// Блок уже в плане — первый его шаг: переход прокручивает к нему, как
+  /// строка «в плане», а не запускает ход (ревью AG-0037); `null` — блока
+  /// в плане нет.
+  final int? firstStep;
+
   @override
-  List<Object?> get props => [blockId, title, isClosed];
+  List<Object?> get props => [blockId, title, isClosed, firstStep];
 }

@@ -37,16 +37,20 @@ abstract final class PlanBlocks {
       bank?.block(step.blockId)?.title;
 
   /// Переход «Перейти к блоку» шага; `null` — перехода нет или блока
-  /// нет в банке.
+  /// нет в банке. Блок уже в плане — с его первым шагом: переход ведёт
+  /// к шагам, как строка списка.
   static PlanBlockLink? linkOf(PlanStep step, Plan plan, QuestionBank? bank) {
     final block = bank?.block(step.goToBlock);
     if (block == null) return null;
 
+    final numbers = _stepsOf(plan, block.id);
+
     return PlanBlockLink(
       blockId: block.id,
       title: block.title,
+      firstStep: numbers.firstOrNull,
       isClosed:
-          !_hasSteps(plan, block.id) &&
+          numbers.isEmpty &&
           plan.blocks.any(
             (entry) =>
                 entry.blockId == block.id && entry.state == BlockState.closed,
@@ -59,10 +63,7 @@ abstract final class PlanBlocks {
     Plan plan,
     Map<String, String?> closed,
   ) {
-    final numbers = [
-      for (final step in plan.steps)
-        if (step.blockId == block.id) step.n,
-    ]..sort();
+    final numbers = _stepsOf(plan, block.id);
 
     if (numbers.isNotEmpty) {
       return PlanBlockItem(
@@ -92,6 +93,9 @@ abstract final class PlanBlocks {
     );
   }
 
-  static bool _hasSteps(Plan plan, String blockId) =>
-      plan.steps.any((step) => step.blockId == blockId);
+  /// Номера шагов блока по возрастанию.
+  static List<int> _stepsOf(Plan plan, String blockId) => [
+    for (final step in plan.steps)
+      if (step.blockId == blockId) step.n,
+  ]..sort();
 }

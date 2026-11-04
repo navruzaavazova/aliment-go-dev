@@ -286,8 +286,13 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
   void _onGoToBlockTapped(PlanGoToBlockTapped event, Emitter<PlanState> emit) {
     if (state.data?.isReadOnly ?? true) return;
 
+    final link = event.link;
+    final firstStep = link.firstStep;
+    // Блок уже в плане — к его шагам, без нового хода (ревью AG-0037).
     addUiCommand(
-      PlanOpenBlockCommand(event.link.blockId, isRestart: event.link.isClosed),
+      firstStep != null
+          ? PlanScrollToStepCommand(firstStep)
+          : PlanOpenBlockCommand(link.blockId, isRestart: link.isClosed),
     );
   }
 

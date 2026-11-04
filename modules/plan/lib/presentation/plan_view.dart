@@ -582,22 +582,6 @@ class _Summary extends StatelessWidget {
 /// Шаг «Шаг N»: `wait` — с бейджем срока, ветка — с плашкой условия
 /// и «Пришёл ответ» (D73). План без `wait` и `condition` — те же карточки
 /// без бейджей и плашек.
-/// Подпись строки блока: номера шагов «в плане», пояснение «не начат»,
-/// причина «закрыт» (макет AG-0035, П1).
-String? _blockSubtitle(AppLocalizations locale, PlanBlockItem block) =>
-    switch (block) {
-      PlanBlockItem(
-        state: PlanBlockState.inPlan,
-        firstStep: final first?,
-        lastStep: final last?,
-      ) =>
-        first == last
-            ? locale.planBlockStep(first)
-            : locale.planBlockSteps(first, last),
-      PlanBlockItem(state: PlanBlockState.closed) => block.closedReason,
-      PlanBlockItem() => block.hint,
-    };
-
 class _Step extends StatelessWidget {
   const _Step({
     required this.step,
@@ -691,6 +675,22 @@ class _Step extends StatelessWidget {
     };
   }
 }
+
+/// Подпись строки блока: номера шагов «в плане», пояснение «не начат»,
+/// причина «закрыт» (макет AG-0035, П1).
+String? _blockSubtitle(AppLocalizations locale, PlanBlockItem block) =>
+    switch (block) {
+      PlanBlockItem(
+        state: PlanBlockState.inPlan,
+        firstStep: final first?,
+        lastStep: final last?,
+      ) =>
+        first == last
+            ? locale.planBlockStep(first)
+            : locale.planBlockSteps(first, last),
+      PlanBlockItem(state: PlanBlockState.closed) => block.closedReason,
+      PlanBlockItem() => block.hint,
+    };
 
 /// Строка документа по статусу (SPEC AG-0015 §3.1).
 class _Document extends StatelessWidget {
