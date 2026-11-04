@@ -233,7 +233,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
   "liability": {
     "administrative": { "status": "yes|no|unknown", "date": null, "works_served": "yes|no|partial|not_assigned|unknown" },  // S4.6; not_assigned — «не назначали» (AG-0025)
     "criminal": { "status": "yes|no|unknown", "date": null, "punishment": null },
-    "penalty_claimed": { "status": "yes|no|planned", "period": null }
+    "penalty_claimed": { "status": "yes|no|unknown", "period": { "from_month": "2023-03", "to_month": null } }  // q14_2, MonthPeriod (AG-0036, D74)
   },
 
   "property": [
@@ -267,7 +267,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
     "new_children": "yes|no|unknown",
     "abroad": "no|lives|works|residence_permit|unknown",
     "wanted": "yes|no|unknown",
-    "hiding_signs": "bailiff_says_missing|self_hiding|no|unknown"
+    "hiding_signs": "bailiff_says_missing|self_hiding|not_appearing|no|unknown"   // not_appearing — вариант блока «Розыск» (AG-0036)
   },
 
   "payments": {
@@ -300,6 +300,12 @@ D44, D47), и это сигнал модели, что здесь можно с�
     }
   ],
 
+  "blocks": {                         // ответы вопросов спецблоков (AG-0036, D74); пишет ход, анкета не трогает
+    "koap_5_35_1": { "unpaid_3_months": "yes|no|unknown", "liable_last_year": { "status": "yes", "date": "2026-02-10" } },
+    "debt_calc": { "agreement": "wrong|correct|unknown", "errors": { "values": ["fixed_not_indexed", "other"], "text": null }, "moved_region": "yes|no" },
+    "…": "ветка на каждый блок — openapi.yaml, Facts.blocks"
+  },
+
   "situation": {
     // text убран (D72): исходный текст не храним — он в Turn.input.message до итога разбора или TTL
     "clarifications": [ { "question_id": "q5_1", "answer": "unemployed" } ]
@@ -310,6 +316,17 @@ D44, D47), и это сигнал модели, что здесь можно с�
 `submissions[].refusal_kind` — вид отказа у документов по 5.35.1 КоАП и 157 УК (`CatalogItem.category`), только при `response = refusal`, иначе `null`. `bailiff_work.refusals[]` пишет вопрос q8_1 через ход, анкета его не трогает (D59).
 
 AG-0026 (D65, ⏳ Q55): реквизиты ответа (`tracking_number`, `response_*`) — для строки жалобы «Постановление № … от … — отказ в …»; в модель уходят только `response`, `response_doc_kind` и `response_essence` — enum без ПДн; номер, идентификатор и текст «иное» `Pseudonymizer.compact()` исключает. Скрытое формой уходит `null` (D64): без ответа — вид, номер, суть, текст; «выполнено» — вид, суть, текст; справка — номер, вид, суть списком; уведомление — вид, суть списком; суть ≠ «иное» у отписки и отказа — текст; лично — идентификатор (D67). Новые обстоятельства о должнике и сведения об имуществе для жалобы в `facts` не пишутся — поля S9 `transient` с `notice: document_only`, только в `transient_facts` рендера (D61). `enforcement.ufssp` — название и адрес ГУФССП региона, оба вводит взыскатель (бэкенд по `region` не подставляет, D67); руководитель — `ufssp_head_name`; все три — поля S9 жалобы 2-го уровня и заявления о служебной проверке с `notice: ufssp_instruction`, в анкете не спрашиваются (ответ 18). Шаг анкеты S4.6 «О должнике» (AG-0025) заполняет `debtor_profile.wanted`, `hiding_signs`, `employment`, `has_property`, `new_marriage`, `spouse_property`, `spouse_property_kinds`, `drives_car`, `liability.administrative` (`status`, `date`, `works_served`), `liability.criminal.status`, `bailiff_work.documents_on_hand`; остальные ключи этих веток пишет ход, патч анкеты их не трогает. У ответов шага три состояния: значение, `unknown` — «не знаю» (модель не спрашивает), `null` — ответа нет или вопрос скрыт ветвлением (модель уточнит). `documents_on_hand`: `null` — ответа нет, `[]` — «Ничего нет». `criminal.status` при `administrative.status` ≠ `yes` — `null`, `no` не подставляется. Снимок анкеты шлёт `null` по каждому пустому полю пройденного шага — ответ, данный на S7, следующая правка анкеты сотрёт (⏳ Q56).
+
+**AG-0036 (D74) — ответы спецблоков.** Вопросы блоков пишут в `facts.blocks.<block_id>.*` (ветка
+на блок, схема — `openapi.yaml`, `Facts.blocks`). Ветку пишет ход по `field` вопроса; анкета её не трогает,
+модель ядра `Facts` её не разбирает (правило `Facts` — только поля анкеты). Вопрос блока, совпавший с уже
+существующим по тексту и вариантам, пишет в прежнее поле: Розыск — `debtor_profile.wanted` и `hiding_signs`
+(новый вариант `not_appearing`), 157 УК В1 — `liability.administrative` (`{status, date}` merge-patch'ем в объект:
+`works_served` остаётся), Контроль В2 — `liability.administrative.works_served`, Неустойка В2 —
+`liability.penalty_claimed` (форма сменилась на `FollowUpAnswer` с `MonthPeriod`: прежний набросок никто
+не писал). Похожие, но не такие же — новые поля: 5.35.1 В2 «за **последний год**» — не
+`liability.administrative.status`. Значения enum — наши, подписи — клиента 🔒. ПДн в ветке — только
+текст «Другое» в `debt_calc.errors` (`x-pii: true`, ⏳ Q22).
 
 ### 7.3. Псевдонимизация ✅
 
@@ -326,6 +343,7 @@ AG-0026 (D65, ⏳ Q55): реквизиты ответа (`tracking_number`, `res
 | `clarifications[]`, ответ `fields` — без значения | значение ответа `fields` (AG-0027) |
 | вид имущества и год | марка, госномер, адрес имущества |
 | `submissions[]` с `template_id`, `elapsed_working_days`, `response`, `refusal_kind` | — |
+| `facts.blocks.*` — enum и даты; `debt_calc.errors.values` (AG-0036) | текст «Другое» (`debt_calc.errors.text`, ответ `MultiFollowUpAnswer.text`) — и в `clarifications` |
 | поля веток `enforcement` (`writ_sent`, `writ_channel`, `writ_received_at`, `closed_reason`, `writ_lost`, `closing_order_on_hand`) и вычисляемые `writ_initiation_due_at`, `writ_initiation_expired` (AG-0034) | — |
 
 **Срок возбуждения в compact (AG-0034, D73).** При `writ_sent: true` и дате `writ_received_at` бэкенд добавляет в `enforcement` компактных фактов `writ_initiation_due_at` — 6-й рабочий день после получения листа — и `writ_initiation_expired` — сегодня позже этой даты. Дни считает код (D13), эталон — `WritInitiationDeadline` в `alimony_core`; модель выбирает по признаку «срок истёк» между ожиданием и жалобой. Листа не направляли или даты нет — обоих ключей нет.
@@ -401,6 +419,41 @@ q7_3 остаются в банке, но их поля приходят из а
 
 Правило для модели: не задавать вопрос, чьё поле уже не `null`. Правило для валидатора: отбрасывать такие вопросы, если модель всё же их вернула. Объект `{status, period}` заполнен, когда `status` не `null`; `[]` — заполненное поле (⏳ Q57). Вопрос, на который в деле уже ответили (`question_id` есть в `situation.clarifications`), не задаётся повторно, даже если поле осталось `null` после «Не знаю» (AG-0027, D66).
 
+**Спецблоки (AG-0036, D74).** Банк держит справочник `blocks[]` — `{id, title, hint, order, closed_reasons[{code, text}],
+checklists[{id, items[]}]}`: список «Что ещё можно сделать» на S8, шапка S7 «{title} · вопросы», текст причины закрытия
+и пункты чек-листов — тексты клиента 🔒 (`title` и `hint` — наш текст по макету, ⏳ Q72). Версия и кэш — общие с банком
+(`question_bank/v2.json`), отдельного эндпоинта нет. Вопрос блока — `Question.block` = id блока, `ask_when: in_block`
+(задаётся в ходе блока или когда модель включает блок). Новое в записи вопроса:
+
+- `show_if: {question_id, values[]}` — «(Показывать, если …)» клиента: вопрос виден, когда ответ на `question_id` —
+  один из `values` (у `multi` — среди отмеченных); скрытый вопрос не отвечается. Решает клиент; модели — подсказка.
+- `follow_up.type` — плюс `date` («Да (укажите дату)»), `text` («Другое», до `max_length`, по умолчанию 300) и
+  `month_period` (месяц и год, `MonthPeriod {from_month, to_month}`, ключи не совпадают с `Period` и `YearPeriod` — урок
+  D66); `follow_up.label` — подпись поля. Раскрытие `text` бывает и у `multi` — ответ `MultiFollowUpAnswer {values, text}`.
+- Формы ответов: `{status, date}`, `{status, text}`, `{status, period: MonthPeriod}` — `FollowUpAnswer`; `{values, text}` — `multi` с «Другое».
+
+**Нумерация.** Блоки по порядку документа клиента: Возбуждение — 1 (ветки анкеты, не блок), Розыск — 2, Арест и
+реализация — 3, … Административный иск — 13; ссылки клиента «Блок 4», «Блок 6», «Блок 7» с этим порядком сходятся.
+Номера 1–10 заняты группами базового банка, поэтому id — `q<9 + номер блока>_<номер вопроса>`: Арест — `q12_*`, …
+Административный иск — `q22_*` (отход от D18 — D74, ⏳ Q72 (8)). Розыск — та же группа 4 (`q4_1`, `q4_2`), `q11_*` не выдан.
+
+| Блок (`id`) | Вопросы | Закрытие (`closed_reasons`) | Чек-листы |
+|---|---|---|---|
+| Розыск (`search`) | q4_1, q4_2 (при q4_1 = `no`) | `not_hiding` | — |
+| Арест и реализация (`arrest_sale`) | q12_1 (`multi`), q12_2, q12_3, q12_4 (при q12_3 = `repeat_failed`) | — | — |
+| Расчёт задолженности (`debt_calc`) | q13_1, q13_2 (`multi` + «Другое»), q13_3 (при q13_2 ∋ `fixed_not_indexed`) | `calc_correct` | `relocation_docs` |
+| Неустойка (`penalty`) | q14_1, q14_2 (`month_period`) | — | — |
+| 5.35.1 КоАП (`koap_5_35_1`) | q15_1, q15_2 (`date`) | `no_grounds` | — |
+| 157 УК (`uk_157`) | q16_1 (`date`), q16_2, q16_3 | — (переводит в 5.35.1) | — |
+| Контроль адм. наказания (`punishment_control`) | q17_1, q17_2 (при q17_1 = `yes`), q17_3 (при q17_2 ∈ `no`, `unknown`) | `works_not_assigned`, `punishment_served`, `punishment_executed` | — |
+| Изменение формы на ТДС (`tds_change`) | q18_1…q18_3 | — | `tds_evidence` |
+| Выдел доли (`spouse_share`) | q19_1…q19_4, q19_5 (при q19_4 = `yes`) | `not_joint_property` | — |
+| Оспаривание сделки (`deal_challenge`) | q20_1…q20_4, q20_5 (при q20_4 = `yes`) | `limitation_expired` | `deal_evidence` |
+| Земельный участок (`land_plot`) | q21_1…q21_3, q21_4 (при q21_3 = `yes`) | — | — |
+| Административный иск (`admin_claim`) | q22_1, q22_2 | — | `admin_claim_docs` |
+
+Правила блоков для модели — `rules/v1/special_blocks.md` (§7.8).
+
 ### 7.5. `TurnRequest` / `TurnResult`
 
 ```jsonc
@@ -408,7 +461,14 @@ q7_3 остаются в банке, но их поля приходят из а
 { "message": "Должник в марте сменил работу…" }
 // или
 { "answers": [ { "question_id": "q5_1", "value": "unemployed" }, { "question_id": "q7_2", "value": ["inaction","formal_replies"] } ] }
+// или — ход спецблока (AG-0036, D74): 0–6 ответов на неотвеченные вопросы блока
+{ "block_id": "koap_5_35_1", "answers": [ { "question_id": "q15_1", "value": "yes" }, { "question_id": "q15_2", "value": { "status": "no", "date": null } } ] }
 ```
+
+Ход блока — новый разбор без текста ситуации: пользователь выбрал блок на S8, клиент взял вопросы блока из банка
+(`show_if` — на клиенте), отбросил отвеченные в `facts` и отправил остальные. `answers: []` — всё отвечено:
+модель строит шаги блока или возвращает `need_info` с тем же `block_id` (только вопросы блока, ≤ 6); ответ на
+такой `need_info` — снова ход с `block_id`. Итог — новая версия плана дела: шаги блока вливаются в общий список.
 
 ```jsonc
 // TurnResult — ровно один из трёх вариантов
@@ -417,7 +477,8 @@ q7_3 остаются в банке, но их поля приходят из а
   "gist": "Нужно понять занятость должника",
   "round": 1,
   "questions": ["q5_1", "q7_2", "q8_1"],          // id из банка, ≤ 4
-  "reason": "нужно понять занятость должника и что уже отказано" }
+  "reason": "нужно понять занятость должника и что уже отказано",
+  "block_id": null }                                // id блока — S7 «{Блок} · вопросы», ответ ходом с block_id (AG-0036)
 
 { "status": "ready",
   "gist": "Пристав бездействует, нужны базовые ходатайства",
@@ -433,7 +494,7 @@ q7_3 остаются в банке, но их поля приходят из а
 
 ```jsonc
 {
-  "algorithm": "base|not_opened|closed_with_debt|hidden_income|search|reopen",
+  "algorithm": "base|not_opened|closed_with_debt|hidden_income|search|reopen|no_action",   // no_action ⇔ steps: [] (AG-0036)
   "summary": "Производство идёт, пристав бездействует. Запускаем базовый комплекс ходатайств параллельно, через 16 рабочих дней — жалобы по тем, где нет ответа.",
   "assumptions": [
     "Полагаем, что должник не работает официально — обращение взыскания на доход не выдаём."
@@ -485,6 +546,24 @@ q7_3 остаются в банке, но их поля приходят из а
 }
 ```
 
+**Спецблоки (AG-0036, D74).** План держит `blocks[] {block_id, state: in_plan | closed, reason_code}` — блоки, которых
+коснулся план; блока банка нет в списке — «не начат». У шага новые необязательные поля (старые версии плана их не
+имеют): `block_id` — метка блока; `warnings[]` — `PlanWarning` с кодами `lawyer_required` (плашка «Нужна помощь
+юриста» у искового шага) и `state_fee` (госпошлина); `checklist_id` — чек-лист блока из банка; `links[]` — сайты
+`StepLink` (≤ 2, только id, адреса — у приложения, `PlanLinks`); `go_to_block` — «Перейти к блоку …»; `alternatives[]` —
+выбор пути «или», ровно два `{title, body, documents}`. Вид срока выводится из вида шага: у `wait` — срок ответа
+пристава («ОТВЕТ ДО»), у шага другого вида — срок взыскателя («ПОДАТЬ ДО»); нового поля нет. «Действий не требуется» —
+`algorithm: no_action` с пустыми `steps`, суть — в `summary`; это не `stop` и обычная версия плана.
+
+```jsonc
+{ "n": 5, "kind": "document", "phase": "if", "title": "Обратитесь в суд", "body": "…", "documents": [],
+  "condition": { "text": "Если жалоба не помогла", "depends_on_step": 3 }, "deadline": null,
+  "block_id": "debt_calc", "warnings": [ { "code": "lawyer_required", "text": "…" } ],
+  "checklist_id": null, "links": [], "go_to_block": null,
+  "alternatives": [ { "title": "Административный иск об оспаривании расчёта", "body": "…", "documents": ["…"] },
+                    { "title": "Иск об определении задолженности в твёрдой сумме", "body": "…", "documents": ["claim_tds_debt"] } ] }
+```
+
 `documents[]` — дедуплицированный список для экрана документов; `steps[].documents` — привязка к шагам. `missing_fields` по каждому документу вычисляет бэкенд после валидации, не модель.
 
 `steps[].phase` — группа шага на S8 («СЕЙЧАС», «ПОТОМ», «ЕСЛИ»), ставит модель по правилам клиента (⏳ Q37). `deadline.submission_template_id` — подача из `facts.submissions[]`, от которой идёт отсчёт; `null` — подачи ещё нет. Дату по ней считает клиент (§6), модель дат не видит (D13). Оба поля — AG-0015, D54.
@@ -494,10 +573,14 @@ q7_3 остаются в банке, но их поля приходят из а
 Выполняется на каждый вызов, до записи в `Turn`:
 
 1. **Схема.** Валидный JSON по схеме `TurnResult`, ровно один вариант статуса. Structured output не отменяет проверку.
-2. **Ссылочная целостность.** Каждый `template_id` ∈ каталог текущей версии. Каждый `question_id` ∈ банк, его поле сейчас `null` (объект `{status, period}` — `status` `null`) **и** его нет в `situation.clarifications` дела — «Не знаю» не спрашивается повторно (AG-0027, D66). `algorithm`, `kind`, `phase`, `code`, `reason_code` — из перечней. `phase: if` ⇔ `condition` не `null`. `deadline.submission_template_id`, если не `null`, ∈ каталог (AG-0015, D54).
+2. **Ссылочная целостность.** Каждый `template_id` ∈ каталог текущей версии. Каждый `question_id` ∈ банк, его поле сейчас `null` (объект `{status, period}` — `status` `null`) **и** его нет в `situation.clarifications` дела — «Не знаю» не спрашивается повторно (AG-0027, D66). `algorithm`, `kind`, `phase`, `code`, `reason_code` — из перечней. `phase: if` ⇔ `condition` не `null`. `deadline.submission_template_id`, если не `null`, ∈ каталог (AG-0015, D54). Спецблоки (AG-0036, D74): `block_id`
+шагов, `need_info` и `blocks[]`, `go_to_block` — из `QuestionBank.blocks`; `checklist_id` — из чек-листов блока шага;
+`reason_code` — из `closed_reasons` своего блока, только при `closed`; `links[]` — из перечня `StepLink`; вопросы
+`need_info` с `block_id` — только этого блока. `state: in_plan` ⇔ у блока есть шаги; `closed` — шагов блока нет;
+блок в `blocks[]` не больше одного раза. `no_action` ⇔ `steps: []`. `alternatives` — пусто или ровно два.
 3. **Достаточность для рендера.** По каждому документу — обязательные поля шаблона против `facts` → `missing_fields[]`. Это разметка, не отказ.
-4. **Лимиты.** Вопросов ≤ 4 за раунд, раундов ≤ 3. Третий раунд вернул `need_info` → повторный вызов с требованием `ready` и явными `assumptions`.
-5. **Гигиена.** Свободный текст — только в `summary`, `steps[].body`, `assumptions[]`, `warnings[].text` и `gist`; длина `body` ≤ 600 символов, `gist` ≤ 80. Паттерны ФИО/адресов в свободном тексте → флаг «модель выдумала персону». `gist` с ПДн не отбрасывает ход: бэкенд пишет `null`, повторно модель не зовёт (D72, ⏳ Q69).
+4. **Лимиты.** Вопросов ≤ 4 за раунд, раундов ≤ 3; `need_info` с `block_id` — вопросов ≤ 6 (вопросов в блоке до пяти), ход блока — ответов ≤ 6 (AG-0036; хватит ли трёх раундов на блок — ⏳ Q69); `links` ≤ 2. Третий раунд вернул `need_info` → повторный вызов с требованием `ready` и явными `assumptions`.
+5. **Гигиена.** Свободный текст — только в `summary`, `steps[].title`, `steps[].body`, `steps[].alternatives[].title` и `.body`, `assumptions[]`, `warnings[].text`, `steps[].warnings[].text` и `gist` (AG-0036 добавил только варианты «или» и предупреждения шага; причины закрытия, чек-листы и адреса сайтов модель не пишет — id); длина `body` ≤ 600 символов, `gist` ≤ 80. Паттерны ФИО/адресов в свободном тексте → флаг «модель выдумала персону». `gist` с ПДн не отбрасывает ход: бэкенд пишет `null`, повторно модель не зовёт (D72, ⏳ Q69).
 6. **Правила клиента, проверяемые кодом** (дублируют промпт, ловят его сбои): `pet_income_withholding` при `employment ∈ {unemployed, unofficial}` → отбросить; `claim_change_to_fixed` при накапливающемся долге → отбросить ⏳ Q2 (ждём ответ клиента по кейсу 3); документ из `submissions[]` с `response = fulfilled` → отбросить (критерий 6; `reply` удалён, D67).
 
 Провал 1–2 → один повтор с фидбеком («`template_id` X отсутствует в каталоге, выбери из перечня»), затем `failed`.
@@ -507,8 +590,10 @@ q7_3 остаются в банке, но их поля приходят из а
 ```
 system (одинаков для всех дел, версионируется):
   [ПРАВИЛА] — раздел 4 брифа клиента как есть, rules/vN.md
+  [СПЕЦБЛОКИ] — rules/v1/special_blocks.md: правила блоков и веток «Не возбуждено» / «Окончено» (AG-0036, D74)
   [КАТАЛОГ] — catalog/vN.json: id, название, адресат, когда применим, когда НЕ применим, обязательные поля
-  [БАНК ВОПРОСОВ] — id, поле, короткое описание (без вариантов ответов — они в приложении)
+  [БАНК ВОПРОСОВ] — id, поле, короткое описание (без вариантов ответов — они в приложении);
+             блоки — id, название, вопросы, коды closed_reasons и checklists (без текстов)
   [ФОРМАТ] — JSON-схема TurnResult; правила: не задавать вопрос по заполненному полю;
              не выдавать документ, который уже подан и получил ответ; не писать текст документов;
              при abroad=да → stop; при сомнении — assumptions, а не вопрос;
@@ -516,7 +601,12 @@ system (одинаков для всех дел, версионируется):
              шаги — в хронологическом порядке по n; ожидание ответа — отдельный шаг kind: wait
              с deadline; ветка «если пришёл ответ» — отдельный шаг с condition и depends_on_step
              (n шага, на документ которого пришёл ответ); срок возбуждения при not_opened —
-             from: writ_received (AG-0034, D73)
+             from: writ_received (AG-0034, D73);
+             спецблоки (AG-0036, D74): шаги блока — с block_id, блок в blocks[] — in_plan или closed
+             с reason_code из банка; «перенаправляет в блок» — шаг с go_to_block; «с пометкой
+             «обратитесь к юристу»» — steps[].warnings code lawyer_required, госпошлина — state_fee;
+             чек-лист — checklist_id, сайты — links из перечня, не адресом; «ИЛИ» — alternatives
+             из двух; «Действий не требуется» — algorithm no_action и steps []
 
 user (уникально для дела):
   ДЕЛО: <compact_facts>
@@ -524,7 +614,8 @@ user (уникально для дела):
   УТОЧНЕНИЯ: [{q, a}]
   ПОДАЧИ: [{template_id, elapsed_working_days, response}]
   РАУНД: 2 из 3
-  ЗАДАЧА: данных достаточно — верни plan; нет — до 4 question_id
+  ХОД БЛОКА: <block_id | нет>                    // AG-0036, D74
+  ЗАДАЧА: данных достаточно — верни plan; нет — до 4 question_id (в ходе блока — до 6 вопросов блока)
 ```
 
 ### 7.9. Эндпоинты v0 (основной проект)

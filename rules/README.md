@@ -17,7 +17,7 @@
 |---|---|
 | `fssp_osp_search` | «Найдите ОСП по месту жительства должника на сайте ФССП» — адреса в тексте нет, берём из `IntakeLinks` / `DocumentLinks` |
 | `fssp_ip_database` | https://fssp.gov.ru/iss/ip |
-| `rosim_regional` | «https://***rosim.gov.ru» — региональные сайты ТУ Росимущества, точного адреса нет (⏳ Q72 (8)) |
+| `rosim_regional` | «https://***rosim.gov.ru» — региональные сайты ТУ Росимущества, точного адреса нет (⏳ Q72 (12)) |
 | `torgi_gov_lots` | https://torgi.gov.ru/new/public/lots/reg |
 | `alimony_indexation_calc` | https://timbrica.com/ru/alimony-indexation# |
 | `rosstat_salaries` | https://rosstat.gov.ru/labor_market_employment_salaries |
