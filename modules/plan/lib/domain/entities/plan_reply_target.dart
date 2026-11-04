@@ -27,6 +27,10 @@ class PlanReplyTarget extends Equatable {
 
   String get templateId => item.id;
 
+  /// Та же цель у шага блока [blockId] (блок из банка).
+  PlanReplyTarget withBlock(String? blockId) =>
+      PlanReplyTarget(item: item, submission: submission, blockId: blockId);
+
   /// По подаче этого плана записан ответ пристава.
   bool get hasResponse =>
       (submission?.response ?? SubmissionResponse.none) !=

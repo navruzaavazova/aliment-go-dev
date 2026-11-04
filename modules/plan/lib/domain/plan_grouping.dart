@@ -118,6 +118,7 @@ abstract final class PlanGrouping {
     required bool isArchive,
     required QuestionBank? bank,
   }) {
+    final blockTitle = PlanBlocks.labelOf(step, bank);
     final deadline = step.deadline;
     final resolved = deadline == null || isArchive
         ? null
@@ -152,14 +153,13 @@ abstract final class PlanGrouping {
               plan: plan,
               facts: facts,
               catalog: catalog,
-              bank: bank,
-            ),
+            )?.withBlock(blockTitle == null ? null : step.blockId),
       deadline: deadline,
       dueDate: dueDate,
       deadlineBadge: isSubmitted
           ? PlanDeadlineBadge.none
           : badgeOf(step.kind, dueDate),
-      blockTitle: PlanBlocks.labelOf(step, bank),
+      blockTitle: blockTitle,
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
       notes: [
@@ -206,7 +206,6 @@ abstract final class PlanGrouping {
     required Plan plan,
     required Facts facts,
     required Catalog catalog,
-    required QuestionBank? bank,
   }) {
     final dependsOn = step.condition?.dependsOnStep;
     if (dependsOn == null) return null;
@@ -229,7 +228,6 @@ abstract final class PlanGrouping {
     return PlanReplyTarget(
       item: item,
       submission: submission?.id == null ? null : submission,
-      blockId: PlanBlocks.labelOf(step, bank) == null ? null : step.blockId,
     );
   }
 
