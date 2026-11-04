@@ -33,6 +33,7 @@ class BlockQuestionsRoute extends PageRouteInfo<BlockQuestionsRouteArgs> {
     required String caseId,
     required String blockId,
     bool isRestart = false,
+    bool afterReply = false,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -41,6 +42,7 @@ class BlockQuestionsRoute extends PageRouteInfo<BlockQuestionsRouteArgs> {
            caseId: caseId,
            blockId: blockId,
            isRestart: isRestart,
+           afterReply: afterReply,
            key: key,
          ),
          initialChildren: children,
@@ -56,6 +58,7 @@ class BlockQuestionsRoute extends PageRouteInfo<BlockQuestionsRouteArgs> {
         caseId: args.caseId,
         blockId: args.blockId,
         isRestart: args.isRestart,
+        afterReply: args.afterReply,
         key: args.key,
       );
     },
@@ -67,6 +70,7 @@ class BlockQuestionsRouteArgs {
     required this.caseId,
     required this.blockId,
     this.isRestart = false,
+    this.afterReply = false,
     this.key,
   });
 
@@ -76,11 +80,13 @@ class BlockQuestionsRouteArgs {
 
   final bool isRestart;
 
+  final bool afterReply;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'BlockQuestionsRouteArgs{caseId: $caseId, blockId: $blockId, isRestart: $isRestart, key: $key}';
+    return 'BlockQuestionsRouteArgs{caseId: $caseId, blockId: $blockId, isRestart: $isRestart, afterReply: $afterReply, key: $key}';
   }
 
   @override
@@ -90,12 +96,17 @@ class BlockQuestionsRouteArgs {
     return caseId == other.caseId &&
         blockId == other.blockId &&
         isRestart == other.isRestart &&
+        afterReply == other.afterReply &&
         key == other.key;
   }
 
   @override
   int get hashCode =>
-      caseId.hashCode ^ blockId.hashCode ^ isRestart.hashCode ^ key.hashCode;
+      caseId.hashCode ^
+      blockId.hashCode ^
+      isRestart.hashCode ^
+      afterReply.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for

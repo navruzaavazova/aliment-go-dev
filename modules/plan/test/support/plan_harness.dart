@@ -74,6 +74,13 @@ class FakePlanRouter implements PlanRouter {
     bool isRestart = false,
   }) => blocks.add((blockId, isRestart));
 
+  /// `updateBlock`: блоки хода после «Пришёл ответ» (AG-0039).
+  final List<String> updatedBlocks = <String>[];
+
+  @override
+  void updateBlock(BuildContext context, {required String blockId}) =>
+      updatedBlocks.add(blockId);
+
   /// S8 в архиве: «Назад» и текущая S8 по ходу (D72).
   int backCalls = 0;
   final List<String> currentPlans = <String>[];

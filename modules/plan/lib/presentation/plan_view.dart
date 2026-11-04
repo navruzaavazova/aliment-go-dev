@@ -14,7 +14,6 @@ import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/services/plan_links.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/router/plan_router.dart';
-import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S8 (SPEC AG-0015): план с документами, план без документов (S8-wait)
@@ -73,8 +72,8 @@ class _PlanViewState extends State<PlanView>
         router.openCurrentPlan(context, turnId: turnId);
       case final PlanOpenDocumentCommand open:
         unawaited(_openDocument(context, open));
-      case PlanOpenSubmissionEditCommand(:final submission, :final item):
-        unawaited(_editSubmission(context, submission, item));
+      case final PlanOpenSubmissionEditCommand edit:
+        unawaited(_editSubmission(context, edit));
       case PlanOpenSubmissionsCommand(:final caseTitle):
         unawaited(_openSubmissions(context, caseTitle));
       case PlanEditSituationCommand(
@@ -92,6 +91,8 @@ class _PlanViewState extends State<PlanView>
         router.findLawyer(context);
       case PlanOpenBlockCommand(:final blockId, :final isRestart):
         router.openBlock(context, blockId: blockId, isRestart: isRestart);
+      case PlanUpdateBlockCommand(:final blockId):
+        router.updateBlock(context, blockId: blockId);
       case PlanScrollToStepCommand(:final stepNumber):
         final card = _stepKeys[stepNumber]?.currentContext;
         if (card != null) {
@@ -128,22 +129,22 @@ class _PlanViewState extends State<PlanView>
       deadline: open.deadline,
       planCreatedAt: open.planCreatedAt,
     );
-    if (mounted && changed) add(const PlanRefreshRequested());
+    if (mounted && changed) add(PlanRefreshRequested(reply: open.reply));
   }
 
   /// «Пришёл ответ» при поданном документе — правка подачи (D73). Сохранили
-  /// ответ — план перечитывается: отписка делает его устаревшим (D63).
+  /// ответ — план перечитывается: отписка делает его устаревшим (D63);
+  /// у шага блока — ход блока (AG-0039).
   Future<void> _editSubmission(
     BuildContext context,
-    Submission submission,
-    CatalogItem item,
+    PlanOpenSubmissionEditCommand edit,
   ) async {
     final changed = await widget.router.editSubmission(
       context,
-      submission: submission,
-      item: item,
+      submission: edit.submission,
+      item: edit.item,
     );
-    if (mounted && changed) add(const PlanRefreshRequested());
+    if (mounted && changed) add(PlanRefreshRequested(reply: edit.reply));
   }
 
   Future<void> _openSubmissions(BuildContext context, String caseTitle) async {

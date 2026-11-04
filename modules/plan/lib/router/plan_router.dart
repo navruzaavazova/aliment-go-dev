@@ -67,6 +67,12 @@ abstract interface class PlanRouter {
     bool isRestart = false,
   });
 
+  /// «Пришёл ответ» у шага блока [blockId] записан (AG-0039, П8): S7
+  /// блока поверх S8 сразу шлёт ход `{block_id, answers: []}`; вопросы
+  /// по ответу — обычным раундом S7, если модель их задаст. «Назад»
+  /// с S7 — на эту S8.
+  void updateBlock(BuildContext context, {required String blockId});
+
   /// «Как найти юриста» (⏳ Q40).
   void findLawyer(BuildContext context);
 }

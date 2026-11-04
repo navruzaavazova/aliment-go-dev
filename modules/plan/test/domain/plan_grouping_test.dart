@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/plan_grouping.dart';
 
@@ -158,6 +159,75 @@ void main() {
       );
 
       expect(data.steps.map((s) => s.replyTarget), everyElement(isNull));
+    });
+
+    group('шаг спецблока (AG-0039)', () {
+      PlanScreenData withBank(Plan plan, {Facts? facts}) => PlanGrouping.build(
+        plan: plan,
+        caseTitle: PlanFixture.caseTitle,
+        facts: facts ?? PlanFixture.caseEntity().facts,
+        catalog: PlanFixture.catalog,
+        resolver: resolver,
+        today: PlanFixture.today,
+        bank: PlanFixture.blockBank,
+      );
+
+      test('блок из банка — blockId у цели', () {
+        final target = withBank(PlanFixture.withBlockReply())
+            .steps
+            .last
+            .replyTarget;
+
+        expect(target?.templateId, 'req_ip_status_info');
+        expect(target?.blockId, 'koap_5_35_1');
+      });
+
+      test('базовый шаг, блок вне банка, банка нет — blockId нет', () {
+        expect(
+          withBank(PlanFixture.withDocuments()).steps.last.replyTarget?.blockId,
+          isNull,
+        );
+        expect(
+          withBank(PlanFixture.withBlockReply(blockId: 'ghost'))
+              .steps
+              .last
+              .replyTarget
+              ?.blockId,
+          isNull,
+        );
+        expect(
+          build(PlanFixture.withBlockReply()).steps.last.replyTarget?.blockId,
+          isNull,
+        );
+      });
+
+      test('hasResponse — у подачи этого плана записан ответ', () {
+        PlanReplyTarget? targetWith(SubmissionResponse response) => withBank(
+          PlanFixture.withBlockReply(),
+          facts: Facts(
+            submissions: [
+              Submission(
+                id: 'sub-1',
+                templateId: 'req_ip_status_info',
+                submittedAt: DateTime(2026, 9, 21),
+                channel: SubmissionChannel.post,
+                response: response,
+              ),
+            ],
+          ),
+        ).steps.last.replyTarget;
+
+        expect(targetWith(SubmissionResponse.none)?.hasResponse, isFalse);
+        expect(targetWith(SubmissionResponse.refusal)?.hasResponse, isTrue);
+        expect(
+          withBank(PlanFixture.withBlockReply())
+              .steps
+              .last
+              .replyTarget
+              ?.hasResponse,
+          isFalse,
+        );
+      });
     });
 
     test('прежняя версия — кнопки нет, плашки «устарел» тоже', () {

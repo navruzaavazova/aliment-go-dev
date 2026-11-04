@@ -105,6 +105,137 @@ void main() {
       },
     );
 
+    group('«Пришёл ответ» у шага блока (AG-0039, П8)', () {
+      Submission sent({
+        SubmissionResponse response = SubmissionResponse.none,
+      }) => Submission(
+        id: 'sub-1',
+        templateId: 'req_ip_status_info',
+        submittedAt: DateTime(2026, 9, 21),
+        channel: SubmissionChannel.post,
+        response: response,
+        responseAt: response == SubmissionResponse.none
+            ? null
+            : DateTime(2026, 9, 24),
+      );
+
+      PlanReady blockPlan({Submission? submission, String? blockId}) =>
+          PlanHarness.ready(
+            PlanFixture.withBlockReply(blockId: blockId ?? 'koap_5_35_1'),
+            facts: Facts(submissions: [?submission]),
+            bank: PlanFixture.blockBank,
+          );
+
+      /// Первая загрузка — [before], перечитывание после возврата — [after].
+      void whenReloaded(PlanOutcome before, PlanOutcome after) {
+        var calls = 0;
+        when(() => harness.loadPlan(any())).thenAnswer(
+          (_) async => Result.success(calls++ == 0 ? before : after),
+        );
+      }
+
+      Future<void> tapReply(WidgetTester tester) async {
+        await harness.pump(tester, surfaceSize: const Size(402, 2400));
+        await tester.tap(find.text('Пришёл ответ'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('правка подачи, ответ записан — ход блока', (tester) async {
+        whenReloaded(
+          blockPlan(submission: sent()),
+          blockPlan(submission: sent(response: SubmissionResponse.refusal)),
+        );
+        harness.router.submissionEdited = true;
+
+        await tapReply(tester);
+
+        expect(harness.router.editedSubmissions, [sent()]);
+        expect(harness.router.updatedBlocks, ['koap_5_35_1']);
+        // Ход блока, а не S5 по «Обновить план».
+        expect(harness.router.situations, isEmpty);
+      });
+
+      testWidgets('S9, отметили подачу с ответом — ход блока', (tester) async {
+        whenReloaded(
+          blockPlan(),
+          blockPlan(submission: sent(response: SubmissionResponse.formalReply)),
+        );
+        harness.router.documentChanged = true;
+
+        await tapReply(tester);
+
+        expect(harness.router.documents, ['req_ip_status_info']);
+        expect(harness.router.updatedBlocks, ['koap_5_35_1']);
+      });
+
+      testWidgets('сохранили без ответа — план перечитан, хода нет', (
+        tester,
+      ) async {
+        whenReloaded(
+          blockPlan(submission: sent()),
+          blockPlan(submission: sent()),
+        );
+        harness.router.submissionEdited = true;
+
+        await tapReply(tester);
+
+        verify(() => harness.loadPlan(any())).called(2);
+        expect(harness.router.updatedBlocks, isEmpty);
+      });
+
+      testWidgets('вернулись без изменений — хода нет', (tester) async {
+        final answered = blockPlan(
+          submission: sent(response: SubmissionResponse.refusal),
+        );
+        whenReloaded(answered, answered);
+
+        await tapReply(tester);
+
+        verify(() => harness.loadPlan(any())).called(1);
+        expect(harness.router.updatedBlocks, isEmpty);
+      });
+
+      testWidgets('шаг без блока — ответ записан, хода нет (D73)', (
+        tester,
+      ) async {
+        whenReloaded(
+          PlanHarness.ready(
+            PlanFixture.withDocuments(),
+            facts: Facts(submissions: [sent()]),
+            bank: PlanFixture.blockBank,
+          ),
+          PlanHarness.ready(
+            PlanFixture.withDocuments(),
+            facts: Facts(
+              submissions: [sent(response: SubmissionResponse.refusal)],
+            ),
+            bank: PlanFixture.blockBank,
+          ),
+        );
+        harness.router.submissionEdited = true;
+
+        await tapReply(tester);
+
+        verify(() => harness.loadPlan(any())).called(2);
+        expect(harness.router.updatedBlocks, isEmpty);
+      });
+
+      testWidgets('блок вне банка — хода нет', (tester) async {
+        whenReloaded(
+          blockPlan(submission: sent(), blockId: 'ghost'),
+          blockPlan(
+            submission: sent(response: SubmissionResponse.refusal),
+            blockId: 'ghost',
+          ),
+        );
+        harness.router.submissionEdited = true;
+
+        await tapReply(tester);
+
+        expect(harness.router.updatedBlocks, isEmpty);
+      });
+    });
+
     testWidgets('план устарел — плашка, «Обновить план» → S5 (D73)', (
       tester,
     ) async {

@@ -31,24 +31,34 @@ class RoundQuestionsTarget extends QuestionsTarget {
 
 /// Вопросы спецблока [blockId] — вход из списка S8 или «Перейти к блоку»
 /// (AG-0037, D74). [isRestart] — «Пройти заново» у закрытого блока: все
-/// вопросы блока с прежними ответами из `facts`.
+/// вопросы блока с прежними ответами из `facts`. [afterReply] — «Пришёл
+/// ответ» у шага блока (AG-0039, П8): вопросов на клиенте нет, сразу ход
+/// `{block_id, answers: []}` — что спросить по ответу, решает модель.
 class BlockQuestionsTarget extends QuestionsTarget {
   const BlockQuestionsTarget({
     required this.caseId,
     required this.blockId,
     this.isRestart = false,
-  });
+    this.afterReply = false,
+  }) : assert(
+         !(isRestart && afterReply),
+         '«Пройти заново» и ход после ответа — разные входы',
+       );
 
   @override
   final String caseId;
 
   final String blockId;
   final bool isRestart;
+  final bool afterReply;
 
   /// Не похож на `turn_id` (uuid): черновик раунда и блока не путаются.
+  /// У хода после ответа — свой ключ: не затирает недописанные ответы
+  /// входа из S8, а повтор того же хода — с тем же ключом идемпотентности.
   @override
-  String get draftKey => 'block:$caseId:$blockId';
+  String get draftKey =>
+      afterReply ? 'block-reply:$caseId:$blockId' : 'block:$caseId:$blockId';
 
   @override
-  List<Object?> get props => [caseId, blockId, isRestart];
+  List<Object?> get props => [caseId, blockId, isRestart, afterReply];
 }

@@ -14,6 +14,7 @@ import 'package:reference/reference.dart';
 ///   (`PlanSubmissions.latestSince` с `id`, как ПОДАНО у строки, D62, D63) —
 ///   её правка, нет — S9 «Отметить»: старую подачу ответ этого плана
 ///   не перезапишет. Шага нет, документа нет или прежняя версия — кнопки нет.
+///   У шага блока из банка — `blockId`: ответ записан — ход блока (AG-0039).
 /// - «План устарел» — `staleSince` от вызывающего; у прежней версии нет.
 /// - Статус строки: нет шаблона — `noTemplate`; подан не раньше дня плана
 ///   (`PlanSubmissions.latestSince`, D62) — `submitted`; `missing_fields`
@@ -146,7 +147,13 @@ abstract final class PlanGrouping {
       condition: step.condition?.text,
       replyTarget: isArchive
           ? null
-          : _replyTarget(step, plan: plan, facts: facts, catalog: catalog),
+          : _replyTarget(
+              step,
+              plan: plan,
+              facts: facts,
+              catalog: catalog,
+              bank: bank,
+            ),
       deadline: deadline,
       dueDate: dueDate,
       deadlineBadge: isSubmitted
@@ -199,6 +206,7 @@ abstract final class PlanGrouping {
     required Plan plan,
     required Facts facts,
     required Catalog catalog,
+    required QuestionBank? bank,
   }) {
     final dependsOn = step.condition?.dependsOnStep;
     if (dependsOn == null) return null;
@@ -221,6 +229,7 @@ abstract final class PlanGrouping {
     return PlanReplyTarget(
       item: item,
       submission: submission?.id == null ? null : submission,
+      blockId: PlanBlocks.labelOf(step, bank) == null ? null : step.blockId,
     );
   }
 

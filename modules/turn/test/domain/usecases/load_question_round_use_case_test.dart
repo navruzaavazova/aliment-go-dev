@@ -475,6 +475,32 @@ void main() {
     });
 
     test(
+      'ход после ответа (AG-0039) — сразу ход: банк и дело не нужны',
+      () async {
+        const reply = BlockQuestionsTarget(
+          caseId: 'case-1',
+          blockId: 'koap_5_35_1',
+          afterReply: true,
+        );
+
+        expect(await loadBlock(reply), const BlockAllAnswered('koap_5_35_1'));
+        verifyNever(() => banks.get(refresh: any(named: 'refresh')));
+        verifyNever(() => cases.getCase(caseId: any(named: 'caseId')));
+      },
+    );
+
+    test('ход после ответа — свой черновик, не черновик входа из S8', () {
+      const reply = BlockQuestionsTarget(
+        caseId: 'case-1',
+        blockId: 'search',
+        afterReply: true,
+      );
+
+      expect(reply.draftKey, isNot(search.draftKey));
+      expect(reply, isNot(search));
+    });
+
+    test(
       '«Пройти заново» — все вопросы, ответы из facts, черновик поверх',
       () async {
         const restart = BlockQuestionsTarget(
