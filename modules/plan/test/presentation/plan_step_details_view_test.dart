@@ -186,6 +186,19 @@ void main() {
       expect(harness.router.currentPlans, ['turn-v2']);
     });
 
+    testWidgets('содержимое короче экрана — не прокручивается (ревью)', (
+      tester,
+    ) async {
+      harness.whenOutcome(PlanHarness.noAction(PlanFixture.noAction()));
+      await harness.pump(tester);
+
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+
+      expect(position.maxScrollExtent, 0);
+    });
+
     testWidgets('360 × 640 и крупный шрифт — без overflow', (tester) async {
       harness.whenOutcome(PlanHarness.noAction(PlanFixture.noAction()));
       await harness.pump(

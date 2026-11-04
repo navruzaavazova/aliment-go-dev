@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
@@ -594,6 +595,10 @@ class _CaseArchivedBanner extends StatelessWidget {
 class _NoActionContent extends StatelessWidget {
   const _NoActionContent({required this.data, required this.onEvent});
 
+  static final EdgeInsets _scrollPadding = AlgLayout.scrollPadding.copyWith(
+    bottom: AlgLayout.screenGap,
+  );
+
   final PlanScreenData data;
   final ValueChanged<PlanEvent> onEvent;
 
@@ -630,13 +635,15 @@ class _NoActionContent extends StatelessWidget {
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
-              padding: AlgLayout.scrollPadding.copyWith(
-                bottom: AlgLayout.screenGap,
-              ),
+              padding: _scrollPadding,
               child: ConstrainedBox(
+                // Ровно высота окна прокрутки: короткое содержимое стоит по
+                // центру и не прокручивается.
                 constraints: BoxConstraints(
-                  minHeight:
-                      constraints.maxHeight - AlgLayout.scrollPadding.vertical,
+                  minHeight: math.max(
+                    0,
+                    constraints.maxHeight - _scrollPadding.vertical,
+                  ),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
