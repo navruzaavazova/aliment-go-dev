@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:plan/domain/entities/plan_block_answer.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
@@ -14,7 +15,9 @@ import 'package:reference/reference.dart';
 ///   (`PlanSubmissions.latestSince` с `id`, как ПОДАНО у строки, D62, D63) —
 ///   её правка, нет — S9 «Отметить»: старую подачу ответ этого плана
 ///   не перезапишет. Шага нет, документа нет или прежняя версия — кнопки нет.
-///   У шага блока из банка — `blockId`: ответ записан — ход блока (AG-0039).
+/// - Ответы по шагам спецблоков (AG-0039) — последняя подача этого плана
+///   с ответом по каждому документу шага блока из банка, в порядке шагов;
+///   у прежней версии нет. По их изменению S8 запускает ход блока.
 /// - «План устарел» — `staleSince` от вызывающего; у прежней версии нет.
 /// - Статус строки: нет шаблона — `noTemplate`; подан не раньше дня плана
 ///   (`PlanSubmissions.latestSince`, D62) — `submitted`; `missing_fields`
@@ -105,6 +108,57 @@ abstract final class PlanGrouping {
                   archivedAt == null &&
                   enforcementStatus == EnforcementStatus.active,
             ),
+      blockAnswers: archive == null
+          ? _blockAnswers(steps, plan: plan, facts: facts, bank: bank)
+          : const [],
+    );
+  }
+
+  static List<PlanBlockAnswer> _blockAnswers(
+    List<PlanStep> steps, {
+    required Plan plan,
+    required Facts facts,
+    required QuestionBank? bank,
+  }) {
+    final seen = <(String, String)>{};
+
+    return List.unmodifiable([
+      for (final step in steps)
+        if (PlanBlocks.labelOf(step, bank) != null)
+          for (final templateId in step.documents)
+            if (_blockAnswer(step, templateId, plan: plan, facts: facts)
+                case final answer?
+                when seen.add((answer.blockId, answer.templateId)))
+              answer,
+    ]);
+  }
+
+  /// Ответ по документу [templateId] шага блока — подача этого плана
+  /// с ответом; `null` — подачи нет или ответа ещё нет.
+  static PlanBlockAnswer? _blockAnswer(
+    PlanStep step,
+    String templateId, {
+    required Plan plan,
+    required Facts facts,
+  }) {
+    final blockId = step.blockId;
+    final submission = PlanSubmissions.latestSince(
+      facts.submissions,
+      templateId,
+      plan.createdAt,
+    );
+    if (blockId == null ||
+        submission == null ||
+        submission.response == SubmissionResponse.none) {
+      return null;
+    }
+
+    return PlanBlockAnswer(
+      blockId: blockId,
+      templateId: templateId,
+      stepNumber: step.n,
+      response: submission.response,
+      responseAt: submission.responseAt,
     );
   }
 
@@ -118,7 +172,6 @@ abstract final class PlanGrouping {
     required bool isArchive,
     required QuestionBank? bank,
   }) {
-    final blockTitle = PlanBlocks.labelOf(step, bank);
     final deadline = step.deadline;
     final resolved = deadline == null || isArchive
         ? null
@@ -148,18 +201,13 @@ abstract final class PlanGrouping {
       condition: step.condition?.text,
       replyTarget: isArchive
           ? null
-          : _replyTarget(
-              step,
-              plan: plan,
-              facts: facts,
-              catalog: catalog,
-            )?.withBlock(blockTitle == null ? null : step.blockId),
+          : _replyTarget(step, plan: plan, facts: facts, catalog: catalog),
       deadline: deadline,
       dueDate: dueDate,
       deadlineBadge: isSubmitted
           ? PlanDeadlineBadge.none
           : badgeOf(step.kind, dueDate),
-      blockTitle: blockTitle,
+      blockTitle: PlanBlocks.labelOf(step, bank),
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
       notes: [

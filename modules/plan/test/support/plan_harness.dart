@@ -9,6 +9,7 @@ import 'package:plan/di/plan_di_module.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
+import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/plan_grouping.dart';
 import 'package:plan/domain/services/plan_links.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
@@ -74,12 +75,21 @@ class FakePlanRouter implements PlanRouter {
     bool isRestart = false,
   }) => blocks.add((blockId, isRestart));
 
-  /// `updateBlock`: блоки хода после «Пришёл ответ» (AG-0039).
+  /// `updateBlock`: блоки хода после ответа (AG-0039).
   final List<String> updatedBlocks = <String>[];
 
+  /// `updateBlock`: отпечатки ответов — ключ идемпотентности.
+  final List<String> replyKeys = <String>[];
+
   @override
-  void updateBlock(BuildContext context, {required String blockId}) =>
-      updatedBlocks.add(blockId);
+  void updateBlock(
+    BuildContext context, {
+    required String blockId,
+    required String replyKey,
+  }) {
+    updatedBlocks.add(blockId);
+    replyKeys.add(replyKey);
+  }
 
   /// S8 в архиве: «Назад» и текущая S8 по ходу (D72).
   int backCalls = 0;
@@ -240,6 +250,7 @@ class PlanHarness {
     PlanVersionArchive? archive,
     DateTime? staleSince,
     QuestionBank? bank,
+    SubmissionsEntry? submissionsEntry,
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
@@ -252,6 +263,7 @@ class PlanHarness {
       archive: archive,
       staleSince: staleSince,
       bank: bank,
+      submissionsEntry: submissionsEntry,
     ),
   );
 

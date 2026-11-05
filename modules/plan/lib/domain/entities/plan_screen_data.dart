@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:equatable/equatable.dart';
+import 'package:plan/domain/entities/plan_block_answer.dart';
 import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
@@ -26,6 +27,7 @@ class PlanScreenData extends Equatable {
     this.archivedAt,
     this.archive,
     this.blocks = const [],
+    this.blockAnswers = const [],
   });
 
   /// `unknown` — шапка без названия алгоритма.
@@ -82,6 +84,11 @@ class PlanScreenData extends Equatable {
   /// секции нет: не «Возбуждено», только чтение, банк не загрузился.
   final List<PlanBlockItem> blocks;
 
+  /// Ответы пристава по документам шагов спецблоков, в порядке шагов
+  /// (AG-0039): по их изменению после возврата на S8 — ход блока. У прежней
+  /// версии пусто.
+  final List<PlanBlockAnswer> blockAnswers;
+
   bool get isArchived => archivedAt != null;
 
   bool get isArchiveVersion => archive != null;
@@ -109,6 +116,7 @@ class PlanScreenData extends Equatable {
     archivedAt,
     archive,
     blocks,
+    blockAnswers,
   ];
 }
 

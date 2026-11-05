@@ -163,16 +163,15 @@ class PlanRouterImpl implements PlanRouter {
   );
 
   @override
-  void updateBlock(BuildContext context, {required String blockId}) =>
-      unawaited(
-        context.router.root.push(
-          BlockQuestionsRoute(
-            caseId: caseId,
-            blockId: blockId,
-            afterReply: true,
-          ),
-        ),
-      );
+  void updateBlock(
+    BuildContext context, {
+    required String blockId,
+    required String replyKey,
+  }) => unawaited(
+    context.router.root.push(
+      BlockQuestionsRoute(caseId: caseId, blockId: blockId, replyKey: replyKey),
+    ),
+  );
 
   @override
   void findLawyer(BuildContext context) {

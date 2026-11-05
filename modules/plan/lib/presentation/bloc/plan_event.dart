@@ -10,16 +10,9 @@ final class PlanRequested extends PlanEvent {
 }
 
 /// С S9 вернулись с изменениями (D61): перечитать ход и дело без скелета.
-/// Не вышло — остаётся показанный план, без тоста. [reply] — вернулись
-/// после «Пришёл ответ»: у шага блока записанный ответ запускает ход
-/// блока (AG-0039).
+/// Не вышло — остаётся показанный план, без тоста.
 final class PlanRefreshRequested extends PlanEvent {
-  const PlanRefreshRequested({this.reply});
-
-  final PlanReplyTarget? reply;
-
-  @override
-  List<Object?> get props => [reply];
+  const PlanRefreshRequested();
 }
 
 /// «Пришёл ответ» у шага-ветки (D73).

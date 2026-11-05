@@ -38,7 +38,6 @@ final class PlanOpenDocumentCommand extends PlanCommand {
     this.stepTitle,
     this.deadline,
     this.planCreatedAt,
-    this.reply,
   });
 
   final String templateId;
@@ -48,9 +47,6 @@ final class PlanOpenDocumentCommand extends PlanCommand {
   /// Срок шага и день плана — отметка подачи на S9 (AG-0022).
   final Deadline? deadline;
   final DateTime? planCreatedAt;
-
-  /// S9 открыт «Пришёл ответ» — вернётся в [PlanRefreshRequested.reply].
-  final PlanReplyTarget? reply;
 }
 
 /// «Пришёл ответ» при поданном документе (D73): правка подачи
@@ -59,14 +55,10 @@ final class PlanOpenSubmissionEditCommand extends PlanCommand {
   const PlanOpenSubmissionEditCommand({
     required this.submission,
     required this.item,
-    required this.reply,
   });
 
   final Submission submission;
   final CatalogItem item;
-
-  /// Вернётся в [PlanRefreshRequested.reply] (AG-0039).
-  final PlanReplyTarget reply;
 }
 
 /// S5 поверх S8 по делу (D58): «Ситуация изменилась», «Это не так»
@@ -170,12 +162,14 @@ final class PlanOpenBlockCommand extends PlanCommand {
   final bool isRestart;
 }
 
-/// Ответ по шагу блока [blockId] записан (AG-0039, П8): ход блока
-/// `{block_id, answers: []}` через S7 блока поверх S8.
+/// Ответ по шагу блока [blockId] появился или изменился (AG-0039, П8): ход
+/// блока `{block_id, answers: []}` через S7 блока поверх S8. [replyKey] —
+/// отпечаток ответа для ключа идемпотентности.
 final class PlanUpdateBlockCommand extends PlanCommand {
-  const PlanUpdateBlockCommand(this.blockId);
+  const PlanUpdateBlockCommand({required this.blockId, required this.replyKey});
 
   final String blockId;
+  final String replyKey;
 }
 
 /// Строка «в плане» — прокрутить к шагу [stepNumber], первому шагу блока.

@@ -480,7 +480,7 @@ void main() {
         const reply = BlockQuestionsTarget(
           caseId: 'case-1',
           blockId: 'koap_5_35_1',
-          afterReply: true,
+          replyKey: 'req_koap_5_35_1:refusal:2026-11-01T00:00:00.000Z',
         );
 
         expect(await loadBlock(reply), const BlockAllAnswered('koap_5_35_1'));
@@ -489,15 +489,29 @@ void main() {
       },
     );
 
-    test('ход после ответа — свой черновик, не черновик входа из S8', () {
+    test('ход после ответа — свой черновик, ключ по отпечатку ответа', () {
       const reply = BlockQuestionsTarget(
         caseId: 'case-1',
         blockId: 'search',
-        afterReply: true,
+        replyKey: 'doc:refusal:a',
+      );
+      const sameReply = BlockQuestionsTarget(
+        caseId: 'case-1',
+        blockId: 'search',
+        replyKey: 'doc:refusal:a',
+      );
+      const fixedReply = BlockQuestionsTarget(
+        caseId: 'case-1',
+        blockId: 'search',
+        replyKey: 'doc:formal_reply:a',
       );
 
+      expect(reply.afterReply, isTrue);
+      expect(search.afterReply, isFalse);
       expect(reply.draftKey, isNot(search.draftKey));
-      expect(reply, isNot(search));
+      // «Повторить» — тот же ключ идемпотентности, исправленный ответ — новый.
+      expect(reply.draftKey, sameReply.draftKey);
+      expect(reply.draftKey, isNot(fixedReply.draftKey));
     });
 
     test(

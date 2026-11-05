@@ -5,6 +5,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/download_bundle.dart';
+import 'package:plan/domain/entities/plan_block_answer.dart';
 import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
@@ -32,9 +33,12 @@ part 'plan_state.dart';
 ///   «сейчас» и «потом», неполный комплект — сначала sheet «Готово N из M»;
 ///   иконка в строке — один документ. Одно скачивание за раз, итог — тост.
 ///   Экран закрыт — сборка брошена, тоста нет.
-/// - «Пришёл ответ» (D73) — правка подачи или S9. У шага спецблока ответ
-///   записан — после возврата ход блока `{block_id, answers: []}`, а не
-///   «Обновить план» → S5 (AG-0039, П8).
+/// - Возврат с изменениями («Пришёл ответ», «Мои подачи», S9) — план
+///   перечитывается; у подачи документа шага спецблока появился или
+///   изменился ответ — ход блока `{block_id, answers: []}` по первому такому
+///   блоку в порядке шагов, а не «Обновить план» → S5 (AG-0039, П8). Не
+///   перечитался — сравнение на следующем удачном перечитывании: показанный
+///   план остаётся прежним.
 /// - «Ситуация изменилась», «Это не так» и «Изменить ответ» — S5 поверх S8
 ///   (прошлого текста нет, D72); «Это не так» передаёт допущение (D58).
 /// - «Действий не требуется» (D74) — план `no_action` без шагов: та же
@@ -52,7 +56,9 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     required this._logger,
   }) : super(PlanState(target: target)) {
     on<PlanRequested>(_onRequested, transformer: droppable());
-    on<PlanRefreshRequested>(_onRefreshRequested, transformer: droppable());
+    // По очереди, а не droppable: возврат во время перечитывания несёт свои
+    // изменения — ответ по шагу блока не должен потеряться (AG-0039).
+    on<PlanRefreshRequested>(_onRefreshRequested, transformer: sequential());
     on<PlanBackTapped>(_onBackTapped);
     on<PlanToCurrentTapped>(_onToCurrentTapped);
     on<PlanDocumentTapped>(_onDocumentTapped);
@@ -127,8 +133,9 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
       onSuccess: (outcome) {
         switch (outcome) {
           case PlanReady(:final data):
+            final before = state.data;
             emit(state.copyWith(data: data));
-            _updateBlockAfterReply(event.reply, data);
+            _updateBlockOnAnswer(before, data);
           case PlanNoAction() || PlanStopped() || PlanNotAvailable():
             _logger.info('S8: после S9 ход не план — показанный план остаётся');
         }
@@ -139,23 +146,24 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     );
   }
 
-  /// Ответ по шагу блока записан (AG-0039, П8) — ход блока. Подача
-  /// с ответом видна только в перечитанном плане: вернулись с S9 без
-  /// отметки или с подачей без ответа — хода нет, план просто обновлён.
-  void _updateBlockAfterReply(PlanReplyTarget? reply, PlanScreenData data) {
-    final blockId = reply?.blockId;
-    if (reply == null || blockId == null || data.isReadOnly) return;
+  /// Ответ по шагу блока появился или изменился (AG-0039, П8) — ход блока.
+  /// Ответы в нескольких блоках — по первому; остальные — плашка «план
+  /// устарел» (⏳ Q73).
+  void _updateBlockOnAnswer(PlanScreenData? before, PlanScreenData after) {
+    if (before == null || after.isReadOnly) return;
 
-    final recorded = data.steps
-        .map((step) => step.replyTarget)
-        .nonNulls
-        .any(
-          (target) =>
-              target.blockId == blockId &&
-              target.templateId == reply.templateId &&
-              target.hasResponse,
-        );
-    if (recorded) addUiCommand(PlanUpdateBlockCommand(blockId));
+    final changed = PlanBlockAnswer.firstChanged(
+      before.blockAnswers,
+      after.blockAnswers,
+    );
+    if (changed != null) {
+      addUiCommand(
+        PlanUpdateBlockCommand(
+          blockId: changed.blockId,
+          replyKey: changed.fingerprint,
+        ),
+      );
+    }
   }
 
   void _onBackTapped(PlanBackTapped event, Emitter<PlanState> emit) =>
@@ -188,18 +196,17 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
           PlanOpenSubmissionEditCommand(
             submission: submission,
             item: target.item,
-            reply: target,
           ),
         );
       case null:
-        _openDocument(target.templateId, reply: target);
+        _openDocument(target.templateId);
     }
   }
 
   /// S9 с шагом для подзаголовка и сроком — первым, где документ стоит,
   /// и днём плана (AG-0022). Одна точка для строки документа, тоста
   /// «Открыть» и «Дозаполнить».
-  void _openDocument(String templateId, {PlanReplyTarget? reply}) {
+  void _openDocument(String templateId) {
     final step = state.data?.steps
         .where(
           (step) => step.documents.any((doc) => doc.templateId == templateId),
@@ -213,7 +220,6 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
         stepTitle: step?.title,
         deadline: step?.deadline,
         planCreatedAt: state.data?.createdAt,
-        reply: reply,
       ),
     );
   }

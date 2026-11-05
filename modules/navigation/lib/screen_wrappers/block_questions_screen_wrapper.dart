@@ -6,22 +6,22 @@ import 'package:turn/turn.dart';
 /// Враппер S7 с вопросами спецблока [blockId] (AG-0037, D74) — поверх S8:
 /// строка «Что ещё можно сделать», «Пройти заново» ([isRestart]) или
 /// «Перейти к блоку». Хода ещё нет — вопросы экран собирает из банка
-/// и фактов дела. [afterReply] — «Пришёл ответ» у шага блока (AG-0039):
-/// сразу ход блока без ответов.
+/// и фактов дела. [replyKey] — ход после ответа пристава по шагу блока
+/// (AG-0039): сразу ход блока без ответов, ключ — отпечаток ответа.
 @RoutePage()
 class BlockQuestionsScreenWrapper extends StatelessWidget {
   const BlockQuestionsScreenWrapper({
     required this.caseId,
     required this.blockId,
     this.isRestart = false,
-    this.afterReply = false,
+    this.replyKey,
     super.key,
   });
 
   final String caseId;
   final String blockId;
   final bool isRestart;
-  final bool afterReply;
+  final String? replyKey;
 
   @override
   Widget build(BuildContext context) => QuestionsScreen(
@@ -29,7 +29,7 @@ class BlockQuestionsScreenWrapper extends StatelessWidget {
       caseId: caseId,
       blockId: blockId,
       isRestart: isRestart,
-      afterReply: afterReply,
+      replyKey: replyKey,
     ),
     router: QuestionsRouterImpl(caseId: caseId),
   );

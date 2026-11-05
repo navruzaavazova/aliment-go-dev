@@ -142,15 +142,16 @@ abstract final class PlanFixture {
     ],
   );
 
-  /// План с веткой спецблока «5.35.1 КоАП» (AG-0039, П8): «Пришёл ответ»
-  /// у шага 3 блока по документу шага 1. [blockId] — блок ветки.
+  /// План со спецблоком «5.35.1 КоАП» (AG-0039, П8): шаг 1 с документами
+  /// и ветка 3 с «Пришёл ответ» по документу шага 1 — шаги блока
+  /// [blockId]; шаг 2 — базовый.
   static Plan withBlockReply({String? blockId = 'koap_5_35_1'}) {
     final base = withDocuments();
 
     return withDocuments(
       steps: [
         for (final step in base.steps)
-          if (step.condition == null)
+          if (step.n == 2)
             step
           else
             PlanFixture.step(
@@ -158,8 +159,10 @@ abstract final class PlanFixture {
               kind: step.kind,
               phase: step.phase,
               title: step.title,
+              body: step.body,
               documents: step.documents,
               condition: step.condition,
+              deadline: step.deadline,
               blockId: blockId,
             ),
       ],
