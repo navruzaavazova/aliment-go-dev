@@ -804,7 +804,7 @@ void main() {
       expect(commands.single.blockId, 'koap_5_35_1');
       expect(
         commands.single.replyKey,
-        'req_ip_status_info:refusal:${answeredAt.toUtc().toIso8601String()}',
+        'req_ip_status_info:refusal:${answeredAt.toUtc().toIso8601String()}:',
       );
     });
 
