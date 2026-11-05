@@ -183,6 +183,7 @@ void main() {
         channel: SubmissionChannel.post,
         response: response,
         responseAt: DateTime(2026, 9, 24),
+        refusalKind: RefusalKind.unmotivated,
       );
 
       test('подача этого плана с ответом по документу шага блока', () {
@@ -198,6 +199,7 @@ void main() {
             stepNumber: 1,
             response: SubmissionResponse.refusal,
             responseAt: DateTime(2026, 9, 24),
+            refusalKind: RefusalKind.unmotivated,
           ),
         ]);
       });
@@ -261,15 +263,17 @@ void main() {
         int step = 1,
         SubmissionResponse response = SubmissionResponse.refusal,
         DateTime? at,
+        RefusalKind? refusalKind,
       }) => PlanBlockAnswer(
         blockId: blockId,
         templateId: 'doc-$blockId',
         stepNumber: step,
         response: response,
         responseAt: at ?? DateTime(2026, 9, 24),
+        refusalKind: refusalKind,
       );
 
-      test('появился, сменился вид или дата — изменение', () {
+      test('появился, сменился вид, дата или вид отказа — изменение', () {
         final old = answer('search');
 
         expect(PlanBlockAnswer.firstChanged([], [old]), old);
@@ -277,6 +281,16 @@ void main() {
         expect(PlanBlockAnswer.firstChanged([old], [kind]), kind);
         final date = answer('search', at: DateTime(2026, 9, 25));
         expect(PlanBlockAnswer.firstChanged([old], [date]), date);
+        final motivated = answer('search', refusalKind: RefusalKind.motivated);
+        expect(PlanBlockAnswer.firstChanged([old], [motivated]), motivated);
+        final unmotivated = answer(
+          'search',
+          refusalKind: RefusalKind.unmotivated,
+        );
+        expect(
+          PlanBlockAnswer.firstChanged([motivated], [unmotivated]),
+          unmotivated,
+        );
       });
 
       test('то же или стёрто — изменения нет', () {
@@ -293,10 +307,12 @@ void main() {
         expect(PlanBlockAnswer.firstChanged([], [first, second]), first);
       });
 
-      test('отпечаток — документ, вид и дата ответа', () {
+      test('отпечаток — документ, вид, дата ответа и вид отказа', () {
+        final at = DateTime(2026, 9, 24).toUtc().toIso8601String();
+        expect(answer('search').fingerprint, 'doc-search:refusal:$at:');
         expect(
-          answer('search').fingerprint,
-          'doc-search:refusal:${DateTime(2026, 9, 24).toUtc().toIso8601String()}',
+          answer('search', refusalKind: RefusalKind.motivated).fingerprint,
+          'doc-search:refusal:$at:motivated',
         );
         expect(
           answer('search').fingerprint,

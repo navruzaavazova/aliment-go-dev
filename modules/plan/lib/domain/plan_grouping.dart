@@ -159,6 +159,7 @@ abstract final class PlanGrouping {
       stepNumber: step.n,
       response: submission.response,
       responseAt: submission.responseAt,
+      refusalKind: submission.refusalKind,
     );
   }
 

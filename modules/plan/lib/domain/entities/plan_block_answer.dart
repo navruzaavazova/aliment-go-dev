@@ -11,6 +11,7 @@ class PlanBlockAnswer extends Equatable {
     required this.stepNumber,
     required this.response,
     this.responseAt,
+    this.refusalKind,
   });
 
   /// Блок шага — только блок из банка (D74).
@@ -24,15 +25,19 @@ class PlanBlockAnswer extends Equatable {
   final SubmissionResponse response;
   final DateTime? responseAt;
 
+  /// Вид отказа (D59): варианты А/Б/В «5.35.1» модель различает и по нему.
+  final RefusalKind? refusalKind;
+
   /// Отпечаток ответа — в ключе идемпотентности хода после ответа: тот же
   /// ответ — тот же ход («Повторить»), исправленный — новый.
   String get fingerprint =>
       '$templateId:${response.name}:'
-      '${responseAt?.toUtc().toIso8601String() ?? ''}';
+      '${responseAt?.toUtc().toIso8601String() ?? ''}:'
+      '${refusalKind?.name ?? ''}';
 
   /// Первый в порядке шагов ответ [after], которого нет в [before]: ответ
-  /// появился или у него сменился вид или дата. Стёртый ответ и удалённая
-  /// подача хода не дают — в [after] их просто нет.
+  /// появился или у него сменился вид, дата или вид отказа. Стёртый ответ и
+  /// удалённая подача хода не дают — в [after] их просто нет.
   static PlanBlockAnswer? firstChanged(
     List<PlanBlockAnswer> before,
     List<PlanBlockAnswer> after,
@@ -44,7 +49,8 @@ class PlanBlockAnswer extends Equatable {
       blockId == other.blockId &&
       templateId == other.templateId &&
       response == other.response &&
-      responseAt == other.responseAt;
+      responseAt == other.responseAt &&
+      refusalKind == other.refusalKind;
 
   @override
   List<Object?> get props => [
@@ -53,5 +59,6 @@ class PlanBlockAnswer extends Equatable {
     stepNumber,
     response,
     responseAt,
+    refusalKind,
   ];
 }

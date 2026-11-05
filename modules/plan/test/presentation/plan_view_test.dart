@@ -161,7 +161,7 @@ void main() {
         expect(harness.router.updatedBlocks, ['koap_5_35_1']);
         expect(harness.router.replyKeys, [
           'req_ip_status_info:refusal:'
-              '${DateTime(2026, 9, 24).toUtc().toIso8601String()}',
+              '${DateTime(2026, 9, 24).toUtc().toIso8601String()}:',
         ]);
         expect(harness.router.situations, isEmpty);
       });
