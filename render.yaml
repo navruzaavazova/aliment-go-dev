@@ -17,3 +17,6 @@ services:
     envVars:
       - key: PORT
         value: "10000"
+      # Дела blk-* в GET cases по умолчанию, рядом с делом из анкеты: флажок на Render не переключить (AG-0039).
+      - key: MOCKOON_BLK_CASES
+        value: "yes"
