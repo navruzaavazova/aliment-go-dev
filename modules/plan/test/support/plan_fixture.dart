@@ -142,6 +142,33 @@ abstract final class PlanFixture {
     ],
   );
 
+  /// План со спецблоком «5.35.1 КоАП» (AG-0039, П8): шаг 1 с документами
+  /// и ветка 3 с «Пришёл ответ» по документу шага 1 — шаги блока
+  /// [blockId]; шаг 2 — базовый.
+  static Plan withBlockReply({String? blockId = 'koap_5_35_1'}) {
+    final base = withDocuments();
+
+    return withDocuments(
+      steps: [
+        for (final step in base.steps)
+          if (step.n == 2)
+            step
+          else
+            PlanFixture.step(
+              n: step.n,
+              kind: step.kind,
+              phase: step.phase,
+              title: step.title,
+              body: step.body,
+              documents: step.documents,
+              condition: step.condition,
+              deadline: step.deadline,
+              blockId: blockId,
+            ),
+      ],
+    );
+  }
+
   /// Банк со спецблоками (D74): порядок клиента — Розыск, 5.35.1, 157 УК,
   /// Неустойка. Тексты — заглушки.
   static final QuestionBank blockBank = QuestionBank(

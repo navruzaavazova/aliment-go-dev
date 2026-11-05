@@ -105,6 +105,122 @@ void main() {
       },
     );
 
+    group('ответ по шагу блока — ход блока (AG-0039, П8)', () {
+      Submission sent({
+        SubmissionResponse response = SubmissionResponse.none,
+      }) => Submission(
+        id: 'sub-1',
+        templateId: 'req_ip_status_info',
+        submittedAt: DateTime(2026, 9, 21),
+        channel: SubmissionChannel.post,
+        response: response,
+        responseAt: response == SubmissionResponse.none
+            ? null
+            : DateTime(2026, 9, 24),
+      );
+
+      PlanReady blockPlan({Submission? submission}) => PlanHarness.ready(
+        PlanFixture.withBlockReply(),
+        facts: Facts(submissions: [?submission]),
+        bank: PlanFixture.blockBank,
+        submissionsEntry: const SubmissionsEntry(
+          overdueCount: 0,
+          waitingCount: 1,
+        ),
+      );
+
+      /// Первая загрузка — [before], перечитывание после возврата — [after].
+      void whenReloaded(PlanOutcome before, PlanOutcome after) {
+        var calls = 0;
+        when(() => harness.loadPlan(any())).thenAnswer(
+          (_) async => Result.success(calls++ == 0 ? before : after),
+        );
+      }
+
+      Future<void> tapAndSettle(WidgetTester tester, Finder target) async {
+        await harness.pump(tester, surfaceSize: const Size(402, 3000));
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      final answered = sent(response: SubmissionResponse.refusal);
+
+      testWidgets('«Пришёл ответ», правка подачи с ответом — ход, не S5', (
+        tester,
+      ) async {
+        whenReloaded(
+          blockPlan(submission: sent()),
+          blockPlan(submission: answered),
+        );
+        harness.router.submissionEdited = true;
+
+        await tapAndSettle(tester, find.text('Пришёл ответ'));
+
+        expect(harness.router.editedSubmissions, [sent()]);
+        expect(harness.router.updatedBlocks, ['koap_5_35_1']);
+        expect(harness.router.replyKeys, [
+          'req_ip_status_info:refusal:'
+              '${DateTime(2026, 9, 24).toUtc().toIso8601String()}',
+        ]);
+        expect(harness.router.situations, isEmpty);
+      });
+
+      testWidgets('«Пришёл ответ», S9 — отметили подачу с ответом — ход', (
+        tester,
+      ) async {
+        whenReloaded(blockPlan(), blockPlan(submission: answered));
+        harness.router.documentChanged = true;
+
+        await tapAndSettle(tester, find.text('Пришёл ответ'));
+
+        expect(harness.router.documents, ['req_ip_status_info']);
+        expect(harness.router.updatedBlocks, ['koap_5_35_1']);
+      });
+
+      testWidgets('ответ записан в «Моих подачах» — ход (ревью п. 1)', (
+        tester,
+      ) async {
+        whenReloaded(
+          blockPlan(submission: sent()),
+          blockPlan(submission: answered),
+        );
+        harness.router.submissionsChanged = true;
+
+        await tapAndSettle(tester, find.text('Мои подачи'));
+
+        expect(harness.router.submissions, [PlanFixture.caseTitle]);
+        expect(harness.router.updatedBlocks, ['koap_5_35_1']);
+      });
+
+      testWidgets('ответ записан на S9 из строки документа — ход', (
+        tester,
+      ) async {
+        whenReloaded(blockPlan(), blockPlan(submission: answered));
+        harness.router.documentChanged = true;
+
+        await tapAndSettle(tester, find.text('Заявление о ходе производства'));
+
+        expect(harness.router.documents, ['req_ip_status_info']);
+        expect(harness.router.updatedBlocks, ['koap_5_35_1']);
+      });
+
+      testWidgets('сохранили без ответа — план перечитан, хода нет', (
+        tester,
+      ) async {
+        whenReloaded(
+          blockPlan(submission: sent()),
+          blockPlan(submission: sent()),
+        );
+        harness.router.submissionEdited = true;
+
+        await tapAndSettle(tester, find.text('Пришёл ответ'));
+
+        verify(() => harness.loadPlan(any())).called(2);
+        expect(harness.router.updatedBlocks, isEmpty);
+      });
+    });
+
     testWidgets('план устарел — плашка, «Обновить план» → S5 (D73)', (
       tester,
     ) async {

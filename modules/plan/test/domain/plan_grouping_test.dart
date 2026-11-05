@@ -1,5 +1,6 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plan/domain/entities/plan_block_answer.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/plan_grouping.dart';
 
@@ -158,6 +159,150 @@ void main() {
       );
 
       expect(data.steps.map((s) => s.replyTarget), everyElement(isNull));
+    });
+
+    group('ответы по шагам спецблока (AG-0039)', () {
+      PlanScreenData withBank(Plan plan, {Facts? facts}) => PlanGrouping.build(
+        plan: plan,
+        caseTitle: PlanFixture.caseTitle,
+        facts: facts ?? PlanFixture.caseEntity().facts,
+        catalog: PlanFixture.catalog,
+        resolver: resolver,
+        today: PlanFixture.today,
+        bank: PlanFixture.blockBank,
+      );
+
+      Submission answered(
+        String templateId, {
+        SubmissionResponse response = SubmissionResponse.refusal,
+        DateTime? submittedAt,
+      }) => Submission(
+        id: 'sub-$templateId',
+        templateId: templateId,
+        submittedAt: submittedAt ?? DateTime(2026, 9, 21),
+        channel: SubmissionChannel.post,
+        response: response,
+        responseAt: DateTime(2026, 9, 24),
+      );
+
+      test('подача этого плана с ответом по документу шага блока', () {
+        final data = withBank(
+          PlanFixture.withBlockReply(),
+          facts: Facts(submissions: [answered('req_ip_status_info')]),
+        );
+
+        expect(data.blockAnswers, [
+          PlanBlockAnswer(
+            blockId: 'koap_5_35_1',
+            templateId: 'req_ip_status_info',
+            stepNumber: 1,
+            response: SubmissionResponse.refusal,
+            responseAt: DateTime(2026, 9, 24),
+          ),
+        ]);
+      });
+
+      test('без ответа, до дня плана, базовый шаг, блок вне банка — нет', () {
+        expect(
+          withBank(
+            PlanFixture.withBlockReply(),
+            facts: Facts(
+              submissions: [
+                answered(
+                  'req_ip_status_info',
+                  response: SubmissionResponse.none,
+                ),
+                answered(
+                  'pet_property_financial_check',
+                  submittedAt: DateTime(2026, 8, 10),
+                ),
+              ],
+            ),
+          ).blockAnswers,
+          isEmpty,
+        );
+        final facts = Facts(submissions: [answered('req_ip_status_info')]);
+        expect(
+          withBank(PlanFixture.withDocuments(), facts: facts).blockAnswers,
+          isEmpty,
+        );
+        expect(
+          withBank(
+            PlanFixture.withBlockReply(blockId: 'ghost'),
+            facts: facts,
+          ).blockAnswers,
+          isEmpty,
+        );
+        expect(
+          build(PlanFixture.withBlockReply(), facts: facts).blockAnswers,
+          isEmpty,
+        );
+      });
+
+      test('прежняя версия — ответов нет', () {
+        final data = PlanGrouping.build(
+          plan: PlanFixture.withBlockReply(),
+          caseTitle: PlanFixture.caseTitle,
+          facts: Facts(submissions: [answered('req_ip_status_info')]),
+          catalog: PlanFixture.catalog,
+          resolver: resolver,
+          today: PlanFixture.today,
+          archive: const PlanVersionArchive(version: 1),
+          bank: PlanFixture.blockBank,
+        );
+
+        expect(data.blockAnswers, isEmpty);
+      });
+    });
+
+    group('PlanBlockAnswer.firstChanged (AG-0039)', () {
+      PlanBlockAnswer answer(
+        String blockId, {
+        int step = 1,
+        SubmissionResponse response = SubmissionResponse.refusal,
+        DateTime? at,
+      }) => PlanBlockAnswer(
+        blockId: blockId,
+        templateId: 'doc-$blockId',
+        stepNumber: step,
+        response: response,
+        responseAt: at ?? DateTime(2026, 9, 24),
+      );
+
+      test('появился, сменился вид или дата — изменение', () {
+        final old = answer('search');
+
+        expect(PlanBlockAnswer.firstChanged([], [old]), old);
+        final kind = answer('search', response: SubmissionResponse.formalReply);
+        expect(PlanBlockAnswer.firstChanged([old], [kind]), kind);
+        final date = answer('search', at: DateTime(2026, 9, 25));
+        expect(PlanBlockAnswer.firstChanged([old], [date]), date);
+      });
+
+      test('то же или стёрто — изменения нет', () {
+        final old = answer('search');
+
+        expect(PlanBlockAnswer.firstChanged([old], [answer('search')]), isNull);
+        expect(PlanBlockAnswer.firstChanged([old], []), isNull);
+      });
+
+      test('несколько блоков — первый в порядке шагов', () {
+        final first = answer('search', step: 2);
+        final second = answer('koap_5_35_1', step: 5);
+
+        expect(PlanBlockAnswer.firstChanged([], [first, second]), first);
+      });
+
+      test('отпечаток — документ, вид и дата ответа', () {
+        expect(
+          answer('search').fingerprint,
+          'doc-search:refusal:${DateTime(2026, 9, 24).toUtc().toIso8601String()}',
+        );
+        expect(
+          answer('search').fingerprint,
+          isNot(answer('search', at: DateTime(2026, 9, 25)).fingerprint),
+        );
+      });
     });
 
     test('прежняя версия — кнопки нет, плашки «устарел» тоже', () {

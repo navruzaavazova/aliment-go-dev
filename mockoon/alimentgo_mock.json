@@ -2029,6 +2029,74 @@
           "callbacks": []
         },
         {
+          "uuid": "c2a66f94-a2d0-4bba-8944-ed4b7122fa43",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-arrest-need-info\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока (AG-0039, П8): block_id «arrest_sale» и answers: [] → need_info с block_id",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "arrest_sale",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "answers",
+              "value": "",
+              "invert": false,
+              "operator": "empty_array"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "03f3e063-3542-4a21-ad82-81f16768964f",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-arrest-reply\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока (AG-0039, П8): block_id «arrest_sale», первый ответ — q12_3 (раунд need_info) → Э3 после ответов",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "arrest_sale",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "answers.0.question_id",
+              "value": "q12_3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "b67ca78f-e86d-41af-a07c-747d99cfc6c6",
           "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-arrest\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
@@ -2195,7 +2263,7 @@
           "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-no-action\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
-          "label": "Сценарий S8: message содержит «no_action» — «Действий не требуется», no_action без шагов (AG-0036)",
+          "label": "Сценарий S8: message содержит «no_action» или «closed_paid» — «Действий не требуется», no_action без шагов; closed_paid — «Окончено», долг погашен (AG-0036, AG-0039)",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -2206,6 +2274,13 @@
               "target": "body",
               "modifier": "message",
               "value": "no_action",
+              "invert": false,
+              "operator": "regex"
+            },
+            {
+              "target": "body",
+              "modifier": "message",
+              "value": "closed_paid",
               "invert": false,
               "operator": "regex"
             }
@@ -2299,6 +2374,33 @@
           "callbacks": []
         },
         {
+          "uuid": "b7651df6-6bd3-4685-b75f-d4e5ebb21797",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-not-opened-not-sent\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Сценарий S8 (AG-0039): message содержит «not_opened_not_sent» — «Не возбуждено», лист не направляли (Э1)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "message",
+              "value": "not_opened_not_sent",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "0e816c08-7ad5-46f8-b777-8e691da46307",
           "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-closed\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
@@ -2314,6 +2416,33 @@
               "target": "body",
               "modifier": "message",
               "value": "closed_plan",
+              "invert": false,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "9e75edad-dc28-49bf-b122-ad14bcbbff8f",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-closed-lost\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Сценарий S8 (AG-0039): message содержит «closed_lost» — «Окончено», лист потерян приставами, три шага",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "message",
+              "value": "closed_lost",
               "invert": false,
               "operator": "regex"
             }
@@ -6570,7 +6699,7 @@
     {
       "uuid": "e56318bb-7136-4cac-8157-8f0c73ce198b",
       "type": "http",
-      "documentation": "S6 → S8 (AG-0034, D73): запросы 1–3 — processing, дальше всегда ready — «Не возбуждено», срок истёк — жалобы с контролем 16 р.д. (AG-0034).",
+      "documentation": "S6 → S8 (AG-0034, Э1 — AG-0039): запросы 1–3 — processing, дальше ready — «Не возбуждено», срок истёк: жалобы начальнику ОСП и в ГУФССП с «ОТВЕТ ДО» 16 р.д., прокурору и уполномоченному без срока, «Проверьте дело в базе ФССП» с «Открыть сайт», «или» — повторить жалобы или адм. иск с плашкой юриста.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id/turns/mock-not-opened-expired",
       "responses": [
@@ -6657,10 +6786,10 @@
         },
         {
           "uuid": "0dcc2977-51b6-48ba-8f1f-805a5ffac88d",
-          "body": "{\n  \"id\": \"mock-not-opened-expired\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": null\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Срок возбуждения истёк — жалобы\",\n    \"plan\": {\n      \"id\": \"0aa00034-0000-4000-8000-000000000003\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-not-opened-expired\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"not_opened\",\n      \"summary\": \"Срок истёк. Дело не возбуждено — готовим жалобы: начальнику ОСП, затем в ГУФССП.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте жалобу начальнику ОСП\",\n          \"body\": \"Бездействие длящееся — жаловаться можно\",\n          \"documents\": [\n            \"complaint_base_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа на жалобу\",\n          \"body\": \"Контроль — 16 рабочих дней\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"complaint_base_mock_01\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Обжалуйте в ГУФССП\",\n          \"body\": \"Только почтой\",\n          \"documents\": [\n            \"complaint_ufssp_head_mock\"\n          ],\n          \"condition\": {\n            \"text\": \"Если не ответили или отказали\",\n            \"depends_on_step\": 1\n          },\n          \"deadline\": null,\n          \"howto_id\": null\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"complaint_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_ufssp_head_mock\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ]\n    }\n  }\n}",
+          "body": "{\n  \"id\": \"mock-not-opened-expired\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": null\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Срок возбуждения истёк — жалобы\",\n    \"plan\": {\n      \"id\": \"0aa00034-0000-4000-8000-000000000003\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-not-opened-expired\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"not_opened\",\n      \"summary\": \"Срок истёк. Дело не возбуждено — готовим пакет жалоб: начальнику ОСП, в ГУФССП, прокурору и уполномоченному по правам ребёнка.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте жалобы начальнику ОСП и в ГУФССП\",\n          \"body\": \"Бездействие длящееся — жаловаться можно\",\n          \"documents\": [\n            \"complaint_base_mock_01\",\n            \"complaint_ufssp_head_mock\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа на жалобы\",\n          \"body\": \"По линии ФССП — 16 рабочих дней с вручения\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"complaint_base_mock_01\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Направьте жалобы прокурору и уполномоченному\",\n          \"body\": \"Срока контроля по ним нет\",\n          \"documents\": [\n            \"complaint_base_mock_02\",\n            \"complaint_base_mock_03\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"check\",\n          \"phase\": \"later\",\n          \"title\": \"Проверьте дело в базе ФССП\",\n          \"body\": \"Найдите производство в банке данных по имени должника и региону\",\n          \"documents\": [],\n          \"condition\": {\n            \"text\": \"Когда выйдет срок ответа на жалобы\",\n            \"depends_on_step\": null\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"links\": [\n            \"fssp_ip_database\"\n          ]\n        },\n        {\n          \"n\": 5,\n          \"kind\": \"action\",\n          \"phase\": \"if\",\n          \"title\": \"Выберите, как действовать дальше\",\n          \"body\": \"Дело так и не возбуждено\",\n          \"documents\": [],\n          \"condition\": {\n            \"text\": \"Если производства нет в базе ФССП\",\n            \"depends_on_step\": null\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"alternatives\": [\n            {\n              \"title\": \"Повторите жалобы с новой датой\",\n              \"body\": \"Тот же пакет — начальнику ОСП и в ГУФССП\",\n              \"documents\": [\n                \"complaint_base_mock_01\",\n                \"complaint_ufssp_head_mock\"\n              ]\n            },\n            {\n              \"title\": \"Подайте административный иск\",\n              \"body\": \"Иск о бездействии пристава — в районный суд по месту нахождения ОСП\",\n              \"documents\": [\n                \"req_ip_initiation_mock_02\"\n              ]\n            }\n          ],\n          \"warnings\": [\n            {\n              \"code\": \"lawyer_required\",\n              \"text\": \"С административным иском рекомендуем обратиться к юристу.\"\n            }\n          ]\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"complaint_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_ufssp_head_mock\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_base_mock_02\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_base_mock_03\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ]\n    }\n  }\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "ready — «Не возбуждено», срок истёк — жалобы с контролем 16 р.д. (AG-0034) (с 4-го запроса и дальше)",
+          "label": "ready — «Не возбуждено», срок истёк — пакет жалоб, база ФССП, «или» повтор или адм. иск (AG-0034, Э1 — AG-0039) (с 4-го запроса и дальше)",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -7798,6 +7927,454 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "e9f125d7-b18d-4f0d-b3d3-e983fdf4de7c",
+      "type": "http",
+      "documentation": "S6 → S8 (AG-0039, Э1): запросы 1–3 — processing, дальше ready — «Не возбуждено», лист не направляли: найти ОСП с «Открыть сайт», заявление о возбуждении (шаблон готовится), справка о сроке предъявления листа.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-not-opened-not-sent",
+      "responses": [
+        {
+          "uuid": "cbb0372b-eb8b-4114-bc29-d90b0fbcc9ac",
+          "body": "{\n  \"id\": \"mock-not-opened-not-sent\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "7b584cf4-e720-40d6-b965-763af89e8827",
+          "body": "{\n  \"id\": \"mock-not-opened-not-sent\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "62b7c3a2-213f-4471-aec4-0a36ca688d13",
+          "body": "{\n  \"id\": \"mock-not-opened-not-sent\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "60e49202-119f-472c-82e1-33d0a0ed1cf9",
+          "body": "{\n  \"id\": \"mock-not-opened-not-sent\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": null\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Лист не направляли — найти ОСП и подать лист\",\n    \"plan\": {\n      \"id\": \"0aa00039-0000-4000-8000-000000000001\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-not-opened-not-sent\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"not_opened\",\n      \"summary\": \"Лист ещё не направляли. Найдите отдел приставов по месту жительства должника и отправьте туда лист с заявлением о возбуждении производства.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"check\",\n          \"phase\": \"now\",\n          \"title\": \"Найдите ОСП по месту жительства должника\",\n          \"body\": \"На сайте ФССП укажите адрес должника — сайт покажет отдел и его адрес\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"links\": [\n            \"fssp_osp_search\"\n          ]\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Заполните заявление о возбуждении производства и отправьте лист\",\n          \"body\": \"Оригинал листа и заявление — почтой 1 классом с описью или в канцелярию ОСП под штамп\",\n          \"documents\": [\n            \"req_ip_initiation_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"warnings\": [\n            {\n              \"code\": \"writ_term\",\n              \"text\": \"Лист по алиментам можно предъявить приставам до 18 лет ребёнка и ещё в течение 3 лет после.\"\n            }\n          ]\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"req_ip_initiation_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — «Не возбуждено», лист не направляли (AG-0039) (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "41f01ebe-0e93-4607-8039-d079885fd8da",
+      "type": "http",
+      "documentation": "S6 → S8 (AG-0039): запросы 1–3 — processing, дальше ready — «Окончено», лист потерян приставами: справка об утере, дубликат в суде (ст. 430 ГПК), заявление о возбуждении по дубликату.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-closed-lost",
+      "responses": [
+        {
+          "uuid": "ded85ed6-6bc3-4beb-a68a-fa101de48835",
+          "body": "{\n  \"id\": \"mock-closed-lost\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "48b23bff-9147-4b2f-821b-c3c52b7a9e64",
+          "body": "{\n  \"id\": \"mock-closed-lost\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "fa9b9f49-dc91-4222-a516-619cb6ea9363",
+          "body": "{\n  \"id\": \"mock-closed-lost\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "9d0cf744-3e05-4f7a-a39e-ef0243a438f5",
+          "body": "{\n  \"id\": \"mock-closed-lost\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": null\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Лист потерян — дубликат и новое производство\",\n    \"plan\": {\n      \"id\": \"0aa00039-0000-4000-8000-000000000002\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-closed-lost\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"closed_with_debt\",\n      \"summary\": \"Приставы потеряли исполнительный лист. Получите справку об утере, затем дубликат листа в суде и предъявите его заново.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Запросите у пристава справку об утере листа\",\n          \"body\": \"Справка нужна суду для выдачи дубликата\",\n          \"documents\": [\n            \"pet_base_mock_03\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте в суд заявление о выдаче дубликата листа\",\n          \"body\": \"Ст. 430 ГПК РФ — приложите справку об утере\",\n          \"documents\": [\n            \"pet_base_mock_04\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"later\",\n          \"title\": \"Подайте заявление о возбуждении производства по дубликату\",\n          \"body\": \"Дальше — как при статусе «Не возбуждено»: дубликат и заявление — в ОСП\",\n          \"documents\": [\n            \"req_open_enforcement\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"pet_base_mock_03\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_base_mock_04\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"req_open_enforcement\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — «Окончено», лист потерян — три шага (AG-0039) (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "0668d47b-635e-42d8-a541-c9b716f7b9ca",
+      "type": "http",
+      "documentation": "AG-0039, П8: ход блока «Арест и реализация» с answers: [] (после «Пришёл ответ» у шага блока или всё отвечено при входе с S8) → need_info с block_id — S7 «Арест и реализация · вопросы»: этап торгов, q12_4 — при «Повторные торги не состоялись».",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-arrest-need-info",
+      "responses": [
+        {
+          "uuid": "a5acbb38-0db8-4746-87e0-2937b7befa5b",
+          "body": "{\n  \"id\": \"mock-block-arrest-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "26d5e6d7-c146-4ae9-bdaa-55492a6c4333",
+          "body": "{\n  \"id\": \"mock-block-arrest-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "efe23368-a046-4010-bf4b-3cc2645357f9",
+          "body": "{\n  \"id\": \"mock-block-arrest-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "4a867507-0cbd-4955-8837-b4386852d973",
+          "body": "{\n  \"id\": \"mock-block-arrest-need-info\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": []\n  },\n  \"status\": \"need_info\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"need_info\",\n    \"gist\": \"Нужны ответы по блоку «Арест и реализация»\",\n    \"round\": 1,\n    \"questions\": [\n      \"q12_3\",\n      \"q12_4\"\n    ],\n    \"reason\": \"нужно знать, на каком этапе торги\",\n    \"block_id\": \"arrest_sale\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "need_info — вопросы блока, block_id arrest_sale (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "b48c1ebd-bc43-4dda-a9ee-a83a7f6d111a",
+      "type": "http",
+      "documentation": "AG-0039, П8 (Э3 «после ответов»): ход блока «Арест и реализация» с ответами раунда need_info (первый — q12_3) → новая версия плана: «Оспорьте оценку» с «ПОДАТЬ ДО» 10 суток от отказа по pet_arrest_mock_01, проверка торгов с двумя сайтами, согласие оставить имущество за собой — 5 дней без даты.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-arrest-reply",
+      "responses": [
+        {
+          "uuid": "74e63681-f476-49c7-90da-5844b23dc772",
+          "body": "{\n  \"id\": \"mock-block-arrest-reply\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "00c66564-c616-4ddb-8c28-2c608fbef4ec",
+          "body": "{\n  \"id\": \"mock-block-arrest-reply\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "e1f51a0d-33a5-41c4-b6e4-6f7fac79d8b0",
+          "body": "{\n  \"id\": \"mock-block-arrest-reply\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 1,\n  \"input\": {\n    \"message\": \"Пристав бездействует\"\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "5d6ec2b6-0bbe-47a0-85e5-6129fd7d0784",
+          "body": "{\n  \"id\": \"mock-block-arrest-reply\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 3,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": [\n      {\n        \"question_id\": \"q12_3\",\n        \"value\": \"first_running\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Ответ по аресту — оспорить оценку, проверить торги\",\n    \"plan\": {\n      \"id\": \"0aa00039-0000-4000-8000-000000000003\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-arrest-reply\",\n      \"version\": 3,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Пристав оценил имущество. Если не согласны с оценкой — обжалуйте её, затем следите за торгами.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте ходатайство о розыске имущества\",\n          \"body\": \"Запросы в банки, ГИБДД, Росреестр\",\n          \"documents\": [\n            \"pet_base_mock_01\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Ответ приходит почтой или в ОСП\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_base_mock_01\"\n          },\n          \"howto_id\": null\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте три заявления по имуществу\",\n          \"body\": \"Арест и запрет регистрационных действий, оценка, передача на реализацию\",\n          \"documents\": [\n            \"pet_arrest_mock_01\",\n            \"pet_arrest_mock_02\",\n            \"pet_arrest_mock_03\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"arrest_sale\"\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"Рассмотрение и ответ пристава\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"pet_arrest_mock_01\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"arrest_sale\"\n        },\n        {\n          \"n\": 5,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Оспорьте оценку\",\n          \"body\": \"Жалоба на постановление об оценке\",\n          \"documents\": [\n            \"pet_arrest_mock_04\"\n          ],\n          \"condition\": {\n            \"text\": \"Если не согласны с оценкой пристава\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": {\n            \"kind\": \"calendar_days\",\n            \"value\": 10,\n            \"from\": \"refusal\",\n            \"submission_template_id\": \"pet_arrest_mock_01\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"arrest_sale\",\n          \"warnings\": [\n            {\n              \"code\": \"independent_appraisal\",\n              \"text\": \"Для оспаривания стоимости нужна независимая оценочная экспертиза за ваш счёт.\"\n            }\n          ]\n        },\n        {\n          \"n\": 6,\n          \"kind\": \"check\",\n          \"phase\": \"later\",\n          \"title\": \"Проверьте, объявлены ли торги\",\n          \"body\": \"На сайте ТУ Росимущества своего региона или на torgi.gov.ru найдите лот по региону и кадастровому номеру или госномеру. Имущества нет или торги приостановлены — направьте запрос.\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"links\": [\n            \"rosim_regional\",\n            \"torgi_gov_lots\"\n          ],\n          \"block_id\": \"arrest_sale\"\n        },\n        {\n          \"n\": 7,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Согласие оставить имущество за собой\",\n          \"body\": \"В течение 5 дней с получения уведомления\",\n          \"documents\": [\n            \"pet_arrest_mock_05\"\n          ],\n          \"condition\": {\n            \"text\": \"Если пришло уведомление после несостоявшихся повторных торгов\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": {\n            \"kind\": \"calendar_days\",\n            \"value\": 5,\n            \"from\": \"delivery\",\n            \"submission_template_id\": null\n          },\n          \"howto_id\": null,\n          \"block_id\": \"arrest_sale\",\n          \"warnings\": [\n            {\n              \"code\": \"what_next\",\n              \"text\": \"Долг уменьшится на стоимость имущества. Пристав вынесет постановление о передаче — с ним вы регистрируете право собственности в МФЦ.\"\n            }\n          ]\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"pet_base_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_01\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_02\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_03\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_04\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"pet_arrest_mock_05\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"arrest_sale\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — Э3 после ответов (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -8032,6 +8609,22 @@
     {
       "type": "route",
       "uuid": "ffe99f8c-39df-4536-a01b-e06c1982868a"
+    },
+    {
+      "type": "route",
+      "uuid": "e9f125d7-b18d-4f0d-b3d3-e983fdf4de7c"
+    },
+    {
+      "type": "route",
+      "uuid": "41f01ebe-0e93-4607-8039-d079885fd8da"
+    },
+    {
+      "type": "route",
+      "uuid": "0668d47b-635e-42d8-a541-c9b716f7b9ca"
+    },
+    {
+      "type": "route",
+      "uuid": "b48c1ebd-bc43-4dda-a9ee-a83a7f6d111a"
     }
   ],
   "proxyMode": false,

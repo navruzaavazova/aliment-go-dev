@@ -92,6 +92,8 @@ class _PlanViewState extends State<PlanView>
         router.findLawyer(context);
       case PlanOpenBlockCommand(:final blockId, :final isRestart):
         router.openBlock(context, blockId: blockId, isRestart: isRestart);
+      case PlanUpdateBlockCommand(:final blockId, :final replyKey):
+        router.updateBlock(context, blockId: blockId, replyKey: replyKey);
       case PlanScrollToStepCommand(:final stepNumber):
         final card = _stepKeys[stepNumber]?.currentContext;
         if (card != null) {

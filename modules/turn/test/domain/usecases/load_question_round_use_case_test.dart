@@ -475,6 +475,46 @@ void main() {
     });
 
     test(
+      'ход после ответа (AG-0039) — сразу ход: банк и дело не нужны',
+      () async {
+        const reply = BlockQuestionsTarget(
+          caseId: 'case-1',
+          blockId: 'koap_5_35_1',
+          replyKey: 'req_koap_5_35_1:refusal:2026-11-01T00:00:00.000Z',
+        );
+
+        expect(await loadBlock(reply), const BlockAllAnswered('koap_5_35_1'));
+        verifyNever(() => banks.get(refresh: any(named: 'refresh')));
+        verifyNever(() => cases.getCase(caseId: any(named: 'caseId')));
+      },
+    );
+
+    test('ход после ответа — свой черновик, ключ по отпечатку ответа', () {
+      const reply = BlockQuestionsTarget(
+        caseId: 'case-1',
+        blockId: 'search',
+        replyKey: 'doc:refusal:a',
+      );
+      const sameReply = BlockQuestionsTarget(
+        caseId: 'case-1',
+        blockId: 'search',
+        replyKey: 'doc:refusal:a',
+      );
+      const fixedReply = BlockQuestionsTarget(
+        caseId: 'case-1',
+        blockId: 'search',
+        replyKey: 'doc:formal_reply:a',
+      );
+
+      expect(reply.afterReply, isTrue);
+      expect(search.afterReply, isFalse);
+      expect(reply.draftKey, isNot(search.draftKey));
+      // «Повторить» — тот же ключ идемпотентности, исправленный ответ — новый.
+      expect(reply.draftKey, sameReply.draftKey);
+      expect(reply.draftKey, isNot(fixedReply.draftKey));
+    });
+
+    test(
       '«Пройти заново» — все вопросы, ответы из facts, черновик поверх',
       () async {
         const restart = BlockQuestionsTarget(

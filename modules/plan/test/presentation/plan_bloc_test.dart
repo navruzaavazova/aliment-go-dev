@@ -736,4 +736,208 @@ void main() {
       expect(await commandsAfter(const PlanBlockTapped('ghost')), isEmpty);
     });
   });
+  group('ход блока по ответу после возврата (AG-0039)', () {
+    final answeredAt = DateTime(2026, 9, 24);
+
+    Submission sent(
+      String templateId, {
+      SubmissionResponse response = SubmissionResponse.refusal,
+      DateTime? responseAt,
+    }) => Submission(
+      id: 'sub-$templateId',
+      templateId: templateId,
+      submittedAt: DateTime(2026, 9, 21),
+      channel: SubmissionChannel.post,
+      response: response,
+      responseAt: response == SubmissionResponse.none
+          ? null
+          : responseAt ?? answeredAt,
+    );
+
+    PlanScreenData grouped(
+      List<Submission> submissions, {
+      Plan? plan,
+      DateTime? archivedAt,
+    }) => PlanGrouping.build(
+      plan: plan ?? PlanFixture.withBlockReply(),
+      caseTitle: PlanFixture.caseTitle,
+      facts: Facts(submissions: submissions),
+      catalog: PlanFixture.catalog,
+      resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+      today: PlanFixture.today,
+      archivedAt: archivedAt,
+      bank: PlanFixture.blockBank,
+    );
+
+    /// Показан [before], затем перечитывания по очереди отвечают [after].
+    Future<List<PlanUpdateBlockCommand>> commandsAfter(
+      PlanScreenData before,
+      List<Result<AppFailure, PlanOutcome>> after,
+    ) async {
+      whenLoad(Result.success(PlanReady(before)));
+      final bloc = build();
+      final commands = <PlanCommand>[];
+      final subscription = bloc.uiCommandsStream.listen(commands.add);
+
+      bloc.add(const PlanRequested());
+      await Future<void>.delayed(Duration.zero);
+      for (final result in after) {
+        whenLoad(result);
+        bloc.add(const PlanRefreshRequested());
+        await Future<void>.delayed(Duration.zero);
+      }
+      await subscription.cancel();
+      await bloc.close();
+
+      return commands.whereType<PlanUpdateBlockCommand>().toList();
+    }
+
+    Result<AppFailure, PlanOutcome> ready(PlanScreenData data) =>
+        Result.success(PlanReady(data));
+
+    test('ответ появился — ход блока с отпечатком ответа', () async {
+      final commands = await commandsAfter(grouped([]), [
+        ready(grouped([sent('req_ip_status_info')])),
+      ]);
+
+      expect(commands, hasLength(1));
+      expect(commands.single.blockId, 'koap_5_35_1');
+      expect(
+        commands.single.replyKey,
+        'req_ip_status_info:refusal:${answeredAt.toUtc().toIso8601String()}',
+      );
+    });
+
+    test('ответ исправлен (вид или дата) — снова ход', () async {
+      final before = grouped([sent('req_ip_status_info')]);
+
+      expect(
+        await commandsAfter(before, [
+          ready(
+            grouped([
+              sent(
+                'req_ip_status_info',
+                response: SubmissionResponse.formalReply,
+              ),
+            ]),
+          ),
+        ]),
+        hasLength(1),
+      );
+      expect(
+        await commandsAfter(before, [
+          ready(
+            grouped([
+              sent('req_ip_status_info', responseAt: DateTime(2026, 9, 25)),
+            ]),
+          ),
+        ]),
+        hasLength(1),
+      );
+    });
+
+    test(
+      'ничего не изменилось, ответ стёрт, подача удалена — хода нет',
+      () async {
+        final before = grouped([sent('req_ip_status_info')]);
+
+        expect(await commandsAfter(before, [ready(before)]), isEmpty);
+        expect(
+          await commandsAfter(before, [
+            ready(
+              grouped([
+                sent('req_ip_status_info', response: SubmissionResponse.none),
+              ]),
+            ),
+          ]),
+          isEmpty,
+        );
+        expect(await commandsAfter(before, [ready(grouped([]))]), isEmpty);
+      },
+    );
+
+    test('дело в архиве — хода нет', () async {
+      final archivedAt = DateTime(2026, 9, 25);
+
+      expect(
+        await commandsAfter(grouped([], archivedAt: archivedAt), [
+          ready(grouped([sent('req_ip_status_info')], archivedAt: archivedAt)),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('шаг без блока — хода нет', () async {
+      final plan = PlanFixture.withDocuments();
+
+      expect(
+        await commandsAfter(grouped([], plan: plan), [
+          ready(grouped([sent('req_ip_status_info')], plan: plan)),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('ответы в двух блоках — ход по первому в порядке шагов', () async {
+      final plan = PlanFixture.withDocuments(
+        steps: [
+          PlanFixture.step(
+            n: 1,
+            kind: StepKind.document,
+            documents: const ['req_ip_status_info'],
+            blockId: 'search',
+          ),
+          PlanFixture.step(
+            n: 2,
+            kind: StepKind.document,
+            documents: const ['complaint_osp_head'],
+            blockId: 'koap_5_35_1',
+          ),
+        ],
+      );
+
+      final both = [sent('complaint_osp_head'), sent('req_ip_status_info')];
+      final commands = await commandsAfter(grouped([], plan: plan), [
+        ready(grouped(both, plan: plan)),
+      ]);
+
+      expect(commands.map((command) => command.blockId), ['search']);
+    });
+
+    test('не перечиталось — ход на следующем удачном перечитывании', () async {
+      final commands = await commandsAfter(grouped([]), [
+        const Result.failure(NoConnectionFailure()),
+        ready(grouped([sent('req_ip_status_info')])),
+      ]);
+
+      expect(commands.map((command) => command.blockId), ['koap_5_35_1']);
+    });
+
+    test('возвраты подряд — оба перечитаны, ответ не теряется', () async {
+      whenLoad(Result.success(PlanReady(grouped([]))));
+      final bloc = build();
+      final commands = <PlanCommand>[];
+      final subscription = bloc.uiCommandsStream.listen(commands.add);
+      bloc.add(const PlanRequested());
+      await Future<void>.delayed(Duration.zero);
+
+      final answered = Completer<Result<AppFailure, PlanOutcome>>();
+      var calls = 0;
+      when(() => loadPlan(any())).thenAnswer(
+        (_) =>
+            calls++ == 0 ? Future.value(ready(grouped([]))) : answered.future,
+      );
+      bloc
+        ..add(const PlanRefreshRequested())
+        ..add(const PlanRefreshRequested());
+      await Future<void>.delayed(Duration.zero);
+      answered.complete(ready(grouped([sent('req_ip_status_info')])));
+      await Future<void>.delayed(Duration.zero);
+      await subscription.cancel();
+      await bloc.close();
+
+      expect(calls, 2);
+      expect(commands.whereType<PlanUpdateBlockCommand>(), hasLength(1));
+    });
+  });
 }

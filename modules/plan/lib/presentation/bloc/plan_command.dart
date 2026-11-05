@@ -162,6 +162,16 @@ final class PlanOpenBlockCommand extends PlanCommand {
   final bool isRestart;
 }
 
+/// Ответ по шагу блока [blockId] появился или изменился (AG-0039, П8): ход
+/// блока `{block_id, answers: []}` через S7 блока поверх S8. [replyKey] —
+/// отпечаток ответа для ключа идемпотентности.
+final class PlanUpdateBlockCommand extends PlanCommand {
+  const PlanUpdateBlockCommand({required this.blockId, required this.replyKey});
+
+  final String blockId;
+  final String replyKey;
+}
+
 /// Строка «в плане» — прокрутить к шагу [stepNumber], первому шагу блока.
 final class PlanScrollToStepCommand extends PlanCommand {
   const PlanScrollToStepCommand(this.stepNumber);

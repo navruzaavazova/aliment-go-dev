@@ -29,7 +29,10 @@ import 'package:turn/domain/services/block_question_rules.dart';
 ///   [QuestionsUnavailableFailure];
 /// - отвеченные в `facts` отбрасываются (architecture §7.4); не осталось
 ///   видимых — [BlockAllAnswered]: S7 пропускается, сразу ход;
-/// - «Пройти заново» — все вопросы блока, прежние ответы из `facts`.
+/// - «Пройти заново» — все вопросы блока, прежние ответы из `facts`;
+/// - ход после ответа ([BlockQuestionsTarget.afterReply], П8) — сразу
+///   [BlockAllAnswered] без банка и дела: что спросить, решает модель
+///   (`need_info` с `block_id` — обычный раунд S7).
 ///
 /// Выбор — из черновика цели; у «Пройти заново» он поверх ответов `facts`.
 /// Сеть и прочее — `Result.failure`.
@@ -129,6 +132,8 @@ class LoadQuestionRoundUseCase
   }
 
   Future<QuestionRoundOutcome> _block(BlockQuestionsTarget target) async {
+    if (target.afterReply) return BlockAllAnswered(target.blockId);
+
     var bank = await _bankRepository.get();
     if (bank.block(target.blockId) == null) {
       bank = await _bankRepository.get(refresh: true);

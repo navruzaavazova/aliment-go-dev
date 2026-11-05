@@ -163,6 +163,17 @@ class PlanRouterImpl implements PlanRouter {
   );
 
   @override
+  void updateBlock(
+    BuildContext context, {
+    required String blockId,
+    required String replyKey,
+  }) => unawaited(
+    context.router.root.push(
+      BlockQuestionsRoute(caseId: caseId, blockId: blockId, replyKey: replyKey),
+    ),
+  );
+
+  @override
   void findLawyer(BuildContext context) {
     // TODO(Javoh): «Как найти юриста» — по ответу на Q40.
   }
