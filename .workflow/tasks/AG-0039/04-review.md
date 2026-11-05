@@ -7,7 +7,7 @@
 
 ## Замечания
 ### Критичные (блокируют)
-- [ ] `mockoon/alimentgo_mock.json` (строки 1453, 1480, 1507, 1588, 1780, 4939, 5072) — **(итерация 1, новое, найдено на устройстве) статус производства в моке `"opened"` вне контракта, поэтому список блоков на S8 не показывается.** По контракту `enforcement.status` — `not_opened | active | closed | unknown` (`docs/api/openapi.yaml:2065`, `EnforcementStatus`). `"opened"` разбирается как `unknown`, а `PlanGrouping` показывает «Что ещё можно сделать» только при `active` (`modules/plan/lib/domain/plan_grouping.dart:101`).
+- [x] `mockoon/alimentgo_mock.json` (строки 1453, 1480, 1507, 1588, 1780, 4939, 5072) — **(итерация 1, новое, найдено на устройстве) статус производства в моке `"opened"` вне контракта, поэтому список блоков на S8 не показывается.** По контракту `enforcement.status` — `not_opened | active | closed | unknown` (`docs/api/openapi.yaml:2065`, `EnforcementStatus`). `"opened"` разбирается как `unknown`, а `PlanGrouping` показывает «Что ещё можно сделать» только при `active` (`modules/plan/lib/domain/plan_grouping.dart:101`).
   - Где стреляет: S8 по любому делу Mockoon. Шаги и «Мои подачи» видны, списка блоков нет. Ни у одного дела в моке нет `active`, поэтому войти в блок с S8 нельзя, и Э2 («5.35.1 → 157 УК»), Э3 («Арест и реализация») и развилку после ответа на устройстве не проверить. Шаг 3 плана AG-0039 невыполним.
   - Где `"opened"` — 7 ответов:
     - `GET cases/{case_id}`: `plan-stale`, `subs-sent`, `subs-none` и ответ по умолчанию «Дело со всеми состояниями подач»;
@@ -33,7 +33,7 @@
   - нет теста, что `updateBlock` открывает `BlockQuestionsRoute(afterReply: true)`;
   - нет случая «дело в архиве» (`isReadOnly`) — хода нет.
   - **Итерация 1 — исправлено, с оговоркой.** Добавлены «дело в архиве» в `plan_bloc_test` и `navigation/test/routes/block_reply_flow_test.dart`: `BlockQuestionsRoute(replyKey:)` на настоящем графе → `POST {block_id, answers: []}`, банк не читается, стек `[Cases, Turn]`. Одна строка `push` в `PlanRouterImpl.updateBlock` отдельно не покрыта, как и `openBlock`. Допустимо.
-- [ ] `modules/plan/lib/domain/entities/plan_block_answer.dart:89` — **(итерация 1, новое) в сравнении ответов и в отпечатке нет `refusal_kind`.** `_sameAnswer` и `fingerprint` смотрят только на документ, `response` и `responseAt`. А D74 прямо пишет, что варианты А/Б/В по 5.35.1 модель различает по `response` и `refusal_kind`.
+- [x] `modules/plan/lib/domain/entities/plan_block_answer.dart:89` — **(итерация 1, новое) в сравнении ответов и в отпечатке нет `refusal_kind`.** `_sameAnswer` и `fingerprint` смотрят только на документ, `response` и `responseAt`. А D74 прямо пишет, что варианты А/Б/В по 5.35.1 модель различает по `response` и `refusal_kind`.
   - Где стреляет: ход блока по отказу отменили на S6 или он упал («Вернуться к плану»). Пользователь исправил вид отказа в «Моих подачах». Хода блока нет, остаётся «план устарел» → S5. Если ход потом всё же уйдёт с прежним отпечатком, ключ идемпотентности будет тот же, что у хода по прежнему виду отказа.
   - Сценарий узкий: обычно первый ход создаёт новую версию плана, где подача раньше дня плана и сравнивать не с чем.
   - Исправление: добавить `refusalKind` в `_sameAnswer` и в `fingerprint`. Если аналитик считает «видом ответа» только `response` — пометить в D74 и закрыть.
