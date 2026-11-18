@@ -1073,10 +1073,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionResponseRefusal => 'Отказ';
 
   @override
-  String get intakeSubmissionResponseUnmotivated => 'Немотивированный отказ';
+  String get intakeSubmissionResponseUnmotivated =>
+      'Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)';
 
   @override
-  String get intakeSubmissionResponseMotivated => 'Мотивированное определение';
+  String get intakeSubmissionResponseMotivated =>
+      'Определение об отказе в возбуждении дела (по КоАП)';
 
   @override
   String get intakeSubmissionResponseCertificate => 'Справка';
@@ -1089,7 +1091,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get intakeSubmissionRefusalCaption =>
-      'От вида отказа зависит, куда жаловаться: на немотивированный — по линии ФССП, на определение — в районный суд, срок 10 суток.';
+      'От вида отказа зависит, куда жаловаться.';
 
   @override
   String get intakeSubmissionSave => 'Сохранить подачу';
@@ -2320,10 +2322,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get submissionsExitUnmotivated =>
-      'Отказ без обоснования — жалоба по линии ФССП.';
 
   @override
   String get submissionsExitMotivated =>

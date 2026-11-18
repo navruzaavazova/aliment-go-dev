@@ -107,7 +107,7 @@ void main() {
       SubmissionFormRoute.name,
     ]);
     expect(find.text(FakeCatalogRepository.koap.title), findsOneWidget);
-    expect(find.text('Немотивированный отказ'), findsOneWidget);
+    expect(find.text('Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)'), findsOneWidget);
   });
 
   testWidgets('правка: «Удалить» в подтверждении — форма закрыта с итогом', (
