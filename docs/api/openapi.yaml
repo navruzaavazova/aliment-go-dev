@@ -868,7 +868,7 @@ paths:
         у `answers`. `answers: []` — всё уже отвечено (или «Пройти заново» без изменений):
         модель строит шаги блока сразу или возвращает `need_info` с тем же `block_id`; ответ
         на такой `need_info` — снова ход с `block_id`, а не `answers`. Модель видит `block_id`
-        и решает по правилам блока (`rules/v1/special_blocks.md`); итог — новая версия плана
+        и решает по правилам блока (`rules/v2/special_blocks.md`); итог — новая версия плана
         дела, шаги блока помечены `block_id` (D74). `block_id` вне банка — `422`.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -2384,8 +2384,11 @@ components:
                 x-pii: false
                 description: >
                   Вид отказа у документов по 5.35.1 КоАП и 157 УК (`CatalogItem.category`
-                  `koap_5_35_1`, `uk_157`): немотивированный — жалоба по линии ФССП, мотивированное
-                  определение — районный суд. Только при `response = refusal`, иначе `null` (D59).
+                  `koap_5_35_1`, `uk_157`), К-26 от 16.11 (AG-0043, D75): `motivated` —
+                  определение об отказе в возбуждении дела по КоАП — жалоба в районный суд, 10 суток;
+                  `unmotivated` — постановление об отказе в удовлетворении ходатайства в рамках
+                  ФЗ-229 — «или» жалоба в районный суд по КоАП, «или» административный иск по КАС.
+                  Только при `response = refusal`, иначе `null` (D59).
               tracking_number:
                 type: [string, 'null']
                 pattern: '^\d{14}$'
@@ -2437,13 +2440,13 @@ components:
             Пишет ход (`answers` или `block_id`) по `field` вопроса; анкета их не касается, модель
             ядра их не разбирает. Вопросы, совпавшие с анкетой по тексту и вариантам, пишут в
             прежние поля (`debtor_profile.wanted`, `debtor_profile.hiding_signs`,
-            `liability.administrative`, `liability.administrative.works_served`,
+            `liability.administrative.status`, `liability.administrative.works_served`,
             `liability.penalty_claimed`), здесь их нет. Значения enum — предложение фронта,
             подписи — клиента 🔒. ПДн — только свободный текст `debt_calc.errors` (⏳ Q22).
           properties:
             arrest_sale:
               type: object
-              description: Блок «Арест и реализация», q12_1…q12_4.
+              description: Блок «Арест и реализация», q12_1…q12_6.
               properties:
                 property_kinds:
                   type: [array, 'null']
@@ -2454,7 +2457,27 @@ components:
                   type: [string, 'null']
                   enum: [first_running, first_failed, repeat_running, repeat_failed, unknown, null]
                   x-pii: false
-                keep_offer_received: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                keep_offer_received:
+                  x-pii: false
+                  description: >
+                    `FollowUpAnswer` с `date` — дата получения уведомления под «Да» (К-16 (б),
+                    банк v3, AG-0043).
+                  oneOf:
+                    - $ref: '#/components/schemas/FollowUpAnswer'
+                    - type: 'null'
+                appraisal_agreed:
+                  $ref: '#/components/schemas/YesNoUnknown'
+                  x-pii: false
+                  description: >
+                    Согласен ли взыскатель с оценкой — q12_5, `ask_when: on_reply` (К-16 (г)).
+                rosim_reply:
+                  type: [string, 'null']
+                  enum: [docs_missing, objective_reasons, no_reply, null]
+                  x-pii: false
+                  description: >
+                    Что ответило Росимущество — q12_6, `ask_when: on_reply` (К-16 (г)):
+                    `docs_missing` — пристав не дослал или не оформил документы,
+                    `objective_reasons` — объективные причины приостановки, `no_reply` — не ответило.
             debt_calc:
               type: object
               description: Блок «Расчёт задолженности», q13_1…q13_3.
@@ -2485,17 +2508,35 @@ components:
               properties:
                 unpaid_3_months: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
                 liable_last_year:
+                  $ref: '#/components/schemas/YesNoUnknown'
                   x-pii: false
-                  description: "`FollowUpAnswer` с `date` — дата постановления под «Да»."
-                  oneOf:
-                    - $ref: '#/components/schemas/FollowUpAnswer'
-                    - type: 'null'
+                  description: >
+                    Привлекался ли за последний год — q15_2 без даты (К-28, банк v3, AG-0043).
+                    До v3 — `FollowUpAnswer` с датой постановления; старое значение-объект
+                    считается отвеченным (architecture §7.4).
             uk_157:
               type: object
-              description: Блок «157 УК», q16_2, q16_3; q16_1 — `liability.administrative`.
+              description: >
+                Блок «157 УК», q16_2…q16_6; q16_1 — `liability.administrative.status` (банк v3,
+                AG-0043; до v3 — объект `liability.administrative` с датой).
               properties:
                 within_year: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
                 unpaid_after: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
+                sentenced:
+                  $ref: '#/components/schemas/YesNoUnknown'
+                  x-pii: false
+                  description: Вынесен ли приговор и вступил ли в силу — q16_4 (К-30).
+                punishment:
+                  type: [string, 'null']
+                  enum: [forced_labor, correctional_labor, other, null]
+                  x-pii: false
+                  description: >
+                    Наказание по приговору — q16_5 (К-30). Не путать с
+                    `liability.criminal.punishment` — свободным текстом анкеты (`x-pii: true`).
+                unpaid_after_sentence:
+                  $ref: '#/components/schemas/YesNoUnknown'
+                  x-pii: false
+                  description: После осуждения снова не платит 3 месяца и более — q16_6 (К-31).
             punishment_control:
               type: object
               description: Блок «Контроль административного наказания», q17_1, q17_3; q17_2 — `liability.administrative.works_served`.
@@ -2565,7 +2606,7 @@ components:
                   x-pii: false
             admin_claim:
               type: object
-              description: Блок «Административный иск», q22_1, q22_2.
+              description: Блок «Административный иск», q22_1…q22_3.
               properties:
                 violation:
                   type: [string, 'null']
@@ -2575,6 +2616,15 @@ components:
                   type: [string, 'null']
                   enum: [all_levels, osp_ufssp, osp_only, none, null]
                   x-pii: false
+                last_reply:
+                  x-pii: false
+                  description: >
+                    Последний ответ пристава — q22_3 (К-12, банк v3, AG-0043): `FollowUpAnswer` с
+                    `date` — дата получения под `yes` («Ответ получен»); `no` — «Ответ не получен —
+                    бездействие», `date: null`. От даты считается срок иска.
+                  oneOf:
+                    - $ref: '#/components/schemas/FollowUpAnswer'
+                    - type: 'null'
         situation:
           type: object
           description: >
@@ -3229,7 +3279,7 @@ components:
       type: string
       description: >
         Сайт инструкции шага (AG-0036, D74). Адреса — у приложения (`PlanLinks`), список —
-        из правил клиента (`rules/v1/special_blocks.md`): `fssp_osp_search` — поиск ОСП на сайте
+        из правил клиента (`rules/v2/special_blocks.md`): `fssp_osp_search` — поиск ОСП на сайте
         ФССП; `fssp_ip_database` — банк данных исполнительных производств; `rosim_regional` —
         сайты ТУ Росимущества; `torgi_gov_lots` — реестр лотов torgi.gov.ru;
         `alimony_indexation_calc` — калькулятор индексации твёрдой суммы; `rosstat_salaries` —
@@ -3582,7 +3632,11 @@ components:
           example: debtor_profile.employment
         ask_when:
           type: string
-          description: Подсказка модели (`always`, `if:enforcement.status==active`); решает модель.
+          description: >
+            Подсказка модели (`always`, `in_block`, `if:enforcement.status==active`); решает модель.
+            Исключение — `on_reply` (AG-0043, D75): вопрос не задаётся при входе в блок, его
+            задаёт модель `need_info` с `block_id`, когда пришёл ответ пристава или ведомства
+            (оценка, ответ Росимущества). Это значение разбирает и клиент.
     QuestionOption:
       type: object
       required: [value, label]
