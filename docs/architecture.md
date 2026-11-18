@@ -301,7 +301,9 @@ D44, D47), и это сигнал модели, что здесь можно с�
   ],
 
   "blocks": {                         // ответы вопросов спецблоков (AG-0036, D74); пишет ход, анкета не трогает
-    "koap_5_35_1": { "unpaid_3_months": "yes|no|unknown", "liable_last_year": { "status": "yes", "date": "2026-02-10" } },
+    "koap_5_35_1": { "unpaid_3_months": "yes|no|unknown", "liable_last_year": "yes|no|unknown" },   // без даты с банка v3 (AG-0043, D75)
+    "uk_157": { "within_year": "yes|no", "unpaid_after": "yes|no", "sentenced": "yes|no|unknown", "punishment": "forced_labor|correctional_labor|other", "unpaid_after_sentence": "yes|no" },
+    "admin_claim": { "violation": "bailiff_inaction", "appeal_levels": "osp_only", "last_reply": { "status": "yes", "date": "2026-11-02" } },
     "debt_calc": { "agreement": "wrong|correct|unknown", "errors": { "values": ["fixed_not_indexed", "other"], "text": null }, "moved_region": "yes|no" },
     "…": "ветка на каждый блок — openapi.yaml, Facts.blocks"
   },
@@ -321,8 +323,9 @@ AG-0026 (D65, ⏳ Q55): реквизиты ответа (`tracking_number`, `res
 на блок, схема — `openapi.yaml`, `Facts.blocks`). Ветку пишет ход по `field` вопроса; анкета её не трогает,
 модель ядра `Facts` её не разбирает (правило `Facts` — только поля анкеты). Вопрос блока, совпавший с уже
 существующим по тексту и вариантам, пишет в прежнее поле: Розыск — `debtor_profile.wanted` и `hiding_signs`
-(новый вариант `not_appearing`), 157 УК В1 — `liability.administrative` (`{status, date}` merge-patch'ем в объект:
-`works_served` остаётся), Контроль В2 — `liability.administrative.works_served`, Неустойка В2 —
+(новый вариант `not_appearing`), 157 УК В1 — `liability.administrative.status` (с банка v3 без даты, строкой
+в `status`: строка в объект `liability.administrative` стёрла бы `works_served`; до v3 — `{status, date}` в объект,
+AG-0043, D75), Контроль В2 — `liability.administrative.works_served`, Неустойка В2 —
 `liability.penalty_claimed` (форма сменилась на `FollowUpAnswer` с `MonthPeriod`: прежний набросок никто
 не писал). Похожие, но не такие же — новые поля: 5.35.1 В2 «за **последний год**» — не
 `liability.administrative.status`. Значения enum — наши, подписи — клиента 🔒. ПДн в ветке — только
@@ -422,8 +425,11 @@ q7_3 остаются в банке, но их поля приходят из а
 **Спецблоки (AG-0036, D74).** Банк держит справочник `blocks[]` — `{id, title, hint, order, closed_reasons[{code, text}],
 checklists[{id, items[]}]}`: список «Что ещё можно сделать» на S8, шапка S7 «{title} · вопросы», текст причины закрытия
 и пункты чек-листов — тексты клиента 🔒 (`title` и `hint` — наш текст по макету, ⏳ Q72). Версия и кэш — общие с банком
-(`question_bank/v2.json`), отдельного эндпоинта нет. Вопрос блока — `Question.block` = id блока, `ask_when: in_block`
-(задаётся в ходе блока или когда модель включает блок). Новое в записи вопроса:
+(`question_bank/v3.json`, AG-0043, D75), отдельного эндпоинта нет. Вопрос блока — `Question.block` = id блока,
+`ask_when: in_block` (задаётся в ходе блока или когда модель включает блок) или `on_reply` — вопрос по ответу пристава
+или ведомства (`q12_5` «Согласны ли вы с оценкой?», `q12_6` «Что ответило Росимущество?»): при входе в блок и
+«Пройти заново» S7 его не задаёт, задаёт модель `need_info` с `block_id`, когда пришёл ответ (D75). Остальные значения
+`ask_when` клиент не разбирает. Новое в записи вопроса:
 
 - `show_if: {question_id, values[]}` — «(Показывать, если …)» клиента: вопрос виден, когда ответ на `question_id` —
   один из `values` (у `multi` — среди отмеченных); скрытый вопрос не отвечается. Решает клиент; модели — подсказка.
@@ -439,21 +445,25 @@ checklists[{id, items[]}]}`: список «Что ещё можно сдела�
 
 | Блок (`id`) | Вопросы | Закрытие (`closed_reasons`) | Чек-листы |
 |---|---|---|---|
-| Розыск (`search`) | q4_1, q4_2 (при q4_1 = `no`) | `not_hiding` | — |
-| Арест и реализация (`arrest_sale`) | q12_1 (`multi`), q12_2, q12_3, q12_4 (при q12_3 = `repeat_failed`) | — | — |
+| Розыск должника (`search`) | q4_1, q4_2 (при q4_1 = `no`) | `not_hiding` | — |
+| Арест и реализация (`arrest_sale`) | q12_1 (`multi`), q12_2, q12_3 (всегда, с «Не знаю»), q12_4 (`date` — дата уведомления; при q12_3 = `repeat_failed`), q12_5 и q12_6 (`on_reply`) | — | — |
 | Расчёт задолженности (`debt_calc`) | q13_1, q13_2 (`multi` + «Другое»), q13_3 (при q13_2 ∋ `fixed_not_indexed`) | `calc_correct` | `relocation_docs` |
 | Неустойка (`penalty`) | q14_1, q14_2 (`month_period`) | — | — |
-| 5.35.1 КоАП (`koap_5_35_1`) | q15_1, q15_2 (`date`) | `no_grounds` | — |
-| 157 УК (`uk_157`) | q16_1 (`date`), q16_2, q16_3 | — (переводит в 5.35.1) | — |
+| 5.35.1 КоАП (`koap_5_35_1`) | q15_1, q15_2 (без даты) | `no_grounds` | — |
+| 157 УК (`uk_157`) | q16_1 (без даты, `liability.administrative.status`), q16_2, q16_3, q16_4, q16_5 и q16_6 (при q16_4 = `yes`) | `no_grounds` | — |
 | Контроль адм. наказания (`punishment_control`) | q17_1, q17_2 (при q17_1 = `yes`), q17_3 (при q17_2 ∈ `no`, `unknown`) | `works_not_assigned`, `punishment_served`, `punishment_executed` | — |
 | Изменение формы на ТДС (`tds_change`) | q18_1…q18_3 | — | `tds_evidence` |
 | Выдел доли (`spouse_share`) | q19_1…q19_4, q19_5 (при q19_4 = `yes`) | `not_joint_property` | — |
 | Оспаривание сделки (`deal_challenge`) | q20_1…q20_4, q20_5 (при q20_4 = `yes`) | `limitation_expired` | `deal_evidence` |
 | Земельный участок (`land_plot`) | q21_1…q21_3, q21_4 (при q21_3 = `yes`) | — | — |
-| Административный иск (`admin_claim`) | q22_1, q22_2 | — | `admin_claim_docs` |
+| Административный иск (`admin_claim`) | q22_1, q22_2, q22_3 (`date` — дата получения последнего ответа) | — | `admin_claim_docs` |
+
+**«Не знаю» у вопросов блока** — только вариантом `unknown`, где его дала клиент (q15_2, q16_4 — есть; q16_1…q16_3,
+q4_1 — нет). Ссылки «Не знаю» на S7 у вопросов блока нет: `value: null` из приложения не уходит, поле `null` значит
+«не отвечен» (D75).
 
 **Когда вопрос блока отвечен (ревью AG-0036, D74).** Вопросы блоков делят поля с анкетой (Розыск — `wanted`,
-`hiding_signs`; 157 УК — `liability.administrative`; Контроль — `works_served`), а наборы вариантов у них разные:
+`hiding_signs`; 157 УК — `liability.administrative.status`; Контроль — `works_served`), а наборы вариантов у них разные:
 в S4.6 у `wanted` есть «Не знаю», у q4_1 — нет; у `works_served` есть `partial`, у q17_2 — нет. Поэтому для
 вопросов блока правило «поле не `null`» не годится — действуют три правила:
 
@@ -471,7 +481,7 @@ checklists[{id, items[]}]}`: список «Что ещё можно сдела�
 Для вопросов базового банка правило прежнее (абзац выше). Анкета обратно этим не защищена: S4.6 не знает
 варианта `not_appearing` и при пересохранении шага стирает ответ блока «Розыск» (⏳ Q56).
 
-Правила блоков для модели — `rules/v1/special_blocks.md` (§7.8).
+Правила блоков для модели — `rules/v2/special_blocks.md` (§7.8; v1 — история).
 
 ### 7.5. `TurnRequest` / `TurnResult`
 
@@ -611,7 +621,7 @@ checklists[{id, items[]}]}`: список «Что ещё можно сдела�
 ```
 system (одинаков для всех дел, версионируется):
   [ПРАВИЛА] — раздел 4 брифа клиента как есть, rules/vN.md
-  [СПЕЦБЛОКИ] — rules/v1/special_blocks.md: правила блоков и веток «Не возбуждено» / «Окончено» (AG-0036, D74)
+  [СПЕЦБЛОКИ] — rules/v2/special_blocks.md: правила блоков и веток «Не возбуждено» / «Окончено» (AG-0036, D74; v2 — AG-0043, D75)
   [КАТАЛОГ] — catalog/vN.json: id, название, адресат, когда применим, когда НЕ применим, обязательные поля
   [БАНК ВОПРОСОВ] — id, поле, короткое описание (без вариантов ответов — они в приложении);
              блоки — id, название, вопросы, коды closed_reasons и checklists (без текстов)
