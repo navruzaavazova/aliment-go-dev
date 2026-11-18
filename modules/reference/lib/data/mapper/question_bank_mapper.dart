@@ -66,5 +66,6 @@ extension QuestionBankMapper on QuestionBankResponse {
       ),
       null => null,
     },
+    onReply: dto.askWhen == 'on_reply',
   );
 }

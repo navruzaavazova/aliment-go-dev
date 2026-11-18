@@ -40,7 +40,8 @@ class QuestionBankResponse {
   Map<String, dynamic> toJson() => _$QuestionBankResponseToJson(this);
 }
 
-/// Схема `Question`. `ask_when` не маппится — подсказка модели.
+/// Схема `Question`. `ask_when` — подсказка модели; клиент разбирает
+/// только значение `on_reply` (AG-0043, D75).
 @JsonSerializable(explicitToJson: true)
 class QuestionDto {
   const QuestionDto({
@@ -53,6 +54,7 @@ class QuestionDto {
     this.fields = const [],
     this.followUp,
     this.showIf,
+    this.askWhen,
   });
 
   factory QuestionDto.fromJson(Map<String, dynamic> json) =>
@@ -77,6 +79,10 @@ class QuestionDto {
 
   @JsonKey(name: 'show_if')
   final QuestionShowIfDto? showIf;
+
+  /// Нет ключа — `null`: старый кэш.
+  @JsonKey(name: 'ask_when')
+  final String? askWhen;
 
   Map<String, dynamic> toJson() => _$QuestionDtoToJson(this);
 }

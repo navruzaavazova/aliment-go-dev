@@ -50,6 +50,7 @@ QuestionDto _$QuestionDtoFromJson(Map<String, dynamic> json) => QuestionDto(
   showIf: json['show_if'] == null
       ? null
       : QuestionShowIfDto.fromJson(json['show_if'] as Map<String, dynamic>),
+  askWhen: json['ask_when'] as String?,
 );
 
 Map<String, dynamic> _$QuestionDtoToJson(QuestionDto instance) =>
@@ -63,6 +64,7 @@ Map<String, dynamic> _$QuestionDtoToJson(QuestionDto instance) =>
       'fields': instance.fields.map((e) => e.toJson()).toList(),
       'follow_up': instance.followUp?.toJson(),
       'show_if': instance.showIf?.toJson(),
+      'ask_when': instance.askWhen,
     };
 
 const _$QuestionTypeEnumMap = {

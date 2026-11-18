@@ -556,6 +556,77 @@ void main() {
       },
     );
 
+    group('вопросы по ответу (on_reply, AG-0043)', () {
+      const arrest = BlockQuestionsTarget(
+        caseId: 'case-1',
+        blockId: 'arrest_sale',
+      );
+
+      test('вход в блок — без on_reply, без плашки', () async {
+        whenBank(fixtureArrestBank);
+        whenFacts(const {});
+
+        final round = await loadBlock(arrest) as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q12_3']);
+        expect(round?.hasSkipped, isFalse);
+      });
+
+      test('«Пройти заново» — без on_reply', () async {
+        const restart = BlockQuestionsTarget(
+          caseId: 'case-1',
+          blockId: 'arrest_sale',
+          isRestart: true,
+        );
+        whenBank(fixtureArrestBank);
+        whenFacts(const {
+          'blocks': {
+            'arrest_sale': {
+              'auction_stage': 'unknown',
+              'appraisal_agreed': 'no',
+            },
+          },
+        });
+
+        final round = await loadBlock(restart) as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q12_3']);
+      });
+
+      test('осталось только on_reply — BlockAllAnswered', () async {
+        whenBank(fixtureArrestBank);
+        whenFacts(const {
+          'blocks': {
+            'arrest_sale': {'auction_stage': 'unknown'},
+          },
+        });
+
+        expect(await loadBlock(arrest), const BlockAllAnswered('arrest_sale'));
+      });
+
+      test('need_info блока с on_reply — вопросы показаны', () async {
+        whenTurn(
+          result: const NeedInfoTurnResult(
+            round: 1,
+            questionIds: ['q12_5', 'q12_6'],
+            reason: 'пришла оценка',
+            blockId: 'arrest_sale',
+          ),
+        );
+        whenBank(fixtureArrestBank);
+        whenFacts(const {
+          'blocks': {
+            'arrest_sale': {'auction_stage': 'unknown'},
+          },
+        });
+
+        final round = await load() as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q12_5', 'q12_6']);
+        expect(round?.blockId, 'arrest_sale');
+      });
+    });
+
     test('дела нет — failure наверх', () async {
       whenBank(fixtureSearchBank);
       when(() => cases.getCase(caseId: 'case-1'))

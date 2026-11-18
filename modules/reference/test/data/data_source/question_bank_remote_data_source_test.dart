@@ -27,30 +27,33 @@ void main() {
     ),
   );
 
-  test('GET /question-bank — банк разобран, ask_when отброшен', () async {
-    whenGet().thenAnswer((invocation) async {
-      final parser =
-          invocation.namedArguments[#parser]
-              as DataParser<QuestionBankResponse>;
+  test(
+    'GET /question-bank — банк разобран, ask_when сохранён для кэша',
+    () async {
+      whenGet().thenAnswer((invocation) async {
+        final parser =
+            invocation.namedArguments[#parser]
+                as DataParser<QuestionBankResponse>;
 
-      return parser.parse(questionBankJson);
-    });
+        return parser.parse(questionBankJson);
+      });
 
-    final bank = await dataSource.get();
+      final bank = await dataSource.get();
 
-    expect(bank.version, 'v1');
-    expect(bank.questions.map((q) => q.id), ['q5_1', 'q7_2', 'q9_1']);
-    expect(bank.questions.first.options.last.value, 'unknown');
-    expect(bank.questions.last.type, QuestionType.number);
-    expect(bank.questions.first.toJson(), isNot(contains('ask_when')));
-    verify(
-      () => restClient.get<QuestionBankResponse>(
-        ReferenceUrls.questionBank,
-        parser: any(named: 'parser'),
-      ),
-    ).called(1);
-    expect(ReferenceUrls.questionBank, '/api/v1/question-bank');
-  });
+      expect(bank.version, 'v1');
+      expect(bank.questions.map((q) => q.id), ['q5_1', 'q7_2', 'q9_1']);
+      expect(bank.questions.first.options.last.value, 'unknown');
+      expect(bank.questions.last.type, QuestionType.number);
+      expect(bank.questions.first.askWhen, 'always');
+      verify(
+        () => restClient.get<QuestionBankResponse>(
+          ReferenceUrls.questionBank,
+          parser: any(named: 'parser'),
+        ),
+      ).called(1);
+      expect(ReferenceUrls.questionBank, '/api/v1/question-bank');
+    },
+  );
 
   test('группа 2: поля, раскрытие, исключающий вариант (D66)', () async {
     whenGet().thenAnswer((invocation) async {

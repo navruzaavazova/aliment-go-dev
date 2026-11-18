@@ -88,7 +88,8 @@ const questionBankGroup2Json = <String, dynamic>{
 };
 
 /// Банк со спецблоками (D74): блоки не по `order`, `show_if`, раскрытия
-/// `month_period`, `date` и `text` у `multi`. Формулировки — заглушки.
+/// `month_period`, `date` и `text` у `multi`, вопрос `on_reply` (D75).
+/// Формулировки — заглушки.
 const questionBankBlocksJson = <String, dynamic>{
   'version': 'v2',
   'questions': [
@@ -162,6 +163,18 @@ const questionBankBlocksJson = <String, dynamic>{
       'follow_up': {'on_value': 'other', 'type': 'text', 'max_length': 120},
       'field': 'blocks.penalty.errors',
       'ask_when': 'in_block',
+    },
+    {
+      'id': 'q14_3',
+      'block': 'penalty',
+      'text': 'Что ответил пристав?',
+      'type': 'single',
+      'options': [
+        {'value': 'yes', 'label': 'Да'},
+        {'value': 'no', 'label': 'Нет'},
+      ],
+      'field': 'blocks.penalty.reply',
+      'ask_when': 'on_reply',
     },
   ],
   'blocks': [
