@@ -3258,10 +3258,16 @@ components:
             Из перечня кодов (architecture §7.7 п. 2). У предупреждений шага
             (`steps[].warnings`) — `lawyer_required` (плашка «Нужна помощь юриста» у искового
             шага) и `state_fee` (госпошлина), AG-0036, D74. Код строкой: незнакомый клиент
-            показывает нейтрально по `text`.
-          examples: [no_gosuslugi, lawyer_recommended, lawyer_required, state_fee]
+            показывает нейтрально по `text`. Код из `QuestionBank.blocks[].notes` (AG-0047, D82:
+            `calc_complex`, `admin_claim_state_fee`, `admin_claim_lawyer`, `pretrial_not_passed`) —
+            фиксированная плашка: заголовок, текст и тон — из банка, `text` модели не показывается
+            и может быть пустым.
+          examples: [no_gosuslugi, lawyer_recommended, lawyer_required, state_fee, calc_complex]
         text:
           type: string
+          description: >
+            Свободный текст модели (D6). У кода из `notes` банка — пустая строка: текст плашки —
+            клиента из банка (AG-0047, D82).
     PlanStep:
       type: object
       required: [n, kind, phase, title, body, documents, condition, deadline]
@@ -3301,7 +3307,13 @@ components:
             - type: 'null'
         howto_id:
           type: [string, 'null']
-          description: Зарезервировано под методичку «Как подать» — основной проект.
+          description: >
+            Инструкция клиента в шаге — id из `QuestionBank.blocks[].instructions` (сначала блок
+            шага, затем весь банк; AG-0047, D82). Вид задаёт инструкция: без `steps` — плашка
+            с текстом в шаге, со `steps` — кнопка «{title}» и шит. Тексты — из банка, модель их
+            не пишет (запрет 3). Вне банка — отбрасывает валидатор; клиенту незнакомый — шаг без
+            инструкции. Нет ключа — `null`.
+          example: lot_search
         block_id:
           description: >
             Шаг спецблока — метка с названием блока на S8; у базовых шагов `null` (AG-0036, D74).
@@ -3373,8 +3385,9 @@ components:
         ФССП; `fssp_ip_database` — банк данных исполнительных производств; `rosim_regional` —
         сайты ТУ Росимущества; `torgi_gov_lots` — реестр лотов torgi.gov.ru;
         `alimony_indexation_calc` — калькулятор индексации твёрдой суммы; `rosstat_salaries` —
-        таблица Росстата по СЗП; `penalty_calc` — калькулятор неустойки.
-      enum: [fssp_osp_search, fssp_ip_database, rosim_regional, torgi_gov_lots, alimony_indexation_calc, rosstat_salaries, penalty_calc]
+        таблица Росстата по СЗП; `penalty_calc` — калькулятор неустойки; `fssp_wanted_search` —
+        реестр розыска ФССП (AG-0047, D82). Незнакомый id клиент пропускает.
+      enum: [fssp_osp_search, fssp_ip_database, rosim_regional, torgi_gov_lots, alimony_indexation_calc, rosstat_salaries, penalty_calc, fssp_wanted_search]
     StepCondition:
       type: object
       required: [text]
@@ -3818,6 +3831,9 @@ components:
     QuestionBlock:
       type: object
       required: [id, title, hint, order, closed_reasons, checklists]
+      description: >
+        Спецблок банка (AG-0036, D74). `instructions` и `notes` — AG-0047, D82, банк v4:
+        необязательные, нет ключа — пусто.
       properties:
         id:
           $ref: '#/components/schemas/BlockId'
@@ -3857,6 +3873,82 @@ components:
                 minItems: 1
                 items:
                   type: string
+        instructions:
+          type: array
+          description: >
+            Инструкции клиента для шагов — `PlanStep.howto_id` (AG-0047, D82). Тексты версионируются
+            вместе с банком, модель выбирает только id. Нет ключа — пусто: старый кэш.
+          items:
+            $ref: '#/components/schemas/BlockInstruction'
+        notes:
+          type: array
+          description: >
+            Фиксированные плашки шага — `PlanStep.warnings[].code` (AG-0047, D82): заголовок, текст
+            и тон — из банка, текст модели у такого кода не показывается. Нет ключа — пусто.
+          items:
+            $ref: '#/components/schemas/BlockNote'
+    BlockInstruction:
+      type: object
+      required: [id, title]
+      description: >
+        Инструкция клиента в шаге (AG-0047, D82). Вид задаёт сама инструкция: `steps` не пусты —
+        кнопка «{title}» в шаге и шит с пронумерованными шагами; иначе — плашка с `text` в шаге.
+        Тексты клиента 🔒 — дословно; связки шагов — «наш текст» (README банка).
+      properties:
+        id: { type: string, pattern: '^[a-z][a-z0-9_]*$', example: rosim_request }
+        title:
+          type: string
+          description: Подпись кнопки в шаге; у плашки — не показывается.
+          example: Как подать обращение в ТУ Росимущества
+        subtitle:
+          type: [string, 'null']
+          description: Подзаголовок шита.
+          example: В ТУ Росимущества вашего региона
+        text:
+          type: [string, 'null']
+          description: Текст плашки в шаге — как есть, без разметки.
+        steps:
+          type: array
+          description: Шаги шита по порядку; нет ключа — пусто, инструкция — плашка.
+          items:
+            type: object
+            required: [text]
+            properties:
+              text: { type: string }
+              quote:
+                type: [string, 'null']
+                description: >
+                  Текст для копирования под шагом — без кавычек-ёлочек. Плейсхолдеры
+                  `{{путь.в.facts|по умолчанию}}` подставляет приложение из дела на устройстве;
+                  значения нет — «(по умолчанию)», как у клиента. ПДн в модель не уходят: модель
+                  видит только id инструкции.
+                example: 'Прошу сообщить, принято ли на реализацию имущество должника ({{debtor.full_name|ФИО}}), переданное приставом ({{enforcement.osp.name|ОСП}}).'
+        note:
+          type: [string, 'null']
+          description: Строка-совет под шагами шита.
+        link:
+          description: Сайт инструкции — кнопка «Открыть сайт …» внизу шита; у плашки — к сайтам шага. Незнакомый id — без кнопки.
+          oneOf:
+            - $ref: '#/components/schemas/StepLink'
+            - type: 'null'
+    BlockNote:
+      type: object
+      required: [code, tone, text]
+      description: Фиксированная плашка шага по `PlanStep.warnings[].code` (AG-0047, D82).
+      properties:
+        code: { type: string, pattern: '^[a-z][a-z0-9_]*$', example: calc_complex }
+        tone:
+          type: string
+          enum: [lawyer, neutral]
+          description: >
+            `lawyer` — жёлтая плашка юриста с кнопкой «Обратиться к юристу»; `neutral` — справка.
+            Незнакомый тон клиент показывает как `neutral`.
+        title:
+          type: [string, 'null']
+          description: Заголовок плашки; у `lawyer` без заголовка — «Нужна помощь юриста» приложения.
+          example: Математика сложная?
+        text:
+          type: string
 
   responses:
     Unauthorized:
