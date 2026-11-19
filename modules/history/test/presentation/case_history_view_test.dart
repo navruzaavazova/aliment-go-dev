@@ -3,6 +3,7 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:history/domain/usecases/load_case_history_use_case.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -74,6 +75,28 @@ void main() {
       ]) {
         expect(find.textContaining(text, skipOffstage: false), findsNothing);
       }
+    });
+
+    testWidgets('первая страница из одних ходов — подвал догружает следующую', (
+      tester,
+    ) async {
+      final onlyTurns = [HistoryFixture.firstPage.first];
+      harness.whenPages(
+        HistoryFixture.chunk(onlyTurns, nextCursor: 'page2'),
+        second: HistoryFixture.chunk(HistoryFixture.secondPage),
+      );
+      await harness.pump(tester);
+
+      verify(
+        () => harness.load(
+          const LoadCaseHistoryParams(
+            caseId: HistoryFixture.caseId,
+            cursor: 'page2',
+          ),
+        ),
+      ).called(1);
+      expect(find.text('Дело создано'), findsOneWidget);
+      expect(find.byType(HistoryEventRow), findsOneWidget);
     });
 
     testWidgets('версии плана — с шевроном, без пилюли «Текущая»', (
