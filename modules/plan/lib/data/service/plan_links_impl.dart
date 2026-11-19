@@ -25,6 +25,7 @@ class PlanLinksImpl implements PlanLinks {
       'https://rosstat.gov.ru/labor_market_employment_salaries',
     StepLink.penaltyCalc =>
       'https://dogovor-urist.ru/calculator/peni_alimenty/',
+    StepLink.fsspWantedSearch => FsspSites.wantedRegistry,
     StepLink.unknown => null,
   };
 

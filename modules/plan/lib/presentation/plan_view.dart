@@ -863,6 +863,7 @@ class _Step extends StatelessWidget {
         StepLink.alimonyIndexationCalc => locale.planLinkAlimonyIndexationCalc,
         StepLink.rosstatSalaries => locale.planLinkRosstatSalaries,
         StepLink.penaltyCalc => locale.planLinkPenaltyCalc,
+        StepLink.fsspWantedSearch => locale.planLinkFsspWantedSearch,
         StepLink.unknown => null,
       };
 

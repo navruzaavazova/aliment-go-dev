@@ -295,6 +295,47 @@ void main() {
       ]);
     });
 
+    test('инструкция клиента и реестр розыска (D82)', () {
+      final step = Plan.fromJson(
+        _planJson(
+          step: {
+            ...blockStep(),
+            'howto_id': 'lot_search',
+            'links': ['fssp_wanted_search'],
+          },
+        ),
+      ).steps.single;
+
+      expect(step.howtoId, 'lot_search');
+      expect(step.links, [StepLink.fsspWantedSearch]);
+      expect(
+        Plan.fromJson(_planJson(step: blockStep())).steps.single.howtoId,
+        isNull,
+      );
+    });
+
+    test('StepLink.fromId — id строкой из банка (D82)', () {
+      expect(StepLink.fromId('rosim_regional'), StepLink.rosimRegional);
+      expect(StepLink.fromId('fssp_wanted_search'), StepLink.fsspWantedSearch);
+      expect(StepLink.fromId('gosuslugi'), StepLink.unknown);
+      expect(StepLink.fromId(null), isNull);
+      // Разбор строкой не отстаёт от JSON плана: id каждого значения
+      // из toJson шага читается обратно в то же значение.
+      for (final link in StepLink.values.where((l) => l != StepLink.unknown)) {
+        final step = PlanStep(
+          n: 1,
+          kind: StepKind.check,
+          phase: PlanPhase.now,
+          title: '',
+          body: '',
+          links: [link],
+        );
+        final id = (step.toJson()['links'] as List<Object?>).single as String?;
+
+        expect(StepLink.fromId(id), link, reason: id);
+      }
+    });
+
     test('round trip со спецблоками', () {
       final plan = Plan.fromJson({
         ..._planJson(step: blockStep()),

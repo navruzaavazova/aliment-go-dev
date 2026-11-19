@@ -1717,6 +1717,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planLinkRosstatSalaries => 'Зарплаты — Росстат';
 
   @override
+  String get planLinkFsspWantedSearch => 'Проверить в реестре розыска';
+
+  @override
   String get planLinkPenaltyCalc => 'Калькулятор неустойки';
 
   @override

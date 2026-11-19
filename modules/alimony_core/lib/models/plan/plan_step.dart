@@ -13,8 +13,8 @@ part 'plan_step.g.dart';
 /// Шаг плана (`Plan.steps[]`) — карточка шага на S8.
 ///
 /// Поля спецблоков (D74) — [blockId], [warnings], [checklistId], [links],
-/// [goToBlock], [alternatives] — необязательные: у старых версий плана
-/// их нет, шаг разбирается без них.
+/// [goToBlock], [alternatives] — и инструкция клиента [howtoId] (D82)
+/// необязательные: у старых версий плана их нет, шаг разбирается без них.
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class PlanStep extends Equatable {
   const PlanStep({
@@ -26,6 +26,7 @@ class PlanStep extends Equatable {
     this.documents = const [],
     this.condition,
     this.deadline,
+    this.howtoId,
     this.blockId,
     this.warnings = const [],
     this.checklistId,
@@ -56,6 +57,11 @@ class PlanStep extends Equatable {
 
   final StepCondition? condition;
   final Deadline? deadline;
+
+  /// Инструкция клиента — id из `QuestionBank.blocks[].instructions` (D82):
+  /// плашка в шаге или кнопка с шитом. Тексты — из банка, модель их не пишет;
+  /// id нет в банке — шаг без инструкции.
+  final String? howtoId;
 
   /// Шаг спецблока — метка блока на S8; у базовых шагов `null`.
   final String? blockId;
@@ -89,6 +95,7 @@ class PlanStep extends Equatable {
     documents,
     condition,
     deadline,
+    howtoId,
     blockId,
     warnings,
     checklistId,

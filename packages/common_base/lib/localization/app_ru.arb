@@ -2134,6 +2134,10 @@
   "@planLinkRosstatSalaries": {
     "description": "S8 (D74): «Открыть сайт» шага — `rosstat_salaries`, таблица Росстата по среднемесячной зарплате. Наш текст — ⏳ Q72."
   },
+  "planLinkFsspWantedSearch": "Проверить в реестре розыска",
+  "@planLinkFsspWantedSearch": {
+    "description": "S8 (D82, AG-0047): «Открыть сайт» шага — `fssp_wanted_search`, реестр розыска ФССП. Текст — как у ссылки S4.6 `intakeDebtorWantedLink` (⏳ Q55); своего у клиента нет."
+  },
   "planLinkPenaltyCalc": "Калькулятор неустойки",
   "@planLinkPenaltyCalc": {
     "description": "S8 (D74): «Открыть сайт» шага — `penalty_calc`, калькулятор неустойки по алиментам (макет AG-0035, П7)."

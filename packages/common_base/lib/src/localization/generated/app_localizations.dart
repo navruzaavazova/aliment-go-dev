@@ -2950,6 +2950,12 @@ abstract class AppLocalizations {
   /// **'Зарплаты — Росстат'**
   String get planLinkRosstatSalaries;
 
+  /// S8 (D82, AG-0047): «Открыть сайт» шага — `fssp_wanted_search`, реестр розыска ФССП. Текст — как у ссылки S4.6 `intakeDebtorWantedLink` (⏳ Q55); своего у клиента нет.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить в реестре розыска'**
+  String get planLinkFsspWantedSearch;
+
   /// S8 (D74): «Открыть сайт» шага — `penalty_calc`, калькулятор неустойки по алиментам (макет AG-0035, П7).
   ///
   /// In ru, this message translates to:

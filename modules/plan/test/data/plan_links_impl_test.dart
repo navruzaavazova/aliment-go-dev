@@ -28,6 +28,7 @@ void main() {
           'https://rosstat.gov.ru/labor_market_employment_salaries',
       StepLink.penaltyCalc:
           'https://dogovor-urist.ru/calculator/peni_alimenty/',
+      StepLink.fsspWantedSearch: 'https://fssp.gov.ru/iss/ip_search',
     };
 
     for (final MapEntry(key: link, value: url) in expected.entries) {
