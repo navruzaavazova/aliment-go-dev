@@ -11,7 +11,9 @@ class PlanBlockSection extends Equatable {
     required List<PlanStepItem> steps,
     required this.caption,
     required this.expandedByDefault,
-  }) : steps = List.unmodifiable(steps);
+    List<PlanBlockWarning> warnings = const [],
+  }) : steps = List.unmodifiable(steps),
+       warnings = List.unmodifiable(warnings);
 
   final String blockId;
 
@@ -28,6 +30,10 @@ class PlanBlockSection extends Equatable {
   /// прошёл; в архиве — всегда.
   final bool expandedByDefault;
 
+  /// Предупреждения блока первыми в разделе, над шагом 1
+  /// (`Plan.blocks[].warnings`, D83); пусто — предупреждений нет.
+  final List<PlanBlockWarning> warnings;
+
   int get stepCount => steps.length;
 
   @override
@@ -37,7 +43,34 @@ class PlanBlockSection extends Equatable {
     steps,
     caption,
     expandedByDefault,
+    warnings,
   ];
+}
+
+/// Предупреждение блока (D83): «Досудебный этап не пройден» — заголовок
+/// и текст клиента из `notes` банка по коду.
+class PlanBlockWarning extends Equatable {
+  const PlanBlockWarning({
+    required this.code,
+    required this.text,
+    this.title,
+    this.complaintStep,
+  });
+
+  final String code;
+
+  /// Заголовок из банка; `null` — кода в банке нет, показан текст модели.
+  final String? title;
+  final String text;
+
+  /// «Сначала подать жалобы» (К-10) — исходный `n` первого основного шага
+  /// с жалобой из каталога, к нему прокручивает кнопка. `null` — кнопки
+  /// нет: жалоб в основных шагах нет (⏳ К-40), только чтение или код
+  /// не `pretrial_not_passed`.
+  final int? complaintStep;
+
+  @override
+  List<Object?> get props => [code, title, text, complaintStep];
 }
 
 /// Вид подписи шапки раздела — по старшинству (SPEC AG-0044 §2).

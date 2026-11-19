@@ -69,6 +69,7 @@ abstract final class PlanFixture {
     List<StepLink> links = const [],
     List<StepAlternative> alternatives = const [],
     String? howtoId,
+    List<String> overdueDocuments = const [],
   }) => PlanStep(
     n: n,
     kind: kind,
@@ -85,6 +86,7 @@ abstract final class PlanFixture {
     links: links,
     alternatives: alternatives,
     howtoId: howtoId,
+    overdueDocuments: overdueDocuments,
   );
 
   /// S8: база с документами, предупреждение, допущение, «сейчас» и «если».
@@ -293,6 +295,131 @@ abstract final class PlanFixture {
             text: 'Рекомендуем вести дело с юристом.',
           ),
         ],
+      ),
+    ],
+  );
+
+  /// Каталог адм. иска (D83): каталог S8 и документы блока — иск,
+  /// ходатайство о восстановлении срока (с шаблоном — для «Скачать все»),
+  /// судебный контроль.
+  static final Catalog adminClaimCatalog = Catalog(
+    version: 'v1',
+    items: [
+      ...catalog.items,
+      const CatalogItem(
+        id: 'claim_admin_mock',
+        title: 'Административное исковое заявление',
+        hasTemplate: true,
+        addressee: CatalogAddressee.court,
+      ),
+      const CatalogItem(
+        id: 'pet_restore_deadline_mock',
+        title: 'Ходатайство о восстановлении срока',
+        hasTemplate: true,
+        addressee: CatalogAddressee.court,
+      ),
+      const CatalogItem(
+        id: 'claim_court_control_mock',
+        title: 'Заявление о судебном контроле',
+        hasTemplate: false,
+        addressee: CatalogAddressee.court,
+      ),
+    ],
+  );
+
+  /// Банк с предупреждением блока адм. иска (D83) — текст v4.
+  static final QuestionBank adminClaimBank = QuestionBank(
+    version: 'v4',
+    questions: const [],
+    blocks: [
+      QuestionBlock(
+        id: 'admin_claim',
+        title: 'Административный иск',
+        hint: 'Обжаловать в суде',
+        order: 1,
+        notes: const [
+          BlockNote(
+            code: 'admin_claim_state_fee',
+            tone: BlockNoteTone.neutral,
+            text: 'Госпошлина 3 000 рублей.',
+          ),
+          BlockNote(
+            code: 'pretrial_not_passed',
+            tone: BlockNoteTone.neutral,
+            title: 'Досудебный этап не пройден',
+            text: 'Сейчас суд может вернуть иск.',
+          ),
+        ],
+      ),
+    ],
+  );
+
+  /// Срок иска — 10 рабочих дней от последнего ответа пристава (D83).
+  static const Deadline lastReplyDeadline = Deadline(
+    kind: DeadlineKind.workingDays,
+    value: 10,
+    from: DeadlineFrom.lastReply,
+  );
+
+  /// «Административный иск» (SPEC AG-0047 §6): основные — база и жалоба
+  /// (шаг 2), раздел — госпошлина, иск со сроком от ответа, ходатайством
+  /// на прошедший срок и PDF, судебный контроль. Предупреждение блока —
+  /// `pretrial_not_passed`.
+  static Plan withAdminClaim({
+    bool withComplaint = true,
+    Deadline? claimDeadline = lastReplyDeadline,
+    List<PlanWarning> blockWarnings = const [
+      PlanWarning(code: 'pretrial_not_passed', text: ''),
+    ],
+  }) => Plan(
+    id: 'plan-admin',
+    caseId: caseId,
+    turnId: turnId,
+    version: 1,
+    createdAt: createdAt,
+    algorithm: PlanAlgorithm.base,
+    summary: 'Иск в суд.',
+    blocks: [
+      PlanBlock(
+        blockId: 'admin_claim',
+        state: BlockState.inPlan,
+        warnings: blockWarnings,
+      ),
+    ],
+    steps: [
+      step(n: 1, kind: StepKind.document, documents: baseDocuments),
+      if (withComplaint)
+        step(
+          n: 2,
+          kind: StepKind.document,
+          title: 'Жалоба начальнику ОСП',
+          documents: const ['complaint_osp_head'],
+        ),
+      step(
+        n: 3,
+        title: 'Оплатите госпошлину',
+        blockId: 'admin_claim',
+        warnings: const [PlanWarning(code: 'admin_claim_state_fee', text: '')],
+      ),
+      step(
+        n: 4,
+        kind: StepKind.document,
+        title: 'Подайте административный иск',
+        blockId: 'admin_claim',
+        documents: const ['claim_admin_mock'],
+        overdueDocuments: const ['pet_restore_deadline_mock'],
+        deadline: claimDeadline,
+        links: const [StepLink.adminClaimGuide],
+      ),
+      step(
+        n: 5,
+        kind: StepKind.document,
+        title: 'Подайте заявление о судебном контроле',
+        blockId: 'admin_claim',
+        documents: const ['claim_court_control_mock'],
+        condition: const StepCondition(
+          text: 'Если пристав не исполняет решение суда',
+        ),
       ),
     ],
   );

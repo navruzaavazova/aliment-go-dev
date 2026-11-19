@@ -5,6 +5,7 @@ import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/plan_blocks.dart';
+import 'package:plan/domain/plan_guides.dart';
 import 'package:plan/domain/plan_quote.dart';
 import 'package:reference/reference.dart';
 
@@ -71,7 +72,24 @@ import 'package:reference/reference.dart';
 ///   дела ([PlanQuote]). Поиск — блок шага, затем весь банк; нет — слота нет.
 ///   Есть ссылка с условием ([linksWithCondition]) — ссылки строками.
 ///   В архиве и завершённом деле — так же: это справка (SPEC AG-0047 §9).
+/// - Административный иск (D83): срок `from: last_reply` — от
+///   `lastReplyAt` (дата из сырых фактов, `PlanLastReply`); у шага
+///   с `overdue_documents` прошедший срок — бейдж «Срок подачи прошёл»
+///   и эти документы с подписью в строках шага, иначе их нет. Ссылка
+///   `admin_claim_guide` — не сайт, а PDF шага ([PlanGuides]).
+///   Предупреждения блока (`Plan.blocks[].warnings`) — первыми в разделе:
+///   код из `notes` банка — заголовок и текст клиента, кода нет и текст
+///   модели пустой — предупреждения нет. У `pretrial_not_passed` кнопка
+///   «Сначала подать жалобы» — к первому основному шагу с жалобой
+///   (`complaint_*` из каталога, свои документы или «или»); такого нет
+///   или только чтение — без кнопки (⏳ К-40).
 abstract final class PlanGrouping {
+  /// Код предупреждения «Досудебный этап не пройден» (правило 1, К-10).
+  static const String pretrialNotPassed = 'pretrial_not_passed';
+
+  /// Префикс жалоб каталога — цель «Сначала подать жалобы».
+  static const String _complaintPrefix = 'complaint_';
+
   static PlanScreenData build({
     required Plan plan,
     required String caseTitle,
@@ -84,9 +102,11 @@ abstract final class PlanGrouping {
     PlanVersionArchive? archive,
     DateTime? staleSince,
     QuestionBank? bank,
+    DateTime? lastReplyAt,
   }) {
     final steps = [...plan.steps]..sort((a, b) => a.n.compareTo(b.n));
     final isArchive = archive != null;
+    final isReadOnly = isArchive || archivedAt != null;
     final (:main, :byBlock) = _split(steps, bank);
     final documentCount = plan.documents
         .where((document) => catalog[document.templateId] != null)
@@ -99,6 +119,7 @@ abstract final class PlanGrouping {
       today: today,
       isArchive: isArchive,
       bank: bank,
+      lastReplyAt: lastReplyAt,
     );
     List<PlanStepItem> group(List<PlanStep> groupSteps) {
       final waitExpired = _waitExpired(groupSteps, context);
@@ -117,6 +138,7 @@ abstract final class PlanGrouping {
     }
 
     final mainItems = group(main);
+    final complaintStep = isReadOnly ? null : _firstComplaintStep(mainItems);
     final sections = [
       for (final MapEntry(key: blockId, value: block) in byBlock.entries)
         _section(
@@ -124,6 +146,12 @@ abstract final class PlanGrouping {
           block.title,
           group(block.steps),
           isArchive: isArchive,
+          warnings: _blockWarnings(
+            blockId,
+            plan,
+            bank,
+            complaintStep: complaintStep,
+          ),
         ),
     ];
     final items = [
@@ -288,12 +316,57 @@ abstract final class PlanGrouping {
     ];
   }
 
+  /// Первый основной шаг с жалобой из каталога — свои документы или
+  /// документы «или»; исходный `n`. Нет — `null` (⏳ К-40).
+  static int? _firstComplaintStep(List<PlanStepItem> mainSteps) {
+    bool isComplaint(PlanDocumentItem document) =>
+        document.templateId.startsWith(_complaintPrefix);
+
+    return mainSteps
+        .where(
+          (step) =>
+              step.documents.any(isComplaint) ||
+              step.alternatives.any(
+                (alternative) => alternative.documents.any(isComplaint),
+              ),
+        )
+        .firstOrNull
+        ?.planNumber;
+  }
+
+  /// Предупреждения блока из `Plan.blocks[].warnings` (D83): код из `notes`
+  /// банка — заголовок и текст клиента, текст модели не показывается; кода
+  /// в банке нет — текст модели без заголовка, пустой — предупреждения нет.
+  static List<PlanBlockWarning> _blockWarnings(
+    String blockId,
+    Plan plan,
+    QuestionBank? bank, {
+    required int? complaintStep,
+  }) => [
+    for (final block in plan.blocks)
+      if (block.blockId == blockId)
+        for (final warning in block.warnings)
+          if (PlanBlocks.blockNoteOf(warning.code, blockId, bank)
+              case final fixed?)
+            PlanBlockWarning(
+              code: warning.code,
+              title: fixed.title,
+              text: fixed.text,
+              complaintStep: warning.code == pretrialNotPassed
+                  ? complaintStep
+                  : null,
+            )
+          else if (warning.text.trim().isNotEmpty)
+            PlanBlockWarning(code: warning.code, text: warning.text),
+  ];
+
   /// Раздел блока: подпись и раскрытие по умолчанию — по его шагам.
   static PlanBlockSection _section(
     String blockId,
     String title,
     List<PlanStepItem> steps, {
     required bool isArchive,
+    List<PlanBlockWarning> warnings = const [],
   }) {
     if (isArchive) {
       return PlanBlockSection(
@@ -302,6 +375,7 @@ abstract final class PlanGrouping {
         steps: steps,
         caption: const PlanSectionCaption(PlanSectionCaptionKind.count),
         expandedByDefault: true,
+        warnings: warnings,
       );
     }
 
@@ -355,6 +429,7 @@ abstract final class PlanGrouping {
           overdue != null ||
           submitBy != null ||
           withDocuments.any((step) => !step.isSubmitted),
+      warnings: warnings,
     );
   }
 
@@ -364,22 +439,49 @@ abstract final class PlanGrouping {
       step.alternatives.any((alternative) => alternative.documents.isNotEmpty);
 
   static PlanStepItem _item(PlanStep step, _Context context, _Place place) {
-    final (:plan, :facts, :catalog, :resolver, :today, :isArchive, :bank) =
-        context;
+    final (
+      :plan,
+      :facts,
+      :catalog,
+      :resolver,
+      :today,
+      :isArchive,
+      :bank,
+      :lastReplyAt,
+    ) = context;
     final (:number, :submitHints, :waitExpired) = place;
     final deadline = step.deadline;
     final resolved = deadline == null || isArchive
         ? null
-        : resolver.resolve(deadline, facts);
+        : resolver.resolve(deadline, facts, lastReplyAt: lastReplyAt);
     final isPast = resolved != null && resolved.isBefore(today);
     final dueDate = isPast ? null : resolved;
-    List<PlanDocumentItem> documentsOf(List<String> ids) => [
+    List<PlanDocumentItem> documentsOf(
+      List<String> ids, {
+      bool isOverdueOnly = false,
+    }) => [
       for (final id in ids)
         if (catalog[id] case final item?)
-          _document(item, plan, facts, isArchive: isArchive),
+          _document(
+            item,
+            plan,
+            facts,
+            isArchive: isArchive,
+            isOverdueOnly: isOverdueOnly,
+          ),
     ];
-    final documents = documentsOf(step.documents);
-    final (:instruction, :howTo, :links, :notes) = _help(step, bank, facts);
+    // Документы на прошедший срок (D83) — только когда он прошёл: срок
+    // не посчитан или ещё идёт — их нет, в «Скачать все» тоже.
+    final isOverdue = isPast && step.overdueDocuments.isNotEmpty;
+    final documents = [
+      ...documentsOf(step.documents),
+      if (isOverdue) ...documentsOf(step.overdueDocuments, isOverdueOnly: true),
+    ];
+    final (:instruction, :howTo, :links, :notes, :guideId) = _help(
+      step,
+      bank,
+      facts,
+    );
     // Все документы шага поданы — звать «ПОДАТЬ ДО» больше не к чему:
     // бейджа нет, срок — тихой строкой «до {дата}» (ревью AG-0038).
     final isSubmitted =
@@ -401,9 +503,11 @@ abstract final class PlanGrouping {
           : _replyTarget(step, plan: plan, facts: facts, catalog: catalog),
       deadline: deadline,
       dueDate: dueDate,
-      deadlineBadge: isSubmitted
-          ? PlanDeadlineBadge.none
-          : badgeOf(step.kind, dueDate),
+      deadlineBadge: switch ((isSubmitted, isOverdue)) {
+        (true, _) => PlanDeadlineBadge.none,
+        (false, true) => PlanDeadlineBadge.overdue,
+        (false, false) => badgeOf(step.kind, dueDate),
+      },
       overdueDate: _overdueDate(
         step,
         isPast ? resolved : null,
@@ -433,6 +537,7 @@ abstract final class PlanGrouping {
       linkRows: links.any(linksWithCondition.contains),
       instruction: instruction,
       howTo: howTo,
+      guideId: guideId,
       alternatives: [
         for (final alternative in step.alternatives)
           PlanAlternativeItem(
@@ -455,7 +560,11 @@ abstract final class PlanGrouping {
       if (step.kind != StepKind.wait || deadline == null) return false;
 
       return context.resolver
-              .resolve(deadline, context.facts)
+              .resolve(
+                deadline,
+                context.facts,
+                lastReplyAt: context.lastReplyAt,
+              )
               ?.isBefore(context.today) ??
           false;
     });
@@ -519,12 +628,14 @@ abstract final class PlanGrouping {
   };
 
   /// Справка клиента в шаге по id из банка (D82): инструкция плашкой или
-  /// шитом, сайты шага с сайтом инструкции-плашки, плашки по кодам.
+  /// шитом, сайты шага с сайтом инструкции-плашки, плашки по кодам, PDF
+  /// клиента по ссылке-файлу (D83) — не среди сайтов.
   static ({
     String? instruction,
     PlanHowToItem? howTo,
     List<StepLink> links,
     List<PlanStepNote> notes,
+    String? guideId,
   })
   _help(PlanStep step, QuestionBank? bank, Facts facts) {
     final instruction = PlanBlocks.instructionOf(step, bank);
@@ -533,9 +644,10 @@ abstract final class PlanGrouping {
     return (
       instruction: isSheet ? null : instruction?.text,
       howTo: isSheet && instruction != null ? _howTo(instruction, facts) : null,
+      guideId: step.links.map(PlanGuides.idOf).nonNulls.firstOrNull,
       links: <StepLink>{
         for (final link in step.links)
-          if (link != StepLink.unknown) link,
+          if (link != StepLink.unknown && PlanGuides.idOf(link) == null) link,
         if (instruction != null && !isSheet)
           if (StepLink.fromId(instruction.link) case final link?
               when link != StepLink.unknown)
@@ -627,10 +739,12 @@ abstract final class PlanGrouping {
     Plan plan,
     Facts facts, {
     required bool isArchive,
+    bool isOverdueOnly = false,
   }) => PlanDocumentItem(
     templateId: item.id,
     title: item.title,
     status: _status(item, plan, facts, isArchive: isArchive),
+    isOverdueOnly: isOverdueOnly,
   );
 
   static PlanDocumentStatus _status(
@@ -668,6 +782,7 @@ typedef _Context = ({
   DateTime today,
   bool isArchive,
   QuestionBank? bank,
+  DateTime? lastReplyAt,
 });
 
 /// Место шага в группе: номер на экране, подсказки о подаче над ним

@@ -162,6 +162,7 @@ class PlanStepItem extends Equatable {
     this.alternatives = const [],
     this.instruction,
     this.howTo,
+    this.guideId,
   }) : planNumber = planNumber ?? number;
 
   /// Номер на экране: у основных шагов — по порядку среди основных,
@@ -174,7 +175,8 @@ class PlanStepItem extends Equatable {
   final String title;
   final String body;
 
-  /// Строки документов, которые есть в каталоге, в порядке модели.
+  /// Строки документов, которые есть в каталоге, в порядке модели; при
+  /// прошедшем сроке — и `overdue_documents` шага с подписью (D83).
   final List<PlanDocumentItem> documents;
 
   /// Текст условия ветки — плашка над шагом (`condition.text`, при любом
@@ -191,8 +193,9 @@ class PlanStepItem extends Equatable {
   final DateTime? dueDate;
 
   /// Бейдж срока — у шага с посчитанной датой (D74): `wait` — «ОТВЕТ ДО»,
-  /// другой вид — «ПОДАТЬ ДО». С бейджем строки срока под телом нет: дата
-  /// названа в нём.
+  /// другой вид — «ПОДАТЬ ДО»; срок прошёл у шага с `overdue_documents` —
+  /// «Срок подачи прошёл» (D83). С бейджем строки срока под телом нет:
+  /// дата названа в нём.
   final PlanDeadlineBadge deadlineBadge;
 
   /// Все документы шага поданы по этому плану (`submitted`): бейджа срока
@@ -245,6 +248,11 @@ class PlanStepItem extends Equatable {
   /// нет или инструкция короткая ([instruction]).
   final PlanHowToItem? howTo;
 
+  /// Справочный PDF клиента по ссылке шага (`admin_claim_guide`, D83) —
+  /// строка `GuideFileRow`; `null` — файла нет. Состояние скачивания —
+  /// у `PlanBloc`, не здесь: оно меняется без перезагрузки плана.
+  final String? guideId;
+
   /// Выбор пути «или»; пусто — выбора нет.
   final List<PlanAlternativeItem> alternatives;
 
@@ -275,6 +283,7 @@ class PlanStepItem extends Equatable {
     alternatives,
     instruction,
     howTo,
+    guideId,
   ];
 }
 
@@ -329,6 +338,11 @@ enum PlanDeadlineBadge {
 
   /// «ПОДАТЬ ДО» — срок самого взыскателя, шаг другого вида.
   submit,
+
+  /// «Срок подачи прошёл» — пилюля error: срок шага с `overdue_documents`
+  /// раньше сегодняшнего, в шаге появились документы на этот случай (D83).
+  /// У остальных шагов прошедший срок — как непосчитанный (⏳ Q42).
+  overdue,
 }
 
 /// Вид плашки шага по `warnings[].code` (D74) или по тону плашки банка
@@ -401,6 +415,7 @@ class PlanDocumentItem extends Equatable {
     required this.templateId,
     required this.title,
     required this.status,
+    this.isOverdueOnly = false,
   });
 
   final String templateId;
@@ -410,8 +425,12 @@ class PlanDocumentItem extends Equatable {
 
   final PlanDocumentStatus status;
 
+  /// Документ из `overdue_documents` шага — показан, потому что срок прошёл
+  /// (ходатайство о восстановлении срока, D83): подпись под строкой.
+  final bool isOverdueOnly;
+
   @override
-  List<Object?> get props => [templateId, title, status];
+  List<Object?> get props => [templateId, title, status, isOverdueOnly];
 }
 
 /// S8 в архиве: какая версия и есть ли действующая. Номер действующей
