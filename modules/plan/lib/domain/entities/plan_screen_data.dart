@@ -346,23 +346,18 @@ class PlanDocumentItem extends Equatable {
   List<Object?> get props => [templateId, title, status];
 }
 
-/// S8 в архиве: какая версия и какая сейчас действует.
+/// S8 в архиве: какая версия и есть ли действующая. Номер действующей
+/// на экране не показывается — слова «версия» на S8 в архиве нет (D79).
 class PlanVersionArchive extends Equatable {
-  const PlanVersionArchive({
-    required this.version,
-    this.currentVersion,
-    this.currentTurnId,
-  });
+  const PlanVersionArchive({required this.version, this.currentTurnId});
 
   final int version;
 
-  /// Номер действующей версии — в баннере; `null` — баннер без него.
-  final int? currentVersion;
-
-  /// Ход действующей версии — «Открыть» и «К текущему плану»; `null` —
-  /// переходов нет.
+  /// Ход действующей версии — плашка «Сейчас действует обновлённый»,
+  /// «Открыть» и «К текущему плану»; `null` — её нет в журнале, переходов
+  /// нет.
   final String? currentTurnId;
 
   @override
-  List<Object?> get props => [version, currentVersion, currentTurnId];
+  List<Object?> get props => [version, currentTurnId];
 }

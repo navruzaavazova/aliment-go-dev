@@ -275,17 +275,15 @@ class PlanHarness {
   }) =>
       PlanNoAction(ready(plan, archivedAt: archivedAt, archive: archive).data);
 
-  /// S8 в архиве: версия 1, текущая — 2 по ходу `turn-v2` (D72).
+  /// S8 в архиве: версия 1, текущая — по ходу `turn-v2` (D72, D79).
   static const archiveTarget = PlanTarget.version(
     caseId: PlanFixture.caseId,
     version: 1,
-    currentVersion: 2,
     currentTurnId: 'turn-v2',
   );
 
   static const archive = PlanVersionArchive(
     version: 1,
-    currentVersion: 2,
     currentTurnId: 'turn-v2',
   );
 

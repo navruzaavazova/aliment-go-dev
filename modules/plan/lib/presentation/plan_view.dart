@@ -569,7 +569,7 @@ class _PlanHeader extends StatelessWidget {
       // Незнакомый алгоритм — названия нет: заголовком встаёт дело.
       child: archive != null
           ? ScreenHeader(
-              title: locale.planArchiveTitle(archive.version),
+              title: locale.planArchiveTitle,
               subtitle: locale.planArchiveSubtitle(date),
               onLeadingTap: () => onEvent(const PlanBackTapped()),
             )
@@ -1295,9 +1295,9 @@ class _SubmissionsEntry extends StatelessWidget {
   }
 }
 
-/// Баннер S8 в архиве (SPEC AG-0033 §3, §4): «Это прежняя версия от {дата}.
-/// Сейчас действует версия M.» · «Открыть». Текущей нет в журнале — без
-/// номера и без «Открыть».
+/// Плашка S8 в архиве (SPEC AG-0046 §4, D79): «Это прежний план от {дата}.
+/// Сейчас действует обновлённый.» · «Открыть». Текущей нет в журнале —
+/// «Это прежний план от {дата}.» без «Открыть».
 class _ArchiveBanner extends StatelessWidget {
   const _ArchiveBanner({
     required this.archive,
@@ -1312,14 +1312,13 @@ class _ArchiveBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
-    final current = archive.currentVersion;
     final canOpen = archive.currentTurnId != null;
 
     return InfoBanner(
       icon: AlgIcons.history,
-      text: current == null
-          ? locale.planArchiveBannerNoCurrent(date)
-          : locale.planArchiveBanner(date, current),
+      text: canOpen
+          ? locale.planArchiveBanner(date)
+          : locale.planArchiveBannerNoCurrent(date),
       actionLabel: canOpen ? locale.planArchiveOpen : null,
       onAction: canOpen ? onOpen : null,
     );

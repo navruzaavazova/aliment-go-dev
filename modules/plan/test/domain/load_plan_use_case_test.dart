@@ -331,7 +331,6 @@ void main() {
     const archiveTarget = PlanTarget.version(
       caseId: PlanFixture.caseId,
       version: 1,
-      currentVersion: 2,
       currentTurnId: 'turn-v2',
     );
 
@@ -350,11 +349,7 @@ void main() {
       final data = (outcome as PlanReady).data;
       expect(
         data.archive,
-        const PlanVersionArchive(
-          version: 1,
-          currentVersion: 2,
-          currentTurnId: 'turn-v2',
-        ),
+        const PlanVersionArchive(version: 1, currentTurnId: 'turn-v2'),
       );
       expect(data.submissionsEntry, isNull);
       expect(data.archivedAt, isNull);

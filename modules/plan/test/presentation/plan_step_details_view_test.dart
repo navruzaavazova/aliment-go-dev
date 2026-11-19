@@ -185,7 +185,7 @@ void main() {
       );
       await harness.pump(tester, target: PlanHarness.archiveTarget);
 
-      expect(find.text('План · версия 1'), findsOneWidget);
+      expect(find.text('Прежний план'), findsOneWidget);
       expect(find.text('Ситуация изменилась'), findsNothing);
 
       await tester.tap(find.text('К текущему плану'));

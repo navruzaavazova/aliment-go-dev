@@ -580,7 +580,6 @@ void main() {
     const archiveTarget = PlanTarget.version(
       caseId: PlanFixture.caseId,
       version: 1,
-      currentVersion: 2,
       currentTurnId: 'turn-v2',
     );
     final archiveData = PlanGrouping.build(
@@ -590,11 +589,7 @@ void main() {
       catalog: PlanFixture.catalog,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
       today: PlanFixture.today,
-      archive: const PlanVersionArchive(
-        version: 1,
-        currentVersion: 2,
-        currentTurnId: 'turn-v2',
-      ),
+      archive: const PlanVersionArchive(version: 1, currentTurnId: 'turn-v2'),
     );
 
     Future<List<PlanCommand>> commandsAfter(PlanEvent event) async {

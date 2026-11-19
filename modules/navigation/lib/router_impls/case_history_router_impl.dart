@@ -16,14 +16,12 @@ class CaseHistoryRouterImpl implements CaseHistoryRouter {
   void openPlanVersion(
     BuildContext context, {
     required int version,
-    int? currentVersion,
     String? currentTurnId,
   }) => unawaited(
     context.router.push(
       PlanArchiveRoute(
         caseId: caseId,
         version: version,
-        currentVersion: currentVersion,
         currentTurnId: currentTurnId,
       ),
     ),

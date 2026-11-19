@@ -629,7 +629,6 @@ class PlanArchiveRoute extends PageRouteInfo<PlanArchiveRouteArgs> {
   PlanArchiveRoute({
     required String caseId,
     required int version,
-    int? currentVersion,
     String? currentTurnId,
     Key? key,
     List<PageRouteInfo>? children,
@@ -638,7 +637,6 @@ class PlanArchiveRoute extends PageRouteInfo<PlanArchiveRouteArgs> {
          args: PlanArchiveRouteArgs(
            caseId: caseId,
            version: version,
-           currentVersion: currentVersion,
            currentTurnId: currentTurnId,
            key: key,
          ),
@@ -654,7 +652,6 @@ class PlanArchiveRoute extends PageRouteInfo<PlanArchiveRouteArgs> {
       return PlanArchiveScreenWrapper(
         caseId: args.caseId,
         version: args.version,
-        currentVersion: args.currentVersion,
         currentTurnId: args.currentTurnId,
         key: args.key,
       );
@@ -666,7 +663,6 @@ class PlanArchiveRouteArgs {
   const PlanArchiveRouteArgs({
     required this.caseId,
     required this.version,
-    this.currentVersion,
     this.currentTurnId,
     this.key,
   });
@@ -675,15 +671,13 @@ class PlanArchiveRouteArgs {
 
   final int version;
 
-  final int? currentVersion;
-
   final String? currentTurnId;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'PlanArchiveRouteArgs{caseId: $caseId, version: $version, currentVersion: $currentVersion, currentTurnId: $currentTurnId, key: $key}';
+    return 'PlanArchiveRouteArgs{caseId: $caseId, version: $version, currentTurnId: $currentTurnId, key: $key}';
   }
 
   @override
@@ -692,7 +686,6 @@ class PlanArchiveRouteArgs {
     if (other is! PlanArchiveRouteArgs) return false;
     return caseId == other.caseId &&
         version == other.version &&
-        currentVersion == other.currentVersion &&
         currentTurnId == other.currentTurnId &&
         key == other.key;
   }
@@ -701,7 +694,6 @@ class PlanArchiveRouteArgs {
   int get hashCode =>
       caseId.hashCode ^
       version.hashCode ^
-      currentVersion.hashCode ^
       currentTurnId.hashCode ^
       key.hashCode;
 }
