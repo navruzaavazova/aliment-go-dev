@@ -77,7 +77,4 @@ abstract interface class PlanRouter {
     required String blockId,
     required String replyKey,
   });
-
-  /// «Как найти юриста» (⏳ Q40).
-  void findLawyer(BuildContext context);
 }

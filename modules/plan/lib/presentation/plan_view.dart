@@ -7,11 +7,13 @@ import 'package:common_base/bloc.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/utils.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_block_section.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
+import 'package:plan/domain/services/plan_lawyer_contacts.dart';
 import 'package:plan/domain/services/plan_links.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/presentation/plan_block_icons.dart';
@@ -39,13 +41,28 @@ import 'package:ui_kit/ui_kit.dart';
 /// плашки юриста и госпошлины, чек-лист, «Открыть сайт» ([links]), выбор
 /// «или». План `no_action` без шагов — «Действий не требуется»: галочка,
 /// суть и «Ситуация изменилась» secondary, без резюме, блоков и «Скачать все».
+///
+/// Справка клиента в шаге (D82, SPEC AG-0047) — инструкция плашкой
+/// `InfoBanner` или кнопкой `HowToRow` с шитом (цитата «Скопировать» —
+/// в буфер и тост), ссылки с условием строками `SiteRow`, плашки банка.
+/// «Обратиться к юристу» — в плашке юриста и на S8-stop — один шит
+/// с Telegram и Max клиента; не открылось — тост, шит открыт. Справка
+/// работает и в режиме только чтения (§9).
 class PlanView extends StatefulWidget {
-  const PlanView({required this.router, required this.links, super.key});
+  const PlanView({
+    required this.router,
+    required this.links,
+    required this.lawyer,
+    super.key,
+  });
 
   final PlanRouter router;
 
   /// «Открыть сайт» в шаге — экран адресов не знает.
   final PlanLinks links;
+
+  /// Контакты юриста клиента — шит «Обратиться к юристу».
+  final PlanLawyerContacts lawyer;
 
   @override
   State<PlanView> createState() => _PlanViewState();
@@ -112,7 +129,7 @@ class _PlanViewState extends State<PlanView>
           enforcementStatus: enforcementStatus,
         );
       case PlanFindLawyerCommand():
-        router.findLawyer(context);
+        unawaited(_showLawyerSheet(context));
       case PlanOpenBlockCommand(:final blockId, :final isRestart):
         router.openBlock(context, blockId: blockId, isRestart: isRestart);
       case PlanUpdateBlockCommand(:final blockId, :final replyKey):
@@ -168,6 +185,109 @@ class _PlanViewState extends State<PlanView>
       caseTitle: caseTitle,
     );
     if (mounted && changed) add(const PlanRefreshRequested());
+  }
+
+  /// Шит «Обратиться к юристу» (SPEC AG-0047 §5): контакты строками,
+  /// «Написать в Telegram» и «Написать в Max». Открылось — шит закрывается;
+  /// нет — тост, шит остаётся: контакт виден строкой.
+  Future<void> _showLawyerSheet(BuildContext context) {
+    final locale = context.locale;
+    final lawyer = widget.lawyer;
+
+    return SheetFrame.show<void>(
+      context,
+      builder: (sheetContext) {
+        Future<void> open(PlanLawyerChannel channel, String name) async {
+          final isOpened = await lawyer.open(channel);
+          if (!sheetContext.mounted) return;
+          if (isOpened) {
+            Navigator.of(sheetContext).pop();
+
+            return;
+          }
+          Toast(
+            icon: AlgIcons.error,
+            text: locale.planLawyerOpenFailed(name),
+          ).show(sheetContext);
+        }
+
+        return ActionSheet(
+          title: locale.planLawyerSheetTitle,
+          primaryLabel: locale.planLawyerWriteTelegram,
+          onPrimary: () => unawaited(
+            open(PlanLawyerChannel.telegram, locale.planLawyerTelegram),
+          ),
+          secondaryLabel: locale.planLawyerWriteMax,
+          onSecondary: () =>
+              unawaited(open(PlanLawyerChannel.max, locale.planLawyerMax)),
+          onClose: () => Navigator.of(sheetContext).pop(),
+          closeSemanticsLabel: locale.kitA11yClose,
+          child: GlassPanel(
+            padding: _sheetListPadding,
+            child: Column(
+              children: <Widget>[
+                DocRow(
+                  icon: AlgIcons.send,
+                  title: locale.planLawyerTelegram,
+                  caption: lawyer.contactOf(PlanLawyerChannel.telegram),
+                ),
+                DocRow(
+                  icon: AlgIcons.chat,
+                  title: locale.planLawyerMax,
+                  caption: lawyer.contactOf(PlanLawyerChannel.max),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Шит пошаговой инструкции клиента (SPEC AG-0047 §3): «Скопировать» —
+  /// текст без ёлочек в буфер и тост; «Открыть сайт …» — сайт инструкции,
+  /// шит остаётся.
+  Future<void> _showHowTo(BuildContext context, PlanHowToItem howTo) {
+    final locale = context.locale;
+    final link = howTo.link;
+    final site = link == null ? null : _Step.linkLabel(locale, link);
+
+    return HowToSheet.show(
+      context,
+      title: locale.planHowToSheetTitle,
+      subtitle: howTo.subtitle,
+      closeSemanticsLabel: locale.kitA11yClose,
+      steps: <HowToSheetStep>[
+        for (final step in howTo.steps)
+          HowToSheetStep(
+            text: step.text,
+            quote: switch (step.quote) {
+              final quote? => Builder(
+                builder: (quoteContext) => CopyQuote(
+                  text: quote.display,
+                  copyLabel: locale.planQuoteCopy,
+                  copiedLabel: locale.planQuoteCopied,
+                  onCopy: () {
+                    unawaited(
+                      Clipboard.setData(ClipboardData(text: quote.copy)),
+                    );
+                    Toast(
+                      icon: AlgIcons.checkCircle,
+                      text: locale.planQuoteCopiedToast,
+                    ).show(quoteContext);
+                  },
+                ),
+              ),
+              null => null,
+            },
+          ),
+      ],
+      note: howTo.note,
+      actionLabel: site == null ? null : locale.planHowToOpenSite(site),
+      onAction: link == null || site == null
+          ? null
+          : () => unawaited(widget.links.open(link)),
+    );
   }
 
   /// Sheet «Готово N из M» (макет AG-0017, кадр 2): закрыли — ничего.
@@ -294,6 +414,7 @@ class _PlanViewState extends State<PlanView>
                   sectionKey: _sectionKey,
                   isSectionExpanded: state.isSectionExpanded,
                   onOpenLink: (link) => unawaited(widget.links.open(link)),
+                  onOpenHowTo: (howTo) => unawaited(_showHowTo(context, howTo)),
                   onEvent: add,
                 ),
                 (PlanScreenPhase.noAction, final data?, _) => _NoActionContent(
@@ -372,6 +493,7 @@ class _PlanContent extends StatelessWidget {
     required this.sectionKey,
     required this.isSectionExpanded,
     required this.onOpenLink,
+    required this.onOpenHowTo,
     required this.onEvent,
   });
 
@@ -390,6 +512,7 @@ class _PlanContent extends StatelessWidget {
   /// Раскрыт ли раздел: выбор пользователя или правило по умолчанию.
   final bool Function(PlanBlockSection section) isSectionExpanded;
   final ValueChanged<StepLink> onOpenLink;
+  final ValueChanged<PlanHowToItem> onOpenHowTo;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
@@ -412,6 +535,7 @@ class _PlanContent extends StatelessWidget {
           isReadOnly: isReadOnly,
           download: download,
           onOpenLink: onOpenLink,
+          onOpenHowTo: onOpenHowTo,
           onEvent: onEvent,
         ),
       ],
@@ -759,6 +883,7 @@ class _Step extends StatelessWidget {
     required this.isReadOnly,
     required this.download,
     required this.onOpenLink,
+    required this.onOpenHowTo,
     required this.onEvent,
   });
 
@@ -768,12 +893,15 @@ class _Step extends StatelessWidget {
   final bool isReadOnly;
   final PlanDownloadTarget? download;
   final ValueChanged<StepLink> onOpenLink;
+  final ValueChanged<PlanHowToItem> onOpenHowTo;
   final ValueChanged<PlanEvent> onEvent;
 
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
     final dueDate = step.dueDate;
+    final instruction = step.instruction;
+    final howTo = step.howTo;
     final appLocale = Localizations.localeOf(context);
     final replyTarget = isReadOnly ? null : step.replyTarget;
     final goToBlock = isReadOnly ? null : step.goToBlock;
@@ -822,13 +950,22 @@ class _Step extends StatelessWidget {
                   ),
               ],
             ),
+      instruction: instruction == null
+          ? null
+          : InfoBanner(icon: AlgIcons.search, text: instruction),
+      // Есть ссылка с условием — все ссылки строками (SPEC AG-0047 §7).
       links: <Widget>[
         for (final link in step.links)
-          if (_linkLabel(locale, link) case final label?)
-            SiteButton(label: label, onTap: () => onOpenLink(link)),
-      ],
-      notes: <Widget>[
-        for (final note in step.notes) _Note(note: note, onEvent: onEvent),
+          if (linkLabel(locale, link) case final label?)
+            if (step.linkRows)
+              SiteRow(
+                icon: _linkIcon(link),
+                title: label,
+                condition: _linkCondition(locale, link),
+                onTap: () => onOpenLink(link),
+              )
+            else
+              SiteButton(label: label, onTap: () => onOpenLink(link)),
       ],
       checklist: step.checklist.isEmpty
           ? null
@@ -836,6 +973,12 @@ class _Step extends StatelessWidget {
               title: locale.planChecklistTitle,
               items: step.checklist,
             ),
+      howTo: howTo == null
+          ? null
+          : HowToRow(label: howTo.title, onTap: () => onOpenHowTo(howTo)),
+      notes: <Widget>[
+        for (final note in step.notes) _Note(note: note, onEvent: onEvent),
+      ],
       goToLabel: goToBlock == null
           ? null
           : locale.planGoToBlock(goToBlock.title),
@@ -853,8 +996,26 @@ class _Step extends StatelessWidget {
     );
   }
 
+  /// Иконка ссылки строкой `SiteRow` (SPEC AG-0047 §7).
+  static IconData _linkIcon(StepLink link) => switch (link) {
+    StepLink.alimonyIndexationCalc ||
+    StepLink.penaltyCalc => AlgIcons.calculate,
+    StepLink.rosstatSalaries => AlgIcons.tableChart,
+    _ => AlgIcons.search,
+  };
+
+  /// Условие второй строкой — подпись клиента в скобках (К-18); у прочих
+  /// ссылок условия нет.
+  static String? _linkCondition(AppLocalizations locale, StepLink link) =>
+      switch (link) {
+        StepLink.alimonyIndexationCalc =>
+          locale.planLinkAlimonyIndexationCalcCondition,
+        StepLink.rosstatSalaries => locale.planLinkRosstatSalariesCondition,
+        _ => null,
+      };
+
   /// Подпись «Открыть сайт» — название сервиса; `unknown` — кнопки нет.
-  static String? _linkLabel(AppLocalizations locale, StepLink link) =>
+  static String? linkLabel(AppLocalizations locale, StepLink link) =>
       switch (link) {
         StepLink.fsspOspSearch => locale.planLinkFsspOspSearch,
         StepLink.fsspIpDatabase => locale.planLinkFsspIpDatabase,
@@ -900,8 +1061,9 @@ class _Step extends StatelessWidget {
   }
 }
 
-/// Плашка шага: юрист — заголовок наш, текст модели и «Как найти
-/// юриста», как у S8-stop; госпошлина и прочее — нейтрально, текст модели.
+/// Плашка шага: юрист — заголовок банка или наш, текст и «Обратиться
+/// к юристу» — тот же шит, что у S8-stop; госпошлина и прочее — нейтрально.
+/// Текст — модели или клиента из банка по коду (D82).
 class _Note extends StatelessWidget {
   const _Note({required this.note, required this.onEvent});
 
@@ -916,16 +1078,21 @@ class _Note extends StatelessWidget {
       PlanStepNoteKind.lawyer => StepNote(
         icon: AlgIcons.gavel,
         tone: StepNoteTone.lawyer,
-        title: locale.planNoteLawyerTitle,
+        title: note.title ?? locale.planNoteLawyerTitle,
         text: note.text,
         lawyerLabel: locale.planStopFindLawyer,
         onLawyer: () => onEvent(const PlanFindLawyerTapped()),
       ),
       PlanStepNoteKind.stateFee => StepNote(
         icon: AlgIcons.payments,
+        title: note.title,
         text: note.text,
       ),
-      PlanStepNoteKind.other => StepNote(icon: AlgIcons.info, text: note.text),
+      PlanStepNoteKind.other => StepNote(
+        icon: AlgIcons.info,
+        title: note.title,
+        text: note.text,
+      ),
     };
   }
 }

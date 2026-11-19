@@ -812,11 +812,18 @@ void main() {
       harness.whenOutcome(PlanHarness.stop(StopReason.abroad));
 
       await harness.pump(tester);
-      await tester.tap(find.text('Как найти юриста'));
+      await tester.tap(find.text('Обратиться к юристу'));
+      await tester.pumpAndSettle();
+
+      // Тот же шит юриста, что у плашки шага (SPEC AG-0047 §5).
+      expect(find.text('Написать в Telegram'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Закрыть'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Изменить ответ'));
       await tester.pump();
 
-      expect(harness.router.lawyerCalls, 1);
+      expect(find.text('Написать в Telegram'), findsNothing);
       expect(harness.router.situations, [(PlanFixture.caseTitle, null)]);
     });
   });

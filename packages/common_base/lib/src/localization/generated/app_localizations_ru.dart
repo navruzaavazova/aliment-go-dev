@@ -1705,16 +1705,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planLinkFsspIpDatabase => 'Банк данных ФССП';
 
   @override
-  String get planLinkRosimRegional => 'Сайт Росимущества';
+  String get planLinkRosimRegional => 'ТУ Росимущества';
 
   @override
-  String get planLinkTorgiGovLots => 'Реестр лотов torgi.gov.ru';
+  String get planLinkTorgiGovLots => 'torgi.gov.ru';
 
   @override
   String get planLinkAlimonyIndexationCalc => 'Калькулятор индексации';
 
   @override
-  String get planLinkRosstatSalaries => 'Зарплаты — Росстат';
+  String get planLinkAlimonyIndexationCalcCondition => 'если алименты в ТДС';
+
+  @override
+  String get planLinkRosstatSalaries => 'Таблица СЗП Росстата';
+
+  @override
+  String get planLinkRosstatSalariesCondition =>
+      'если алименты в долях, а должник не работает';
 
   @override
   String get planLinkFsspWantedSearch => 'Проверить в реестре розыска';
@@ -1860,7 +1867,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planStopAlertTitle => 'Здесь нужен юрист';
 
   @override
-  String get planStopFindLawyer => 'Как найти юриста';
+  String get planStopFindLawyer => 'Обратиться к юристу';
+
+  @override
+  String get planLawyerSheetTitle => 'Обратиться к юристу';
+
+  @override
+  String get planLawyerTelegram => 'Telegram';
+
+  @override
+  String get planLawyerMax => 'Max';
+
+  @override
+  String get planLawyerWriteTelegram => 'Написать в Telegram';
+
+  @override
+  String get planLawyerWriteMax => 'Написать в Max';
+
+  @override
+  String planLawyerOpenFailed(String messenger) {
+    return 'Не удалось открыть $messenger';
+  }
+
+  @override
+  String get planHowToSheetTitle => 'Как подать обращение';
+
+  @override
+  String planHowToOpenSite(String site) {
+    return 'Открыть сайт $site';
+  }
+
+  @override
+  String get planQuoteCopy => 'Скопировать';
+
+  @override
+  String get planQuoteCopied => 'Скопировано';
+
+  @override
+  String get planQuoteCopiedToast => 'Текст скопирован';
 
   @override
   String get planStopEditAnswer => 'Изменить ответ';

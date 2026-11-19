@@ -172,9 +172,4 @@ class PlanRouterImpl implements PlanRouter {
       BlockQuestionsRoute(caseId: caseId, blockId: blockId, replyKey: replyKey),
     ),
   );
-
-  @override
-  void findLawyer(BuildContext context) {
-    // TODO(Javoh): «Как найти юриста» — по ответу на Q40.
-  }
 }

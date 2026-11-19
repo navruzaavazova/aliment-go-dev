@@ -2100,7 +2100,7 @@
   },
   "planNoteLawyerTitle": "Нужна помощь юриста",
   "@planNoteLawyerTitle": {
-    "description": "S8 (D74): заголовок плашки шага `lawyer_required` — под ним текст модели и «Как найти юриста» (макет AG-0035, П7). Наш текст — ⏳ Q72."
+    "description": "S8 (D74, D82): заголовок плашки юриста — `lawyer_required` или плашки банка tone `lawyer` без своего заголовка; под ним текст и «Обратиться к юристу» (SPEC AG-0047 §5). Наш текст — ⏳ Q72, К-41."
   },
   "planChecklistTitle": "Что приложить",
   "@planChecklistTitle": {
@@ -2118,21 +2118,29 @@
   "@planLinkFsspIpDatabase": {
     "description": "S8 (D74): «Открыть сайт» шага — `fssp_ip_database`, банк данных исполнительных производств. Наш текст — ⏳ Q72."
   },
-  "planLinkRosimRegional": "Сайт Росимущества",
+  "planLinkRosimRegional": "ТУ Росимущества",
   "@planLinkRosimRegional": {
-    "description": "S8 (D74): «Открыть сайт» шага — `rosim_regional`, сайты ТУ Росимущества (адрес — ⏳ Q72 (12)). Наш текст — ⏳ Q72."
+    "description": "S8 (D74, SPEC AG-0047 §2, §11): «Открыть сайт» шага — `rosim_regional`, общий rosim.gov.ru (сайты ТУ по регионам — ⏳ Q76 (4)); он же в «Открыть сайт {site}» шита инструкции. Наш текст — К-41."
   },
-  "planLinkTorgiGovLots": "Реестр лотов torgi.gov.ru",
+  "planLinkTorgiGovLots": "torgi.gov.ru",
   "@planLinkTorgiGovLots": {
-    "description": "S8 (D74): «Открыть сайт» шага — `torgi_gov_lots`, реестр лотов torgi.gov.ru. Наш текст — ⏳ Q72."
+    "description": "S8 (D74, SPEC AG-0047 §2, §11): «Открыть сайт» шага — `torgi_gov_lots`, реестр лотов torgi.gov.ru. Наш текст — К-41."
   },
   "planLinkAlimonyIndexationCalc": "Калькулятор индексации",
   "@planLinkAlimonyIndexationCalc": {
-    "description": "S8 (D74): «Открыть сайт» шага — `alimony_indexation_calc`, калькулятор индексации алиментов в твёрдой сумме. Наш текст — ⏳ Q72."
+    "description": "S8 (D74, SPEC AG-0047 §7): «Открыть сайт» шага — `alimony_indexation_calc`, калькулятор индексации алиментов в твёрдой сумме. Подпись клиента «Калькулятор индексации (если алименты в ТДС)» (З 09.11, К-18) — без скобок, условие второй строкой."
   },
-  "planLinkRosstatSalaries": "Зарплаты — Росстат",
+  "planLinkAlimonyIndexationCalcCondition": "если алименты в ТДС",
+  "@planLinkAlimonyIndexationCalcCondition": {
+    "description": "S8 (SPEC AG-0047 §7): условие второй строкой `SiteRow` у `alimony_indexation_calc` — скобка подписи клиента (З 09.11, К-18)."
+  },
+  "planLinkRosstatSalaries": "Таблица СЗП Росстата",
   "@planLinkRosstatSalaries": {
-    "description": "S8 (D74): «Открыть сайт» шага — `rosstat_salaries`, таблица Росстата по среднемесячной зарплате. Наш текст — ⏳ Q72."
+    "description": "S8 (D74, SPEC AG-0047 §7): «Открыть сайт» шага — `rosstat_salaries`, таблица Росстата по СЗП. Подпись клиента «Таблица СЗП Росстата (если алименты в долях, а должник не работает)» (З 09.11, К-18) — без скобок."
+  },
+  "planLinkRosstatSalariesCondition": "если алименты в долях, а должник не работает",
+  "@planLinkRosstatSalariesCondition": {
+    "description": "S8 (SPEC AG-0047 §7): условие второй строкой `SiteRow` у `rosstat_salaries` — скобка подписи клиента (З 09.11, К-18)."
   },
   "planLinkFsspWantedSearch": "Проверить в реестре розыска",
   "@planLinkFsspWantedSearch": {
@@ -2286,9 +2294,55 @@
   "@planStopAlertTitle": {
     "description": "S8-stop: заголовок AlertCard (SPEC AG-0015 §6)."
   },
-  "planStopFindLawyer": "Как найти юриста",
+  "planStopFindLawyer": "Обратиться к юристу",
   "@planStopFindLawyer": {
-    "description": "S8-stop: действие AlertCard. Куда ведёт — ⏳ Q40, пока заглушка."
+    "description": "S8-stop — главная кнопка AlertCard, и `LawyerButton` в плашке юриста шага (SPEC AG-0047 §5): открывает шит с контактами юриста клиента (Q40 ✅, К-7). Текст клиента — правило 5 «Административного иска»."
+  },
+  "planLawyerSheetTitle": "Обратиться к юристу",
+  "@planLawyerSheetTitle": {
+    "description": "S8 (SPEC AG-0047 §5): заголовок шита с контактами юриста — один шит на плашку юриста и S8-stop. Текст клиента — правило 5."
+  },
+  "planLawyerTelegram": "Telegram",
+  "@planLawyerTelegram": {
+    "description": "S8, шит юриста: строка контакта — мессенджер; под ним — @pravogolik (К-7). Название сервиса; и подстановка в «Не удалось открыть {messenger}»."
+  },
+  "planLawyerMax": "Max",
+  "@planLawyerMax": {
+    "description": "S8, шит юриста: строка контакта — мессенджер; под ним — номер клиента (К-7). Название сервиса; и подстановка в «Не удалось открыть {messenger}»."
+  },
+  "planLawyerWriteTelegram": "Написать в Telegram",
+  "@planLawyerWriteTelegram": {
+    "description": "S8, шит юриста: главная кнопка primaryGlow — чат @pravogolik (SPEC AG-0047 §5). Наш текст — К-41."
+  },
+  "planLawyerWriteMax": "Написать в Max",
+  "@planLawyerWriteMax": {
+    "description": "S8, шит юриста: вторая кнопка secondary — чат Max по номеру (SPEC AG-0047 §5). Наш текст — К-41."
+  },
+  "planLawyerOpenFailed": "Не удалось открыть {messenger}",
+  "@planLawyerOpenFailed": {
+    "description": "S8, шит юриста: тост neutral с `error` — мессенджер не открылся, шит остаётся открытым (SPEC AG-0047 §5). Наш текст — К-41.",
+    "placeholders": {"messenger": {"type": "String", "example": "Max"}}
+  },
+  "planHowToSheetTitle": "Как подать обращение",
+  "@planHowToSheetTitle": {
+    "description": "S8 (SPEC AG-0047 §3): заголовок шита пошаговой инструкции клиента; подзаголовок — `subtitle` инструкции из банка («В ТУ Росимущества вашего региона»). Наш текст — К-41."
+  },
+  "planHowToOpenSite": "Открыть сайт {site}",
+  "@planHowToOpenSite": {
+    "description": "S8, шит инструкции: кнопка внизу — сайт инструкции; {site} — подпись сайта шага («ТУ Росимущества» → «Открыть сайт ТУ Росимущества», SPEC AG-0047 §3). Наш текст — К-41.",
+    "placeholders": {"site": {"type": "String", "example": "ТУ Росимущества"}}
+  },
+  "planQuoteCopy": "Скопировать",
+  "@planQuoteCopy": {
+    "description": "S8, шит инструкции: кнопка цитаты `CopyQuote` (SPEC AG-0047 §3). Наш текст — К-41."
+  },
+  "planQuoteCopied": "Скопировано",
+  "@planQuoteCopied": {
+    "description": "S8, шит инструкции: кнопка цитаты на 2 секунды после копирования, с галочкой (SPEC AG-0047 §3). Наш текст — К-41."
+  },
+  "planQuoteCopiedToast": "Текст скопирован",
+  "@planQuoteCopiedToast": {
+    "description": "S8, шит инструкции: тост после «Скопировать» (SPEC AG-0047 §3). Наш текст — К-41."
   },
   "planStopEditAnswer": "Изменить ответ",
   "@planStopEditAnswer": {

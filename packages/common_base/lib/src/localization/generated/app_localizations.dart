@@ -2896,7 +2896,7 @@ abstract class AppLocalizations {
   /// **'Подать до {date}'**
   String planSubmitBadge(String date);
 
-  /// S8 (D74): заголовок плашки шага `lawyer_required` — под ним текст модели и «Как найти юриста» (макет AG-0035, П7). Наш текст — ⏳ Q72.
+  /// S8 (D74, D82): заголовок плашки юриста — `lawyer_required` или плашки банка tone `lawyer` без своего заголовка; под ним текст и «Обратиться к юристу» (SPEC AG-0047 §5). Наш текст — ⏳ Q72, К-41.
   ///
   /// In ru, this message translates to:
   /// **'Нужна помощь юриста'**
@@ -2926,29 +2926,41 @@ abstract class AppLocalizations {
   /// **'Банк данных ФССП'**
   String get planLinkFsspIpDatabase;
 
-  /// S8 (D74): «Открыть сайт» шага — `rosim_regional`, сайты ТУ Росимущества (адрес — ⏳ Q72 (12)). Наш текст — ⏳ Q72.
+  /// S8 (D74, SPEC AG-0047 §2, §11): «Открыть сайт» шага — `rosim_regional`, общий rosim.gov.ru (сайты ТУ по регионам — ⏳ Q76 (4)); он же в «Открыть сайт {site}» шита инструкции. Наш текст — К-41.
   ///
   /// In ru, this message translates to:
-  /// **'Сайт Росимущества'**
+  /// **'ТУ Росимущества'**
   String get planLinkRosimRegional;
 
-  /// S8 (D74): «Открыть сайт» шага — `torgi_gov_lots`, реестр лотов torgi.gov.ru. Наш текст — ⏳ Q72.
+  /// S8 (D74, SPEC AG-0047 §2, §11): «Открыть сайт» шага — `torgi_gov_lots`, реестр лотов torgi.gov.ru. Наш текст — К-41.
   ///
   /// In ru, this message translates to:
-  /// **'Реестр лотов torgi.gov.ru'**
+  /// **'torgi.gov.ru'**
   String get planLinkTorgiGovLots;
 
-  /// S8 (D74): «Открыть сайт» шага — `alimony_indexation_calc`, калькулятор индексации алиментов в твёрдой сумме. Наш текст — ⏳ Q72.
+  /// S8 (D74, SPEC AG-0047 §7): «Открыть сайт» шага — `alimony_indexation_calc`, калькулятор индексации алиментов в твёрдой сумме. Подпись клиента «Калькулятор индексации (если алименты в ТДС)» (З 09.11, К-18) — без скобок, условие второй строкой.
   ///
   /// In ru, this message translates to:
   /// **'Калькулятор индексации'**
   String get planLinkAlimonyIndexationCalc;
 
-  /// S8 (D74): «Открыть сайт» шага — `rosstat_salaries`, таблица Росстата по среднемесячной зарплате. Наш текст — ⏳ Q72.
+  /// S8 (SPEC AG-0047 §7): условие второй строкой `SiteRow` у `alimony_indexation_calc` — скобка подписи клиента (З 09.11, К-18).
   ///
   /// In ru, this message translates to:
-  /// **'Зарплаты — Росстат'**
+  /// **'если алименты в ТДС'**
+  String get planLinkAlimonyIndexationCalcCondition;
+
+  /// S8 (D74, SPEC AG-0047 §7): «Открыть сайт» шага — `rosstat_salaries`, таблица Росстата по СЗП. Подпись клиента «Таблица СЗП Росстата (если алименты в долях, а должник не работает)» (З 09.11, К-18) — без скобок.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таблица СЗП Росстата'**
   String get planLinkRosstatSalaries;
+
+  /// S8 (SPEC AG-0047 §7): условие второй строкой `SiteRow` у `rosstat_salaries` — скобка подписи клиента (З 09.11, К-18).
+  ///
+  /// In ru, this message translates to:
+  /// **'если алименты в долях, а должник не работает'**
+  String get planLinkRosstatSalariesCondition;
 
   /// S8 (D82, AG-0047): «Открыть сайт» шага — `fssp_wanted_search`, реестр розыска ФССП. Текст — как у ссылки S4.6 `intakeDebtorWantedLink` (⏳ Q55); своего у клиента нет.
   ///
@@ -3118,11 +3130,77 @@ abstract class AppLocalizations {
   /// **'Здесь нужен юрист'**
   String get planStopAlertTitle;
 
-  /// S8-stop: действие AlertCard. Куда ведёт — ⏳ Q40, пока заглушка.
+  /// S8-stop — главная кнопка AlertCard, и `LawyerButton` в плашке юриста шага (SPEC AG-0047 §5): открывает шит с контактами юриста клиента (Q40 ✅, К-7). Текст клиента — правило 5 «Административного иска».
   ///
   /// In ru, this message translates to:
-  /// **'Как найти юриста'**
+  /// **'Обратиться к юристу'**
   String get planStopFindLawyer;
+
+  /// S8 (SPEC AG-0047 §5): заголовок шита с контактами юриста — один шит на плашку юриста и S8-stop. Текст клиента — правило 5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обратиться к юристу'**
+  String get planLawyerSheetTitle;
+
+  /// S8, шит юриста: строка контакта — мессенджер; под ним — @pravogolik (К-7). Название сервиса; и подстановка в «Не удалось открыть {messenger}».
+  ///
+  /// In ru, this message translates to:
+  /// **'Telegram'**
+  String get planLawyerTelegram;
+
+  /// S8, шит юриста: строка контакта — мессенджер; под ним — номер клиента (К-7). Название сервиса; и подстановка в «Не удалось открыть {messenger}».
+  ///
+  /// In ru, this message translates to:
+  /// **'Max'**
+  String get planLawyerMax;
+
+  /// S8, шит юриста: главная кнопка primaryGlow — чат @pravogolik (SPEC AG-0047 §5). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать в Telegram'**
+  String get planLawyerWriteTelegram;
+
+  /// S8, шит юриста: вторая кнопка secondary — чат Max по номеру (SPEC AG-0047 §5). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать в Max'**
+  String get planLawyerWriteMax;
+
+  /// S8, шит юриста: тост neutral с `error` — мессенджер не открылся, шит остаётся открытым (SPEC AG-0047 §5). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть {messenger}'**
+  String planLawyerOpenFailed(String messenger);
+
+  /// S8 (SPEC AG-0047 §3): заголовок шита пошаговой инструкции клиента; подзаголовок — `subtitle` инструкции из банка («В ТУ Росимущества вашего региона»). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как подать обращение'**
+  String get planHowToSheetTitle;
+
+  /// S8, шит инструкции: кнопка внизу — сайт инструкции; {site} — подпись сайта шага («ТУ Росимущества» → «Открыть сайт ТУ Росимущества», SPEC AG-0047 §3). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть сайт {site}'**
+  String planHowToOpenSite(String site);
+
+  /// S8, шит инструкции: кнопка цитаты `CopyQuote` (SPEC AG-0047 §3). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировать'**
+  String get planQuoteCopy;
+
+  /// S8, шит инструкции: кнопка цитаты на 2 секунды после копирования, с галочкой (SPEC AG-0047 §3). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скопировано'**
+  String get planQuoteCopied;
+
+  /// S8, шит инструкции: тост после «Скопировать» (SPEC AG-0047 §3). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст скопирован'**
+  String get planQuoteCopiedToast;
 
   /// S8-stop: действие AlertCard — S5 с прошлым текстом ситуации (SPEC AG-0015 §2).
   ///
