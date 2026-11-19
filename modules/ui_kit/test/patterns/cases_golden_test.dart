@@ -11,7 +11,7 @@ void main() {
       await pumpKit(
         tester,
         const SingleChildScrollView(child: CasesSection(animate: false)),
-        surfaceSize: const Size(390, 4700),
+        surfaceSize: const Size(390, 5300),
       );
 
       await expectLater(
@@ -33,6 +33,7 @@ void main() {
           children: <Widget>[
             NowCard(
               tone: NowCardTone.urgent,
+              caseLabel: '$long · Константинопольский-Задунайский В. В.',
               title: long,
               text: long,
               action: AppButton(

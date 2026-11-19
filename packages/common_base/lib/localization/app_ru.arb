@@ -3167,9 +3167,9 @@
   "@casesPillDraft": {
     "description": "Пилюля карточки дела (AG-0029, start-2d)."
   },
-  "casesNowOverdueTitle": "Пристав не ответил в срок",
+  "casesNowOverdueTitle": "Подайте жалобу начальнику ОСП",
   "@casesNowOverdueTitle": {
-    "description": "«Сейчас» (AG-0029, start-2b): срок ответа вышел — заголовок."
+    "description": "«Сейчас» (AG-0029, start-2b): срок ответа вышел — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
   "casesPillRefusal": "Отказ",
   "@casesPillRefusal": {
@@ -3379,33 +3379,23 @@
       }
     }
   },
-  "casesNowOverdueText": "{subject}. Срок вышел {date} — можно жаловаться начальнику ОСП.",
+  "casesNowOverdueText": "Пристав не ответил в срок — срок вышел {date}.",
   "@casesNowOverdueText": {
-    "description": "«Сейчас» (AG-0030 SPEC §5): срок вышел — текст; subject — дело · должник.",
+    "description": "«Сейчас» (AG-0030 SPEC §5): срок вышел — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.",
     "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      },
       "date": {
         "type": "String",
         "example": "30 сентября"
       }
     }
   },
-  "casesNowOverdueTextNoDate": "{subject}. Срок ответа вышел — можно жаловаться начальнику ОСП.",
+  "casesNowOverdueTextNoDate": "Пристав не ответил в срок.",
   "@casesNowOverdueTextNoDate": {
-    "description": "«Сейчас» (AG-0030 SPEC §5): срок вышел, даты нет — текст.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      }
-    }
+    "description": "«Сейчас» (AG-0030 SPEC §5): срок вышел, даты нет — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
-  "casesNowRefusalTitle": "Пришёл отказ — жалобу до {date}",
+  "casesNowRefusalTitle": "Подайте жалобу на отказ до {date}",
   "@casesNowRefusalTitle": {
-    "description": "«Сейчас» (AG-0030 SPEC §5): отказ, срок жалобы идёт — заголовок.",
+    "description": "«Сейчас» (AG-0030 SPEC §5): отказ, срок жалобы идёт — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.",
     "placeholders": {
       "date": {
         "type": "String",
@@ -3413,19 +3403,13 @@
       }
     }
   },
-  "casesNowRefusalText": "{subject}. Жалоба на отказ — в течение 10 рабочих дней.",
+  "casesNowRefusalText": "Пришёл отказ. Жалоба на отказ — в течение 10 рабочих дней.",
   "@casesNowRefusalText": {
-    "description": "«Сейчас» (AG-0030 SPEC §5): отказ — текст.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      }
-    }
+    "description": "«Сейчас» (AG-0030 SPEC §5): отказ — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
-  "casesNowRulingTitle": "Пришло определение — жалобу в суд до {date}",
+  "casesNowRulingTitle": "Подайте жалобу в суд до {date}",
   "@casesNowRulingTitle": {
-    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — заголовок.",
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.",
     "placeholders": {
       "date": {
         "type": "String",
@@ -3433,47 +3417,33 @@
       }
     }
   },
-  "casesNowRulingText": "{subject}. Срок в сутках, выходные считаются.",
+  "casesNowRulingText": "Пришло определение. Срок в сутках, выходные считаются.",
   "@casesNowRulingText": {
-    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — текст.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      }
-    }
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
-  "casesNowFormalReplyTitle": "Пришла отписка",
+  "casesNowFormalReplyTitle": "Подайте жалобу начальнику ОСП",
   "@casesNowFormalReplyTitle": {
-    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка, справка, уведомление — заголовок."
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка, справка, уведомление — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
-  "casesNowFormalReplyText": "{subject}. Отписка — основание для жалобы начальнику ОСП.",
+  "casesNowFormalReplyText": "Пришла отписка — это основание для жалобы.",
   "@casesNowFormalReplyText": {
-    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка — текст.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      }
-    }
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
-  "casesNowNoDeadlineTitle": "Пришёл отказ",
+  "casesNowNoDeadlineTitle": "Обжалуйте отказ",
   "@casesNowNoDeadlineTitle": {
-    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК без срока — заголовок."
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК без срока — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
-  "casesNowNoDeadlineText": "{subject}. Обжаловать можно в любое время — прокурору или в суд.",
+  "casesNowNoDeadlineText": "Пришёл отказ. Обжаловать можно в любое время — прокурору или в суд.",
   "@casesNowNoDeadlineText": {
-    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      }
-    }
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
-  "casesNowExpiredTitle": "Срок жалобы истёк {date}",
+  "casesNowExpiredTitle": "Подайте жалобу и попросите восстановить срок",
   "@casesNowExpiredTitle": {
-    "description": "«Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — заголовок.",
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
+  },
+  "casesNowExpiredText": "Срок жалобы истёк {date}. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.",
+  "@casesNowExpiredText": {
+    "description": "«Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.",
     "placeholders": {
       "date": {
         "type": "String",
@@ -3481,43 +3451,17 @@
       }
     }
   },
-  "casesNowExpiredText": "{subject}. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.",
-  "@casesNowExpiredText": {
-    "description": "«Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      }
-    }
-  },
   "casesNowInPlan": "Документ добавлен в план.",
   "@casesNowInPlan": {
     "description": "«Сейчас» (AG-0030 SPEC §5, Д-96 г): выход есть в плане — последняя фраза текста."
   },
-  "casesNowLawyerTitle": "Дальше — с юристом",
+  "casesNowLawyerTitle": "Обратитесь к юристу",
   "@casesNowLawyerTitle": {
-    "description": "«Сейчас» (AG-0030 SPEC §5): stop — заголовок."
+    "description": "«Сейчас» (AG-0030 SPEC §5): stop — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
-  "casesNowLawyerText": "{subject}. Ситуация выходит за рамки плана. Покажем, к кому обратиться.",
+  "casesNowLawyerText": "Ситуация выходит за рамки плана. Покажем, к кому обратиться.",
   "@casesNowLawyerText": {
-    "description": "«Сейчас» (AG-0030 SPEC §5): stop — текст.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      }
-    }
-  },
-  "casesNowSubject": "{subject}.",
-  "@casesNowSubject": {
-    "description": "«Сейчас» (AG-0030 SPEC §5, Д-99): нужны данные при 0 готовых — текст без второй фразы.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      }
-    }
+    "description": "«Сейчас» (AG-0030 SPEC §5): stop — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80."
   },
   "casesNowMissingReady": "{count, plural, one{{count} документ уже готов.} few{{count} документа уже готовы.} many{{count} документов уже готовы.} other{{count} документа уже готовы.}}",
   "@casesNowMissingReady": {
@@ -3537,28 +3481,18 @@
       }
     }
   },
-  "casesNowSubmitText": "{subject}. Скачайте, подайте и отметьте дату — с неё начнём считать срок.",
+  "casesNowSubmitText": "Скачайте, подайте и отметьте дату — с неё начнём считать срок.",
   "@casesNowSubmitText": {
-    "description": "«Сейчас» (AG-0030 SPEC §5): к подаче — текст.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      }
-    }
+    "description": "«Сейчас» (AG-0030 SPEC §5): к подаче — текст. AG-0045 (D78): дело — строкой NowCard.caseLabel, не в тексте."
   },
   "casesNowUpdateTitle": "Обновите план",
   "@casesNowUpdateTitle": {
     "description": "«Сейчас» (AG-0030 SPEC §5): план устарел — заголовок."
   },
-  "casesNowUpdateText": "{subject}. Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.",
+  "casesNowUpdateText": "Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.",
   "@casesNowUpdateText": {
-    "description": "«Сейчас» (AG-0030 SPEC §5): план устарел — текст.",
+    "description": "«Сейчас» (AG-0030 SPEC §5): план устарел — текст. AG-0045 (D78): дело — строкой NowCard.caseLabel, не в тексте.",
     "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Пристав бездействует · Иванов П. А."
-      },
       "date": {
         "type": "String",
         "example": "18 сентября"

@@ -2538,7 +2538,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get casesPillDraft => 'Черновик';
 
   @override
-  String get casesNowOverdueTitle => 'Пристав не ответил в срок';
+  String get casesNowOverdueTitle => 'Подайте жалобу начальнику ОСП';
 
   @override
   String get casesPillRefusal => 'Отказ';
@@ -2719,76 +2719,63 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String casesNowOverdueText(String subject, String date) {
-    return '$subject. Срок вышел $date — можно жаловаться начальнику ОСП.';
+  String casesNowOverdueText(String date) {
+    return 'Пристав не ответил в срок — срок вышел $date.';
   }
 
   @override
-  String casesNowOverdueTextNoDate(String subject) {
-    return '$subject. Срок ответа вышел — можно жаловаться начальнику ОСП.';
-  }
+  String get casesNowOverdueTextNoDate => 'Пристав не ответил в срок.';
 
   @override
   String casesNowRefusalTitle(String date) {
-    return 'Пришёл отказ — жалобу до $date';
+    return 'Подайте жалобу на отказ до $date';
   }
 
   @override
-  String casesNowRefusalText(String subject) {
-    return '$subject. Жалоба на отказ — в течение 10 рабочих дней.';
-  }
+  String get casesNowRefusalText =>
+      'Пришёл отказ. Жалоба на отказ — в течение 10 рабочих дней.';
 
   @override
   String casesNowRulingTitle(String date) {
-    return 'Пришло определение — жалобу в суд до $date';
+    return 'Подайте жалобу в суд до $date';
   }
 
   @override
-  String casesNowRulingText(String subject) {
-    return '$subject. Срок в сутках, выходные считаются.';
-  }
+  String get casesNowRulingText =>
+      'Пришло определение. Срок в сутках, выходные считаются.';
 
   @override
-  String get casesNowFormalReplyTitle => 'Пришла отписка';
+  String get casesNowFormalReplyTitle => 'Подайте жалобу начальнику ОСП';
 
   @override
-  String casesNowFormalReplyText(String subject) {
-    return '$subject. Отписка — основание для жалобы начальнику ОСП.';
-  }
+  String get casesNowFormalReplyText =>
+      'Пришла отписка — это основание для жалобы.';
 
   @override
-  String get casesNowNoDeadlineTitle => 'Пришёл отказ';
+  String get casesNowNoDeadlineTitle => 'Обжалуйте отказ';
 
   @override
-  String casesNowNoDeadlineText(String subject) {
-    return '$subject. Обжаловать можно в любое время — прокурору или в суд.';
-  }
+  String get casesNowNoDeadlineText =>
+      'Пришёл отказ. Обжаловать можно в любое время — прокурору или в суд.';
 
   @override
-  String casesNowExpiredTitle(String date) {
-    return 'Срок жалобы истёк $date';
-  }
+  String get casesNowExpiredTitle =>
+      'Подайте жалобу и попросите восстановить срок';
 
   @override
-  String casesNowExpiredText(String subject) {
-    return '$subject. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.';
+  String casesNowExpiredText(String date) {
+    return 'Срок жалобы истёк $date. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.';
   }
 
   @override
   String get casesNowInPlan => 'Документ добавлен в план.';
 
   @override
-  String get casesNowLawyerTitle => 'Дальше — с юристом';
+  String get casesNowLawyerTitle => 'Обратитесь к юристу';
 
   @override
-  String casesNowLawyerText(String subject) {
-    return '$subject. Ситуация выходит за рамки плана. Покажем, к кому обратиться.';
-  }
-
-  @override
-  String casesNowSubject(String subject) {
-    return '$subject.';
-  }
+  String get casesNowLawyerText =>
+      'Ситуация выходит за рамки плана. Покажем, к кому обратиться.';
 
   @override
   String casesNowMissingReady(int count) {
@@ -2817,16 +2804,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String casesNowSubmitText(String subject) {
-    return '$subject. Скачайте, подайте и отметьте дату — с неё начнём считать срок.';
-  }
+  String get casesNowSubmitText =>
+      'Скачайте, подайте и отметьте дату — с неё начнём считать срок.';
 
   @override
   String get casesNowUpdateTitle => 'Обновите план';
 
   @override
-  String casesNowUpdateText(String subject, String date) {
-    return '$subject. Факты изменились $date — план собран до этого. Пересобрать займёт около 20 секунд.';
+  String casesNowUpdateText(String date) {
+    return 'Факты изменились $date — план собран до этого. Пересобрать займёт около 20 секунд.';
   }
 
   @override

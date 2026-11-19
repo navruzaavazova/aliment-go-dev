@@ -20,7 +20,7 @@ import 'package:ui_kit/navigation/root_header.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 
 /// Секция «Дела» — S2 и S3 (AG-0029, `02 Дела`, `start-2a…2d`; AG-0030
-/// `card-*`): карточка «Сейчас», карточка дела во всех состояниях и её
+/// `card-*`; AG-0045 `#kit`): карточка «Сейчас», карточка дела во всех состояниях и её
 /// скелет, сводка, «Плана пока нет», секции плана и документов, факты. Своя, а не в «Доменных паттернах»: снимок
 /// паттернов не растёт с каждой фичей.
 class CasesSection extends StatelessWidget {
@@ -40,17 +40,20 @@ class CasesSection extends StatelessWidget {
         child: RootHeader(title: 'Мои дела'),
       ),
       const GallerySpecimen(
-        label: 'NowCard regular — tint-primary, «Ещё N» нет',
+        label: 'NowCard regular — строка дела, tint-primary, «Ещё N» нет',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             SectionCaps(title: 'Сейчас'),
             SizedBox(height: 8),
             NowCard(
-              title: 'Дозаполните 3 документа и подайте комплекс',
-              text: 'Пристав бездействует. Два документа уже готовы.',
+              caseLabel: 'Пристав бездействует · Иванов П. А.',
+              title: 'Подайте 2 готовых документа',
+              text:
+                  'Скачайте, подайте и отметьте дату — с неё начнём считать '
+                  'срок.',
               action: AppButton(
-                label: 'Дозаполнить',
+                label: 'Скачать',
                 onTap: _noop,
                 size: ButtonSize.md50,
               ),
@@ -59,13 +62,26 @@ class CasesSection extends StatelessWidget {
         ),
       ),
       const GallerySpecimen(
-        label: 'NowCard urgent — стекло, border-error, «Ещё 1 дело»',
+        label: 'NowCard regular — без пояснения (нужны данные, 0 готовых)',
+        child: NowCard(
+          caseLabel: 'Должник скрывает доход',
+          title: 'Дозаполните 3 документа',
+          action: AppButton(
+            label: 'Дозаполнить',
+            onTap: _noop,
+            size: ButtonSize.md50,
+          ),
+        ),
+      ),
+      const GallerySpecimen(
+        label:
+            'NowCard urgent — стекло, border-error, строка дела над иконкой, '
+            '«Ещё 1 дело»',
         child: NowCard(
           tone: NowCardTone.urgent,
-          title: 'Пристав не ответил в срок',
-          text:
-              'Производство не возбуждено. Срок вышел 30 сентября — можно '
-              'жаловаться начальнику ОСП.',
+          caseLabel: 'Производство не возбуждено · Петров К. И.',
+          title: 'Подайте жалобу начальнику ОСП',
+          text: 'Пристав не ответил в срок — срок вышел 30 сентября.',
           action: AppButton(
             label: 'Открыть жалобу',
             onTap: _noop,
@@ -80,12 +96,30 @@ class CasesSection extends StatelessWidget {
         child: NowCard(
           tone: NowCardTone.urgent,
           icon: AlgIcons.markEmailUnread,
-          title: 'Пришёл отказ — жалобу до 22 октября',
+          caseLabel: 'Пристав бездействует · Иванов П. А.',
+          title: 'Подайте жалобу на отказ до 22 октября',
           text:
-              'Пристав бездействует · Иванов П. А. Жалоба на отказ — '
-              'в течение 10 рабочих дней. Документ добавлен в план.',
+              'Пришёл отказ. Жалоба на отказ — в течение 10 рабочих дней. '
+              'Документ добавлен в план.',
           action: AppButton(
             label: 'Открыть жалобу',
+            onTap: _noop,
+            size: ButtonSize.md50,
+          ),
+        ),
+      ),
+      const GallerySpecimen(
+        label: 'NowCard — длинная строка дела: до 2 строк с многоточием',
+        child: NowCard(
+          tone: NowCardTone.urgent,
+          icon: AlgIcons.gavel,
+          caseLabel:
+              'Заявление о возбуждении уголовного дела по статье 157 УК РФ '
+              'в отношении должника · Константинопольский-Задунайский В. В.',
+          title: 'Обратитесь к юристу',
+          text: 'Ситуация выходит за рамки плана. Покажем, к кому обратиться.',
+          action: AppButton(
+            label: 'Что делать дальше',
             onTap: _noop,
             size: ButtonSize.md50,
           ),

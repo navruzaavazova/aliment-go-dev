@@ -4096,10 +4096,10 @@ abstract class AppLocalizations {
   /// **'Черновик'**
   String get casesPillDraft;
 
-  /// «Сейчас» (AG-0029, start-2b): срок ответа вышел — заголовок.
+  /// «Сейчас» (AG-0029, start-2b): срок ответа вышел — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'Пристав не ответил в срок'**
+  /// **'Подайте жалобу начальнику ОСП'**
   String get casesNowOverdueTitle;
 
   /// Пилюля карточки дела (AG-0030 SPEC §1 #2): ответ-выход — отказ, в том числе по 157 УК и с истёкшим сроком жалобы.
@@ -4288,77 +4288,77 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} ждёт ответа} few{{count} ждут ответа} many{{count} ждут ответа} other{{count} ждут ответа}}'**
   String casesCounterAwaiting(int count);
 
-  /// «Сейчас» (AG-0030 SPEC §5): срок вышел — текст; subject — дело · должник.
+  /// «Сейчас» (AG-0030 SPEC §5): срок вышел — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Срок вышел {date} — можно жаловаться начальнику ОСП.'**
-  String casesNowOverdueText(String subject, String date);
+  /// **'Пристав не ответил в срок — срок вышел {date}.'**
+  String casesNowOverdueText(String date);
 
-  /// «Сейчас» (AG-0030 SPEC §5): срок вышел, даты нет — текст.
+  /// «Сейчас» (AG-0030 SPEC §5): срок вышел, даты нет — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Срок ответа вышел — можно жаловаться начальнику ОСП.'**
-  String casesNowOverdueTextNoDate(String subject);
+  /// **'Пристав не ответил в срок.'**
+  String get casesNowOverdueTextNoDate;
 
-  /// «Сейчас» (AG-0030 SPEC §5): отказ, срок жалобы идёт — заголовок.
+  /// «Сейчас» (AG-0030 SPEC §5): отказ, срок жалобы идёт — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'Пришёл отказ — жалобу до {date}'**
+  /// **'Подайте жалобу на отказ до {date}'**
   String casesNowRefusalTitle(String date);
 
-  /// «Сейчас» (AG-0030 SPEC §5): отказ — текст.
+  /// «Сейчас» (AG-0030 SPEC §5): отказ — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Жалоба на отказ — в течение 10 рабочих дней.'**
-  String casesNowRefusalText(String subject);
+  /// **'Пришёл отказ. Жалоба на отказ — в течение 10 рабочих дней.'**
+  String get casesNowRefusalText;
 
-  /// «Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — заголовок.
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'Пришло определение — жалобу в суд до {date}'**
+  /// **'Подайте жалобу в суд до {date}'**
   String casesNowRulingTitle(String date);
 
-  /// «Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — текст.
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 а): определение — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Срок в сутках, выходные считаются.'**
-  String casesNowRulingText(String subject);
+  /// **'Пришло определение. Срок в сутках, выходные считаются.'**
+  String get casesNowRulingText;
 
-  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка, справка, уведомление — заголовок.
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка, справка, уведомление — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'Пришла отписка'**
+  /// **'Подайте жалобу начальнику ОСП'**
   String get casesNowFormalReplyTitle;
 
-  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка — текст.
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отписка — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Отписка — основание для жалобы начальнику ОСП.'**
-  String casesNowFormalReplyText(String subject);
+  /// **'Пришла отписка — это основание для жалобы.'**
+  String get casesNowFormalReplyText;
 
-  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК без срока — заголовок.
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК без срока — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'Пришёл отказ'**
+  /// **'Обжалуйте отказ'**
   String get casesNowNoDeadlineTitle;
 
-  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5.
+  /// «Сейчас» (AG-0030 SPEC §5, Д-96 в): отказ по 157 УК — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Обжаловать можно в любое время — прокурору или в суд.'**
-  String casesNowNoDeadlineText(String subject);
+  /// **'Пришёл отказ. Обжаловать можно в любое время — прокурору или в суд.'**
+  String get casesNowNoDeadlineText;
 
-  /// «Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — заголовок.
+  /// «Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'Срок жалобы истёк {date}'**
-  String casesNowExpiredTitle(String date);
+  /// **'Подайте жалобу и попросите восстановить срок'**
+  String get casesNowExpiredTitle;
 
-  /// «Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5.
+  /// «Сейчас» (AG-0030 SPEC §5, Д-97): срок жалобы истёк — текст. ⚖ сверить с клиентом, ⏳ Q60 К-5. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.'**
-  String casesNowExpiredText(String subject);
+  /// **'Срок жалобы истёк {date}. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.'**
+  String casesNowExpiredText(String date);
 
   /// «Сейчас» (AG-0030 SPEC §5, Д-96 г): выход есть в плане — последняя фраза текста.
   ///
@@ -4366,23 +4366,17 @@ abstract class AppLocalizations {
   /// **'Документ добавлен в план.'**
   String get casesNowInPlan;
 
-  /// «Сейчас» (AG-0030 SPEC §5): stop — заголовок.
+  /// «Сейчас» (AG-0030 SPEC §5): stop — заголовок. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'Дальше — с юристом'**
+  /// **'Обратитесь к юристу'**
   String get casesNowLawyerTitle;
 
-  /// «Сейчас» (AG-0030 SPEC §5): stop — текст.
+  /// «Сейчас» (AG-0030 SPEC §5): stop — текст. Текст AG-0045 SPEC §4 (D78), «наш текст» — ⏳ Q80.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Ситуация выходит за рамки плана. Покажем, к кому обратиться.'**
-  String casesNowLawyerText(String subject);
-
-  /// «Сейчас» (AG-0030 SPEC §5, Д-99): нужны данные при 0 готовых — текст без второй фразы.
-  ///
-  /// In ru, this message translates to:
-  /// **'{subject}.'**
-  String casesNowSubject(String subject);
+  /// **'Ситуация выходит за рамки плана. Покажем, к кому обратиться.'**
+  String get casesNowLawyerText;
 
   /// «Сейчас» (AG-0030 SPEC §5, Д-99): нужны данные — вторая фраза, при 0 опускается.
   ///
@@ -4396,11 +4390,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{Подайте {count} готовый документ} few{Подайте {count} готовых документа} many{Подайте {count} готовых документов} other{Подайте {count} готовых документа}}'**
   String casesNowSubmitTitle(int count);
 
-  /// «Сейчас» (AG-0030 SPEC §5): к подаче — текст.
+  /// «Сейчас» (AG-0030 SPEC §5): к подаче — текст. AG-0045 (D78): дело — строкой NowCard.caseLabel, не в тексте.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Скачайте, подайте и отметьте дату — с неё начнём считать срок.'**
-  String casesNowSubmitText(String subject);
+  /// **'Скачайте, подайте и отметьте дату — с неё начнём считать срок.'**
+  String get casesNowSubmitText;
 
   /// «Сейчас» (AG-0030 SPEC §5): план устарел — заголовок.
   ///
@@ -4408,11 +4402,11 @@ abstract class AppLocalizations {
   /// **'Обновите план'**
   String get casesNowUpdateTitle;
 
-  /// «Сейчас» (AG-0030 SPEC §5): план устарел — текст.
+  /// «Сейчас» (AG-0030 SPEC §5): план устарел — текст. AG-0045 (D78): дело — строкой NowCard.caseLabel, не в тексте.
   ///
   /// In ru, this message translates to:
-  /// **'{subject}. Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.'**
-  String casesNowUpdateText(String subject, String date);
+  /// **'Факты изменились {date} — план собран до этого. Пересобрать займёт около 20 секунд.'**
+  String casesNowUpdateText(String date);
 
   /// «Сейчас» (AG-0029, start-2a): документы ждут данных — заголовок. В макете — «…и подайте комплекс»: зависит от плана.
   ///

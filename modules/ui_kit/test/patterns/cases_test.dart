@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_kit/ui_kit.dart';
 
@@ -11,7 +12,12 @@ void main() {
     testWidgets('regular — без иконки ошибки и без «Ещё N»', (tester) async {
       await pumpKit(
         tester,
-        const NowCard(title: 'Заголовок', text: 'Текст', action: button),
+        const NowCard(
+          caseLabel: 'Дело',
+          title: 'Заголовок',
+          text: 'Текст',
+          action: button,
+        ),
       );
 
       expect(find.text('Заголовок'), findsOneWidget);
@@ -25,6 +31,7 @@ void main() {
         tester,
         const NowCard(
           tone: NowCardTone.urgent,
+          caseLabel: 'Дело',
           title: 'Заголовок',
           text: 'Текст',
           action: button,
@@ -41,6 +48,7 @@ void main() {
         const NowCard(
           tone: NowCardTone.urgent,
           icon: AlgIcons.markEmailUnread,
+          caseLabel: 'Дело',
           title: 'Заголовок',
           text: 'Текст',
           action: button,
@@ -56,6 +64,7 @@ void main() {
         tester,
         const NowCard(
           icon: AlgIcons.gavel,
+          caseLabel: 'Дело',
           title: 'Заголовок',
           text: 'Текст',
           action: button,
@@ -65,11 +74,125 @@ void main() {
       expect(find.byIcon(AlgIcons.gavel), findsNothing);
     });
 
+    testWidgets('строка дела — над заголовком, с иконкой папки', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const NowCard(
+          caseLabel: 'Пристав бездействует · Иванов П. А.',
+          title: 'Заголовок',
+          text: 'Текст',
+          action: button,
+        ),
+      );
+
+      expect(find.text('Пристав бездействует · Иванов П. А.'), findsOneWidget);
+      expect(find.byIcon(AlgIcons.folder), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Пристав бездействует · Иванов П. А.')).dy,
+        lessThan(tester.getTopLeft(find.text('Заголовок')).dy),
+      );
+    });
+
+    testWidgets('без text — пояснения нет, кнопка через 14 от заголовка', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const NowCard(caseLabel: 'Дело', title: 'Заголовок', action: button),
+      );
+
+      final column = tester.widget<Column>(
+        find
+            .ancestor(of: find.text('Заголовок'), matching: find.byType(Column))
+            .first,
+      );
+      expect(column.children, hasLength(1));
+      expect(
+        tester.getTopLeft(find.byType(AppButton)).dy -
+            tester.getBottomLeft(find.text('Заголовок')).dy,
+        14,
+      );
+    });
+
+    testWidgets('urgent — строка дела выше иконки повода, на всю ширину', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const NowCard(
+          tone: NowCardTone.urgent,
+          caseLabel: 'Дело',
+          title: 'Заголовок',
+          text: 'Текст',
+          action: button,
+        ),
+      );
+
+      final caseRect = tester.getRect(find.text('Дело'));
+      final iconRect = tester.getRect(find.byIcon(AlgIcons.error));
+      final folderRect = tester.getRect(find.byIcon(AlgIcons.folder));
+
+      expect(caseRect.bottom, lessThanOrEqualTo(iconRect.top));
+      expect(folderRect.left, iconRect.left);
+    });
+
+    testWidgets('длинная строка дела — не больше 2 строк с многоточием', (
+      tester,
+    ) async {
+      final label = List<String>.filled(20, 'Очень длинное название').join(' ');
+      await pumpKit(
+        tester,
+        NowCard(caseLabel: label, title: 'Заголовок', action: button),
+      );
+
+      final text = tester.widget<Text>(find.text(label));
+      expect(text.maxLines, 2);
+      expect(text.overflow, TextOverflow.ellipsis);
+      // Обрезано на двух строках, а не растянуто вниз.
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text(label))
+            .didExceedMaxLines,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('плашка не нажимается и без долгого нажатия', (tester) async {
+      await pumpKit(
+        tester,
+        const NowCard(
+          caseLabel: 'Дело',
+          title: 'Заголовок',
+          text: 'Текст',
+          action: button,
+        ),
+      );
+
+      // Нажимается только кнопка: над текстами и строкой дела нет ни
+      // детектора, ни InkWell — ни нажатия, ни долгого нажатия (D78).
+      for (final label in <String>['Дело', 'Заголовок', 'Текст']) {
+        final inCard = find.ancestor(
+          of: find.text(label),
+          matching: find.descendant(
+            of: find.byType(NowCard),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is GestureDetector || widget is InkWell,
+            ),
+          ),
+        );
+        expect(inCard, findsNothing);
+      }
+    });
+
     testWidgets('«Ещё N» нажимается и выше 48', (tester) async {
       var taps = 0;
       await pumpKit(
         tester,
         NowCard(
+          caseLabel: 'Дело',
           title: 'Заголовок',
           text: 'Текст',
           action: button,
