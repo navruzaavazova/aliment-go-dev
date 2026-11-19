@@ -1098,7 +1098,7 @@ paths:
       x-status: proposed # AG-0033; ждёт подтверждения бэкенда
       operationId: getPlanVersion
       tags: [history]
-      summary: Версия плана — S8 в архиве (S10 → «План · версия N»)
+      summary: Версия плана — S8 в архиве (S10 → «План составлен / обновлён»)
       description: >
         Сохранённая версия плана (D14) — та же схема `Plan`, что у `getPlan`; текущую версию
         тоже можно запросить так. S8 в архиве только читает: `stale` и `missing_fields`
