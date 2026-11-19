@@ -145,6 +145,71 @@ void main() {
     expect(harness.router.blocks, isEmpty);
   });
 
+  group('раздел уже раскрыт — прокрутка без лишнего касания (ревью)', () {
+    /// Тап по [target] у раскрытого раздела «Розыск»: блок не эмитит, кадр
+    /// для прокрутки экран должен запросить сам — иначе она ждёт касания.
+    Future<void> tapAndExpectScroll(WidgetTester tester, Finder target) async {
+      await tester.ensureVisible(sectionTitle('Розыск'));
+      await tester.pumpAndSettle();
+      await tester.tap(sectionTitle('Розыск'));
+      await tester.pumpAndSettle();
+      expect(find.text('Заявление о розыске'), findsOneWidget);
+      // Цель — у нижнего края: раздел ниже, прокрутке есть куда идти.
+      await Scrollable.ensureVisible(tester.element(target), alignment: 1);
+      await tester.pumpAndSettle();
+      final before = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels;
+
+      await tester.tap(target);
+      // Команда идёт через поток — микрозадачи без кадра.
+      await tester.idle();
+
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pumpAndSettle();
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      expect(position.pixels, greaterThan(before));
+      final header = tester.getTopLeft(sectionTitle('Розыск')).dy;
+      final top = tester.getTopLeft(find.byType(SingleChildScrollView)).dy;
+      expect(
+        header - top < 60 || position.pixels == position.maxScrollExtent,
+        isTrue,
+      );
+      expect(header, greaterThanOrEqualTo(top));
+      expect(find.text('Заявление о розыске'), findsOneWidget);
+    }
+
+    testWidgets('«Раздел ниже»', (tester) async {
+      whenBlocks();
+      await harness.pump(tester);
+
+      await tapAndExpectScroll(
+        tester,
+        find.ancestor(
+          of: find.text('Раздел ниже').first,
+          matching: find.byType(BlockRow),
+        ),
+      );
+    });
+
+    testWidgets('«Перейти к блоку» в блок, стоящий в плане', (tester) async {
+      harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withBlocks(mainGoToBlock: 'search'),
+          facts: PlanFixture.factsWith(EnforcementStatus.active),
+          bank: PlanFixture.blockBank,
+        ),
+      );
+      await harness.pump(tester);
+
+      await tapAndExpectScroll(tester, find.text('Перейти к блоку «Розыск»'));
+      expect(harness.router.blocks, isEmpty);
+    });
+  });
+
   testWidgets('«Не возбуждено» — списка нет, разделы на месте', (tester) async {
     whenBlocks(status: EnforcementStatus.notOpened);
 

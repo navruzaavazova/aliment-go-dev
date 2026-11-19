@@ -349,8 +349,9 @@ abstract final class PlanFixture {
   );
 
   /// План со спецблоками: шаги 2–3 — «Розыск», шаг 4 ведёт в «157 УК»,
-  /// «5.35.1» закрыт, блок вне банка — `ghost`.
-  static Plan withBlocks() => Plan(
+  /// «5.35.1» закрыт, блок вне банка — `ghost`. [mainGoToBlock] — переход
+  /// из основного шага 1 (блок в плане — к его разделу).
+  static Plan withBlocks({String? mainGoToBlock}) => Plan(
     id: 'plan-3',
     caseId: caseId,
     turnId: turnId,
@@ -359,7 +360,7 @@ abstract final class PlanFixture {
     algorithm: PlanAlgorithm.base,
     summary: 'План со спецблоками.',
     steps: [
-      step(n: 1, title: 'Базовые ходатайства'),
+      step(n: 1, title: 'Базовые ходатайства', goToBlock: mainGoToBlock),
       step(n: 3, title: 'Проверьте розыск', blockId: 'search'),
       step(n: 2, title: 'Заявление о розыске', blockId: 'search'),
       step(

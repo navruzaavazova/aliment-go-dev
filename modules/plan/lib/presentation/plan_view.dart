@@ -67,8 +67,11 @@ class _PlanViewState extends State<PlanView>
 
   /// Раздел мог только что раскрыться — его место известно в следующем
   /// кадре. Шапка встаёт к верху области прокрутки, под шапку экрана.
-  void _scrollToSection(String blockId) =>
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+  /// Раздел уже был раскрыт — блок не эмитит и кадр никто не просит:
+  /// запрашиваем сами, иначе прокрутка ждёт следующего касания (ревью).
+  void _scrollToSection(String blockId) {
+    final binding = WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
         final section = _sectionKeys[blockId]?.currentContext;
         if (!mounted || section == null || !section.mounted) return;
 
@@ -80,6 +83,8 @@ class _PlanViewState extends State<PlanView>
           ),
         );
       });
+    binding.ensureVisualUpdate();
+  }
 
   void _onCommand(BuildContext context, PlanCommand command) {
     final router = widget.router;
