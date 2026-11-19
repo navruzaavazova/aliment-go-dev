@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
+import 'package:ui_kit/gallery/sections/admin_claim_section.dart';
 import 'package:ui_kit/gallery/sections/badges_section.dart';
 import 'package:ui_kit/gallery/sections/block_sections_section.dart';
 import 'package:ui_kit/gallery/sections/blocks_section.dart';
@@ -96,6 +97,7 @@ class _UiKitGalleryScreenState extends State<UiKitGalleryScreen> {
                 BlockSectionsSection(),
                 StepDetailsSection(),
                 StepHelpSection(),
+                AdminClaimSection(),
                 SubmissionCardsSection(),
                 CasesSection(),
                 FeedbackSection(),

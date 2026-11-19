@@ -234,6 +234,9 @@ abstract final class AlgIcons {
   /// Предупреждение `AlertCard` tone neutral — «Досудебный этап не пройден».
   static const IconData warning = Symbols.warning_rounded;
 
+  /// PDF-инструкция клиента — `GuideFileRow` (AG-0047).
+  static const IconData pictureAsPdf = Symbols.picture_as_pdf_rounded;
+
   // --- Служебные ---
 
   /// Галерея кита в дебаг-меню. В экранах продукта не применяется.

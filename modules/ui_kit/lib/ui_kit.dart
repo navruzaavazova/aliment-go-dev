@@ -84,6 +84,7 @@ export 'lists/collapsible_section_header.dart';
 export 'lists/doc_row.dart';
 export 'lists/fact_list.dart';
 export 'lists/fact_row.dart';
+export 'lists/guide_file_row.dart';
 export 'lists/history_event_row.dart';
 export 'lists/key_value_list.dart';
 export 'lists/link_row.dart';
