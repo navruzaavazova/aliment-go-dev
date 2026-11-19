@@ -589,8 +589,7 @@ void main() {
         expect(result.expandedByDefault, isTrue);
       });
 
-      test('как blk-debt-calc-no-move: отказ, жалоба в УФССП не подана '
-          '— не «выполнено»', () {
+      test('как blk-debt-calc-no-move: после отказа — не «выполнено»', () {
         final result = build(
           [
             step(1, blockId: 'search', documents: ['pet_osp']),
