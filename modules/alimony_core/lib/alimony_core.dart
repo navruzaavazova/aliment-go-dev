@@ -61,6 +61,7 @@ export 'models/plan/deadline.dart';
 export 'models/plan/plan.dart';
 export 'models/plan/plan_block.dart';
 export 'models/plan/plan_document.dart';
+export 'models/plan/plan_document_lookup.dart';
 export 'models/plan/plan_step.dart';
 export 'models/plan/plan_warning.dart';
 export 'models/plan/step_alternative.dart';
