@@ -824,7 +824,11 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 
 ---
 
-## 32. AG-0046, часть 2 — «Подготовлен документ «…»»
+## 32. AG-0046, часть 2 — «Подготовлен документ «…»» ✅ сделано в AG-0046
+
+**Статус.** Закрыто AG-0046, часть 2 (D80): `markDocumentsPrepared` через `PreparedDocumentsReporter`, строка
+`document_prepared` в S10, тап → S9 / S8, поиск шага — `PlanDocumentLookup` в ядре, Mockoon. Остаётся: «Подготовлены
+документы (N шт.)» — «наш текст» в ⏳ Q81; подтверждение контракта бэкендом — ⏳ Q69.
 
 Часть 1 AG-0046 (D79) — S10 без ходов и с новыми текстами. Часть 2 (К-5) — по анализу
 `.workflow/tasks/AG-0046/01-analysis.md` и `docs/api/openapi.yaml` (`markDocumentsPrepared`
@@ -843,7 +847,7 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 `modules/history` (строка, переходы), `modules/documents` (S9 «Скачать» и «Поделиться»), `modules/plan` (`download`
 и «Скачать все»), `modules/alimony_core` (шаг документа в плане), ARB, Mockoon.
 
-**Откуда.** AG-0046 (часть 2 — анализ готов, реализация следующей итерацией).
+**Откуда.** AG-0046 (часть 2 — анализ, реализация — D80).
 
 ---
 
