@@ -602,7 +602,7 @@ paths:
         истёкшие — сразу `overdue`. Тот же `status` повторно — `200` без изменений.
         **Завершённое дело — только чтение:** `custom_title`, `patchCaseFacts`, подачи
         и новый ход отвечают `409 case_archived`; `getCase`, `getPlan`, `renderDocument`,
-        `getDocumentFile`, возврат в работу и удаление работают.
+        `getDocumentFile`, `markDocumentsPrepared`, возврат в работу и удаление работают.
       requestBody:
         required: true
         content:
@@ -1138,6 +1138,8 @@ paths:
         S10 события `turn` не показывает (AG-0046, D79): по ним клиент только решает,
         черновик ли дело. Подачи одного дня по каналам S10 склеивает в одну строку сам,
         по местному дню устройства; сервер отдаёт событие на день и канал, как раньше.
+        `document_prepared` (AG-0046) пишет `markDocumentsPrepared`; при склейке у события
+        обновляется `at`, и оно поднимается в ленте.
       parameters:
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
@@ -1207,6 +1209,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/cases/{case_id}/prepared-documents:
+    parameters:
+      - $ref: '#/components/parameters/CaseId'
+    post:
+      x-status: proposed # AG-0046; ждёт подтверждения бэкенда
+      operationId: markDocumentsPrepared
+      tags: [history]
+      summary: Пользователь скачал документы или поделился ими — событие S10 «Подготовлен документ «…»»
+      description: >
+        Приложение сообщает, что документ отдан пользователю (К-5): S9 «Скачать»
+        и «Поделиться», `download` строки и «Скачать все» на S8. Рендер — не повод: S9
+        рендерит при открытии (D61), а повторное «Скачать» и «Поделиться» идут из памяти
+        устройства — бэкенд их не видит. Бэкенд пишет в журнал дела событие
+        `document_prepared`. «Скачать все» — один вызов со списком документов, попавших
+        в архив (D56); не попал ни один — вызова нет. «Скачать» — после сохранения
+        в системном диалоге (отмена — не событие), «Поделиться» — при открытии шита.
+        **Склейка:** событие с тем же делом, `local_date` и набором `template_ids` (без учёта
+        порядка) уже есть — новое не создаётся, у прежнего обновляется `at`. Повтор запроса
+        поэтому безопасен. У завершённого дела работает (AG-0031): скачивание там разрешено.
+        Клиент на ошибку не реагирует — событие теряется, без повторов и тоста.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentsPreparedRequest'
+      responses:
+        '204':
+          description: Событие записано или склеено с прежним
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
         '422':
           $ref: '#/components/responses/ValidationError'
 
@@ -2943,7 +2981,7 @@ components:
         id: { type: string, x-pii: false }
         kind:
           type: string
-          enum: [case_created, turn, plan_version, submission, response]
+          enum: [case_created, turn, plan_version, submission, response, document_prepared]
           x-pii: false
         at:
           type: string
@@ -3000,6 +3038,53 @@ components:
               format: date
               x-pii: false
               description: Срок жалобы — `SubmissionTrack.due_at` при `appeal`, иначе `null`.
+        document_prepared:
+          type: object
+          x-status: proposed # AG-0046
+          description: >
+            Только при `kind: document_prepared` — пользователь скачал документы или поделился
+            ими (`markDocumentsPrepared`, К-5). Один документ — «Подготовлен документ «…»»,
+            нажатие — S9 документа (нет в текущем плане — S9 «из каталога»); больше одного —
+            «Подготовлены документы (N шт.)», нажатие — S8. Скачал или поделился — в событии
+            нет: подписи у строки нет.
+          required: [template_ids]
+          properties:
+            template_ids:
+              type: array
+              minItems: 1
+              x-pii: false
+              items:
+                $ref: '#/components/schemas/TemplateId'
+    DocumentsPreparedRequest:
+      type: object
+      x-status: proposed # AG-0046
+      required: [template_ids, action, local_date]
+      description: Тело `markDocumentsPrepared`. В модель не уходит, ПДн нет.
+      properties:
+        template_ids:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          x-pii: false
+          description: >
+            Один документ — S9 и строка S8; «Скачать все» — документы, попавшие в архив.
+            `template_id` вне каталога — `422`.
+          items:
+            $ref: '#/components/schemas/TemplateId'
+        action:
+          type: string
+          enum: [download, share]
+          x-pii: false
+          description: >
+            `share` — только S9, один документ. В событие не попадает и в склейке
+            не участвует.
+        local_date:
+          type: string
+          format: date
+          x-pii: false
+          description: >
+            Дата на устройстве — день склейки. S10 группирует ленту по локальному дню,
+            день сервера (UTC) с ним расходится.
     CaseEventPage:
       type: object
       required: [items, next_cursor]
