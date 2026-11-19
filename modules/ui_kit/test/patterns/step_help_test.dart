@@ -120,6 +120,9 @@ void main() {
 
       expect(find.text('1'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
+      // Диктор читает шаг с номером: круг скрыт, номер — в подписи.
+      expect(find.bySemanticsLabel('1. Откройте сайт.'), findsOneWidget);
+      expect(find.bySemanticsLabel('2. Вставьте текст:'), findsOneWidget);
       expect(find.text('Цитата'), findsOneWidget);
       expect(find.text('Ответ — на почту'), findsOneWidget);
       expect(find.byIcon(AlgIcons.mail), findsOneWidget);
@@ -138,15 +141,17 @@ void main() {
         Builder(
           builder: (context) => AppButton(
             label: 'Открыть',
-            onTap: () => HowToSheet.show(
-              context,
-              title: 'Как подать обращение',
-              subtitle: 'В ТУ вашего региона',
-              closeSemanticsLabel: 'Закрыть',
-              steps: const <HowToSheetStep>[HowToSheetStep(text: 'Шаг')],
-              actionLabel: 'Открыть сайт',
-              onAction: () => opened++,
-            ),
+            onTap: () =>
+                HowToSheet(
+                  steps: const <HowToSheetStep>[HowToSheetStep(text: 'Шаг')],
+                  actionLabel: 'Открыть сайт',
+                  onAction: () => opened++,
+                ).show(
+                  context,
+                  title: 'Как подать обращение',
+                  subtitle: 'В ТУ вашего региона',
+                  closeSemanticsLabel: 'Закрыть',
+                ),
           ),
         ),
       );

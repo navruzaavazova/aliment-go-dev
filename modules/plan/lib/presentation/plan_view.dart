@@ -278,11 +278,7 @@ class _PlanViewState extends State<PlanView>
     final link = howTo.link;
     final site = link == null ? null : _Step.linkLabel(locale, link);
 
-    return HowToSheet.show(
-      context,
-      title: locale.planHowToSheetTitle,
-      subtitle: howTo.subtitle,
-      closeSemanticsLabel: locale.kitA11yClose,
+    return HowToSheet(
       steps: <HowToSheetStep>[
         for (final step in howTo.steps)
           HowToSheetStep(
@@ -313,6 +309,11 @@ class _PlanViewState extends State<PlanView>
       onAction: link == null || site == null
           ? null
           : () => unawaited(widget.links.open(link)),
+    ).show(
+      context,
+      title: locale.planHowToSheetTitle,
+      subtitle: howTo.subtitle,
+      closeSemanticsLabel: locale.kitA11yClose,
     );
   }
 

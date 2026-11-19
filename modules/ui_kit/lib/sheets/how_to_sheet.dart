@@ -38,15 +38,11 @@ class HowToSheet extends StatelessWidget {
 
   /// Лист поверх приложения: шапка [title] · [subtitle], крестик, это тело.
   /// [onAction] не закрывает лист: человек вернётся к инструкции с сайта.
-  static Future<void> show(
+  Future<void> show(
     BuildContext context, {
     required String title,
     required String closeSemanticsLabel,
-    required List<HowToSheetStep> steps,
     String? subtitle,
-    String? note,
-    String? actionLabel,
-    VoidCallback? onAction,
   }) => SheetFrame.show<void>(
     context,
     builder: (sheetContext) => SheetFrame(
@@ -54,12 +50,7 @@ class HowToSheet extends StatelessWidget {
       message: subtitle,
       closeSemanticsLabel: closeSemanticsLabel,
       onClose: () => Navigator.of(sheetContext).pop(),
-      child: HowToSheet(
-        steps: steps,
-        note: note,
-        actionLabel: actionLabel,
-        onAction: onAction,
-      ),
+      child: this,
     ),
   );
 
@@ -102,10 +93,16 @@ class HowToSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Text(
-                      step.text,
-                      style: AlgTypography.row.copyWith(
-                        color: colors.onSurface,
+                    // Номер в круге скрыт от диктора — он читается здесь:
+                    // «1. Зайдите…» (ревью AG-0047).
+                    Semantics(
+                      label: '${index + 1}. ${step.text}',
+                      excludeSemantics: true,
+                      child: Text(
+                        step.text,
+                        style: AlgTypography.row.copyWith(
+                          color: colors.onSurface,
+                        ),
                       ),
                     ),
                     if (step.quote case final quote?) ...<Widget>[

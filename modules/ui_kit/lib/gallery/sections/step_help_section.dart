@@ -116,7 +116,7 @@ class StepHelpSection extends StatelessWidget {
       ),
       GallerySpecimen(
         // Без SheetFrame: его прокрутка внутри списка галереи перехватывает
-        // перетаскивание. Шапку листа показывает HowToSheet.show.
+        // перетаскивание. Шапку листа показывает HowToSheet(...).show.
         label:
             'HowToSheet — тело SheetFrame: шаги, цитата, совет, сайт; '
             'шапка «Как подать обращение» · «В ТУ Росимущества вашего '
