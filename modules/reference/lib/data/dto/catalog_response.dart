@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:reference/domain/entities/catalog.dart';
 
 part 'catalog_response.g.dart';
 
@@ -46,9 +47,9 @@ class CatalogGroupDto {
 }
 
 /// Схема `CatalogItem` — только то, что показывают S8, выбор документа
-/// подачи S4.5 и паспорт документа S9: название, категория, есть ли шаблон
-/// и тексты паспорта. Адресаты, условия и поля шаблона — для рендера
-/// на бэкенде.
+/// подачи S4.5 и паспорт документа S9: название, категория, адресат, есть
+/// ли шаблон и тексты паспорта. Варианты адресатов, условия и поля
+/// шаблона — для рендера на бэкенде.
 @JsonSerializable(fieldRename: FieldRename.snake)
 class CatalogItemDto {
   const CatalogItemDto({
@@ -56,6 +57,7 @@ class CatalogItemDto {
     required this.title,
     required this.hasTemplate,
     this.category,
+    this.addressee,
     this.purpose,
     this.howToSubmit,
     this.responseTerm,
@@ -73,6 +75,11 @@ class CatalogItemDto {
   /// AG-0019, поля не знает и должен читаться, а не стираться — иначе
   /// офлайн без кэша выбор документа подачи не откроется.
   final String? category;
+
+  /// В схеме обязательное, здесь nullable, как [category]: кэш до AG-0044
+  /// поля не знает. Значение вне перечня — `unknown`, не падение.
+  @JsonKey(unknownEnumValue: CatalogAddressee.unknown)
+  final CatalogAddressee? addressee;
 
   /// Паспорт S9 (D61). `purpose` и `how_to_submit` в схеме обязательные,
   /// здесь nullable, как [category]: кэш до AG-0021 их не знает.

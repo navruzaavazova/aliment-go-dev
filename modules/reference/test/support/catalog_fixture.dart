@@ -7,11 +7,12 @@ Map<String, dynamic> catalogItemJson(
   String category = 'base_petitions',
   String? responseTerm = '16 рабочих дней',
   String? whenToSubmit,
+  String? addressee = 'osp',
 }) => {
   'id': id,
   'title': title,
   'category': category,
-  'addressee': 'bailiff',
+  'addressee': addressee,
   'addressee_variants': null,
   'applicable_when': 'always',
   'not_applicable_when': null,

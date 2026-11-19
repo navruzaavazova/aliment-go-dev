@@ -12,6 +12,7 @@ extension CatalogMapper on CatalogResponse {
           title: item.title,
           hasTemplate: item.hasTemplate,
           category: item.category,
+          addressee: item.addressee,
           purpose: item.purpose,
           howToSubmit: item.howToSubmit,
           responseTerm: item.responseTerm,
