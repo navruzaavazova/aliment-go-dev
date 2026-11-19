@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
@@ -47,6 +49,9 @@ class FakePlanLawyerContacts implements PlanLawyerContacts {
   final List<PlanLawyerChannel> opened = [];
   bool opens = true;
 
+  /// Задан — открытие ждёт его: мессенджер ещё открывается.
+  Completer<bool>? pending;
+
   @override
   String contactOf(PlanLawyerChannel channel) => switch (channel) {
     PlanLawyerChannel.telegram => '@pravogolik',
@@ -57,7 +62,7 @@ class FakePlanLawyerContacts implements PlanLawyerContacts {
   Future<bool> open(PlanLawyerChannel channel) async {
     opened.add(channel);
 
-    return opens;
+    return pending?.future ?? opens;
   }
 }
 

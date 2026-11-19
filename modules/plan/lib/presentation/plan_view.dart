@@ -79,6 +79,10 @@ class _PlanViewState extends State<PlanView>
   /// прокручивают к шапке раздела (AG-0044).
   final Map<String, GlobalKey> _sectionKeys = {};
 
+  /// Мессенджер юриста открывается: повторное нажатие, пока `launchUrl`
+  /// не вернулся, не открывает чат второй раз (ревью AG-0047).
+  bool _isOpeningLawyer = false;
+
   GlobalKey _sectionKey(String blockId) =>
       _sectionKeys.putIfAbsent(blockId, GlobalKey.new);
 
@@ -197,29 +201,24 @@ class _PlanViewState extends State<PlanView>
     return SheetFrame.show<void>(
       context,
       builder: (sheetContext) {
-        Future<void> open(PlanLawyerChannel channel, String name) async {
-          final isOpened = await lawyer.open(channel);
-          if (!sheetContext.mounted) return;
-          if (isOpened) {
-            Navigator.of(sheetContext).pop();
-
-            return;
-          }
-          Toast(
-            icon: AlgIcons.error,
-            text: locale.planLawyerOpenFailed(name),
-          ).show(sheetContext);
-        }
-
         return ActionSheet(
           title: locale.planLawyerSheetTitle,
           primaryLabel: locale.planLawyerWriteTelegram,
           onPrimary: () => unawaited(
-            open(PlanLawyerChannel.telegram, locale.planLawyerTelegram),
+            _openLawyer(
+              sheetContext,
+              PlanLawyerChannel.telegram,
+              locale.planLawyerTelegram,
+            ),
           ),
           secondaryLabel: locale.planLawyerWriteMax,
-          onSecondary: () =>
-              unawaited(open(PlanLawyerChannel.max, locale.planLawyerMax)),
+          onSecondary: () => unawaited(
+            _openLawyer(
+              sheetContext,
+              PlanLawyerChannel.max,
+              locale.planLawyerMax,
+            ),
+          ),
           onClose: () => Navigator.of(sheetContext).pop(),
           closeSemanticsLabel: locale.kitA11yClose,
           child: GlassPanel(
@@ -242,6 +241,33 @@ class _PlanViewState extends State<PlanView>
         );
       },
     );
+  }
+
+  /// Открыть чат юриста из шита: открылось — шит закрывается, нет — тост
+  /// поверх шита. Пока открывается — повторные нажатия не считаются.
+  Future<void> _openLawyer(
+    BuildContext sheetContext,
+    PlanLawyerChannel channel,
+    String name,
+  ) async {
+    if (_isOpeningLawyer) return;
+    _isOpeningLawyer = true;
+    final bool isOpened;
+    try {
+      isOpened = await widget.lawyer.open(channel);
+    } finally {
+      _isOpeningLawyer = false;
+    }
+    if (!sheetContext.mounted) return;
+    if (isOpened) {
+      Navigator.of(sheetContext).pop();
+
+      return;
+    }
+    Toast(
+      icon: AlgIcons.error,
+      text: sheetContext.locale.planLawyerOpenFailed(name),
+    ).show(sheetContext);
   }
 
   /// Шит пошаговой инструкции клиента (SPEC AG-0047 §3): «Скопировать» —

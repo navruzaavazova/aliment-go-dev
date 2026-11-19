@@ -532,9 +532,7 @@ abstract final class PlanGrouping {
 
     return (
       instruction: isSheet ? null : instruction?.text,
-      howTo: isSheet && instruction != null
-          ? _howTo(instruction, facts)
-          : null,
+      howTo: isSheet && instruction != null ? _howTo(instruction, facts) : null,
       links: <StepLink>{
         for (final link in step.links)
           if (link != StepLink.unknown) link,

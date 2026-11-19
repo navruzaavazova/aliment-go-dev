@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -188,6 +190,41 @@ void main() {
 
     await tester.pump(Toast.displayDuration);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('шит юриста: повторное нажатие, пока чат открывается, — мимо', (
+    tester,
+  ) async {
+    final pending = harness.lawyer.pending = Completer<bool>();
+    await pump(tester);
+
+    await tester.ensureVisible(find.byType(LawyerButton).first);
+    await tester.tap(find.byType(LawyerButton).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Написать в Max'));
+    await tester.pump();
+    await tester.tap(find.text('Написать в Max'));
+    await tester.tap(find.text('Написать в Telegram'));
+    await tester.pump();
+
+    expect(harness.lawyer.opened, [PlanLawyerChannel.max]);
+
+    pending.complete(false);
+    await tester.pump();
+
+    expect(find.text('Не удалось открыть Max'), findsOneWidget);
+
+    // Открытие закончилось — снова можно нажать.
+    harness.lawyer.pending = null;
+    await tester.pump(Toast.displayDuration);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Написать в Telegram'));
+    await tester.pumpAndSettle();
+
+    expect(harness.lawyer.opened, [
+      PlanLawyerChannel.max,
+      PlanLawyerChannel.telegram,
+    ]);
   });
 
   testWidgets('прежняя версия — справка работает (SPEC AG-0047 §9)', (
