@@ -65,7 +65,7 @@ extension CaseEventMapper on CaseEventResponse {
       id: id,
       at: at,
       count: submission.count,
-      channel: submission.channel,
+      channels: Set.unmodifiable({submission.channel}),
     );
   }
 

@@ -70,22 +70,24 @@ class HistoryPlanVersion extends CaseHistoryItem {
   ];
 }
 
-/// Подачи одного дня и канала — «Мои подачи».
+/// Подачи одного дня — «Мои подачи». С бэкенда приходит событие на день
+/// и канал (один канал в [channels]); S10 склеивает подачи дня в одно
+/// событие с суммой и всеми каналами (D79).
 class HistorySubmission extends CaseHistoryItem {
   const HistorySubmission({
     required super.id,
     required super.at,
     required this.count,
-    required this.channel,
+    required this.channels,
   });
 
   final int count;
 
-  /// Незнакомое — `unknown`.
-  final SubmissionChannel channel;
+  /// Каналы подач; незнакомый — `unknown`.
+  final Set<SubmissionChannel> channels;
 
   @override
-  List<Object?> get props => [...super.props, count, channel];
+  List<Object?> get props => [...super.props, count, channels];
 }
 
 /// Ответ пристава по подаче — «Мои подачи».

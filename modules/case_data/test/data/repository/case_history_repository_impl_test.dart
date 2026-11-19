@@ -199,7 +199,7 @@ void main() {
           id: 'ev-submission',
           at: DateTime.utc(2026, 10, 14, 8),
           count: 5,
-          channel: SubmissionChannel.inPerson,
+          channels: {SubmissionChannel.inPerson},
         ),
         HistoryCaseCreated(id: 'ev-created', at: DateTime.utc(2026, 10, 10, 8)),
       ]);
@@ -271,8 +271,8 @@ void main() {
         expect(turn.digest.status, TurnStatus.unknown);
         expect(turn.clarifications.single.answer, isNull);
         expect(
-          (items.last as HistorySubmission).channel,
-          SubmissionChannel.unknown,
+          (items.last as HistorySubmission).channels,
+          {SubmissionChannel.unknown},
         );
       },
     );
