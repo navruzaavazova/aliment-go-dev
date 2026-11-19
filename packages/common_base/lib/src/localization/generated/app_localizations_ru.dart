@@ -3544,7 +3544,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyDraftNote =>
-      'Когда опишете ситуацию, здесь появятся ходы разбора и версии плана.';
+      'Когда опишете ситуацию, здесь появятся план, подачи и ответы пристава.';
 
   @override
   String historyDateTime(String date, String time) {
@@ -3555,80 +3555,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyCaseCreated => 'Дело создано';
 
   @override
-  String get historyTurnFirst => 'Ситуация описана';
+  String get historyPlanCreated => 'План составлен';
 
   @override
-  String get historyTurnChanged => 'Ситуация изменилась';
-
-  @override
-  String historyTurnClarifications(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count уточнения',
-      many: '$count уточнений',
-      few: '$count уточнения',
-      one: '$count уточнение',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String historyTurnIndex(String dateTime, int index) {
-    return '$dateTime · ход $index';
-  }
-
-  @override
-  String get historyTurnProcessing => 'Идёт разбор';
-
-  @override
-  String get historyTurnNeedInfo => 'Ждёт ответов';
-
-  @override
-  String get historyTurnStop => 'Нужен юрист';
-
-  @override
-  String get historyTurnTimeout => 'Таймаут';
-
-  @override
-  String get historyTurnFailed => 'Ошибка';
-
-  @override
-  String get historyTurnCancelled => 'Отменён';
-
-  @override
-  String historyClarificationsTitle(int count) {
-    return 'Уточнения · $count';
-  }
-
-  @override
-  String get historyAnswerUnknown => 'Не знаю';
-
-  @override
-  String get historyAnswerWithheld => 'Указано';
-
-  @override
-  String get historyAnswerUnavailable => '—';
-
-  @override
-  String historyAnswerPeriod(String label, int from, int to) {
-    return '$label, $from–$to';
-  }
-
-  @override
-  String historyAnswerPeriodOpen(String label, int from) {
-    return '$label, с $from по сегодня';
-  }
-
-  @override
-  String historyAssumptionNote(int version) {
-    return '«Не знаю» стало допущением в версии $version.';
-  }
-
-  @override
-  String historyPlanTitle(int version) {
-    return 'План · версия $version';
-  }
+  String get historyPlanUpdated => 'План обновлён';
 
   @override
   String historyPlanSteps(int count) {
@@ -3662,17 +3592,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get historyPlanCurrent => 'Текущая';
-
-  @override
   String historySubmissionTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Подано $count документа',
-      many: 'Подано $count документов',
-      few: 'Подано $count документа',
-      one: 'Подан $count документ',
+      other: 'Поданы документы ($count шт.)',
+      one: 'Подан 1 документ',
     );
     return '$_temp0';
   }
@@ -3684,20 +3609,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historySubmissionPost => 'Почтой';
 
   @override
+  String get historySubmissionBoth => 'Лично и почтой';
+
+  @override
   String historyResponseTitle(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'refusal': 'отказ',
-      'formal_reply': 'отписка',
-      'certificate': 'справка',
-      'notice': 'уведомление',
-      'fulfilled': 'выполнено',
-      'other': 'ответ',
+      'refusal': 'Получен отказ пристава',
+      'formal_reply': 'Получена отписка пристава',
+      'certificate': 'Получена справка от пристава',
+      'notice': 'Получено уведомление от пристава',
+      'fulfilled': 'Пристав выполнил требование',
+      'other': 'Получен ответ пристава',
     });
-    return 'Ответ пристава: $_temp0';
+    return '$_temp0';
   }
 
   @override
-  String get historyResponseUnknown => 'Ответ пристава';
+  String get historyResponseUnknown => 'Получен ответ пристава';
 
   @override
   String historyResponseAppeal(String date) {
@@ -3730,9 +3658,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyMoreFailed => 'Не удалось загрузить ещё';
 
   @override
-  String planArchiveTitle(int version) {
-    return 'План · версия $version';
-  }
+  String get planArchiveTitle => 'Прежний план';
 
   @override
   String planArchiveSubtitle(String date) {
@@ -3740,13 +3666,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String planArchiveBanner(String date, int current) {
-    return 'Это прежняя версия от $date. Сейчас действует версия $current.';
+  String planArchiveBanner(String date) {
+    return 'Это прежний план от $date. Сейчас действует обновлённый.';
   }
 
   @override
   String planArchiveBannerNoCurrent(String date) {
-    return 'Это прежняя версия от $date.';
+    return 'Это прежний план от $date.';
   }
 
   @override

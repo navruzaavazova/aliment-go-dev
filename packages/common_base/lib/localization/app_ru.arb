@@ -4456,13 +4456,13 @@
   "@historyTitle": {
     "description": "S10 (AG-0033): заголовок шапки, подзаголовок — название дела. SPEC AG-0033 §2."
   },
-  "historyDraftNote": "Когда опишете ситуацию, здесь появятся ходы разбора и версии плана.",
+  "historyDraftNote": "Когда опишете ситуацию, здесь появятся план, подачи и ответы пристава.",
   "@historyDraftNote": {
-    "description": "S10 (AG-0033): подпись под лентой, пока ходов разбора не было. SPEC AG-0033 §4."
+    "description": "S10 (AG-0033, AG-0046): подпись под лентой, пока ходов разбора не было. «Наш текст» — на согласование клиенту, ⏳ Q81. SPEC AG-0046 §3."
   },
   "historyDateTime": "{date}, {time}",
   "@historyDateTime": {
-    "description": "S10 (AG-0033): дата и время события — подпись «Дело создано» и раскрытого хода: «14 сентября, 19:05».",
+    "description": "S10 (AG-0033): дата и время события — подпись «Дело создано»: «14 сентября, 19:05».",
     "placeholders": {
       "date": {
         "type": "String"
@@ -4476,124 +4476,13 @@
   "@historyCaseCreated": {
     "description": "S10 (AG-0033): событие создания дела. SPEC AG-0033 §2."
   },
-  "historyTurnFirst": "Ситуация описана",
-  "@historyTurnFirst": {
-    "description": "S10 (AG-0033): ход — первый разбор дела. SPEC AG-0033 §2."
+  "historyPlanCreated": "План составлен",
+  "@historyPlanCreated": {
+    "description": "S10 (AG-0046, D79): первая версия плана (`version = 1`). «Наш текст» — на согласование клиенту, ⏳ Q81. SPEC AG-0046 §2, §5."
   },
-  "historyTurnChanged": "Ситуация изменилась",
-  "@historyTurnChanged": {
-    "description": "S10 (AG-0033): ход — следующий разбор. SPEC AG-0033 §2."
-  },
-  "historyTurnClarifications": "{count, plural, one{{count} уточнение} few{{count} уточнения} many{{count} уточнений} other{{count} уточнения}}",
-  "@historyTurnClarifications": {
-    "description": "S10 (AG-0033): подпись хода — сколько вопросов S7 отвечено.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "historyTurnIndex": "{dateTime} · ход {index}",
-  "@historyTurnIndex": {
-    "description": "S10 (AG-0033): подпись раскрытого хода — «18 сентября, 14:20 · ход 2».",
-    "placeholders": {
-      "dateTime": {
-        "type": "String"
-      },
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "historyTurnProcessing": "Идёт разбор",
-  "@historyTurnProcessing": {
-    "description": "S10 (AG-0033): исход хода `processing` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
-  },
-  "historyTurnNeedInfo": "Ждёт ответов",
-  "@historyTurnNeedInfo": {
-    "description": "S10 (AG-0033): исход хода `need_info` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
-  },
-  "historyTurnStop": "Нужен юрист",
-  "@historyTurnStop": {
-    "description": "S10 (AG-0033): исход хода `stop` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
-  },
-  "historyTurnTimeout": "Таймаут",
-  "@historyTurnTimeout": {
-    "description": "S10 (AG-0033): исход хода `failed · timeout` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
-  },
-  "historyTurnFailed": "Ошибка",
-  "@historyTurnFailed": {
-    "description": "S10 (AG-0033): исход хода `failed` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
-  },
-  "historyTurnCancelled": "Отменён",
-  "@historyTurnCancelled": {
-    "description": "S10 (AG-0033): исход хода `cancelled` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130."
-  },
-  "historyClarificationsTitle": "Уточнения · {count}",
-  "@historyClarificationsTitle": {
-    "description": "S10 (AG-0033): заголовок уточнений раскрытого хода — капс поднимает виджет. SPEC AG-0033 §2.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "historyAnswerUnknown": "Не знаю",
-  "@historyAnswerUnknown": {
-    "description": "S10 (AG-0033): ответ «Не знаю» в уточнениях."
-  },
-  "historyAnswerWithheld": "Указано",
-  "@historyAnswerWithheld": {
-    "description": "S10 (AG-0033): ответ `fields` (работодатель) — значение с ПДн сервер не отдаёт (D66). Черновик, ⏳ Д-127."
-  },
-  "historyAnswerUnavailable": "—",
-  "@historyAnswerUnavailable": {
-    "description": "S10 (AG-0033): ответ формы, которой клиент не показывает (число, дата, период). Черновик, ⏳ Д-127."
-  },
-  "historyAnswerPeriod": "{label}, {from}–{to}",
-  "@historyAnswerPeriod": {
-    "description": "S10 (AG-0033): ответ «Да» с периодом годами (D66). Черновик, ⏳ Д-127.",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "historyAnswerPeriodOpen": "{label}, с {from} по сегодня",
-  "@historyAnswerPeriodOpen": {
-    "description": "S10 (AG-0033): ответ «Да» с периодом «по сегодня» (D67). Черновик, ⏳ Д-127.",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "from": {
-        "type": "int"
-      }
-    }
-  },
-  "historyAssumptionNote": "«Не знаю» стало допущением в версии {version}.",
-  "@historyAssumptionNote": {
-    "description": "S10 (AG-0033): строка под уточнениями, если ответ «Не знаю» и разбор дал план. SPEC AG-0033 §2.",
-    "placeholders": {
-      "version": {
-        "type": "int"
-      }
-    }
-  },
-  "historyPlanTitle": "План · версия {version}",
-  "@historyPlanTitle": {
-    "description": "S10 (AG-0033): событие версии плана. SPEC AG-0033 §2.",
-    "placeholders": {
-      "version": {
-        "type": "int"
-      }
-    }
+  "historyPlanUpdated": "План обновлён",
+  "@historyPlanUpdated": {
+    "description": "S10 (AG-0046, D79): следующая версия плана (`version > 1`). «Наш текст» — на согласование клиенту, ⏳ Q81. SPEC AG-0046 §2, §5."
   },
   "historyPlanSteps": "{count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
   "@historyPlanSteps": {
@@ -4625,13 +4514,9 @@
       }
     }
   },
-  "historyPlanCurrent": "Текущая",
-  "@historyPlanCurrent": {
-    "description": "S10 (AG-0033): пилюля текущей версии плана — капс поднимает пилюля. SPEC AG-0033 §2."
-  },
-  "historySubmissionTitle": "{count, plural, one{Подан {count} документ} few{Подано {count} документа} many{Подано {count} документов} other{Подано {count} документа}}",
+  "historySubmissionTitle": "{count, plural, =1{Подан 1 документ} other{Поданы документы ({count} шт.)}}",
   "@historySubmissionTitle": {
-    "description": "S10 (AG-0033): событие подачи. SPEC AG-0033 §2.",
+    "description": "S10 (AG-0033, AG-0046): подачи дня одной строкой — сумма по каналам. «Поданы документы (N шт.)» — текст клиента; «Подан 1 документ» — «наш текст», ⏳ Q81. SPEC AG-0046 §2, §5.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -4640,24 +4525,28 @@
   },
   "historySubmissionInPerson": "Лично",
   "@historySubmissionInPerson": {
-    "description": "S10 (AG-0033): канал подачи в подписи события."
+    "description": "S10 (AG-0033, AG-0046): подпись подач дня — только лично."
   },
   "historySubmissionPost": "Почтой",
   "@historySubmissionPost": {
-    "description": "S10 (AG-0033): канал подачи в подписи события."
+    "description": "S10 (AG-0033, AG-0046): подпись подач дня — только почтой."
   },
-  "historyResponseTitle": "Ответ пристава: {kind, select, refusal{отказ} formal_reply{отписка} certificate{справка} notice{уведомление} fulfilled{выполнено} other{ответ}}",
+  "historySubmissionBoth": "Лично и почтой",
+  "@historySubmissionBoth": {
+    "description": "S10 (AG-0046, D79): подпись подач дня, если были оба канала. «Наш текст» — на согласование клиенту, ⏳ Q81. SPEC AG-0046 §2."
+  },
+  "historyResponseTitle": "{kind, select, refusal{Получен отказ пристава} formal_reply{Получена отписка пристава} certificate{Получена справка от пристава} notice{Получено уведомление от пристава} fulfilled{Пристав выполнил требование} other{Получен ответ пристава}}",
   "@historyResponseTitle": {
-    "description": "S10 (AG-0033): событие ответа пристава по виду ответа. SPEC AG-0033 §2.",
+    "description": "S10 (AG-0033, AG-0046): событие ответа пристава по виду ответа. «Получен отказ пристава» — текст клиента, остальные — «наш текст», ⏳ Q81. SPEC AG-0046 §2, §5.",
     "placeholders": {
       "kind": {
         "type": "String"
       }
     }
   },
-  "historyResponseUnknown": "Ответ пристава",
+  "historyResponseUnknown": "Получен ответ пристава",
   "@historyResponseUnknown": {
-    "description": "S10 (AG-0033): событие ответа незнакомого вида."
+    "description": "S10 (AG-0033, AG-0046): событие ответа незнакомого вида. «Наш текст», ⏳ Q81. SPEC AG-0046 §5."
   },
   "historyResponseAppeal": "жалобу — до {date}",
   "@historyResponseAppeal": {
@@ -4700,14 +4589,9 @@
   "@historyMoreFailed": {
     "description": "S10 (AG-0033): следующая страница не догрузилась — в конце ленты, рядом «Повторить». Черновик, ⏳ Д-128."
   },
-  "planArchiveTitle": "План · версия {version}",
+  "planArchiveTitle": "Прежний план",
   "@planArchiveTitle": {
-    "description": "S8 в архиве (AG-0033, D72): заголовок шапки. SPEC AG-0033 §3.",
-    "placeholders": {
-      "version": {
-        "type": "int"
-      }
-    }
+    "description": "S8 в архиве (AG-0033, AG-0046, D79): заголовок шапки, без номера версии. «Наш текст», ⏳ Q81. SPEC AG-0046 §4."
   },
   "planArchiveSubtitle": "{date} · архив",
   "@planArchiveSubtitle": {
@@ -4718,21 +4602,18 @@
       }
     }
   },
-  "planArchiveBanner": "Это прежняя версия от {date}. Сейчас действует версия {current}.",
+  "planArchiveBanner": "Это прежний план от {date}. Сейчас действует обновлённый.",
   "@planArchiveBanner": {
-    "description": "S8 в архиве (AG-0033, D72): баннер `info` `history`. SPEC AG-0033 §4.",
+    "description": "S8 в архиве (AG-0033, AG-0046, D79): плашка `info` `history`, текущая версия есть в журнале — с «Открыть». «Наш текст», ⏳ Q81. SPEC AG-0046 §4.",
     "placeholders": {
       "date": {
         "type": "String"
-      },
-      "current": {
-        "type": "int"
       }
     }
   },
-  "planArchiveBannerNoCurrent": "Это прежняя версия от {date}.",
+  "planArchiveBannerNoCurrent": "Это прежний план от {date}.",
   "@planArchiveBannerNoCurrent": {
-    "description": "S8 в архиве (AG-0033, D72): баннер, когда текущей версии нет в журнале S10. Черновик — в SPEC нет, ⏳ Д-128.",
+    "description": "S8 в архиве (AG-0033, AG-0046, D79): плашка, когда текущей версии нет в журнале S10 — без «Открыть». «Наш текст», ⏳ Q81. SPEC AG-0046 §4.",
     "placeholders": {
       "date": {
         "type": "String"
