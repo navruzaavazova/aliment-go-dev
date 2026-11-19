@@ -16,6 +16,10 @@ import 'package:alimony_core/models/submission.dart';
 ///   если ответ — отказ;
 /// - `from: writ_received` — от `enforcement.writ_received_at`, подача
 ///   не нужна: срок возбуждения производства (AG-0034, D73);
+/// - `from: last_reply` — от даты последнего ответа пристава `lastReplyAt`
+///   (q22_3, срок административного иска, AG-0047, D83): ветку
+///   `facts.blocks` ядро не разбирает, дату достаёт вызывающий из сырых
+///   фактов. Нет даты («бездействие», не ответили) — срока нет;
 /// - дата отсчёта — день 0; `working_days` — N-й рабочий день после неё,
 ///   `calendar_days` — N суток.
 ///
@@ -26,10 +30,12 @@ class DeadlineResolver {
 
   final WorkingDayCalendar _calendar;
 
-  DateTime? resolve(Deadline deadline, Facts facts) {
-    final start = deadline.from == DeadlineFrom.writReceived
-        ? facts.enforcement?.writReceivedAt
-        : _submissionStart(deadline, facts);
+  DateTime? resolve(Deadline deadline, Facts facts, {DateTime? lastReplyAt}) {
+    final start = switch (deadline.from) {
+      DeadlineFrom.writReceived => facts.enforcement?.writReceivedAt,
+      DeadlineFrom.lastReply => lastReplyAt,
+      _ => _submissionStart(deadline, facts),
+    };
     if (start == null) return null;
 
     return _due(deadline, start);
@@ -72,6 +78,8 @@ class DeadlineResolver {
           submission.response == SubmissionResponse.refusal
               ? submission.responseAt
               : null,
-        DeadlineFrom.writReceived || DeadlineFrom.unknown => null,
+        DeadlineFrom.writReceived ||
+        DeadlineFrom.lastReply ||
+        DeadlineFrom.unknown => null,
       };
 }

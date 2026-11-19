@@ -23,6 +23,11 @@ PlanStep _$PlanStepFromJson(Map<String, dynamic> json) => PlanStep(
   documents:
       (json['documents'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
+  overdueDocuments:
+      (json['overdue_documents'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
   condition: json['condition'] == null
       ? null
       : StepCondition.fromJson(json['condition'] as Map<String, dynamic>),
@@ -63,6 +68,7 @@ Map<String, dynamic> _$PlanStepToJson(PlanStep instance) => <String, dynamic>{
   'title': instance.title,
   'body': instance.body,
   'documents': instance.documents,
+  'overdue_documents': instance.overdueDocuments,
   'condition': instance.condition?.toJson(),
   'deadline': instance.deadline?.toJson(),
   'howto_id': instance.howtoId,
@@ -98,5 +104,6 @@ const _$StepLinkEnumMap = {
   StepLink.rosstatSalaries: 'rosstat_salaries',
   StepLink.penaltyCalc: 'penalty_calc',
   StepLink.fsspWantedSearch: 'fssp_wanted_search',
+  StepLink.adminClaimGuide: 'admin_claim_guide',
   StepLink.unknown: 'unknown',
 };

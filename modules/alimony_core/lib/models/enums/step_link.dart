@@ -35,6 +35,12 @@ enum StepLink {
   @JsonValue('fssp_wanted_search')
   fsspWantedSearch,
 
+  /// PDF клиента «инструкция по иску» (правило 4 «Административного иска»,
+  /// К-6, AG-0047, D83): не сайт, а строка файла в шаге (`GuideFileRow`),
+  /// файл — `GET /api/v1/guides/admin_claim`.
+  @JsonValue('admin_claim_guide')
+  adminClaimGuide,
+
   /// Значение, которого нет в контракте этой версии: ссылка не показывается
   /// (D15).
   unknown;
@@ -53,6 +59,7 @@ enum StepLink {
     'rosstat_salaries' => rosstatSalaries,
     'penalty_calc' => penaltyCalc,
     'fssp_wanted_search' => fsspWantedSearch,
+    'admin_claim_guide' => adminClaimGuide,
     _ => unknown,
   };
 }

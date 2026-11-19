@@ -13,8 +13,9 @@ part 'plan_step.g.dart';
 /// Шаг плана (`Plan.steps[]`) — карточка шага на S8.
 ///
 /// Поля спецблоков (D74) — [blockId], [warnings], [checklistId], [links],
-/// [goToBlock], [alternatives] — и инструкция клиента [howtoId] (D82)
-/// необязательные: у старых версий плана их нет, шаг разбирается без них.
+/// [goToBlock], [alternatives], — инструкция клиента [howtoId] (D82)
+/// и документы при прошедшем сроке [overdueDocuments] (D83) необязательные:
+/// у старых версий плана их нет, шаг разбирается без них.
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class PlanStep extends Equatable {
   const PlanStep({
@@ -24,6 +25,7 @@ class PlanStep extends Equatable {
     required this.title,
     required this.body,
     this.documents = const [],
+    this.overdueDocuments = const [],
     this.condition,
     this.deadline,
     this.howtoId,
@@ -54,6 +56,11 @@ class PlanStep extends Equatable {
 
   /// Id документов каталога, которые подаются на этом шаге.
   final List<String> documents;
+
+  /// Документы, которые S8 показывает только при прошедшем сроке шага —
+  /// ходатайство о восстановлении срока у иска (AG-0047, D83). Подаются
+  /// вместе с [documents]; срок не прошёл или не посчитан — их нет.
+  final List<String> overdueDocuments;
 
   final StepCondition? condition;
   final Deadline? deadline;
@@ -93,6 +100,7 @@ class PlanStep extends Equatable {
     title,
     body,
     documents,
+    overdueDocuments,
     condition,
     deadline,
     howtoId,

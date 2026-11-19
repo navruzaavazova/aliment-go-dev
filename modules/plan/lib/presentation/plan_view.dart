@@ -1052,7 +1052,8 @@ class _Step extends StatelessWidget {
         StepLink.rosstatSalaries => locale.planLinkRosstatSalaries,
         StepLink.penaltyCalc => locale.planLinkPenaltyCalc,
         StepLink.fsspWantedSearch => locale.planLinkFsspWantedSearch,
-        StepLink.unknown => null,
+        // PDF иска — не «Открыть сайт», а строка `GuideFileRow` (D83).
+        StepLink.adminClaimGuide || StepLink.unknown => null,
       };
 
   /// Срок под телом шага: дата, если посчиталась, иначе относительный.
@@ -1083,7 +1084,7 @@ class _Step extends StatelessWidget {
       DeadlineFrom.delivery => locale.planDeadlineFromDelivery(amount),
       DeadlineFrom.refusal => locale.planDeadlineFromRefusal(amount),
       DeadlineFrom.writReceived => locale.planDeadlineFromWritReceived(amount),
-      DeadlineFrom.unknown => amount,
+      DeadlineFrom.lastReply || DeadlineFrom.unknown => amount,
     };
   }
 }
