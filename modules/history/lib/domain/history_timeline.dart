@@ -40,6 +40,26 @@ abstract final class HistoryTimeline {
     ]);
   }
 
+  /// Догрузка: [page] — следующая страница после [loaded]. Событие с тем же
+  /// `id` уже есть — остаётся одно, с более поздним `at`: склейка
+  /// `document_prepared` на бэкенде поднимает `at`, и событие приходит
+  /// повторно на другой странице (D80). Пропуск события, ушедшего наверх, —
+  /// вопрос курсора бэкенду (⏳ Q69), здесь не чинится.
+  static List<CaseHistoryItem> append(
+    List<CaseHistoryItem> loaded,
+    List<CaseHistoryItem> page,
+  ) {
+    final byId = <String, CaseHistoryItem>{
+      for (final item in loaded) item.id: item,
+    };
+    for (final item in page) {
+      final known = byId[item.id];
+      if (known == null || item.at.isAfter(known.at)) byId[item.id] = item;
+    }
+
+    return List.unmodifiable(byId.values);
+  }
+
   static HistorySubmission _merge(
     HistorySubmission latest,
     HistorySubmission other,

@@ -142,6 +142,38 @@ void main() {
       await bloc.close();
     });
 
+    test('событие пришло повторно — в ленте одно, с поздним at', () async {
+      final later = HistoryDocumentsPrepared(
+        id: HistoryFixture.preparedOne.id,
+        at: HistoryFixture.preparedOne.at.add(const Duration(hours: 3)),
+        templateIds: HistoryFixture.preparedOne.templateIds,
+      );
+      when(() => load(any())).thenAnswer((invocation) async {
+        final params =
+            invocation.positionalArguments.single as LoadCaseHistoryParams;
+
+        return Result.success(
+          params.cursor == null
+              ? HistoryFixture.chunk(
+                  HistoryFixture.firstPage,
+                  nextCursor: 'page2',
+                )
+              : HistoryFixture.chunk([later, ...HistoryFixture.secondPage]),
+        );
+      });
+      final bloc = build()..add(const CaseHistoryRequested());
+      await pumpEventQueue();
+
+      bloc.add(const CaseHistoryMoreRequested());
+      await pumpEventQueue();
+
+      expect(
+        bloc.state.items.where((item) => item.id == later.id).single,
+        same(later),
+      );
+      await bloc.close();
+    });
+
     test('без курсора запроса нет', () async {
       final bloc = await loaded();
       bloc.add(const CaseHistoryMoreRequested());

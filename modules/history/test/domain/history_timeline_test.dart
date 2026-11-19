@@ -139,6 +139,60 @@ void main() {
     });
   });
 
+  group('HistoryTimeline.append (D80, ⏳ Q69)', () {
+    HistoryDocumentsPrepared prepared(Duration shift) =>
+        HistoryDocumentsPrepared(
+          id: HistoryFixture.preparedOne.id,
+          at: HistoryFixture.preparedOne.at.add(shift),
+          templateIds: HistoryFixture.preparedOne.templateIds,
+        );
+
+    test('разные id — страница дописывается как есть', () {
+      expect(
+        HistoryTimeline.append(
+          HistoryFixture.firstPage,
+          HistoryFixture.secondPage,
+        ),
+        [...HistoryFixture.firstPage, ...HistoryFixture.secondPage],
+      );
+    });
+
+    test('дубль на следующей странице — одна строка, с поздним at', () {
+      final later = prepared(const Duration(hours: 3));
+
+      final items = HistoryTimeline.append(HistoryFixture.firstPage, [
+        later,
+        ...HistoryFixture.secondPage,
+      ]);
+
+      expect(items.where((item) => item.id == later.id).single, same(later));
+      expect(
+        items,
+        hasLength(
+          HistoryFixture.firstPage.length + HistoryFixture.secondPage.length,
+        ),
+      );
+      final rows = HistoryTimeline.days(items).expand((day) => day.items);
+      expect(rows.where((item) => item.id == later.id).single, same(later));
+    });
+
+    test('дубль с прежним или ранним at — остаётся загруженное', () {
+      for (final shift in [Duration.zero, const Duration(hours: -3)]) {
+        final items = HistoryTimeline.append(HistoryFixture.firstPage, [
+          prepared(shift),
+        ]);
+
+        expect(items, HistoryFixture.firstPage);
+        expect(
+          items
+              .where((item) => item.id == HistoryFixture.preparedOne.id)
+              .single,
+          same(HistoryFixture.preparedOne),
+        );
+      }
+    });
+  });
+
   group('HistoryTimeline.currentPlan', () {
     test('текущая версия — с номером и ходом', () {
       final current = HistoryTimeline.currentPlan(HistoryFixture.firstPage);

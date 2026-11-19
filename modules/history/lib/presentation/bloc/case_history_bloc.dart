@@ -21,7 +21,8 @@ part 'case_history_state.dart';
 ///   `5xx` — ошибка с «Повторить», `404` — «Дело не найдено». Кэша нет
 ///   (followups §26).
 /// - Следующая — когда конец ленты на экране; не догрузилась — «Повторить»
-///   в конце, показанное остаётся.
+///   в конце, показанное остаётся. Повтор события по `id` — одно, с более
+///   поздним `at` ([HistoryTimeline.append]).
 /// - Версия плана — S8 (текущая) или S8 в архиве; подачи и ответ — «Мои
 ///   подачи». «Дело создано» — без перехода. Ходов в ленте нет.
 /// - Подготовленный документ (AG-0046, D80): один — S9 по месту в текущем
@@ -195,7 +196,7 @@ class CaseHistoryBloc extends BaseBloc<CaseHistoryEvent, CaseHistoryState>
     result.fold(
       onSuccess: (chunk) => emit(
         state.copyWith(
-          items: List.unmodifiable([...state.items, ...chunk.page.items]),
+          items: HistoryTimeline.append(state.items, chunk.page.items),
           catalog: chunk.catalog,
           nextCursor: () => chunk.page.nextCursor,
           more: CaseHistoryMore.idle,
