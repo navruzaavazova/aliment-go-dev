@@ -28,6 +28,10 @@ dependencies:
   # Доменные модели — сравнимые объекты.
   equatable: 2.1.0
 
+  # Каталог поддержки приложения — справочные файлы клиента (AG-0047).
+  # Пин — как в common_base.
+  path_provider: 2.1.6
+
   # Аннотации DTO; сами toJson/fromJson генерирует json_serializable.
   json_annotation: 4.12.0
 
