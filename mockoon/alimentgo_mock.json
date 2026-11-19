@@ -2392,7 +2392,7 @@
     {
       "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20a001",
       "type": "http",
-      "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress, «invalid» — 422. Сценарии S6 (AG-0013) выбираются словом в `message`: need_info, stop, failed, slow, gone, race; без слова — mock-ready. turn_id сценария ведёт на свой роут GET ниже. Ход с answers (AG-0014): ответы на раунд 1 — mock-need-info-2, на раунд 2 — «Ход принят» (mock-ready). Группа 2 (AG-0027, D66): «group2» в message — mock-need-info-g2 (поля, раскрытие, «Ничего из этого»), ответы на него — mock-need-info-g2-2 (вид пенсии, аренда, имущество в другом регионе), ответы на раунд 2 — mock-ready. AG-0031: case_id «race-409» — 409 case_archived (Д-112). AG-0036 (D74): ход блока по block_id — koap_5_35_1 (Э2; с answers: [] — need_info с block_id), uk_157 (Э2), arrest_sale (Э3), debt_calc, admin_claim, search (AG-0042: по ответам — q4_1 = yes → mock-block-search-wanted, q4_2 не no → mock-block-search-hiding, иначе закрыт), остальные — шаг-заглушка, вне банка — 422; message «no_action» — «Действий не требуется». AG-0042, часть 2: koap_5_35_1 — на blk-koap с answers: [] → need_info q17_1 (D76), q17_1 = yes → mock-block-koap-works-reply (версия 2), no → mock-block-koap-no-works (версия 2); debt_calc — q13_3 = no → mock-block-debt-calc-no-move; uk_157 — q16_6 = yes и q16_2 = yes → cycle, q16_6 = yes и q16_2 = no → restart, q16_5 принудительные или исправительные → control; arrest_sale — на blk-arrest с answers: [] → need_info q12_5, q12_5 = no → mock-block-arrest-reply, yes → mock-block-arrest-agreed. AG-0042, часть 3 (D81): koap_5_35_1 — q17_1 = unknown или null → mock-block-koap-works-unknown (рекомендация, версия 2, Q78); arrest_sale — вход на этапе торгов без трёх заявлений (Q79): q12_3 = first_running → mock-block-arrest-auction, first_failed → mock-block-arrest-first-failed, repeat_running → mock-block-arrest-repeat, repeat_failed и q12_4.status = yes → mock-block-arrest-consent, no → mock-block-arrest-keep-notice; repeat_failed с q12_4 = «Не знаю» — прежний исход (⏳ Q82).",
+      "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress, «invalid» — 422. Сценарии S6 (AG-0013) выбираются словом в `message`: need_info, stop, failed, slow, gone, race; без слова — mock-ready. turn_id сценария ведёт на свой роут GET ниже. Ход с answers (AG-0014): ответы на раунд 1 — mock-need-info-2, на раунд 2 — «Ход принят» (mock-ready). Группа 2 (AG-0027, D66): «group2» в message — mock-need-info-g2 (поля, раскрытие, «Ничего из этого»), ответы на него — mock-need-info-g2-2 (вид пенсии, аренда, имущество в другом регионе), ответы на раунд 2 — mock-ready. AG-0031: case_id «race-409» — 409 case_archived (Д-112). AG-0036 (D74): ход блока по block_id — koap_5_35_1 (Э2; с answers: [] — need_info с block_id), uk_157 (Э2), arrest_sale (Э3), debt_calc, admin_claim, search (AG-0042: по ответам — q4_1 = yes → mock-block-search-wanted, q4_2 не no → mock-block-search-hiding, иначе закрыт), остальные — шаг-заглушка, вне банка — 422; message «no_action» — «Действий не требуется». AG-0042, часть 2: koap_5_35_1 — на blk-koap с answers: [] → need_info q17_1 (D76), q17_1 = yes → mock-block-koap-works-reply (версия 2), no → mock-block-koap-no-works (версия 2); debt_calc — q13_3 = no → mock-block-debt-calc-no-move; uk_157 — q16_6 = yes и q16_2 = yes → cycle, q16_6 = yes и q16_2 = no → restart, q16_5 принудительные или исправительные → control; arrest_sale — на blk-arrest с answers: [] → need_info q12_5, q12_5 = no → mock-block-arrest-reply, yes → mock-block-arrest-agreed. AG-0042, часть 3 (D81): koap_5_35_1 — q17_1 = unknown → mock-block-koap-works-unknown (рекомендация, версия 2, Q78); arrest_sale — вход на этапе торгов без трёх заявлений (Q79): q12_3 = first_running → mock-block-arrest-auction, first_failed → mock-block-arrest-first-failed, repeat_running → mock-block-arrest-repeat, repeat_failed и q12_4.status = yes → mock-block-arrest-consent, no → mock-block-arrest-keep-notice; repeat_failed и q12_4.status = unknown → mock-block-arrest-notice-unknown — без шагов, сводка и допущение (⏳ Q82).",
       "method": "post",
       "endpoint": "api/v1/cases/:case_id/turns",
       "responses": [
@@ -2591,7 +2591,7 @@
           "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-koap-works-unknown\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
-          "label": "Ход блока (AG-0042, часть 3, Q78): block_id «koap_5_35_1», q17_1 = unknown или null → «Уточните, назначено ли наказание», без перехода в «Контроль», версия 2",
+          "label": "Ход блока (AG-0042, часть 3, Q78): block_id «koap_5_35_1», q17_1 = unknown → «Уточните, назначено ли наказание», без перехода в «Контроль», версия 2",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -2608,9 +2608,9 @@
             {
               "target": "body",
               "modifier": "$.answers[?(@.question_id=='q17_1')].value",
-              "value": "^(unknown|null|)$",
+              "value": "unknown",
               "invert": false,
-              "operator": "regex"
+              "operator": "equals"
             }
           ],
           "rulesOperator": "AND",
@@ -2968,6 +2968,47 @@
           "callbacks": []
         },
         {
+          "uuid": "78304b7e-fcd7-53ef-a1ff-d7067c2e1058",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-arrest-notice-unknown\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока (AG-0042, ревью части 3, Q82): block_id «arrest_sale», q12_3 = repeat_failed, q12_4 = unknown → правила нет: план без шагов, сводка и допущение",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "arrest_sale",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "$.answers[?(@.question_id=='q12_3')].value",
+              "value": "repeat_failed",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "$.answers[?(@.question_id=='q12_4')].value.status",
+              "value": "unknown",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "0c620166-f4ca-5dd2-9fd7-c50e5fa995f3",
           "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-arrest-consent\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
@@ -3156,7 +3197,7 @@
           "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-arrest-reply\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
-          "label": "Ход блока (AG-0039, П8): block_id «arrest_sale», первый ответ — q12_3 (раунд need_info) → Э3 после ответов; этапы торгов — выше (AG-0042, часть 3), сюда — «Не знаю» и repeat_failed с q12_4 = «Не знаю» (Q82)",
+          "label": "Ход блока (AG-0039, П8): block_id «arrest_sale», первый ответ — q12_3 (раунд need_info) → Э3 после ответов; этапы торгов — выше (AG-0042, часть 3), сюда — «Не знаю»",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -11674,7 +11715,7 @@
     {
       "uuid": "8b14fcfd-1103-5b22-9a64-f1d4a9364d2c",
       "type": "http",
-      "documentation": "AG-0042, часть 3 (Q78, ответ 19.11, D81): 5.35.1 — требование выполнено, q17_1 = unknown (или null) → шаг 1 и «Уточните, назначено ли наказание» — рекомендация клиента дословно, без документов и без перехода в «Контроль», версия 2. Ответ «Не знаю» на blk-koap.",
+      "documentation": "AG-0042, часть 3 (Q78, ответ 19.11, D81): 5.35.1 — требование выполнено, q17_1 = unknown → шаг 1 и «Уточните, назначено ли наказание» — рекомендация клиента дословно, без документов и без перехода в «Контроль», версия 2. Ответ «Не знаю» на blk-koap.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id/turns/mock-block-koap-works-unknown",
       "responses": [
@@ -12468,6 +12509,139 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "9d46405a-4946-5b1d-9630-9cae15d8c705",
+      "type": "http",
+      "documentation": "AG-0042, ревью части 3 (Q82, D81): Арест, вход с q12_3 = repeat_failed и q12_4 = unknown → правила нет (⏳ Q82): план без шагов и документов — сводка и допущение («наш текст»), без трёх заявлений правила 2 и без шага этапа. algorithm base, не no_action: S8 рисует обычный план с допущением и «Что ещё можно сделать», «Арест» — не начат (в Plan.blocks его нет).",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-arrest-notice-unknown",
+      "responses": [
+        {
+          "uuid": "a0803b33-7ac3-5c76-acb9-45a1c354d366",
+          "body": "{\n  \"id\": \"mock-block-arrest-notice-unknown\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": [\n      {\n        \"question_id\": \"q12_1\",\n        \"value\": [\n          \"car\"\n        ]\n      },\n      {\n        \"question_id\": \"q12_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q12_3\",\n        \"value\": \"repeat_failed\"\n      },\n      {\n        \"question_id\": \"q12_4\",\n        \"value\": {\n          \"status\": \"unknown\",\n          \"date\": null\n        }\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1 (не для case_id «blk-*»: им сразу ready, AG-0039)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "^blk-",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "f0116285-2130-5181-ad08-52c047fa96b6",
+          "body": "{\n  \"id\": \"mock-block-arrest-notice-unknown\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": [\n      {\n        \"question_id\": \"q12_1\",\n        \"value\": [\n          \"car\"\n        ]\n      },\n      {\n        \"question_id\": \"q12_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q12_3\",\n        \"value\": \"repeat_failed\"\n      },\n      {\n        \"question_id\": \"q12_4\",\n        \"value\": {\n          \"status\": \"unknown\",\n          \"date\": null\n        }\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2 (не для case_id «blk-*»: им сразу ready, AG-0039)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "^blk-",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "1bfb4f41-77ee-5288-b541-b04237918b3b",
+          "body": "{\n  \"id\": \"mock-block-arrest-notice-unknown\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": [\n      {\n        \"question_id\": \"q12_1\",\n        \"value\": [\n          \"car\"\n        ]\n      },\n      {\n        \"question_id\": \"q12_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q12_3\",\n        \"value\": \"repeat_failed\"\n      },\n      {\n        \"question_id\": \"q12_4\",\n        \"value\": {\n          \"status\": \"unknown\",\n          \"date\": null\n        }\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3 (не для case_id «blk-*»: им сразу ready, AG-0039)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "^blk-",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "94a39928-14ce-5b8d-8106-a42f13aa5f36",
+          "body": "{\n  \"id\": \"mock-block-arrest-notice-unknown\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"arrest_sale\",\n    \"answers\": [\n      {\n        \"question_id\": \"q12_1\",\n        \"value\": [\n          \"car\"\n        ]\n      },\n      {\n        \"question_id\": \"q12_2\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q12_3\",\n        \"value\": \"repeat_failed\"\n      },\n      {\n        \"question_id\": \"q12_4\",\n        \"value\": {\n          \"status\": \"unknown\",\n          \"date\": null\n        }\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Повторные торги не состоялись, об уведомлении неизвестно\",\n    \"plan\": {\n      \"id\": \"1c81aad0-e0ad-58fd-b86f-6f4d121f8988\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-arrest-notice-unknown\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Повторные торги не состоялись, а получено ли уведомление пристава об оставлении имущества за собой — неизвестно.\",\n      \"assumptions\": [\n        \"Для ответа «Не знаю» на вопрос об уведомлении пристава правила пока нет — уточняем у юриста.\"\n      ],\n      \"warnings\": [],\n      \"steps\": [],\n      \"documents\": [],\n      \"blocks\": []\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — Арест: об уведомлении неизвестно, без шагов (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -12802,6 +12976,10 @@
     {
       "type": "route",
       "uuid": "525d23d0-046f-5088-a91d-6b5b46b111e5"
+    },
+    {
+      "type": "route",
+      "uuid": "9d46405a-4946-5b1d-9630-9cae15d8c705"
     }
   ],
   "proxyMode": false,
