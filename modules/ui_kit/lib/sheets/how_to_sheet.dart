@@ -5,15 +5,6 @@ import 'package:ui_kit/theme/alg_icons.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
 
-/// Шаг шита инструкции: текст и, под ним, необязательная цитата
-/// (`CopyQuote`).
-class HowToSheetStep {
-  const HowToSheetStep({required this.text, this.quote});
-
-  final String text;
-  final Widget? quote;
-}
-
 /// Содержимое шита пошаговой инструкции клиента (SPEC AG-0047 §3) — тело
 /// `SheetFrame`: шаги с номерами в круге, цитаты под шагами, нейтральная
 /// строка-совет с `mail` и кнопка сайта `primary lg54` внизу.
@@ -161,4 +152,13 @@ class HowToSheet extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Шаг шита инструкции: текст и, под ним, необязательная цитата
+/// (`CopyQuote`).
+class HowToSheetStep {
+  const HowToSheetStep({required this.text, this.quote});
+
+  final String text;
+  final Widget? quote;
 }

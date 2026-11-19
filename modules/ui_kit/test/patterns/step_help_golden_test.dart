@@ -6,8 +6,9 @@ import '../support/pump_kit.dart';
 
 void main() {
   group('Справка в шаге AG-0047 — снимки, светлая тема (D48)', () {
-    testWidgets('инструкция, HowToRow, CopyQuote, HowToSheet, юрист, SiteRow, '
-        'AlertCard neutral, порядок слотов', (tester) async {
+    testWidgets('инструкция, шит, цитата, юрист, SiteRow, AlertCard neutral', (
+      tester,
+    ) async {
       await pumpKit(
         tester,
         const SingleChildScrollView(child: StepHelpSection()),

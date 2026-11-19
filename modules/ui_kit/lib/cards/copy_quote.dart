@@ -40,7 +40,11 @@ class CopyQuote extends StatefulWidget {
 }
 
 class _CopyQuoteState extends State<CopyQuote> {
-  static const EdgeInsets _padding = EdgeInsets.fromLTRB(14, 12, 14, 0);
+  static const EdgeInsets _padding = EdgeInsets.only(
+    left: 14,
+    top: 12,
+    right: 14,
+  );
   static const double _radius = 14;
   static const double _iconSize = 18;
   static const double _gap = 6;

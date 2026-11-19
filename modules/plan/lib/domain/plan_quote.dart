@@ -19,9 +19,10 @@ abstract final class PlanQuote {
   static PlanQuoteText fill(String template, Facts facts) {
     final json = facts.toJson();
     final filled = template.replaceAllMapped(_placeholder, (match) {
-      final value = _valueAt(json, match.group(1)!.trim());
+      final path = match.group(1) ?? '';
+      final fallback = match.group(2) ?? '';
 
-      return value ?? match.group(2)!;
+      return _valueAt(json, path.trim()) ?? fallback;
     });
     final copy = _stripGuillemets(filled.trim());
 

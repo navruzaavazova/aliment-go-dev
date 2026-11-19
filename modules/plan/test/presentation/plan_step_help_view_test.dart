@@ -1,5 +1,4 @@
 import 'package:alimony_core/alimony_core.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
@@ -99,8 +98,9 @@ void main() {
     expect(find.text('Рекомендуем вести дело с юристом.'), findsOneWidget);
   });
 
-  testWidgets('кнопка-инструкция → шит; «Скопировать» — буфер без ёлочек, '
-      'тост, «Скопировано» на 2 с', (tester) async {
+  testWidgets('шит инструкции: «Скопировать» — буфер без ёлочек и тост', (
+    tester,
+  ) async {
     final clipboard = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,

@@ -230,8 +230,7 @@ void main() {
     await expectGolden('archive');
   });
 
-  testWidgets('S8 — справка клиента в шаге: инструкция, шит, SiteRow, '
-      'плашки банка (AG-0047)', (tester) async {
+  testWidgets('S8 — справка клиента в шаге (AG-0047)', (tester) async {
     harness.whenOutcome(
       PlanHarness.ready(PlanFixture.withStepHelp(), bank: PlanFixture.helpBank),
     );
