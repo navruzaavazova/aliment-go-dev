@@ -379,15 +379,7 @@ abstract final class PlanGrouping {
           _document(item, plan, facts, isArchive: isArchive),
     ];
     final documents = documentsOf(step.documents);
-    final instruction = PlanBlocks.instructionOf(step, bank);
-    final links = <StepLink>{
-      for (final link in step.links)
-        if (link != StepLink.unknown) link,
-      if (instruction != null && !instruction.isSheet)
-        if (StepLink.fromId(instruction.link) case final link?
-            when link != StepLink.unknown)
-          link,
-    }.toList();
+    final help = _help(step, bank, facts);
     // Все документы шага поданы — звать «ПОДАТЬ ДО» больше не к чему:
     // бейджа нет, срок — тихой строкой «до {дата}» (ревью AG-0038).
     final isSubmitted =
@@ -435,19 +427,12 @@ abstract final class PlanGrouping {
       submitHints: submitHints,
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
-      notes: [
-        for (final warning in step.warnings)
-          _note(warning, PlanBlocks.noteOf(warning.code, step, bank)),
-      ],
+      notes: help.notes,
       checklist: PlanBlocks.checklistOf(step, bank),
-      links: links,
-      linkRows: links.any(linksWithCondition.contains),
-      instruction: instruction == null || instruction.isSheet
-          ? null
-          : instruction.text,
-      howTo: instruction != null && instruction.isSheet
-          ? _howTo(instruction, facts)
-          : null,
+      links: help.links,
+      linkRows: help.links.any(linksWithCondition.contains),
+      instruction: help.instruction,
+      howTo: help.howTo,
       alternatives: [
         for (final alternative in step.alternatives)
           PlanAlternativeItem(
@@ -533,10 +518,46 @@ abstract final class PlanGrouping {
     _ => PlanStepNoteKind.other,
   };
 
+  /// Справка клиента в шаге по id из банка (D82): инструкция плашкой или
+  /// шитом, сайты шага с сайтом инструкции-плашки, плашки по кодам.
+  static ({
+    String? instruction,
+    PlanHowToItem? howTo,
+    List<StepLink> links,
+    List<PlanStepNote> notes,
+  })
+  _help(PlanStep step, QuestionBank? bank, Facts facts) {
+    final instruction = PlanBlocks.instructionOf(step, bank);
+    final isSheet = instruction?.isSheet ?? false;
+
+    return (
+      instruction: isSheet ? null : instruction?.text,
+      howTo: isSheet && instruction != null
+          ? _howTo(instruction, facts)
+          : null,
+      links: <StepLink>{
+        for (final link in step.links)
+          if (link != StepLink.unknown) link,
+        if (instruction != null && !isSheet)
+          if (StepLink.fromId(instruction.link) case final link?
+              when link != StepLink.unknown)
+            link,
+      }.toList(),
+      notes: [
+        for (final warning in step.warnings)
+          ?_note(warning, PlanBlocks.noteOf(warning.code, step, bank)),
+      ],
+    );
+  }
+
   /// Плашка шага: код из банка — заголовок, текст и тон клиента; иначе —
-  /// вид по коду и текст модели (D74, D82).
-  static PlanStepNote _note(PlanWarning warning, BlockNote? fixed) {
+  /// вид по коду и текст модели (D74, D82). Кода в банке нет (банк старый
+  /// или не загрузился), а текст модели пустой (по [ФОРМАТ] у кодов банка
+  /// он `""`) — плашки нет, пустую не рисуем (ревью AG-0047).
+  static PlanStepNote? _note(PlanWarning warning, BlockNote? fixed) {
     if (fixed == null) {
+      if (warning.text.trim().isEmpty) return null;
+
       return PlanStepNote(kind: _noteKind(warning.code), text: warning.text);
     }
 

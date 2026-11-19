@@ -97,9 +97,18 @@ void main() {
 
     expect(stepAt(data, 1).instruction, isNull);
     expect(stepAt(data, 2).howTo, isNull);
-    expect(stepAt(data, 3).notes.single.kind, PlanStepNoteKind.other);
-    expect(stepAt(data, 3).notes.single.text, isEmpty);
-    expect(stepAt(data, 4).notes.last.text, 'текст модели');
+    // Кода нет в банке, текст модели пустой — пустой плашки нет.
+    expect(stepAt(data, 3).notes, isEmpty);
+    expect(stepAt(data, 4).notes, const [
+      PlanStepNote(kind: PlanStepNoteKind.other, text: 'текст модели'),
+    ]);
+  });
+
+  test('банк не загрузился — плашки по кодам без текста модели пропущены', () {
+    final data = build();
+
+    expect(stepAt(data, 3).notes, isEmpty);
+    expect(stepAt(data, 4).notes.map((note) => note.text), ['текст модели']);
   });
 
   test('банка нет — без справки', () {
