@@ -1340,6 +1340,52 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /api/v1/guides/{guide_id}:
+    parameters:
+      - name: guide_id
+        in: path
+        required: true
+        description: >
+          Id справочного файла — id ссылки шага без префикса вида (`StepLink`
+          `admin_claim_guide` → `admin_claim`).
+        schema:
+          type: string
+          example: admin_claim
+    get:
+      x-status: proposed # AG-0047, согласовано 19.11; ждёт подтверждения бэкенда
+      operationId: getGuideFile
+      tags: [reference]
+      summary: Справочный PDF клиента — инструкция по иску
+      description: >
+        Файл клиента 🔒 (К-6, правило 4 «Административного иска»): один на всех, не документ
+        дела и не подаётся. Открывается из шага плана по ссылке `admin_claim_guide`
+        (`GuideFileRow` на S8, AG-0047, D83). Персональных данных нет, поэтому без авторизации,
+        как `/meta`: клиент качает файл тем же клиентом, что файлы документов (`FileDownloader`,
+        без токена и без тела в логе), заголовок `X-Contract-Version` здесь не шлёт — файл от
+        версии контракта не зависит. Хранит на устройстве в каталоге поддержки приложения под
+        стабильным именем: «Скачано» держится, пока файл есть. Скачивание событий дела
+        (`CaseEvent`, D80) не создаёт.
+      security: []
+      responses:
+        '200':
+          description: Файл целиком
+          headers:
+            Content-Length:
+              description: Размер в байтах — «Скачано · 1,2 МБ» на S8.
+              schema:
+                type: integer
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: "`guide_not_found` — файла с таким id нет"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
   schemas:
     TokenPair:
@@ -3248,6 +3294,17 @@ components:
             причину на S8 пишет текст клиента из банка, а не модель (запрет 3). Код вне банка
             отбрасывает валидатор; при `in_plan` — `null`.
           example: no_grounds
+        warnings:
+          type: array
+          description: >
+            Предупреждения блока — вверху его раздела на S8, над первым шагом (AG-0047, D83).
+            Код — из `QuestionBank.blocks[].notes` этого блока, `text: ""`: заголовок и текст —
+            клиента из банка (D82). Сейчас один код — `pretrial_not_passed` у `admin_claim` при
+            `blocks.admin_claim.appeal_levels` ∈ `none` | `osp_only` (правило 1, К-10). Код вне
+            `notes` блока отбрасывает валидатор; только при `in_plan`. Кода нет в банке клиента
+            и текст пустой — предупреждения нет. Нет ключа — пусто.
+          items:
+            $ref: '#/components/schemas/PlanWarning'
     PlanWarning:
       type: object
       required: [code, text]
@@ -3261,7 +3318,8 @@ components:
             показывает нейтрально по `text`. Код из `QuestionBank.blocks[].notes` (AG-0047, D82:
             `calc_complex`, `admin_claim_state_fee`, `admin_claim_lawyer`, `pretrial_not_passed`) —
             фиксированная плашка: заголовок, текст и тон — из банка, `text` модели не показывается
-            и может быть пустым.
+            и может быть пустым. У предупреждений блока (`blocks[].warnings`) — только коды
+            из `notes` блока (AG-0047, D83).
           examples: [no_gosuslugi, lawyer_recommended, lawyer_required, state_fee, calc_complex]
         text:
           type: string
@@ -3295,6 +3353,18 @@ components:
           maxLength: 600
         documents:
           type: array
+          items:
+            $ref: '#/components/schemas/TemplateId'
+        overdue_documents:
+          type: array
+          description: >
+            Документы, которые S8 показывает в шаге только при прошедшем сроке шага — посчитанная
+            дата `deadline` раньше сегодняшней (AG-0047, D83): ходатайство о восстановлении
+            срока у иска (правило 2 «Административного иска»). Подаются вместе с документами
+            шага, а не отдельным шагом. Срок не посчитан или не прошёл — их нет на экране и в
+            «Скачать все». Тоже входят в `Plan.documents` и `missing_fields`: показ без нового
+            хода, `missing_fields` бэкенд считает заранее. Из каталога и только у шага с
+            `deadline` — проверяет валидатор. Нет ключа — пусто.
           items:
             $ref: '#/components/schemas/TemplateId'
         condition:
@@ -3386,8 +3456,10 @@ components:
         сайты ТУ Росимущества; `torgi_gov_lots` — реестр лотов torgi.gov.ru;
         `alimony_indexation_calc` — калькулятор индексации твёрдой суммы; `rosstat_salaries` —
         таблица Росстата по СЗП; `penalty_calc` — калькулятор неустойки; `fssp_wanted_search` —
-        реестр розыска ФССП (AG-0047, D82). Незнакомый id клиент пропускает.
-      enum: [fssp_osp_search, fssp_ip_database, rosim_regional, torgi_gov_lots, alimony_indexation_calc, rosstat_salaries, penalty_calc, fssp_wanted_search]
+        реестр розыска ФССП (AG-0047, D82); `admin_claim_guide` — PDF клиента «инструкция по
+        иску» (правило 4 «Административного иска», К-6): не сайт, а строка `GuideFileRow` в шаге,
+        файл — `GET /api/v1/guides/admin_claim` (AG-0047, D83). Незнакомый id клиент пропускает.
+      enum: [fssp_osp_search, fssp_ip_database, rosim_regional, torgi_gov_lots, alimony_indexation_calc, rosstat_salaries, penalty_calc, fssp_wanted_search, admin_claim_guide]
     StepCondition:
       type: object
       required: [text]
@@ -3414,13 +3486,16 @@ components:
           minimum: 1
         from:
           type: string
-          enum: [delivery, refusal, writ_received]
+          enum: [delivery, refusal, writ_received, last_reply]
           description: >
             `delivery` — штамп ОСП или вручение почтой; `refusal` — дата отказа
             (architecture §6); `writ_received` — получение листа ОСП, отсчёт от
             `facts.enforcement.writ_received_at`, `submission_template_id` не используется
-            (срок возбуждения, AG-0034, D73). Незнакомое значение клиент читает как `unknown`
-            и показывает срок относительным (D15).
+            (срок возбуждения, AG-0034, D73); `last_reply` — получение последнего ответа пристава,
+            отсчёт от `facts.blocks.admin_claim.last_reply.date` при `status: yes` (q22_3, К-12;
+            срок административного иска, AG-0047, D83), `submission_template_id` не используется;
+            `status: no` («бездействие») или даты нет — срока нет, на экране относительный.
+            Незнакомое значение клиент читает как `unknown` и показывает срок относительным (D15).
         submission_template_id:
           oneOf:
             - $ref: '#/components/schemas/TemplateId'
