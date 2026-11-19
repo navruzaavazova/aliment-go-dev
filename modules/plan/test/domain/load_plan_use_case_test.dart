@@ -107,7 +107,7 @@ void main() {
     expect(outcome, isA<PlanReady>());
     final data = (outcome as PlanReady).data;
     expect(data.caseTitle, PlanFixture.caseTitle);
-    expect(data.steps, hasLength(3));
+    expect(data.allSteps, hasLength(3));
     expect(data.staleSince, isNull);
     verify(
       () => catalog.get(
@@ -122,18 +122,22 @@ void main() {
 
     final data = (success(await useCase(target)) as PlanReady).data;
 
-    expect(data.steps, hasLength(5));
+    expect(data.mainSteps, hasLength(5));
     expect(data.blocks, isEmpty);
-    expect(data.steps.map((step) => step.blockTitle), everyElement(isNull));
+    expect(data.sections, isEmpty);
   });
 
-  test('банк есть — метки шагов блока', () async {
+  test('банк есть — шаги блоков разделами (AG-0044)', () async {
     whenTurn(ReadyTurnResult(PlanFixture.withBlocks()));
     when(bank.get).thenAnswer((_) async => PlanFixture.blockBank);
 
     final data = (success(await useCase(target)) as PlanReady).data;
 
-    expect(data.steps[1].blockTitle, 'Розыск');
+    expect(data.sections.map((section) => section.blockId), [
+      'search',
+      'koap_5_35_1',
+    ]);
+    expect(data.sections.first.title, 'Розыск');
   });
 
   group('«Действий не требуется» (D74)', () {
@@ -156,7 +160,7 @@ void main() {
 
       final outcome = success(await useCase(target));
 
-      expect((outcome as PlanReady).data.steps, hasLength(1));
+      expect((outcome as PlanReady).data.allSteps, hasLength(1));
     });
 
     test('прежняя версия no_action — тоже PlanNoAction, в архиве', () async {
@@ -355,7 +359,7 @@ void main() {
       expect(data.submissionsEntry, isNull);
       expect(data.archivedAt, isNull);
       expect(
-        data.steps
+        data.allSteps
             .expand((step) => step.documents)
             .map((document) => document.status)
             .toSet(),

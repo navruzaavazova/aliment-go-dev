@@ -347,7 +347,8 @@ void main() {
       await tester.pump();
 
       expect(harness.router.documents, ['complaint_osp_head']);
-      expect(harness.router.documentSteps, [(4, 'Подайте жалобу')]);
+      // Номер — как на экране: основные шаги нумеруются заново (AG-0044).
+      expect(harness.router.documentSteps, [(1, 'Подайте жалобу')]);
     });
 
     testWidgets('S9 вернула изменения — план перечитан без скелета', (
@@ -898,7 +899,8 @@ void main() {
           nearestDeadline: data.nearestDeadline,
           warnings: data.warnings,
           assumptions: data.assumptions,
-          steps: data.steps,
+          mainSteps: data.mainSteps,
+          sections: data.sections,
           hasDocuments: data.hasDocuments,
           submissionsEntry: entry,
         ),

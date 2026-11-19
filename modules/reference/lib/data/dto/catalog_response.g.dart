@@ -46,6 +46,11 @@ CatalogItemDto _$CatalogItemDtoFromJson(Map<String, dynamic> json) =>
       title: json['title'] as String,
       hasTemplate: json['has_template'] as bool,
       category: json['category'] as String?,
+      addressee: $enumDecodeNullable(
+        _$CatalogAddresseeEnumMap,
+        json['addressee'],
+        unknownValue: CatalogAddressee.unknown,
+      ),
       purpose: json['purpose'] as String?,
       howToSubmit: json['how_to_submit'] as String?,
       responseTerm: json['response_term'] as String?,
@@ -58,8 +63,20 @@ Map<String, dynamic> _$CatalogItemDtoToJson(CatalogItemDto instance) =>
       'title': instance.title,
       'has_template': instance.hasTemplate,
       'category': instance.category,
+      'addressee': _$CatalogAddresseeEnumMap[instance.addressee],
       'purpose': instance.purpose,
       'how_to_submit': instance.howToSubmit,
       'response_term': instance.responseTerm,
       'when_to_submit': instance.whenToSubmit,
     };
+
+const _$CatalogAddresseeEnumMap = {
+  CatalogAddressee.osp: 'osp',
+  CatalogAddressee.ufssp: 'ufssp',
+  CatalogAddressee.fssp: 'fssp',
+  CatalogAddressee.prosecutor: 'prosecutor',
+  CatalogAddressee.court: 'court',
+  CatalogAddressee.fns: 'fns',
+  CatalogAddressee.other: 'other',
+  CatalogAddressee.unknown: 'unknown',
+};

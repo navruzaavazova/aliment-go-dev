@@ -19,6 +19,7 @@ export 'buttons/linked_text.dart';
 export 'buttons/site_button.dart';
 export 'buttons/text_link.dart';
 export 'cards/account_card.dart';
+export 'cards/block_section.dart';
 export 'cards/call_to_plan.dart';
 export 'cards/case_card.dart';
 export 'cards/case_card_skeleton.dart';

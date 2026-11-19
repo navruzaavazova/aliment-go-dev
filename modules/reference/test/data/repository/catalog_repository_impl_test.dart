@@ -79,6 +79,7 @@ void main() {
         title: 'Жалоба начальнику ОСП',
         hasTemplate: false,
         category: 'complaints',
+        addressee: CatalogAddressee.osp,
         purpose: 'Зачем: Жалоба начальнику ОСП',
         howToSubmit: 'Лично или почтой',
         whenToSubmit: 'Если на ходатайства нет ответа',

@@ -1545,14 +1545,38 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planBlocksTitle => 'Что ещё можно сделать';
 
   @override
-  String planBlockSteps(int from, int to) {
-    return 'Шаги $from–$to в плане';
+  String get planBlockInPlan => 'Раздел ниже';
+
+  @override
+  String planSectionSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шага',
+      many: '$count шагов',
+      few: '$count шага',
+      one: '$count шаг',
+    );
+    return '$_temp0';
   }
 
   @override
-  String planBlockStep(int number) {
-    return 'Шаг $number в плане';
+  String planSectionSubmitBy(String steps, String date) {
+    return '$steps · подать до $date';
   }
+
+  @override
+  String planSectionReplyBy(String steps, String date) {
+    return '$steps · ответ до $date';
+  }
+
+  @override
+  String planSectionOverdue(String date) {
+    return 'Срок подачи прошёл $date';
+  }
+
+  @override
+  String get planSectionDone => 'Все шаги выполнены';
 
   @override
   String planGoToBlock(String block) {
@@ -1644,6 +1668,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get planSubmitHint =>
       'Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: срок ответа 16 рабочих дней — со дня штампа. Жалобы в ГУФССП и выше — только почтой.';
+
+  @override
+  String get planSubmitHintCourt =>
+      'Подать в канцелярию районного суда лично под штамп, либо через портал ГАС \"Правосудие\" (электронно), либо почтой с описью вложения.';
 
   @override
   String get planDocMissing => 'Нужны данные';

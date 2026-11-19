@@ -37,6 +37,13 @@ abstract final class PlanFixture {
         title: 'Жалоба начальнику ОСП',
         hasTemplate: false,
       ),
+      // Адресат — суд: подсказка К-3 (AG-0044).
+      CatalogItem(
+        id: 'claim_tds_form',
+        title: 'Иск об изменении формы взыскания',
+        hasTemplate: true,
+        addressee: CatalogAddressee.court,
+      ),
     ],
   );
 
@@ -270,6 +277,63 @@ abstract final class PlanFixture {
     ],
   );
 
+  /// Разделы блоков и подсказки о подаче (AG-0044): основные шаги — база
+  /// (ОСП), госпошлина без документов, иск (суд); «Розыск» — заявление
+  /// с «ПОДАТЬ ДО» и ожидание; «5.35.1 КоАП» — только ожидание.
+  static Plan withSections() {
+    const delivery = Deadline(
+      kind: DeadlineKind.workingDays,
+      value: 16,
+      from: DeadlineFrom.delivery,
+      submissionTemplateId: 'req_ip_status_info',
+    );
+
+    return withDocuments(
+      steps: [
+        step(
+          n: 1,
+          kind: StepKind.document,
+          title: 'Подайте базовые ходатайства',
+          body: 'Одним визитом · штамп на каждом',
+          documents: const ['req_ip_status_info'],
+        ),
+        step(
+          n: 2,
+          title: 'Оплатите госпошлину',
+          body: 'Квитанцию приложите к иску',
+        ),
+        step(
+          n: 3,
+          kind: StepKind.document,
+          title: 'Подайте иск в районный суд',
+          documents: const ['claim_tds_form'],
+        ),
+        step(
+          n: 4,
+          kind: StepKind.document,
+          title: 'Подайте заявление о розыске',
+          documents: const ['pet_property_financial_check'],
+          deadline: delivery,
+          blockId: 'search',
+        ),
+        step(
+          n: 5,
+          kind: StepKind.wait,
+          title: 'Дождитесь постановления о розыске',
+          deadline: delivery,
+          blockId: 'search',
+        ),
+        step(
+          n: 6,
+          kind: StepKind.wait,
+          title: 'Дождитесь протокола',
+          deadline: delivery,
+          blockId: 'koap_5_35_1',
+        ),
+      ],
+    );
+  }
+
   /// «Действий не требуется» (D74): `no_action` без шагов.
   static Plan noAction({List<PlanStep> steps = const []}) => Plan(
     id: 'plan-5',
@@ -285,8 +349,9 @@ abstract final class PlanFixture {
   );
 
   /// План со спецблоками: шаги 2–3 — «Розыск», шаг 4 ведёт в «157 УК»,
-  /// «5.35.1» закрыт, блок вне банка — `ghost`.
-  static Plan withBlocks() => Plan(
+  /// «5.35.1» закрыт, блок вне банка — `ghost`. [mainGoToBlock] — переход
+  /// из основного шага 1 (блок в плане — к его разделу).
+  static Plan withBlocks({String? mainGoToBlock}) => Plan(
     id: 'plan-3',
     caseId: caseId,
     turnId: turnId,
@@ -295,7 +360,7 @@ abstract final class PlanFixture {
     algorithm: PlanAlgorithm.base,
     summary: 'План со спецблоками.',
     steps: [
-      step(n: 1, title: 'Базовые ходатайства'),
+      step(n: 1, title: 'Базовые ходатайства', goToBlock: mainGoToBlock),
       step(n: 3, title: 'Проверьте розыск', blockId: 'search'),
       step(n: 2, title: 'Заявление о розыске', blockId: 'search'),
       step(
@@ -322,6 +387,13 @@ abstract final class PlanFixture {
   /// «Возбуждено».
   static Facts factsWith(EnforcementStatus? status) =>
       Facts(enforcement: Enforcement(status: status));
+
+  /// «Возбуждено» и подача базового запроса, врученная 18 сентября, —
+  /// от неё считаются сроки [withSections] (12 октября).
+  static Facts factsWithDelivery() => Facts(
+    enforcement: const Enforcement(status: EnforcementStatus.active),
+    submissions: caseEntity().facts.submissions,
+  );
 
   /// S8-wait: документов нет, шаг ожидания ссылается на подачу.
   static Plan waiting() => Plan(

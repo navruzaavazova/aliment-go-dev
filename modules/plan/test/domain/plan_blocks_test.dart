@@ -24,11 +24,9 @@ void main() {
       ]);
     });
 
-    test('в плане — по шагам с block_id: номера первого и последнего', () {
-      expect(items.first.firstStep, 2);
-      expect(items.first.lastStep, 3);
-      // Шаги есть — «в плане», даже если Plan.blocks говорит «закрыт».
-      expect(items[1].firstStep, 4);
+    test('в плане — по шагам с block_id, даже если Plan.blocks «закрыт»', () {
+      expect(items[1].blockId, 'koap_5_35_1');
+      expect(items[1].state, PlanBlockState.inPlan);
     });
 
     test('закрыт — причина клиента по коду; кода нет — без причины', () {
@@ -133,22 +131,13 @@ void main() {
     });
   });
 
-  group('метка и переход шага', () {
-    test('метка — название блока; базовый шаг и блок вне банка — без неё', () {
-      final steps = {for (final step in plan.steps) step.n: step};
-
-      expect(PlanBlocks.labelOf(steps[2]!, bank), 'Розыск');
-      expect(PlanBlocks.labelOf(steps[1]!, bank), isNull);
-      expect(PlanBlocks.labelOf(steps[5]!, bank), isNull);
-      expect(PlanBlocks.labelOf(steps[2]!, null), isNull);
-    });
-
-    test('go_to_block в блок «в плане» — первый шаг блока (ревью)', () {
+  group('переход шага', () {
+    test('go_to_block в блок «в плане» — к разделу (ревью, AG-0044)', () {
       final step = PlanFixture.step(n: 9, goToBlock: 'search');
 
       expect(
         PlanBlocks.linkOf(step, plan, bank),
-        const PlanBlockLink(blockId: 'search', title: 'Розыск', firstStep: 2),
+        const PlanBlockLink(blockId: 'search', title: 'Розыск', inPlan: true),
       );
     });
 
@@ -180,12 +169,15 @@ void main() {
       bank: withBank ? bank : null,
     );
 
-    test('«Возбуждено» — список и метки', () {
+    PlanStepItem byN(PlanScreenData data, int n) =>
+        data.allSteps.firstWhere((step) => step.planNumber == n);
+
+    test('«Возбуждено» — список и разделы', () {
       final data = build();
 
       expect(data.blocks, hasLength(4));
-      expect(data.steps[1].blockTitle, 'Розыск');
-      expect(data.steps[3].goToBlock?.blockId, 'uk_157');
+      expect(data.sections.first.title, 'Розыск');
+      expect(byN(data, 4).goToBlock?.blockId, 'uk_157');
     });
 
     test('«Не возбуждено», «Окончено», статуса нет — без списка', () {
@@ -198,22 +190,25 @@ void main() {
       }
     });
 
-    test('завершённое дело и прежняя версия — без списка, метки на месте', () {
-      final archived = build(archivedAt: DateTime(2026, 10));
-      final version = build(archive: const PlanVersionArchive(version: 1));
+    test(
+      'завершённое дело и прежняя версия — без списка, разделы на месте',
+      () {
+        final archived = build(archivedAt: DateTime(2026, 10));
+        final version = build(archive: const PlanVersionArchive(version: 1));
 
-      expect(archived.blocks, isEmpty);
-      expect(version.blocks, isEmpty);
-      expect(version.steps[1].blockTitle, 'Розыск');
-      expect(version.steps[3].goToBlock, isNull);
-    });
+        expect(archived.blocks, isEmpty);
+        expect(version.blocks, isEmpty);
+        expect(version.sections.first.title, 'Розыск');
+        expect(byN(version, 4).goToBlock, isNull);
+      },
+    );
 
-    test('банка нет — без меток и списка, план целый', () {
+    test('банка нет — без разделов и списка, план целый', () {
       final data = build(withBank: false);
 
       expect(data.blocks, isEmpty);
-      expect(data.steps.map((step) => step.blockTitle), everyElement(isNull));
-      expect(data.steps, hasLength(5));
+      expect(data.sections, isEmpty);
+      expect(data.mainSteps, hasLength(5));
     });
 
     test('старый план без block_id и blocks — не начаты все блоки банка', () {
@@ -231,7 +226,7 @@ void main() {
         data.blocks.map((item) => item.state),
         everyElement(PlanBlockState.notStarted),
       );
-      expect(data.steps.map((step) => step.blockTitle), everyElement(isNull));
+      expect(data.sections, isEmpty);
     });
   });
 }

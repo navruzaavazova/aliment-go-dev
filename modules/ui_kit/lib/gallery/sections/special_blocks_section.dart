@@ -12,8 +12,7 @@ import 'package:ui_kit/lists/doc_row.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 
 /// Секция «Спецблоки» (AG-0037, D74, макет AG-0035): строки «Что ещё можно
-/// сделать» в трёх состояниях и список со «Ещё N», метка блока и переход
-/// в `StepCard`, раскрытия S7 блока — дата, текст, «месяц и год» (Д-144).
+/// сделать» в трёх состояниях и список со «Ещё N», переход в `StepCard`, раскрытия S7 блока — дата, текст, «месяц и год» (Д-144).
 /// Своя секция — чтобы снимки паттернов и карточек вопроса не росли.
 class SpecialBlocksSection extends StatelessWidget {
   const SpecialBlocksSection({super.key});
@@ -28,8 +27,8 @@ class SpecialBlocksSection extends StatelessWidget {
     onTap: _noop,
   );
   static const BlockRow _inPlan = BlockRow(
-    title: 'Розыск',
-    subtitle: 'Шаги 5–6 в плане',
+    title: 'Розыск должника',
+    subtitle: 'Раздел ниже',
     state: BlockRowState.inPlan,
     onTap: _noop,
   );
@@ -73,7 +72,7 @@ class SpecialBlocksSection extends StatelessWidget {
         child: _notStarted,
       ),
       const GallerySpecimen(
-        label: 'BlockRow — в плане: номера шагов, «В плане», стрелка вниз',
+        label: 'BlockRow — в плане: «Раздел ниже», «В плане», стрелка вниз',
         child: _inPlan,
       ),
       const GallerySpecimen(
@@ -92,10 +91,9 @@ class SpecialBlocksSection extends StatelessWidget {
         ),
       ),
       const GallerySpecimen(
-        label: 'StepCard — шаг спецблока: метка над заголовком',
+        label: 'StepCard — шаг спецблока: без метки, блок назван в разделе',
         child: StepCard(
           number: 5,
-          blockLabel: 'Розыск',
           title: 'Подайте заявление об объявлении розыска',
           caption: '2 документа · лично или почтой',
           documents: <Widget>[
@@ -111,7 +109,6 @@ class SpecialBlocksSection extends StatelessWidget {
         label: 'StepCard — «Перейти к блоку»: тинт primary на всю ширину',
         child: StepCard(
           number: 3,
-          blockLabel: '5.35.1 КоАП',
           title: 'Должник уже привлекался по 5.35.1 — можно заявлять по 157 УК',
           caption: 'Повторная неуплата после административного наказания',
           goToLabel: 'Перейти к блоку «157 УК»',

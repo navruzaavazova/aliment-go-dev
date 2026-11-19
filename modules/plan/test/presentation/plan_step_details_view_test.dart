@@ -32,7 +32,15 @@ void main() {
 
       expect(find.text('ПОДАТЬ ДО 12 ОКТЯБРЯ'), findsOneWidget);
       expect(find.byType(WaitBadge), findsNothing);
-      expect(find.textContaining('до 12 октября'), findsNothing);
+      // Срок назван в бейдже; шапка раздела — своя подпись (AG-0044).
+      expect(
+        find.descendant(
+          of: find.byType(StepCard),
+          matching: find.textContaining('до 12 октября'),
+        ),
+        findsNothing,
+      );
+      expect(find.text('1 шаг · подать до 12 октября'), findsOneWidget);
     });
 
     testWidgets('плашки: юрист с «Как найти юриста», госпошлина, справка', (

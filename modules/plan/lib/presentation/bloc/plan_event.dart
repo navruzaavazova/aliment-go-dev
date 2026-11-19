@@ -94,7 +94,7 @@ final class PlanFillMissingTapped extends PlanEvent {
   const PlanFillMissingTapped();
 }
 
-/// Строка «Что ещё можно сделать» (D74): «в плане» — к шагам блока,
+/// Строка «Что ещё можно сделать» (D74): «в плане» — к разделу блока,
 /// «не начат» — вопросы блока, «закрыт» — «Пройти заново».
 final class PlanBlockTapped extends PlanEvent {
   const PlanBlockTapped(this.blockId);
@@ -107,4 +107,14 @@ final class PlanGoToBlockTapped extends PlanEvent {
   const PlanGoToBlockTapped(this.link);
 
   final PlanBlockLink link;
+}
+
+/// Тап по шапке раздела блока — свернуть или раскрыть (AG-0044).
+final class PlanBlockSectionToggled extends PlanEvent {
+  const PlanBlockSectionToggled(this.blockId);
+
+  final String blockId;
+
+  @override
+  List<Object?> get props => [blockId];
 }

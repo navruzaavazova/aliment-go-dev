@@ -3,7 +3,8 @@ import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 
 /// Комплект «Скачать все» (D56): документы шагов без условия (D73) — ответ,
-/// который запускает ветку, ещё не пришёл.
+/// который запускает ветку, ещё не пришёл. Шаги — основные и разделов
+/// спецблоков, в порядке экрана (AG-0044).
 ///
 /// - [ready] — строки `ready`, без повторов по `templateId`, в порядке плана:
 ///   они и уходят в архив.
@@ -18,7 +19,7 @@ class DownloadBundle extends Equatable {
     final ready = <PlanDocumentItem>[];
     final missing = <PlanDocumentItem>[];
 
-    for (final step in data.steps) {
+    for (final step in data.allSteps) {
       if (step.condition != null) continue;
 
       for (final document in step.documents) {

@@ -5,6 +5,7 @@ import 'package:network/network.dart';
 import 'package:reference/data/data_source/catalog_remote_data_source.dart';
 import 'package:reference/data/dto/catalog_response.dart';
 import 'package:reference/data/reference_urls.dart';
+import 'package:reference/domain/entities/catalog.dart';
 
 import '../../support/catalog_fixture.dart';
 
@@ -41,6 +42,7 @@ void main() {
     ]);
     expect(catalog.items.last.hasTemplate, isFalse);
     expect(catalog.items.last.category, 'complaints');
+    expect(catalog.items.last.addressee, CatalogAddressee.osp);
     expect(catalog.items.last.purpose, 'Зачем: Жалоба начальнику ОСП');
     expect(catalog.items.last.howToSubmit, 'Лично или почтой');
     expect(catalog.items.last.responseTerm, isNull);
@@ -51,6 +53,7 @@ void main() {
       'title',
       'has_template',
       'category',
+      'addressee',
       'purpose',
       'how_to_submit',
       'response_term',

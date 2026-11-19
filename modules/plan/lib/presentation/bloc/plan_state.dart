@@ -27,6 +27,7 @@ class PlanState extends Equatable {
     this.stop,
     this.canRetry = true,
     this.download,
+    this.sectionOverrides = const {},
   });
 
   final PlanTarget target;
@@ -45,6 +46,15 @@ class PlanState extends Equatable {
   /// остальные кнопки скачивания неактивны. `null` — ничего не качается.
   final PlanDownloadTarget? download;
 
+  /// Выбор пользователя «раскрыт / свёрнут» по `blockId` раздела (AG-0044):
+  /// держится, пока открыт S8, в том числе после тихой перезагрузки плана
+  /// (D61). Блока, которого больше нет в плане, просто не читается.
+  final Map<String, bool> sectionOverrides;
+
+  /// Раздел раскрыт: выбор пользователя, иначе правило по умолчанию.
+  bool isSectionExpanded(PlanBlockSection section) =>
+      sectionOverrides[section.blockId] ?? section.expandedByDefault;
+
   /// Готовые документы комплекта — «Скачать все» показывается, если они есть.
   DownloadBundle? get bundle {
     final plan = data;
@@ -57,6 +67,7 @@ class PlanState extends Equatable {
     PlanScreenData? data,
     PlanStopped? stop,
     bool? canRetry,
+    Map<String, bool>? sectionOverrides,
   }) => PlanState(
     target: target,
     phase: phase ?? this.phase,
@@ -64,6 +75,7 @@ class PlanState extends Equatable {
     stop: stop ?? this.stop,
     canRetry: canRetry ?? this.canRetry,
     download: download,
+    sectionOverrides: sectionOverrides ?? this.sectionOverrides,
   );
 
   /// То же состояние с другим скачиванием; `null` — скачивание кончилось.
@@ -74,8 +86,17 @@ class PlanState extends Equatable {
     stop: stop,
     canRetry: canRetry,
     download: download,
+    sectionOverrides: sectionOverrides,
   );
 
   @override
-  List<Object?> get props => [target, phase, data, stop, canRetry, download];
+  List<Object?> get props => [
+    target,
+    phase,
+    data,
+    stop,
+    canRetry,
+    download,
+    sectionOverrides,
+  ];
 }

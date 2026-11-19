@@ -3493,7 +3493,9 @@ components:
           type: string
           example: base_petitions
         addressee:
-          $ref: '#/components/schemas/Addressee'
+          description: Приложение читает для подсказки о подаче на S8 — `court` или остальное (AG-0044, D77).
+          allOf:
+            - $ref: '#/components/schemas/Addressee'
         addressee_variants:
           description: Мультиадресатные документы — один шаблон, рендер по числу адресатов (D19).
           oneOf:

@@ -2,7 +2,8 @@ import 'package:equatable/equatable.dart';
 
 /// Состояние строки спецблока в «Что ещё можно сделать» (D74).
 enum PlanBlockState {
-  /// Шаги блока в плане — тап прокручивает к первому.
+  /// Шаги блока в плане — «Раздел ниже», тап раскрывает раздел блока
+  /// и прокручивает к нему (AG-0044).
   inPlan,
 
   /// Блока в плане нет — тап открывает вопросы блока.
@@ -21,8 +22,6 @@ class PlanBlockItem extends Equatable {
     required this.state,
     this.hint,
     this.closedReason,
-    this.firstStep,
-    this.lastStep,
   });
 
   final String blockId;
@@ -39,21 +38,8 @@ class PlanBlockItem extends Equatable {
   /// `null`, строка без причины.
   final String? closedReason;
 
-  /// Номера первого и последнего шага блока — «Шаги 5–6 в плане»;
-  /// у «в плане» без шагов в этом плане — `null`.
-  final int? firstStep;
-  final int? lastStep;
-
   @override
-  List<Object?> get props => [
-    blockId,
-    title,
-    state,
-    hint,
-    closedReason,
-    firstStep,
-    lastStep,
-  ];
+  List<Object?> get props => [blockId, title, state, hint, closedReason];
 }
 
 /// «Перейти к блоку «…»» у шага (`PlanStep.go_to_block`, D74).
@@ -62,7 +48,7 @@ class PlanBlockLink extends Equatable {
     required this.blockId,
     required this.title,
     this.isClosed = false,
-    this.firstStep,
+    this.inPlan = false,
   });
 
   final String blockId;
@@ -71,11 +57,10 @@ class PlanBlockLink extends Equatable {
   /// Блок закрыт в этом плане — вопросы открываются как «Пройти заново».
   final bool isClosed;
 
-  /// Блок уже в плане — первый его шаг: переход прокручивает к нему, как
-  /// строка «в плане», а не запускает ход (ревью AG-0037); `null` — блока
-  /// в плане нет.
-  final int? firstStep;
+  /// Блок уже в плане: переход раскрывает его раздел и прокручивает к нему,
+  /// как строка «в плане», а не запускает ход (ревью AG-0037, AG-0044).
+  final bool inPlan;
 
   @override
-  List<Object?> get props => [blockId, title, isClosed, firstStep];
+  List<Object?> get props => [blockId, title, isClosed, inPlan];
 }

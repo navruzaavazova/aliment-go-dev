@@ -23,8 +23,8 @@ void main() {
     test('по n, групп нет; условие — у ветки при любом phase', () {
       final data = build(PlanFixture.withDocuments());
 
-      expect(data.steps.map((s) => s.number), [1, 2, 3]);
-      expect(data.steps.map((s) => s.condition), [
+      expect(data.allSteps.map((s) => s.number), [1, 2, 3]);
+      expect(data.allSteps.map((s) => s.condition), [
         null,
         null,
         'Пришла отписка или срок истёк',
@@ -41,7 +41,7 @@ void main() {
         ),
       );
 
-      expect(data.steps.map((s) => s.number), [1, 2]);
+      expect(data.allSteps.map((s) => s.number), [1, 2]);
     });
 
     test('условие при phase: now и unknown — тоже ветка', () {
@@ -61,7 +61,7 @@ void main() {
         ),
       );
 
-      expect(data.steps.map((s) => s.condition), [
+      expect(data.allSteps.map((s) => s.condition), [
         'Если отказали',
         'Если не ответили',
       ]);
@@ -74,16 +74,16 @@ void main() {
         ),
       );
 
-      expect(data.steps.map((s) => s.condition), [null, null]);
-      expect(data.steps.map((s) => s.deadlineBadge), [
+      expect(data.allSteps.map((s) => s.condition), [null, null]);
+      expect(data.allSteps.map((s) => s.deadlineBadge), [
         PlanDeadlineBadge.none,
         PlanDeadlineBadge.none,
       ]);
-      expect(data.steps.map((s) => s.replyTarget), [null, null]);
+      expect(data.allSteps.map((s) => s.replyTarget), [null, null]);
     });
 
     test('нет шагов — пустой список', () {
-      expect(build(PlanFixture.withDocuments(steps: [])).steps, isEmpty);
+      expect(build(PlanFixture.withDocuments(steps: [])).allSteps, isEmpty);
     });
   });
 
@@ -96,7 +96,10 @@ void main() {
     );
 
     test('подачи нет — документ шага depends_on_step, без подачи', () {
-      final target = build(PlanFixture.withDocuments()).steps.last.replyTarget;
+      final target = build(PlanFixture.withDocuments())
+          .allSteps
+          .last
+          .replyTarget;
 
       expect(target?.templateId, 'req_ip_status_info');
       expect(target?.submission, isNull);
@@ -107,7 +110,7 @@ void main() {
       final target = build(
         PlanFixture.withDocuments(),
         facts: Facts(submissions: [sent]),
-      ).steps.last.replyTarget;
+      ).allSteps.last.replyTarget;
 
       expect(target?.submission, sent);
     });
@@ -122,7 +125,7 @@ void main() {
       final target = build(
         PlanFixture.withDocuments(),
         facts: Facts(submissions: [old]),
-      ).steps.last.replyTarget;
+      ).allSteps.last.replyTarget;
 
       expect(target?.templateId, 'req_ip_status_info');
       expect(target?.submission, isNull);
@@ -132,7 +135,7 @@ void main() {
       final target = build(
         PlanFixture.withDocuments(),
         facts: Facts(submissions: [submission()]),
-      ).steps.last.replyTarget;
+      ).allSteps.last.replyTarget;
 
       expect(target?.submission, isNull);
     });
@@ -158,7 +161,7 @@ void main() {
         ),
       );
 
-      expect(data.steps.map((s) => s.replyTarget), everyElement(isNull));
+      expect(data.allSteps.map((s) => s.replyTarget), everyElement(isNull));
     });
 
     group('ответы по шагам спецблока (AG-0039)', () {
@@ -333,7 +336,7 @@ void main() {
         staleSince: DateTime(2026, 9, 25),
       );
 
-      expect(data.steps.last.replyTarget, isNull);
+      expect(data.allSteps.last.replyTarget, isNull);
       expect(data.staleSince, isNull);
     });
 
@@ -374,8 +377,8 @@ void main() {
   group('Строки документов', () {
     test('ready, missing по missing_fields, без шаблона — noTemplate', () {
       final data = build(PlanFixture.withDocuments());
-      final base = data.steps.first.documents;
-      final complaint = data.steps.last.documents.single;
+      final base = data.allSteps.first.documents;
+      final complaint = data.allSteps.last.documents.single;
 
       expect(base.map((d) => d.status), [
         PlanDocumentStatus.ready,
@@ -424,7 +427,7 @@ void main() {
         ),
       );
 
-      expect(data.steps.single.documents.map((d) => d.templateId), [
+      expect(data.allSteps.single.documents.map((d) => d.templateId), [
         'req_ip_status_info',
       ]);
     });
@@ -446,8 +449,8 @@ void main() {
       final data = build(PlanFixture.withDocuments());
 
       expect(data.nearestDeadline, isNull);
-      expect(data.steps.first.dueDate, isNull);
-      expect(data.steps.first.deadlineBadge, PlanDeadlineBadge.none);
+      expect(data.allSteps.first.dueDate, isNull);
+      expect(data.allSteps.first.deadlineBadge, PlanDeadlineBadge.none);
     });
   });
 
@@ -462,7 +465,7 @@ void main() {
         today: PlanFixture.today,
         archive: const PlanVersionArchive(version: 1),
       );
-      final wait = data.steps.first;
+      final wait = data.allSteps.first;
 
       expect(wait.deadline, isNotNull);
       expect(wait.dueDate, isNull);
@@ -472,7 +475,7 @@ void main() {
 
     test('шаг wait с подачей — дата и бейдж, это же ближайший срок', () {
       final data = build(PlanFixture.waiting());
-      final wait = data.steps.first;
+      final wait = data.allSteps.first;
 
       expect(data.hasDocuments, isFalse);
       // Вручено 18.09 (пт) + 16 рабочих дней.
@@ -494,7 +497,7 @@ void main() {
           ],
         ).facts,
       );
-      final wait = data.steps.first;
+      final wait = data.allSteps.first;
 
       expect(wait.dueDate, isNull);
       expect(wait.deadlineBadge, PlanDeadlineBadge.none);
@@ -517,7 +520,7 @@ void main() {
           ],
         ),
       );
-      final step = data.steps.single;
+      final step = data.allSteps.single;
 
       expect(step.dueDate, DateTime(2026, 10, 12));
       expect(step.deadlineBadge, PlanDeadlineBadge.submit);
@@ -527,7 +530,7 @@ void main() {
   group('Прошедший срок (⏳ Q42)', () {
     test('дата раньше сегодня — как непосчитанная: без даты и бейджа', () {
       final data = build(PlanFixture.waiting(), today: DateTime(2026, 10, 13));
-      final wait = data.steps.first;
+      final wait = data.allSteps.first;
 
       expect(wait.dueDate, isNull);
       expect(wait.deadlineBadge, PlanDeadlineBadge.none);
@@ -537,7 +540,7 @@ void main() {
     test('срок сегодня — ещё не прошёл', () {
       final data = build(PlanFixture.waiting(), today: DateTime(2026, 10, 12));
 
-      expect(data.steps.first.deadlineBadge, PlanDeadlineBadge.reply);
+      expect(data.allSteps.first.deadlineBadge, PlanDeadlineBadge.reply);
       expect(data.nearestDeadline, DateTime(2026, 10, 12));
     });
 
@@ -568,7 +571,7 @@ void main() {
       );
 
       // 18.09 + 1 сутки = 19.09 — прошло; 12.10 — впереди.
-      expect(data.steps.first.dueDate, isNull);
+      expect(data.allSteps.first.dueDate, isNull);
       expect(data.nearestDeadline, DateTime(2026, 10, 12));
     });
   });
@@ -584,7 +587,7 @@ void main() {
         build(
           PlanFixture.withDocuments(),
           facts: Facts(submissions: submissions),
-        ).steps.first.documents.map((d) => d.status).toList();
+        ).allSteps.first.documents.map((d) => d.status).toList();
 
     test('подача в день плана — submitted, важнее missing', () {
       final planDay = PlanFixture.createdAt.toLocal();
@@ -623,7 +626,7 @@ void main() {
       );
 
       expect(
-        data.steps.last.documents.single.status,
+        data.allSteps.last.documents.single.status,
         PlanDocumentStatus.noTemplate,
       );
     });

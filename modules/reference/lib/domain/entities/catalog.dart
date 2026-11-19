@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 /// Каталог документов (`Catalog` контракта): модель возвращает только
 /// `template_id` (D8), название строки документа на S8 берётся отсюда.
@@ -67,6 +68,7 @@ class CatalogItem extends Equatable {
     required this.title,
     required this.hasTemplate,
     this.category,
+    this.addressee,
     this.purpose,
     this.howToSubmit,
     this.responseTerm,
@@ -86,6 +88,10 @@ class CatalogItem extends Equatable {
   /// не юридическое содержание. По ней форма подачи решает, делить ли отказ
   /// на два вида (D59). `null` — кэш до AG-0019 или каталог без кода.
   final String? category;
+
+  /// Кому подаётся документ — по нему S8 выбирает подсказку о подаче: суд
+  /// или ОСП (AG-0044). `null` — кэш до AG-0044: подсказка ОСП.
+  final CatalogAddressee? addressee;
 
   /// Паспорт документа на S9 (D61) — тексты клиента 🔒, не ARB. `null` —
   /// строки паспорта нет: кэш до AG-0021 или у документа строки нет.
@@ -108,9 +114,39 @@ class CatalogItem extends Equatable {
     title,
     hasTemplate,
     category,
+    addressee,
     purpose,
     howToSubmit,
     responseTerm,
     whenToSubmit,
   ];
+}
+
+/// Адресат документа каталога (`Addressee` в `docs/api/openapi.yaml`) —
+/// формат каталога, не юридическое содержание.
+enum CatalogAddressee {
+  @JsonValue('osp')
+  osp,
+
+  @JsonValue('ufssp')
+  ufssp,
+
+  @JsonValue('fssp')
+  fssp,
+
+  @JsonValue('prosecutor')
+  prosecutor,
+
+  @JsonValue('court')
+  court,
+
+  @JsonValue('fns')
+  fns,
+
+  @JsonValue('other')
+  other,
+
+  /// Значение вне перечня этой версии: разбор не падает (D15), подсказка
+  /// о подаче — как у ОСП.
+  unknown,
 }
