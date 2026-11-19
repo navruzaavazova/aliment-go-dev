@@ -587,7 +587,7 @@ void main() {
     });
   });
 
-  group('S10 и S8 в архиве (AG-0033, D72)', () {
+  group('S10 и S8 в архиве (AG-0033, D72, D79)', () {
     Future<AppRouter> pumpHistory(WidgetTester tester) async {
       final router = await pumpToCases(tester);
       unawaited(
@@ -609,7 +609,7 @@ void main() {
         CasesRoute.name,
         CaseHistoryRoute.name,
       ]);
-      await tester.tap(find.text('План · версия 1'));
+      await tester.tap(find.text('План составлен'));
       await tester.pumpAndSettle();
 
       expect(stackOf(router), <String?>[
@@ -617,6 +617,7 @@ void main() {
         CaseHistoryRoute.name,
         PlanArchiveRoute.name,
       ]);
+      expect(find.text('Прежний план'), findsOneWidget);
       expect(find.text('19 сентября · архив'), findsOneWidget);
       expect(find.text('Ситуация изменилась'), findsNothing);
 
@@ -633,7 +634,7 @@ void main() {
       tester,
     ) async {
       final router = await pumpHistory(tester);
-      await tester.tap(find.text('План · версия 1'));
+      await tester.tap(find.text('План составлен'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('К текущему плану'));
@@ -655,10 +656,12 @@ void main() {
       ]);
     });
 
-    testWidgets('ТЕКУЩАЯ — S8 по её ходу поверх журнала', (tester) async {
+    testWidgets('текущая версия — S8 по её ходу поверх журнала', (
+      tester,
+    ) async {
       final router = await pumpHistory(tester);
 
-      await tester.tap(find.text('План · версия 2'));
+      await tester.tap(find.text('План обновлён'));
       await tester.pumpAndSettle();
 
       expect(stackOf(router).last, PlanRoute.name);
