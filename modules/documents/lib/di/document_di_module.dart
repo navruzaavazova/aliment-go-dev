@@ -18,7 +18,8 @@ import 'package:reference/reference.dart';
 ///
 /// Своих данных у модуля нет: дело и документы — `case_data` (D46),
 /// каталог — `reference`. Из корневого скоупа берутся `CaseRepository`,
-/// `DocumentRepository`, `CatalogRepository`, `FileSaveService`,
+/// `DocumentRepository`, `PreparedDocumentsReporter` (событие S10
+/// о скачивании и «Поделиться», AG-0046), `CatalogRepository`, `FileSaveService`,
 /// `ShareFileService`, `AppUrlLauncher` и `Logger`.
 class DocumentDiModule extends BaseDiModule {
   const DocumentDiModule();
@@ -55,7 +56,10 @@ class DocumentDiModule extends BaseDiModule {
         ),
       )
       ..registerFactory(
-        () => SaveDocumentUseCase(fileSaveService: getIt<FileSaveService>()),
+        () => SaveDocumentUseCase(
+          fileSaveService: getIt<FileSaveService>(),
+          reporter: getIt<PreparedDocumentsReporter>(),
+        ),
       )
       ///
       /// Presentation
@@ -70,7 +74,10 @@ class DocumentDiModule extends BaseDiModule {
           renderDocument: getIt<RenderDocumentUseCase>(),
           fetchFile: getIt<FetchDocumentFileUseCase>(),
           saveDocument: getIt<SaveDocumentUseCase>(),
-          shareDocument: ShareDocumentUseCase(shareFileService: shareFiles),
+          shareDocument: ShareDocumentUseCase(
+            shareFileService: shareFiles,
+            reporter: getIt<PreparedDocumentsReporter>(),
+          ),
           shareFiles: shareFiles,
           logger: getIt<Logger>(),
         );

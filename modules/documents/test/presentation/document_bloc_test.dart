@@ -596,9 +596,25 @@ void main() {
         await settle();
 
         verify(() => mocks.fetchFile(DocumentFixture.file)).called(1);
-        verify(() => mocks.saveDocument(bytes)).called(2);
-        verify(() => mocks.shareDocument(ShareDocumentParams(file: bytes)))
-            .called(1);
+        final target = DocumentFixture.arrestTarget;
+        verify(
+          () => mocks.saveDocument(
+            SaveDocumentParams(
+              caseId: target.caseId,
+              templateId: target.templateId,
+              file: bytes,
+            ),
+          ),
+        ).called(2);
+        verify(
+          () => mocks.shareDocument(
+            ShareDocumentParams(
+              caseId: target.caseId,
+              templateId: target.templateId,
+              file: bytes,
+            ),
+          ),
+        ).called(1);
         verifyNever(() => mocks.renderDocument(any()));
         expect(bloc.state.bytes, bytes);
         expect(bloc.state.fileAction, isNull);

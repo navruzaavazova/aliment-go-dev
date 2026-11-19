@@ -58,7 +58,16 @@ class DocumentMocks {
       DocumentBytes(bytes: DocumentFixture.bytes, fileName: ''),
     );
     registerFallbackValue(
+      SaveDocumentParams(
+        caseId: DocumentFixture.caseId,
+        templateId: '',
+        file: DocumentBytes(bytes: DocumentFixture.bytes, fileName: ''),
+      ),
+    );
+    registerFallbackValue(
       ShareDocumentParams(
+        caseId: DocumentFixture.caseId,
+        templateId: '',
         file: DocumentBytes(bytes: DocumentFixture.bytes, fileName: ''),
       ),
     );
