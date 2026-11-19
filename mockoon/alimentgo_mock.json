@@ -1292,7 +1292,7 @@
         },
         {
           "uuid": "0fa7bbe6-840f-4717-9c88-01f0db542002",
-          "body": "{\n  \"id\": \"085f4f94-f38c-593e-ae1f-82839be95a73\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"turn_id\": \"mock-block-koap\",\n  \"version\": 1,\n  \"stale\": false,\n  \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"missing_fields\": {},\n  \"algorithm\": \"base\",\n  \"summary\": \"Должник не платит больше 3 месяцев. Подаём заявление о привлечении по ст. 5.35.1 КоАП.\",\n  \"assumptions\": [],\n  \"warnings\": [],\n  \"steps\": [\n    {\n      \"n\": 1,\n      \"kind\": \"document\",\n      \"phase\": \"now\",\n      \"title\": \"Подайте заявление о привлечении по ст. 5.35.1 КоАП\",\n      \"body\": \"Должник не платит 3 месяца подряд и ещё не привлекался\",\n      \"documents\": [\n        \"req_koap_5_35_1\"\n      ],\n      \"condition\": null,\n      \"deadline\": null,\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\"\n    },\n    {\n      \"n\": 2,\n      \"kind\": \"wait\",\n      \"phase\": \"now\",\n      \"title\": \"Дождитесь ответа пристава\",\n      \"body\": \"10 дней на рассмотрение и по 3 дня на доставку\",\n      \"documents\": [],\n      \"condition\": null,\n      \"deadline\": {\n        \"kind\": \"working_days\",\n        \"value\": 16,\n        \"from\": \"delivery\",\n        \"submission_template_id\": \"req_koap_5_35_1\"\n      },\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\"\n    },\n    {\n      \"n\": 3,\n      \"kind\": \"document\",\n      \"phase\": \"if\",\n      \"title\": \"Обжалуйте определение в районный суд\",\n      \"body\": \"Вы вправе обжаловать определение по гл. 30 КоАП РФ\",\n      \"documents\": [\n        \"complaint_koap_refusal_ruling\"\n      ],\n      \"condition\": {\n        \"text\": \"Если пришло мотивированное определение об отказе\",\n        \"depends_on_step\": 1\n      },\n      \"deadline\": {\n        \"kind\": \"calendar_days\",\n        \"value\": 10,\n        \"from\": \"refusal\",\n        \"submission_template_id\": \"req_koap_5_35_1\"\n      },\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\"\n    },\n    {\n      \"n\": 4,\n      \"kind\": \"document\",\n      \"phase\": \"if\",\n      \"title\": \"Пожалуйтесь по линии ФССП\",\n      \"body\": \"Пристав обязан был вынести определение по КоАП, а не отписку\",\n      \"documents\": [\n        \"complaint_fssp_koap\"\n      ],\n      \"condition\": {\n        \"text\": \"Если пришло постановление об отказе по ФЗ-229 или ответа нет\",\n        \"depends_on_step\": 1\n      },\n      \"deadline\": null,\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\"\n    },\n    {\n      \"n\": 5,\n      \"kind\": \"action\",\n      \"phase\": \"later\",\n      \"title\": \"Перейдите к блоку «157 УК»\",\n      \"body\": \"Если после привлечения должник снова не платит 3 месяца подряд — это уже уголовная ответственность\",\n      \"documents\": [],\n      \"condition\": null,\n      \"deadline\": null,\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\",\n      \"go_to_block\": \"uk_157\"\n    }\n  ],\n  \"documents\": [\n    {\n      \"template_id\": \"req_koap_5_35_1\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_koap_refusal_ruling\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_fssp_koap\",\n      \"required\": true,\n      \"condition\": null\n    }\n  ],\n  \"blocks\": [\n    {\n      \"block_id\": \"koap_5_35_1\",\n      \"state\": \"in_plan\",\n      \"reason_code\": null\n    },\n    {\n      \"block_id\": \"search\",\n      \"state\": \"closed\",\n      \"reason_code\": \"not_hiding\"\n    }\n  ]\n}",
+          "body": "{\n  \"id\": \"085f4f94-f38c-593e-ae1f-82839be95a73\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"turn_id\": \"mock-block-koap\",\n  \"version\": 1,\n  \"stale\": false,\n  \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"missing_fields\": {},\n  \"algorithm\": \"base\",\n  \"summary\": \"Должник не платит больше 3 месяцев. Подаём заявление о привлечении по ст. 5.35.1 КоАП.\",\n  \"assumptions\": [],\n  \"warnings\": [],\n  \"steps\": [\n    {\n      \"n\": 1,\n      \"kind\": \"document\",\n      \"phase\": \"now\",\n      \"title\": \"Подайте заявление о привлечении по ст. 5.35.1 КоАП\",\n      \"body\": \"Должник не платит 3 месяца подряд и ещё не привлекался\",\n      \"documents\": [\n        \"req_koap_5_35_1\"\n      ],\n      \"condition\": null,\n      \"deadline\": null,\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\"\n    },\n    {\n      \"n\": 2,\n      \"kind\": \"wait\",\n      \"phase\": \"now\",\n      \"title\": \"Дождитесь ответа пристава\",\n      \"body\": \"10 дней на рассмотрение и по 3 дня на доставку\",\n      \"documents\": [],\n      \"condition\": null,\n      \"deadline\": {\n        \"kind\": \"working_days\",\n        \"value\": 16,\n        \"from\": \"delivery\",\n        \"submission_template_id\": \"req_koap_5_35_1\"\n      },\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\"\n    },\n    {\n      \"n\": 3,\n      \"kind\": \"document\",\n      \"phase\": \"if\",\n      \"title\": \"Жалоба в районный суд на определение об отказе\",\n      \"body\": \"Вы имеете право обжаловать это определение в районный суд по гл. 30 КоАП РФ.\",\n      \"documents\": [\n        \"complaint_koap_refusal_ruling\"\n      ],\n      \"condition\": {\n        \"text\": \"Если пришло определение об отказе по КоАП\",\n        \"depends_on_step\": 1\n      },\n      \"deadline\": {\n        \"kind\": \"calendar_days\",\n        \"value\": 10,\n        \"from\": \"refusal\",\n        \"submission_template_id\": \"req_koap_5_35_1\"\n      },\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\"\n    },\n    {\n      \"n\": 4,\n      \"kind\": \"document\",\n      \"phase\": \"if\",\n      \"title\": \"Оспорьте постановление об отказе\",\n      \"body\": \"Один из двух путей\",\n      \"documents\": [],\n      \"condition\": {\n        \"text\": \"Если пришло постановление об отказе в рамках ФЗ-229\",\n        \"depends_on_step\": 1\n      },\n      \"deadline\": {\n        \"kind\": \"calendar_days\",\n        \"value\": 10,\n        \"from\": \"refusal\",\n        \"submission_template_id\": \"req_koap_5_35_1\"\n      },\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\",\n      \"go_to_block\": \"admin_claim\",\n      \"alternatives\": [\n        {\n          \"title\": \"Обжаловать в райсуд по КоАП\",\n          \"body\": \"Оспорить это постановление в районном суде по правилам гл. 30 КоАП (срок 10 суток).\",\n          \"documents\": [\n            \"complaint_koap_ruling_court_mock\"\n          ]\n        },\n        {\n          \"title\": \"Оспорить бездействие по КАС (админ. иск)\",\n          \"body\": \"Основание: пристав до сих пор не предоставил надлежащее мотивированное определение по КоАП. После получения надлежащего ответа — снова в райсуд по КоАП.\",\n          \"documents\": []\n        }\n      ]\n    },\n    {\n      \"n\": 5,\n      \"kind\": \"action\",\n      \"phase\": \"later\",\n      \"title\": \"Перейдите к блоку «157 УК»\",\n      \"body\": \"Если после привлечения должник снова не платит 3 месяца подряд — это уже уголовная ответственность\",\n      \"documents\": [],\n      \"condition\": null,\n      \"deadline\": null,\n      \"howto_id\": null,\n      \"block_id\": \"koap_5_35_1\",\n      \"go_to_block\": \"uk_157\"\n    }\n  ],\n  \"documents\": [\n    {\n      \"template_id\": \"req_koap_5_35_1\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_koap_refusal_ruling\",\n      \"required\": true,\n      \"condition\": null\n    },\n    {\n      \"template_id\": \"complaint_koap_ruling_court_mock\",\n      \"required\": true,\n      \"condition\": null\n    }\n  ],\n  \"blocks\": [\n    {\n      \"block_id\": \"koap_5_35_1\",\n      \"state\": \"in_plan\",\n      \"reason_code\": null\n    },\n    {\n      \"block_id\": \"search\",\n      \"state\": \"closed\",\n      \"reason_code\": \"not_hiding\"\n    }\n  ]\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "Спецблок — case_id «blk-koap» (AG-0039): план хода mock-block-koap",
@@ -2311,7 +2311,7 @@
     {
       "uuid": "a9d1f0c2-0011-4a01-9b21-3f6c1d20a001",
       "type": "http",
-      "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress, «invalid» — 422. Сценарии S6 (AG-0013) выбираются словом в `message`: need_info, stop, failed, slow, gone, race; без слова — mock-ready. turn_id сценария ведёт на свой роут GET ниже. Ход с answers (AG-0014): ответы на раунд 1 — mock-need-info-2, на раунд 2 — «Ход принят» (mock-ready). Группа 2 (AG-0027, D66): «group2» в message — mock-need-info-g2 (поля, раскрытие, «Ничего из этого»), ответы на него — mock-need-info-g2-2 (вид пенсии, аренда, имущество в другом регионе), ответы на раунд 2 — mock-ready. AG-0031: case_id «race-409» — 409 case_archived (Д-112). AG-0036 (D74): ход блока по block_id — koap_5_35_1 (Э2; с answers: [] — need_info с block_id), uk_157 (Э2), arrest_sale (Э3), debt_calc, admin_claim, search (AG-0042: по ответам — q4_1 = yes → mock-block-search-wanted, q4_2 не no → mock-block-search-hiding, иначе закрыт), остальные — шаг-заглушка, вне банка — 422; message «no_action» — «Действий не требуется». AG-0042, часть 2: koap_5_35_1 — на blk-koap с answers: [] → need_info q17_1 (D76), q17_1 = yes → mock-block-koap-works, no → mock-block-koap-no-works; uk_157 — q16_6 = yes и q16_2 = yes → cycle, q16_6 = yes и q16_2 = no → restart, q16_5 принудительные или исправительные → control; arrest_sale — на blk-arrest с answers: [] → need_info q12_5, q12_5 = no → mock-block-arrest-reply, yes → mock-block-arrest-agreed.",
+      "documentation": "Запуск хода (AG-0011, «Разобрать ситуацию» на S5). 202 с turn_id; `message` содержит «busy» — 409 turn_in_progress, «invalid» — 422. Сценарии S6 (AG-0013) выбираются словом в `message`: need_info, stop, failed, slow, gone, race; без слова — mock-ready. turn_id сценария ведёт на свой роут GET ниже. Ход с answers (AG-0014): ответы на раунд 1 — mock-need-info-2, на раунд 2 — «Ход принят» (mock-ready). Группа 2 (AG-0027, D66): «group2» в message — mock-need-info-g2 (поля, раскрытие, «Ничего из этого»), ответы на него — mock-need-info-g2-2 (вид пенсии, аренда, имущество в другом регионе), ответы на раунд 2 — mock-ready. AG-0031: case_id «race-409» — 409 case_archived (Д-112). AG-0036 (D74): ход блока по block_id — koap_5_35_1 (Э2; с answers: [] — need_info с block_id), uk_157 (Э2), arrest_sale (Э3), debt_calc, admin_claim, search (AG-0042: по ответам — q4_1 = yes → mock-block-search-wanted, q4_2 не no → mock-block-search-hiding, иначе закрыт), остальные — шаг-заглушка, вне банка — 422; message «no_action» — «Действий не требуется». AG-0042, часть 2: koap_5_35_1 — на blk-koap с answers: [] → need_info q17_1 (D76), q17_1 = yes → mock-block-koap-works-reply (версия 2), no → mock-block-koap-no-works (версия 2); debt_calc — q13_3 = no → mock-block-debt-calc-no-move; uk_157 — q16_6 = yes и q16_2 = yes → cycle, q16_6 = yes и q16_2 = no → restart, q16_5 принудительные или исправительные → control; arrest_sale — на blk-arrest с answers: [] → need_info q12_5, q12_5 = no → mock-block-arrest-reply, yes → mock-block-arrest-agreed.",
       "method": "post",
       "endpoint": "api/v1/cases/:case_id/turns",
       "responses": [
@@ -2439,10 +2439,10 @@
         },
         {
           "uuid": "10cbd655-a095-54a2-b797-c214cd1a3340",
-          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-koap-works\",\n  \"status\": \"processing\"\n}",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-koap-works-reply\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
-          "label": "Ход блока (AG-0042, D76): block_id «koap_5_35_1», q17_1 = yes → «Должник привлечен», переход в «Контроль»",
+          "label": "Ход блока (AG-0042, D76): block_id «koap_5_35_1», q17_1 = yes → «Должник привлечен», переход в «Контроль», версия 2",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -2476,7 +2476,7 @@
           "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-koap-no-works\",\n  \"status\": \"processing\"\n}",
           "latency": 0,
           "statusCode": 202,
-          "label": "Ход блока (AG-0042, D76): block_id «koap_5_35_1», q17_1 = no → «Все шаги выполнены»",
+          "label": "Ход блока (AG-0042, D76): block_id «koap_5_35_1», q17_1 = no → «Все шаги выполнены», версия 2",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -2907,6 +2907,40 @@
             }
           ],
           "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "6035e261-fa5a-51b8-bb41-b169d966a673",
+          "body": "{{setGlobalVar (concat 'turned_' (urlParam 'case_id')) 'yes'}}{\n  \"turn_id\": \"mock-block-debt-calc-no-move\",\n  \"status\": \"processing\"\n}",
+          "latency": 0,
+          "statusCode": 202,
+          "label": "Ход блока (AG-0042, ревью части 2): block_id «debt_calc», q13_3 = no → без шага перерасчёта, 6 шагов",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "block_id",
+              "value": "debt_calc",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "$.answers[?(@.question_id=='q13_3')].value",
+              "value": "no",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
           "disableTemplating": false,
           "fallbackTo404": false,
           "default": false,
@@ -7862,7 +7896,7 @@
     {
       "uuid": "7729c94e-b215-4772-8558-0ae7bad3a1a0",
       "type": "http",
-      "documentation": "Э2 (AG-0036, D74; AG-0042): ход блока «5.35.1 КоАП» с ответами (q15_2 без даты, банк v3) → план версии 1: только шаги блока, ветки ответа пристава, «ПОДАТЬ ДО» 10 суток (calendar_days от refusal), go_to_block uk_157. План демо-дела blk-koap — как в части 1.",
+      "documentation": "Э2 (AG-0036, D74; AG-0042): ход блока «5.35.1 КоАП» с ответами (q15_2 без даты, банк v3) → план версии 1: заявление → ожидание 16 р.д. → ветки ответа по К-26: определение по КоАП — жалоба в райсуд, постановление по ФЗ-229 — два пути «или» («ПОДАТЬ ДО» 10 суток, calendar_days от refusal, и go_to_block admin_claim на уровне шага) → «Перейдите к блоку «157 УК»». Ветка «ответа нет» (вариант В) не мокается.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id/turns/mock-block-koap",
       "responses": [
@@ -7970,7 +8004,7 @@
         },
         {
           "uuid": "3fcb190e-b4b6-4695-82c0-1315a5efe1de",
-          "body": "{\n  \"id\": \"mock-block-koap\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q15_1\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q15_2\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Неуплата 3 месяца — привлечение по 5.35.1 КоАП\",\n    \"plan\": {\n      \"id\": \"085f4f94-f38c-593e-ae1f-82839be95a73\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-koap\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Должник не платит больше 3 месяцев. Подаём заявление о привлечении по ст. 5.35.1 КоАП.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте заявление о привлечении по ст. 5.35.1 КоАП\",\n          \"body\": \"Должник не платит 3 месяца подряд и ещё не привлекался\",\n          \"documents\": [\n            \"req_koap_5_35_1\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"10 дней на рассмотрение и по 3 дня на доставку\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"req_koap_5_35_1\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Обжалуйте определение в районный суд\",\n          \"body\": \"Вы вправе обжаловать определение по гл. 30 КоАП РФ\",\n          \"documents\": [\n            \"complaint_koap_refusal_ruling\"\n          ],\n          \"condition\": {\n            \"text\": \"Если пришло мотивированное определение об отказе\",\n            \"depends_on_step\": 1\n          },\n          \"deadline\": {\n            \"kind\": \"calendar_days\",\n            \"value\": 10,\n            \"from\": \"refusal\",\n            \"submission_template_id\": \"req_koap_5_35_1\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Пожалуйтесь по линии ФССП\",\n          \"body\": \"Пристав обязан был вынести определение по КоАП, а не отписку\",\n          \"documents\": [\n            \"complaint_fssp_koap\"\n          ],\n          \"condition\": {\n            \"text\": \"Если пришло постановление об отказе по ФЗ-229 или ответа нет\",\n            \"depends_on_step\": 1\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 5,\n          \"kind\": \"action\",\n          \"phase\": \"later\",\n          \"title\": \"Перейдите к блоку «157 УК»\",\n          \"body\": \"Если после привлечения должник снова не платит 3 месяца подряд — это уже уголовная ответственность\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\",\n          \"go_to_block\": \"uk_157\"\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"req_koap_5_35_1\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_koap_refusal_ruling\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_fssp_koap\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"koap_5_35_1\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        },\n        {\n          \"block_id\": \"search\",\n          \"state\": \"closed\",\n          \"reason_code\": \"not_hiding\"\n        }\n      ]\n    }\n  }\n}",
+          "body": "{\n  \"id\": \"mock-block-koap\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q15_1\",\n        \"value\": \"yes\"\n      },\n      {\n        \"question_id\": \"q15_2\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Неуплата 3 месяца — привлечение по 5.35.1 КоАП\",\n    \"plan\": {\n      \"id\": \"085f4f94-f38c-593e-ae1f-82839be95a73\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-koap\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Должник не платит больше 3 месяцев. Подаём заявление о привлечении по ст. 5.35.1 КоАП.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте заявление о привлечении по ст. 5.35.1 КоАП\",\n          \"body\": \"Должник не платит 3 месяца подряд и ещё не привлекался\",\n          \"documents\": [\n            \"req_koap_5_35_1\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"wait\",\n          \"phase\": \"now\",\n          \"title\": \"Дождитесь ответа пристава\",\n          \"body\": \"10 дней на рассмотрение и по 3 дня на доставку\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": {\n            \"kind\": \"working_days\",\n            \"value\": 16,\n            \"from\": \"delivery\",\n            \"submission_template_id\": \"req_koap_5_35_1\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Жалоба в районный суд на определение об отказе\",\n          \"body\": \"Вы имеете право обжаловать это определение в районный суд по гл. 30 КоАП РФ.\",\n          \"documents\": [\n            \"complaint_koap_refusal_ruling\"\n          ],\n          \"condition\": {\n            \"text\": \"Если пришло определение об отказе по КоАП\",\n            \"depends_on_step\": 1\n          },\n          \"deadline\": {\n            \"kind\": \"calendar_days\",\n            \"value\": 10,\n            \"from\": \"refusal\",\n            \"submission_template_id\": \"req_koap_5_35_1\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Оспорьте постановление об отказе\",\n          \"body\": \"Один из двух путей\",\n          \"documents\": [],\n          \"condition\": {\n            \"text\": \"Если пришло постановление об отказе в рамках ФЗ-229\",\n            \"depends_on_step\": 1\n          },\n          \"deadline\": {\n            \"kind\": \"calendar_days\",\n            \"value\": 10,\n            \"from\": \"refusal\",\n            \"submission_template_id\": \"req_koap_5_35_1\"\n          },\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\",\n          \"go_to_block\": \"admin_claim\",\n          \"alternatives\": [\n            {\n              \"title\": \"Обжаловать в райсуд по КоАП\",\n              \"body\": \"Оспорить это постановление в районном суде по правилам гл. 30 КоАП (срок 10 суток).\",\n              \"documents\": [\n                \"complaint_koap_ruling_court_mock\"\n              ]\n            },\n            {\n              \"title\": \"Оспорить бездействие по КАС (админ. иск)\",\n              \"body\": \"Основание: пристав до сих пор не предоставил надлежащее мотивированное определение по КоАП. После получения надлежащего ответа — снова в райсуд по КоАП.\",\n              \"documents\": []\n            }\n          ]\n        },\n        {\n          \"n\": 5,\n          \"kind\": \"action\",\n          \"phase\": \"later\",\n          \"title\": \"Перейдите к блоку «157 УК»\",\n          \"body\": \"Если после привлечения должник снова не платит 3 месяца подряд — это уже уголовная ответственность\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\",\n          \"go_to_block\": \"uk_157\"\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"req_koap_5_35_1\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_koap_refusal_ruling\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_koap_ruling_court_mock\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"koap_5_35_1\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        },\n        {\n          \"block_id\": \"search\",\n          \"state\": \"closed\",\n          \"reason_code\": \"not_hiding\"\n        }\n      ]\n    }\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "ready — шаги блока «5.35.1 КоАП» (с 4-го запроса и дальше)",
@@ -9976,7 +10010,7 @@
     {
       "uuid": "e802d6a8-c02a-5306-854f-8cc58445f458",
       "type": "http",
-      "documentation": "AG-0042 (Д-10, К-27, D76): 5.35.1 — требование выполнено, q17_1 = yes → «Должник привлечен к ответственности», go_to_block punishment_control. Демо-дело blk-koap-works и ответ «Да» на blk-koap.",
+      "documentation": "AG-0042 (Д-10, К-27, D76): 5.35.1 — требование выполнено, q17_1 = yes → «Должник привлечен к ответственности», go_to_block punishment_control, версия 1. Демо-дело blk-koap-works.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id/turns/mock-block-koap-works",
       "responses": [
@@ -10107,9 +10141,142 @@
       "streamingInterval": 0
     },
     {
+      "uuid": "415bf0d1-7f7c-5904-a732-4910319b3cbc",
+      "type": "http",
+      "documentation": "AG-0042 (D76, ревью части 2): тот же план, что mock-block-koap-works, версией 2 — ответ «Да» на q17_1 после ответа по шагу на blk-koap.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-koap-works-reply",
+      "responses": [
+        {
+          "uuid": "00c5e487-f9e5-59c6-96a7-63bd66afddc2",
+          "body": "{\n  \"id\": \"mock-block-koap-works-reply\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q17_1\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1 (не для case_id «blk-*»: им сразу ready, AG-0039)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "^blk-",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "bf4b2874-b25f-5692-92b7-0a41764b4b45",
+          "body": "{\n  \"id\": \"mock-block-koap-works-reply\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q17_1\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2 (не для case_id «blk-*»: им сразу ready, AG-0039)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "^blk-",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "4575ad30-6c5a-55c5-97ed-3a4bc8abc8f8",
+          "body": "{\n  \"id\": \"mock-block-koap-works-reply\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q17_1\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3 (не для case_id «blk-*»: им сразу ready, AG-0039)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "^blk-",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "36ec8637-7a81-54cf-b328-46302febb0c7",
+          "body": "{\n  \"id\": \"mock-block-koap-works-reply\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q17_1\",\n        \"value\": \"yes\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Требование выполнено, назначены обязательные работы\",\n    \"plan\": {\n      \"id\": \"254ab2a4-d902-51b5-a686-758dba3b660b\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-koap-works-reply\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Должника привлекли к ответственности по ст. 5.35.1 КоАП и назначили обязательные работы. Теперь важно проконтролировать, что он их отработает.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте заявление о привлечении по ст. 5.35.1 КоАП\",\n          \"body\": \"Должник не платит 3 месяца подряд и ещё не привлекался\",\n          \"documents\": [\n            \"req_koap_5_35_1\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"action\",\n          \"phase\": \"now\",\n          \"title\": \"Должник привлечен к ответственности\",\n          \"body\": \"Перейдите в блок \\\"Контроль административного наказания\\\", чтобы проконтролировать отработку работ и привлечь по ст. 20.25 КоАП, если он уклоняется.\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\",\n          \"go_to_block\": \"punishment_control\"\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"req_koap_5_35_1\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"koap_5_35_1\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — 5.35.1 КоАП: обязательные работы, версия 2 (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
       "uuid": "64f0c3b3-ec12-5121-bfdb-66400fe15a1d",
       "type": "http",
-      "documentation": "AG-0042 (Д-10, К-27, D76): 5.35.1 — требование выполнено, q17_1 = no → только выполненный шаг заявления, раздел «Все шаги выполнены». Ответ «Нет» на blk-koap.",
+      "documentation": "AG-0042 (Д-10, К-27, D76): 5.35.1 — требование выполнено, q17_1 = no → только шаг заявления, раздел «Все шаги выполнены», версия 2. Ответ «Нет» на blk-koap.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id/turns/mock-block-koap-no-works",
       "responses": [
@@ -10217,10 +10384,143 @@
         },
         {
           "uuid": "23328153-f7ce-5dbc-bc0c-a37f93db9c9c",
-          "body": "{\n  \"id\": \"mock-block-koap-no-works\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q17_1\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Требование выполнено, обязательные работы не назначены\",\n    \"plan\": {\n      \"id\": \"387a7f2a-a334-5c14-af88-73063d0fce0a\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-koap-no-works\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"2026-10-22T09:00:00+03:00\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Должника привлекли к ответственности по ст. 5.35.1 КоАП. Обязательные работы не назначены.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте заявление о привлечении по ст. 5.35.1 КоАП\",\n          \"body\": \"Должник не платит 3 месяца подряд и ещё не привлекался\",\n          \"documents\": [\n            \"req_koap_5_35_1\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"req_koap_5_35_1\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"koap_5_35_1\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
+          "body": "{\n  \"id\": \"mock-block-koap-no-works\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"koap_5_35_1\",\n    \"answers\": [\n      {\n        \"question_id\": \"q17_1\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Требование выполнено, обязательные работы не назначены\",\n    \"plan\": {\n      \"id\": \"387a7f2a-a334-5c14-af88-73063d0fce0a\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-koap-no-works\",\n      \"version\": 2,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Должника привлекли к ответственности по ст. 5.35.1 КоАП. Обязательные работы не назначены.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте заявление о привлечении по ст. 5.35.1 КоАП\",\n          \"body\": \"Должник не платит 3 месяца подряд и ещё не привлекался\",\n          \"documents\": [\n            \"req_koap_5_35_1\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"koap_5_35_1\"\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"req_koap_5_35_1\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"koap_5_35_1\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "ready — 5.35.1 КоАП: работы не назначены (с 4-го запроса и дальше)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "393b697d-70e5-587d-b77c-1edcc19f1e90",
+      "type": "http",
+      "documentation": "AG-0042 (Д-8, ревью части 2): ход блока «Расчёт задолженности», q13_3 = no (не переезжали) → 6 шагов без «Перерасчёта по новому ПМ», суд — шаг 6.",
+      "method": "get",
+      "endpoint": "api/v1/cases/:case_id/turns/mock-block-debt-calc-no-move",
+      "responses": [
+        {
+          "uuid": "a2c29b4e-69ef-555c-9d6d-9c68ff587060",
+          "body": "{\n  \"id\": \"mock-block-debt-calc-no-move\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"debt_calc\",\n    \"answers\": [\n      {\n        \"question_id\": \"q13_1\",\n        \"value\": \"wrong\"\n      },\n      {\n        \"question_id\": \"q13_2\",\n        \"value\": {\n          \"values\": [\n            \"fixed_not_indexed\"\n          ],\n          \"text\": null\n        }\n      },\n      {\n        \"question_id\": \"q13_3\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"received\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage received — запрос 1 (не для case_id «blk-*»: им сразу ready, AG-0039)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "1",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "^blk-",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "419db896-932a-50c9-a2e7-9ad8ce382120",
+          "body": "{\n  \"id\": \"mock-block-debt-calc-no-move\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"debt_calc\",\n    \"answers\": [\n      {\n        \"question_id\": \"q13_1\",\n        \"value\": \"wrong\"\n      },\n      {\n        \"question_id\": \"q13_2\",\n        \"value\": {\n          \"values\": [\n            \"fixed_not_indexed\"\n          ],\n          \"text\": null\n        }\n      },\n      {\n        \"question_id\": \"q13_3\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"analyzing\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage analyzing — запрос 2 (не для case_id «blk-*»: им сразу ready, AG-0039)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "2",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "^blk-",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "60a59c1c-a790-59ec-941c-a064d75b5323",
+          "body": "{\n  \"id\": \"mock-block-debt-calc-no-move\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"debt_calc\",\n    \"answers\": [\n      {\n        \"question_id\": \"q13_1\",\n        \"value\": \"wrong\"\n      },\n      {\n        \"question_id\": \"q13_2\",\n        \"value\": {\n          \"values\": [\n            \"fixed_not_indexed\"\n          ],\n          \"text\": null\n        }\n      },\n      {\n        \"question_id\": \"q13_3\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"processing\",\n  \"stage\": \"validating\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "processing · stage validating — запрос 3 (не для case_id «blk-*»: им сразу ready, AG-0039)",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "request_number",
+              "modifier": "",
+              "value": "3",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "^blk-",
+              "invert": true,
+              "operator": "regex"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "8a04a4b5-f926-5793-bbea-fb15d4a6d7b4",
+          "body": "{\n  \"id\": \"mock-block-debt-calc-no-move\",\n  \"case_id\": \"{{urlParam 'case_id'}}\",\n  \"index\": 2,\n  \"input\": {\n    \"block_id\": \"debt_calc\",\n    \"answers\": [\n      {\n        \"question_id\": \"q13_1\",\n        \"value\": \"wrong\"\n      },\n      {\n        \"question_id\": \"q13_2\",\n        \"value\": {\n          \"values\": [\n            \"fixed_not_indexed\"\n          ],\n          \"text\": null\n        }\n      },\n      {\n        \"question_id\": \"q13_3\",\n        \"value\": \"no\"\n      }\n    ]\n  },\n  \"status\": \"ready\",\n  \"created_at\": \"{{dateTimeShift seconds=-3 format='yyyy-MM-dd'}}T{{dateTimeShift seconds=-3 format='HH:mm:ssxxx'}}\",\n  \"completed_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n  \"result\": {\n    \"status\": \"ready\",\n    \"gist\": \"Неверный расчёт пристава — проверка и жалобы\",\n    \"plan\": {\n      \"id\": \"848c4d57-b66c-59d0-a1e5-13af159f12df\",\n      \"case_id\": \"{{urlParam 'case_id'}}\",\n      \"turn_id\": \"mock-block-debt-calc-no-move\",\n      \"version\": 1,\n      \"stale\": false,\n      \"created_at\": \"{{now 'yyyy-MM-dd'}}T{{now 'HH:mm:ssxxx'}}\",\n      \"missing_fields\": {},\n      \"algorithm\": \"base\",\n      \"summary\": \"Вы не согласны с расчётом долга. Сначала проверьте расчёт сами, затем подавайте жалобы по уровням и приложите к ним свой расчёт.\",\n      \"assumptions\": [],\n      \"warnings\": [],\n      \"steps\": [\n        {\n          \"n\": 1,\n          \"kind\": \"check\",\n          \"phase\": \"now\",\n          \"title\": \"Проверьте расчёт пристава самостоятельно\",\n          \"body\": \"Прежде чем жаловаться, проверьте, где пристав ошибся. Это нужно, чтобы приложить ваш правильный расчёт к жалобе.\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\",\n          \"links\": [\n            \"alimony_indexation_calc\",\n            \"rosstat_salaries\"\n          ]\n        },\n        {\n          \"n\": 2,\n          \"kind\": \"check\",\n          \"phase\": \"now\",\n          \"title\": \"Сравните свой расчёт с постановлением пристава\",\n          \"body\": \"Если суммы не сходятся, у вас есть все основания для жалобы. Прикладывайте свой расчёт к жалобе как доказательство.\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\"\n        },\n        {\n          \"n\": 3,\n          \"kind\": \"document\",\n          \"phase\": \"now\",\n          \"title\": \"Подайте жалобу начальнику ОСП\",\n          \"body\": \"\",\n          \"documents\": [\n            \"complaint_osp_head\"\n          ],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\"\n        },\n        {\n          \"n\": 4,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Подайте жалобы в УФССП и прокуратуру\",\n          \"body\": \"\",\n          \"documents\": [\n            \"complaint_ufssp_mock\",\n            \"complaint_prosecutor_mock\"\n          ],\n          \"condition\": {\n            \"text\": \"Если начальник ОСП отказал или не ответил\",\n            \"depends_on_step\": 3\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\"\n        },\n        {\n          \"n\": 5,\n          \"kind\": \"document\",\n          \"phase\": \"if\",\n          \"title\": \"Подайте жалобы в ФССП России и Минюст\",\n          \"body\": \"\",\n          \"documents\": [\n            \"complaint_fssp_russia_mock\",\n            \"complaint_minjust_mock\"\n          ],\n          \"condition\": {\n            \"text\": \"Если УФССП отказало или не ответило\",\n            \"depends_on_step\": 4\n          },\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\"\n        },\n        {\n          \"n\": 6,\n          \"kind\": \"document\",\n          \"phase\": \"later\",\n          \"title\": \"Судебное обжалование (если жалобы не помогли)\",\n          \"body\": \"Один из двух путей\",\n          \"documents\": [],\n          \"condition\": null,\n          \"deadline\": null,\n          \"howto_id\": null,\n          \"block_id\": \"debt_calc\",\n          \"go_to_block\": \"admin_claim\",\n          \"warnings\": [\n            {\n              \"code\": \"lawyer_required\",\n              \"text\": \"Обратитесь к юристу.\"\n            }\n          ],\n          \"alternatives\": [\n            {\n              \"title\": \"Административный иск об оспаривании расчёта\",\n              \"body\": \"\",\n              \"documents\": []\n            },\n            {\n              \"title\": \"Иск об определении задолженности в твёрдой сумме\",\n              \"body\": \"\",\n              \"documents\": [\n                \"claim_tds_debt\"\n              ]\n            }\n          ]\n        }\n      ],\n      \"documents\": [\n        {\n          \"template_id\": \"complaint_osp_head\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_ufssp_mock\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_prosecutor_mock\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_fssp_russia_mock\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"complaint_minjust_mock\",\n          \"required\": true,\n          \"condition\": null\n        },\n        {\n          \"template_id\": \"claim_tds_debt\",\n          \"required\": true,\n          \"condition\": null\n        }\n      ],\n      \"blocks\": [\n        {\n          \"block_id\": \"debt_calc\",\n          \"state\": \"in_plan\",\n          \"reason_code\": null\n        }\n      ]\n    }\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "ready — Расчёт: не переезжали (с 4-го запроса и дальше)",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -11267,7 +11567,15 @@
     },
     {
       "type": "route",
+      "uuid": "415bf0d1-7f7c-5904-a732-4910319b3cbc"
+    },
+    {
+      "type": "route",
       "uuid": "64f0c3b3-ec12-5121-bfdb-66400fe15a1d"
+    },
+    {
+      "type": "route",
+      "uuid": "393b697d-70e5-587d-b77c-1edcc19f1e90"
     },
     {
       "type": "route",
