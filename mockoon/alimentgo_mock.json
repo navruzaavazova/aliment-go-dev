@@ -7129,7 +7129,7 @@
     {
       "uuid": "65440c00-49ea-4df2-a65b-c9c3b47fcd3b",
       "type": "http",
-      "documentation": "Журнал дела S10 (AG-0033, proposed), новые сверху. Первая страница — ход 3 упал по таймауту (сегодня), ответ пристава «отказ» с жалобой до +8 дней, незнакомое событие `fact_edit` (клиент пропускает), версия 2 (текущая, `mock-ready-v2`), ход 2 с тремя уточнениями (q5_1 «не знаю» → допущение), подача 5 документов, версия 1 (`mock-ready`); `next_cursor: page2`. Вторая страница (`cursor=page2`) — ход 1 («Ситуация описана», ответ q5_7 `fields` без значения) и «Дело создано». `case_id` `draft` — только «Дело создано»; `gone` — 404. AG-0042: `case_id` `blk-*` — своя лента каждого демо-дела: «Дело создано», ход входа в блок (уточнения — ответы блока), версия 1 (текущая — открывает текущий план); новый ход в ленте не появляется.",
+      "documentation": "Журнал дела S10 (AG-0033, proposed), новые сверху. Первая страница — ход 3 упал по таймауту (сегодня); вчера — `document_prepared` (AG-0046): «Арест счетов и имущества» (шаг 1 текущего плана → S9 «в плане»), «Скачать все» из 4 документов (→ S8) и «Запрет выезда за границу» (вне плана → S9 «из каталога»); ответ пристава «отказ» с жалобой до +8 дней, незнакомое событие `fact_edit` (клиент пропускает), версия 2 (текущая, `mock-ready-v2`), ход 2 с тремя уточнениями (q5_1 «не знаю» → допущение), подача 5 документов, версия 1 (`mock-ready`); `next_cursor: page2`. Вторая страница (`cursor=page2`) — ход 1 («Ситуация описана», ответ q5_7 `fields` без значения) и «Дело создано». `case_id` `draft` — только «Дело создано»; `gone` — 404. AG-0042: `case_id` `blk-*` — своя лента каждого демо-дела: «Дело создано», ход входа в блок (уточнения — ответы блока), версия 1 (текущая — открывает текущий план); новый ход в ленте не появляется.",
       "method": "get",
       "endpoint": "api/v1/cases/:case_id/events",
       "responses": [
@@ -7243,10 +7243,10 @@
         },
         {
           "uuid": "340a2cec-bfde-4ae2-9b57-76ce29833875",
-          "body": "{\n  \"items\": [\n    {\n      \"id\": \"ev-turn-3\",\n      \"kind\": \"turn\",\n      \"at\": \"{{dateTimeShift days=0 hours=-1 format='yyyy-MM-dd'}}T{{dateTimeShift days=0 hours=-1 format='HH:mm:ssxxx'}}\",\n      \"turn\": {\n        \"turn_id\": \"mock-timeout\",\n        \"case_id\": \"{{urlParam 'case_id'}}\",\n        \"index\": 3,\n        \"status\": \"failed\",\n        \"failure\": {\n          \"code\": \"timeout\"\n        },\n        \"gist\": null,\n        \"first\": false,\n        \"clarifications_count\": 0,\n        \"plan_version\": null,\n        \"resumable\": false,\n        \"created_at\": \"{{dateTimeShift days=0 hours=-1 format='yyyy-MM-dd'}}T{{dateTimeShift days=0 hours=-1 format='HH:mm:ssxxx'}}\",\n        \"clarifications\": []\n      }\n    },\n    {\n      \"id\": \"ev-response-1\",\n      \"kind\": \"response\",\n      \"at\": \"{{dateTimeShift days=-2 hours=0 format='yyyy-MM-dd'}}T{{dateTimeShift days=-2 hours=0 format='HH:mm:ssxxx'}}\",\n      \"response\": {\n        \"submission_id\": \"5b0c0023-0000-4000-8000-000000000005\",\n        \"template_id\": \"pet_arrest_accounts_property\",\n        \"response\": \"refusal\",\n        \"appeal_due_at\": \"{{dateTimeShift days=8 format='yyyy-MM-dd'}}\"\n      }\n    },\n    {\n      \"id\": \"ev-fact-edit-1\",\n      \"kind\": \"fact_edit\",\n      \"at\": \"{{dateTimeShift days=-5 hours=0 format='yyyy-MM-dd'}}T{{dateTimeShift days=-5 hours=0 format='HH:mm:ssxxx'}}\",\n      \"fact_edit\": {\n        \"block\": \"debt\"\n      }\n    },\n    {\n      \"id\": \"ev-plan-2\",\n      \"kind\": \"plan_version\",\n      \"at\": \"{{dateTimeShift days=-16 hours=1 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=1 format='HH:mm:ssxxx'}}\",\n      \"plan_version\": {\n        \"version\": 2,\n        \"turn_id\": \"mock-ready-v2\",\n        \"steps_count\": 4,\n        \"documents_count\": 4,\n        \"is_current\": true\n      }\n    },\n    {\n      \"id\": \"ev-turn-2\",\n      \"kind\": \"turn\",\n      \"at\": \"{{dateTimeShift days=-16 hours=0 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=0 format='HH:mm:ssxxx'}}\",\n      \"turn\": {\n        \"turn_id\": \"mock-ready-v2\",\n        \"case_id\": \"{{urlParam 'case_id'}}\",\n        \"index\": 2,\n        \"status\": \"ready\",\n        \"gist\": \"Удержания прекратились, долг вырос\",\n        \"first\": false,\n        \"clarifications_count\": 3,\n        \"plan_version\": 2,\n        \"resumable\": false,\n        \"created_at\": \"{{dateTimeShift days=-16 hours=0 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=0 format='HH:mm:ssxxx'}}\",\n        \"clarifications\": [\n          {\n            \"question_id\": \"q5_1\",\n            \"answer\": null,\n            \"assumed\": true\n          },\n          {\n            \"question_id\": \"q5_6\",\n            \"answer\": \"yes\",\n            \"assumed\": false\n          },\n          {\n            \"question_id\": \"q7_2\",\n            \"answer\": [\n              \"no_response\"\n            ],\n            \"assumed\": false\n          }\n        ]\n      }\n    },\n    {\n      \"id\": \"ev-submission-1\",\n      \"kind\": \"submission\",\n      \"at\": \"{{dateTimeShift days=-16 hours=-2 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=-2 format='HH:mm:ssxxx'}}\",\n      \"submission\": {\n        \"count\": 5,\n        \"channel\": \"in_person\"\n      }\n    },\n    {\n      \"id\": \"ev-submission-2\",\n      \"kind\": \"submission\",\n      \"at\": \"{{dateTimeShift days=-16 hours=-2 minutes=-20 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=-2 minutes=-20 format='HH:mm:ssxxx'}}\",\n      \"submission\": {\n        \"count\": 2,\n        \"channel\": \"post\"\n      }\n    },\n    {\n      \"id\": \"ev-plan-1\",\n      \"kind\": \"plan_version\",\n      \"at\": \"{{dateTimeShift days=-20 hours=-1 format='yyyy-MM-dd'}}T{{dateTimeShift days=-20 hours=-1 format='HH:mm:ssxxx'}}\",\n      \"plan_version\": {\n        \"version\": 1,\n        \"turn_id\": \"mock-ready\",\n        \"steps_count\": 5,\n        \"documents_count\": 8,\n        \"is_current\": false\n      }\n    }\n  ],\n  \"next_cursor\": \"page2\"\n}",
+          "body": "{\n  \"items\": [\n    {\n      \"id\": \"ev-turn-3\",\n      \"kind\": \"turn\",\n      \"at\": \"{{dateTimeShift days=0 hours=-1 format='yyyy-MM-dd'}}T{{dateTimeShift days=0 hours=-1 format='HH:mm:ssxxx'}}\",\n      \"turn\": {\n        \"turn_id\": \"mock-timeout\",\n        \"case_id\": \"{{urlParam 'case_id'}}\",\n        \"index\": 3,\n        \"status\": \"failed\",\n        \"failure\": {\n          \"code\": \"timeout\"\n        },\n        \"gist\": null,\n        \"first\": false,\n        \"clarifications_count\": 0,\n        \"plan_version\": null,\n        \"resumable\": false,\n        \"created_at\": \"{{dateTimeShift days=0 hours=-1 format='yyyy-MM-dd'}}T{{dateTimeShift days=0 hours=-1 format='HH:mm:ssxxx'}}\",\n        \"clarifications\": []\n      }\n    },\n    {\n      \"id\": \"ev-prepared-1\",\n      \"kind\": \"document_prepared\",\n      \"at\": \"{{dateTimeShift days=-1 hours=0 format='yyyy-MM-dd'}}T{{dateTimeShift days=-1 hours=0 format='HH:mm:ssxxx'}}\",\n      \"document_prepared\": {\n        \"template_ids\": [\n          \"pet_arrest_accounts_property\"\n        ]\n      }\n    },\n    {\n      \"id\": \"ev-prepared-2\",\n      \"kind\": \"document_prepared\",\n      \"at\": \"{{dateTimeShift days=-1 hours=-1 format='yyyy-MM-dd'}}T{{dateTimeShift days=-1 hours=-1 format='HH:mm:ssxxx'}}\",\n      \"document_prepared\": {\n        \"template_ids\": [\n          \"req_ip_status_info\",\n          \"pet_property_financial_check\",\n          \"pet_arrest_accounts_property\",\n          \"complaint_osp_head\"\n        ]\n      }\n    },\n    {\n      \"id\": \"ev-prepared-3\",\n      \"kind\": \"document_prepared\",\n      \"at\": \"{{dateTimeShift days=-1 hours=-2 format='yyyy-MM-dd'}}T{{dateTimeShift days=-1 hours=-2 format='HH:mm:ssxxx'}}\",\n      \"document_prepared\": {\n        \"template_ids\": [\n          \"pet_travel_ban\"\n        ]\n      }\n    },\n    {\n      \"id\": \"ev-response-1\",\n      \"kind\": \"response\",\n      \"at\": \"{{dateTimeShift days=-2 hours=0 format='yyyy-MM-dd'}}T{{dateTimeShift days=-2 hours=0 format='HH:mm:ssxxx'}}\",\n      \"response\": {\n        \"submission_id\": \"5b0c0023-0000-4000-8000-000000000005\",\n        \"template_id\": \"pet_arrest_accounts_property\",\n        \"response\": \"refusal\",\n        \"appeal_due_at\": \"{{dateTimeShift days=8 format='yyyy-MM-dd'}}\"\n      }\n    },\n    {\n      \"id\": \"ev-fact-edit-1\",\n      \"kind\": \"fact_edit\",\n      \"at\": \"{{dateTimeShift days=-5 hours=0 format='yyyy-MM-dd'}}T{{dateTimeShift days=-5 hours=0 format='HH:mm:ssxxx'}}\",\n      \"fact_edit\": {\n        \"block\": \"debt\"\n      }\n    },\n    {\n      \"id\": \"ev-plan-2\",\n      \"kind\": \"plan_version\",\n      \"at\": \"{{dateTimeShift days=-16 hours=1 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=1 format='HH:mm:ssxxx'}}\",\n      \"plan_version\": {\n        \"version\": 2,\n        \"turn_id\": \"mock-ready-v2\",\n        \"steps_count\": 4,\n        \"documents_count\": 4,\n        \"is_current\": true\n      }\n    },\n    {\n      \"id\": \"ev-turn-2\",\n      \"kind\": \"turn\",\n      \"at\": \"{{dateTimeShift days=-16 hours=0 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=0 format='HH:mm:ssxxx'}}\",\n      \"turn\": {\n        \"turn_id\": \"mock-ready-v2\",\n        \"case_id\": \"{{urlParam 'case_id'}}\",\n        \"index\": 2,\n        \"status\": \"ready\",\n        \"gist\": \"Удержания прекратились, долг вырос\",\n        \"first\": false,\n        \"clarifications_count\": 3,\n        \"plan_version\": 2,\n        \"resumable\": false,\n        \"created_at\": \"{{dateTimeShift days=-16 hours=0 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=0 format='HH:mm:ssxxx'}}\",\n        \"clarifications\": [\n          {\n            \"question_id\": \"q5_1\",\n            \"answer\": null,\n            \"assumed\": true\n          },\n          {\n            \"question_id\": \"q5_6\",\n            \"answer\": \"yes\",\n            \"assumed\": false\n          },\n          {\n            \"question_id\": \"q7_2\",\n            \"answer\": [\n              \"no_response\"\n            ],\n            \"assumed\": false\n          }\n        ]\n      }\n    },\n    {\n      \"id\": \"ev-submission-1\",\n      \"kind\": \"submission\",\n      \"at\": \"{{dateTimeShift days=-16 hours=-2 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=-2 format='HH:mm:ssxxx'}}\",\n      \"submission\": {\n        \"count\": 5,\n        \"channel\": \"in_person\"\n      }\n    },\n    {\n      \"id\": \"ev-submission-2\",\n      \"kind\": \"submission\",\n      \"at\": \"{{dateTimeShift days=-16 hours=-2 minutes=-20 format='yyyy-MM-dd'}}T{{dateTimeShift days=-16 hours=-2 minutes=-20 format='HH:mm:ssxxx'}}\",\n      \"submission\": {\n        \"count\": 2,\n        \"channel\": \"post\"\n      }\n    },\n    {\n      \"id\": \"ev-plan-1\",\n      \"kind\": \"plan_version\",\n      \"at\": \"{{dateTimeShift days=-20 hours=-1 format='yyyy-MM-dd'}}T{{dateTimeShift days=-20 hours=-1 format='HH:mm:ssxxx'}}\",\n      \"plan_version\": {\n        \"version\": 1,\n        \"turn_id\": \"mock-ready\",\n        \"steps_count\": 5,\n        \"documents_count\": 8,\n        \"is_current\": false\n      }\n    }\n  ],\n  \"next_cursor\": \"page2\"\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "Первая страница — все пять видов и незнакомый; подачи дня -16 лично и почтой (AG-0046)",
+          "label": "Первая страница — все виды и незнакомый; подачи дня -16 лично и почтой; подготовленные документы день -1: документ плана, «Скачать все» из 4, документ вне плана (AG-0046)",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -7285,6 +7285,83 @@
           "latency": 0,
           "statusCode": 500,
           "label": "Запасной 500 — поставить флажок «по умолчанию», чтобы проверить ошибку S10",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "73c8fe5a-7dc8-4916-9b06-7e748ece277e",
+      "type": "http",
+      "documentation": "Документы отданы пользователю (AG-0046, `markDocumentsPrepared`, proposed): S9 «Скачать» / «Поделиться», `download` и «Скачать все» на S8. Тело `{template_ids, action, local_date}`; ответ 204 без тела. Мок событие не пишет: строки «Подготовлен документ «…»» — статичные в первой странице `GET …/events`. `case_id` `gone` — 404. Приложение ответа не ждёт и ошибку не показывает.",
+      "method": "post",
+      "endpoint": "api/v1/cases/:case_id/prepared-documents",
+      "responses": [
+        {
+          "uuid": "0b2ade2b-c118-4c31-9d01-e6b61deef0ed",
+          "body": "{\n  \"detail\": {\n    \"code\": \"case_not_found\",\n    \"message\": \"Case not found\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "case_not_found — case_id «gone»",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "params",
+              "modifier": "case_id",
+              "value": "gone",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "28f967e7-c581-4b05-9caf-9e7e2a0ad77b",
+          "body": "",
+          "latency": 0,
+          "statusCode": 204,
+          "label": "204 — событие записано или склеено",
+          "headers": [],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "5acd6a85-c18d-4ae1-a224-6976a6a81c57",
+          "body": "{\n  \"detail\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Access token is missing or expired\"\n  }\n}",
+          "latency": 0,
+          "statusCode": 401,
+          "label": "unauthorized — токена нет или он протух",
           "headers": [],
           "bodyType": "INLINE",
           "filePath": "",
@@ -11472,6 +11549,10 @@
     {
       "type": "route",
       "uuid": "65440c00-49ea-4df2-a65b-c9c3b47fcd3b"
+    },
+    {
+      "type": "route",
+      "uuid": "73c8fe5a-7dc8-4916-9b06-7e748ece277e"
     },
     {
       "type": "route",
