@@ -1,8 +1,18 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Сеть нужна всем сборкам: в debug и profile это разрешение добавляет Flutter
          для hot reload, а release-сборки (в том числе QA `dev`) без него не ходят
          на сервер вовсе — падают SocketException (AG-0006, ревью). -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- open_filex (AG-0047) объявляет доступ к хранилищу и медиа: PDF-инструкция
+         лежит в каталоге приложения и открывается через FileProvider пакета,
+         разрешения не нужны (для своих файлов пакет их не запрашивает). Убираем
+         из итогового манифеста — лишние разрешения медиа Play требует обосновывать. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
 
     <application
         android:label="alimentgo"

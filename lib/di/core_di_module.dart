@@ -159,6 +159,10 @@ class CoreDiModule extends BaseDiModule {
         () => TempShareFileService(shareService: getIt<ShareService>()),
       )
       ..registerLazySingleton<FileSaveService>(FilePickerSaveService.new)
+      // «Открыть» PDF-инструкции системным просмотром (AG-0047).
+      ..registerLazySingleton<FileOpenService>(
+        () => const OpenFilexFileOpenService(),
+      )
       ..registerLazySingleton<ZipService>(() => const ZipService())
       ..registerLazySingleton<UuidGenerator>(() => const UuidGeneratorImpl())
       ..registerLazySingleton<AppUrlLauncher>(() => const AppUrlLauncherImpl())
