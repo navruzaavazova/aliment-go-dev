@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+p{margin:0}
+button{all:unset;box-sizing:border-box;cursor:pointer}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 64px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px;text-wrap:pretty}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.p28{height:28px}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.pill-success{background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-error{background:var(--olz-tint-error);border:1px solid var(--olz-border-error);color:var(--olz-error)}
+.badge-wait{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+/* S2 */
+.screen{height:100%;box-sizing:border-box;padding:58px 0 0;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:8px var(--olz-screen-padding) 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding) 120px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.h2{margin:0;font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface)}
+.case{display:flex;flex-direction:column;gap:10px;padding:12px 15px}
+.full{padding:14px 15px}
+.ctop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ctt{margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)}
+.s{margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.ml{font:var(--olz-text-caption);color:var(--olz-on-surface-variant)}
+.mr{font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+/* NowCard */
+.now{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);border-radius:var(--olz-radius-card);padding:14px 15px}
+.now-err{background:var(--olz-glass);border:1px solid var(--olz-border-error);border-radius:var(--olz-radius-card);padding:14px 15px}
+.now-k{display:flex;align-items:flex-start;gap:6px;margin:0 0 8px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)}
+.now-k .msr{flex:none;font-size:16px;margin-top:1px}
+.now-k span:last-child{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.now-r{display:flex;align-items:flex-start;gap:10px}
+.now-i{flex:none;font-size:20px;color:var(--olz-error);margin-top:2px}
+.now-t{margin:0;font:var(--olz-text-h2);color:var(--olz-on-surface);text-wrap:pretty}
+.now-d{margin:6px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.now-b{margin-top:14px}
+.nmore{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;min-height:48px;margin-top:4px;font:var(--olz-text-caption);color:var(--olz-accent-text);text-align:center}
+.nmore .msr{font-size:18px}
+/* галерея и разбор */
+.bed{width:402px;box-sizing:border-box;padding:16px 20px;background:var(--olz-background);border-radius:24px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap)}
+.bed-360{width:360px;padding:16px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,402px);gap:28px 32px}
+.lbl{margin:0 0 8px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.lbl b{font:inherit;color:var(--olz-on-surface)}
+.anat{position:relative}
+.ann{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 16px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant);align-items:start}
+.ann + .ann{border-top:1px solid var(--olz-outline-variant)}
+.ann b{font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.k{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:11px;background:var(--olz-on-surface);color:var(--olz-background);font:var(--olz-text-chip-sm)}
+.tbl{max-width:1100px;border-radius:16px;overflow:hidden;background:var(--olz-background);border:1px solid var(--olz-outline-variant)}
+.tx{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 140px;gap:16px;padding:10px 16px;font:var(--olz-text-row);align-items:start}
+.tx + .tx{border-top:1px solid var(--olz-outline-variant)}
+.tx span:first-child{font:var(--olz-text-caption);color:var(--olz-on-surface-muted);padding-top:2px}
+.tx span:last-child{font:var(--olz-text-caption);color:var(--olz-on-surface-variant);padding-top:2px}
+.th{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);background:var(--olz-container-low)}
+.th span{font:inherit !important;color:inherit !important}
+.was{color:var(--olz-on-surface-muted)}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0045 · S2: «Сейчас» — одно действие</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Пакет для разработки. Клиент выбрала Д-2 А (К-4, 16.11): «В „Сейчас“ только следующее действие, без повтора карточки». <b>NowCard</b> получает строку дела сверху — «{дело} · {должник}» мелко, с иконкой папки (AlgIcons.folder). Ниже — заголовок-действие с глаголом и сроком, если срок есть в данных, пояснение без имени дела и кнопка по уровню. Список «Дела · N» — полный, как в D69. Уровни, приоритет, «Ещё N дел» и карточки списка — без изменений (AG-0030). Бриф — AG-0041 v3, раздел Д-2.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>наш текст — новые формулировки, на согласование; список — <a href="#copy">в конце</a></span>
+<span>Данные дел условные. Сегодня на кадрах — 18 ноября; сроки в днях рабочие, «10 суток» по 5.35.1 КоАП — календарные (Q75)</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px;max-width:860px">Версия 1 · 19.11.2026. Основа — кадр <code>#d2</code> пакета AG-0041 v3. Что изменилось при переносе — README, «Перенос».</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#d2">Д-2 · S2</a> · <a href="#states">«Сейчас» по уровням</a> · <a href="#kit">кит · NowCard</a> · <a href="#copy">наш текст</a></p>
+
+<!-- ============================ Д-2 · S2 ============================ -->
+<section class="sec" id="d2">
+<h2 class="sec-h"><a class="oid" href="#d2">Д-2</a>S2 · «Сейчас» — действие, «Дела · N» — все дела</h2>
+<p class="sec-d">«Сейчас» не повторяет карточку: дело — одной мелкой строкой сверху, крупно — что сделать. Карточка с пилюлей, счётчиками и прогрессом есть только в списке. Дело из «Сейчас» остаётся в «Дела · N» и считается в N. У «Сейчас» нет долгого нажатия: «Действия с делом» открываются с карточки в списке. Нажатие на саму плашку ничего не делает, действует только кнопка.</p>
+<div class="row">
+
+<!-- обычный тон -->
+<div><p class="rowcap">2+ ДЕЛ · К ПОДАЧЕ · ОБЫЧНЫЙ ТОН</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<p class="caps" style="margin-top:0">СЕЙЧАС</p>
+<div class="now">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Пристав бездействует · Иванов П. А.</span></p>
+<p class="now-t">Подайте 2 готовых документа</p>
+<p class="now-d">Скачайте, подайте и отметьте дату — с неё начнём считать срок.</p>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDownload }}" hint-size="100%,50px"></x-import></div>
+<button class="nmore"><span>Ещё 1 дело требует действия</span><span class="msr" aria-hidden="true">chevron_right</span></button>
+</div>
+<p class="caps">ДЕЛА · 3</p>
+<div class="glass case">
+<div class="ctop"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · 2 документа не поданы</p></div><span class="pill pill-success p28">К ПОДАЧЕ</span></div>
+</div>
+<div class="glass case">
+<div class="ctop"><div style="flex:1;min-width:0"><p class="ctt">Долг вырос</p><p class="s">Петров К. И. · факты изменились 17 ноября</p></div><span class="pill pill-neutral p28">ПЛАН УСТАРЕЛ</span></div>
+</div>
+<div class="glass case">
+<div class="ctop"><div style="flex:1;min-width:0"><p class="ctt">Арест имущества</p><p class="s">Смирнов О. Е. · ответ до 4 декабря</p></div><span class="badge-wait"><span class="msr" style="font-size:14px" aria-hidden="true">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCaseSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">Уровень 5 «К подаче» — tint-primary, без иконки. Строка дела — над заголовком, вместо «{дело} · {должник}.» в начале пояснения. «Ещё 1 дело» — «План устарел» (уровень 6); ожидание в счёт не идёт</div></div>
+
+<!-- срочный тон -->
+<div><p class="rowcap">2+ ДЕЛ · ОТКАЗ · СРОЧНЫЙ ТОН</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<p class="caps" style="margin-top:0">СЕЙЧАС</p>
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Арест имущества · Козлов Д. С.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="now-t dr">Подайте жалобу на отказ до 27 ноября</p>
+<p class="now-d dr">Пришёл отказ. Жалоба на отказ — в течение 10 рабочих дней. Документ добавлен в план.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+<button class="nmore"><span>Ещё 2 дела требуют действия</span><span class="msr" aria-hidden="true">chevron_right</span></button>
+</div>
+<p class="caps">ДЕЛА · 4</p>
+<div class="glass case">
+<div class="ctop"><div style="flex:1;min-width:0"><p class="ctt">Арест имущества</p><p class="s">Козлов Д. С. · жалобу до 27 ноября</p></div><span class="pill pill-error p28">ОТКАЗ</span></div>
+</div>
+<div class="glass case">
+<div class="ctop"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · 2 документа ждут данных</p></div><span class="pill pill-primary p28">НУЖНЫ ДАННЫЕ</span></div>
+<div class="pills"><span class="pill pill-neutral">1 К ПОДАЧЕ</span></div>
+</div>
+<div class="glass case">
+<div class="ctop"><div style="flex:1;min-width:0"><p class="ctt">Долг вырос</p><p class="s">Петров К. И. · факты изменились 17 ноября</p></div><span class="pill pill-neutral p28">ПЛАН УСТАРЕЛ</span></div>
+</div>
+<div class="glass case">
+<div class="ctop"><div style="flex:1;min-width:0"><p class="ctt">Производство окончено</p><p class="s">Смирнов О. Е. · ответ до 4 декабря</p></div><span class="badge-wait"><span class="msr" style="font-size:14px" aria-hidden="true">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCaseSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">Уровни 1–3 — стекло, граница borderError, иконка повода слева от заголовка, как в AG-0030. Строка дела — над рядом с иконкой, на всю ширину. Заголовок теперь — действие со сроком, а «что пришло» переехало в пояснение</div></div>
+
+<!-- одно дело -->
+<div><p class="rowcap">ОДНО ДЕЛО · ОПРЕДЕЛЕНИЕ</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><p class="h2">Мои дела</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnProfile }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<p class="caps" style="margin-top:0">СЕЙЧАС</p>
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Пристав бездействует · Иванов П. А.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="now-t dr">Подайте жалобу в суд до 26 ноября</p>
+<p class="now-d dr">Пришло определение. Срок в сутках, выходные считаются. Документ добавлен в план.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+<p class="caps">ДЕЛА · 1</p>
+<div class="glass case full">
+<div class="ctop"><div style="flex:1;min-width:0"><p class="ctt">Пристав бездействует</p><p class="s">Иванов П. А. · 3 подачи</p></div><span class="pill pill-error p28">ОПРЕДЕЛЕНИЕ</span></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr20 }}" hint-size="100%,4px"></x-import>
+<div style="display:flex;justify-content:space-between;gap:12px"><span class="ml">2 из 10 суток</span><span class="mr">жалобу в суд до 26 ноября</span></div>
+</div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnNewCaseSec }}" hint-size="100%,50px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">Дело одно: «Сейчас» с действием и «Дела · 1» с полной карточкой. Это не дубль: в «Сейчас» — что сделать, в карточке — состояние и прогресс срока. «Ещё N дел» нет: других дел нет</div></div>
+
+<!-- длинные значения -->
+<div><p class="rowcap">ДЛИННЫЕ ЗНАЧЕНИЯ · ШИРИНА 360</p>
+<div class="bed bed-360">
+<p class="caps" style="margin-top:0">СЕЙЧАС</p>
+<div class="now">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Алименты на двоих детей по второму исполнительному листу · Константинопольский-Щедрин А. В.</span></p>
+<p class="now-t">Дозаполните 3 документа</p>
+<p class="now-d">2 документа уже готовы.</p>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnFill }}" hint-size="100%,50px"></x-import></div>
+<button class="nmore"><span>Ещё 12 дел требуют действия</span><span class="msr" aria-hidden="true">chevron_right</span></button>
+</div>
+<p class="caps">ДЕЛА · 14</p>
+<div class="glass case">
+<div class="ctop"><div style="flex:1;min-width:0"><p class="ctt">Алименты на двоих детей по второму исполнительному листу</p><p class="s">Константинопольский-Щедрин А. В. · 3 документа ждут данных</p></div><span class="pill pill-primary p28">НУЖНЫ ДАННЫЕ</span></div>
+<div class="pills"><span class="pill pill-neutral">2 К ПОДАЧЕ</span></div>
+</div>
+</div>
+<div class="mono">Строка дела — до 2 строк, дальше многоточие: это подпись, а не заголовок, полное название — в карточке ниже. Заголовок и пояснение не обрезаются. Иконка папки прижата к первой строке</div></div>
+
+</div>
+</section>
+
+<!-- ============================ По уровням ============================ -->
+<section class="sec" id="states">
+<h2 class="sec-h"><a class="oid" href="#states">Уровни</a>«Сейчас» по уровням и видам ответа</h2>
+<p class="sec-d">Приоритет, иконки, тон и куда ведёт кнопка — AG-0030 §1, без изменений. Меняется раскладка: строка дела сверху, в пояснении нет «{дело} · {должник}.». У уровней 1–3 заголовок стал действием (наш текст, пунктир), «что пришло» — первой фразой пояснения. У 4–6 заголовки уже были действиями и остаются. Срок в заголовке — только там, где он есть в <code>NextAction</code> (<code>dueAt</code> срока жалобы). Шага и его «подать до» в <code>NextAction</code> нет, поэтому у «К подаче» и «Нужны данные» срока в заголовке нет.</p>
+<div class="gal">
+
+<div><p class="lbl"><b>1 · overdue</b> · срок ответа вышел</p>
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Производство не возбуждено · Петров К. И.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">error</span><div style="flex:1;min-width:0">
+<p class="now-t dr">Подайте жалобу начальнику ОСП</p>
+<p class="now-d dr">Пристав не ответил в срок — срок вышел 14 ноября.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="mono">Без dueAt — «Пристав не ответил в срок.» Даты в заголовке нет: dueAt здесь — когда вышел срок ответа, а не срок жалобы</div></div>
+
+<div><p class="lbl"><b>2 · appeal</b> · отказ</p>
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Арест имущества · Козлов Д. С.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="now-t dr">Подайте жалобу на отказ до 27 ноября</p>
+<p class="now-d dr">Пришёл отказ. Жалоба на отказ — в течение 10 рабочих дней. Документ добавлен в план.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="mono">«Документ добавлен в план.» — только если выход в плане (inPlan), как сейчас</div></div>
+
+<div><p class="lbl"><b>2 · appeal</b> · определение</p>
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Пристав бездействует · Иванов П. А.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="now-t dr">Подайте жалобу в суд до 26 ноября</p>
+<p class="now-d dr">Пришло определение. Срок в сутках, выходные считаются. Документ добавлен в план.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div></div>
+
+<div><p class="lbl"><b>2 · appeal</b> · отписка (справка, уведомление)</p>
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Пристав бездействует · Иванов П. А.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="now-t dr">Подайте жалобу начальнику ОСП</p>
+<p class="now-d dr">Пришла отписка — это основание для жалобы. Документ добавлен в план.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="mono">Срока у отписки нет — в заголовке без даты</div></div>
+
+<div><p class="lbl"><b>2 · appeal</b> · отказ по 157 УК, без срока</p>
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Уклонение от уплаты · Сидоров А. В.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="now-t dr">Обжалуйте отказ</p>
+<p class="now-d dr">Пришёл отказ. Обжаловать можно в любое время — прокурору или в суд. Документ добавлен в план.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div></div>
+
+<div><p class="lbl"><b>2 · appeal</b> · срок жалобы истёк</p>
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Арест имущества · Козлов Д. С.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="now-t dr">Подайте жалобу и попросите восстановить срок</p>
+<p class="now-d dr">Срок жалобы истёк 12 ноября. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="mono">⚖ Текст пояснения — AG-0030, «сверить с клиентом»; не сверен до сих пор</div></div>
+
+<div><p class="lbl"><b>3 · stop</b> · нужен юрист</p>
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Должник за границей · Орлов В. Н.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">gavel</span><div style="flex:1;min-width:0">
+<p class="now-t dr">Обратитесь к юристу</p>
+<p class="now-d">Ситуация выходит за рамки плана. Покажем, к кому обратиться.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnStop }}" hint-size="100%,50px"></x-import></div>
+</div></div>
+
+<div><p class="lbl"><b>4 · needs_fields</b> · есть готовые</p>
+<div class="now">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Пристав бездействует · Иванов П. А.</span></p>
+<p class="now-t">Дозаполните 3 документа</p>
+<p class="now-d">2 документа уже готовы.</p>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnFill }}" hint-size="100%,50px"></x-import></div>
+</div></div>
+
+<div><p class="lbl"><b>4 · needs_fields</b> · готовых нет</p>
+<div class="now">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Пристав бездействует · Иванов П. А.</span></p>
+<p class="now-t">Дозаполните 1 документ</p>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnFill }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="mono">Пояснения нет: раньше в нём было только «{дело} · {должник}.», а оно ушло в строку дела. Отступ до кнопки — те же 14</div></div>
+
+<div><p class="lbl"><b>5 · ready</b> · к подаче</p>
+<div class="now">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Пристав бездействует · Иванов П. А.</span></p>
+<p class="now-t">Подайте 2 готовых документа</p>
+<p class="now-d">Скачайте, подайте и отметьте дату — с неё начнём считать срок.</p>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDownload }}" hint-size="100%,50px"></x-import></div>
+</div></div>
+
+<div><p class="lbl"><b>6 · planStale</b> · план устарел</p>
+<div class="now">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Долг вырос · Петров К. И.</span></p>
+<p class="now-t">Обновите план</p>
+<p class="now-d">Факты изменились 17 ноября — план собран до этого. Пересобрать займёт около 20 секунд.</p>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRebuild }}" hint-size="100%,50px"></x-import></div>
+</div></div>
+
+<div><p class="lbl"><b>без должника</b> · имени ещё нет</p>
+<div class="now">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Новое дело</span></p>
+<p class="now-t">Обновите план</p>
+<p class="now-d">Факты изменились 17 ноября — план собран до этого. Пересобрать займёт около 20 секунд.</p>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRebuild }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="mono">digest.debtorShortName = null — в строке только название дела, без « · »</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Кит ============================ -->
+<section class="sec" id="kit">
+<h2 class="sec-h"><a class="oid" href="#kit">Кит</a>NowCard · новый слот caseLabel</h2>
+<p class="sec-d">Новый компонент не нужен — меняется <code>NowCard</code> из <code>modules/ui_kit/lib/cards/now_card.dart</code>. Добавляется обязательный слот <code>caseLabel</code>, <code>text</code> становится необязательным. Тоны, иконка повода, кнопка и «Ещё N дел» — как были.</p>
+<div class="row">
+
+<div><p class="rowcap">REGULAR · УРОВНИ 4–6</p>
+<div class="bed">
+<div class="now">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Пристав бездействует · Иванов П. А.</span></p>
+<p class="now-t">Подайте 2 готовых документа</p>
+<p class="now-d">Скачайте, подайте и отметьте дату — с неё начнём считать срок.</p>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDownload }}" hint-size="100%,50px"></x-import></div>
+<button class="nmore"><span>Ещё 1 дело требует действия</span><span class="msr" aria-hidden="true">chevron_right</span></button>
+</div>
+</div></div>
+
+<div><p class="rowcap">URGENT · УРОВНИ 1–3</p>
+<div class="bed">
+<div class="now-err">
+<p class="now-k"><span class="msr" aria-hidden="true">folder</span><span>Арест имущества · Козлов Д. С.</span></p>
+<div class="now-r"><span class="msr now-i" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0">
+<p class="now-t">Подайте жалобу на отказ до 27 ноября</p>
+<p class="now-d">Пришёл отказ. Жалоба на отказ — в течение 10 рабочих дней.</p></div></div>
+<div class="now-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaint }}" hint-size="100%,50px"></x-import></div>
+</div>
+</div></div>
+
+<div><p class="rowcap">АНАТОМИЯ</p>
+<div class="tbl" style="width:460px">
+<div class="ann"><span class="k">1</span><span><b>caseLabel</b> — новый, обязательный. Иконка <code>AlgIcons.folder</code> 16 + текст <code>caption</code> <code>onSurfaceVariant</code>, зазор 6. До 2 строк, дальше многоточие; иконка прижата к первой строке (сдвиг 1). Отступ до заголовка — 8. Стоит на всю ширину и у urgent: над рядом «иконка повода + заголовок».</span></div>
+<div class="ann"><span class="k">2</span><span><b>title</b> — <code>h2</code> <code>onSurface</code>, без обрезки. Действие с глаголом; срок — в тексте, если есть в данных.</span></div>
+<div class="ann"><span class="k">3</span><span><b>text</b> — теперь необязательный. <code>row</code> <code>onSurfaceVariant</code>, отступ 6 от заголовка. Нет — блока нет, кнопка через 14 от заголовка.</span></div>
+<div class="ann"><span class="k">4</span><span><b>icon</b> (urgent) — 20, <code>error</code>, слева от заголовка и текста, зазор 10, сдвиг 2 — как было.</span></div>
+<div class="ann"><span class="k">5</span><span><b>action</b> — <code>AppButton</code> <code>primary md50</code>, отступ 14. <b>moreLabel</b> — как было, тач-зона 48.</span></div>
+<div class="ann"><span class="k">—</span><span><b>Доступность</b>: порядок чтения — строка дела, заголовок, текст, кнопка. Иконки декоративные. Плашка целиком не нажимается и не имеет долгого нажатия.</span></div>
+<div class="ann"><span class="k">—</span><span><b>Галерея кита</b>: обновить кейсы <code>NowCard</code> — regular, urgent, без text, длинная строка дела. Golden-снимки <code>NowCard</code> и S2 пересоздаются.</span></div>
+</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Наш текст ============================ -->
+<section class="sec" id="copy">
+<h2 class="sec-h"><a class="oid" href="#copy">Наш текст</a>Заголовки и пояснения уровней 1–3</h2>
+<p class="sec-d">К-4 просит в «Сейчас» действие. Заголовки уровней 1–3 были состояниями («Пристав не ответил в срок», «Пришла отписка»), поэтому переписаны глаголом. «Что пришло» стало первой фразой пояснения, остальное пояснение — прежнее, без «{дело} · {должник}.». Уровни 4–6 не меняются, кроме того, что из пояснения ушло «{дело} · {должник}.». На согласование с клиентом.</p>
+<div class="tbl">
+<div class="tx th"><span>Повод</span><span>Было (ARB)</span><span>Стало</span><span>Ключ</span></div>
+<div class="tx"><span>1 · срок ответа вышел</span><span class="was">«Пристав не ответил в срок» · «{дело} · {должник}. Срок вышел {D} — можно жаловаться начальнику ОСП.»</span><span>«Подайте жалобу начальнику ОСП» · «Пристав не ответил в срок — срок вышел {D}.» · без даты: «Пристав не ответил в срок.»</span><span>casesNowOverdue*</span></div>
+<div class="tx"><span>2 · отказ</span><span class="was">«Пришёл отказ — жалобу до {D}» · «{…}. Жалоба на отказ — в течение 10 рабочих дней.»</span><span>«Подайте жалобу на отказ до {D}» · «Пришёл отказ. Жалоба на отказ — в течение 10 рабочих дней.»</span><span>casesNowRefusal*</span></div>
+<div class="tx"><span>2 · определение</span><span class="was">«Пришло определение — жалобу в суд до {D}» · «{…}. Срок в сутках, выходные считаются.»</span><span>«Подайте жалобу в суд до {D}» · «Пришло определение. Срок в сутках, выходные считаются.»</span><span>casesNowRuling*</span></div>
+<div class="tx"><span>2 · отписка</span><span class="was">«Пришла отписка» · «{…}. Отписка — основание для жалобы начальнику ОСП.»</span><span>«Подайте жалобу начальнику ОСП» · «Пришла отписка — это основание для жалобы.»</span><span>casesNowFormalReply*</span></div>
+<div class="tx"><span>2 · отказ 157 УК</span><span class="was">«Пришёл отказ» · «{…}. Обжаловать можно в любое время — прокурору или в суд.»</span><span>«Обжалуйте отказ» · «Пришёл отказ. Обжаловать можно в любое время — прокурору или в суд.»</span><span>casesNowNoDeadline*</span></div>
+<div class="tx"><span>2 · срок жалобы истёк</span><span class="was">«Срок жалобы истёк {D}» · «{…}. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.»</span><span>«Подайте жалобу и попросите восстановить срок» · «Срок жалобы истёк {D}. Жалобу всё ещё можно подать — вместе с просьбой восстановить срок.» ⚖</span><span>casesNowExpired*</span></div>
+<div class="tx"><span>3 · stop</span><span class="was">«Дальше — с юристом» · «{…}. Ситуация выходит за рамки плана. Покажем, к кому обратиться.»</span><span>«Обратитесь к юристу» · пояснение без «{…}.»</span><span>casesNowLawyer*</span></div>
+<div class="tx"><span>4–6</span><span class="was">«{дело} · {должник}. …» в начале пояснения</span><span>заголовки прежние; «{дело} · {должник}» — в строке дела; у «Нужны данные» без готовых пояснения нет</span><span>casesNowSubject и др.</span></div>
+<div class="tx"><span>строка дела</span><span class="was">—</span><span>«{дело} · {должник}» — тот же формат, что casesJoin; без должника — только название дела</span><span>casesJoin</span></div>
+</div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const btn = (label, extra) => ({ label, variant: 'primary', size: 'md50', onTap: noop, ...extra });
+    return {
+      t: true, f: false, noop,
+      btnProfile: { icon: 'person', variant: 'surface', onTap: noop, ariaLabel: 'Профиль' },
+      btnNewCaseSec: { label: 'Новое дело', leading: 'add', variant: 'secondary', size: 'md50', onTap: noop },
+      btnComplaint: btn('Открыть жалобу'),
+      btnStop: btn('Что делать дальше'),
+      btnFill: btn('Дозаполнить'),
+      btnDownload: btn('Скачать', { leading: 'download' }),
+      btnRebuild: btn('Обновить план', { leading: 'refresh' }),
+      pr20: { value: 0.2 },
+    };
+  }
+}
+</script>
+</body>
+</html>
