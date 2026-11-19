@@ -15,9 +15,9 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// кнопкой [actionLabel] внизу («Пришёл ответ»). Номер нейтральный
 /// ([isMuted]) — приглушённый шаг.
 ///
-/// Шаг спецблока (AG-0037, D74) — с меткой блока [blockLabel] капсом
-/// над заголовком и переходом [goToLabel] «Перейти к блоку «…»» на всю
-/// ширину под содержимым (макет AG-0035, П3, П4).
+/// Шаг спецблока (AG-0037, D74) — с переходом [goToLabel] «Перейти к блоку
+/// «…»» на всю ширину под содержимым (макет AG-0035, П4). Метки блока над
+/// заголовком нет: шаги блока стоят в его разделе `BlockSection` (AG-0044).
 ///
 /// Содержимое шага спецблока (AG-0038, D74, П5–П7) — под документами по
 /// порядку: выбор пути [choice] («или», `StepAlternatives`), сайты [links]
@@ -35,7 +35,6 @@ class StepCard extends StatelessWidget {
     this.links = const <Widget>[],
     this.notes = const <Widget>[],
     this.checklist,
-    this.blockLabel,
     this.goToLabel,
     this.onGoTo,
     this.actionLabel,
@@ -58,7 +57,6 @@ class StepCard extends StatelessWidget {
   static const double _conditionIconSize = 18;
   static const double _conditionGap = 12;
   static const double _actionGap = 8;
-  static const double _blockLabelGap = 6;
   static const double _goToGap = 12;
   static const double _detailsGap = 12;
   static const double _linksSpacing = 8;
@@ -92,10 +90,6 @@ class StepCard extends StatelessWidget {
   /// Чек-лист только для чтения — `StepChecklist`.
   final Widget? checklist;
 
-  /// Название спецблока шага — метка капсом над заголовком; у базовых
-  /// шагов `null`.
-  final String? blockLabel;
-
   /// Переход в другой блок — «Перейти к блоку «157 УК»»; без [onGoTo]
   /// не рисуется.
   final String? goToLabel;
@@ -116,7 +110,6 @@ class StepCard extends StatelessWidget {
     final branch = condition;
     final action = actionLabel;
     final onActionTap = onAction;
-    final block = blockLabel;
     final goTo = goToLabel;
     final onGoToTap = onGoTo;
     final choiceWidget = choice;
@@ -191,10 +184,6 @@ class StepCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    if (block != null) ...<Widget>[
-                      _BlockLabel(block),
-                      const SizedBox(height: _blockLabelGap),
-                    ],
                     Text(
                       title,
                       style: AlgTypography.rowStrong.copyWith(
@@ -258,43 +247,6 @@ class StepCard extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Метка блока: капс на нейтральной подложке, не пилюля — не спорит
-/// со статусами (П3). Скринридер читает исходную подпись.
-class _BlockLabel extends StatelessWidget {
-  const _BlockLabel(this.label);
-
-  static const EdgeInsets _padding = EdgeInsets.symmetric(
-    horizontal: 7,
-    vertical: 3,
-  );
-  static const double _radius = 5;
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.alg;
-
-    return Semantics(
-      label: label,
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.containerHigh,
-          borderRadius: BorderRadius.circular(_radius),
-        ),
-        child: Padding(
-          padding: _padding,
-          child: Text(
-            label.toUpperCase(),
-            style: AlgTypography.caps.copyWith(color: colors.onSurfaceVariant),
-          ),
-        ),
       ),
     );
   }

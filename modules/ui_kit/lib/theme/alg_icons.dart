@@ -165,6 +165,49 @@ abstract final class AlgIcons {
   /// История дела.
   static const IconData history = Symbols.history_rounded;
 
+  // --- Спецблоки (AG-0044, SPEC §5) ---
+  // Иконка шапки раздела блока на S8 — по `block_id`, выбирает экран.
+  // `lock` (Арест и реализация) и `gavel` (Административный иск) — выше.
+
+  /// Розыск должника.
+  static const IconData personSearch = Symbols.person_search_rounded;
+
+  /// Расчёт задолженности.
+  static const IconData calculate = Symbols.calculate_rounded;
+
+  /// Неустойка.
+  static const IconData percent = Symbols.percent_rounded;
+
+  /// 5.35.1 КоАП.
+  static const IconData report = Symbols.report_rounded;
+
+  /// 157 УК.
+  static const IconData localPolice = Symbols.local_police_rounded;
+
+  /// Контроль административного наказания.
+  static const IconData factCheck = Symbols.fact_check_rounded;
+
+  /// Изменение формы на ТДС.
+  static const IconData currencyRuble = Symbols.currency_ruble_rounded;
+
+  /// Выдел доли.
+  static const IconData pieChart = Symbols.pie_chart_rounded;
+
+  /// Оспаривание сделки.
+  static const IconData handshake = Symbols.handshake_rounded;
+
+  /// Земельный участок.
+  static const IconData landscape = Symbols.landscape_rounded;
+
+  /// Блок, которого приложение не знает, — запасная.
+  static const IconData widgets = Symbols.widgets_rounded;
+
+  /// Подсказка о подаче в ОСП над шагом (SPEC AG-0044 §3).
+  static const IconData localPostOffice = Symbols.local_post_office_rounded;
+
+  /// Подсказка о подаче в суд над шагом (SPEC AG-0044 §3).
+  static const IconData accountBalance = Symbols.account_balance_rounded;
+
   // --- Служебные ---
 
   /// Галерея кита в дебаг-меню. В экранах продукта не применяется.

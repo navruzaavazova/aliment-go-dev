@@ -76,7 +76,6 @@ class StepDetailsSection extends StatelessWidget {
         label: 'StepCard — «Подать до»',
         child: StepCard(
           number: 4,
-          blockLabel: '5.35.1 КоАП',
           title: 'Обжалуйте отказ в районном суде',
           caption: 'Срок в сутках — выходные считаются',
           badge: SubmitBadge(label: 'Подать до 14 ноября'),
@@ -86,7 +85,6 @@ class StepDetailsSection extends StatelessWidget {
         label: 'StepCard — «Ответ до» у ожидания',
         child: StepCard(
           number: 2,
-          blockLabel: 'Арест и реализация',
           title: 'Дождитесь ответа пристава',
           caption: 'Рассмотрение и ответ пристава',
           badge: WaitBadge(label: 'Ответ до 4 декабря'),
@@ -104,7 +102,6 @@ class StepDetailsSection extends StatelessWidget {
         label: 'StepCard — юрист, госпошлина, чек-лист',
         child: StepCard(
           number: 6,
-          blockLabel: 'Адм. иск',
           title: 'Подайте административный иск о бездействии пристава',
           caption: 'В районный суд по месту ОСП',
           documents: <Widget>[
@@ -121,7 +118,6 @@ class StepDetailsSection extends StatelessWidget {
         label: 'StepCard — инструкция с двумя сайтами',
         child: StepCard(
           number: 7,
-          blockLabel: 'Расчёт задолженности',
           title: 'Проверьте индексацию сами',
           caption: 'Калькулятор индексации и таблица Росстата по СЗП',
           links: <Widget>[
@@ -140,7 +136,6 @@ class StepDetailsSection extends StatelessWidget {
         label: 'StepCard — выбор пути «или», варианты свёрнуты',
         child: StepCard(
           number: 5,
-          blockLabel: 'Расчёт задолженности',
           title: 'Обратитесь в суд',
           caption: 'Выберите один из двух путей',
           choice: StepAlternatives(options: _options, orLabel: 'или'),

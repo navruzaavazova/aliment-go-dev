@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
 import 'package:ui_kit/gallery/sections/badges_section.dart';
+import 'package:ui_kit/gallery/sections/block_sections_section.dart';
 import 'package:ui_kit/gallery/sections/blocks_section.dart';
 import 'package:ui_kit/gallery/sections/buttons_section.dart';
 import 'package:ui_kit/gallery/sections/cases_section.dart';
@@ -91,6 +92,7 @@ class _UiKitGalleryScreenState extends State<UiKitGalleryScreen> {
                 PatternsSection(),
                 QuestionCardsSection(),
                 SpecialBlocksSection(),
+                BlockSectionsSection(),
                 StepDetailsSection(),
                 SubmissionCardsSection(),
                 CasesSection(),

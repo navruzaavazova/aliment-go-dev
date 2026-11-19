@@ -97,7 +97,7 @@ void main() {
   });
 
   group('StepCard спецблока', () {
-    testWidgets('метка капсом; переход — только с onGoTo', (tester) async {
+    testWidgets('переход — только с onGoTo', (tester) async {
       var taps = 0;
       await pumpKit(
         tester,
@@ -106,7 +106,6 @@ void main() {
           children: <Widget>[
             StepCard(
               number: 3,
-              blockLabel: '5.35.1 КоАП',
               title: 'Шаг',
               goToLabel: 'Перейти к блоку «157 УК»',
               onGoTo: () => taps++,
@@ -120,7 +119,6 @@ void main() {
         ),
       );
 
-      expect(find.text('5.35.1 КОАП'), findsOneWidget);
       expect(find.text('Перейти к блоку «Розыск»'), findsNothing);
       await tester.tap(find.text('Перейти к блоку «157 УК»'));
 
