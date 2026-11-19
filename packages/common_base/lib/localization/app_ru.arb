@@ -2344,6 +2344,57 @@
   "@planQuoteCopiedToast": {
     "description": "S8, шит инструкции: тост после «Скопировать» (SPEC AG-0047 §3). Наш текст — К-41."
   },
+  "planGuideTitle": "Скачать инструкцию по иску (PDF)",
+  "@planGuideTitle": {
+    "description": "S8 (SPEC AG-0047 §4): заголовок `GuideFileRow` — PDF клиента по ссылке `admin_claim_guide`; обычное, скачивается и ошибка. Текст клиента — правило 4 «Административного иска» (⏳ Q76 (2))."
+  },
+  "planGuideTitleDownloaded": "Инструкция по иску (PDF)",
+  "@planGuideTitleDownloaded": {
+    "description": "S8, `GuideFileRow`: заголовок, когда файл скачан и лежит на устройстве (SPEC AG-0047 §4). Наш текст — К-41."
+  },
+  "planGuideCaption": "PDF · {size} · для вас, в суд не подаётся",
+  "@planGuideCaption": {
+    "description": "S8, `GuideFileRow`: вторая строка обычного состояния, размер известен — «1,2 МБ» (SPEC AG-0047 §4). Наш текст — К-41.",
+    "placeholders": {"size": {"type": "String", "example": "1,2 МБ"}}
+  },
+  "planGuideCaptionNoSize": "PDF · для вас, в суд не подаётся",
+  "@planGuideCaptionNoSize": {
+    "description": "S8, `GuideFileRow`: вторая строка обычного состояния, размер неизвестен (SPEC AG-0047 §4). Наш текст — К-41."
+  },
+  "planGuideDownloading": "Скачивается…",
+  "@planGuideDownloading": {
+    "description": "S8, `GuideFileRow`: вторая строка, пока файл скачивается; строка не нажимается (SPEC AG-0047 §4). Наш текст — К-41."
+  },
+  "planGuideDownloaded": "Скачано · {size}",
+  "@planGuideDownloaded": {
+    "description": "S8, `GuideFileRow`: вторая строка — файл на устройстве (SPEC AG-0047 §4). Наш текст — К-41.",
+    "placeholders": {"size": {"type": "String", "example": "1,2 МБ"}}
+  },
+  "planGuideOpen": "Открыть",
+  "@planGuideOpen": {
+    "description": "S8, `GuideFileRow`: действие справа у скачанного файла — системный просмотр PDF (SPEC AG-0047 §4). Наш текст — К-41."
+  },
+  "planGuideFailed": "Не скачалось. Проверьте интернет",
+  "@planGuideFailed": {
+    "description": "S8, `GuideFileRow`: вторая строка `error` — файл не скачался; справа «Повторить» (`commonRetry`, SPEC AG-0047 §4). Наш текст — К-41."
+  },
+  "planPretrialFirstComplaints": "Сначала подать жалобы",
+  "@planPretrialFirstComplaints": {
+    "description": "S8 (SPEC AG-0047 §6): единственная кнопка `AlertCard` neutral «Досудебный этап не пройден» — прокрутка к первому шагу жалоб основного плана. Текст клиента — К-10. Заголовок и текст предупреждения — из банка (`pretrial_not_passed`)."
+  },
+  "planDeadlineOverdue": "Срок подачи прошёл",
+  "@planDeadlineOverdue": {
+    "description": "S8 (SPEC AG-0047 §6): пилюля error в слоте бейджа шага вместо «ПОДАТЬ ДО» — срок шага с `overdue_documents` прошёл; капс поднимает пилюля. Наш текст — К-41."
+  },
+  "planOverdueDocumentCaption": "10 рабочих дней с последнего отказа прошли. Укажите уважительную причину и приложите доказательства",
+  "@planOverdueDocumentCaption": {
+    "description": "S8 (SPEC AG-0047 §6): подпись под строкой документа из `overdue_documents` — ходатайство о восстановлении срока, показывается только при прошедшем сроке. Наш текст по смыслу правила 2 клиента — К-41."
+  },
+  "commonFileSizeMb": "{size} МБ",
+  "@commonFileSizeMb": {
+    "description": "Размер файла в мегабайтах — «1,2 МБ» (SPEC AG-0047 §4); число форматирует `AppFileSize`.",
+    "placeholders": {"size": {"type": "String", "example": "1,2"}}
+  },
   "planStopEditAnswer": "Изменить ответ",
   "@planStopEditAnswer": {
     "description": "S8-stop: действие AlertCard — S5 с прошлым текстом ситуации (SPEC AG-0015 §2)."

@@ -3202,6 +3202,78 @@ abstract class AppLocalizations {
   /// **'Текст скопирован'**
   String get planQuoteCopiedToast;
 
+  /// S8 (SPEC AG-0047 §4): заголовок `GuideFileRow` — PDF клиента по ссылке `admin_claim_guide`; обычное, скачивается и ошибка. Текст клиента — правило 4 «Административного иска» (⏳ Q76 (2)).
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать инструкцию по иску (PDF)'**
+  String get planGuideTitle;
+
+  /// S8, `GuideFileRow`: заголовок, когда файл скачан и лежит на устройстве (SPEC AG-0047 §4). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инструкция по иску (PDF)'**
+  String get planGuideTitleDownloaded;
+
+  /// S8, `GuideFileRow`: вторая строка обычного состояния, размер известен — «1,2 МБ» (SPEC AG-0047 §4). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'PDF · {size} · для вас, в суд не подаётся'**
+  String planGuideCaption(String size);
+
+  /// S8, `GuideFileRow`: вторая строка обычного состояния, размер неизвестен (SPEC AG-0047 §4). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'PDF · для вас, в суд не подаётся'**
+  String get planGuideCaptionNoSize;
+
+  /// S8, `GuideFileRow`: вторая строка, пока файл скачивается; строка не нажимается (SPEC AG-0047 §4). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачивается…'**
+  String get planGuideDownloading;
+
+  /// S8, `GuideFileRow`: вторая строка — файл на устройстве (SPEC AG-0047 §4). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачано · {size}'**
+  String planGuideDownloaded(String size);
+
+  /// S8, `GuideFileRow`: действие справа у скачанного файла — системный просмотр PDF (SPEC AG-0047 §4). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get planGuideOpen;
+
+  /// S8, `GuideFileRow`: вторая строка `error` — файл не скачался; справа «Повторить» (`commonRetry`, SPEC AG-0047 §4). Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не скачалось. Проверьте интернет'**
+  String get planGuideFailed;
+
+  /// S8 (SPEC AG-0047 §6): единственная кнопка `AlertCard` neutral «Досудебный этап не пройден» — прокрутка к первому шагу жалоб основного плана. Текст клиента — К-10. Заголовок и текст предупреждения — из банка (`pretrial_not_passed`).
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала подать жалобы'**
+  String get planPretrialFirstComplaints;
+
+  /// S8 (SPEC AG-0047 §6): пилюля error в слоте бейджа шага вместо «ПОДАТЬ ДО» — срок шага с `overdue_documents` прошёл; капс поднимает пилюля. Наш текст — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок подачи прошёл'**
+  String get planDeadlineOverdue;
+
+  /// S8 (SPEC AG-0047 §6): подпись под строкой документа из `overdue_documents` — ходатайство о восстановлении срока, показывается только при прошедшем сроке. Наш текст по смыслу правила 2 клиента — К-41.
+  ///
+  /// In ru, this message translates to:
+  /// **'10 рабочих дней с последнего отказа прошли. Укажите уважительную причину и приложите доказательства'**
+  String get planOverdueDocumentCaption;
+
+  /// Размер файла в мегабайтах — «1,2 МБ» (SPEC AG-0047 §4); число форматирует `AppFileSize`.
+  ///
+  /// In ru, this message translates to:
+  /// **'{size} МБ'**
+  String commonFileSizeMb(String size);
+
   /// S8-stop: действие AlertCard — S5 с прошлым текстом ситуации (SPEC AG-0015 §2).
   ///
   /// In ru, this message translates to:
