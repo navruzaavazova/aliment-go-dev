@@ -12,6 +12,8 @@ class _MockDocumentRepository extends Mock implements DocumentRepository {}
 
 class _MockFileSaveService extends Mock implements FileSaveService {}
 
+class _MockReporter extends Mock implements PreparedDocumentsReporter {}
+
 void main() {
   const caseId = 'case-1';
   const templateId = 'complaint_osp_head';
@@ -24,6 +26,7 @@ void main() {
 
   late _MockDocumentRepository repository;
   late _MockFileSaveService saveService;
+  late _MockReporter reporter;
   late DownloadDocumentUseCase useCase;
 
   setUpAll(() {
@@ -34,9 +37,11 @@ void main() {
   setUp(() {
     repository = _MockDocumentRepository();
     saveService = _MockFileSaveService();
+    reporter = _MockReporter();
     useCase = DownloadDocumentUseCase(
       documentRepository: repository,
       fileSaveService: saveService,
+      reporter: reporter,
     );
   });
 
@@ -82,6 +87,13 @@ void main() {
         mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       ),
     ).called(1);
+    verify(
+      () => reporter.report(
+        caseId: caseId,
+        templateIds: [templateId],
+        action: PreparedDocumentsAction.download,
+      ),
+    ).called(1);
   });
 
   test('missing_fields — без скачивания и диалога', () async {
@@ -90,6 +102,7 @@ void main() {
 
     expect(success(await run()), DocumentDownloadOutcome.missingFields);
     verifyNever(() => repository.download(any()));
+    verifyZeroInteractions(reporter);
   });
 
   test('«Сохранить» закрыт — cancelled', () async {
@@ -97,6 +110,7 @@ void main() {
     whenSave().thenAnswer((_) async => FileSaveResult.cancelled);
 
     expect(success(await run()), DocumentDownloadOutcome.cancelled);
+    verifyZeroInteractions(reporter);
   });
 
   test('экран закрыт до диалога — cancelled, диалога нет', () async {
@@ -107,6 +121,7 @@ void main() {
       DocumentDownloadOutcome.cancelled,
     );
     verifyZeroInteractions(saveService);
+    verifyZeroInteractions(reporter);
   });
 
   test('сбой сети — AppFailure в Result', () async {
@@ -119,5 +134,19 @@ void main() {
       result.fold(onSuccess: (o) => o, onFailure: (f) => f),
       isA<NoConnectionFailure>(),
     );
+    verifyZeroInteractions(reporter);
+  });
+
+  test('сбой «Сохранить» — без события', () async {
+    whenReady();
+    whenSave().thenAnswer((_) async => throw const FileSaveFailure());
+
+    final result = await run();
+
+    expect(
+      result.fold(onSuccess: (o) => o, onFailure: (f) => f),
+      isA<FileSaveFailure>(),
+    );
+    verifyZeroInteractions(reporter);
   });
 }

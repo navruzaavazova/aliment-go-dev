@@ -19,12 +19,15 @@ class _MockFileSaveService extends Mock implements FileSaveService {}
 
 class _MockLogger extends Mock implements Logger {}
 
+class _MockReporter extends Mock implements PreparedDocumentsReporter {}
+
 void main() {
   const caseId = 'case-1';
   const archiveName = 'Документы по алиментам 19.09.2026.zip';
 
   late _MockDocumentRepository repository;
   late _MockFileSaveService saveService;
+  late _MockReporter reporter;
   late DownloadPlanDocumentsUseCase useCase;
 
   final a = DownloadFixture.doc('a', title: 'Жалоба');
@@ -41,10 +44,12 @@ void main() {
   setUp(() {
     repository = _MockDocumentRepository();
     saveService = _MockFileSaveService();
+    reporter = _MockReporter();
     useCase = DownloadPlanDocumentsUseCase(
       documentRepository: repository,
       zipService: const ZipService(),
       fileSaveService: saveService,
+      reporter: reporter,
       logger: _MockLogger(),
     );
     when(
@@ -107,6 +112,14 @@ void main() {
     return ZipDecoder().decodeBytes(captured.single as Uint8List);
   }
 
+  void verifyReported(List<String> templateIds) => verify(
+    () => reporter.report(
+      caseId: caseId,
+      templateIds: templateIds,
+      action: PreparedDocumentsAction.download,
+    ),
+  ).called(1);
+
   test('все собрались — один zip, имена и порядок плана', () async {
     [a, b, c].forEach(ready);
 
@@ -118,6 +131,7 @@ void main() {
       '03 Иск.docx',
     ]);
     expect(String.fromCharCodes(archive.files.first.content), 'a');
+    verifyReported(['a', 'b', 'c']);
   });
 
   test('рендер последовательный — второй после скачивания первого', () async {
@@ -153,6 +167,7 @@ void main() {
       '01 Жалоба.docx',
       '03 Иск.docx',
     ]);
+    verifyReported(['a', 'c']);
   });
 
   test('missing_fields от рендера и сбой скачивания — не собрались', () async {
@@ -168,6 +183,7 @@ void main() {
       await run([a, b, c]),
       DownloadAllPartial(saved: 1, attempted: 3, firstFailed: a),
     );
+    verifyReported(['c']);
   });
 
   test('не собралось ничего — Failed, диалога нет', () async {
@@ -175,6 +191,7 @@ void main() {
     renderFails(b, const TemplateUnavailableFailure());
 
     expect(await run([a, b]), const DownloadAllFailed());
+    verifyZeroInteractions(reporter);
     verifyNever(
       () => saveService.save(
         bytes: any(named: 'bytes'),
@@ -195,6 +212,7 @@ void main() {
     ).thenAnswer((_) async => throw const FileSaveFailure());
 
     expect(await run([a]), const DownloadAllFailed());
+    verifyZeroInteractions(reporter);
   });
 
   test('«Сохранить» закрыт — Cancelled', () async {
@@ -208,6 +226,7 @@ void main() {
     ).thenAnswer((_) async => FileSaveResult.cancelled);
 
     expect(await run([a]), const DownloadAllCancelled());
+    verifyZeroInteractions(reporter);
   });
 
   test('экран закрыт посередине — Cancelled, дальше не рендерим', () async {
@@ -223,6 +242,7 @@ void main() {
       await run([a, b], isCancelled: () => closed),
       const DownloadAllCancelled(),
     );
+    verifyZeroInteractions(reporter);
     verifyNever(() => repository.render(caseId: caseId, templateId: 'b'));
     verifyNever(
       () => saveService.save(

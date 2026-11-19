@@ -7,6 +7,9 @@ import 'package:plan/domain/entities/download_all_outcome.dart';
 /// Иконка `download` в строке S8 (D56): рендер на бэкенде → байты .docx
 /// по ссылке → системный «Сохранить» с именем из `FileLink.file_name`.
 ///
+/// Сохранённый файл — событие S10 «Подготовлен документ «…»» через
+/// [PreparedDocumentsReporter] (AG-0046, D80); отмена диалога — не событие.
+///
 /// Сетевые сбои рендера и скачивания, `FileSaveFailure` — `AppFailure`
 /// в `Result`.
 class DownloadDocumentUseCase
@@ -14,10 +17,12 @@ class DownloadDocumentUseCase
   const DownloadDocumentUseCase({
     required this._documentRepository,
     required this._fileSaveService,
+    required this._reporter,
   });
 
   final DocumentRepository _documentRepository;
   final FileSaveService _fileSaveService;
+  final PreparedDocumentsReporter _reporter;
 
   @override
   Future<DocumentDownloadOutcome> makeRequest(
@@ -41,9 +46,17 @@ class DownloadDocumentUseCase
           mimeType: MimeTypes.docx,
         );
 
-        return saved == FileSaveResult.saved
-            ? DocumentDownloadOutcome.saved
-            : DocumentDownloadOutcome.cancelled;
+        if (saved != FileSaveResult.saved) {
+          return DocumentDownloadOutcome.cancelled;
+        }
+
+        _reporter.report(
+          caseId: params.caseId,
+          templateIds: [params.templateId],
+          action: PreparedDocumentsAction.download,
+        );
+
+        return DocumentDownloadOutcome.saved;
     }
   }
 }

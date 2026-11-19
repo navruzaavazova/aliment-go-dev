@@ -18,7 +18,8 @@ import 'package:reference/reference.dart';
 /// D74): ход и дело — `case_data` (D46), каталог —
 /// `reference` (D54), документы — `case_data` (D56). Из корневого скоупа
 /// берутся `TurnRepository`, `PlanRepository` (S8 в архиве, D72),
-/// `CaseRepository`, `DocumentRepository`,
+/// `CaseRepository`, `DocumentRepository`, `PreparedDocumentsReporter`
+/// (событие S10 о скачивании, AG-0046),
 /// `CatalogRepository`, `FileSaveService`, `ZipService`, `AppUrlLauncher`
 /// и `Logger`.
 class PlanDiModule extends BaseDiModule {
@@ -51,6 +52,7 @@ class PlanDiModule extends BaseDiModule {
           documentRepository: getIt<DocumentRepository>(),
           zipService: getIt<ZipService>(),
           fileSaveService: getIt<FileSaveService>(),
+          reporter: getIt<PreparedDocumentsReporter>(),
           logger: getIt<Logger>(),
         ),
       )
@@ -58,6 +60,7 @@ class PlanDiModule extends BaseDiModule {
         () => DownloadDocumentUseCase(
           documentRepository: getIt<DocumentRepository>(),
           fileSaveService: getIt<FileSaveService>(),
+          reporter: getIt<PreparedDocumentsReporter>(),
         ),
       )
       ///
