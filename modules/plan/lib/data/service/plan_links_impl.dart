@@ -11,9 +11,9 @@ class PlanLinksImpl implements PlanLinks {
 
   /// Адрес сайта [link]; `null` — у `unknown` адреса нет.
   ///
-  /// Адреса — из текста клиента (`rules/v1/special_blocks.md`); сайты ФССП —
+  /// Адреса — из текста клиента (`rules/v2/special_blocks.md`); сайты ФССП —
   /// общие с анкетой, [FsspSites] ядра. Сайты ТУ Росимущества у клиента
-  /// по регионам («https://***rosim.gov.ru») — пока общий сайт, ⏳ Q72 (12).
+  /// по регионам («https://***rosim.gov.ru») — пока общий сайт, ⏳ Q76 (4).
   static String? urlOf(StepLink link) => switch (link) {
     StepLink.fsspOspSearch => FsspSites.ospSearch,
     StepLink.fsspIpDatabase => FsspSites.ipDatabase,

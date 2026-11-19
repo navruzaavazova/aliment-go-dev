@@ -6,17 +6,17 @@ import 'package:reference/data/dto/question_bank_response.dart';
 import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/domain/entities/question.dart';
 
-/// Банк `question_bank/v2.json` (AG-0036, D74) — его отдаёт Mockoon:
-/// блоки, `show_if` и новые виды раскрытия (AG-0037).
+/// Банк `question_bank/v3.json` (AG-0043, D75) — его отдаёт Mockoon:
+/// блоки, `show_if`, виды раскрытия (AG-0037) и вопросы `on_reply`.
 void main() {
   final json = jsonDecode(
-    File('../../question_bank/v2.json').readAsStringSync(),
+    File('../../question_bank/v3.json').readAsStringSync(),
   ) as Map<String, dynamic>;
 
-  test('v2 читается текущим DTO', () {
+  test('v3 читается текущим DTO', () {
     final bank = QuestionBankResponse.fromJson(json).toEntity();
 
-    expect(bank.version, 'v2');
+    expect(bank.version, 'v3');
     expect(
       bank.questions.map((question) => question.id).toSet(),
       hasLength(bank.questions.length),
@@ -30,8 +30,13 @@ void main() {
       bank['q14_2']?.supportedFollowUp?.kind,
       QuestionFollowUpKind.monthPeriod,
     );
-    expect(bank['q15_2']?.supportedFollowUp?.kind, QuestionFollowUpKind.date);
-    expect(bank['q15_2']?.supportedFollowUp?.label, 'Дата постановления');
+    expect(bank['q12_4']?.supportedFollowUp?.kind, QuestionFollowUpKind.date);
+    expect(
+      bank['q12_4']?.supportedFollowUp?.label,
+      'Дата получения уведомления',
+    );
+    expect(bank['q22_3']?.supportedFollowUp?.kind, QuestionFollowUpKind.date);
+    expect(bank['q22_3']?.supportedFollowUp?.label, 'Дата получения ответа');
     expect(bank['q13_2']?.supportedFollowUp?.kind, QuestionFollowUpKind.text);
     expect(bank['q13_2']?.supportedFollowUp?.textMaxLength, 300);
     for (final block in bank.blocks) {
@@ -54,6 +59,47 @@ void main() {
     );
     expect(bank['q4_2']?.showIf?.questionId, 'q4_1');
     expect(bank['q4_2']?.showIf?.values, {'no'});
+  });
+
+  test('правки v3 по ответам 16.11 (D75)', () {
+    final bank = QuestionBankResponse.fromJson(json).toEntity();
+
+    expect(bank.block('search')?.title, 'Розыск должника');
+    expect(
+      bank.block('uk_157')?.closedReasonText('no_grounds'),
+      'Нет оснований для привлечения.',
+    );
+    expect(
+      bank.block('admin_claim')?.checklists.single.items.last,
+      'Квитанция об оплате госпошлины',
+    );
+
+    // К-28, К-33: без даты; q16_1 — в status, не объектом.
+    expect(bank['q15_2']?.followUp, isNull);
+    expect(bank['q16_1']?.followUp, isNull);
+    expect(bank['q16_1']?.field, 'liability.administrative.status');
+
+    // «Не знаю» — только там, где его дала клиент.
+    List<String>? values(String id) =>
+        bank[id]?.options.map((option) => option.value).toList();
+    expect(values('q15_2'), ['yes', 'no', 'unknown']);
+    expect(values('q16_1'), ['yes', 'no']);
+    expect(values('q16_2'), ['yes', 'no']);
+    expect(values('q16_3'), ['yes', 'no']);
+    expect(values('q16_4'), ['yes', 'no', 'unknown']);
+
+    for (final id in ['q16_5', 'q16_6']) {
+      expect(bank[id]?.showIf?.questionId, 'q16_4', reason: id);
+      expect(bank[id]?.showIf?.values, {'yes'}, reason: id);
+    }
+
+    expect(
+      [
+        for (final question in bank.questions)
+          if (question.onReply) question.id,
+      ],
+      ['q12_5', 'q12_6'],
+    );
   });
 
   test('id вопросов блоков — по шаблону q<блок>_<номер>', () {

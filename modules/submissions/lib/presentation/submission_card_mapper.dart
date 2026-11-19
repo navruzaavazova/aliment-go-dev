@@ -270,10 +270,12 @@ class SubmissionCardMapper {
       SubmissionResponse.notice => _locale.submissionsExitNotice,
       SubmissionResponse.refusal when _isUk157(item) =>
         _locale.submissionsExitResolution,
-      SubmissionResponse.refusal when kind == RefusalKind.motivated =>
+      // Постановление в рамках ФЗ-229 — путь 1 из двух (К-26): второй,
+      // адм. иск, без текста до ⏳ Q77 (D75).
+      SubmissionResponse.refusal
+          when kind == RefusalKind.motivated ||
+              kind == RefusalKind.unmotivated =>
         _locale.submissionsExitMotivated,
-      SubmissionResponse.refusal when kind == RefusalKind.unmotivated =>
-        _locale.submissionsExitUnmotivated,
       _ => _locale.submissionsExitRefusal(track?.deadlineTotal ?? 10),
     };
     final inPlan =

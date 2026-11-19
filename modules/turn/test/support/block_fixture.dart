@@ -115,3 +115,54 @@ final QuestionBank fixtureSearchBank = QuestionBank(
   questions: [fixtureBlockBank['q4_1']!, fixtureHidingSigns],
   blocks: fixtureBlockBank.blocks,
 );
+
+/// «Арест» с вопросами по ответу (`ask_when: on_reply`, AG-0043): q12_5
+/// и q12_6 задаёт модель, на входе в блок их нет.
+final QuestionBank fixtureArrestBank = QuestionBank(
+  version: 'v3',
+  questions: const [
+    Question(
+      id: 'q12_3',
+      block: 'arrest_sale',
+      text: 'Этап торгов?',
+      type: QuestionType.single,
+      options: [
+        QuestionOption(value: 'first_running', label: 'Первые'),
+        QuestionOption(value: 'unknown', label: 'Не знаю'),
+      ],
+      field: 'blocks.arrest_sale.auction_stage',
+    ),
+    Question(
+      id: 'q12_5',
+      block: 'arrest_sale',
+      text: 'Согласны с оценкой?',
+      type: QuestionType.single,
+      options: [
+        QuestionOption(value: 'yes', label: 'Да'),
+        QuestionOption(value: 'no', label: 'Нет'),
+      ],
+      field: 'blocks.arrest_sale.appraisal_agreed',
+      onReply: true,
+    ),
+    Question(
+      id: 'q12_6',
+      block: 'arrest_sale',
+      text: 'Что ответило Росимущество?',
+      type: QuestionType.single,
+      options: [
+        QuestionOption(value: 'docs_missing', label: 'Документы'),
+        QuestionOption(value: 'no_reply', label: 'Не ответило'),
+      ],
+      field: 'blocks.arrest_sale.rosim_reply',
+      onReply: true,
+    ),
+  ],
+  blocks: [
+    QuestionBlock(
+      id: 'arrest_sale',
+      title: 'Арест и реализация',
+      hint: 'Арестовать',
+      order: 2,
+    ),
+  ],
+);

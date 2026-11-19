@@ -5,9 +5,12 @@
 
 | Файл | Что | Источник |
 |---|---|---|
-| `v1/special_blocks.md` | спецблоки (12) и ветки «Не возбуждено» / «Окончено»: вопросы → `question_id`, коды, правила | «30.10.2026 вопросы ВСЕ спец блоки» — `.workflow/tasks/AG-0035/docs/` (AG-0036, D74) |
+| `v2/special_blocks.md` | спецблоки (12) и ветки «Не возбуждено» / «Окончено» слоями: текст клиента, ответы на наши вопросы парами, выдержки замечаний; [ФОРМАТ], цепочка жалоб, сроки; банк — `question_bank/v3.json` | «коррекция» и «замечания» 09.11, «ответы по спец блокам» 16.11 — `docs/client/`; уточнение 18.11 по срокам — `.workflow/tasks/AG-0041/docs/ответы_16.11.2026.md` (AG-0043, D75) |
+| `v1/special_blocks.md` | история, модели не отдаётся: спецблоки (12) и ветки по документу 30.10 | «30.10.2026 вопросы ВСЕ спец блоки» — `.workflow/tasks/AG-0035/docs/` (AG-0036, D74) |
 
-Базовых правил (`docs/architecture.md` §8, бриф клиента в `docs/client/`) здесь пока нет — их перенос в `v1/` отдельной задачей.
+Базовых правил (`docs/architecture.md` §8, бриф клиента в `docs/client/`) здесь пока нет — их перенос отдельной задачей.
+
+**Старшинство в `v2`:** уточнение 18.11 старше ответов 16.11, ответы — старше текста «коррекции» и «замечаний» (D75).
 
 ## Сайты `StepLink`
 
@@ -17,7 +20,7 @@
 |---|---|
 | `fssp_osp_search` | «Найдите ОСП по месту жительства должника на сайте ФССП» — адреса в тексте нет, берём из `IntakeLinks` / `DocumentLinks` |
 | `fssp_ip_database` | https://fssp.gov.ru/iss/ip |
-| `rosim_regional` | «https://***rosim.gov.ru» — региональные сайты ТУ Росимущества, точного адреса нет (⏳ Q72 (12)) |
+| `rosim_regional` | «https://***rosim.gov.ru» — региональные сайты ТУ Росимущества, точного адреса нет (⏳ Q76 (4)) |
 | `torgi_gov_lots` | https://torgi.gov.ru/new/public/lots/reg |
 | `alimony_indexation_calc` | https://timbrica.com/ru/alimony-indexation# |
 | `rosstat_salaries` | https://rosstat.gov.ru/labor_market_employment_salaries |

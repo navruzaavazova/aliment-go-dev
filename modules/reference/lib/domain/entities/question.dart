@@ -4,7 +4,8 @@ import 'package:json_annotation/json_annotation.dart';
 /// Вопрос банка (`Question` контракта). Формулировки — клиента 🔒,
 /// ПДн в банке нет.
 ///
-/// `ask_when` не маппится: это подсказка модели, клиенту она не нужна.
+/// `ask_when` — подсказка модели; клиенту из него нужен только [onReply]
+/// (AG-0043, D75).
 class Question extends Equatable {
   const Question({
     required this.id,
@@ -16,6 +17,7 @@ class Question extends Equatable {
     this.fields = const [],
     this.followUp,
     this.showIf,
+    this.onReply = false,
   });
 
   /// `q<блок>_<номер>` по нумерации клиента (D18).
@@ -42,6 +44,11 @@ class Question extends Equatable {
 
   /// Условие показа внутри блока (D74); `null` — показывается всегда.
   final QuestionShowIf? showIf;
+
+  /// `ask_when: on_reply` — вопрос по ответу пристава или ведомства: при
+  /// входе в блок не задаётся, его задаёт модель `need_info` с `block_id`
+  /// (AG-0043, D75).
+  final bool onReply;
 
   /// Ключи, запрещённые у `fields`: они у других форм ответа (D66).
   static const Set<String> _reservedFieldKeys = {
@@ -98,6 +105,7 @@ class Question extends Equatable {
     fields,
     followUp,
     showIf,
+    onReply,
   ];
 }
 

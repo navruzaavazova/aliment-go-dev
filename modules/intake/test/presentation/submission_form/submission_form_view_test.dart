@@ -156,8 +156,8 @@ void main() {
       SubmissionFormArgs.create(CatalogFixture.koap),
     );
 
-    expect(find.text('Немотивированный отказ'), findsOneWidget);
-    expect(find.text('Мотивированное определение'), findsOneWidget);
+    expect(find.text('Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)'), findsOneWidget);
+    expect(find.text('Определение об отказе в возбуждении дела (по КоАП)'), findsOneWidget);
     expect(find.text('Отказ'), findsNothing);
     expect(
       find.textContaining('От вида отказа зависит, куда жаловаться'),
@@ -214,7 +214,7 @@ void main() {
 
     expect(harness.formRouter.changeRequests, [CatalogFixture.calc.id]);
     expect(find.text(CatalogFixture.koap.title), findsOneWidget);
-    expect(find.text('Немотивированный отказ'), findsOneWidget);
+    expect(find.text('Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)'), findsOneWidget);
   });
 
   testWidgets('«назад» в шапке — без сохранения', (tester) async {

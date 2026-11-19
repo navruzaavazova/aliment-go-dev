@@ -29,6 +29,8 @@ import 'package:turn/domain/services/block_question_rules.dart';
 ///   [QuestionsUnavailableFailure];
 /// - отвеченные в `facts` отбрасываются (architecture §7.4); не осталось
 ///   видимых — [BlockAllAnswered]: S7 пропускается, сразу ход;
+/// - вопросы `on_reply` (AG-0043, D75) не задаются ни при входе, ни при
+///   «Пройти заново»: их задаёт модель, когда пришёл ответ, — раундом хода;
 /// - «Пройти заново» — все вопросы блока, прежние ответы из `facts`;
 /// - ход после ответа ([BlockQuestionsTarget.afterReply], П8) — сразу
 ///   [BlockAllAnswered] без банка и дела: что спросить, решает модель
@@ -139,7 +141,10 @@ class LoadQuestionRoundUseCase
       bank = await _bankRepository.get(refresh: true);
     }
     final block = bank.block(target.blockId);
-    final all = bank.questionsOf(target.blockId);
+    final all = [
+      for (final question in bank.questionsOf(target.blockId))
+        if (!question.onReply) question,
+    ];
     if (block == null || all.isEmpty) {
       _logger.warning('Блока ${target.blockId} нет в банке ${bank.version}');
       throw const QuestionsUnavailableFailure();

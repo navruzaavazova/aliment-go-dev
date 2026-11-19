@@ -1350,13 +1350,13 @@
   "@intakeSubmissionResponseRefusal": {
     "description": "Форма подачи S4.5b: ответ refusal у документов, кроме 5.35.1 КоАП и 157 УК."
   },
-  "intakeSubmissionResponseUnmotivated": "Немотивированный отказ",
+  "intakeSubmissionResponseUnmotivated": "Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)",
   "@intakeSubmissionResponseUnmotivated": {
-    "description": "Форма подачи S4.5b: refusal + refusal_kind unmotivated — только 5.35.1 КоАП и 157 УК (D59)."
+    "description": "Форма подачи S4.5b: refusal + refusal_kind unmotivated — только 5.35.1 КоАП и 157 УК (D59). Подпись — наша, принята клиентом с «(в рамках ФЗ-229)» (К-29, ответы 16.11, D75)."
   },
-  "intakeSubmissionResponseMotivated": "Мотивированное определение",
+  "intakeSubmissionResponseMotivated": "Определение об отказе в возбуждении дела (по КоАП)",
   "@intakeSubmissionResponseMotivated": {
-    "description": "Форма подачи S4.5b: refusal + refusal_kind motivated — только 5.35.1 КоАП и 157 УК (D59)."
+    "description": "Форма подачи S4.5b: refusal + refusal_kind motivated — только 5.35.1 КоАП и 157 УК (D59). Подпись — наша, принята клиентом (К-29, ответы 16.11, D75)."
   },
   "intakeSubmissionResponseCertificate": "Справка",
   "@intakeSubmissionResponseCertificate": {
@@ -1370,9 +1370,9 @@
   "@intakeSubmissionResponseFulfilled": {
     "description": "Форма подачи S4.5b: ответ fulfilled."
   },
-  "intakeSubmissionRefusalCaption": "От вида отказа зависит, куда жаловаться: на немотивированный — по линии ФССП, на определение — в районный суд, срок 10 суток.",
+  "intakeSubmissionRefusalCaption": "От вида отказа зависит, куда жаловаться.",
   "@intakeSubmissionRefusalCaption": {
-    "description": "Форма подачи S4.5b-koap: подпись под ответами у документов 5.35.1 КоАП и 157 УК."
+    "description": "Форма подачи S4.5b-koap: подпись под ответами у документов 5.35.1 КоАП и 157 УК. Урезана до первой фразы: «на немотивированный — по линии ФССП» после К-26 (ответы 16.11) неверно, полный текст — ⏳ Q77 (D75)."
   },
   "intakeSubmissionSave": "Сохранить подачу",
   "@intakeSubmissionSave": {
@@ -2915,13 +2915,9 @@
       }
     }
   },
-  "submissionsExitUnmotivated": "Отказ без обоснования — жалоба по линии ФССП.",
-  "@submissionsExitUnmotivated": {
-    "description": "«Мои подачи» (AG-0023): строка-выход — немотивированный отказ."
-  },
   "submissionsExitMotivated": "Жалоба в районный суд. Срок в сутках, выходные считаются.",
   "@submissionsExitMotivated": {
-    "description": "«Мои подачи» (AG-0023): строка-выход — мотивированное определение 5.35.1 КоАП."
+    "description": "«Мои подачи» (AG-0023): строка-выход — определение по КоАП и постановление в рамках ФЗ-229 по 5.35.1 КоАП. У постановления это путь 1 из двух (К-26, ответы 16.11): второй — адм. иск, текст — ⏳ Q77 (D75)."
   },
   "submissionsExitResolution": "Обжаловать можно в любое время — прокурору или в суд.",
   "@submissionsExitResolution": {

@@ -144,7 +144,7 @@ void main() {
     expect(stored()['value'], containsPair('blocks', <Object>[]));
   });
 
-  test('блоки, show_if и раскрытия D74 переживают кэш', () async {
+  test('блоки, show_if, раскрытия D74 и on_reply переживают кэш', () async {
     when(remote.get).thenAnswer(
       (_) async => QuestionBankResponse.fromJson(questionBankBlocksJson),
     );
@@ -157,6 +157,8 @@ void main() {
     expect(bank, fresh);
     expect(bank.block('search')?.closedReasonText('not_hiding'), 'Не нужен.');
     expect(bank['q4_2']?.showIf?.values, {'no'});
+    expect(bank['q14_3']?.onReply, isTrue);
+    expect(bank['q14_2']?.onReply, isFalse);
     expect(
       bank['q14_2']?.followUp,
       const QuestionFollowUp(
