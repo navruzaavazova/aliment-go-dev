@@ -69,22 +69,20 @@ class _PlanViewState extends State<PlanView>
   /// кадре. Шапка встаёт к верху области прокрутки, под шапку экрана.
   /// Раздел уже был раскрыт — блок не эмитит и кадр никто не просит:
   /// запрашиваем сами, иначе прокрутка ждёт следующего касания (ревью).
-  void _scrollToSection(String blockId) {
-    final binding = WidgetsBinding.instance
-      ..addPostFrameCallback((_) {
-        final section = _sectionKeys[blockId]?.currentContext;
-        if (!mounted || section == null || !section.mounted) return;
+  void _scrollToSection(String blockId) => WidgetsBinding.instance
+    ..addPostFrameCallback((_) {
+      final section = _sectionKeys[blockId]?.currentContext;
+      if (!mounted || section == null || !section.mounted) return;
 
-        unawaited(
-          Scrollable.ensureVisible(
-            section,
-            duration: _scrollDuration,
-            curve: Curves.easeOut,
-          ),
-        );
-      });
-    binding.ensureVisualUpdate();
-  }
+      unawaited(
+        Scrollable.ensureVisible(
+          section,
+          duration: _scrollDuration,
+          curve: Curves.easeOut,
+        ),
+      );
+    })
+    ..ensureVisualUpdate();
 
   void _onCommand(BuildContext context, PlanCommand command) {
     final router = widget.router;
