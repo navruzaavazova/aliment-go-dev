@@ -19,10 +19,14 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// «…»» на всю ширину под содержимым (макет AG-0035, П4). Метки блока над
 /// заголовком нет: шаги блока стоят в его разделе `BlockSection` (AG-0044).
 ///
-/// Содержимое шага спецблока (AG-0038, D74, П5–П7) — под документами по
-/// порядку: выбор пути [choice] («или», `StepAlternatives`), сайты [links]
-/// (`SiteButton`), плашки [notes] (`StepNote`: юрист, госпошлина) и чек-лист
-/// [checklist] (`StepChecklist`). Срок взыскателя в [badge] — `SubmitBadge`.
+/// Содержимое шага (SPEC AG-0047 §1: что подать → что приложить → помощь) —
+/// под документами по порядку: выбор пути [choice] («или»,
+/// `StepAlternatives`), короткая инструкция клиента [instruction]
+/// (`InfoBanner` info), сайты [links] (`SiteButton` в строку или `SiteRow`
+/// столбиком), чек-лист [checklist] (`StepChecklist`), кнопка-инструкция
+/// [howTo] (`HowToRow`), PDF-инструкция [guide] и плашки [notes]
+/// (`StepNote`: юрист, справка). Пустой слот не рисуется. Срок взыскателя
+/// в [badge] — `SubmitBadge`.
 class StepCard extends StatelessWidget {
   const StepCard({
     required this.number,
@@ -32,9 +36,12 @@ class StepCard extends StatelessWidget {
     this.documents = const <Widget>[],
     this.condition,
     this.choice,
+    this.instruction,
     this.links = const <Widget>[],
-    this.notes = const <Widget>[],
     this.checklist,
+    this.howTo,
+    this.guide,
+    this.notes = const <Widget>[],
     this.goToLabel,
     this.onGoTo,
     this.actionLabel,
@@ -81,14 +88,24 @@ class StepCard extends StatelessWidget {
   /// Выбор пути «или» — `StepAlternatives`.
   final Widget? choice;
 
-  /// «Открыть сайт» — `SiteButton`, в строку с переносом.
-  final List<Widget> links;
+  /// Короткая инструкция клиента — `InfoBanner` tone info (AG-0047).
+  final Widget? instruction;
 
-  /// Плашки внутри шага — `StepNote`, друг под другом.
-  final List<Widget> notes;
+  /// «Открыть сайт» — `SiteButton` в строку с переносом или `SiteRow`
+  /// во всю ширину, столбиком через 8.
+  final List<Widget> links;
 
   /// Чек-лист только для чтения — `StepChecklist`.
   final Widget? checklist;
+
+  /// Кнопка-инструкция — `HowToRow` (AG-0047).
+  final Widget? howTo;
+
+  /// PDF-инструкция — `GuideFileRow` (AG-0047, часть 2).
+  final Widget? guide;
+
+  /// Плашки внутри шага — `StepNote`, друг под другом, ниже чек-листа.
+  final List<Widget> notes;
 
   /// Переход в другой блок — «Перейти к блоку «157 УК»»; без [onGoTo]
   /// не рисуется.
@@ -113,7 +130,10 @@ class StepCard extends StatelessWidget {
     final goTo = goToLabel;
     final onGoToTap = onGoTo;
     final choiceWidget = choice;
+    final instructionWidget = instruction;
     final checklistWidget = checklist;
+    final howToWidget = howTo;
+    final guideWidget = guide;
 
     return GlassPanel(
       padding: _padding,
@@ -218,6 +238,10 @@ class StepCard extends StatelessWidget {
             const SizedBox(height: _detailsGap),
             choiceWidget,
           ],
+          if (instructionWidget != null) ...<Widget>[
+            const SizedBox(height: _detailsGap),
+            instructionWidget,
+          ],
           if (links.isNotEmpty) ...<Widget>[
             const SizedBox(height: _detailsGap),
             Wrap(
@@ -226,13 +250,21 @@ class StepCard extends StatelessWidget {
               children: links,
             ),
           ],
-          for (final note in notes) ...<Widget>[
-            const SizedBox(height: _detailsGap),
-            note,
-          ],
           if (checklistWidget != null) ...<Widget>[
             const SizedBox(height: _detailsGap),
             checklistWidget,
+          ],
+          if (howToWidget != null) ...<Widget>[
+            const SizedBox(height: _detailsGap),
+            howToWidget,
+          ],
+          if (guideWidget != null) ...<Widget>[
+            const SizedBox(height: _detailsGap),
+            guideWidget,
+          ],
+          for (final note in notes) ...<Widget>[
+            const SizedBox(height: _detailsGap),
+            note,
           ],
           if (goTo != null && onGoToTap != null) ...<Widget>[
             const SizedBox(height: _goToGap),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/buttons/lawyer_button.dart';
 import 'package:ui_kit/theme/alg_colors.dart';
-import 'package:ui_kit/theme/alg_shapes.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
 
@@ -14,10 +14,12 @@ enum StepNoteTone {
   neutral,
 }
 
-/// Плашка внутри `StepCard` (D74): иконка 20, необязательный заголовок,
-/// текст `caption` и ссылка под ним.
+/// Плашка внутри `StepCard` (D74): иконка 20, необязательный заголовок
+/// и текст `caption`. У плашки юриста под текстом — `LawyerButton`
+/// «Обратиться к юристу» (SPEC AG-0047 §5, вместо ссылки «Как найти
+/// юриста»); нейтральная — без действия.
 ///
-/// Не `InfoBanner`: у плашки шага есть заголовок и ссылка под текстом,
+/// Не `InfoBanner`: у плашки шага есть заголовок и кнопка под текстом,
 /// а баннер — одна строка с действием справа.
 class StepNote extends StatelessWidget {
   const StepNote({
@@ -25,8 +27,8 @@ class StepNote extends StatelessWidget {
     required this.text,
     this.title,
     this.tone = StepNoteTone.neutral,
-    this.linkLabel,
-    this.onLink,
+    this.lawyerLabel,
+    this.onLawyer,
     super.key,
   });
 
@@ -38,6 +40,7 @@ class StepNote extends StatelessWidget {
   static const double _iconSize = 20;
   static const double _gap = 10;
   static const double _titleGap = 2;
+  static const double _buttonGap = 10;
 
   final IconData icon;
 
@@ -46,17 +49,18 @@ class StepNote extends StatelessWidget {
   final String text;
   final StepNoteTone tone;
 
-  /// Ссылка под текстом — «Как найти юриста»; без [onLink] не рисуется.
-  final String? linkLabel;
-  final VoidCallback? onLink;
+  /// «Обратиться к юристу» — `LawyerButton` под текстом; только у плашки
+  /// юриста, без [onLawyer] не рисуется.
+  final String? lawyerLabel;
+  final VoidCallback? onLawyer;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.alg;
     final palette = _paletteOf(colors, tone);
     final heading = title;
-    final link = linkLabel;
-    final onLinkTap = onLink;
+    final lawyer = lawyerLabel;
+    final onLawyerTap = onLawyer;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -92,8 +96,12 @@ class StepNote extends StatelessWidget {
                       color: colors.onSurfaceVariant,
                     ),
                   ),
-                  if (link != null && onLinkTap != null)
-                    _Link(label: link, onTap: onLinkTap),
+                  if (tone == StepNoteTone.lawyer &&
+                      lawyer != null &&
+                      onLawyerTap != null) ...<Widget>[
+                    const SizedBox(height: _buttonGap),
+                    LawyerButton(label: lawyer, onTap: onLawyerTap),
+                  ],
                 ],
               ),
             ),
@@ -118,34 +126,4 @@ class StepNote extends StatelessWidget {
       icon: colors.onSurfaceMuted,
     ),
   };
-}
-
-/// Ссылка плашки: подпись `chip` в тач-зоне не меньше минимальной.
-class _Link extends StatelessWidget {
-  const _Link({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    child: GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AlgShapes.minTouch),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          widthFactor: 1,
-          child: Text(
-            label,
-            style: AlgTypography.chip.copyWith(color: context.alg.accentText),
-          ),
-        ),
-      ),
-    ),
-  );
 }

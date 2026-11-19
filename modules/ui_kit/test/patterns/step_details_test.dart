@@ -17,41 +17,60 @@ void main() {
   });
 
   group('StepNote', () {
-    testWidgets('заголовок, текст и ссылка — нажатие зовёт onLink', (
+    testWidgets(
+      'юрист: заголовок, текст и LawyerButton — нажатие зовёт onLawyer',
+      (tester) async {
+        var taps = 0;
+        await pumpKit(
+          tester,
+          StepNote(
+            icon: AlgIcons.gavel,
+            tone: StepNoteTone.lawyer,
+            title: 'Нужна помощь юриста',
+            text: 'Иск подаётся в суд.',
+            lawyerLabel: 'Обратиться к юристу',
+            onLawyer: () => taps++,
+          ),
+        );
+
+        expect(find.text('Нужна помощь юриста'), findsOneWidget);
+        expect(find.text('Иск подаётся в суд.'), findsOneWidget);
+        expect(find.byType(LawyerButton), findsOneWidget);
+
+        await tester.tap(find.byType(LawyerButton));
+
+        expect(taps, 1);
+      },
+    );
+
+    testWidgets('нейтральная — без кнопки юриста, даже с подписью', (
       tester,
     ) async {
-      var taps = 0;
       await pumpKit(
         tester,
         StepNote(
-          icon: AlgIcons.gavel,
-          tone: StepNoteTone.lawyer,
-          title: 'Нужна помощь юриста',
-          text: 'Иск подаётся в суд.',
-          linkLabel: 'Как найти юриста',
-          onLink: () => taps++,
+          icon: AlgIcons.payments,
+          text: 'Госпошлина — 3 000 ₽',
+          lawyerLabel: 'Обратиться к юристу',
+          onLawyer: () {},
         ),
       );
 
-      expect(find.text('Нужна помощь юриста'), findsOneWidget);
-      expect(find.text('Иск подаётся в суд.'), findsOneWidget);
-
-      await tester.tap(find.text('Как найти юриста'));
-
-      expect(taps, 1);
+      expect(find.byType(LawyerButton), findsNothing);
     });
 
-    testWidgets('без onLink ссылки нет', (tester) async {
+    testWidgets('юрист без onLawyer — без кнопки', (tester) async {
       await pumpKit(
         tester,
         const StepNote(
-          icon: AlgIcons.payments,
-          text: 'Госпошлина — 3 000 ₽',
-          linkLabel: 'Как найти юриста',
+          icon: AlgIcons.gavel,
+          tone: StepNoteTone.lawyer,
+          text: 'Иск подаётся в суд.',
+          lawyerLabel: 'Обратиться к юристу',
         ),
       );
 
-      expect(find.text('Как найти юриста'), findsNothing);
+      expect(find.byType(LawyerButton), findsNothing);
     });
   });
 

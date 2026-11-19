@@ -918,8 +918,8 @@ class _Note extends StatelessWidget {
         tone: StepNoteTone.lawyer,
         title: locale.planNoteLawyerTitle,
         text: note.text,
-        linkLabel: locale.planStopFindLawyer,
-        onLink: () => onEvent(const PlanFindLawyerTapped()),
+        lawyerLabel: locale.planStopFindLawyer,
+        onLawyer: () => onEvent(const PlanFindLawyerTapped()),
       ),
       PlanStepNoteKind.stateFee => StepNote(
         icon: AlgIcons.payments,

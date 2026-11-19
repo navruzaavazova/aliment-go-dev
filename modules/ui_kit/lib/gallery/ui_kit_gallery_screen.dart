@@ -16,6 +16,7 @@ import 'package:ui_kit/gallery/sections/profile_section.dart';
 import 'package:ui_kit/gallery/sections/question_cards_section.dart';
 import 'package:ui_kit/gallery/sections/special_blocks_section.dart';
 import 'package:ui_kit/gallery/sections/step_details_section.dart';
+import 'package:ui_kit/gallery/sections/step_help_section.dart';
 import 'package:ui_kit/gallery/sections/submission_cards_section.dart';
 import 'package:ui_kit/gallery/sections/theme_section.dart';
 import 'package:ui_kit/theme/alg_shapes.dart';
@@ -94,6 +95,7 @@ class _UiKitGalleryScreenState extends State<UiKitGalleryScreen> {
                 SpecialBlocksSection(),
                 BlockSectionsSection(),
                 StepDetailsSection(),
+                StepHelpSection(),
                 SubmissionCardsSection(),
                 CasesSection(),
                 FeedbackSection(),
