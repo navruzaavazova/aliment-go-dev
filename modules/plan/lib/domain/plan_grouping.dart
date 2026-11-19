@@ -20,8 +20,11 @@ import 'package:reference/reference.dart';
 ///   `wait` нет → число шагов; в архиве — всегда число. Раскрыт по
 ///   умолчанию — есть неподанный шаг с документами, «ПОДАТЬ ДО» или
 ///   прошедший срок; в архиве — всегда. Ветка, которая ещё не наступила
-///   (`isPendingBranch`: ответа по шагу `depends_on_step` нет или срок
-///   ветки не посчитан), в подпись и раскрытие не идёт (D77, ревью).
+///   (`isPendingBranch`), — как ожидание: в подпись и раскрытие не идёт
+///   и не даёт «выполнено» (D77, ревью). Ветка наступила: свой срок есть —
+///   когда он посчитан; срока нет — когда пришёл ответ по любому документу
+///   шага `depends_on_step` (любая подача дела, `PlanSubmissions.latest`)
+///   или в группе истёк срок ожидания (дата шага `wait` раньше сегодняшней).
 /// - Подсказка о подаче (AG-0044) — в каждой группе (основные шаги, каждый
 ///   раздел) по адресату `CatalogItem.addressee`: `court` — суд, остальное,
 ///   `unknown` и `null` — ОСП; над первым шагом группы с документом этого
@@ -78,31 +81,33 @@ abstract final class PlanGrouping {
     final documentCount = plan.documents
         .where((document) => catalog[document.templateId] != null)
         .length;
-    PlanStepItem item(
-      PlanStep step,
-      int number,
-      List<PlanSubmitHint> submitHints,
-    ) => _item(
-      step,
-      (
-        plan: plan,
-        facts: facts,
-        catalog: catalog,
-        resolver: resolver,
-        today: today,
-        isArchive: isArchive,
-        bank: bank,
-      ),
-      number: number,
-      submitHints: submitHints,
-    );
-    List<PlanStepItem> group(List<PlanStep> groupSteps) => _group(
-      groupSteps,
-      item: item,
+    final _Context context = (
+      plan: plan,
+      facts: facts,
       catalog: catalog,
-      // S8-wait — подавать нечего, подсказок нет (SPEC AG-0044 §6).
-      withHints: documentCount > 0,
+      resolver: resolver,
+      today: today,
+      isArchive: isArchive,
+      bank: bank,
     );
+    List<PlanStepItem> group(List<PlanStep> groupSteps) {
+      final waitExpired = _waitExpired(groupSteps, context);
+
+      return _group(
+        groupSteps,
+        item: (step, number, submitHints) => _item(
+          step,
+          context,
+          number: number,
+          submitHints: submitHints,
+          waitExpired: waitExpired,
+        ),
+        catalog: catalog,
+        // S8-wait — подавать нечего, подсказок нет (SPEC AG-0044 §6).
+        withHints: documentCount > 0,
+      );
+    }
+
     final mainItems = group(main);
     final sections = [
       for (final MapEntry(key: blockId, value: block) in byBlock.entries)
@@ -307,11 +312,13 @@ abstract final class PlanGrouping {
         if (step.deadlineBadge == PlanDeadlineBadge.reply) step.dueDate,
     ]);
     final withDocuments = active.where(_hasDocuments).toList();
-    // Ожидание — ответ ещё может прийти, «выполнено» рано (ревью).
+    // Ожидание — ответ ещё может прийти, «выполнено» рано (ревью); ветка,
+    // которая ещё не наступила, — так же (ревью итерации 2).
     final isDone =
         withDocuments.isNotEmpty &&
         withDocuments.every((step) => step.isSubmitted) &&
-        !active.any((step) => step.isWait);
+        !active.any((step) => step.isWait) &&
+        !steps.any((step) => step.isPendingBranch);
     final caption = switch ((overdue, submitBy, replyBy)) {
       (final date?, _, _) => PlanSectionCaption(
         PlanSectionCaptionKind.overdue,
@@ -353,6 +360,7 @@ abstract final class PlanGrouping {
     _Context context, {
     required int number,
     required List<PlanSubmitHint> submitHints,
+    required bool waitExpired,
   }) {
     final (:plan, :facts, :catalog, :resolver, :today, :isArchive, :bank) =
         context;
@@ -400,8 +408,15 @@ abstract final class PlanGrouping {
       isWait: step.kind == StepKind.wait,
       isPendingBranch:
           step.condition != null &&
-          (resolved == null ||
-              !_replyArrived(step, plan: plan, facts: facts, catalog: catalog)),
+          !(deadline == null
+              ? waitExpired ||
+                    _replyArrived(
+                      step,
+                      plan: plan,
+                      facts: facts,
+                      catalog: catalog,
+                    )
+              : resolved != null),
       submitHints: submitHints,
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
@@ -425,9 +440,28 @@ abstract final class PlanGrouping {
     );
   }
 
-  /// Ответ, от которого зависит ветка, пришёл: подача этого плана
-  /// по документу шага `depends_on_step` с ответом. Привязать не к чему
-  /// (шага нет, документов из каталога нет) — решает только срок ветки.
+  /// В группе истёк срок ожидания: посчитанная дата шага `wait` раньше
+  /// сегодняшней — ждать больше нечего, ветки без своего срока наступают
+  /// (D77, правило показа, не юридическое). В архиве дат нет.
+  static bool _waitExpired(List<PlanStep> steps, _Context context) {
+    if (context.isArchive) return false;
+
+    return steps.any((step) {
+      final deadline = step.deadline;
+      if (step.kind != StepKind.wait || deadline == null) return false;
+
+      return context.resolver
+              .resolve(deadline, context.facts)
+              ?.isBefore(context.today) ??
+          false;
+    });
+  }
+
+  /// Ответ, от которого зависит ветка без своего срока, пришёл: последняя
+  /// подача по любому документу шага `depends_on_step` — с ответом. Любая
+  /// подача дела, без отсечки по дню плана: план после развилки (AG-0039)
+  /// создаётся после ответа. Привязать не к чему (шага нет, документов
+  /// из каталога нет) — ответа нет.
   static bool _replyArrived(
     PlanStep step, {
     required Plan plan,
@@ -441,15 +475,10 @@ abstract final class PlanGrouping {
         for (final id in other.documents)
           if (catalog[id] != null) id,
     ];
-    if (ids.isEmpty) return true;
 
     return ids.any(
       (id) =>
-          (PlanSubmissions.latestSince(
-                facts.submissions,
-                id,
-                plan.createdAt,
-              )?.response ??
+          (PlanSubmissions.latest(facts.submissions, id)?.response ??
               SubmissionResponse.none) !=
           SubmissionResponse.none,
     );

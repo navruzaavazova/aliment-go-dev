@@ -451,7 +451,7 @@ void main() {
       },
     );
 
-    test('как blk-arrest: ветки с документами без срока — свёрнут', () {
+    test('как blk-arrest: ветки не наступили — свёрнут, не «выполнено»', () {
       // «Оспорьте оценку» и «Согласие» — срок от вручения без подачи;
       // у второй нет шага, от которого она зависит.
       const delivery = Deadline(
@@ -479,7 +479,10 @@ void main() {
         submissions: [application(), submitted('complaint_ufssp')],
       ).sections.single;
 
-      expect(result.caption.kind, PlanSectionCaptionKind.done);
+      expect(
+        result.caption,
+        const PlanSectionCaption(PlanSectionCaptionKind.count),
+      );
       expect(result.expandedByDefault, isFalse);
       expect(result.steps.skip(1).map((s) => s.isPendingBranch), [true, true]);
     });
@@ -502,31 +505,167 @@ void main() {
         ),
       ];
 
-      test('до ответа — не «срок прошёл», раздел свёрнут', () {
+      // Свой срок посчитан — ветка наступила, ответ не нужен (итерация 2).
+      for (final (name, response) in [
+        ('до ответа', SubmissionResponse.none),
+        ('ответ пришёл', SubmissionResponse.refusal),
+      ]) {
+        test('$name — «срок прошёл», раскрыт', () {
+          final result = build(
+            steps(),
+            submissions: [application(response: response)],
+          ).sections.single;
+
+          expect(
+            result.caption,
+            PlanSectionCaption(
+              PlanSectionCaptionKind.overdue,
+              DateTime(2026, 9, 23),
+            ),
+          );
+          expect(result.expandedByDefault, isTrue);
+          expect(result.steps.last.isPendingBranch, isFalse);
+        });
+      }
+    });
+
+    group('ветка без своего срока — лестница жалоб (Д-7)', () {
+      const ifIdle = StepCondition(
+        text: 'Если пристав бездействует или отказал',
+        dependsOnStep: 1,
+      );
+      // Ожидание ответа — 2 рабочих дня от вручения 21.09: 23.09, прошёл.
+      const shortWait = Deadline(
+        kind: DeadlineKind.workingDays,
+        value: 2,
+        from: DeadlineFrom.delivery,
+        submissionTemplateId: 'pet_osp',
+      );
+
+      /// Как `blk-search-wanted`: заявление, ожидание, жалоба начальнику ОСП.
+      List<PlanStep> search({Deadline? wait}) => [
+        step(1, blockId: 'search', documents: ['pet_osp']),
+        step(2, blockId: 'search', kind: StepKind.wait, deadline: wait),
+        branch(
+          3,
+          blockId: 'search',
+          documents: ['complaint_ufssp'],
+          condition: ifIdle,
+        ),
+      ];
+
+      test('ответа нет, ожидание не истекло — свёрнут, «{N} шага»', () {
         final result = build(
-          steps(),
+          search(),
           submissions: [application()],
         ).sections.single;
 
-        expect(result.caption.kind, PlanSectionCaptionKind.done);
+        expect(
+          result.caption,
+          const PlanSectionCaption(PlanSectionCaptionKind.count),
+        );
         expect(result.expandedByDefault, isFalse);
         expect(result.steps.last.isPendingBranch, isTrue);
       });
 
-      test('ответ пришёл — «срок прошёл», раскрыт', () {
+      test('после отказа (развилка S7 закрыта) — раскрыт', () {
+        final result = build(
+          search(),
+          submissions: [application(response: SubmissionResponse.refusal)],
+        ).sections.single;
+
+        expect(result.steps.last.isPendingBranch, isFalse);
+        expect(result.expandedByDefault, isTrue);
+        expect(result.caption.kind, PlanSectionCaptionKind.count);
+      });
+
+      test('молчание, срок ожидания истёк — раскрыт', () {
+        final result = build(
+          search(wait: shortWait),
+          submissions: [application()],
+        ).sections.single;
+
+        expect(result.steps.last.isPendingBranch, isFalse);
+        expect(result.expandedByDefault, isTrue);
+      });
+
+      test('как blk-debt-calc-no-move: отказ, жалоба в УФССП не подана '
+          '— не «выполнено»', () {
+        final result = build(
+          [
+            step(1, blockId: 'search', documents: ['pet_osp']),
+            branch(
+              2,
+              blockId: 'search',
+              documents: ['complaint_ufssp'],
+              condition: ifIdle,
+            ),
+          ],
+          submissions: [application(response: SubmissionResponse.refusal)],
+        ).sections.single;
+
+        expect(
+          result.caption,
+          const PlanSectionCaption(PlanSectionCaptionKind.count),
+        );
+        expect(result.expandedByDefault, isTrue);
+      });
+    });
+
+    group('план после развилки (AG-0039): подача раньше дня плана', () {
+      /// Заявление подано до плана (19.09), отказ пришёл [refusedAt].
+      Submission earlier(DateTime refusedAt) => Submission(
+        templateId: 'pet_osp',
+        submittedAt: DateTime(2026, 9, 5),
+        channel: SubmissionChannel.post,
+        deliveredAt: DateTime(2026, 9, 8),
+        response: SubmissionResponse.refusal,
+        responseAt: refusedAt,
+      );
+      List<PlanStep> steps() => [
+        step(1, blockId: 'koap_5_35_1', documents: ['pet_osp']),
+        branch(
+          2,
+          blockId: 'koap_5_35_1',
+          documents: ['claim_court'],
+          deadline: afterRefusal,
+        ),
+        branch(3, blockId: 'koap_5_35_1', documents: ['complaint_ufssp']),
+      ];
+
+      test('отказ до плана — ветки наступили, «подать до» в шапке', () {
         final result = build(
           steps(),
-          submissions: [application(response: SubmissionResponse.refusal)],
+          submissions: [earlier(DateTime(2026, 9, 17))],
+        ).sections.single;
+
+        expect(result.steps.skip(1).map((s) => s.isPendingBranch), [
+          false,
+          false,
+        ]);
+        expect(
+          result.caption,
+          PlanSectionCaption(
+            PlanSectionCaptionKind.submitBy,
+            DateTime(2026, 9, 27),
+          ),
+        );
+        expect(result.expandedByDefault, isTrue);
+      });
+
+      test('срок от отказа прошёл — «срок прошёл»', () {
+        final result = build(
+          steps(),
+          submissions: [earlier(DateTime(2026, 9, 10))],
         ).sections.single;
 
         expect(
           result.caption,
           PlanSectionCaption(
             PlanSectionCaptionKind.overdue,
-            DateTime(2026, 9, 23),
+            DateTime(2026, 9, 20),
           ),
         );
-        expect(result.expandedByDefault, isTrue);
       });
     });
   });
