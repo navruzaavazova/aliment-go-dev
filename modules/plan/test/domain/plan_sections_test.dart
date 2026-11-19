@@ -487,8 +487,10 @@ void main() {
       expect(result.steps.skip(1).map((s) => s.isPendingBranch), [true, true]);
     });
 
-    group('ветка с прошедшим посчитанным сроком', () {
-      // Срок ветки — от вручения заявления (23.09, прошёл), а не от ответа.
+    group('ветка со сроком от вручения заявления', () {
+      // Срок ветки — от вручения заявления (23.09, прошёл), а не от ответа:
+      // вручение случается всегда, ветка может не понадобиться — наступает
+      // по ответу, как ветка без срока (ревью итерации 3).
       const fromDelivery = Deadline(
         kind: DeadlineKind.workingDays,
         value: 2,
@@ -505,28 +507,36 @@ void main() {
         ),
       ];
 
-      // Свой срок посчитан — ветка наступила, ответ не нужен (итерация 2).
-      for (final (name, response) in [
-        ('до ответа', SubmissionResponse.none),
-        ('ответ пришёл', SubmissionResponse.refusal),
-      ]) {
-        test('$name — «срок прошёл», раскрыт', () {
-          final result = build(
-            steps(),
-            submissions: [application(response: response)],
-          ).sections.single;
+      test('до ответа — не наступила: свёрнут, «{N} шага», без красного', () {
+        final result = build(
+          steps(),
+          submissions: [application()],
+        ).sections.single;
 
-          expect(
-            result.caption,
-            PlanSectionCaption(
-              PlanSectionCaptionKind.overdue,
-              DateTime(2026, 9, 23),
-            ),
-          );
-          expect(result.expandedByDefault, isTrue);
-          expect(result.steps.last.isPendingBranch, isFalse);
-        });
-      }
+        expect(
+          result.caption,
+          const PlanSectionCaption(PlanSectionCaptionKind.count),
+        );
+        expect(result.expandedByDefault, isFalse);
+        expect(result.steps.last.isPendingBranch, isTrue);
+      });
+
+      test('ответ пришёл — наступила: «срок прошёл», раскрыт', () {
+        final result = build(
+          steps(),
+          submissions: [application(response: SubmissionResponse.refusal)],
+        ).sections.single;
+
+        expect(
+          result.caption,
+          PlanSectionCaption(
+            PlanSectionCaptionKind.overdue,
+            DateTime(2026, 9, 23),
+          ),
+        );
+        expect(result.expandedByDefault, isTrue);
+        expect(result.steps.last.isPendingBranch, isFalse);
+      });
     });
 
     group('ветка без своего срока — лестница жалоб (Д-7)', () {
@@ -609,6 +619,71 @@ void main() {
         );
         expect(result.expandedByDefault, isTrue);
       });
+    });
+
+    test('ответ только по второму документу шага — ветка наступила', () {
+      final result = build(
+        [
+          step(1, blockId: 'search', documents: ['pet_osp', 'pet_unknown']),
+          branch(2, blockId: 'search', documents: ['complaint_ufssp']),
+        ],
+        submissions: [
+          application(),
+          Submission(
+            templateId: 'pet_unknown',
+            submittedAt: DateTime(2026, 9, 20),
+            channel: SubmissionChannel.inPerson,
+            response: SubmissionResponse.refusal,
+            responseAt: DateTime(2026, 9, 24),
+          ),
+        ],
+      ).sections.single;
+
+      expect(result.steps.last.isPendingBranch, isFalse);
+      expect(result.expandedByDefault, isTrue);
+    });
+
+    test('ожидание истекло в основных шагах — ветку раздела не открывает', () {
+      // Ожидание ответа на иск — 2 рабочих дня от вручения 21.09: 23.09,
+      // прошёл; в разделе своего ожидания нет, ответа по шагу 3 нет.
+      final result = build(
+        [
+          step(1, documents: ['claim_court']),
+          step(
+            2,
+            kind: StepKind.wait,
+            deadline: const Deadline(
+              kind: DeadlineKind.workingDays,
+              value: 2,
+              from: DeadlineFrom.delivery,
+              submissionTemplateId: 'claim_court',
+            ),
+          ),
+          step(3, blockId: 'search', documents: ['pet_osp']),
+          branch(
+            4,
+            blockId: 'search',
+            documents: ['complaint_ufssp'],
+            condition: const StepCondition(
+              text: 'Если отказ',
+              dependsOnStep: 3,
+            ),
+          ),
+        ],
+        submissions: [
+          Submission(
+            templateId: 'claim_court',
+            submittedAt: DateTime(2026, 9, 20),
+            channel: SubmissionChannel.post,
+            deliveredAt: DateTime(2026, 9, 21),
+          ),
+          application(),
+        ],
+      );
+
+      final section = result.sections.single;
+      expect(section.steps.last.isPendingBranch, isTrue);
+      expect(section.expandedByDefault, isFalse);
     });
 
     group('план после развилки (AG-0039): подача раньше дня плана', () {
