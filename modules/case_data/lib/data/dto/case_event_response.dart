@@ -18,6 +18,7 @@ class CaseEventResponse {
     this.planVersion,
     this.submission,
     this.response,
+    this.documentPrepared,
   });
 
   factory CaseEventResponse.fromJson(Map<String, dynamic> json) =>
@@ -30,6 +31,7 @@ class CaseEventResponse {
   final PlanVersionEventResponse? planVersion;
   final SubmissionEventResponse? submission;
   final ResponseEventResponse? response;
+  final DocumentPreparedEventResponse? documentPrepared;
 }
 
 /// Разбор — схема `TurnDigest` контракта; в событии `turn` — с уточнениями.
@@ -147,4 +149,16 @@ class ResponseEventResponse {
   final SubmissionResponse response;
 
   final DateTime? appealDueAt;
+}
+
+/// Блок `document_prepared` события (AG-0046): документы, отданные
+/// пользователю, — один или набор «Скачать все».
+@JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
+class DocumentPreparedEventResponse {
+  const DocumentPreparedEventResponse({required this.templateIds});
+
+  factory DocumentPreparedEventResponse.fromJson(Map<String, dynamic> json) =>
+      _$DocumentPreparedEventResponseFromJson(json);
+
+  final List<String> templateIds;
 }

@@ -20,6 +20,7 @@ import 'package:case_data/domain/repository_interfaces/turn_repository.dart';
 import 'package:case_data/domain/services/case_removal_queue.dart';
 import 'package:case_data/domain/services/case_visit_service.dart';
 import 'package:case_data/domain/services/local_intake_draft_service.dart';
+import 'package:case_data/domain/services/prepared_documents_reporter.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
@@ -109,6 +110,15 @@ class CaseDiModule extends BaseDiModule {
       ..registerFactory<CaseHistoryRepository>(
         () => CaseHistoryRepositoryImpl(
           remoteDataSource: getIt<HistoryRemoteDataSource>(),
+          logger: getIt<Logger>(),
+        ),
+      )
+      // Событие S10 «Подготовлен документ» (AG-0046): S8 и S9 сообщают
+      // о скачивании и «Поделиться», не дожидаясь ответа.
+      ..registerFactory<PreparedDocumentsReporter>(
+        () => PreparedDocumentsReporter(
+          repository: getIt<CaseHistoryRepository>(),
+          clock: const SystemAppClock(),
           logger: getIt<Logger>(),
         ),
       )

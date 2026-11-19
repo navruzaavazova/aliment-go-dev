@@ -73,6 +73,8 @@ class HistoryItemRow extends StatelessWidget {
         trailing: const HistoryEventChevron(),
         onTap: () => onEvent(const CaseHistorySubmissionsTapped()),
       ),
+      // Строка — следующим шагом AG-0046.
+      HistoryDocumentsPrepared() => const SizedBox.shrink(),
     };
   }
 

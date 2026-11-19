@@ -119,3 +119,22 @@ class HistoryResponse extends CaseHistoryItem {
     appealDueAt,
   ];
 }
+
+/// Документы отданы пользователю — «Скачать» или «Поделиться» на S9,
+/// `download` или «Скачать все» на S8 (AG-0046, D80). Повторы дня с тем же
+/// набором склеивает бэкенд, обновляя [at].
+///
+/// Один документ — S9; больше одного — набор «Скачать все», S8.
+class HistoryDocumentsPrepared extends CaseHistoryItem {
+  const HistoryDocumentsPrepared({
+    required super.id,
+    required super.at,
+    required this.templateIds,
+  });
+
+  /// Не пусто.
+  final List<String> templateIds;
+
+  @override
+  List<Object?> get props => [...super.props, templateIds];
+}
