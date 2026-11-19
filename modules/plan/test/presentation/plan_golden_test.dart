@@ -245,6 +245,64 @@ void main() {
     await expectGolden('step_details');
   });
 
+  group('разделы блоков и подсказки о подаче (AG-0044)', () {
+    const tall = Size(402, 2200);
+
+    testWidgets('один раздел раскрыт, другой свёрнут; ОСП и суд', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withSections(),
+          facts: PlanFixture.factsWithDelivery(),
+          bank: PlanFixture.blockBank,
+        ),
+      );
+
+      await harness.pump(tester, surfaceSize: tall);
+
+      await expectGolden('sections');
+    });
+
+    testWidgets('срок подачи прошёл — подпись и граница в ошибке', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withSections(),
+          facts: PlanFixture.factsWithDelivery(),
+          bank: PlanFixture.blockBank,
+          today: DateTime(2026, 10, 20),
+        ),
+      );
+
+      await harness.pump(tester, surfaceSize: tall);
+
+      await expectGolden('sections_overdue');
+    });
+
+    testWidgets('архив — все разделы раскрыты, подпись без срока', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.ready(
+          PlanFixture.withSections(),
+          facts: PlanFixture.factsWithDelivery(),
+          bank: PlanFixture.blockBank,
+          archive: PlanHarness.archive,
+        ),
+      );
+
+      await harness.pump(
+        tester,
+        target: PlanHarness.archiveTarget,
+        surfaceSize: tall,
+      );
+
+      await expectGolden('sections_archive');
+    });
+  });
+
   testWidgets('S8 — «Действий не требуется» (D74, П9)', (tester) async {
     harness.whenOutcome(PlanHarness.noAction(PlanFixture.noAction()));
 

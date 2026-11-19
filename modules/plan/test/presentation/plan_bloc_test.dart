@@ -679,11 +679,30 @@ void main() {
       return commands;
     }
 
-    test('«в плане» — прокрутка к первому шагу блока', () async {
+    test('«в плане» — раздел раскрыт, прокрутка к нему (AG-0044)', () async {
       final commands = await commandsAfter(const PlanBlockTapped('search'));
 
-      expect((commands.single as PlanScrollToStepCommand).stepNumber, 2);
+      expect((commands.single as PlanScrollToBlockCommand).blockId, 'search');
     });
+
+    blocTest<PlanBloc, PlanState>(
+      '«в плане» — свёрнутый раздел раскрывается до прокрутки',
+      setUp: () => whenLoad(Result.success(PlanReady(blocksData()))),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const PlanRequested());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const PlanBlockTapped('search'));
+      },
+      skip: 2,
+      expect: () => [
+        isA<PlanState>().having(
+          (state) => state.sectionOverrides,
+          'sectionOverrides',
+          {'search': true},
+        ),
+      ],
+    );
 
     test('«не начат» — вопросы блока', () async {
       final commands = await commandsAfter(const PlanBlockTapped('penalty'));
@@ -711,15 +730,15 @@ void main() {
     });
 
     test(
-      '«Перейти к блоку» в блок «в плане» — к его шагам, без хода',
+      '«Перейти к блоку» в блок «в плане» — к его разделу, без хода',
       () async {
         final commands = await commandsAfter(
           const PlanGoToBlockTapped(
-            PlanBlockLink(blockId: 'search', title: 'Розыск', firstStep: 2),
+            PlanBlockLink(blockId: 'search', title: 'Розыск', inPlan: true),
           ),
         );
 
-        expect((commands.single as PlanScrollToStepCommand).stepNumber, 2);
+        expect((commands.single as PlanScrollToBlockCommand).blockId, 'search');
       },
     );
 
@@ -734,6 +753,66 @@ void main() {
         isEmpty,
       );
       expect(await commandsAfter(const PlanBlockTapped('ghost')), isEmpty);
+    });
+
+    group('раскрытие разделов (AG-0044)', () {
+      bool expanded(PlanState state, String blockId) => state.isSectionExpanded(
+        state.data!.sections.firstWhere(
+          (section) => section.blockId == blockId,
+        ),
+      );
+
+      test('по умолчанию — правило домена', () async {
+        whenLoad(Result.success(PlanReady(blocksData())));
+        final bloc = build()..add(const PlanRequested());
+        await Future<void>.delayed(Duration.zero);
+
+        // «Розыск» — шаги без документов: свёрнут.
+        expect(expanded(bloc.state, 'search'), isFalse);
+        await bloc.close();
+      });
+
+      test('тап по шапке — раскрыт, повторный — свёрнут', () async {
+        whenLoad(Result.success(PlanReady(blocksData())));
+        final bloc = build()..add(const PlanRequested());
+        await Future<void>.delayed(Duration.zero);
+
+        bloc.add(const PlanBlockSectionToggled('search'));
+        await Future<void>.delayed(Duration.zero);
+        expect(expanded(bloc.state, 'search'), isTrue);
+
+        bloc.add(const PlanBlockSectionToggled('search'));
+        await Future<void>.delayed(Duration.zero);
+        expect(expanded(bloc.state, 'search'), isFalse);
+        await bloc.close();
+      });
+
+      test('выбор держится после тихой перезагрузки (D61)', () async {
+        whenLoad(Result.success(PlanReady(blocksData())));
+        final bloc = build()..add(const PlanRequested());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const PlanBlockSectionToggled('search'));
+        await Future<void>.delayed(Duration.zero);
+
+        bloc.add(const PlanRefreshRequested());
+        await Future<void>.delayed(Duration.zero);
+
+        expect(bloc.state.sectionOverrides, {'search': true});
+        expect(expanded(bloc.state, 'search'), isTrue);
+        await bloc.close();
+      });
+
+      test('блока нет среди разделов — ничего', () async {
+        whenLoad(Result.success(PlanReady(blocksData())));
+        final bloc = build()..add(const PlanRequested());
+        await Future<void>.delayed(Duration.zero);
+
+        bloc.add(const PlanBlockSectionToggled('ghost'));
+        await Future<void>.delayed(Duration.zero);
+
+        expect(bloc.state.sectionOverrides, isEmpty);
+        await bloc.close();
+      });
     });
   });
   group('ход блока по ответу после возврата (AG-0039)', () {

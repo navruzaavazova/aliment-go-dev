@@ -7,6 +7,7 @@ import 'package:plan/domain/entities/download_all_outcome.dart';
 import 'package:plan/domain/entities/download_bundle.dart';
 import 'package:plan/domain/entities/plan_block_answer.dart';
 import 'package:plan/domain/entities/plan_block_item.dart';
+import 'package:plan/domain/entities/plan_block_section.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
@@ -44,6 +45,9 @@ part 'plan_state.dart';
 /// - «Действий не требуется» (D74) — план `no_action` без шагов: та же
 ///   [PlanScreenData], своё состояние; «Ситуация изменилась» и «К текущему
 ///   плану» — как у плана.
+/// - Разделы блоков (AG-0044): выбор «раскрыт / свёрнут» — в состоянии,
+///   переживает тихую перезагрузку; «Раздел ниже» и «Перейти к блоку»
+///   сначала раскрывают раздел, затем просят экран прокрутить к нему.
 /// - Прежняя версия ([PlanVersionTarget], D72) — S8 в архиве: «Назад»
 ///   возвращает на S10, «К текущему плану» — текущая S8 вместо этой.
 class PlanBloc extends BaseBloc<PlanEvent, PlanState>
@@ -73,6 +77,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanSubmissionsTapped>(_onSubmissionsTapped);
     on<PlanBlockTapped>(_onBlockTapped);
     on<PlanGoToBlockTapped>(_onGoToBlockTapped);
+    on<PlanBlockSectionToggled>(_onSectionToggled);
   }
 
   final LoadPlanUseCase _loadPlan;
@@ -207,7 +212,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
   /// и днём плана (AG-0022). Одна точка для строки документа, тоста
   /// «Открыть» и «Дозаполнить».
   void _openDocument(String templateId) {
-    final step = state.data?.steps
+    final step = state.data?.allSteps
         .where(
           (step) => step.documents.any((doc) => doc.templateId == templateId),
         )
@@ -308,32 +313,66 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
         .firstOrNull;
     if (block == null) return;
 
-    final firstStep = block.firstStep;
-    addUiCommand(switch (block.state) {
-      PlanBlockState.inPlan when firstStep != null => PlanScrollToStepCommand(
-        firstStep,
-      ),
-      PlanBlockState.inPlan ||
-      PlanBlockState.notStarted => PlanOpenBlockCommand(block.blockId),
-      PlanBlockState.closed => PlanOpenBlockCommand(
-        block.blockId,
-        isRestart: true,
-      ),
-    });
+    switch (block.state) {
+      case PlanBlockState.inPlan:
+        _scrollToSection(block.blockId, emit);
+      case PlanBlockState.notStarted:
+        addUiCommand(PlanOpenBlockCommand(block.blockId));
+      case PlanBlockState.closed:
+        addUiCommand(PlanOpenBlockCommand(block.blockId, isRestart: true));
+    }
   }
 
   void _onGoToBlockTapped(PlanGoToBlockTapped event, Emitter<PlanState> emit) {
     if (state.data?.isReadOnly ?? true) return;
 
     final link = event.link;
-    final firstStep = link.firstStep;
-    // Блок уже в плане — к его шагам, без нового хода (ревью AG-0037).
-    addUiCommand(
-      firstStep != null
-          ? PlanScrollToStepCommand(firstStep)
-          : PlanOpenBlockCommand(link.blockId, isRestart: link.isClosed),
+    // Блок уже в плане — к его разделу, без нового хода (ревью AG-0037).
+    if (link.inPlan) {
+      _scrollToSection(link.blockId, emit);
+    } else {
+      addUiCommand(
+        PlanOpenBlockCommand(link.blockId, isRestart: link.isClosed),
+      );
+    }
+  }
+
+  void _onSectionToggled(
+    PlanBlockSectionToggled event,
+    Emitter<PlanState> emit,
+  ) {
+    final section = _sectionOf(event.blockId);
+    if (section == null) return;
+
+    emit(
+      state.copyWith(
+        sectionOverrides: {
+          ...state.sectionOverrides,
+          section.blockId: !state.isSectionExpanded(section),
+        },
+      ),
     );
   }
+
+  /// Раздел блока раскрыт, остальные не трогаем, — экран прокручивает
+  /// к его шапке. Раздела нет (блок вне банка) — ничего.
+  void _scrollToSection(String blockId, Emitter<PlanState> emit) {
+    final section = _sectionOf(blockId);
+    if (section == null) return;
+
+    if (!state.isSectionExpanded(section)) {
+      emit(
+        state.copyWith(
+          sectionOverrides: {...state.sectionOverrides, blockId: true},
+        ),
+      );
+    }
+    addUiCommand(PlanScrollToBlockCommand(blockId));
+  }
+
+  PlanBlockSection? _sectionOf(String blockId) => state.data?.sections
+      .where((section) => section.blockId == blockId)
+      .firstOrNull;
 
   void _onFillMissingTapped(
     PlanFillMissingTapped event,

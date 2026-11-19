@@ -8,19 +8,23 @@ import 'package:common_base/localization.dart';
 import 'package:common_base/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:plan/domain/entities/plan_block_item.dart';
+import 'package:plan/domain/entities/plan_block_section.dart';
 import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/services/plan_links.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
+import 'package:plan/presentation/plan_block_icons.dart';
 import 'package:plan/router/plan_router.dart';
 import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 /// S8 (SPEC AG-0015): план с документами, план без документов (S8-wait)
 /// и `stop` (S8-stop). Слои плана — плашка «план устарел», резюме,
-/// предупреждения, допущения, шаги «Шаг 1…N» подряд, подсказка о способе
-/// подачи, «Мои подачи» (D73); пустой слой не рисуется вместе с заголовком.
+/// предупреждения, допущения, основные шаги «Шаг 1…N» подряд (D73), «Что
+/// ещё можно сделать», разделы спецблоков `BlockSection`, «Мои подачи»
+/// (AG-0044); пустой слой не рисуется вместе с заголовком. Подсказка
+/// о способе подачи — над первым шагом своего адресата в каждой группе.
 ///
 /// Загрузка — скелет плана; ошибка — как S6-err (⏳ Q34). Системная «назад» —
 /// к делу, как «Назад» в шапке: на S6 и S7 закончившегося хода не возвращаются.
@@ -54,12 +58,28 @@ class _PlanViewState extends State<PlanView>
   /// Липкая панель: тосты скачивания встают над ней.
   final GlobalKey _actionsKey = GlobalKey();
 
-  /// Карточки шагов по номеру — строка блока «в плане» прокручивает
-  /// к первому шагу блока (D74).
-  final Map<int, GlobalKey> _stepKeys = {};
+  /// Разделы блоков по `blockId` — «Раздел ниже» и «Перейти к блоку»
+  /// прокручивают к шапке раздела (AG-0044).
+  final Map<String, GlobalKey> _sectionKeys = {};
 
-  GlobalKey _stepKey(int number) =>
-      _stepKeys.putIfAbsent(number, GlobalKey.new);
+  GlobalKey _sectionKey(String blockId) =>
+      _sectionKeys.putIfAbsent(blockId, GlobalKey.new);
+
+  /// Раздел мог только что раскрыться — его место известно в следующем
+  /// кадре. Шапка встаёт к верху области прокрутки, под шапку экрана.
+  void _scrollToSection(String blockId) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final section = _sectionKeys[blockId]?.currentContext;
+        if (!mounted || section == null || !section.mounted) return;
+
+        unawaited(
+          Scrollable.ensureVisible(
+            section,
+            duration: _scrollDuration,
+            curve: Curves.easeOut,
+          ),
+        );
+      });
 
   void _onCommand(BuildContext context, PlanCommand command) {
     final router = widget.router;
@@ -94,17 +114,8 @@ class _PlanViewState extends State<PlanView>
         router.openBlock(context, blockId: blockId, isRestart: isRestart);
       case PlanUpdateBlockCommand(:final blockId, :final replyKey):
         router.updateBlock(context, blockId: blockId, replyKey: replyKey);
-      case PlanScrollToStepCommand(:final stepNumber):
-        final card = _stepKeys[stepNumber]?.currentContext;
-        if (card != null) {
-          unawaited(
-            Scrollable.ensureVisible(
-              card,
-              duration: _scrollDuration,
-              curve: Curves.easeOut,
-            ),
-          );
-        }
+      case PlanScrollToBlockCommand(:final blockId):
+        _scrollToSection(blockId);
       case final PlanShowIncompleteSheetCommand sheet:
         unawaited(_showIncompleteSheet(context, sheet));
       case final PlanDownloadToastCommand toast:
@@ -277,7 +288,8 @@ class _PlanViewState extends State<PlanView>
                   download: state.download,
                   hasReady: state.bundle?.hasReady ?? false,
                   actionsKey: _actionsKey,
-                  stepKey: _stepKey,
+                  sectionKey: _sectionKey,
+                  isSectionExpanded: state.isSectionExpanded,
                   onOpenLink: (link) => unawaited(widget.links.open(link)),
                   onEvent: add,
                 ),
@@ -354,7 +366,8 @@ class _PlanContent extends StatelessWidget {
     required this.download,
     required this.hasReady,
     required this.actionsKey,
-    required this.stepKey,
+    required this.sectionKey,
+    required this.isSectionExpanded,
     required this.onOpenLink,
     required this.onEvent,
   });
@@ -368,8 +381,11 @@ class _PlanContent extends StatelessWidget {
   final bool hasReady;
   final GlobalKey actionsKey;
 
-  /// Ключ карточки шага по номеру — прокрутка к шагам блока.
-  final GlobalKey Function(int number) stepKey;
+  /// Ключ раздела блока — прокрутка к нему.
+  final GlobalKey Function(String blockId) sectionKey;
+
+  /// Раскрыт ли раздел: выбор пользователя или правило по умолчанию.
+  final bool Function(PlanBlockSection section) isSectionExpanded;
   final ValueChanged<StepLink> onOpenLink;
   final ValueChanged<PlanEvent> onEvent;
 
@@ -384,6 +400,19 @@ class _PlanContent extends StatelessWidget {
     // «Это не так» запустил бы новый ход: у завершённого дела (Д-111)
     // и у прежней версии (D72) его нет.
     final isReadOnly = data.isArchived || archive != null;
+    // Группа шагов — основные или раздел: подсказки о подаче над шагом.
+    List<Widget> stepWidgets(List<PlanStepItem> steps) => <Widget>[
+      for (final step in steps) ...<Widget>[
+        for (final hint in step.submitHints) _SubmitHint(hint),
+        _Step(
+          step: step,
+          isReadOnly: isReadOnly,
+          download: download,
+          onOpenLink: onOpenLink,
+          onEvent: onEvent,
+        ),
+      ],
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -440,30 +469,14 @@ class _PlanContent extends StatelessWidget {
                                 onEvent(PlanAssumptionWrongTapped(assumption)),
                     ),
                 ],
-                if (data.steps.isNotEmpty) ...<Widget>[
+                if (data.mainSteps.isNotEmpty) ...<Widget>[
                   SectionCaps(
                     title: locale.planStepsCaps,
-                    count: data.steps.length,
+                    count: data.mainSteps.length,
                   ),
-                  for (final step in data.steps)
-                    _Step(
-                      key: stepKey(step.number),
-                      step: step,
-                      isReadOnly: isReadOnly,
-                      download: download,
-                      onOpenLink: onOpenLink,
-                      onEvent: onEvent,
-                    ),
+                  ...stepWidgets(data.mainSteps),
                 ],
-                // Способ подачи — один на весь план (D73); в архиве
-                // подавать нечего.
-                if (archive == null)
-                  InfoBanner(
-                    icon: AlgIcons.info,
-                    tone: BannerTone.surface,
-                    text: locale.planSubmitHint,
-                  ),
-                // Спецблоки — после шагов, перед «Мои подачи» (D74).
+                // Спецблоки — под основными шагами, перед разделами (AG-0044).
                 if (data.blocks.isNotEmpty)
                   BlockList(
                     title: locale.planBlocksTitle,
@@ -481,6 +494,23 @@ class _PlanContent extends StatelessWidget {
                           onTap: () => onEvent(PlanBlockTapped(block.blockId)),
                         ),
                     ],
+                  ),
+                // Разделы блоков — по первому шагу блока (AG-0044).
+                for (final section in data.sections)
+                  BlockSection(
+                    key: sectionKey(section.blockId),
+                    icon: PlanBlockIcons.of(section.blockId),
+                    title: section.title,
+                    caption: _sectionCaption(context, section),
+                    tone: switch (section.caption.kind) {
+                      PlanSectionCaptionKind.overdue => BlockSectionTone.error,
+                      PlanSectionCaptionKind.done => BlockSectionTone.success,
+                      _ => BlockSectionTone.normal,
+                    },
+                    isExpanded: isSectionExpanded(section),
+                    onToggle: () =>
+                        onEvent(PlanBlockSectionToggled(section.blockId)),
+                    children: stepWidgets(section.steps),
                   ),
                 if (data.submissionsEntry case final entry?)
                   _SubmissionsEntry(
@@ -727,7 +757,6 @@ class _Step extends StatelessWidget {
     required this.download,
     required this.onOpenLink,
     required this.onEvent,
-    super.key,
   });
 
   final PlanStepItem step;
@@ -804,7 +833,6 @@ class _Step extends StatelessWidget {
               title: locale.planChecklistTitle,
               items: step.checklist,
             ),
-      blockLabel: step.blockTitle,
       goToLabel: goToBlock == null
           ? null
           : locale.planGoToBlock(goToBlock.title),
@@ -898,21 +926,63 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// Подпись строки блока: номера шагов «в плане», пояснение «не начат»,
-/// причина «закрыт» (макет AG-0035, П1).
+/// Подпись строки блока: «Раздел ниже» у «в плане» (AG-0044), пояснение
+/// «не начат», причина «закрыт» (макет AG-0035, П1).
 String? _blockSubtitle(AppLocalizations locale, PlanBlockItem block) =>
-    switch (block) {
-      PlanBlockItem(
-        state: PlanBlockState.inPlan,
-        firstStep: final first?,
-        lastStep: final last?,
-      ) =>
-        first == last
-            ? locale.planBlockStep(first)
-            : locale.planBlockSteps(first, last),
-      PlanBlockItem(state: PlanBlockState.closed) => block.closedReason,
-      PlanBlockItem() => block.hint,
+    switch (block.state) {
+      PlanBlockState.inPlan => locale.planBlockInPlan,
+      PlanBlockState.closed => block.closedReason,
+      PlanBlockState.notStarted => block.hint,
     };
+
+/// Подпись шапки раздела блока (SPEC AG-0044 §2): вид посчитан в домене,
+/// здесь только текст и дата.
+String _sectionCaption(BuildContext context, PlanBlockSection section) {
+  final locale = context.locale;
+  final steps = locale.planSectionSteps(section.stepCount);
+  final date = section.caption.date;
+  final dateLabel = date == null
+      ? ''
+      : AppDateFormat.dayMonth(date, Localizations.localeOf(context));
+
+  return switch (section.caption.kind) {
+    PlanSectionCaptionKind.overdue => locale.planSectionOverdue(dateLabel),
+    PlanSectionCaptionKind.submitBy => locale.planSectionSubmitBy(
+      steps,
+      dateLabel,
+    ),
+    PlanSectionCaptionKind.replyBy => locale.planSectionReplyBy(
+      steps,
+      dateLabel,
+    ),
+    PlanSectionCaptionKind.done => locale.planSectionDone,
+    PlanSectionCaptionKind.count => steps,
+  };
+}
+
+/// Подсказка о способе подачи над шагом (SPEC AG-0044 §3): ОСП — прежний
+/// текст (D73), суд — К-3. Вне шага, tone `info`.
+class _SubmitHint extends StatelessWidget {
+  const _SubmitHint(this.hint);
+
+  final PlanSubmitHint hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+
+    return switch (hint) {
+      PlanSubmitHint.osp => InfoBanner(
+        icon: AlgIcons.localPostOffice,
+        text: locale.planSubmitHint,
+      ),
+      PlanSubmitHint.court => InfoBanner(
+        icon: AlgIcons.accountBalance,
+        text: locale.planSubmitHintCourt,
+      ),
+    };
+  }
+}
 
 /// Строка документа по статусу (SPEC AG-0015 §3.1).
 class _Document extends StatelessWidget {

@@ -9,7 +9,7 @@ import 'package:reference/reference.dart';
 ///   «закрыт» по `Plan.blocks`, иначе «не начат». Порядок — «в плане» →
 ///   «не начат» → «закрыт», внутри — по `order` банка.
 /// - Блока плана нет в банке (кэш старше плана) — блок не показывается,
-///   у шага нет метки и перехода.
+///   его шаги — среди основных, перехода нет.
 /// - Список только при «Возбуждено» (Э1: при «Не возбуждено» и
 ///   «Окончено» его нет) и не в режиме только чтения — это решает
 ///   вызывающий через `showList`.
@@ -42,26 +42,21 @@ abstract final class PlanBlocks {
     return List.unmodifiable(items);
   }
 
-  /// Название блока шага — метка над заголовком; `null` — базовый шаг
-  /// или блока нет в банке.
-  static String? labelOf(PlanStep step, QuestionBank? bank) =>
-      bank?.block(step.blockId)?.title;
-
   /// Переход «Перейти к блоку» шага; `null` — перехода нет или блока
-  /// нет в банке. Блок уже в плане — с его первым шагом: переход ведёт
-  /// к шагам, как строка списка.
+  /// нет в банке. Блок уже в плане — переход ведёт к его разделу, как
+  /// строка списка (AG-0044).
   static PlanBlockLink? linkOf(PlanStep step, Plan plan, QuestionBank? bank) {
     final block = bank?.block(step.goToBlock);
     if (block == null) return null;
 
-    final numbers = _stepsOf(plan, block.id);
+    final inPlan = _hasSteps(plan, block.id);
 
     return PlanBlockLink(
       blockId: block.id,
       title: block.title,
-      firstStep: numbers.firstOrNull,
+      inPlan: inPlan,
       isClosed:
-          numbers.isEmpty &&
+          !inPlan &&
           plan.blocks.any(
             (entry) =>
                 entry.blockId == block.id && entry.state == BlockState.closed,
@@ -90,16 +85,12 @@ abstract final class PlanBlocks {
     Plan plan,
     Map<String, String?> closed,
   ) {
-    final numbers = _stepsOf(plan, block.id);
-
-    if (numbers.isNotEmpty) {
+    if (_hasSteps(plan, block.id)) {
       return PlanBlockItem(
         blockId: block.id,
         title: block.title,
         state: PlanBlockState.inPlan,
         hint: block.hint,
-        firstStep: numbers.first,
-        lastStep: numbers.last,
       );
     }
 
@@ -120,9 +111,7 @@ abstract final class PlanBlocks {
     );
   }
 
-  /// Номера шагов блока по возрастанию.
-  static List<int> _stepsOf(Plan plan, String blockId) => [
-    for (final step in plan.steps)
-      if (step.blockId == blockId) step.n,
-  ]..sort();
+  /// У плана есть шаги блока — раздел на S8 (`in_plan`, D74).
+  static bool _hasSteps(Plan plan, String blockId) =>
+      plan.steps.any((step) => step.blockId == blockId);
 }

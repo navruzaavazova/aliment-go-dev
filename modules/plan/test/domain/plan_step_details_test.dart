@@ -52,7 +52,7 @@ void main() {
 
     test('шаг блока с подачей — «ПОДАТЬ ДО» с датой, это ближайший срок', () {
       final data = build(PlanFixture.withStepDetails());
-      final step = data.steps.first;
+      final step = data.allSteps.first;
 
       expect(step.dueDate, DateTime(2026, 10, 12));
       expect(step.deadlineBadge, PlanDeadlineBadge.submit);
@@ -92,7 +92,7 @@ void main() {
           deadline: deadline,
         ),
       ]);
-      final step = data.steps.single;
+      final step = data.allSteps.single;
 
       expect(step.isSubmitted, isTrue);
       expect(step.deadlineBadge, PlanDeadlineBadge.none);
@@ -112,7 +112,7 @@ void main() {
           deadline: deadline,
         ),
       ]);
-      final step = data.steps.single;
+      final step = data.allSteps.single;
 
       expect(step.isSubmitted, isFalse);
       expect(step.deadlineBadge, PlanDeadlineBadge.submit);
@@ -122,7 +122,7 @@ void main() {
     test('шаг без документов — признака «подано» нет', () {
       final step = withSteps([
         PlanFixture.step(n: 1, kind: StepKind.wait, deadline: deadline),
-      ]).steps.single;
+      ]).allSteps.single;
 
       expect(step.isSubmitted, isFalse);
       expect(step.deadlineBadge, PlanDeadlineBadge.reply);
@@ -133,7 +133,7 @@ void main() {
     final step = build(
       PlanFixture.withStepDetails(),
       bank: PlanFixture.blockBank,
-    ).steps[1];
+    ).allSteps[1];
 
     test('плашки по коду в порядке модели; незнакомый код — справка', () {
       expect(step.notes, const [
@@ -187,10 +187,10 @@ void main() {
       );
 
       expect(
-        archived.steps[1].alternatives.first.documents.single.status,
+        archived.allSteps[1].alternatives.first.documents.single.status,
         PlanDocumentStatus.archived,
       );
-      expect(archived.steps.first.deadlineBadge, PlanDeadlineBadge.none);
+      expect(archived.allSteps.first.deadlineBadge, PlanDeadlineBadge.none);
     });
   });
 

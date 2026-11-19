@@ -172,9 +172,10 @@ final class PlanUpdateBlockCommand extends PlanCommand {
   final String replyKey;
 }
 
-/// Строка «в плане» — прокрутить к шагу [stepNumber], первому шагу блока.
-final class PlanScrollToStepCommand extends PlanCommand {
-  const PlanScrollToStepCommand(this.stepNumber);
+/// «Раздел ниже» и «Перейти к блоку» блока в плане — прокрутить к шапке
+/// раздела [blockId]; раздел уже раскрыт состоянием (AG-0044).
+final class PlanScrollToBlockCommand extends PlanCommand {
+  const PlanScrollToBlockCommand(this.blockId);
 
-  final int stepNumber;
+  final String blockId;
 }

@@ -2,12 +2,14 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/plan_block_answer.dart';
 import 'package:plan/domain/entities/plan_block_item.dart';
+import 'package:plan/domain/entities/plan_block_section.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 
 /// Готовый к показу план S8 — всё, что экран рисует, уже посчитано:
-/// шаги по порядку, статусы строк документов, даты сроков, куда ведёт
-/// «Пришёл ответ». Виджеты только форматируют (AG-0015, D73).
+/// основные шаги и разделы спецблоков, статусы строк документов, даты
+/// сроков, подсказки о подаче, куда ведёт «Пришёл ответ». Виджеты только
+/// форматируют (AG-0015, D73, AG-0044).
 class PlanScreenData extends Equatable {
   const PlanScreenData({
     required this.algorithm,
@@ -19,8 +21,9 @@ class PlanScreenData extends Equatable {
     required this.nearestDeadline,
     required this.warnings,
     required this.assumptions,
-    required this.steps,
+    required this.mainSteps,
     required this.hasDocuments,
+    this.sections = const [],
     this.staleSince,
     this.enforcementStatus,
     this.submissionsEntry,
@@ -53,8 +56,13 @@ class PlanScreenData extends Equatable {
 
   final List<String> assumptions;
 
-  /// Шаги подряд по `n` — «Шаг 1…N»; групп нет (D73, Q37 закрыт).
-  final List<PlanStepItem> steps;
+  /// Основные шаги — без `block_id` или с блоком не из банка, подряд по `n`
+  /// «Шаг 1…N» (D73, AG-0044).
+  final List<PlanStepItem> mainSteps;
+
+  /// Разделы спецблоков под основными шагами — по первому шагу блока
+  /// в `steps` (AG-0044); пусто — шагов блоков нет или банка нет.
+  final List<PlanBlockSection> sections;
 
   /// В `plan.documents` есть документ из каталога: S8, иначе S8-wait.
   final bool hasDocuments;
@@ -89,6 +97,12 @@ class PlanScreenData extends Equatable {
   /// версии пусто.
   final List<PlanBlockAnswer> blockAnswers;
 
+  /// Все шаги в порядке экрана: основные, затем разделы.
+  List<PlanStepItem> get allSteps => [
+    ...mainSteps,
+    for (final section in sections) ...section.steps,
+  ];
+
   bool get isArchived => archivedAt != null;
 
   bool get isArchiveVersion => archive != null;
@@ -108,7 +122,8 @@ class PlanScreenData extends Equatable {
     nearestDeadline,
     warnings,
     assumptions,
-    steps,
+    mainSteps,
+    sections,
     hasDocuments,
     staleSince,
     enforcementStatus,
@@ -127,22 +142,29 @@ class PlanStepItem extends Equatable {
     required this.title,
     required this.body,
     required this.documents,
+    int? planNumber,
     this.condition,
     this.replyTarget,
     this.deadline,
     this.dueDate,
     this.deadlineBadge = PlanDeadlineBadge.none,
     this.isSubmitted = false,
-    this.blockTitle,
+    this.overdueDate,
+    this.submitHints = const [],
     this.goToBlock,
     this.notes = const [],
     this.checklist = const [],
     this.links = const [],
     this.alternatives = const [],
-  });
+  }) : planNumber = planNumber ?? number;
 
-  /// `PlanStep.n`.
+  /// Номер на экране: у основных шагов — по порядку среди основных,
+  /// в разделе блока — свои 1…N (AG-0044).
   final int number;
+
+  /// Исходный `PlanStep.n` — ключи и ссылки `depends_on_step`; не
+  /// показывается. Не задан — равен [number].
+  final int planNumber;
   final String title;
   final String body;
 
@@ -171,8 +193,13 @@ class PlanStepItem extends Equatable {
   /// нет, в «ближайший срок» шаг не идёт. Шаг без документов — `false`.
   final bool isSubmitted;
 
-  /// Метка спецблока над заголовком (D74); у базовых шагов `null`.
-  final String? blockTitle;
+  /// Прошедшая дата срока шага не `wait`, который не подан: бейдж шага
+  /// по-прежнему как у непосчитанного (⏳ Q42), дата — только для подписи
+  /// раздела «Срок подачи прошёл» (AG-0044). У прежней версии `null`.
+  final DateTime? overdueDate;
+
+  /// Подсказки о подаче над шагом, ОСП перед судом (AG-0044); пусто — нет.
+  final List<PlanSubmitHint> submitHints;
 
   /// «Перейти к блоку «…»» (`go_to_block`); `null` — перехода нет.
   final PlanBlockLink? goToBlock;
@@ -195,6 +222,7 @@ class PlanStepItem extends Equatable {
   @override
   List<Object?> get props => [
     number,
+    planNumber,
     title,
     body,
     documents,
@@ -204,7 +232,8 @@ class PlanStepItem extends Equatable {
     dueDate,
     deadlineBadge,
     isSubmitted,
-    blockTitle,
+    overdueDate,
+    submitHints,
     goToBlock,
     notes,
     checklist,

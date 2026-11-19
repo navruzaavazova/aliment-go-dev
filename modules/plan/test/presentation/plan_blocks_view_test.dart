@@ -7,7 +7,8 @@ import 'package:ui_kit/ui_kit.dart';
 import '../support/plan_fixture.dart';
 import '../support/plan_harness.dart';
 
-/// Спецблоки на S8 (AG-0037, D74, макет AG-0035 П1, П3, П4).
+/// Спецблоки на S8 (AG-0037, D74, макет AG-0035 П1, П4) и разделы блоков
+/// (AG-0044, SPEC §1–2).
 void main() {
   late PlanHarness harness;
 
@@ -27,24 +28,63 @@ void main() {
     ),
   );
 
+  Finder sectionTitle(String title) => find.descendant(
+    of: find.byType(BlockSection),
+    matching: find.text(title),
+  );
+
   testWidgets(
-    '«Что ещё можно сделать» — после шагов, подписи строк по состоянию',
+    '«Что ещё можно сделать» — под основными шагами, перед разделами',
     (tester) async {
       whenBlocks();
 
       await harness.pump(tester, surfaceSize: tall);
 
       expect(find.text('ЧТО ЕЩЁ МОЖНО СДЕЛАТЬ · 4'), findsOneWidget);
-      expect(find.text('Шаги 2–3 в плане'), findsOneWidget);
-      expect(find.text('Шаг 4 в плане'), findsOneWidget);
+      // «Розыск» и «5.35.1 КоАП» в плане — «Раздел ниже» (AG-0044).
+      expect(find.text('Раздел ниже'), findsNWidgets(2));
       expect(find.text('Взыскать неустойку'), findsOneWidget);
-      final steps = tester.getTopLeft(find.text('ШАГИ · 5')).dy;
+      // Основные — шаг 1 и шаг блока вне банка.
+      final steps = tester.getTopLeft(find.text('ШАГИ · 2')).dy;
       final blocks = tester
           .getTopLeft(find.text('ЧТО ЕЩЁ МОЖНО СДЕЛАТЬ · 4'))
           .dy;
+      final sections = tester.getTopLeft(sectionTitle('Розыск')).dy;
       expect(steps, lessThan(blocks));
+      expect(blocks, lessThan(sections));
     },
   );
+
+  testWidgets('разделы — по первому шагу блока, своя нумерация 1…N', (
+    tester,
+  ) async {
+    whenBlocks();
+
+    await harness.pump(tester, surfaceSize: tall);
+
+    expect(find.byType(BlockSection), findsNWidgets(2));
+    expect(
+      tester.getTopLeft(sectionTitle('Розыск')).dy,
+      lessThan(tester.getTopLeft(sectionTitle('5.35.1 КоАП')).dy),
+    );
+    // Шаги без документов — свёрнуты, подпись — число шагов.
+    expect(find.text('2 шага'), findsOneWidget);
+    expect(find.text('1 шаг'), findsOneWidget);
+    expect(find.text('Заявление о розыске'), findsNothing);
+
+    await tester.tap(sectionTitle('Розыск'));
+    await tester.pumpAndSettle();
+
+    final numbers = tester
+        .widgetList<StepCard>(
+          find.descendant(
+            of: find.byType(BlockSection).first,
+            matching: find.byType(StepCard),
+          ),
+        )
+        .map((card) => (card.number, card.title));
+    expect(numbers, [(1, 'Заявление о розыске'), (2, 'Проверьте розыск')]);
+  });
 
   testWidgets('«не начат» и «закрыт» — вопросы блока, «Пройти заново»', (
     tester,
@@ -59,37 +99,74 @@ void main() {
     expect(harness.router.blocks, [('penalty', false), ('uk_157', true)]);
   });
 
-  testWidgets('метка блока у шага и «Перейти к блоку»', (tester) async {
+  testWidgets('«Перейти к блоку» в разделе — вопросы закрытого блока', (
+    tester,
+  ) async {
     whenBlocks();
 
     await harness.pump(tester, surfaceSize: tall);
-
-    expect(find.text('РОЗЫСК'), findsNWidgets(2));
+    await tester.tap(sectionTitle('5.35.1 КоАП'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Перейти к блоку «157 УК»'));
     await tester.pumpAndSettle();
 
     expect(harness.router.blocks, [('uk_157', true)]);
   });
 
-  testWidgets('«Не возбуждено» — списка нет, метки на месте', (tester) async {
+  testWidgets('«Раздел ниже» — раздел раскрыт и прокручен к шапке', (
+    tester,
+  ) async {
+    whenBlocks();
+
+    await harness.pump(tester);
+    final row = find.ancestor(
+      of: find.text('Раздел ниже').first,
+      matching: find.byType(BlockRow),
+    );
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Заявление о розыске'), findsOneWidget);
+    final header = tester.getTopLeft(sectionTitle('Розыск')).dy;
+    final top = tester.getTopLeft(find.byType(SingleChildScrollView)).dy;
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    // Шапка раздела — у верха области прокрутки, под шапкой экрана; план
+    // короче — прокручен до конца, шапка видна.
+    expect(
+      header - top < 60 || position.pixels == position.maxScrollExtent,
+      isTrue,
+    );
+    expect(position.pixels, greaterThan(0));
+    expect(header, greaterThanOrEqualTo(top));
+    expect(harness.router.blocks, isEmpty);
+  });
+
+  testWidgets('«Не возбуждено» — списка нет, разделы на месте', (tester) async {
     whenBlocks(status: EnforcementStatus.notOpened);
 
     await harness.pump(tester, surfaceSize: tall);
 
     expect(find.byType(BlockList), findsNothing);
-    expect(find.text('РОЗЫСК'), findsNWidgets(2));
+    expect(find.byType(BlockSection), findsNWidgets(2));
   });
 
   testWidgets('дело завершено — ни списка, ни перехода', (tester) async {
     whenBlocks(archivedAt: DateTime(2026, 10));
 
     await harness.pump(tester, surfaceSize: tall);
+    await tester.tap(sectionTitle('5.35.1 КоАП'));
+    await tester.pumpAndSettle();
 
     expect(find.byType(BlockList), findsNothing);
+    expect(find.text('Можно заявлять по 157 УК'), findsOneWidget);
     expect(find.text('Перейти к блоку «157 УК»'), findsNothing);
   });
 
-  testWidgets('снимок: метки, переход и список (светлая тема, D48)', (
+  testWidgets('снимок: список и свёрнутые разделы (светлая тема, D48)', (
     tester,
   ) async {
     whenBlocks();
