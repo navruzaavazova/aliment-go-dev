@@ -830,23 +830,6 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 `document_prepared` в S10, тап → S9 / S8, поиск шага — `PlanDocumentLookup` в ядре, Mockoon. Остаётся: «Подготовлены
 документы (N шт.)» — «наш текст» в ⏳ Q81; подтверждение контракта бэкендом — ⏳ Q69.
 
-Часть 1 AG-0046 (D79) — S10 без ходов и с новыми текстами. Часть 2 (К-5) — по анализу
-`.workflow/tasks/AG-0046/01-analysis.md` и `docs/api/openapi.yaml` (`markDocumentsPrepared`
-`POST /api/v1/cases/{case_id}/prepared-documents`, `CaseEvent.kind: document_prepared`), реализуется в AG-0046
-следующей итерацией. Имена, тело (`{template_ids, action, local_date}`), формат события и склейка за день решены
-там — здесь только то, чего в анализе нет.
-
-- **Почему не из `renderDocument`:** S9 рендерит при открытии (D61), «Скачать все» — N рендеров, системный
-  «Сохранить» можно отменить — рендер не значит, что документ отдан.
-- **Тап → S9.** `PlanRepository.getPlan` по тапу; «первый шаг с документом» вынести из `my_submissions_builder.dart`
-  (`_exitStep`) в расширение `Plan` в `alimony_core`, чтобы S10 и «Мои подачи» искали шаг одинаково.
-- **Тексты и вид:** «Подготовлены документы (N шт.)» — «наш текст», ⏳ Q81. Иконка `description`, тон `accent` —
-  SPEC AG-0046 §2.
-
-**Где.** `docs/api/openapi.yaml` (`CaseEvent`, новый эндпоинт), `modules/case_data` (маппер, вызов `markDocumentsPrepared`),
-`modules/history` (строка, переходы), `modules/documents` (S9 «Скачать» и «Поделиться»), `modules/plan` (`download`
-и «Скачать все»), `modules/alimony_core` (шаг документа в плане), ARB, Mockoon.
-
 **Откуда.** AG-0046 (часть 2 — анализ, реализация — D80).
 
 ---
