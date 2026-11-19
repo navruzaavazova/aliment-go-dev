@@ -4,8 +4,8 @@ import 'package:history/domain/usecases/load_case_history_use_case.dart';
 import 'package:reference/reference.dart';
 
 /// Журнал дела как в моке Mockoon (`GET …/events`, AG-0033, AG-0046): все
-/// пять видов событий, ходы (в ленте их нет, D79), текущая и прежняя версии
-/// плана, подачи дня двумя каналами.
+/// виды событий, ходы (в ленте их нет, D79), текущая и прежняя версии
+/// плана, подачи дня двумя каналами, подготовленные документы (D80).
 abstract final class HistoryFixture {
   static const caseId = 'case-1';
   static const caseTitle = 'Иванов И. И.';
@@ -62,8 +62,28 @@ abstract final class HistoryFixture {
     createdAt: createdAt ?? today,
   );
 
-  /// Первая страница: ход 3 упал по таймауту, ответ пристава, версия 2
-  /// (текущая), ход 2 с уточнениями, подачи дня лично и почтой, версия 1.
+  /// Подготовлен один документ — «Подготовлен документ «…»», S9.
+  static final HistoryDocumentsPrepared preparedOne = HistoryDocumentsPrepared(
+    id: 'ev-prepared-one',
+    at: today.subtract(const Duration(days: 2, hours: -1)),
+    templateIds: const ['pet_admin_liability'],
+  );
+
+  /// «Скачать все» — «Подготовлены документы (4 шт.)», S8.
+  static final HistoryDocumentsPrepared preparedAll = HistoryDocumentsPrepared(
+    id: 'ev-prepared-all',
+    at: today.subtract(const Duration(days: 2, minutes: -30)),
+    templateIds: const [
+      'pet_arrest_accounts_property',
+      'pet_admin_liability',
+      'pet_debt_recalc_region',
+      'complaint_osp_head',
+    ],
+  );
+
+  /// Первая страница: ход 3 упал по таймауту, подготовленный документ
+  /// и набор, ответ пристава, версия 2 (текущая), ход 2 с уточнениями, подачи
+  /// дня лично и почтой, версия 1.
   static final List<CaseHistoryItem> firstPage = [
     HistoryTurn(
       id: 'ev-turn-3',
@@ -76,6 +96,8 @@ abstract final class HistoryFixture {
       ),
       clarifications: const [],
     ),
+    preparedOne,
+    preparedAll,
     HistoryResponse(
       id: 'ev-response',
       at: today.subtract(const Duration(days: 2)),

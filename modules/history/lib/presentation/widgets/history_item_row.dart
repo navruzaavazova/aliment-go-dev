@@ -14,6 +14,8 @@ import 'package:ui_kit/ui_kit.dart';
 /// | версия плана > 1 | точка `primary` | План обновлён | шагов · документов | S8 / S8 в архиве |
 /// | подачи дня | `event_available`, success | Поданы документы (N шт.) / Подан 1 документ | Лично · Почтой · Лично и почтой | «Мои подачи» |
 /// | ответ | `mark_email_unread`, error у отказа и отписки | Получен … по виду | документ · срок жалобы | «Мои подачи» |
+/// | документ (D80) | `description`, accent | Подготовлен документ «…» / Подготовлен документ | — | S9 |
+/// | набор документов (D80) | `description`, accent | Подготовлены документы (N шт.) | — | S8 |
 ///
 /// Ходов разбора нет: их убирает `HistoryTimeline.days`. Пилюли «Текущая»
 /// нет — текущая версия плана — верхнее событие плана в ленте.
@@ -73,9 +75,28 @@ class HistoryItemRow extends StatelessWidget {
         trailing: const HistoryEventChevron(),
         onTap: () => onEvent(const CaseHistorySubmissionsTapped()),
       ),
-      // Строка — следующим шагом AG-0046.
-      HistoryDocumentsPrepared() => const SizedBox.shrink(),
+      final HistoryDocumentsPrepared prepared => HistoryEventRow.icon(
+        icon: AlgIcons.description,
+        tone: HistoryEventTone.accent,
+        title: _preparedTitle(locale, prepared.templateIds),
+        trailing: const HistoryEventChevron(),
+        onTap: () => onEvent(CaseHistoryDocumentTapped(prepared.id)),
+      ),
     };
+  }
+
+  /// Один документ — с названием из каталога, без названия — без него;
+  /// набор — числом.
+  String _preparedTitle(AppLocalizations locale, List<String> templateIds) {
+    if (templateIds.length > 1) {
+      return locale.historyDocumentsPrepared(templateIds.length);
+    }
+
+    final title = state.catalog?[templateIds.single]?.title;
+
+    return title == null
+        ? locale.historyDocumentPreparedUntitled
+        : locale.historyDocumentPrepared(title);
   }
 
   /// «Лично», «Почтой» или «Лично и почтой»; `unknown` в подпись не идёт,

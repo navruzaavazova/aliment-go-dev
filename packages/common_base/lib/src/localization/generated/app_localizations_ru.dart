@@ -3633,6 +3633,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String historyDocumentPrepared(String title) {
+    return 'Подготовлен документ «$title»';
+  }
+
+  @override
+  String get historyDocumentPreparedUntitled => 'Подготовлен документ';
+
+  @override
+  String historyDocumentsPrepared(int count) {
+    return 'Подготовлены документы ($count шт.)';
+  }
+
+  @override
   String get historyOfflineTitle => 'Нет связи';
 
   @override

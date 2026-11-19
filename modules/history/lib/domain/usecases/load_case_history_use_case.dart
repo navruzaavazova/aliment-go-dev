@@ -4,7 +4,8 @@ import 'package:equatable/equatable.dart';
 import 'package:reference/reference.dart';
 
 /// Страница журнала дела S10 с каталогом для неё (D72, D79): каталог —
-/// названия документов в ответах пристава. Банк вопросов S10 больше
+/// названия документов в ответах пристава и в «Подготовлен документ «…»»
+/// (D80). Банк вопросов S10 больше
 /// не нужен: ходов с уточнениями в ленте нет (D79).
 ///
 /// Каталог — с id ответов страницы (его кэш на устройстве). Ошибка любого
@@ -27,7 +28,13 @@ class LoadCaseHistoryUseCase
     );
     final ids = {
       for (final item in page.items)
-        if (item is HistoryResponse) item.templateId,
+        ?switch (item) {
+          HistoryResponse(:final templateId) => templateId,
+          // Название — только у одного документа; у набора — число.
+          HistoryDocumentsPrepared(templateIds: [final templateId]) =>
+            templateId,
+          _ => null,
+        },
     };
     final catalog = await _catalogRepository.get(ensureIds: ids);
 

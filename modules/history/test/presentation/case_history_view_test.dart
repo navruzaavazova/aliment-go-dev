@@ -3,6 +3,7 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:history/domain/entities/history_document_place.dart';
 import 'package:history/domain/usecases/load_case_history_use_case.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
@@ -48,7 +49,16 @@ void main() {
       );
       expect(find.text('План обновлён'), findsOneWidget);
       expect(find.text('4 шага · 4 документа'), findsOneWidget);
-      expect(find.text('Поданы документы (7 шт.)'), findsOneWidget);
+      expect(
+        find.text(
+          'Подготовлен документ «Заявление о привлечении к административной '
+          'ответственности (ст. 5.35.1 КоАП)»',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Подготовлены документы (4 шт.)'), findsOneWidget);
+
+      await scrollTo(tester, find.text('Поданы документы (7 шт.)'));
       expect(find.text('Лично и почтой'), findsOneWidget);
 
       await scrollTo(tester, find.text('Дело создано'));
@@ -171,6 +181,41 @@ void main() {
       }
     });
 
+    testWidgets('подготовленные документы: название, без него, N шт. (D80)', (
+      tester,
+    ) async {
+      HistoryDocumentsPrepared prepared(String id, List<String> ids) =>
+          HistoryDocumentsPrepared(
+            id: id,
+            at: HistoryFixture.today,
+            templateIds: ids,
+          );
+      harness.whenPages(
+        HistoryFixture.chunk([
+          prepared('titled', const ['pet_arrest_accounts_property']),
+          prepared('untitled', const ['pet_unknown']),
+          prepared('set', const [
+            'pet_arrest_accounts_property',
+            'pet_unknown',
+          ]),
+          HistoryFixture.created,
+        ]),
+      );
+      await harness.pump(tester);
+
+      for (final title in [
+        'Подготовлен документ «Арест счетов и имущества»',
+        'Подготовлен документ',
+        'Подготовлены документы (2 шт.)',
+      ]) {
+        final row = tester.widget<HistoryEventRow>(rowOf(title));
+        expect(row.icon, AlgIcons.description, reason: title);
+        expect(row.tone, HistoryEventTone.accent, reason: title);
+        expect(row.subtitle, isNull, reason: title);
+        expect(row.trailing, isA<HistoryEventChevron>(), reason: title);
+      }
+    });
+
     testWidgets('подачи: подпись по каналам, unknown — без подписи', (
       tester,
     ) async {
@@ -234,6 +279,7 @@ void main() {
       await harness.pump(tester);
 
       await tester.tap(find.text('Получен отказ пристава'));
+      await scrollTo(tester, find.text('Поданы документы (7 шт.)'));
       await tester.tap(find.text('Поданы документы (7 шт.)'));
       await scrollTo(tester, find.text('Дело создано'));
       await tester.tap(find.text('Дело создано'));
@@ -241,6 +287,28 @@ void main() {
       expect(harness.router.calls, [
         'submissions:${HistoryFixture.caseTitle}:mock-ready-v2',
         'submissions:${HistoryFixture.caseTitle}:mock-ready-v2',
+      ]);
+    });
+
+    testWidgets('документ — S9 по месту, набор — текущий S8 (D80)', (
+      tester,
+    ) async {
+      whenBothPages();
+      when(() => harness.resolveDocument(any())).thenAnswer(
+        (_) async => const Result.success(
+          HistoryDocumentFromCatalog(turnId: 'mock-ready-v2'),
+        ),
+      );
+      await harness.pump(tester);
+
+      await tester.tap(find.textContaining('Подготовлен документ «'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Подготовлены документы (4 шт.)'));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.calls, [
+        'document:pet_admin_liability:HistoryDocumentFromCatalog:mock-ready-v2',
+        'current:mock-ready-v2',
       ]);
     });
 

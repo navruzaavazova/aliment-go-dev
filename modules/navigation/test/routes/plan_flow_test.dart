@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
+import 'package:documents/documents.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:navigation/routes/app_router.dart';
@@ -25,6 +26,9 @@ class _ResultServer extends Fake implements RestClientService {
   /// Треки подач дела (AG-0023); пусто — у подач нет сроков.
   final List<Object?> tracks = <Object?>[];
   int turnRequests = 0;
+
+  /// `GET …/plan` отдаёт план `turn-v2` (S10 → S9, AG-0046); иначе — `404`.
+  bool hasCurrentPlan = false;
 
   static const _missingField = <String, dynamic>{
     'field': 'debtor_profile.known_property',
@@ -165,6 +169,9 @@ class _ResultServer extends Fake implements RestClientService {
     CancelToken? cancelToken,
     DataParser<T>? parser,
   }) =>
+      (hasCurrentPlan && url.endsWith('/plan')
+          ? Future.value(parser!.parse(_plan('turn-v2')))
+          : null) ??
       casesScreensGet(url, parser) ??
       Future.value(
         parser!.parse(switch (url) {
@@ -177,9 +184,26 @@ class _ResultServer extends Fake implements RestClientService {
         }),
       );
 
-  /// Журнал S10 (AG-0033): текущая версия 2 (`turn-v2`), прежняя 1.
+  /// Журнал S10 (AG-0033): текущая версия 2 (`turn-v2`), прежняя 1;
+  /// подготовленный документ и набор «Скачать все» (AG-0046).
   static const _events = <String, dynamic>{
     'items': [
+      {
+        'id': 'ev-prepared-one',
+        'kind': 'document_prepared',
+        'at': '2026-09-21T10:00:00Z',
+        'document_prepared': {
+          'template_ids': ['req_ip_status_info'],
+        },
+      },
+      {
+        'id': 'ev-prepared-all',
+        'kind': 'document_prepared',
+        'at': '2026-09-21T09:00:00Z',
+        'document_prepared': {
+          'template_ids': ['req_ip_status_info', 'complaint_osp_head'],
+        },
+      },
       {
         'id': 'ev-plan-2',
         'kind': 'plan_version',
@@ -673,6 +697,61 @@ void main() {
         CasesRoute.name,
         CaseHistoryRoute.name,
       ]);
+    });
+    testWidgets('документ в шаге плана → S9 «в плане» поверх журнала', (
+      tester,
+    ) async {
+      server.hasCurrentPlan = true;
+      final router = await pumpHistory(tester);
+
+      await tester.tap(
+        find.text('Подготовлен документ «Заявление о ходе производства»'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+        DocumentRoute.name,
+      ]);
+      final args = router.current.args! as DocumentRouteArgs;
+      expect(args.templateId, 'req_ip_status_info');
+      expect(args.stepNumber, 1);
+      expect(args.stepTitle, 'Подайте запрос');
+      expect(args.planCreatedAt, DateTime.utc(2026, 9, 20, 10, 0, 9));
+      expect(args.turnId, 'turn-v2');
+      expect(args.entry, DocumentEntry.plan);
+    });
+
+    testWidgets('плана нет — S9 «из каталога» с ходом из журнала', (
+      tester,
+    ) async {
+      final router = await pumpHistory(tester);
+
+      await tester.tap(
+        find.text('Подготовлен документ «Заявление о ходе производства»'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router).last, DocumentRoute.name);
+      final args = router.current.args! as DocumentRouteArgs;
+      expect(args.entry, DocumentEntry.catalog);
+      expect(args.stepNumber, isNull);
+      expect(args.turnId, 'turn-v2');
+    });
+
+    testWidgets('набор документов → текущая S8 поверх журнала', (tester) async {
+      final router = await pumpHistory(tester);
+
+      await tester.tap(find.text('Подготовлены документы (2 шт.)'));
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router), <String?>[
+        CasesRoute.name,
+        CaseHistoryRoute.name,
+        PlanRoute.name,
+      ]);
+      expect((router.current.args! as PlanRouteArgs).turnId, 'turn-v2');
     });
   });
 }

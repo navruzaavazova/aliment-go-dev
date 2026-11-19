@@ -5596,6 +5596,24 @@ abstract class AppLocalizations {
   /// **'жалобу — до {date}'**
   String historyResponseAppeal(String date);
 
+  /// S10 (AG-0046, D80): документ скачан или им поделились (`document_prepared`, один `template_id`); {title} — `CatalogItem.title`. Текст клиента (К-5). SPEC AG-0046 §2, §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовлен документ «{title}»'**
+  String historyDocumentPrepared(String title);
+
+  /// S10 (AG-0046, D80): то же, документа нет в каталоге — без названия. SPEC AG-0046 §2, §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовлен документ'**
+  String get historyDocumentPreparedUntitled;
+
+  /// S10 (AG-0046, D80): «Скачать все» на S8 — набор из N > 1 документов одной строкой. «Наш текст», ⏳ Q81. SPEC AG-0046 §2, §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовлены документы ({count} шт.)'**
+  String historyDocumentsPrepared(int count);
+
   /// S10 (AG-0033): нет сети на первой странице. Черновик — как у S3, ⏳ Д-128.
   ///
   /// In ru, this message translates to:

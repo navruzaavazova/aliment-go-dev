@@ -29,6 +29,17 @@ final class CaseHistorySubmissionsTapped extends CaseHistoryEvent {
   const CaseHistorySubmissionsTapped();
 }
 
+/// «Подготовлен документ «…»» — S9; «Подготовлены документы (N шт.)» —
+/// текущий S8 (AG-0046, D80).
+final class CaseHistoryDocumentTapped extends CaseHistoryEvent {
+  const CaseHistoryDocumentTapped(this.eventId);
+
+  final String eventId;
+
+  @override
+  List<Object?> get props => [eventId];
+}
+
 final class CaseHistoryBackTapped extends CaseHistoryEvent {
   const CaseHistoryBackTapped();
 }

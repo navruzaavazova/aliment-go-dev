@@ -40,6 +40,8 @@ class _CaseHistoryViewState extends State<CaseHistoryView>
         );
       case CaseHistoryOpenCurrentPlanCommand(:final turnId):
         router.openCurrentPlan(context, turnId: turnId);
+      case CaseHistoryOpenDocumentCommand(:final templateId, :final place):
+        router.openDocument(context, templateId: templateId, place: place);
       case CaseHistoryOpenSubmissionsCommand(:final caseTitle, :final turnId):
         router.openSubmissions(context, caseTitle: caseTitle, turnId: turnId);
       case CaseHistoryBackCommand():

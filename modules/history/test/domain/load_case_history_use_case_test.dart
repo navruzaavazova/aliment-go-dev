@@ -36,7 +36,7 @@ void main() {
         .thenAnswer((_) async => HistoryFixture.catalog);
   });
 
-  test('страница и каталог с документами ответов', () async {
+  test('каталог — документы ответов и одиночных подготовленных', () async {
     final result = await useCase(
       const LoadCaseHistoryParams(caseId: HistoryFixture.caseId),
     );
@@ -47,8 +47,11 @@ void main() {
     );
     expect(chunk.page.nextCursor, 'page2');
     expect(chunk.catalog, HistoryFixture.catalog);
-    verify(() => catalog.get(ensureIds: {'pet_arrest_accounts_property'}))
-        .called(1);
+    verify(
+      () => catalog.get(
+        ensureIds: {'pet_admin_liability', 'pet_arrest_accounts_property'},
+      ),
+    ).called(1);
   });
 
   test('курсор — в запрос', () async {
