@@ -802,6 +802,51 @@ void main() {
         await bloc.close();
       });
 
+      test(
+        'выбор держится во время и после скачивания (withDownload)',
+        () async {
+          const one = PlanDownloadDocument('req_ip_status_info');
+          when(() => downloadOne(any())).thenAnswer(
+            (_) async => const Result.success(DocumentDownloadOutcome.saved),
+          );
+          whenLoad(
+            Result.success(
+              PlanReady(
+                PlanGrouping.build(
+                  plan: PlanFixture.withSections(),
+                  caseTitle: PlanFixture.caseTitle,
+                  facts: PlanFixture.factsWithDelivery(),
+                  catalog: PlanFixture.catalog,
+                  resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+                  today: PlanFixture.today,
+                  bank: PlanFixture.blockBank,
+                ),
+              ),
+            ),
+          );
+          final bloc = build()..add(const PlanRequested());
+          await Future<void>.delayed(Duration.zero);
+          // «5.35.1 КоАП» — только ожидание, по умолчанию свёрнут.
+          expect(expanded(bloc.state, 'koap_5_35_1'), isFalse);
+          bloc.add(const PlanBlockSectionToggled('koap_5_35_1'));
+          await Future<void>.delayed(Duration.zero);
+          final states = <PlanState>[];
+          final sub = bloc.stream.listen(states.add);
+
+          bloc.add(const PlanDownloadRequested(one));
+          await Future<void>.delayed(Duration.zero);
+          await bloc.close();
+          await sub.cancel();
+
+          expect(states.map((s) => s.download), [one, null]);
+          expect(
+            states.map((s) => s.sectionOverrides),
+            everyElement({'koap_5_35_1': true}),
+          );
+          expect(expanded(states.last, 'koap_5_35_1'), isTrue);
+        },
+      );
+
       test('блока нет среди разделов — ничего', () async {
         whenLoad(Result.success(PlanReady(blocksData())));
         final bloc = build()..add(const PlanRequested());
