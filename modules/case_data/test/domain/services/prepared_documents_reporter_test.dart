@@ -117,6 +117,23 @@ void main() {
     expect(logger.messages.single, contains('NoConnectionFailure'));
   });
 
+  test('сбой не типа AppFailure тоже не выходит наружу', () async {
+    stubMark(() async => throw StateError('x'));
+
+    expect(
+      () => reporter(DateTime(2026, 11, 19, 12)).report(
+        caseId: 'case-1',
+        templateIds: const ['req_a'],
+        action: PreparedDocumentsAction.share,
+      ),
+      returnsNormally,
+    );
+    await pumpEventQueue();
+
+    expect(logger.messages.single, contains('req_a'));
+    expect(logger.messages.single, contains('StateError'));
+  });
+
   test('пустой список — вызова нет', () async {
     reporter(DateTime(2026, 11, 19, 12)).report(
       caseId: 'case-1',

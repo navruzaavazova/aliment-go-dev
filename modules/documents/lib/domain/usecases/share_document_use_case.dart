@@ -10,9 +10,10 @@ import 'package:equatable/equatable.dart';
 /// файл удаляет экран при уходе (`ShareFileService.delete`). Сбой —
 /// `ShareFailure`.
 ///
-/// Шит открылся — событие S10 «Подготовлен документ «…»» через
-/// [PreparedDocumentsReporter] (AG-0046, D80): выбор получателя
-/// на Android ненадёжен, поэтому засчитывается и закрытый шит.
+/// Шит закрылся без `ShareFailure` — событие S10 «Подготовлен документ
+/// «…»» через [PreparedDocumentsReporter] (AG-0046, D80): `share` возвращает
+/// управление только после закрытия шита; выбор получателя на Android
+/// ненадёжен, поэтому засчитывается и закрытый без выбора шит.
 class ShareDocumentUseCase extends UseCase<void, ShareDocumentParams> {
   const ShareDocumentUseCase({
     required this._shareFileService,
