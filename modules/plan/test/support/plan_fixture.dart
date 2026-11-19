@@ -68,6 +68,7 @@ abstract final class PlanFixture {
     String? checklistId,
     List<StepLink> links = const [],
     List<StepAlternative> alternatives = const [],
+    String? howtoId,
   }) => PlanStep(
     n: n,
     kind: kind,
@@ -83,6 +84,7 @@ abstract final class PlanFixture {
     checklistId: checklistId,
     links: links,
     alternatives: alternatives,
+    howtoId: howtoId,
   );
 
   /// S8: база с документами, предупреждение, допущение, «сейчас» и «если».
@@ -219,6 +221,127 @@ abstract final class PlanFixture {
             id: 'penalty_docs',
             items: const ['Расчёт неустойки', 'Копия решения суда'],
           ),
+        ],
+      ),
+    ],
+  );
+
+  /// Банк с текстами клиента по id (D82): инструкции «Ареста» — плашка
+  /// и шит с цитатой, плашки «Расчёта» и адм. иска. Тексты — из v4.
+  static final QuestionBank helpBank = QuestionBank(
+    version: 'v4',
+    questions: const [],
+    blocks: [
+      QuestionBlock(
+        id: 'arrest_sale',
+        title: 'Арест и реализация',
+        hint: 'Арест авто или недвижимости',
+        order: 1,
+        instructions: [
+          BlockInstruction(
+            id: 'lot_search',
+            title: 'Как найти лот',
+            text: 'Зайдите на сайт ТУ Росимущества  своего региона.',
+            link: 'rosim_regional',
+          ),
+          BlockInstruction(
+            id: 'rosim_request',
+            title: 'Как подать обращение в ТУ Росимущества',
+            subtitle: 'В ТУ Росимущества вашего региона',
+            steps: const [
+              BlockInstructionStep(text: 'Откройте сайт.'),
+              BlockInstructionStep(
+                text: 'Вставьте:',
+                quote:
+                    'Прошу сообщить ({{debtor.full_name|ФИО}}), '
+                    '({{enforcement.osp.name|ОСП}})',
+              ),
+            ],
+            note: 'Ответ — на почту',
+            link: 'rosim_regional',
+          ),
+        ],
+      ),
+      QuestionBlock(
+        id: 'debt_calc',
+        title: 'Расчёт задолженности',
+        hint: 'Проверить расчёт',
+        order: 2,
+        notes: const [
+          BlockNote(
+            code: 'calc_complex',
+            tone: BlockNoteTone.lawyer,
+            title: 'Математика сложная?',
+            text: 'Обратитесь к юристу.',
+          ),
+        ],
+      ),
+      QuestionBlock(
+        id: 'admin_claim',
+        title: 'Административный иск',
+        hint: 'Обжаловать в суде',
+        order: 3,
+        notes: const [
+          BlockNote(
+            code: 'admin_claim_state_fee',
+            tone: BlockNoteTone.neutral,
+            text: 'Госпошлина 3 000 рублей.',
+          ),
+          BlockNote(
+            code: 'admin_claim_lawyer',
+            tone: BlockNoteTone.lawyer,
+            text: 'Рекомендуем вести дело с юристом.',
+          ),
+        ],
+      ),
+    ],
+  );
+
+  /// Шаги со справкой клиента (D82): торги — плашка-инструкция, запрос
+  /// в ТУ — кнопка и шит, расчёт — ссылки с условием и «Математика
+  /// сложная?», иск — плашки банка.
+  static Plan withStepHelp() => Plan(
+    id: 'plan-help',
+    caseId: caseId,
+    turnId: turnId,
+    version: 1,
+    createdAt: createdAt,
+    algorithm: PlanAlgorithm.base,
+    summary: 'Справка в шагах.',
+    steps: [
+      step(
+        n: 1,
+        kind: StepKind.check,
+        title: 'Проверьте имущество на торгах',
+        body: 'Без документов',
+        blockId: 'arrest_sale',
+        howtoId: 'lot_search',
+        links: const [StepLink.torgiGovLots],
+      ),
+      step(
+        n: 2,
+        title: 'Запрос в ТУ Росимущества',
+        body: '',
+        blockId: 'arrest_sale',
+        howtoId: 'rosim_request',
+      ),
+      step(
+        n: 3,
+        kind: StepKind.check,
+        title: 'Проверьте расчёт пристава самостоятельно',
+        body: 'Прежде чем жаловаться, проверьте.',
+        blockId: 'debt_calc',
+        links: const [StepLink.alimonyIndexationCalc, StepLink.rosstatSalaries],
+        warnings: const [PlanWarning(code: 'calc_complex', text: '')],
+      ),
+      step(
+        n: 4,
+        title: 'Оплатите госпошлину',
+        body: '',
+        blockId: 'admin_claim',
+        warnings: const [
+          PlanWarning(code: 'admin_claim_state_fee', text: ''),
+          PlanWarning(code: 'admin_claim_lawyer', text: 'текст модели'),
         ],
       ),
     ],

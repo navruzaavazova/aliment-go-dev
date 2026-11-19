@@ -5,6 +5,7 @@ import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/plan_blocks.dart';
+import 'package:plan/domain/plan_quote.dart';
 import 'package:reference/reference.dart';
 
 /// План хода → [PlanScreenData]: чистые функции логики показа S8 (AG-0015).
@@ -63,6 +64,13 @@ import 'package:reference/reference.dart';
 ///   нейтральная справка), чек-лист из банка по `checklist_id` (id нет —
 ///   без чек-листа), сайты без `unknown`, варианты «или» со строками
 ///   документов из каталога — по тем же правилам статуса, что у шага.
+/// - Тексты клиента по id (D82): код `warnings[]` из `notes` банка — плашка
+///   с заголовком, текстом и тоном банка, текст модели не показывается;
+///   `howto_id` из `instructions` банка — без шагов плашка в шаге (её сайт —
+///   к сайтам шага), с шагами — кнопка и шит, в цитатах подставлены данные
+///   дела ([PlanQuote]). Поиск — блок шага, затем весь банк; нет — слота нет.
+///   Есть ссылка с условием ([linksWithCondition]) — ссылки строками.
+///   В архиве и завершённом деле — так же: это справка (SPEC AG-0047 §9).
 abstract final class PlanGrouping {
   static PlanScreenData build({
     required Plan plan,
@@ -371,6 +379,15 @@ abstract final class PlanGrouping {
           _document(item, plan, facts, isArchive: isArchive),
     ];
     final documents = documentsOf(step.documents);
+    final instruction = PlanBlocks.instructionOf(step, bank);
+    final links = <StepLink>{
+      for (final link in step.links)
+        if (link != StepLink.unknown) link,
+      if (instruction != null && !instruction.isSheet)
+        if (StepLink.fromId(instruction.link) case final link?
+            when link != StepLink.unknown)
+          link,
+    }.toList();
     // Все документы шага поданы — звать «ПОДАТЬ ДО» больше не к чему:
     // бейджа нет, срок — тихой строкой «до {дата}» (ревью AG-0038).
     final isSubmitted =
@@ -420,13 +437,17 @@ abstract final class PlanGrouping {
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
       notes: [
         for (final warning in step.warnings)
-          PlanStepNote(kind: _noteKind(warning.code), text: warning.text),
+          _note(warning, PlanBlocks.noteOf(warning.code, step, bank)),
       ],
       checklist: PlanBlocks.checklistOf(step, bank),
-      links: [
-        for (final link in step.links)
-          if (link != StepLink.unknown) link,
-      ],
+      links: links,
+      linkRows: links.any(linksWithCondition.contains),
+      instruction: instruction == null || instruction.isSheet
+          ? null
+          : instruction.text,
+      howTo: instruction != null && instruction.isSheet
+          ? _howTo(instruction, facts)
+          : null,
       alternatives: [
         for (final alternative in step.alternatives)
           PlanAlternativeItem(
@@ -498,11 +519,59 @@ abstract final class PlanGrouping {
         _ => PlanDeadlineBadge.submit,
       };
 
+  /// Сайты, у которых на S8 есть условие второй строкой — подписи клиента
+  /// «(если алименты в ТДС)», «(если алименты в долях, а должник не
+  /// работает)» (К-18, SPEC AG-0047 §7).
+  static const Set<StepLink> linksWithCondition = {
+    StepLink.alimonyIndexationCalc,
+    StepLink.rosstatSalaries,
+  };
+
   static PlanStepNoteKind _noteKind(String code) => switch (code) {
     'lawyer_required' => PlanStepNoteKind.lawyer,
-    'state_fee' => PlanStepNoteKind.stateFee,
+    'state_fee' || 'admin_claim_state_fee' => PlanStepNoteKind.stateFee,
     _ => PlanStepNoteKind.other,
   };
+
+  /// Плашка шага: код из банка — заголовок, текст и тон клиента; иначе —
+  /// вид по коду и текст модели (D74, D82).
+  static PlanStepNote _note(PlanWarning warning, BlockNote? fixed) {
+    if (fixed == null) {
+      return PlanStepNote(kind: _noteKind(warning.code), text: warning.text);
+    }
+
+    return PlanStepNote(
+      kind: fixed.tone == BlockNoteTone.lawyer
+          ? PlanStepNoteKind.lawyer
+          : switch (_noteKind(warning.code)) {
+              PlanStepNoteKind.stateFee => PlanStepNoteKind.stateFee,
+              _ => PlanStepNoteKind.other,
+            },
+      title: fixed.title,
+      text: fixed.text,
+    );
+  }
+
+  static PlanHowToItem _howTo(BlockInstruction instruction, Facts facts) =>
+      PlanHowToItem(
+        title: instruction.title,
+        subtitle: instruction.subtitle,
+        steps: [
+          for (final step in instruction.steps)
+            PlanHowToStep(
+              text: step.text,
+              quote: switch (step.quote) {
+                final quote? => PlanQuote.fill(quote, facts),
+                null => null,
+              },
+            ),
+        ],
+        note: instruction.note,
+        link: switch (StepLink.fromId(instruction.link)) {
+          StepLink.unknown || null => null,
+          final link => link,
+        },
+      );
 
   static PlanReplyTarget? _replyTarget(
     PlanStep step, {

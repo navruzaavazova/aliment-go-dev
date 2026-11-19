@@ -5,6 +5,7 @@ import 'package:plan/domain/entities/plan_block_item.dart';
 import 'package:plan/domain/entities/plan_block_section.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
+import 'package:plan/domain/plan_quote.dart';
 
 /// Готовый к показу план S8 — всё, что экран рисует, уже посчитано:
 /// основные шаги и разделы спецблоков, статусы строк документов, даты
@@ -157,7 +158,10 @@ class PlanStepItem extends Equatable {
     this.notes = const [],
     this.checklist = const [],
     this.links = const [],
+    this.linkRows = false,
     this.alternatives = const [],
+    this.instruction,
+    this.howTo,
   }) : planNumber = planNumber ?? number;
 
   /// Номер на экране: у основных шагов — по порядку среди основных,
@@ -224,8 +228,22 @@ class PlanStepItem extends Equatable {
   /// или id нет в банке.
   final List<String> checklist;
 
-  /// «Открыть сайт» — без [StepLink.unknown].
+  /// «Открыть сайт» — без [StepLink.unknown] и повторов; у инструкции-плашки
+  /// к ним добавлен её сайт (D82).
   final List<StepLink> links;
+
+  /// У хотя бы одной ссылки шага есть условие («если алименты в ТДС»):
+  /// все ссылки — строками `SiteRow` столбиком, иначе `SiteButton` в строку
+  /// (SPEC AG-0047 §7).
+  final bool linkRows;
+
+  /// Короткая инструкция клиента — текст плашки в шаге (`howto_id`, D82);
+  /// `null` — нет или инструкция с шагами ([howTo]).
+  final String? instruction;
+
+  /// Пошаговая инструкция клиента — кнопка и шит (`howto_id`, D82); `null` —
+  /// нет или инструкция короткая ([instruction]).
+  final PlanHowToItem? howTo;
 
   /// Выбор пути «или»; пусто — выбора нет.
   final List<PlanAlternativeItem> alternatives;
@@ -253,8 +271,52 @@ class PlanStepItem extends Equatable {
     notes,
     checklist,
     links,
+    linkRows,
     alternatives,
+    instruction,
+    howTo,
   ];
+}
+
+/// Пошаговая инструкция клиента для шита (D82): подпись кнопки, шапка,
+/// шаги с цитатами — данные дела уже подставлены ([PlanQuote]).
+class PlanHowToItem extends Equatable {
+  const PlanHowToItem({
+    required this.title,
+    required this.steps,
+    this.subtitle,
+    this.note,
+    this.link,
+  });
+
+  /// Подпись кнопки `HowToRow`.
+  final String title;
+
+  /// Подзаголовок шита.
+  final String? subtitle;
+  final List<PlanHowToStep> steps;
+
+  /// Строка-совет под шагами.
+  final String? note;
+
+  /// Сайт кнопки внизу шита; `null` — кнопки нет (нет id или незнакомый).
+  final StepLink? link;
+
+  @override
+  List<Object?> get props => [title, subtitle, steps, note, link];
+}
+
+/// Шаг шита: текст и цитата для копирования.
+class PlanHowToStep extends Equatable {
+  const PlanHowToStep({required this.text, this.quote});
+
+  final String text;
+
+  /// Цитата с подставленными ФИО и ОСП дела; `null` — цитаты нет.
+  final PlanQuoteText? quote;
+
+  @override
+  List<Object?> get props => [text, quote];
 }
 
 /// Вид бейджа срока шага (D74).
@@ -269,27 +331,33 @@ enum PlanDeadlineBadge {
   submit,
 }
 
-/// Вид плашки шага по `warnings[].code` (D74).
+/// Вид плашки шага по `warnings[].code` (D74) или по тону плашки банка
+/// (D82).
 enum PlanStepNoteKind {
-  /// `lawyer_required` — «Нужна помощь юриста» с «Как найти юриста».
+  /// `lawyer_required` или плашка банка tone `lawyer` — жёлтая плашка
+  /// с «Обратиться к юристу».
   lawyer,
 
-  /// `state_fee` — госпошлина.
+  /// `state_fee`, `admin_claim_state_fee` — госпошлина.
   stateFee,
 
-  /// Код вне перечня — нейтральная справка: текст модели не теряем.
+  /// Код вне перечня или нейтральная плашка банка — справка: текст
+  /// не теряем.
   other,
 }
 
-/// Плашка шага: вид и свободный текст модели (D6, D74).
+/// Плашка шага: вид, заголовок и текст. Текст — модели (D6, D74) или
+/// клиента из банка по коду (D82); [title] `null` — у юриста «Нужна помощь
+/// юриста», у справки без заголовка.
 class PlanStepNote extends Equatable {
-  const PlanStepNote({required this.kind, required this.text});
+  const PlanStepNote({required this.kind, required this.text, this.title});
 
   final PlanStepNoteKind kind;
+  final String? title;
   final String text;
 
   @override
-  List<Object?> get props => [kind, text];
+  List<Object?> get props => [kind, title, text];
 }
 
 /// Вариант «или» для показа: документы — строки каталога, как у шага.
