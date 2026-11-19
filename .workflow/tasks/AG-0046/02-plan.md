@@ -1,6 +1,6 @@
 # План реализации — AG-0046
 
-Только **часть 1** (клиент). Часть 2 — событие `document_rendered` и эндпоинт доставки документа — возвращена на анализ: эндпоинта нет даже в `draft`, формат события и дедупликация (README пакета, «Открыто» п. 2–3) — решения аналитика. Черновик для аналитика — шаг 9, `docs/followups.md` §32.
+Две части. **Часть 1** (клиент: S10 хронологией, S8 в архиве без «версии») — разделы ниже до «Часть 2»; реализована, ревью пройдено (`03-dev-notes.md`, `04-review.md`). **Часть 2** — событие «Подготовлен документ «…»» (`document_prepared`, `markDocumentsPrepared`) по анализу `01-analysis.md` и `docs/api/openapi.yaml` (`proposed`) — раздел «Часть 2» в конце. Та же ветка `feature/AG-0046`.
 
 ## Подход
 - **Контракт не меняется**, `contract_version` прежняя. Логика ленты — на клиенте, в `HistoryTimeline` модуля `history`.
@@ -112,3 +112,88 @@
 - Документация обновлена по шагу 9, D79 записана.
 
 Объём — S–M. Ветка `feature/AG-0046`; коммиты `[AG-0046] …`, документация — отдельным коммитом. Коммита контракта нет.
+
+---
+
+# Часть 2 — `document_prepared`
+
+Основа — `01-analysis.md` (аналитик), `docs/api/openapi.yaml`: `markDocumentsPrepared` (`POST /api/v1/cases/{case_id}/prepared-documents`), `CaseEvent.document_prepared`, `DocumentsPreparedRequest` — `proposed`. Согласовано с пользователем: правки аналитика коммитим в эту ветку коммитом контракта; тап «Подготовлены документы (N шт.)» без доступного плана — без реакции; решение — отдельная D80.
+
+## Подход
+- **Запись — по сигналу приложения, fire-and-forget**, через один сервис `PreparedDocumentsReporter` в `case_data`: `local_date` с устройства, вызов без `await`, ошибки глотаются и пишутся в лог (только `template_id` и тип сбоя). Вызывают use case'ы S8 и S9 — блоки не знают о событии. Альтернатива — вызов из каждого блока или свой use case в каждой фиче — дублирует обработку ошибок в четырёх местах.
+- **Склейку повторов делает бэкенд** (по делу, `local_date` и набору `template_ids`) — в `HistoryTimeline` нового нет, только строка и тап.
+- **Тап по одному документу** сам находит шаг: `PlanRepository.getPlan` по тапу и поиск шага по документу, вынесенный в `alimony_core` (сейчас приватный `_exitStep` в «Мои подачи») — один источник правды для S10 и «Мои подачи». Любой сбой или документа нет в плане — S9 «из каталога» (офлайн покажет сам S9). Тап по нескольким — текущий S8.
+- `history` не зависит от `documents` (D46): место документа — свой тип `HistoryDocumentPlace`, `DocumentRoute` собирает `navigation`.
+
+## Шаги
+0. **Коммиты правок аналитика** (сейчас не закоммичены в рабочем дереве):
+   - `[AG-0046] contract: markDocumentsPrepared и CaseEvent.document_prepared (proposed)` — оставшиеся хунки `docs/api/openapi.yaml` и `docs/open-questions.md` (Q69). `contract_version` не поднимаем: `contract/` нет (D44).
+   - `[AG-0046] workflow: анализ части 2` — `01-analysis.md` и `task.md`.
+   - WIP пользователя (`.claude/commands/role/*`, `.workflow/roles/*`, `.workflow/templates/*`, `.workflow/README.md`, `.gitignore`) не коммитить.
+1. **`alimony_core`: поиск шага по документу.** Расширение на `Plan` (рядом с `models/plan/plan.dart`): `stepWithDocument(String templateId)` — первый шаг, в `documents` которого есть документ, иначе `null`; `hasDocument(String templateId)` — документ в `Plan.documents`. `my_submissions_builder.dart` (`_exitStep`) переводим на него без смены поведения. Unit-тесты.
+2. **`case_data`: запись события.**
+   - `HistoryUrls.preparedDocuments(caseId)`; `HistoryRemoteDataSource.markDocumentsPrepared` — `POST`, тело `{template_ids, action, local_date}` (DTO-запрос через `json_serializable`), `204`.
+   - `CaseHistoryRepository.markDocumentsPrepared({caseId, templateIds, action, localDate})`; `action` — enum `PreparedDocumentsAction { download, share }`.
+   - `domain/services/prepared_documents_reporter.dart` — `PreparedDocumentsReporter.report({caseId, templateIds, action})`: `void`, внутри `unawaited`; `local_date` — местная дата из `AppClock`; пустой список — без вызова; ошибки (`AppFailure` и прочие) глотает, в лог — `template_id` и тип сбоя.
+   - DI в `case_di_module.dart` (`SystemAppClock`, `Logger`), экспорт из `case_data.dart`.
+   - Тесты: data source (путь, тело), репозиторий, сервис — `local_date` у полуночи, ошибка не выходит наружу, пустой список не уходит.
+3. **`case_data`: чтение события.** `DocumentPreparedEventResponse {templateIds}` в `case_event_response.dart`; маппер `document_prepared` → `HistoryDocumentsPrepared(id, at, templateIds)` в `case_history_item.dart`; нет блока или пустой список — `null` (пропуск, D15). Тест в `case_history_repository_impl_test.dart`.
+4. **`plan`: вызов с S8.**
+   - `DownloadDocumentUseCase` — `report` только при `FileSaveResult.saved`, `[templateId]`, `download`.
+   - `DownloadPlanDocumentsUseCase` — только при `saved`, `template_ids` документов, попавших в .zip (частичный сбой — только собравшиеся), `download`.
+   - DI `plan_di_module.dart`. Тесты: `saved`, `cancelled`, `missingFields`, частичный сбой, пустой архив — вызова нет.
+5. **`documents`: вызов с S9.**
+   - `SaveDocumentUseCase` — `report` после `saved`; `ShareDocumentUseCase` — после вызова шита без `ShareFailure` (К-5: «при открытии шита»).
+   - В параметры обоих — `caseId` и `templateId`, `DocumentBloc` берёт их из `state.target`. DI `document_di_module.dart`.
+   - Тесты use case'ов и блока: отмена «Сохранить» и `ShareFailure` — без вызова.
+6. **`history`: строка и тап.**
+   - `HistoryItemRow`: `HistoryEventRow.icon`, `AlgIcons.description`, `HistoryEventTone.accent`, шеврон. Один документ — `historyDocumentPrepared(title)` по `catalog[templateId]?.title`, без названия — `historyDocumentPreparedUntitled`; больше одного — `historyDocumentsPrepared(count)`.
+   - `domain/entities/history_document_place.dart` — sealed: шаг плана (`number`, `title`, `deadline`, `planCreatedAt`, `turnId`), документ плана без шага (`planCreatedAt`, `turnId`), «из каталога» (`turnId?`).
+   - `domain/usecases/resolve_history_document_use_case.dart` — `getPlan` + `stepWithDocument` / `hasDocument` → `HistoryDocumentPlace`; любой `AppFailure` (`404`, сеть, `5xx`) → «из каталога».
+   - Bloc: событие `CaseHistoryDocumentTapped(eventId)`, `droppable`. Один документ — use case → `CaseHistoryOpenDocumentCommand(templateId, place)`. Несколько — `state.currentPlan?.turnId`, иначе `getPlan().turnId` → `CaseHistoryOpenCurrentPlanCommand`; не вышло — без реакции.
+   - Роутер: `CaseHistoryRouter.openDocument(context, {required templateId, required HistoryDocumentPlace place})`; `CaseHistoryRouterImpl` — `DocumentRoute` с `entry: DocumentEntry.plan` (шаг или документ плана) или `DocumentEntry.catalog`. Несколько — существующий `openCurrentPlan`.
+   - DI `case_history_di_module.dart` — `PlanRepository`.
+7. **ARB** (`app_ru.arb`): `historyDocumentPrepared` «Подготовлен документ «{title}»», `historyDocumentPreparedUntitled` «Подготовлен документ», `historyDocumentsPrepared` «Подготовлены документы ({count} шт.)». Генерация локализации.
+8. **Mockoon** (`mockoon/alimentgo_mock.json`):
+   - `POST api/v1/cases/:case_id/prepared-documents` — `204`; `case_id` «gone» — `404 case_not_found`; `401` как у соседей.
+   - Первая страница основного журнала: `document_prepared` с одним документом текущего плана мока, с набором из 4 документов и с одним `template_id` вне плана мока (выход «из каталога»).
+9. **Тесты S10.** Блок-тест: один документ — шаг, документ плана без шага, нет в плане, сбой `getPlan`; несколько — с `currentPlan` и без (через `getPlan`, и без реакции при сбое). Тест use case'а. Виджет-тест строк (название, без названия, N шт.). Снимок `s10_list` переснять. Тест `CaseHistoryRouterImpl.openDocument` в `navigation`.
+10. **Документация.**
+    - `docs/decisions.md` — **D80**: событие по сигналу приложения, fire-and-forget, склейка на бэкенде по `local_date`, момент «успеха» (сохранение / открытие шита), тап по одному и по нескольким; ссылка из D79.
+    - `docs/design-documentation.md` — строка S10.
+    - `docs/followups.md` §32 — закрыть (часть 2 сделана), оставшееся (Q81 тексты) — в Q81.
+    - `CLAUDE.md` — строка AG-0046 (часть 2), в структуре `case_data` — `PreparedDocumentsReporter`.
+    - `03-dev-notes.md` — раздел «Часть 2».
+
+## Затрагиваемые модули и файлы
+- `modules/alimony_core`: расширение `Plan`, тесты.
+- `modules/case_data`: `data/history_urls.dart`, `data/data_source/history_remote_data_source.dart`, DTO запроса и `case_event_response.dart`, `case_event_mapper.dart`, `repository/case_history_repository_impl.dart`, `domain/repository_interfaces/case_history_repository.dart`, `domain/entities/case_history_item.dart`, `domain/services/prepared_documents_reporter.dart`, `di/case_di_module.dart`, `case_data.dart`, тесты.
+- `modules/plan`: `download_document_use_case.dart`, `download_plan_documents_use_case.dart`, `di/plan_di_module.dart`, тесты.
+- `modules/documents`: `save_document_use_case.dart`, `share_document_use_case.dart`, `document_bloc.dart`, `di/document_di_module.dart`, тесты.
+- `modules/submissions`: `my_submissions_builder.dart` — на расширение `Plan`.
+- `modules/history`: `history_item_row.dart`, новые `history_document_place.dart` и `resolve_history_document_use_case.dart`, bloc (`event`, `command`, `bloc`), `case_history_view.dart`, `router/case_history_router.dart`, DI, тесты, снимок `s10_list`.
+- `modules/navigation`: `case_history_router_impl.dart`, тест.
+- `packages/common_base`: `app_ru.arb`, генерация.
+- `mockoon/alimentgo_mock.json`.
+- Документация: `docs/decisions.md`, `docs/design-documentation.md`, `docs/followups.md`, `CLAUDE.md`; правки аналитика — `docs/api/openapi.yaml`, `docs/open-questions.md`.
+
+## Вне scope
+- Очередь повторов и офлайн-буфер событий.
+- Подпись «скачан / отправлен» (`action` в событие не попадает).
+- Лента всех дел `GET /turns` (Q70 Д-130, `hist-*`).
+- Скачивание на S8 в архиве (D72, Д-131).
+- Индикатор загрузки на время `getPlan` по тапу.
+
+## Риски и запасные варианты
+- «Поделиться» засчитывается при открытии шита, даже если его закрыли; скачивание без сети событие теряет — приняты аналитиком.
+- Тап по нескольким документам без доступного плана — без реакции (согласовано).
+- `getPlan` по тапу — задержка без индикатора; если на устройстве заметна — вопрос дизайнеру (индикатор в строке).
+- `SaveDocumentUseCase` / `ShareDocumentUseCase` получают `caseId` и `templateId` — правка сигнатур и их тестов; если они используются вне S9 — проверить grep и поправить вызовы.
+
+## Критерии готовности
+- Чек-лист SPEC §6 — пункт «Подготовлен документ «…»» выполнен.
+- Запрос `prepared-documents` уходит только после сохранения (S8, S9) или открытия шита (S9); отмена «Сохранить» — без запроса; «Скачать все» — один запрос со списком попавших в архив.
+- S10: одна строка на документ и одна на набор; тап по одному — S9 «в плане» или «из каталога», по нескольким — S8.
+- `fvm dart run melos run analyze` чист; тесты затронутых пакетов зелёные (падения снимков `auth`, `ui_kit` — известный дрейф).
+- На устройстве против Mockoon: строки видны, тапы ведут куда надо, запрос в Alice после «Скачать» / «Поделиться» на S9 и `download` / «Скачать все» на S8.
+- D80 записана, §32 закрыт.
