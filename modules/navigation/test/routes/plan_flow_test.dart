@@ -321,6 +321,8 @@ void main() {
   ) async {
     final router = await pumpPlan(tester, 'turn-ready');
 
+    await tester.ensureVisible(find.text('Заявление о ходе производства'));
+
     await tester.tap(find.text('Заявление о ходе производства'));
     await frames(tester);
 
@@ -357,6 +359,7 @@ void main() {
     'S9 → «Отметить» → форма → S9-submitted → S8 с ПОДАНО (AG-0022)',
     (tester) async {
       final router = await pumpPlan(tester, 'turn-ready');
+      await tester.ensureVisible(find.text('Заявление о ходе производства'));
       await tester.tap(find.text('Заявление о ходе производства'));
       await frames(tester);
       await tester.enterText(find.byType(TextField), 'Автомобиль');
@@ -405,6 +408,8 @@ void main() {
     tester,
   ) async {
     final router = await pumpPlan(tester, 'turn-ready');
+
+    await tester.ensureVisible(find.text('Заявление о ходе производства'));
 
     await tester.tap(find.text('Заявление о ходе производства'));
     await frames(tester);
@@ -531,6 +536,8 @@ void main() {
       expect(args.turnId, 'turn-ready');
       expect(args.caseTitle, 'Иванов И. И.');
       expect(find.text('Активные 1'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Заявление о ходе производства'));
 
       await tester.tap(find.text('Заявление о ходе производства'));
       await frames(tester);

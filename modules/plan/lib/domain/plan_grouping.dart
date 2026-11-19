@@ -71,31 +71,34 @@ abstract final class PlanGrouping {
   }) {
     final steps = [...plan.steps]..sort((a, b) => a.n.compareTo(b.n));
     final isArchive = archive != null;
-    final main = <PlanStep>[];
-    // Порядок вставки — порядок первых шагов блоков.
-    final byBlock = <String, ({String title, List<PlanStep> steps})>{};
-    for (final step in steps) {
-      final block = bank?.block(step.blockId);
-      if (block == null) {
-        main.add(step);
-      } else {
-        (byBlock[block.id] ??= (title: block.title, steps: [])).steps.add(step);
-      }
-    }
+    final (:main, :byBlock) = _split(steps, bank);
     final documentCount = plan.documents
         .where((document) => catalog[document.templateId] != null)
         .length;
+    PlanStepItem item(
+      PlanStep step,
+      int number,
+      List<PlanSubmitHint> submitHints,
+    ) => _item(
+      step,
+      (
+        plan: plan,
+        facts: facts,
+        catalog: catalog,
+        resolver: resolver,
+        today: today,
+        isArchive: isArchive,
+        bank: bank,
+      ),
+      number: number,
+      submitHints: submitHints,
+    );
     List<PlanStepItem> group(List<PlanStep> groupSteps) => _group(
       groupSteps,
+      item: item,
+      catalog: catalog,
       // S8-wait — подавать нечего, подсказок нет (SPEC AG-0044 §6).
       withHints: documentCount > 0,
-      plan: plan,
-      facts: facts,
-      catalog: catalog,
-      resolver: resolver,
-      today: today,
-      isArchive: isArchive,
-      bank: bank,
     );
     final mainItems = group(main);
     final sections = [
@@ -207,36 +210,46 @@ abstract final class PlanGrouping {
   /// о подаче над первым шагом своего адресата.
   static List<PlanStepItem> _group(
     List<PlanStep> steps, {
-    required Plan plan,
-    required Facts facts,
+    required PlanStepItem Function(
+      PlanStep step,
+      int number,
+      List<PlanSubmitHint> submitHints,
+    )
+    item,
     required Catalog catalog,
-    required DeadlineResolver resolver,
-    required DateTime today,
     required bool withHints,
-    required bool isArchive,
-    required QuestionBank? bank,
   }) {
     final placed = <PlanSubmitHint>{};
 
     return [
       for (final (index, step) in steps.indexed)
-        _item(
-          step,
-          number: index + 1,
-          submitHints: [
-            if (withHints)
-              for (final hint in _hintsOf(step, catalog))
-                if (placed.add(hint)) hint,
-          ],
-          plan: plan,
-          facts: facts,
-          catalog: catalog,
-          resolver: resolver,
-          today: today,
-          isArchive: isArchive,
-          bank: bank,
-        ),
+        item(step, index + 1, [
+          if (withHints)
+            for (final hint in _hintsOf(step, catalog))
+              if (placed.add(hint)) hint,
+        ]),
     ];
+  }
+
+  /// Основные шаги и шаги блоков из банка по `block_id`; порядок вставки
+  /// блоков — порядок их первых шагов.
+  static ({
+    List<PlanStep> main,
+    Map<String, ({String title, List<PlanStep> steps})> byBlock,
+  })
+  _split(List<PlanStep> steps, QuestionBank? bank) {
+    final main = <PlanStep>[];
+    final byBlock = <String, ({String title, List<PlanStep> steps})>{};
+    for (final step in steps) {
+      final block = bank?.block(step.blockId);
+      if (block == null) {
+        main.add(step);
+        continue;
+      }
+      (byBlock[block.id] ??= (title: block.title, steps: [])).steps.add(step);
+    }
+
+    return (main: main, byBlock: byBlock);
   }
 
   /// Адресаты документов шага и его вариантов «или» из каталога — ОСП
@@ -329,28 +342,25 @@ abstract final class PlanGrouping {
       step.alternatives.any((alternative) => alternative.documents.isNotEmpty);
 
   static PlanStepItem _item(
-    PlanStep step, {
+    PlanStep step,
+    _Context context, {
     required int number,
     required List<PlanSubmitHint> submitHints,
-    required Plan plan,
-    required Facts facts,
-    required Catalog catalog,
-    required DeadlineResolver resolver,
-    required DateTime today,
-    required bool isArchive,
-    required QuestionBank? bank,
   }) {
+    final (:plan, :facts, :catalog, :resolver, :today, :isArchive, :bank) =
+        context;
     final deadline = step.deadline;
     final resolved = deadline == null || isArchive
         ? null
         : resolver.resolve(deadline, facts);
     final isPast = resolved != null && resolved.isBefore(today);
     final dueDate = isPast ? null : resolved;
-    final documents = [
-      for (final id in step.documents)
+    List<PlanDocumentItem> documentsOf(List<String> ids) => [
+      for (final id in ids)
         if (catalog[id] case final item?)
           _document(item, plan, facts, isArchive: isArchive),
     ];
+    final documents = documentsOf(step.documents);
     // Все документы шага поданы — звать «ПОДАТЬ ДО» больше не к чему:
     // бейджа нет, срок — тихой строкой «до {дата}» (ревью AG-0038).
     final isSubmitted =
@@ -375,10 +385,11 @@ abstract final class PlanGrouping {
       deadlineBadge: isSubmitted
           ? PlanDeadlineBadge.none
           : badgeOf(step.kind, dueDate),
-      // Срок прошёл — подпись раздела; ожидание и поданное не торопят.
-      overdueDate: isPast && step.kind != StepKind.wait && !isSubmitted
-          ? resolved
-          : null,
+      overdueDate: _overdueDate(
+        step,
+        isPast ? resolved : null,
+        isSubmitted: isSubmitted,
+      ),
       submitHints: submitHints,
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
@@ -396,15 +407,18 @@ abstract final class PlanGrouping {
           PlanAlternativeItem(
             title: alternative.title,
             body: alternative.body,
-            documents: [
-              for (final id in alternative.documents)
-                if (catalog[id] case final item?)
-                  _document(item, plan, facts, isArchive: isArchive),
-            ],
+            documents: documentsOf(alternative.documents),
           ),
       ],
     );
   }
+
+  /// Срок прошёл — для подписи раздела; ожидание и поданное не торопят.
+  static DateTime? _overdueDate(
+    PlanStep step,
+    DateTime? pastDate, {
+    required bool isSubmitted,
+  }) => step.kind == StepKind.wait || isSubmitted ? null : pastDate;
 
   /// Вид бейджа срока (D74): даты нет — без бейджа; `wait` — ждём вторую
   /// сторону, остальное — срок самого взыскателя.
@@ -486,3 +500,15 @@ abstract final class PlanGrouping {
       ) !=
       null;
 }
+
+/// Общее для всех шагов одного плана — то, что [PlanGrouping.build]
+/// передаёт в разбор шага.
+typedef _Context = ({
+  Plan plan,
+  Facts facts,
+  Catalog catalog,
+  DeadlineResolver resolver,
+  DateTime today,
+  bool isArchive,
+  QuestionBank? bank,
+});

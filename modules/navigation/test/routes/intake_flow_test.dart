@@ -372,9 +372,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText).first, '03072024');
       // Строка ответа — ниже экрана теста, под липкой кнопкой.
-      await tester.ensureVisible(find.text('Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)'));
+      await tester.ensureVisible(
+        find.text(
+          'Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)',
+        ),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)'));
+      await tester.tap(
+        find.text(
+          'Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)',
+        ),
+      );
       await tester.pumpAndSettle();
       // Под датой ответа — реквизиты ответа (AG-0026): поле — по подписи.
       await tester.enterText(
