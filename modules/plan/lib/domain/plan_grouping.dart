@@ -16,9 +16,12 @@ import 'package:reference/reference.dart';
 ///   основные. Нумерация на экране своя у основных и у каждого раздела
 ///   (`number`), исходный `n` — `planNumber`. Подпись шапки — первая
 ///   подходящая: прошедший срок подачи (самый ранний) → ближайший «ПОДАТЬ
-///   ДО» → ближайший «ОТВЕТ ДО» → все шаги с документами поданы → число
-///   шагов; в архиве — всегда число. Раскрыт по умолчанию — есть неподанный
-///   шаг с документами, «ПОДАТЬ ДО» или прошедший срок; в архиве — всегда.
+///   ДО» → ближайший «ОТВЕТ ДО» → все шаги с документами поданы и шага
+///   `wait` нет → число шагов; в архиве — всегда число. Раскрыт по
+///   умолчанию — есть неподанный шаг с документами, «ПОДАТЬ ДО» или
+///   прошедший срок; в архиве — всегда. Ветка, которая ещё не наступила
+///   (`isPendingBranch`: ответа по шагу `depends_on_step` нет или срок
+///   ветки не посчитан), в подпись и раскрытие не идёт (D77, ревью).
 /// - Подсказка о подаче (AG-0044) — в каждой группе (основные шаги, каждый
 ///   раздел) по адресату `CatalogItem.addressee`: `court` — суд, остальное,
 ///   `unknown` и `null` — ОСП; над первым шагом группы с документом этого
@@ -292,19 +295,23 @@ abstract final class PlanGrouping {
     DateTime? earliest(Iterable<DateTime?> dates) =>
         (dates.nonNulls.toList()..sort()).firstOrNull;
 
-    final overdue = earliest(steps.map((step) => step.overdueDate));
+    // Ветка, которая ещё не наступила, действия не требует и не выполнена.
+    final active = steps.where((step) => !step.isPendingBranch).toList();
+    final overdue = earliest(active.map((step) => step.overdueDate));
     final submitBy = earliest([
-      for (final step in steps)
+      for (final step in active)
         if (step.deadlineBadge == PlanDeadlineBadge.submit) step.dueDate,
     ]);
     final replyBy = earliest([
-      for (final step in steps)
+      for (final step in active)
         if (step.deadlineBadge == PlanDeadlineBadge.reply) step.dueDate,
     ]);
-    final withDocuments = steps.where(_hasDocuments).toList();
+    final withDocuments = active.where(_hasDocuments).toList();
+    // Ожидание — ответ ещё может прийти, «выполнено» рано (ревью).
     final isDone =
         withDocuments.isNotEmpty &&
-        withDocuments.every((step) => step.isSubmitted);
+        withDocuments.every((step) => step.isSubmitted) &&
+        !active.any((step) => step.isWait);
     final caption = switch ((overdue, submitBy, replyBy)) {
       (final date?, _, _) => PlanSectionCaption(
         PlanSectionCaptionKind.overdue,
@@ -390,6 +397,11 @@ abstract final class PlanGrouping {
         isPast ? resolved : null,
         isSubmitted: isSubmitted,
       ),
+      isWait: step.kind == StepKind.wait,
+      isPendingBranch:
+          step.condition != null &&
+          (resolved == null ||
+              !_replyArrived(step, plan: plan, facts: facts, catalog: catalog)),
       submitHints: submitHints,
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
@@ -410,6 +422,36 @@ abstract final class PlanGrouping {
             documents: documentsOf(alternative.documents),
           ),
       ],
+    );
+  }
+
+  /// Ответ, от которого зависит ветка, пришёл: подача этого плана
+  /// по документу шага `depends_on_step` с ответом. Привязать не к чему
+  /// (шага нет, документов из каталога нет) — решает только срок ветки.
+  static bool _replyArrived(
+    PlanStep step, {
+    required Plan plan,
+    required Facts facts,
+    required Catalog catalog,
+  }) {
+    final dependsOn = step.condition?.dependsOnStep;
+    final source = plan.steps.where((other) => other.n == dependsOn);
+    final ids = [
+      for (final other in source)
+        for (final id in other.documents)
+          if (catalog[id] != null) id,
+    ];
+    if (ids.isEmpty) return true;
+
+    return ids.any(
+      (id) =>
+          (PlanSubmissions.latestSince(
+                facts.submissions,
+                id,
+                plan.createdAt,
+              )?.response ??
+              SubmissionResponse.none) !=
+          SubmissionResponse.none,
     );
   }
 

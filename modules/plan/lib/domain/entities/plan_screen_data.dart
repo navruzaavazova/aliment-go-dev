@@ -150,6 +150,8 @@ class PlanStepItem extends Equatable {
     this.deadlineBadge = PlanDeadlineBadge.none,
     this.isSubmitted = false,
     this.overdueDate,
+    this.isWait = false,
+    this.isPendingBranch = false,
     this.submitHints = const [],
     this.goToBlock,
     this.notes = const [],
@@ -198,6 +200,16 @@ class PlanStepItem extends Equatable {
   /// раздела «Срок подачи прошёл» (AG-0044). У прежней версии `null`.
   final DateTime? overdueDate;
 
+  /// Шаг `wait`: ответ ещё может прийти — раздел с ним не «Все шаги
+  /// выполнены» (AG-0044, ревью).
+  final bool isWait;
+
+  /// Ветка (`condition`), которая ещё не наступила: ответа, от которого она
+  /// зависит, нет или её срок не посчитан. В подпись и раскрытие раздела
+  /// не идёт — ни «к подаче», ни «срок прошёл», ни «выполнено» (D77, ревью).
+  /// Вид самого шага не меняет.
+  final bool isPendingBranch;
+
   /// Подсказки о подаче над шагом, ОСП перед судом (AG-0044); пусто — нет.
   final List<PlanSubmitHint> submitHints;
 
@@ -233,6 +245,8 @@ class PlanStepItem extends Equatable {
     deadlineBadge,
     isSubmitted,
     overdueDate,
+    isWait,
+    isPendingBranch,
     submitHints,
     goToBlock,
     notes,
