@@ -379,7 +379,7 @@ abstract final class PlanGrouping {
           _document(item, plan, facts, isArchive: isArchive),
     ];
     final documents = documentsOf(step.documents);
-    final help = _help(step, bank, facts);
+    final (:instruction, :howTo, :links, :notes) = _help(step, bank, facts);
     // Все документы шага поданы — звать «ПОДАТЬ ДО» больше не к чему:
     // бейджа нет, срок — тихой строкой «до {дата}» (ревью AG-0038).
     final isSubmitted =
@@ -427,12 +427,12 @@ abstract final class PlanGrouping {
       submitHints: submitHints,
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
-      notes: help.notes,
+      notes: notes,
       checklist: PlanBlocks.checklistOf(step, bank),
-      links: help.links,
-      linkRows: help.links.any(linksWithCondition.contains),
-      instruction: help.instruction,
-      howTo: help.howTo,
+      links: links,
+      linkRows: links.any(linksWithCondition.contains),
+      instruction: instruction,
+      howTo: howTo,
       alternatives: [
         for (final alternative in step.alternatives)
           PlanAlternativeItem(
