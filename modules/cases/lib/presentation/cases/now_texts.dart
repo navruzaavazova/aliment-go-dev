@@ -5,11 +5,15 @@ import 'package:common_base/localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// Тексты «Сейчас» (AG-0030 SPEC §5, ANSWERS Д-96…Д-100): карточка, кнопка
-/// и подпись шита. Иконка и стекло — у уровней 1–3, у 4–6 — `tint-primary`
-/// без иконки. «Документ добавлен в план.» — только если выход в плане.
+/// Тексты «Сейчас» (AG-0030 SPEC §5, ANSWERS Д-96…Д-100; AG-0045 SPEC §3–4,
+/// D78): строка дела, карточка, кнопка и подпись шита. Дело — отдельной
+/// строкой [caseLabel], а не в начале пояснения; заголовки уровней 1–3 —
+/// действие с глаголом, срок в заголовке — только срок жалобы уровня 2.
+/// Иконка и стекло — у уровней 1–3, у 4–6 — `tint-primary` без иконки.
+/// «Документ добавлен в план.» — только если выход в плане.
 class NowTexts {
   const NowTexts({
+    required this.caseLabel,
     required this.title,
     required this.text,
     required this.action,
@@ -27,14 +31,9 @@ class NowTexts {
     final summary = item.summary;
     final action = item.action;
     final debtor = summary.digest.debtorShortName;
-    final joined = debtor == null
+    final caseLabel = debtor == null
         ? item.caseTitle
         : locale.casesJoin(item.caseTitle, debtor);
-    // Шаблоны ставят точку после «{дело} · {должник}», а инициалы уже
-    // кончаются точкой: «Иванов П. А.» — без второй.
-    final subject = joined.endsWith('.')
-        ? joined.substring(0, joined.length - 1)
-        : joined;
     final counts = summary.digest.counts;
     final due = action?.dueAt;
     final short =
@@ -42,10 +41,11 @@ class NowTexts {
 
     NowTexts build({
       required String title,
-      required String text,
+      required String? text,
       required String label,
       IconData icon = AlgIcons.error,
     }) => NowTexts(
+      caseLabel: caseLabel,
       title: title,
       text: text,
       action: label,
@@ -60,12 +60,12 @@ class NowTexts {
         return build(
           title: locale.casesNowOverdueTitle,
           text: due == null
-              ? locale.casesNowOverdueTextNoDate(subject)
-              : locale.casesNowOverdueText(subject, date(due)),
+              ? locale.casesNowOverdueTextNoDate
+              : locale.casesNowOverdueText(date(due)),
           label: locale.casesActionComplaint,
         );
       case CaseStateKind.appeal:
-        final (title, text) = _appeal(locale, item.state, subject, due, date);
+        final (title, text) = _appeal(locale, item.state, due, date);
 
         return build(
           title: title,
@@ -78,7 +78,7 @@ class NowTexts {
       case CaseStateKind.stop:
         return build(
           title: locale.casesNowLawyerTitle,
-          text: locale.casesNowLawyerText(subject),
+          text: locale.casesNowLawyerText,
           label: locale.casesActionStop,
           icon: AlgIcons.gavel,
         );
@@ -90,10 +90,7 @@ class NowTexts {
           title: count > 0
               ? locale.casesNowMissingTitle(count)
               : locale.casesNowMissingTitleNoCount,
-          text: ready > 0
-              ? '${locale.casesNowSubject(subject)} '
-                    '${locale.casesNowMissingReady(ready)}'
-              : locale.casesNowSubject(subject),
+          text: ready > 0 ? locale.casesNowMissingReady(ready) : null,
           label: locale.casesActionFillIn,
         );
       case CaseStateKind.ready:
@@ -103,14 +100,13 @@ class NowTexts {
           title: count > 0
               ? locale.casesNowSubmitTitle(count)
               : locale.casesNowReadyTitleNoCount,
-          text: locale.casesNowSubmitText(subject),
+          text: locale.casesNowSubmitText,
           label: locale.casesActionDownload,
         );
       case CaseStateKind.planStale:
         return build(
           title: locale.casesNowUpdateTitle,
           text: locale.casesNowUpdateText(
-            subject,
             date(CaseCardMapper.factsChangedAt(summary)),
           ),
           label: locale.casesActionUpdatePlan,
@@ -123,47 +119,47 @@ class NowTexts {
           CaseStateKind.draft:
         assert(false, 'В «Сейчас» только уровни 1–6 — NowPicker');
 
-        return build(
-          title: short,
-          text: subject,
-          label: locale.casesHubOpenPlan,
-        );
+        return build(title: short, text: null, label: locale.casesHubOpenPlan);
     }
   }
 
   /// Заголовок и текст выхода — по [CaseState.appealVariant], тому же
-  /// правилу, что подпись карточки (Д-96, Д-97).
+  /// правилу, что подпись карточки (Д-96, Д-97). Срок жалобы — в заголовке,
+  /// у истёкшего — в пояснении (AG-0045 SPEC §3).
   static (String, String) _appeal(
     AppLocalizations locale,
     CaseState state,
-    String subject,
     DateTime? due,
     String Function(DateTime) date,
   ) => switch ((state.appealVariant, due)) {
     (AppealVariant.expired, final value?) => (
-      locale.casesNowExpiredTitle(date(value)),
-      locale.casesNowExpiredText(subject),
+      locale.casesNowExpiredTitle,
+      locale.casesNowExpiredText(date(value)),
     ),
     (AppealVariant.formalReply, _) => (
       locale.casesNowFormalReplyTitle,
-      locale.casesNowFormalReplyText(subject),
+      locale.casesNowFormalReplyText,
     ),
     (AppealVariant.ruling, final value?) => (
       locale.casesNowRulingTitle(date(value)),
-      locale.casesNowRulingText(subject),
+      locale.casesNowRulingText,
     ),
     (AppealVariant.refusal, final value?) => (
       locale.casesNowRefusalTitle(date(value)),
-      locale.casesNowRefusalText(subject),
+      locale.casesNowRefusalText,
     ),
-    _ => (
-      locale.casesNowNoDeadlineTitle,
-      locale.casesNowNoDeadlineText(subject),
-    ),
+    _ => (locale.casesNowNoDeadlineTitle, locale.casesNowNoDeadlineText),
   };
 
+  /// Строка дела «{дело} · {должник}»: своё название `custom_title`, если
+  /// есть; должника нет — только название (AG-0045 SPEC §2 п. 1).
+  final String caseLabel;
+
   final String title;
-  final String text;
+
+  /// Пояснение; `null` — «Нужны данные» без готовых документов.
+  final String? text;
+
   final String action;
 
   /// Подпись карточки шита «Ещё N дел» — главная строка без должника (П-5).

@@ -537,6 +537,7 @@ class _Now extends StatelessWidget {
     return NowCard(
       tone: texts.tone,
       icon: texts.icon,
+      caseLabel: texts.caseLabel,
       title: texts.title,
       text: texts.text,
       action: AppButton(

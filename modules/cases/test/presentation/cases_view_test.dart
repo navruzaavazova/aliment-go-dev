@@ -198,7 +198,11 @@ void main() {
   );
 
   Future<CaseCard> cardOf(WidgetTester tester, String title) async {
-    final text = find.text(title);
+    // Название дела есть и в строке дела «Сейчас» (D78) — ищем в карточке.
+    final text = find.descendant(
+      of: find.byType(CaseCard),
+      matching: find.text(title),
+    );
     await tester.scrollUntilVisible(
       text,
       200,
@@ -365,7 +369,7 @@ void main() {
 
     expect(
       tester.widget<NowCard>(find.byType(NowCard)).title,
-      'Пришла отписка',
+      'Подайте жалобу начальнику ОСП',
     );
     expect(
       (await cardOf(tester, 'Дело a')).subtitle,
@@ -489,7 +493,7 @@ void main() {
     expect((await cardOf(tester, 'Дело b')).eyebrow, isNull);
   });
 
-  group('«Сейчас» по уровням (SPEC §5)', () {
+  group('«Сейчас» по уровням (AG-0045 SPEC §3–4)', () {
     Future<NowCard> pumpNow(WidgetTester tester, CaseSummary value) async {
       whenOverview(overview([value]));
       await harness.pumpCases(tester);
@@ -497,13 +501,26 @@ void main() {
       return tester.widget<NowCard>(find.byType(NowCard));
     }
 
+    const label = 'Дело a · Иванов П. А.';
     final cases =
-        <String, (CaseSummary, String, String, NowCardTone, IconData)>{
+        <String, (CaseSummary, String, String, String?, NowCardTone, IconData)>{
           'overdue': (
             summary('a', action: overdue(), digest: digest()),
-            'Пристав не ответил в срок',
-            'Дело a · Иванов П. А. Срок вышел 30 сентября — можно жаловаться '
-                'начальнику ОСП.',
+            label,
+            'Подайте жалобу начальнику ОСП',
+            'Пристав не ответил в срок — срок вышел 30 сентября.',
+            NowCardTone.urgent,
+            AlgIcons.error,
+          ),
+          'overdue без срока': (
+            summary(
+              'a',
+              action: const NextAction(kind: NextActionKind.responseOverdue),
+              digest: digest(),
+            ),
+            label,
+            'Подайте жалобу начальнику ОСП',
+            'Пристав не ответил в срок.',
             NowCardTone.urgent,
             AlgIcons.error,
           ),
@@ -513,9 +530,10 @@ void main() {
               action: appeal(dueAt: DateTime(2026, 10, 22)),
               digest: digest(),
             ),
-            'Пришёл отказ — жалобу до 22 октября',
-            'Дело a · Иванов П. А. Жалоба на отказ — в течение 10 рабочих '
-                'дней. Документ добавлен в план.',
+            label,
+            'Подайте жалобу на отказ до 22 октября',
+            'Пришёл отказ. Жалоба на отказ — в течение 10 рабочих дней. '
+                'Документ добавлен в план.',
             NowCardTone.urgent,
             AlgIcons.markEmailUnread,
           ),
@@ -528,8 +546,9 @@ void main() {
               ),
               digest: digest(),
             ),
-            'Пришло определение — жалобу в суд до 25 октября',
-            'Дело a · Иванов П. А. Срок в сутках, выходные считаются. '
+            label,
+            'Подайте жалобу в суд до 25 октября',
+            'Пришло определение. Срок в сутках, выходные считаются. '
                 'Документ добавлен в план.',
             NowCardTone.urgent,
             AlgIcons.markEmailUnread,
@@ -540,16 +559,17 @@ void main() {
               action: appeal(reason: ExitReason.notice, inPlan: false),
               digest: digest(),
             ),
-            'Пришла отписка',
-            'Дело a · Иванов П. А. Отписка — основание для жалобы начальнику '
-                'ОСП.',
+            label,
+            'Подайте жалобу начальнику ОСП',
+            'Пришла отписка — это основание для жалобы.',
             NowCardTone.urgent,
             AlgIcons.markEmailUnread,
           ),
           '157 УК': (
             summary('a', action: appeal(), digest: digest()),
-            'Пришёл отказ',
-            'Дело a · Иванов П. А. Обжаловать можно в любое время — прокурору '
+            label,
+            'Обжалуйте отказ',
+            'Пришёл отказ. Обжаловать можно в любое время — прокурору '
                 'или в суд. Документ добавлен в план.',
             NowCardTone.urgent,
             AlgIcons.markEmailUnread,
@@ -560,17 +580,19 @@ void main() {
               action: appeal(dueAt: DateTime(2026, 10, 10)),
               digest: digest(),
             ),
-            'Срок жалобы истёк 10 октября',
-            'Дело a · Иванов П. А. Жалобу всё ещё можно подать — вместе '
-                'с просьбой восстановить срок. Документ добавлен в план.',
+            label,
+            'Подайте жалобу и попросите восстановить срок',
+            'Срок жалобы истёк 10 октября. Жалобу всё ещё можно подать — '
+                'вместе с просьбой восстановить срок. Документ добавлен '
+                'в план.',
             NowCardTone.urgent,
             AlgIcons.markEmailUnread,
           ),
           'stop': (
             summary('a', kind: NextActionKind.stop, digest: digest()),
-            'Дальше — с юристом',
-            'Дело a · Иванов П. А. Ситуация выходит за рамки плана. Покажем, '
-                'к кому обратиться.',
+            label,
+            'Обратитесь к юристу',
+            'Ситуация выходит за рамки плана. Покажем, к кому обратиться.',
             NowCardTone.urgent,
             AlgIcons.gavel,
           ),
@@ -583,12 +605,13 @@ void main() {
               ),
               digest: digest(readyToSubmit: 2),
             ),
+            label,
             'Дозаполните 3 документа',
-            'Дело a · Иванов П. А. 2 документа уже готовы.',
+            '2 документа уже готовы.',
             NowCardTone.regular,
             AlgIcons.error,
           ),
-          'нужны данные, готовых нет': (
+          'нужны данные, готовых нет, без должника': (
             summary(
               'a',
               action: const NextAction(
@@ -597,8 +620,9 @@ void main() {
               ),
               digest: digest(debtor: null),
             ),
+            'Дело a',
             'Дозаполните 1 документ',
-            'Дело a.',
+            null,
             NowCardTone.regular,
             AlgIcons.error,
           ),
@@ -611,9 +635,9 @@ void main() {
               ),
               digest: digest(),
             ),
+            label,
             'Подайте 5 готовых документов',
-            'Дело a · Иванов П. А. Скачайте, подайте и отметьте дату — с неё '
-                'начнём считать срок.',
+            'Скачайте, подайте и отметьте дату — с неё начнём считать срок.',
             NowCardTone.regular,
             AlgIcons.error,
           ),
@@ -623,25 +647,72 @@ void main() {
               kind: NextActionKind.planStale,
               digest: digest(factsUpdatedAt: DateTime(2026, 9, 18, 12)),
             ),
+            label,
             'Обновите план',
-            'Дело a · Иванов П. А. Факты изменились 18 сентября — план собран '
-                'до этого. Пересобрать займёт около 20 секунд.',
+            'Факты изменились 18 сентября — план собран до этого. '
+                'Пересобрать займёт около 20 секунд.',
             NowCardTone.regular,
             AlgIcons.error,
           ),
+          'своё название': (
+            summary(
+              'a',
+              kind: NextActionKind.stop,
+              customTitle: 'Алименты на Машу',
+              digest: digest(),
+            ),
+            'Алименты на Машу · Иванов П. А.',
+            'Обратитесь к юристу',
+            'Ситуация выходит за рамки плана. Покажем, к кому обратиться.',
+            NowCardTone.urgent,
+            AlgIcons.gavel,
+          ),
         };
 
-    for (final MapEntry(:key, value: (value, title, text, tone, icon))
+    for (final MapEntry(
+          :key,
+          value: (value, caseLabel, title, text, tone, icon),
+        )
         in cases.entries) {
       testWidgets(key, (tester) async {
         final card = await pumpNow(tester, value);
 
+        expect(card.caseLabel, caseLabel);
         expect(card.title, title);
         expect(card.text, text);
         expect(card.tone, tone);
         if (tone == NowCardTone.urgent) expect(card.icon, icon);
+        // Дело — только строкой сверху, не в пояснении (SPEC §7).
+        expect(card.text ?? '', isNot(contains('Дело a')));
       });
     }
+  });
+
+  testWidgets('«Сейчас» без долгого нажатия; дело есть в «Дела · N»', (
+    tester,
+  ) async {
+    whenOverview(
+      overview([
+        summary('a', kind: NextActionKind.stop, digest: digest()),
+        summary('b'),
+      ]),
+    );
+
+    await harness.pumpCases(tester);
+
+    expect(find.text('ДЕЛА · 2'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<CaseCard>(find.byType(CaseCard))
+          .map((card) => card.title),
+      contains('Дело a'),
+    );
+
+    await tester.longPress(find.text('Обратитесь к юристу'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ActionMenuSheet<CaseAction>), findsNothing);
+    expect(harness.router.calls, isEmpty);
   });
 
   testWidgets('«Сейчас»: нужны данные — кнопка ведёт на S8', (tester) async {
@@ -693,7 +764,7 @@ void main() {
     );
     expect(
       tester.widget<NowCard>(find.byType(NowCard)).title,
-      'Пристав не ответил в срок',
+      'Подайте жалобу начальнику ОСП',
     );
 
     await tapText(tester, 'Ещё 1 дело требует действия');
