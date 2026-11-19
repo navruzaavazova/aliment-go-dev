@@ -6,7 +6,7 @@ import 'package:reference/data/dto/question_bank_response.dart';
 import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/domain/entities/question.dart';
 
-/// Банк `question_bank/v3.json` (AG-0043, D75) — его отдаёт Mockoon:
+/// Банк `question_bank/v3.json` (AG-0043, D75) — история, Mockoon отдаёт v4:
 /// блоки, `show_if`, виды раскрытия (AG-0037) и вопросы `on_reply`.
 void main() {
   final json = jsonDecode(
