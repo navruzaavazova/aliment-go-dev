@@ -24,9 +24,8 @@ class FakeCaseHistoryRouter implements CaseHistoryRouter {
   void openPlanVersion(
     BuildContext context, {
     required int version,
-    int? currentVersion,
     String? currentTurnId,
-  }) => calls.add('version:$version:$currentVersion:$currentTurnId');
+  }) => calls.add('version:$version:$currentTurnId');
 
   @override
   void openCurrentPlan(BuildContext context, {required String turnId}) =>

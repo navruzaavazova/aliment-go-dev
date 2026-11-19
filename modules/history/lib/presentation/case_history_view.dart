@@ -12,7 +12,8 @@ import 'package:ui_kit/ui_kit.dart';
 /// S10 · Вся история (SPEC AG-0033 §2): шапка «История» · название дела,
 /// лента по дням, новые сверху. Загрузка — спиннер; нет сети, `5xx` —
 /// «Повторить»; `404` — «Дело не найдено». В черновике под лентой —
-/// подпись (SPEC §4). Только чтение.
+/// подпись (SPEC AG-0046 §3). Ходов разбора в ленте нет (D79). Только
+/// чтение.
 class CaseHistoryView extends StatefulWidget {
   const CaseHistoryView({required this.router, super.key});
 
@@ -30,13 +31,11 @@ class _CaseHistoryViewState extends State<CaseHistoryView>
     switch (command) {
       case CaseHistoryOpenPlanVersionCommand(
         :final version,
-        :final currentVersion,
         :final currentTurnId,
       ):
         router.openPlanVersion(
           context,
           version: version,
-          currentVersion: currentVersion,
           currentTurnId: currentTurnId,
         );
       case CaseHistoryOpenCurrentPlanCommand(:final turnId):

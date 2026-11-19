@@ -7,10 +7,9 @@ import 'package:reference/reference.dart';
 
 /// DI S10. Скоуп — экрана.
 ///
-/// Своих данных у модуля нет: журнал — `case_data` (D46), банк вопросов
-/// и каталог — `reference`. Из корневого скоупа — `CaseHistoryRepository`,
-/// `QuestionBankRepository`, `CatalogRepository`. Банк держит use case —
-/// свой у каждого блока.
+/// Своих данных у модуля нет: журнал — `case_data` (D46), каталог —
+/// `reference`. Из корневого скоупа — `CaseHistoryRepository`
+/// и `CatalogRepository`.
 class CaseHistoryDiModule extends BaseDiModule {
   const CaseHistoryDiModule();
 
@@ -22,7 +21,6 @@ class CaseHistoryDiModule extends BaseDiModule {
       ..registerFactory(
         () => LoadCaseHistoryUseCase(
           historyRepository: getIt<CaseHistoryRepository>(),
-          questionBankRepository: getIt<QuestionBankRepository>(),
           catalogRepository: getIt<CatalogRepository>(),
         ),
       )

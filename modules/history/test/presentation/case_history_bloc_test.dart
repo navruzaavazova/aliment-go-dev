@@ -55,13 +55,13 @@ void main() {
   }
 
   group('загрузка', () {
-    test('первая страница — лента с курсором и справочниками', () async {
+    test('первая страница — лента с курсором и каталогом', () async {
       final bloc = await loaded();
 
       expect(bloc.state.phase, CaseHistoryPhase.list);
       expect(bloc.state.items, HistoryFixture.firstPage);
       expect(bloc.state.hasMore, isTrue);
-      expect(bloc.state.bank, HistoryFixture.bank);
+      expect(bloc.state.catalog, HistoryFixture.catalog);
       expect(bloc.state.isDraft, isFalse);
       await bloc.close();
     });
@@ -206,19 +206,6 @@ void main() {
   });
 
   group('действия', () {
-    test('ход раскрывается и сворачивается', () async {
-      final bloc = await loaded();
-
-      bloc.add(const CaseHistoryTurnToggled('ev-turn-2'));
-      await pumpEventQueue();
-      expect(bloc.state.expanded, {'ev-turn-2'});
-
-      bloc.add(const CaseHistoryTurnToggled('ev-turn-2'));
-      await pumpEventQueue();
-      expect(bloc.state.expanded, isEmpty);
-      await bloc.close();
-    });
-
     test('текущая версия — S8 по её ходу', () async {
       final bloc = await loaded();
       final commands = record(bloc);
@@ -233,7 +220,7 @@ void main() {
       await bloc.close();
     });
 
-    test('прежняя версия — S8 в архиве с номером и ходом текущей', () async {
+    test('прежняя версия — S8 в архиве с ходом текущей', () async {
       final bloc = await loaded();
       final commands = record(bloc);
 
@@ -242,8 +229,37 @@ void main() {
 
       final command = commands.single as CaseHistoryOpenPlanVersionCommand;
       expect(command.version, 1);
-      expect(command.currentVersion, 2);
       expect(command.currentTurnId, 'mock-ready-v2');
+      await bloc.close();
+    });
+
+    test('текущей версии нет в журнале — S8 в архиве без хода', () async {
+      when(() => load(any())).thenAnswer(
+        (_) async => Result.success(
+          HistoryFixture.chunk([
+            HistoryPlanVersion(
+              id: 'ev-plan-1',
+              at: HistoryFixture.today,
+              version: 1,
+              turnId: 'mock-ready',
+              stepsCount: 5,
+              documentsCount: 8,
+              isCurrent: false,
+            ),
+            HistoryFixture.created,
+          ]),
+        ),
+      );
+      final bloc = build()..add(const CaseHistoryRequested());
+      await pumpEventQueue();
+      final commands = record(bloc);
+
+      bloc.add(const CaseHistoryPlanTapped('ev-plan-1'));
+      await pumpEventQueue();
+
+      final command = commands.single as CaseHistoryOpenPlanVersionCommand;
+      expect(command.version, 1);
+      expect(command.currentTurnId, isNull);
       await bloc.close();
     });
 

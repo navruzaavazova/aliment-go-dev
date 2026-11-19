@@ -9,23 +9,18 @@ import '../support/history_fixture.dart';
 
 class _MockHistory extends Mock implements CaseHistoryRepository {}
 
-class _MockBank extends Mock implements QuestionBankRepository {}
-
 class _MockCatalog extends Mock implements CatalogRepository {}
 
 void main() {
   late _MockHistory history;
-  late _MockBank bank;
   late _MockCatalog catalog;
   late LoadCaseHistoryUseCase useCase;
 
   setUp(() {
     history = _MockHistory();
-    bank = _MockBank();
     catalog = _MockCatalog();
     useCase = LoadCaseHistoryUseCase(
       historyRepository: history,
-      questionBankRepository: bank,
       catalogRepository: catalog,
     );
     when(
@@ -37,12 +32,11 @@ void main() {
       (_) async =>
           CaseHistoryPage(items: HistoryFixture.firstPage, nextCursor: 'page2'),
     );
-    when(() => bank.get()).thenAnswer((_) async => HistoryFixture.bank);
     when(() => catalog.get(ensureIds: any(named: 'ensureIds')))
         .thenAnswer((_) async => HistoryFixture.catalog);
   });
 
-  test('страница, банк и каталог с документами ответов', () async {
+  test('страница и каталог с документами ответов', () async {
     final result = await useCase(
       const LoadCaseHistoryParams(caseId: HistoryFixture.caseId),
     );
@@ -52,13 +46,12 @@ void main() {
       onFailure: (failure) => fail('$failure'),
     );
     expect(chunk.page.nextCursor, 'page2');
-    expect(chunk.bank, HistoryFixture.bank);
+    expect(chunk.catalog, HistoryFixture.catalog);
     verify(() => catalog.get(ensureIds: {'pet_arrest_accounts_property'}))
         .called(1);
   });
 
-  test('банк — один раз на экран, курсор — в запрос', () async {
-    await useCase(const LoadCaseHistoryParams(caseId: HistoryFixture.caseId));
+  test('курсор — в запрос', () async {
     await useCase(
       const LoadCaseHistoryParams(
         caseId: HistoryFixture.caseId,
@@ -66,7 +59,6 @@ void main() {
       ),
     );
 
-    verify(() => bank.get()).called(1);
     verify(
       () => history.getHistory(caseId: HistoryFixture.caseId, cursor: 'page2'),
     ).called(1);
@@ -90,8 +82,9 @@ void main() {
     );
   });
 
-  test('банк не загрузился — ошибка страницы', () async {
-    when(() => bank.get()).thenThrow(const NoConnectionFailure());
+  test('каталог не загрузился — ошибка страницы', () async {
+    when(() => catalog.get(ensureIds: any(named: 'ensureIds')))
+        .thenThrow(const NoConnectionFailure());
 
     final result = await useCase(
       const LoadCaseHistoryParams(caseId: HistoryFixture.caseId),

@@ -1,18 +1,37 @@
 import 'package:case_data/case_data.dart';
 import 'package:equatable/equatable.dart';
 
-/// Лента S10 по дням (SPEC AG-0033 §2): дни — новые сверху, внутри дня —
-/// по времени, новые сверху. День — по местному времени устройства.
+/// Лента S10 по дням (SPEC AG-0046 §1–2, D79): дни — новые сверху, внутри
+/// дня — по времени, новые сверху. День — по местному времени устройства.
+///
+/// - Ходов разбора в ленте нет: они остаются в данных — на них опирается
+///   [isDraft], — но в дни не попадают. День из одних ходов исчезает.
+/// - Подачи дня — одно событие: сумма `count`, все каналы; `id` и `at` —
+///   самой поздней подачи дня. Склейка — здесь, а не на бэкенде: день —
+///   местный, как у капса дня.
 abstract final class HistoryTimeline {
   static List<HistoryDay> days(List<CaseHistoryItem> items) {
-    final sorted = [...items]..sort((a, b) => b.at.compareTo(a.at));
+    final sorted = [
+      for (final item in items)
+        if (item is! HistoryTurn) item,
+    ]..sort((a, b) => b.at.compareTo(a.at));
     // Порядок вставки — порядок дней: события уже новые сверху.
     final byDay = <DateTime, List<CaseHistoryItem>>{};
     for (final item in sorted) {
       final local = item.at.toLocal();
-      byDay
-          .putIfAbsent(DateTime(local.year, local.month, local.day), () => [])
-          .add(item);
+      final dayItems = byDay.putIfAbsent(
+        DateTime(local.year, local.month, local.day),
+        () => [],
+      );
+      // Первая подача дня — самая поздняя: её место, `id` и `at`.
+      final latest = item is HistorySubmission
+          ? dayItems.whereType<HistorySubmission>().firstOrNull
+          : null;
+      if (item is HistorySubmission && latest != null) {
+        dayItems[dayItems.indexOf(latest)] = _merge(latest, item);
+      } else {
+        dayItems.add(item);
+      }
     }
 
     return List.unmodifiable([
@@ -21,9 +40,19 @@ abstract final class HistoryTimeline {
     ]);
   }
 
-  /// Текущая версия плана — для баннера S8 в архиве («сейчас действует
-  /// версия M») и «К текущему плану». `null` — плана нет или его событие
-  /// ещё не загружено.
+  static HistorySubmission _merge(
+    HistorySubmission latest,
+    HistorySubmission other,
+  ) => HistorySubmission(
+    id: latest.id,
+    at: latest.at,
+    count: latest.count + other.count,
+    channels: Set.unmodifiable({...latest.channels, ...other.channels}),
+  );
+
+  /// Текущая версия плана — открыта ли из S8 в архиве «Открыть» и «К
+  /// текущему плану», ход для выходов «в плане» в «Моих подачах». `null` —
+  /// плана нет или его событие ещё не загружено.
   static HistoryPlanVersion? currentPlan(List<CaseHistoryItem> items) {
     for (final item in items) {
       if (item is HistoryPlanVersion && item.isCurrent) return item;
@@ -32,8 +61,9 @@ abstract final class HistoryTimeline {
     return null;
   }
 
-  /// Ходов разбора в деле не было — подпись черновика под лентой (SPEC §4).
-  /// Пока не загружены все страницы — не известно.
+  /// Ходов разбора в деле не было — подпись черновика под лентой (SPEC
+  /// AG-0046 §3). Ходы в ленте не видны, но здесь считаются: дело со `stop`
+  /// без плана — не черновик. Пока не загружены все страницы — не известно.
   static bool isDraft(List<CaseHistoryItem> items, {required bool hasMore}) =>
       !hasMore && !items.any((item) => item is HistoryTurn);
 }

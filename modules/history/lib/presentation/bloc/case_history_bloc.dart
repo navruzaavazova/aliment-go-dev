@@ -11,16 +11,16 @@ part 'case_history_command.dart';
 part 'case_history_event.dart';
 part 'case_history_state.dart';
 
-/// S10 · Вся история (SPEC AG-0033 §2, D72). Только чтение.
+/// S10 · Вся история (SPEC AG-0033 §2, D72; вид — SPEC AG-0046, D79).
+/// Только чтение.
 ///
-/// - Первая страница — [LoadCaseHistoryUseCase] с банком вопросов
-///   и каталогом. Нет сети, `5xx` — ошибка с «Повторить», `404` — «Дело
-///   не найдено». Кэша нет (followups §26).
+/// - Первая страница — [LoadCaseHistoryUseCase] с каталогом. Нет сети,
+///   `5xx` — ошибка с «Повторить», `404` — «Дело не найдено». Кэша нет
+///   (followups §26).
 /// - Следующая — когда конец ленты на экране; не догрузилась — «Повторить»
 ///   в конце, показанное остаётся.
-/// - Ход раскрывается на месте; версия плана — S8 (текущая) или S8 в архиве
-///   с номером текущей; подача и ответ — «Мои подачи». «Дело создано» —
-///   без перехода.
+/// - Версия плана — S8 (текущая) или S8 в архиве; подачи и ответ — «Мои
+///   подачи». «Дело создано» — без перехода. Ходов в ленте нет.
 class CaseHistoryBloc extends BaseBloc<CaseHistoryEvent, CaseHistoryState>
     with UiCommands<CaseHistoryCommand> {
   CaseHistoryBloc({required CaseHistoryTarget target, required this._load})
@@ -34,10 +34,6 @@ class CaseHistoryBloc extends BaseBloc<CaseHistoryEvent, CaseHistoryState>
 
   void _onEvent(CaseHistoryEvent event, Emitter<CaseHistoryState> emit) {
     switch (event) {
-      case CaseHistoryTurnToggled(:final eventId):
-        final expanded = {...state.expanded};
-        if (!expanded.remove(eventId)) expanded.add(eventId);
-        emit(state.copyWith(expanded: expanded));
       case CaseHistoryPlanTapped(:final eventId):
         _openPlan(eventId);
       case CaseHistorySubmissionsTapped():
@@ -70,12 +66,10 @@ class CaseHistoryBloc extends BaseBloc<CaseHistoryEvent, CaseHistoryState>
       return;
     }
 
-    final current = state.currentPlan;
     addUiCommand(
       CaseHistoryOpenPlanVersionCommand(
         version: plan.version,
-        currentVersion: current?.version,
-        currentTurnId: current?.turnId,
+        currentTurnId: state.currentPlan?.turnId,
       ),
     );
   }
@@ -96,10 +90,8 @@ class CaseHistoryBloc extends BaseBloc<CaseHistoryEvent, CaseHistoryState>
           target: state.target,
           phase: CaseHistoryPhase.list,
           items: chunk.page.items,
-          bank: chunk.bank,
           catalog: chunk.catalog,
           nextCursor: chunk.page.nextCursor,
-          expanded: state.expanded,
         ),
       ),
       onFailure: (failure) {

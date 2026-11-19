@@ -3,8 +3,9 @@ import 'package:case_data/case_data.dart';
 import 'package:history/domain/usecases/load_case_history_use_case.dart';
 import 'package:reference/reference.dart';
 
-/// Журнал дела как в моке Mockoon (`GET …/events`, AG-0033): все пять
-/// видов событий, раскрываемые ходы, текущая и прежняя версии плана.
+/// Журнал дела как в моке Mockoon (`GET …/events`, AG-0033, AG-0046): все
+/// пять видов событий, ходы (в ленте их нет, D79), текущая и прежняя версии
+/// плана, подачи дня двумя каналами.
 abstract final class HistoryFixture {
   static const caseId = 'case-1';
   static const caseTitle = 'Иванов И. И.';
@@ -12,69 +13,26 @@ abstract final class HistoryFixture {
   /// Дни — от «сегодня» теста, чтобы подписи дат не зависели от года.
   static final DateTime today = DateTime(2026, 10, 30, 12);
 
-  static final QuestionBank bank = QuestionBank(
-    version: 'mock-3',
-    questions: const [
-      Question(
-        id: 'q5_1',
-        block: 'debtor',
-        text: 'Чем занимается должник?',
-        type: QuestionType.single,
-        options: [
-          QuestionOption(value: 'official', label: 'Работает официально'),
-          QuestionOption(value: 'unemployed', label: 'Не работает'),
-        ],
-        field: 'debtor_profile.employment',
-      ),
-      Question(
-        id: 'q5_6',
-        block: 'debtor',
-        text: 'Ездит ли должник на автомобиле?',
-        type: QuestionType.single,
-        options: [
-          QuestionOption(value: 'yes', label: 'Да'),
-          QuestionOption(value: 'no', label: 'Нет'),
-          QuestionOption(value: 'unknown', label: 'Не знаю'),
-        ],
-        field: 'debtor_profile.drives_car',
-      ),
-      Question(
-        id: 'q5_7',
-        block: 'debtor',
-        text: 'Работодатель — название, адрес',
-        type: QuestionType.fields,
-        options: [],
-        field: 'debtor.employer',
-        fields: [QuestionField(key: 'name', label: 'Название', required: true)],
-      ),
-      Question(
-        id: 'q7_2',
-        block: 'bailiff',
-        text: 'Что мешает взысканию?',
-        type: QuestionType.multi,
-        options: [
-          QuestionOption(value: 'inaction', label: 'Пристав бездействует'),
-          QuestionOption(
-            value: 'no_response',
-            label: 'Пристав не отвечает на обращения',
-          ),
-          QuestionOption(
-            value: 'none',
-            label: 'Ничего из этого',
-            exclusive: true,
-          ),
-        ],
-        field: 'bailiff_work.problems',
-      ),
-    ],
-  );
-
   static final Catalog catalog = Catalog(
     version: 'v1',
     items: const [
       CatalogItem(
         id: 'pet_arrest_accounts_property',
         title: 'Арест счетов и имущества',
+        hasTemplate: true,
+      ),
+      CatalogItem(
+        id: 'pet_admin_liability',
+        title:
+            'Заявление о привлечении к административной ответственности '
+            '(ст. 5.35.1 КоАП)',
+        hasTemplate: true,
+      ),
+      CatalogItem(
+        id: 'pet_debt_recalc_region',
+        title:
+            'Ходатайство о перерасчёте задолженности в связи со сменой '
+            'региона проживания',
         hasTemplate: true,
       ),
     ],
@@ -105,7 +63,7 @@ abstract final class HistoryFixture {
   );
 
   /// Первая страница: ход 3 упал по таймауту, ответ пристава, версия 2
-  /// (текущая), ход 2 с уточнениями, подача, версия 1.
+  /// (текущая), ход 2 с уточнениями, подачи дня лично и почтой, версия 1.
   static final List<CaseHistoryItem> firstPage = [
     HistoryTurn(
       id: 'ev-turn-3',
@@ -168,7 +126,13 @@ abstract final class HistoryFixture {
       id: 'ev-submission',
       at: today.subtract(const Duration(days: 16, hours: 2)),
       count: 5,
-      channel: SubmissionChannel.inPerson,
+      channels: const {SubmissionChannel.inPerson},
+    ),
+    HistorySubmission(
+      id: 'ev-submission-post',
+      at: today.subtract(const Duration(days: 16, hours: 3)),
+      count: 2,
+      channels: const {SubmissionChannel.post},
     ),
     HistoryPlanVersion(
       id: 'ev-plan-1',
@@ -215,12 +179,67 @@ abstract final class HistoryFixture {
     at: today.subtract(const Duration(days: 20, hours: 3)),
   );
 
+  /// Кадр `#d3` «длинные значения» (SPEC AG-0046 §2): все виды ответа
+  /// пристава с длинными названиями документов, одна подача за день, ход
+  /// под версией 1.
+  static final List<CaseHistoryItem> responsesPage = [
+    for (final (int index, SubmissionResponse kind, String templateId)
+        in <(int, SubmissionResponse, String)>[
+          (0, SubmissionResponse.refusal, 'pet_admin_liability'),
+          (1, SubmissionResponse.formalReply, 'pet_debt_recalc_region'),
+          (2, SubmissionResponse.certificate, 'pet_arrest_accounts_property'),
+          (3, SubmissionResponse.notice, 'pet_admin_liability'),
+          (4, SubmissionResponse.fulfilled, 'pet_debt_recalc_region'),
+          (5, SubmissionResponse.unknown, 'pet_unknown'),
+        ])
+      HistoryResponse(
+        id: 'ev-response-$index',
+        at: today.subtract(Duration(minutes: index)),
+        submissionId: 'sub-$index',
+        templateId: templateId,
+        response: kind,
+        appealDueAt:
+            kind == SubmissionResponse.refusal ||
+                kind == SubmissionResponse.formalReply
+            ? DateTime(2026, 11, 20)
+            : null,
+      ),
+    HistorySubmission(
+      id: 'ev-submission-one',
+      at: today.subtract(const Duration(days: 1)),
+      count: 1,
+      channels: const {SubmissionChannel.post},
+    ),
+    // Ход в ленту не попадает, но дело с ним — не черновик.
+    HistoryTurn(
+      id: 'ev-turn-one',
+      at: today.subtract(const Duration(days: 2, minutes: 1)),
+      digest: digest(
+        turnId: 'mock-ready',
+        index: 1,
+        status: TurnStatus.ready,
+        isFirst: true,
+        planVersion: 1,
+      ),
+      clarifications: const [],
+    ),
+    HistoryPlanVersion(
+      id: 'ev-plan-one',
+      at: today.subtract(const Duration(days: 2)),
+      version: 1,
+      turnId: 'mock-ready',
+      stepsCount: 10,
+      documentsCount: 14,
+      isCurrent: true,
+    ),
+    created,
+  ];
+
   static CaseHistoryChunk chunk(
     List<CaseHistoryItem> items, {
     String? nextCursor,
   }) => CaseHistoryChunk(
     page: CaseHistoryPage(items: items, nextCursor: nextCursor),
-    bank: bank,
     catalog: catalog,
   );
 }

@@ -14,16 +14,6 @@ final class CaseHistoryMoreRequested extends CaseHistoryEvent {
   const CaseHistoryMoreRequested();
 }
 
-/// Ход раскрыт или свёрнут на месте.
-final class CaseHistoryTurnToggled extends CaseHistoryEvent {
-  const CaseHistoryTurnToggled(this.eventId);
-
-  final String eventId;
-
-  @override
-  List<Object?> get props => [eventId];
-}
-
 /// Версия плана: текущая — S8, прежняя — S8 в архиве.
 final class CaseHistoryPlanTapped extends CaseHistoryEvent {
   const CaseHistoryPlanTapped(this.eventId);
@@ -34,7 +24,7 @@ final class CaseHistoryPlanTapped extends CaseHistoryEvent {
   List<Object?> get props => [eventId];
 }
 
-/// Подача или ответ пристава — «Мои подачи».
+/// Подачи дня или ответ пристава — «Мои подачи».
 final class CaseHistorySubmissionsTapped extends CaseHistoryEvent {
   const CaseHistorySubmissionsTapped();
 }
