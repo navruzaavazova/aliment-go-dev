@@ -95,13 +95,11 @@ abstract final class PlanGrouping {
 
       return _group(
         groupSteps,
-        item: (step, number, submitHints) => _item(
-          step,
-          context,
+        item: (step, number, submitHints) => _item(step, context, (
           number: number,
           submitHints: submitHints,
           waitExpired: waitExpired,
-        ),
+        )),
         catalog: catalog,
         // S8-wait — подавать нечего, подсказок нет (SPEC AG-0044 §6).
         withHints: documentCount > 0,
@@ -355,15 +353,10 @@ abstract final class PlanGrouping {
       step.documents.isNotEmpty ||
       step.alternatives.any((alternative) => alternative.documents.isNotEmpty);
 
-  static PlanStepItem _item(
-    PlanStep step,
-    _Context context, {
-    required int number,
-    required List<PlanSubmitHint> submitHints,
-    required bool waitExpired,
-  }) {
+  static PlanStepItem _item(PlanStep step, _Context context, _Place place) {
     final (:plan, :facts, :catalog, :resolver, :today, :isArchive, :bank) =
         context;
+    final (:number, :submitHints, :waitExpired) = place;
     final deadline = step.deadline;
     final resolved = deadline == null || isArchive
         ? null
@@ -582,4 +575,12 @@ typedef _Context = ({
   DateTime today,
   bool isArchive,
   QuestionBank? bank,
+});
+
+/// Место шага в группе: номер на экране, подсказки о подаче над ним
+/// и истёк ли в группе срок ожидания (D77).
+typedef _Place = ({
+  int number,
+  List<PlanSubmitHint> submitHints,
+  bool waitExpired,
 });
