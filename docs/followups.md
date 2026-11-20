@@ -740,7 +740,13 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 - **Тексты каталога.** У части документов планов `blk-*` нет текста клиента для «Зачем» и «Когда подавать» —
   поля пустые (`purpose` — пустая строка, `when_to_submit` — `null`): `pet_arrest_mock_02`…`_04`, `pet_debt_calc_mock_01`, `_02`, `claim_tds_debt`, `req_search_overview`,
   `req_search_case_ruling` — оба поля; «Зачем» — ещё у `pet_arrest_mock_01`, `req_search_compulsory_appearance`,
-  `req_search_declare`, «Когда подавать» — у `pet_debt_calc_mock_03`, `pet_search_measures`. Вопрос клиенту — при AG-0049. «Как подать»
+  `req_search_declare`, «Когда подавать» — у `pet_debt_calc_mock_03`, `pet_search_measures`. Вопрос клиенту — при AG-0049.
+  AG-0050 (документы семи новых демо-дел, ⏳ Q84 (6)): «Когда подавать» — у всех пяти новых (`complaint_private_penalty`,
+  `pet_punishment_control`, `req_koap_20_25`, `pet_court_property_info`, `notice_spouse_share`) и шести правленых
+  (`claim_penalty`, `claim_tds_form`, `claim_share_allocation`, `claim_deal_challenge`, `claim_land_plot`,
+  `pet_registration_ban`); «Зачем» — у `complaint_private_penalty`, `claim_tds_form`, `claim_share_allocation`,
+  `claim_deal_challenge`, `pet_registration_ban` (у запрета — общий документ трёх блоков, пояснение «чтобы должник не
+  продал участок…» — в шаге Земельного участка); «Как подать» — у `notice_spouse_share`. «Как подать»
   у судебных документов (иск, жалоба в райсуд) — прежний общий текст; текст клиента для суда (К-3) — с подсказкой
   о подаче, AG-0044.
 - **Часть 2 AG-0042** — сделана, остаток — §31.
