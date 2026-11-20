@@ -51,7 +51,49 @@ void main() {
       expect(file.sizeBytes, 2048);
       expect(file.path, '${support.path}/guides/admin_claim.pdf');
       expect(File(file.path).readAsBytesSync(), pdf);
-      expect(File('${file.path}.part').existsSync(), isFalse);
+      expect(
+        Directory('${support.path}/guides').listSync().map((e) => e.path),
+        [file.path],
+      );
+    });
+
+    test('пустой ответ — GuideStorageFailure, прежний файл цел', () async {
+      when(() => remote.download('admin_claim')).thenAnswer((_) async => pdf);
+      await repository.download('admin_claim');
+      when(() => remote.download('admin_claim'))
+          .thenAnswer((_) async => Uint8List(0));
+
+      await expectLater(
+        repository.download('admin_claim'),
+        throwsA(isA<GuideStorageFailure>()),
+      );
+      expect((await repository.local('admin_claim'))?.sizeBytes, 2048);
+    });
+
+    test('пустой ответ без прежнего файла — файла нет', () async {
+      when(() => remote.download('admin_claim'))
+          .thenAnswer((_) async => Uint8List(0));
+
+      await expectLater(
+        repository.download('admin_claim'),
+        throwsA(isA<GuideStorageFailure>()),
+      );
+      expect(await repository.local('admin_claim'), isNull);
+    });
+
+    test('две записи разом — обе «Скачано», без остатков .part', () async {
+      when(() => remote.download('admin_claim')).thenAnswer((_) async => pdf);
+
+      final files = await Future.wait([
+        repository.download('admin_claim'),
+        repository.download('admin_claim'),
+      ]);
+
+      expect(files.map((file) => file.sizeBytes), [2048, 2048]);
+      expect(
+        Directory('${support.path}/guides').listSync().map((e) => e.path),
+        ['${support.path}/guides/admin_claim.pdf'],
+      );
     });
 
     test('повторный вход — тот же файл виден без сети («Скачано»)', () async {

@@ -13,7 +13,9 @@ abstract interface class GuideLocalDataSource {
   /// Файл [guideId]; `null` — его нет.
   Future<GuideFile?> read(String guideId);
 
-  /// Записать [bytes] под именем [guideId] поверх прежнего.
+  /// Записать [bytes] под именем [guideId] поверх прежнего. Пустые
+  /// [bytes] — [GuideStorageFailure]: пустой PDF — не «Скачано»,
+  /// прежний файл не трогаем.
   Future<GuideFile> write(String guideId, Uint8List bytes);
 }
 
@@ -26,6 +28,9 @@ class GuideLocalDataSourceImpl implements GuideLocalDataSource {
   static const _folder = 'guides';
   static const _extension = 'pdf';
   static const _partSuffix = '.part';
+
+  /// Номер записи в процессе — у каждой свой `.part` (ревью AG-0047).
+  static int _writeSeq = 0;
 
   /// Id из перечня контракта (латиница и `_`) — в имени файла не выйдет
   /// за пределы папки; другие символы отбрасываются.
@@ -46,18 +51,43 @@ class GuideLocalDataSourceImpl implements GuideLocalDataSource {
     }
   }
 
+  /// Запись через свой `.part` и `rename`: две записи одного файла
+  /// (ушли с S8 во время скачивания, вернулись и нажали снова) не делят
+  /// `.part`. `rename` не удался, а готовый файл уже лежит (его положила
+  /// другая запись) — это он, не сбой.
   @override
   Future<GuideFile> write(String guideId, Uint8List bytes) async {
+    if (bytes.isEmpty) {
+      throw const GuideStorageFailure(message: 'Guide is empty');
+    }
+
+    File? part;
     try {
       final file = await _fileOf(guideId);
       await file.parent.create(recursive: true);
-      final part = File('${file.path}$_partSuffix');
+      part = File(
+        '${file.path}.$pid.${DateTime.now().microsecondsSinceEpoch}'
+        '.${_writeSeq++}$_partSuffix',
+      );
       await part.writeAsBytes(bytes, flush: true);
-      final saved = await part.rename(file.path);
+      try {
+        final saved = await part.rename(file.path);
 
-      return GuideFile(path: saved.path, sizeBytes: bytes.length);
+        return GuideFile(path: saved.path, sizeBytes: bytes.length);
+      } on FileSystemException {
+        if (await read(guideId) case final saved?) return saved;
+        rethrow;
+      }
     } on FileSystemException catch (e) {
       throw GuideStorageFailure(message: 'Guide not written: ${e.osError}');
+    } finally {
+      if (part != null && part.existsSync()) {
+        try {
+          await part.delete();
+        } on FileSystemException {
+          // Остаток `.part` не мешает: имя у следующей записи другое.
+        }
+      }
     }
   }
 
