@@ -439,7 +439,7 @@ fvm flutter build apk --release --dart-define=FLAVOR=dev
   видны только первому, кто прогнал сценарий после деплоя; сбросить — Manual Deploy → Restart
   в Render. Флажки «по умолчанию» на Render не переключить — сценарии ошибок проверяются локально.
 - **Дела со спецблоками.** На Render в `GET cases` по умолчанию после дела из анкеты и «Ждём ответа»
-  идут 14 дел `blk-*` (AG-0039, AG-0042): `render.yaml` задаёт `MOCKOON_BLK_CASES=yes`. Убрать — переменная
+  идут 20 дел `blk-*` (AG-0039, AG-0042, AG-0047): `render.yaml` задаёт `MOCKOON_BLK_CASES=yes`. Убрать — переменная
   в Environment сервиса. Локально — флажок на «Спецблоки (AG-0039, AG-0042)» или
   `MOCKOON_BLK_CASES=yes` перед `mockoon-cli start` (`-e MOCKOON_BLK_CASES=yes` у `docker run`).
 - **Ссылка на .docx** берёт схему из `X-Forwarded-Proto` (на Render — `https`, локально — `http`).

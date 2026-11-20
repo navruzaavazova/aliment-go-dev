@@ -65,7 +65,8 @@ class PlanScreenData extends Equatable {
   /// в `steps` (AG-0044); пусто — шагов блоков нет или банка нет.
   final List<PlanBlockSection> sections;
 
-  /// В `plan.documents` есть документ из каталога: S8, иначе S8-wait.
+  /// Среди показанных документов плана (`Plan.shownDocuments`, D83) есть
+  /// документ из каталога: S8, иначе S8-wait.
   final bool hasDocuments;
 
   /// План устарел — факты изменились после него (`plan.stale`,
