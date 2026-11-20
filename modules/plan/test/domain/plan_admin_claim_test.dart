@@ -94,6 +94,29 @@ void main() {
       );
     });
 
+    test('метрика документов — ходатайство только при прошедшем сроке', () {
+      final overdue = build(lastReplyAt: DateTime(2026, 10, 23));
+      final onTime = build(lastReplyAt: DateTime(2026, 11, 6));
+      final inaction = build();
+      final archived = build(
+        lastReplyAt: DateTime(2026, 10, 23),
+        archive: const PlanVersionArchive(version: 1),
+      );
+
+      // В срок, бездействие и прежняя версия — на один документ меньше:
+      // строки ходатайства на экране нет, в шапке его тоже нет.
+      expect(onTime.documentCount, overdue.documentCount - 1);
+      expect(inaction.documentCount, onTime.documentCount);
+      expect(archived.documentCount, onTime.documentCount);
+      expect(
+        onTime.documentCount,
+        {
+          for (final step in onTime.allSteps)
+            for (final document in step.documents) document.templateId,
+        }.length,
+      );
+    });
+
     test('бездействие — даты нет: ни «ПОДАТЬ ДО», ни ходатайства', () {
       final claim = claimOf(build());
 

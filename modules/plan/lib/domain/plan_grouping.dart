@@ -75,7 +75,8 @@ import 'package:reference/reference.dart';
 /// - Административный иск (D83): срок `from: last_reply` — от
 ///   `lastReplyAt` (дата из сырых фактов, `PlanLastReply`); у шага
 ///   с `overdue_documents` прошедший срок — бейдж «Срок подачи прошёл»
-///   и эти документы с подписью в строках шага, иначе их нет. Ссылка
+///   и эти документы с подписью в строках шага, иначе их нет — ни в шаге,
+///   ни в метрике документов (`Plan.shownDocuments`, общая с S3). Ссылка
 ///   `admin_claim_guide` — не сайт, а PDF шага ([PlanGuides]).
 ///   Предупреждения блока (`Plan.blocks[].warnings`) — первыми в разделе:
 ///   код из `notes` банка — заголовок и текст клиента, кода нет и текст
@@ -108,9 +109,6 @@ abstract final class PlanGrouping {
     final isArchive = archive != null;
     final isReadOnly = isArchive || archivedAt != null;
     final (:main, :byBlock) = _split(steps, bank);
-    final documentCount = plan.documents
-        .where((document) => catalog[document.templateId] != null)
-        .length;
     final _Context context = (
       plan: plan,
       facts: facts,
@@ -121,6 +119,14 @@ abstract final class PlanGrouping {
       bank: bank,
       lastReplyAt: lastReplyAt,
     );
+    // Метрика и S8-wait — по показанным документам (D83, ревью): ходатайство
+    // на прошедший срок в счёт, только когда шаг его показывает.
+    final documentCount = plan
+        .shownDocuments(
+          isOverdueShown: (step) => _isPast(_resolved(step, context), today),
+        )
+        .where((document) => catalog[document.templateId] != null)
+        .length;
     List<PlanStepItem> group(List<PlanStep> groupSteps) {
       final waitExpired = _waitExpired(groupSteps, context);
 
@@ -437,23 +443,36 @@ abstract final class PlanGrouping {
       step.documents.isNotEmpty ||
       step.alternatives.any((alternative) => alternative.documents.isNotEmpty);
 
+  /// Дата срока шага: нет срока или прежняя версия — `null` (D72).
+  static DateTime? _resolved(PlanStep step, _Context context) {
+    final deadline = step.deadline;
+    if (deadline == null || context.isArchive) return null;
+
+    return context.resolver.resolve(
+      deadline,
+      context.facts,
+      lastReplyAt: context.lastReplyAt,
+    );
+  }
+
+  static bool _isPast(DateTime? resolved, DateTime today) =>
+      resolved != null && resolved.isBefore(today);
+
   static PlanStepItem _item(PlanStep step, _Context context, _Place place) {
     final (
       :plan,
       :facts,
       :catalog,
-      :resolver,
+      resolver: _,
       :today,
       :isArchive,
       :bank,
-      :lastReplyAt,
+      lastReplyAt: _,
     ) = context;
     final (:number, :submitHints, :waitExpired) = place;
     final deadline = step.deadline;
-    final resolved = deadline == null || isArchive
-        ? null
-        : resolver.resolve(deadline, facts, lastReplyAt: lastReplyAt);
-    final isPast = resolved != null && resolved.isBefore(today);
+    final resolved = _resolved(step, context);
+    final isPast = _isPast(resolved, today);
     final dueDate = isPast ? null : resolved;
     List<PlanDocumentItem> documentsOf(
       List<String> ids, {
@@ -546,21 +565,11 @@ abstract final class PlanGrouping {
   /// сегодняшней — ждать больше нечего, ветки без срока от отказа наступают
   /// (D77, правило показа, не юридическое). В архиве дат нет.
   static bool _waitExpired(List<PlanStep> steps, _Context context) {
-    if (context.isArchive) return false;
-
-    return steps.any((step) {
-      final deadline = step.deadline;
-      if (step.kind != StepKind.wait || deadline == null) return false;
-
-      return context.resolver
-              .resolve(
-                deadline,
-                context.facts,
-                lastReplyAt: context.lastReplyAt,
-              )
-              ?.isBefore(context.today) ??
-          false;
-    });
+    return steps.any(
+      (step) =>
+          step.kind == StepKind.wait &&
+          _isPast(_resolved(step, context), context.today),
+    );
   }
 
   /// Ответ, от которого зависит ветка без срока от отказа, пришёл: последняя
