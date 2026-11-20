@@ -28,11 +28,17 @@ void main() {
     PlanVersionArchive? archive,
     DateTime? archivedAt,
     bool withComplaint = true,
+    List<PlanWarning>? blockWarnings,
     Size surfaceSize = const Size(402, 2400),
   }) async {
     harness.whenOutcome(
       PlanHarness.ready(
-        PlanFixture.withAdminClaim(withComplaint: withComplaint),
+        blockWarnings == null
+            ? PlanFixture.withAdminClaim(withComplaint: withComplaint)
+            : PlanFixture.withAdminClaim(
+                withComplaint: withComplaint,
+                blockWarnings: blockWarnings,
+              ),
         bank: PlanFixture.adminClaimBank,
         catalog: PlanFixture.adminClaimCatalog,
         facts: const Facts(),
@@ -74,6 +80,24 @@ void main() {
       );
       expect(complaint.top, greaterThanOrEqualTo(0));
       expect(complaint.bottom, lessThanOrEqualTo(874));
+    });
+
+    testWidgets('кода нет в банке — нейтральная справка без заголовка', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        blockWarnings: const [
+          PlanWarning(code: 'unknown_code', text: 'Текст модели'),
+        ],
+      );
+
+      final note = find.widgetWithText(StepNote, 'Текст модели');
+      expect(note, findsOneWidget);
+      expect(tester.widget<StepNote>(note).title, isNull);
+      expect(tester.widget<StepNote>(note).tone, StepNoteTone.neutral);
+      expect(find.byType(AlertCard), findsNothing);
+      expect(find.text('Сначала подать жалобы'), findsNothing);
     });
 
     testWidgets('жалоб в плане нет — без кнопки (К-40)', (tester) async {

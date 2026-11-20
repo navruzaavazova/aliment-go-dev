@@ -1214,7 +1214,8 @@ String _sectionCaption(BuildContext context, PlanBlockSection section) {
 /// Предупреждение блока первым в разделе (D83, SPEC AG-0047 §6): заголовок
 /// и текст клиента из банка — `AlertCard` neutral; «Сначала подать жалобы»,
 /// если есть шаг с жалобой и экран не только для чтения. Кода нет в банке —
-/// текст модели нейтральной плашкой без заголовка.
+/// текст модели нейтральной справкой без заголовка (`StepNote` neutral, как
+/// незнакомый код плашки шага).
 class _BlockWarning extends StatelessWidget {
   const _BlockWarning({required this.warning, required this.onEvent});
 
@@ -1226,7 +1227,7 @@ class _BlockWarning extends StatelessWidget {
     final title = warning.title;
     final step = warning.complaintStep;
     if (title == null) {
-      return InfoBanner(icon: AlgIcons.info, text: warning.text);
+      return StepNote(icon: AlgIcons.info, text: warning.text);
     }
 
     return AlertCard(
