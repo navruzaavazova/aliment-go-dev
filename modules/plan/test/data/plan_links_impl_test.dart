@@ -39,10 +39,11 @@ void main() {
       });
     }
 
-    test('у каждого StepLink, кроме unknown, есть https-адрес', () {
+    test('у каждого StepLink, кроме unknown и PDF иска, есть https-адрес', () {
       for (final link in StepLink.values) {
         final url = PlanLinksImpl.urlOf(link);
-        if (link == StepLink.unknown) {
+        // PDF клиента — не сайт, а файл с бэкенда (D83).
+        if (link == StepLink.unknown || link == StepLink.adminClaimGuide) {
           expect(url, isNull);
         } else {
           expect(Uri.parse(url!).scheme, 'https');

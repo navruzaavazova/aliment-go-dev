@@ -379,6 +379,17 @@ abstract final class PlanFixture {
     createdAt: createdAt,
     algorithm: PlanAlgorithm.base,
     summary: 'Иск в суд.',
+    // Ходатайство — тоже в документах плана (D83), показ — по сроку.
+    documents: [
+      for (final id in [
+        ...baseDocuments,
+        'complaint_osp_head',
+        'claim_admin_mock',
+        'pet_restore_deadline_mock',
+        'claim_court_control_mock',
+      ])
+        PlanDocument(templateId: id, required: true),
+    ],
     blocks: [
       PlanBlock(
         blockId: 'admin_claim',
@@ -392,7 +403,7 @@ abstract final class PlanFixture {
         step(
           n: 2,
           kind: StepKind.document,
-          title: 'Жалоба начальнику ОСП',
+          title: 'Подайте жалобу начальнику ОСП',
           documents: const ['complaint_osp_head'],
         ),
       step(
