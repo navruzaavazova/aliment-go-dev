@@ -11,9 +11,11 @@ import 'package:reference/reference.dart';
 ///   за собой `stop` (ревью AG-0029); без `last_turn` — по `next_action`.
 ///   Плана нет — `draft`; план `stale` или дело с
 ///   `plan_status: stale` — `stale`; иначе `plan`.
-/// - Документы — по `Plan.documents`, известным каталогу: без шаблона
+/// - Документы — по `Plan.shownDocuments`, известным каталогу: без шаблона
 ///   («шаблон готовится») не считаются; с `missing_fields` — «нужны
-///   данные», остальные — «готовы».
+///   данные», остальные — «готовы». Ходатайство на прошедший срок
+///   (`overdue_documents`, D83) не считается: даты последнего ответа
+///   у S3 нет, срок иска не посчитан — S8 его тоже не показывает.
 /// - Ближайший срок — как на S8: даты шагов через [DeadlineResolver], не
 ///   раньше сегодня, минимальная (⏳ Q42).
 abstract final class CaseHubBuilder {
@@ -88,7 +90,8 @@ abstract final class CaseHubBuilder {
       turnId: plan.turnId,
       summary: plan.summary,
       stepCount: plan.steps.length,
-      documentCount: plan.documents
+      documentCount: plan
+          .shownDocuments()
           .where((document) => catalog[document.templateId] != null)
           .length,
       nearestDeadline: dates.firstOrNull,
@@ -101,7 +104,7 @@ abstract final class CaseHubBuilder {
     var ready = 0;
     var missing = 0;
 
-    for (final document in plan.documents) {
+    for (final document in plan.shownDocuments()) {
       final item = catalog[document.templateId];
       if (item == null || !item.hasTemplate) continue;
 
