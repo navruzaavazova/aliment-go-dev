@@ -142,8 +142,7 @@ abstract final class PlanGrouping {
     final sections = [
       for (final MapEntry(key: blockId, value: block) in byBlock.entries)
         _section(
-          blockId,
-          block.title,
+          (id: blockId, title: block.title),
           group(block.steps),
           isArchive: isArchive,
           warnings: _blockWarnings(
@@ -362,12 +361,12 @@ abstract final class PlanGrouping {
 
   /// Раздел блока: подпись и раскрытие по умолчанию — по его шагам.
   static PlanBlockSection _section(
-    String blockId,
-    String title,
+    ({String id, String title}) block,
     List<PlanStepItem> steps, {
     required bool isArchive,
     List<PlanBlockWarning> warnings = const [],
   }) {
+    final (id: blockId, :title) = block;
     if (isArchive) {
       return PlanBlockSection(
         blockId: blockId,
@@ -462,13 +461,7 @@ abstract final class PlanGrouping {
     }) => [
       for (final id in ids)
         if (catalog[id] case final item?)
-          _document(
-            item,
-            plan,
-            facts,
-            isArchive: isArchive,
-            isOverdueOnly: isOverdueOnly,
-          ),
+          _document(item, context, isOverdueOnly: isOverdueOnly),
     ];
     // Документы на прошедший срок (D83) — только когда он прошёл: срок
     // не посчитан или ещё идёт — их нет, в «Скачать все» тоже.
@@ -736,14 +729,17 @@ abstract final class PlanGrouping {
 
   static PlanDocumentItem _document(
     CatalogItem item,
-    Plan plan,
-    Facts facts, {
-    required bool isArchive,
+    _Context context, {
     bool isOverdueOnly = false,
   }) => PlanDocumentItem(
     templateId: item.id,
     title: item.title,
-    status: _status(item, plan, facts, isArchive: isArchive),
+    status: _status(
+      item,
+      context.plan,
+      context.facts,
+      isArchive: context.isArchive,
+    ),
     isOverdueOnly: isOverdueOnly,
   );
 
