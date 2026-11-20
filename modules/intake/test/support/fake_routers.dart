@@ -52,6 +52,18 @@ class FakeIntakeFlowRouter implements IntakeFlowRouter {
     return nextStatusChangeAnswer;
   }
 
+  /// Ответ на следующий диалог смены ответа о листе (D84).
+  bool nextWritAnswerChangeAnswer = true;
+
+  int writAnswerChangeAsked = 0;
+
+  @override
+  Future<bool> confirmWritAnswerChange(BuildContext context) async {
+    writAnswerChangeAsked++;
+
+    return nextWritAnswerChangeAnswer;
+  }
+
   /// Итог следующей формы подачи; `null` — «назад».
   SubmissionFormResult? nextFormResult;
 

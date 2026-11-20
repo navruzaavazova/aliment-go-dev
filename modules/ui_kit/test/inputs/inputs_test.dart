@@ -847,6 +847,27 @@ void main() {
       );
     });
 
+    testWidgets('без warnBefore счётчик нейтральный до предела', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      await pumpArea(
+        tester,
+        AppTextArea(maxLength: 500, warnBefore: null, controller: controller),
+      );
+
+      await tester.enterText(find.byType(TextField), text(500));
+      await tester.pump();
+      expect(
+        counter(tester, '500 / 500').style?.color,
+        AlgColors.light.onSurfaceMuted,
+      );
+
+      controller.text = text(501);
+      await tester.pump();
+      expect(counter(tester, '501 / 500').style?.color, AlgColors.light.error);
+    });
+
     testWidgets('ввод сверх предела обрезается до предела', (tester) async {
       final controller = TextEditingController();
       await pumpArea(

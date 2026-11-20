@@ -70,6 +70,7 @@ abstract final class PlanFixture {
     List<StepAlternative> alternatives = const [],
     String? howtoId,
     List<String> overdueDocuments = const [],
+    EnforcementStatus? switchStatus,
   }) => PlanStep(
     n: n,
     kind: kind,
@@ -87,6 +88,27 @@ abstract final class PlanFixture {
     alternatives: alternatives,
     howtoId: howtoId,
     overdueDocuments: overdueDocuments,
+    switchStatus: switchStatus,
+  );
+
+  /// «Окончено», лист потеряли приставы (мок `closed_lost`): шаг 3 без
+  /// документа со сменой статуса на «Не возбуждено» (AG-0048, D84).
+  static Plan closedLost() => withDocuments(
+    steps: [
+      step(n: 1, title: 'Запросите справку об утере листа'),
+      step(n: 2, title: 'Получите дубликат листа в суде'),
+      step(
+        n: 3,
+        title: 'Подайте заявление о возбуждении производства по дубликату',
+        switchStatus: EnforcementStatus.notOpened,
+        condition: const StepCondition(text: 'Если', dependsOnStep: 1),
+      ),
+    ],
+  );
+
+  /// Факты дела «Окончено».
+  static const Facts closedFacts = Facts(
+    enforcement: Enforcement(status: EnforcementStatus.closed),
   );
 
   /// S8: база с документами, предупреждение, допущение, «сейчас» и «если».

@@ -1,5 +1,6 @@
 import 'package:common_base/bloc.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/presentation/flow/bloc/intake_flow_bloc.dart';
 import 'package:intake/presentation/shared/intake_step_activity.dart';
@@ -9,7 +10,8 @@ import 'package:intake/presentation/shared/intake_step_activity.dart';
 ///
 /// - Кнопка оболочки нажата на [step] → [onSubmit].
 /// - [isSaving] и [action] меняются → оболочке, чтобы кнопка крутилась
-///   и подписывалась как надо.
+///   и подписывалась как надо; [route] — шаг статуса сообщает маршрут
+///   по выбранному до «Дальше» (D84), шапка «из M» меняется сразу.
 ///
 /// Уезжающее тело ([IntakeStepActivity]) не делает ни того, ни другого.
 class IntakeStepChromeReporter extends StatefulWidget {
@@ -19,12 +21,16 @@ class IntakeStepChromeReporter extends StatefulWidget {
     required this.onSubmit,
     required this.child,
     this.action = IntakeAction.next,
+    this.route,
     super.key,
   });
 
   final IntakeStep step;
   final bool isSaving;
   final IntakeAction action;
+
+  /// Маршрут по выбранному на экране; `null` — по сохранённому черновику.
+  final IntakeRoute? route;
   final VoidCallback onSubmit;
   final Widget child;
 
@@ -36,8 +42,11 @@ class IntakeStepChromeReporter extends StatefulWidget {
 class _IntakeStepChromeReporterState extends State<IntakeStepChromeReporter> {
   IntakeStepChrome? _reported;
 
-  IntakeStepChrome get _chrome =>
-      IntakeStepChrome(isSaving: widget.isSaving, action: widget.action);
+  IntakeStepChrome get _chrome => IntakeStepChrome(
+    isSaving: widget.isSaving,
+    action: widget.action,
+    route: widget.route,
+  );
 
   @override
   void didChangeDependencies() {

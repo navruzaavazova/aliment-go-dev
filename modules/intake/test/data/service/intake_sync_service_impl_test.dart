@@ -827,7 +827,7 @@ void main() {
               IntakeStep.enforcement,
             },
             enforcement: EnforcementDraft(
-              status: EnforcementStatus.notOpened,
+              status: EnforcementStatus.closed,
               debtAmount: 1000,
               region: '77',
             ),
@@ -837,6 +837,44 @@ void main() {
         expect(
           await service.status(),
           const LocalIntakeDraft(finished: true, step: 5, stepCount: 5),
+        );
+      },
+    );
+
+    test(
+      'status — «не возбуждено» по ответу о листе: «да» — 2, «нет» — 4 (D84)',
+      () async {
+        await draftRepository.save(
+          const IntakeDraft(
+            step: IntakeStep.enforcement,
+            completedSteps: {IntakeStep.status},
+            enforcement: EnforcementDraft(
+              status: EnforcementStatus.notOpened,
+              writSent: true,
+            ),
+          ),
+        );
+
+        expect(
+          await service.status(),
+          const LocalIntakeDraft(finished: false, step: 2, stepCount: 2),
+        );
+
+        await draftRepository.save(
+          const IntakeDraft(
+            step: IntakeStep.writ,
+            completedSteps: {IntakeStep.status, IntakeStep.parties},
+            enforcement: EnforcementDraft(
+              status: EnforcementStatus.notOpened,
+              writSent: false,
+            ),
+          ),
+          replaceCompletedSteps: true,
+        );
+
+        expect(
+          await service.status(),
+          const LocalIntakeDraft(finished: false, step: 3, stepCount: 4),
         );
       },
     );

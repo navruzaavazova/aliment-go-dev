@@ -8,12 +8,13 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'debtor_profile.g.dart';
 
-/// Что известно о должнике (`Facts.debtor_profile`) — поля шага S4.6.
+/// Что известно о должнике (`Facts.debtor_profile`) — поля шага S4.6
+/// и [knownInfo] «Подачи листа» (AG-0048).
 ///
 /// Остальные поля ветки (`is_entrepreneur`, `declared_income`, `abroad`
 /// и другие) пишет ход; в модели их ещё нет — при разборе они теряются, как
-/// и ветки, которых анкета не касается (см. `Facts`). ПДн в ветке нет: все
-/// поля уходят в модель.
+/// и ветки, которых анкета не касается (см. `Facts`). ПДн в ветке — только
+/// [knownInfo] (`x-pii`): в модель он не уходит, остальные поля уходят.
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class DebtorProfile extends Equatable {
   const DebtorProfile({
@@ -25,6 +26,7 @@ class DebtorProfile extends Equatable {
     this.spouseProperty,
     this.spousePropertyKinds,
     this.drivesCar,
+    this.knownInfo,
   });
 
   factory DebtorProfile.fromJson(Map<String, dynamic> json) =>
@@ -60,6 +62,11 @@ class DebtorProfile extends Equatable {
   @JsonKey(unknownEnumValue: YesNoUnknown.unknown)
   final YesNoUnknown? drivesCar;
 
+  /// «Что известно о работе и имуществе» — свободный текст до 500 символов
+  /// (К-34, D84): только при «не возбуждено» и листе, ещё не направленном
+  /// в ОСП. **ПДн** (`x-pii`, ⏳ Q22) — в модель не уходит, в логи не пишется.
+  final String? knownInfo;
+
   Map<String, dynamic> toJson() => _$DebtorProfileToJson(this);
 
   @override
@@ -72,5 +79,6 @@ class DebtorProfile extends Equatable {
     spouseProperty,
     spousePropertyKinds,
     drivesCar,
+    knownInfo,
   ];
 }

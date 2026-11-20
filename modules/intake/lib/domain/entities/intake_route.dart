@@ -2,12 +2,16 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 
-/// Шаги анкеты по статусу производства (AG-0034, D73).
+/// Шаги анкеты по статусу производства (AG-0034, D73) и, при «не возбуждено»,
+/// по ответу «Вы уже направляли исполнительный лист в ОСП?» (AG-0048, D84).
 ///
 /// - «Возбуждено», статус не выбран или `unknown` — все семь шагов:
 ///   статус, стороны, дети, ИД, S4.4, S4.6, подачи.
-/// - «Не возбуждено» и «Окончено» — пять: статус, стороны, дети, ИД, S4.4;
-///   дальше — ситуация. О должнике и подачах в этих ветках не спрашиваем.
+/// - «Окончено» — пять: статус, стороны, дети, ИД, S4.4.
+/// - «Не возбуждено» + «Да» — два: статус и «Подача листа» (способ и дата).
+/// - «Не возбуждено» + «Нет» и без ответа — четыре: статус, стороны, ИД
+///   и «Подача листа» (ОСП и «Что известно…»). Детей, долга, S4.6 и подач
+///   в ветке нет: «человек только начинает путь».
 ///
 /// Номер, прогресс и соседи шага, которого в маршруте нет (черновик стоял
 /// на S4.6, а статус сменили), считаются как за последним шагом: номер —
@@ -15,20 +19,38 @@ import 'package:intake/domain/entities/intake_step.dart';
 final class IntakeRoute extends Equatable {
   const IntakeRoute._(this.steps);
 
-  factory IntakeRoute.of(EnforcementStatus? status) => switch (status) {
-    EnforcementStatus.notOpened || EnforcementStatus.closed => short,
-    EnforcementStatus.active || EnforcementStatus.unknown || null => full,
-  };
+  factory IntakeRoute.of(EnforcementStatus? status, {bool? writSent}) =>
+      switch (status) {
+        EnforcementStatus.notOpened when writSent ?? false => notOpenedSent,
+        EnforcementStatus.notOpened => notOpened,
+        EnforcementStatus.closed => closed,
+        EnforcementStatus.active || EnforcementStatus.unknown || null => full,
+      };
 
   /// «Возбуждено» — анкета целиком.
   static const IntakeRoute full = IntakeRoute._(IntakeStep.values);
 
-  /// «Не возбуждено» и «Окончено» — без S4.6 и подач.
-  static const IntakeRoute short = IntakeRoute._(<IntakeStep>[
+  /// «Окончено» — без S4.6 и подач.
+  static const IntakeRoute closed = IntakeRoute._(<IntakeStep>[
     IntakeStep.status,
     IntakeStep.parties,
     IntakeStep.children,
     IntakeStep.writ,
+    IntakeStep.enforcement,
+  ]);
+
+  /// «Не возбуждено», лист не направляли или о нём не ответили: стороны,
+  /// ИД и «Подача листа» — ОСП и «Что известно о работе и имуществе».
+  static const IntakeRoute notOpened = IntakeRoute._(<IntakeStep>[
+    IntakeStep.status,
+    IntakeStep.parties,
+    IntakeStep.writ,
+    IntakeStep.enforcement,
+  ]);
+
+  /// «Не возбуждено», лист уже направлен: «Подача листа» — способ и дата.
+  static const IntakeRoute notOpenedSent = IntakeRoute._(<IntakeStep>[
+    IntakeStep.status,
     IntakeStep.enforcement,
   ]);
 

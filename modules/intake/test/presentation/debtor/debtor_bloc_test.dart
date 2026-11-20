@@ -153,7 +153,7 @@ void main() {
       form: DebtorForm(
         answers: DebtorDraft(
           administrativeStatus: YesNoUnknown.yes,
-          worksServed: WorksServed.partial,
+          worksServed: WorksServed.no,
           criminalStatus: YesNoUnknown.yes,
         ),
         administrativeDate: '31.02.2024',
@@ -182,14 +182,14 @@ void main() {
       errors: {DebtorField.administrativeDate: IntakeError.dateInvalid},
     ),
     act: (bloc) => bloc
-      ..add(const DebtorWorksServedChangedEvent(WorksServed.notAssigned))
+      ..add(const DebtorWorksServedChangedEvent(WorksServed.no))
       ..add(const DebtorAdministrativeDateChangedEvent('20.02.2024')),
     expect: () => const <DebtorState>[
       DebtorState(
         form: DebtorForm(
           answers: DebtorDraft(
             administrativeStatus: YesNoUnknown.yes,
-            worksServed: WorksServed.notAssigned,
+            worksServed: WorksServed.no,
           ),
           administrativeDate: '31.02.2024',
         ),
@@ -199,7 +199,7 @@ void main() {
         form: DebtorForm(
           answers: DebtorDraft(
             administrativeStatus: YesNoUnknown.yes,
-            worksServed: WorksServed.notAssigned,
+            worksServed: WorksServed.no,
           ),
           administrativeDate: '20.02.2024',
         ),

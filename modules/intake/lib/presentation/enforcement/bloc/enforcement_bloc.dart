@@ -13,10 +13,10 @@ part 'enforcement_event.dart';
 typedef EnforcementState = IntakeStepState<EnforcementForm, EnforcementField>;
 
 /// S4.4 — производство и долг, при «не возбуждено» — «Подача листа». Цикл
-/// тот же, что у остальных шагов. Статус — с шага 1: форма, введённая
-/// раньше, приводится к нему при открытии шага (D73). Смена ответа
-/// о постановлении снимает ошибку даты постановления, «По сегодня» — ошибку
-/// поля «По», «направляли ли лист» — ошибку даты получения.
+/// тот же, что у остальных шагов. Статус и ответ о листе — с шага 1: форма,
+/// введённая раньше, приводится к ним при открытии шага (D73, D84). Смена
+/// ответа о постановлении снимает ошибку даты постановления, «По сегодня» —
+/// ошибку поля «По», выбор способа подачи листа — ошибку способа.
 class EnforcementBloc extends BaseBloc<EnforcementEvent, EnforcementState>
     with UiCommands<IntakeStepCommand> {
   EnforcementBloc({
@@ -30,7 +30,8 @@ class EnforcementBloc extends BaseBloc<EnforcementEvent, EnforcementState>
                        EnforcementForm.fromDraft(_session.draft.enforcement))
                    .withStatus(
                      EnforcementForm.statusOf(_session.draft.enforcement),
-                   ),
+                   )
+                   .withWritSent(isSent: _session.draft.enforcement.writSent),
          ),
        ) {
     on<EnforcementEvent>(_onEvent);
@@ -89,16 +90,14 @@ class EnforcementBloc extends BaseBloc<EnforcementEvent, EnforcementState>
         );
       case EnforcementCalcRequestedChangedEvent(:final answer):
         _keep(emit, state.copyWith(form: form.withCalcRequested(answer)));
-      case EnforcementWritSentChangedEvent(:final isSent):
+      case EnforcementWritChannelChangedEvent(:final channel):
         _keep(
           emit,
           state.edited(
-            form.withWritSent(isSent: isSent),
-            field: EnforcementField.writReceivedAt,
+            form.withWritChannel(channel),
+            field: EnforcementField.writChannel,
           ),
         );
-      case EnforcementWritChannelChangedEvent(:final channel):
-        _keep(emit, state.copyWith(form: form.withWritChannel(channel)));
       case EnforcementClosedReasonChangedEvent(:final reason):
         _keep(emit, state.copyWith(form: form.withClosedReason(reason)));
       case EnforcementWritLostChangedEvent(:final answer):

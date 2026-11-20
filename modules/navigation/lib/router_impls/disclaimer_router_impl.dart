@@ -20,7 +20,7 @@ class DisclaimerRouterImpl implements DisclaimerRouter {
   void goToIntake(BuildContext context) => unawaited(
     context.router.replaceAll(<PageRouteInfo>[
       const CasesRoute(),
-      const IntakeFlowRoute(),
+      IntakeFlowRoute(),
     ]),
   );
 

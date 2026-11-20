@@ -1,21 +1,29 @@
+import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/services.dart';
 import 'package:common_base/storage.dart';
 import 'package:core_contracts/core_contracts.dart';
+import 'package:intake/data/repository/in_memory_intake_draft_repository.dart';
+import 'package:intake/data/repository/intake_case_edit_repository_impl.dart';
 import 'package:intake/data/repository/intake_draft_repository_impl.dart';
 import 'package:intake/data/service/intake_links_impl.dart';
+import 'package:intake/data/service/noop_intake_sync_service.dart';
 import 'package:intake/data/service/system_clock.dart';
+import 'package:intake/domain/entities/intake_target.dart';
+import 'package:intake/domain/repository_interfaces/intake_case_edit_repository.dart';
 import 'package:intake/domain/repository_interfaces/intake_draft_repository.dart';
 import 'package:intake/domain/services/clock.dart';
 import 'package:intake/domain/services/intake_links.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:intake/domain/usecases/clear_intake_draft_use_case.dart';
+import 'package:intake/domain/usecases/load_case_edit_draft_use_case.dart';
 import 'package:intake/domain/usecases/load_catalog_use_case.dart';
 import 'package:intake/domain/usecases/load_document_catalog_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_status_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/save_submissions_use_case.dart';
+import 'package:intake/domain/usecases/submit_case_edit_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
 import 'package:intake/presentation/children/bloc/children_bloc.dart';
 import 'package:intake/presentation/debtor/bloc/debtor_bloc.dart';
@@ -45,20 +53,58 @@ import 'package:reference/reference.dart';
 ///   шагов, общие для всех шагов анкеты.
 ///
 /// Остальное — фабрики.
+///
+/// Анкета готового дела ([IntakeCaseEdit], D84) — свой скоуп ([scopeName]):
+/// черновик — [InMemoryIntakeDraftRepository] одиночкой скоупа, отправка —
+/// [NoopIntakeSyncService], он перекрывает корневой `IntakeSyncServiceImpl`:
+/// правка не уходит черновиком нового дела. Выбор региона поверх правки
+/// открывает свой скоуп анкеты нового дела — его блоку зависимости
+/// не нужны.
 class IntakeDiModule extends BaseDiModule {
-  const IntakeDiModule();
+  const IntakeDiModule({this.target = IntakeTarget.newCase});
+
+  final IntakeTarget target;
+
+  /// Новое дело — имя по типу, как раньше: выбор документа и региона
+  /// поверх анкеты открывают тот же скоуп. Правка готового дела — свой.
+  @override
+  String get scopeName {
+    final base = super.scopeName;
+
+    return switch (target) {
+      IntakeNewCase() => base,
+      IntakeCaseEdit(:final scopeKey) => '$base.$scopeKey',
+    };
+  }
 
   @override
   void initModule(GetIt getIt) {
+    switch (target) {
+      case IntakeNewCase():
+        getIt.registerFactory<IntakeDraftRepository>(
+          () => IntakeDraftRepositoryImpl(
+            secureStorage: getIt<SecureStorage>(),
+            localStorage: getIt<LocalStorage>(),
+            uuid: getIt<UuidGenerator>(),
+            logger: getIt<Logger>(),
+          ),
+        );
+      case IntakeCaseEdit():
+        getIt
+          ..registerLazySingleton<IntakeDraftRepository>(
+            InMemoryIntakeDraftRepository.new,
+          )
+          ..registerLazySingleton<IntakeSyncService>(
+            () => const NoopIntakeSyncService(),
+          );
+    }
+
     getIt
       ///
       /// Data
-      ..registerFactory<IntakeDraftRepository>(
-        () => IntakeDraftRepositoryImpl(
-          secureStorage: getIt<SecureStorage>(),
-          localStorage: getIt<LocalStorage>(),
-          uuid: getIt<UuidGenerator>(),
-          logger: getIt<Logger>(),
+      ..registerFactory<IntakeCaseEditRepository>(
+        () => IntakeCaseEditRepositoryImpl(
+          caseRepository: getIt<CaseRepository>(),
         ),
       )
       ..registerFactory<Clock>(() => const SystemClock())
@@ -105,6 +151,17 @@ class IntakeDiModule extends BaseDiModule {
           draftRepository: getIt<IntakeDraftRepository>(),
         ),
       )
+      ..registerFactory(
+        () => LoadCaseEditDraftUseCase(
+          editRepository: getIt<IntakeCaseEditRepository>(),
+          draftRepository: getIt<IntakeDraftRepository>(),
+        ),
+      )
+      ..registerFactory(
+        () => SubmitCaseEditUseCase(
+          editRepository: getIt<IntakeCaseEditRepository>(),
+        ),
+      )
       ///
       /// Presentation
       ..registerLazySingleton<IntakeSession>(IntakeSession.new)
@@ -120,6 +177,9 @@ class IntakeDiModule extends BaseDiModule {
           syncDraft: getIt<SyncIntakeDraftUseCase>(),
           syncService: getIt<IntakeSyncService>(),
           session: getIt<IntakeSession>(),
+          loadCaseDraft: getIt<LoadCaseEditDraftUseCase>(),
+          submitCaseEdit: getIt<SubmitCaseEditUseCase>(),
+          target: target,
         ),
       )
       ..registerFactory(
@@ -127,6 +187,7 @@ class IntakeDiModule extends BaseDiModule {
           session: getIt<IntakeSession>(),
           saveStatus: getIt<SaveIntakeStatusUseCase>(),
           clock: getIt<Clock>(),
+          statuses: target.statuses,
         ),
       )
       ..registerFactory(

@@ -57,26 +57,92 @@ void main() {
     );
   });
 
+  // Форма из сессии приводится к ответу шага 1.
+  test('ответ о листе (D84): «да» стирает ОСП и «Что известно…»', () {
+    session
+      ..keep(
+        const EnforcementForm(
+          status: EnforcementStatus.notOpened,
+          writSent: false,
+          region: '86',
+          ospName: 'ОСП по г. Нефтеюганску',
+          knownInfo: 'Работает вахтой',
+        ),
+      )
+      ..draft = const IntakeDraft(
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: true,
+        ),
+      );
+
+    final bloc = build();
+    addTearDown(bloc.close);
+
+    expect(
+      bloc.state.form,
+      const EnforcementForm(
+        status: EnforcementStatus.notOpened,
+        writSent: true,
+      ),
+    );
+  });
+
+  test('ответ о листе — с шага 1: «нет» в черновике стирает способ и дату', () {
+    session
+      ..keep(
+        const EnforcementForm(
+          status: EnforcementStatus.notOpened,
+          writSent: true,
+          writChannel: SubmissionChannel.post,
+          writReceivedAt: '01.09.2026',
+        ),
+      )
+      ..draft = const IntakeDraft(
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: false,
+        ),
+      );
+
+    final bloc = build();
+    addTearDown(bloc.close);
+
+    expect(
+      bloc.state.form,
+      const EnforcementForm(
+        status: EnforcementStatus.notOpened,
+        writSent: false,
+      ),
+    );
+  });
+
   blocTest<EnforcementBloc, EnforcementState>(
-    '«Подача листа»: «нет» стирает способ и дату и снимает её ошибку',
+    '«Подача листа» «Да»: способ снимает ошибку способа',
     build: build,
     seed: () => const EnforcementState(
       form: EnforcementForm(
         status: EnforcementStatus.notOpened,
         writSent: true,
-        writChannel: SubmissionChannel.post,
-        writReceivedAt: '01.01.2099',
       ),
-      errors: {EnforcementField.writReceivedAt: IntakeError.dateInFuture},
+      errors: {
+        EnforcementField.writChannel: IntakeError.writChannelMissing,
+        EnforcementField.writReceivedAt: IntakeError.submittedAtMissing,
+      },
     ),
-    act: (bloc) =>
-        bloc.add(const EnforcementWritSentChangedEvent(isSent: false)),
+    act: (bloc) => bloc.add(
+      const EnforcementWritChannelChangedEvent(SubmissionChannel.inPerson),
+    ),
     expect: () => const <EnforcementState>[
       EnforcementState(
         form: EnforcementForm(
           status: EnforcementStatus.notOpened,
-          writSent: false,
+          writSent: true,
+          writChannel: SubmissionChannel.inPerson,
         ),
+        errors: {
+          EnforcementField.writReceivedAt: IntakeError.submittedAtMissing,
+        },
       ),
     ],
   );

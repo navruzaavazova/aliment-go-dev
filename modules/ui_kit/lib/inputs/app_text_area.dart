@@ -16,7 +16,8 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// фокус в поле.
 ///
 /// Под полем строка счётчика: слева [counterLabel], справа «n / [maxLength]».
-/// Счётчик краснеет за [warnBefore] символов до предела и сверх него.
+/// Счётчик краснеет за [warnBefore] символов до предела и сверх него;
+/// без [warnBefore] — только сверх предела.
 ///
 /// Предел жёсткий для ввода: набрать и вставить сверх [maxLength] нельзя.
 /// Текст, поставленный в контроллер программно, может оказаться длиннее —
@@ -72,7 +73,10 @@ class AppTextArea extends StatefulWidget {
   final String? helperText;
 
   /// За сколько символов до [maxLength] счётчик становится `error`.
-  final int warnBefore;
+  /// `null` — счётчик нейтральный до предела (анкета: «N / 500» на кадре
+  /// `#d13-no` SPEC intake), красный только у программного текста сверх
+  /// него.
+  final int? warnBefore;
 
   final double minHeight;
 
@@ -157,7 +161,10 @@ class _AppTextAreaState extends State<AppTextArea> {
     final state = _effectiveState;
     final isDisabled = state == FieldState.disabled;
     final length = _length;
-    final isNearLimit = widget.maxLength - length <= widget.warnBefore;
+    final warnBefore = widget.warnBefore;
+    final isNearLimit = warnBefore == null
+        ? length > widget.maxLength
+        : widget.maxLength - length <= warnBefore;
     final counterStyle = AlgTypography.caption.copyWith(
       color: isNearLimit ? colors.error : colors.onSurfaceMuted,
     );

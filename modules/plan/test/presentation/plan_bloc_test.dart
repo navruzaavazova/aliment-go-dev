@@ -248,6 +248,40 @@ void main() {
         isEmpty,
       );
     });
+
+    test('смена статуса (D84) — команда с делом и статусом', () async {
+      expect(
+        await commandsAfter(
+          PlanReady(data),
+          const PlanStatusSwitchTapped(EnforcementStatus.notOpened),
+        ),
+        [
+          isA<PlanSwitchStatusCommand>()
+              .having((c) => c.caseTitle, 'caseTitle', PlanFixture.caseTitle)
+              .having((c) => c.status, 'status', EnforcementStatus.notOpened),
+        ],
+      );
+    });
+
+    test('смена статуса в завершённом деле — ничего (D70)', () async {
+      final archived = PlanGrouping.build(
+        plan: PlanFixture.closedLost(),
+        caseTitle: PlanFixture.caseTitle,
+        facts: PlanFixture.closedFacts,
+        catalog: PlanFixture.catalog,
+        resolver: DeadlineResolver(WorkingDayCalendar.ru()),
+        today: PlanFixture.today,
+        archivedAt: DateTime(2026, 9, 30),
+      );
+
+      expect(
+        await commandsAfter(
+          PlanReady(archived),
+          const PlanStatusSwitchTapped(EnforcementStatus.notOpened),
+        ),
+        isEmpty,
+      );
+    });
   });
 
   group('тихая перезагрузка после S9 (D61)', () {

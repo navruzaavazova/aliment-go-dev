@@ -217,6 +217,24 @@ void main() {
       expect(step.links, isEmpty);
       expect(step.goToBlock, isNull);
       expect(step.alternatives, isEmpty);
+      expect(step.switchStatus, isNull);
+    });
+
+    test('switch_status (AG-0048, D84): not_opened, незнакомое — unknown', () {
+      Map<String, dynamic> withSwitch(Object? value) =>
+          _planJson(step: {...blockStep(), 'switch_status': value});
+
+      expect(
+        Plan.fromJson(withSwitch('not_opened')).steps.single.switchStatus,
+        EnforcementStatus.notOpened,
+      );
+      expect(
+        Plan.fromJson(withSwitch('reopened')).steps.single.switchStatus,
+        EnforcementStatus.unknown,
+      );
+      expect(Plan.fromJson(withSwitch(null)).steps.single.switchStatus, isNull);
+      final step = Plan.fromJson(withSwitch('not_opened')).steps.single;
+      expect(step.toJson()['switch_status'], 'not_opened');
     });
 
     test(

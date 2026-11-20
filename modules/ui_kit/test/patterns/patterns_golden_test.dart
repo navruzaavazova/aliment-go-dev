@@ -16,7 +16,7 @@ void main() {
           tester,
           const PatternsSection(),
           brightness: brightness,
-          surfaceSize: const Size(390, 4100),
+          surfaceSize: const Size(390, 4300),
           // В секции живёт шиммер PlanSkeleton — снимок после одного кадра.
           settle: false,
         );
@@ -33,7 +33,7 @@ void main() {
         tester,
         const PatternsSection(),
         textScale: 1.3,
-        surfaceSize: const Size(390, 5350),
+        surfaceSize: const Size(390, 5600),
         settle: false,
       );
 
@@ -127,6 +127,33 @@ void main() {
       await expectLater(
         find.byKey(const Key('plan-step-cards')),
         matchesGoldenFile('goldens/plan_step_cards.png'),
+      );
+    });
+  });
+
+  group('План S8 — смена статуса (AG-0048, D84)', () {
+    testWidgets('StepCard: действие с иконкой swap_horiz — светлая тема', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        StepCard(
+          key: const Key('step-switch-status'),
+          number: 3,
+          title: 'Подайте заявление о возбуждении производства по дубликату',
+          caption:
+              'Дальше — как при статусе «Не возбуждено»: дубликат и '
+              'заявление — в ОСП',
+          actionLabel: 'Изменить статус на «Не возбуждено»',
+          actionIcon: AlgIcons.swapHoriz,
+          onAction: () {},
+        ),
+        surfaceSize: const Size(390, 240),
+      );
+
+      await expectLater(
+        find.byKey(const Key('step-switch-status')),
+        matchesGoldenFile('goldens/step_card_switch_status.png'),
       );
     });
   });

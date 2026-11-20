@@ -300,6 +300,19 @@ class PatternsSection extends StatelessWidget {
           onAction: _noop,
         ),
       ),
+      GallerySpecimen(
+        label: 'StepCard — действие с иконкой: смена статуса (AG-0048)',
+        child: StepCard(
+          number: 3,
+          title: 'Подайте заявление о возбуждении производства по дубликату',
+          caption:
+              'Дальше — как при статусе «Не возбуждено»: дубликат и '
+              'заявление — в ОСП',
+          actionLabel: 'Изменить статус на «Не возбуждено»',
+          actionIcon: AlgIcons.swapHoriz,
+          onAction: _noop,
+        ),
+      ),
     ],
   );
 }

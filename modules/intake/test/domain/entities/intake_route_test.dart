@@ -4,7 +4,7 @@ import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 
 void main() {
-  group('IntakeRoute (D73)', () {
+  group('IntakeRoute (D73, D84)', () {
     test('«Возбуждено», без статуса и unknown — семь шагов, статус первым', () {
       const full = [
         IntakeStep.status,
@@ -22,23 +22,55 @@ void main() {
       expect(IntakeRoute.of(EnforcementStatus.active).count, 7);
     });
 
-    test('«Не возбуждено» и «Окончено» — пять шагов, без S4.6 и подач', () {
-      for (final status in [
-        EnforcementStatus.notOpened,
-        EnforcementStatus.closed,
-      ]) {
-        final route = IntakeRoute.of(status);
+    test('«Окончено» — пять шагов, без S4.6 и подач', () {
+      final route = IntakeRoute.of(EnforcementStatus.closed);
 
-        expect(route.steps, [
-          IntakeStep.status,
-          IntakeStep.parties,
-          IntakeStep.children,
-          IntakeStep.writ,
-          IntakeStep.enforcement,
-        ]);
-        expect(route.contains(IntakeStep.debtor), isFalse);
-        expect(route.last, IntakeStep.enforcement);
-      }
+      expect(route.steps, [
+        IntakeStep.status,
+        IntakeStep.parties,
+        IntakeStep.children,
+        IntakeStep.writ,
+        IntakeStep.enforcement,
+      ]);
+      expect(route.contains(IntakeStep.debtor), isFalse);
+      expect(route.last, IntakeStep.enforcement);
+      // Ответ о листе вне «не возбуждено» маршрут не меняет.
+      expect(IntakeRoute.of(EnforcementStatus.closed, writSent: true), route);
+      expect(
+        IntakeRoute.of(EnforcementStatus.active, writSent: true),
+        IntakeRoute.full,
+      );
+    });
+
+    // Стороны, ИД, «Подача листа»; без детей, S4.6 и подач.
+    test('«Не возбуждено» + «Нет» и без ответа — четыре шага', () {
+      const steps = [
+        IntakeStep.status,
+        IntakeStep.parties,
+        IntakeStep.writ,
+        IntakeStep.enforcement,
+      ];
+
+      expect(IntakeRoute.of(EnforcementStatus.notOpened).steps, steps);
+      expect(
+        IntakeRoute.of(EnforcementStatus.notOpened, writSent: false).steps,
+        steps,
+      );
+      expect(IntakeRoute.of(EnforcementStatus.notOpened).count, 4);
+      expect(
+        IntakeRoute.notOpened.previous(IntakeStep.writ),
+        IntakeStep.parties,
+      );
+    });
+
+    test('«Не возбуждено» + «Да» — два шага: статус и «Подача листа»', () {
+      final route = IntakeRoute.of(EnforcementStatus.notOpened, writSent: true);
+
+      expect(route.steps, [IntakeStep.status, IntakeStep.enforcement]);
+      expect(route.count, 2);
+      expect(route.next(IntakeStep.status), IntakeStep.enforcement);
+      expect(route.number(IntakeStep.enforcement), 2);
+      expect(route.previous(IntakeStep.enforcement), IntakeStep.status);
     });
 
     test('номер и прогресс — по маршруту', () {
@@ -54,7 +86,7 @@ void main() {
 
     test('переходы: с последнего вперёд некуда, с первого назад тоже', () {
       final full = IntakeRoute.full;
-      final short = IntakeRoute.short;
+      final short = IntakeRoute.closed;
 
       expect(full.previous(IntakeStep.status), isNull);
       expect(full.next(IntakeStep.status), IntakeStep.parties);
@@ -65,7 +97,7 @@ void main() {
     });
 
     test('шаг вне маршрута — как за последним', () {
-      final short = IntakeRoute.short;
+      final short = IntakeRoute.closed;
 
       expect(short.number(IntakeStep.debtor), 5);
       expect(short.next(IntakeStep.debtor), isNull);
@@ -73,7 +105,7 @@ void main() {
     });
 
     test('пройдена — все шаги маршрута', () {
-      final short = IntakeRoute.short;
+      final short = IntakeRoute.closed;
 
       expect(short.isFinished(short.steps.toSet()), isTrue);
       expect(IntakeRoute.full.isFinished(short.steps.toSet()), isFalse);

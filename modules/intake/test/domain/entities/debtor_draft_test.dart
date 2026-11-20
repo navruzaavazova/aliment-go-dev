@@ -17,7 +17,7 @@ void main() {
     drivesCar: YesNoUnknown.unknown,
     administrativeStatus: YesNoUnknown.yes,
     administrativeDate: DateTime.parse('2024-02-20'),
-    worksServed: WorksServed.partial,
+    worksServed: WorksServed.no,
     criminalStatus: YesNoUnknown.no,
     documentsOnHand: const [DocumentOnHand.openingOrder],
   );
@@ -257,6 +257,27 @@ void main() {
       expect(json['spouse_property_kinds'], ['car', 'land']);
       expect(json['administrative_date'], '2024-02-20');
       expect(json['documents_on_hand'], ['opening_order']);
+      expect(json['works_served'], 'no');
+    });
+
+    // Старый черновик — пустой ответ, «не знаю» — «не знаю».
+    test('6.2 без «Частично» и «Не назначали» (К-36 б, D84)', () {
+      for (final legacy in ['partial', 'not_assigned', 'reopened']) {
+        final draft = DebtorDraft.fromJson({
+          'administrative_status': 'yes',
+          'works_served': legacy,
+        });
+
+        expect(draft.worksServed, isNull, reason: legacy);
+      }
+      expect(
+        DebtorDraft.fromJson(const {'works_served': 'unknown'}).worksServed,
+        WorksServed.unknown,
+      );
+      expect(
+        DebtorDraft.fromJson(const {'works_served': 'yes'}).worksServed,
+        WorksServed.yes,
+      );
     });
   });
 }

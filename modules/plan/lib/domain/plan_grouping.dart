@@ -513,6 +513,7 @@ abstract final class PlanGrouping {
       replyTarget: isArchive
           ? null
           : _replyTarget(step, plan: plan, facts: facts, catalog: catalog),
+      statusSwitch: isArchive ? null : _statusSwitch(step, facts),
       deadline: deadline,
       dueDate: dueDate,
       deadlineBadge: switch ((isSubmitted, isOverdue)) {
@@ -705,6 +706,15 @@ abstract final class PlanGrouping {
           final link => link,
         },
       );
+
+  /// Смена статуса с S8 (D84): сейчас только на «Не возбуждено» и только
+  /// у «Окончено» — то же правило проверяет валидатор; дело уже сменило
+  /// статус (план устарел, D73) — действия нет.
+  static EnforcementStatus? _statusSwitch(PlanStep step, Facts facts) =>
+      step.switchStatus == EnforcementStatus.notOpened &&
+          facts.enforcement?.status == EnforcementStatus.closed
+      ? EnforcementStatus.notOpened
+      : null;
 
   static PlanReplyTarget? _replyTarget(
     PlanStep step, {

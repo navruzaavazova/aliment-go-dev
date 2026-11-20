@@ -52,6 +52,7 @@ DebtorProfile _$DebtorProfileFromJson(Map<String, dynamic> json) =>
         json['drives_car'],
         unknownValue: YesNoUnknown.unknown,
       ),
+      knownInfo: json['known_info'] as String?,
     );
 
 Map<String, dynamic> _$DebtorProfileToJson(DebtorProfile instance) =>
@@ -66,6 +67,7 @@ Map<String, dynamic> _$DebtorProfileToJson(DebtorProfile instance) =>
           ?.map((e) => _$SpousePropertyKindEnumMap[e]!)
           .toList(),
       'drives_car': _$YesNoUnknownEnumMap[instance.drivesCar],
+      'known_info': instance.knownInfo,
     };
 
 const _$YesNoUnknownEnumMap = {

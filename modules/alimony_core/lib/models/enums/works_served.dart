@@ -4,21 +4,15 @@ part 'works_served.g.dart';
 
 /// Отработал ли должник обязательные работы
 /// (`Facts.liability.administrative.works_served`), шаг S4.6 — при 5.35.1
-/// КоАП «да».
+/// КоАП «да» — и q17_2 блока «Контроль адм. наказания»: «Отработал /
+/// Не отработал / Не знаю» (К-36 б). `partial` и `not_assigned` убраны
+/// (AG-0048, D84): старое значение с сервера читается как [unknown].
 @JsonEnum(alwaysCreate: true)
 enum WorksServed {
   @JsonValue('yes')
   yes,
   @JsonValue('no')
   no,
-
-  /// Частично.
-  @JsonValue('partial')
-  partial,
-
-  /// Обязательные работы не назначали.
-  @JsonValue('not_assigned')
-  notAssigned,
 
   /// Доменное «не знаю» — и запасное значение для неизвестного контракту (D15).
   @JsonValue('unknown')

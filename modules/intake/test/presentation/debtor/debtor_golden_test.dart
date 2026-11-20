@@ -35,7 +35,7 @@ void main() {
       drivesCar: YesNoUnknown.unknown,
       administrativeStatus: YesNoUnknown.yes,
       administrativeDate: DateTime(2024, 2, 20),
-      worksServed: WorksServed.notAssigned,
+      worksServed: WorksServed.no,
       criminalStatus: YesNoUnknown.no,
       documentsOnHand: const [
         DocumentOnHand.openingOrder,

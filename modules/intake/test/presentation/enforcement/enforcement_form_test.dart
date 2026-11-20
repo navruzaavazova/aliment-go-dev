@@ -66,7 +66,8 @@ void main() {
       expect(form.number, isEmpty);
       expect(form.openedAt, isEmpty);
       expect(form.bailiffName, isEmpty);
-      expect(form.isOspHeadNameUnknown, isFalse);
+      // Начальник ОСП — в «Подаче листа» при «нет» (D84).
+      expect(form.isOspHeadNameUnknown, isTrue);
       expect(form.debtAmount, '320 000');
     });
 

@@ -287,14 +287,12 @@ void main() {
     expect(find.text(administrativeDate), findsOneWidget);
     expect(find.text(works), findsOneWidget);
     expect(find.text(criminal), findsOneWidget);
-    for (final label in <String>[
-      'Да',
-      'Нет',
-      'Частично',
-      'Не назначали',
-      'Не знаю',
-    ]) {
+    // К-36 б (D84): без «Частично» и «Не назначали».
+    for (final label in <String>['Отработал', 'Не отработал', 'Не знаю']) {
       expect(chipOf(works, label), findsOneWidget);
+    }
+    for (final label in <String>['Частично', 'Не назначали']) {
+      expect(chipOf(works, label), findsNothing);
     }
   });
 
@@ -305,7 +303,7 @@ void main() {
     await tapChip(tester, administrative, 'Да');
     await tester.ensureVisible(dateField());
     await tester.enterText(dateField(), '20.02.2024');
-    await tapChip(tester, works, 'Частично');
+    await tapChip(tester, works, 'Не отработал');
     await tapChip(tester, criminal, 'Да');
 
     await tapChip(tester, administrative, 'Нет');
@@ -321,7 +319,7 @@ void main() {
     await tapChip(tester, administrative, 'Да');
 
     expect(find.text('20.02.2024'), findsNothing);
-    expect(isSelected(tester, works, 'Частично'), isFalse);
+    expect(isSelected(tester, works, 'Не отработал'), isFalse);
     expect(isSelected(tester, criminal, 'Да'), isFalse);
   });
 
@@ -457,7 +455,7 @@ void main() {
           spousePropertyKinds: const [SpousePropertyKind.land],
           administrativeStatus: YesNoUnknown.yes,
           administrativeDate: DateTime(2024, 2, 20),
-          worksServed: WorksServed.notAssigned,
+          worksServed: WorksServed.no,
           criminalStatus: YesNoUnknown.no,
           documentsOnHand: const [],
         ),
@@ -469,7 +467,7 @@ void main() {
     expect(isSelected(tester, employment, 'Скрывает доход'), isTrue);
     expect(isChecked(tester, 'Земельный участок'), isTrue);
     expect(find.text('20.02.2024'), findsOneWidget);
-    expect(isSelected(tester, works, 'Не назначали'), isTrue);
+    expect(isSelected(tester, works, 'Не отработал'), isTrue);
     expect(isSelected(tester, criminal, 'Нет'), isTrue);
     expect(isChecked(tester, 'Ничего нет'), isTrue);
   });

@@ -226,6 +226,28 @@ class FakePlanRouter implements PlanRouter {
     return submissionEdited;
   }
 
+  /// Ответ на диалог смены статуса (D84): `true` — «Сменить».
+  bool statusChangeAnswer = true;
+  int statusChangeAsked = 0;
+
+  /// Анкеты готового дела: название дела и новый статус (D84).
+  final List<(String, EnforcementStatus)> caseIntakes =
+      <(String, EnforcementStatus)>[];
+
+  @override
+  Future<bool> confirmStatusChange(BuildContext context) async {
+    statusChangeAsked++;
+
+    return statusChangeAnswer;
+  }
+
+  @override
+  Future<void> openCaseIntake(
+    BuildContext context, {
+    required String caseTitle,
+    required EnforcementStatus status,
+  }) async => caseIntakes.add((caseTitle, status));
+
   /// Название дела каждого открытия «Мои подачи» (AG-0023).
   final List<String> submissions = <String>[];
 

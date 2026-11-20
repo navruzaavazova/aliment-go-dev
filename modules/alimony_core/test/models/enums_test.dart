@@ -134,13 +134,30 @@ void main() {
       expect(HidingSigns.selfHiding.wireValue, 'self_hiding');
       expect(HidingSigns.notAppearing.wireValue, 'not_appearing');
       expect(HasProperty.real.wireValue, 'real');
-      expect(WorksServed.notAssigned.wireValue, 'not_assigned');
+      expect(WorksServed.yes.wireValue, 'yes');
+      expect(WorksServed.no.wireValue, 'no');
       expect(SpousePropertyKind.land.wireValue, 'land');
       expect(DocumentOnHand.openingOrder.wireValue, 'opening_order');
       expect(
         DocumentOnHand.complaintsAndReplies.wireValue,
         'complaints_and_replies',
       );
+    });
+
+    test('works_served без partial и not_assigned (К-36 б, D84)', () {
+      expect(WorksServed.values, [
+        WorksServed.yes,
+        WorksServed.no,
+        WorksServed.unknown,
+      ]);
+      for (final legacy in ['partial', 'not_assigned']) {
+        final liability = AdministrativeLiability.fromJson({
+          'works_served': legacy,
+        });
+
+        // Старое значение — «не знаю», а не падение.
+        expect(liability.worksServed, WorksServed.unknown, reason: legacy);
+      }
     });
 
     test('доменное «не знаю» уходит как есть, запасное — не уходит', () {

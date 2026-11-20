@@ -29,6 +29,13 @@ final class IntakeConfirmStatusChangeCommand extends IntakeStepCommand {
   const IntakeConfirmStatusChangeCommand();
 }
 
+/// Шаг статуса: смена ответа о листе, когда после шага 1 что-то пройдено, —
+/// диалог «Сменить ответ?» (D84). Показывает его вид шага статуса через
+/// роутер.
+final class IntakeConfirmWritAnswerChangeCommand extends IntakeStepCommand {
+  const IntakeConfirmWritAnswerChangeCommand();
+}
+
 /// Черновик не записался — тост «Не удалось сохранить черновик» (SPEC §5).
 final class IntakeDraftNotSavedCommand extends IntakeStepCommand {
   const IntakeDraftNotSavedCommand();

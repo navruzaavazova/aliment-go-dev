@@ -216,12 +216,14 @@ dart_code_linter:
     # стабы и моки в тестах: пустые тела, `async {}`, `!` в проверках, приватные классы
     - avoid-redundant-async:
         exclude: ["**/test/**"]
-    # Легитимные пустые тела: хук BaseDiModule.onPopScope и заглушка NoopHttpInspector.
+    # Легитимные пустые тела: хук BaseDiModule.onPopScope и заглушки NoopHttpInspector
+    # и NoopIntakeSyncService (анкета готового дела без отправки, D84).
     - no-empty-block:
         exclude:
           - "**/test/**"
           - "**/common_base/lib/src/di/base_di_module.dart"
           - "**/debug_service/lib/data/network/noop_http_inspector.dart"
+          - "**/intake/lib/data/service/noop_intake_sync_service.dart"
           # Галерея показывает вид, а не сценарий: обработчики нажатий в ней
           # пусты по определению, а `onTap` у виджетов кита обязателен.
           - "**/ui_kit/lib/gallery/**"

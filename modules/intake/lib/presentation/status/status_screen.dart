@@ -25,7 +25,11 @@ class StatusScreen extends StatelessWidget {
     module: module,
     builder: (context, module) => BlocProvider<StatusBloc>(
       create: (_) => module.get<StatusBloc>(),
-      child: StatusView(router: router, links: module.get<IntakeLinks>()),
+      child: StatusView(
+        router: router,
+        links: module.get<IntakeLinks>(),
+        statuses: module.target.statuses,
+      ),
     ),
   );
 }

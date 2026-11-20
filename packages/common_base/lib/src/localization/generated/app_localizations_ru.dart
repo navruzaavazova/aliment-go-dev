@@ -794,6 +794,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeWritFindOspAction => 'Найти ОСП';
 
   @override
+  String get intakeErrorWritSentMissing => 'Выберите, направляли ли лист';
+
+  @override
+  String get intakeWritAnswerChangeTitle => 'Сменить ответ?';
+
+  @override
+  String get intakeErrorWritChannelMissing => 'Выберите способ';
+
+  @override
+  String get intakeKnownInfoCaps => 'О должнике';
+
+  @override
+  String get intakeKnownInfoLabel => 'Что известно о работе и имуществе';
+
+  @override
+  String get intakeKnownInfoHint =>
+      'Кратко: где работает, что есть из имущества';
+
+  @override
+  String get intakeKnownInfoOptional => 'Необязательно';
+
+  @override
   String get intakeClosedReasonQuestion => 'По какому основанию окончено?';
 
   @override
@@ -945,10 +967,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeDebtorWorksQuestion => 'Отработал ли обязательные работы?';
 
   @override
-  String get intakeDebtorWorksPartial => 'Частично';
+  String get intakeDebtorWorksServed => 'Отработал';
 
   @override
-  String get intakeDebtorWorksNotAssigned => 'Не назначали';
+  String get intakeDebtorWorksNotServed => 'Не отработал';
 
   @override
   String get intakeDebtorCriminalQuestion =>
@@ -1653,6 +1675,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planStepsCaps => 'Шаги';
+
+  @override
+  String get planSwitchStatusNotOpened => 'Изменить статус на «Не возбуждено»';
 
   @override
   String get planReplyArrived => 'Пришёл ответ';

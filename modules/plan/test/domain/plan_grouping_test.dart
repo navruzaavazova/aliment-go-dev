@@ -87,6 +87,55 @@ void main() {
     });
   });
 
+  group('Смена статуса с S8 (AG-0048, D84)', () {
+    test('switch_status: not_opened у «Окончено» — действие', () {
+      final data = build(
+        PlanFixture.closedLost(),
+        facts: PlanFixture.closedFacts,
+      );
+
+      expect(data.allSteps.map((s) => s.statusSwitch), [
+        null,
+        null,
+        EnforcementStatus.notOpened,
+      ]);
+    });
+
+    test('дело уже не «Окончено» или значение незнакомое — действия нет', () {
+      final notOpened = build(
+        PlanFixture.closedLost(),
+        facts: const Facts(
+          enforcement: Enforcement(status: EnforcementStatus.notOpened),
+        ),
+      );
+      final unknown = build(
+        PlanFixture.withDocuments(
+          steps: [
+            PlanFixture.step(n: 1, switchStatus: EnforcementStatus.unknown),
+          ],
+        ),
+        facts: PlanFixture.closedFacts,
+      );
+
+      expect(notOpened.allSteps.last.statusSwitch, isNull);
+      expect(unknown.allSteps.single.statusSwitch, isNull);
+    });
+
+    test('прежняя версия — действия нет', () {
+      final data = PlanGrouping.build(
+        plan: PlanFixture.closedLost(),
+        caseTitle: PlanFixture.caseTitle,
+        facts: PlanFixture.closedFacts,
+        catalog: PlanFixture.catalog,
+        resolver: resolver,
+        today: PlanFixture.today,
+        archive: const PlanVersionArchive(version: 1),
+      );
+
+      expect(data.allSteps.last.statusSwitch, isNull);
+    });
+  });
+
   group('«Пришёл ответ» (D73)', () {
     Submission submission({String? id}) => Submission(
       id: id,

@@ -105,6 +105,71 @@ void main() {
       },
     );
 
+    group('смена статуса (AG-0048, D84)', () {
+      testWidgets(
+        '«Изменить статус…» вместо «Пришёл ответ»: диалог, «Сменить» — анкета дела, вернулись — перечитать',
+        (tester) async {
+          harness.whenOutcome(
+            PlanHarness.ready(
+              PlanFixture.closedLost(),
+              facts: PlanFixture.closedFacts,
+            ),
+          );
+          await harness.pump(tester, surfaceSize: const Size(402, 2400));
+          clearInteractions(harness.loadPlan);
+
+          final card = tester.widgetList<StepCard>(find.byType(StepCard)).last;
+          expect(card.actionLabel, 'Изменить статус на «Не возбуждено»');
+          expect(card.actionIcon, AlgIcons.swapHoriz);
+          expect(find.text('Пришёл ответ'), findsNothing);
+
+          await tester.tap(find.text('Изменить статус на «Не возбуждено»'));
+          await tester.pumpAndSettle();
+
+          expect(harness.router.statusChangeAsked, 1);
+          expect(harness.router.caseIntakes, [
+            (PlanFixture.caseTitle, EnforcementStatus.notOpened),
+          ]);
+          verify(() => harness.loadPlan(any())).called(1);
+        },
+      );
+
+      testWidgets('«Отмена» — анкеты нет, план не перечитывается', (
+        tester,
+      ) async {
+        harness
+          ..whenOutcome(
+            PlanHarness.ready(
+              PlanFixture.closedLost(),
+              facts: PlanFixture.closedFacts,
+            ),
+          )
+          ..router.statusChangeAnswer = false;
+        await harness.pump(tester, surfaceSize: const Size(402, 2400));
+        clearInteractions(harness.loadPlan);
+
+        await tester.tap(find.text('Изменить статус на «Не возбуждено»'));
+        await tester.pumpAndSettle();
+
+        expect(harness.router.statusChangeAsked, 1);
+        expect(harness.router.caseIntakes, isEmpty);
+        verifyNever(() => harness.loadPlan(any()));
+      });
+
+      testWidgets('завершённое дело — действия нет', (tester) async {
+        harness.whenOutcome(
+          PlanHarness.ready(
+            PlanFixture.closedLost(),
+            facts: PlanFixture.closedFacts,
+            archivedAt: DateTime(2026, 9, 30),
+          ),
+        );
+        await harness.pump(tester, surfaceSize: const Size(402, 2400));
+
+        expect(find.text('Изменить статус на «Не возбуждено»'), findsNothing);
+      });
+    });
+
     group('ответ по шагу блока — ход блока (AG-0039, П8)', () {
       Submission sent({
         SubmissionResponse response = SubmissionResponse.none,

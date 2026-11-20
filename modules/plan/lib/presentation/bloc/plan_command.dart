@@ -87,6 +87,18 @@ final class PlanEditSituationCommand extends PlanCommand {
   final String? disputedAssumption;
 }
 
+/// Смена статуса дела с S8 (D84): диалог смены статуса D73, «Сменить» —
+/// анкета готового дела [caseTitle] на шаге 1 со статусом [status].
+final class PlanSwitchStatusCommand extends PlanCommand {
+  const PlanSwitchStatusCommand({
+    required this.caseTitle,
+    required this.status,
+  });
+
+  final String caseTitle;
+  final EnforcementStatus status;
+}
+
 /// «Как найти юриста» (⏳ Q40).
 final class PlanFindLawyerCommand extends PlanCommand {
   const PlanFindLawyerCommand();

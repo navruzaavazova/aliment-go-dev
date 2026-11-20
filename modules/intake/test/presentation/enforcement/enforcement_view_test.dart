@@ -48,55 +48,187 @@ void main() {
     expect(find.text('Дальше'), findsOneWidget);
   });
 
-  testWidgets('«Не возбуждено»: «Подача листа», ОСП и долг, шаг 5 из 5', (
+  testWidgets(
+    '«Не возбуждено» + «Нет»: «Найдите ОСП», ОСП с начальником, «О должнике», без долга, шаг 4 из 4 (D84)',
+    (tester) async {
+      await pumpWith(
+        tester,
+        EnforcementStatus.notOpened,
+        enforcement: const EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: false,
+        ),
+      );
+
+      expect(find.text('Анкета · шаг 4 из 4'), findsOneWidget);
+      expect(find.text('Подача листа'), findsOneWidget);
+      // Вопрос о листе — на шаге 1.
+      expect(
+        find.text('Вы уже направляли исполнительный лист в ОСП?'),
+        findsNothing,
+      );
+      expect(
+        find.text('Найдите ОСП по месту жительства должника на сайте ФССП'),
+        findsOneWidget,
+      );
+      expect(find.text('Номер ИП'), findsNothing);
+      expect(find.text('Пристав'), findsNothing);
+      expect(find.text('Название отдела'), findsOneWidget);
+      expect(find.text('Начальник ОСП'), findsOneWidget);
+      expect(find.text('Что известно о работе и имуществе'), findsOneWidget);
+      expect(find.text('Необязательно'), findsOneWidget);
+      expect(find.text('0 / 500'), findsOneWidget);
+      expect(find.text('Сумма, ₽'), findsNothing);
+      expect(
+        find.text('Есть постановление о расчёте задолженности?'),
+        findsNothing,
+      );
+      expect(find.text('К описанию ситуации'), findsOneWidget);
+    },
+  );
+
+  testWidgets('«Не возбуждено» + «Да»: только способ и дата, шаг 2 из 2', (
     tester,
   ) async {
-    await pumpWith(tester, EnforcementStatus.notOpened);
-
-    expect(find.text('Анкета · шаг 5 из 5'), findsOneWidget);
-    expect(find.text('Подача листа'), findsOneWidget);
-    expect(
-      find.text('Вы уже направляли исполнительный лист в ОСП?'),
-      findsOneWidget,
+    await pumpWith(
+      tester,
+      EnforcementStatus.notOpened,
+      enforcement: const EnforcementDraft(
+        status: EnforcementStatus.notOpened,
+        writSent: true,
+      ),
     );
-    expect(find.text('Номер ИП'), findsNothing);
-    expect(find.text('Пристав'), findsNothing);
-    expect(find.text('Начальник ОСП'), findsNothing);
-    expect(find.text('Название отдела'), findsOneWidget);
-    expect(find.text('Сумма, ₽'), findsOneWidget);
-    expect(
-      find.text('Есть постановление о расчёте задолженности?'),
-      findsNothing,
-    );
-    expect(find.text('К описанию ситуации'), findsOneWidget);
-  });
 
-  testWidgets('«Подача листа»: «да» — способ и дата, «нет» — поиск ОСП', (
-    tester,
-  ) async {
-    when(harness.mocks.links.openOspSearch).thenAnswer((_) async {});
-    await pumpWith(tester, EnforcementStatus.notOpened);
-
-    await tester.tap(find.text('Да, направлял(а)'));
-    await tester.pumpAndSettle();
-
+    expect(find.text('Анкета · шаг 2 из 2'), findsOneWidget);
     expect(find.text('Каким способом направляли?'), findsOneWidget);
     expect(
       find.text('Дата получения ваших документов службой судебных приставов'),
       findsOneWidget,
     );
+    expect(find.text('Регион'), findsNothing);
+    expect(find.text('Название отдела'), findsNothing);
     expect(find.text('Найти ОСП'), findsNothing);
+    expect(find.text('Что известно о работе и имуществе'), findsNothing);
+    expect(find.text('Сумма, ₽'), findsNothing);
+  });
 
-    await tester.tap(find.text('Нет, ещё не направлял(а)'));
+  testWidgets('«Да»: пустые способ и дата по «Дальше» — обе ошибки', (
+    tester,
+  ) async {
+    await pumpWith(
+      tester,
+      EnforcementStatus.notOpened,
+      enforcement: const EnforcementDraft(
+        status: EnforcementStatus.notOpened,
+        writSent: true,
+      ),
+    );
+
+    await tester.tap(find.text('К описанию ситуации'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Каким способом направляли?'), findsNothing);
-    final search = find.text('Найти ОСП');
-    await tester.ensureVisible(search);
-    await tester.tap(search);
+    expect(find.text('Выберите способ'), findsOneWidget);
+    expect(
+      find.text('Без даты не посчитать, сколько ждать ответа'),
+      findsOneWidget,
+    );
+    expect(harness.router.situationCalls, 0);
+
+    await tester.tap(find.text('Лично через канцелярию (под штамп)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Выберите способ'), findsNothing);
+  });
+
+  testWidgets('«Да»: способ и дата — к ситуации без региона и долга', (
+    tester,
+  ) async {
+    await pumpWith(
+      tester,
+      EnforcementStatus.notOpened,
+      enforcement: EnforcementDraft(
+        status: EnforcementStatus.notOpened,
+        writSent: true,
+        writChannel: SubmissionChannel.post,
+        writReceivedAt: DateTime(2026, 9, 14),
+      ),
+    );
+
+    await tester.tap(find.text('К описанию ситуации'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(IntakeBlockError), findsNothing);
+    verify(() => harness.mocks.saveStep(any())).called(1);
+  });
+
+  testWidgets(
+    '«Нет»: «Найти ОСП», поле о должнике — в форму, без долга проходит, регион обязателен',
+    (tester) async {
+      when(harness.mocks.links.openOspSearch).thenAnswer((_) async {});
+      await pumpWith(
+        tester,
+        EnforcementStatus.notOpened,
+        enforcement: const EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: false,
+        ),
+      );
+
+      await tester.tap(find.text('Найти ОСП'));
+      await tester.pump();
+      verify(harness.mocks.links.openOspSearch).called(1);
+
+      final known = find.byType(AppTextArea);
+      await tester.ensureVisible(known);
+      await tester.enterText(
+        find.descendant(of: known, matching: find.byType(EditableText)),
+        'Работает вахтой',
+      );
+      await tester.pump();
+
+      expect(
+        harness.session.formOf<EnforcementForm>()?.knownInfo,
+        'Работает вахтой',
+      );
+      expect(find.text('15 / 500'), findsOneWidget);
+
+      await tester.tap(find.text('К описанию ситуации'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.widgetWithText(IntakeBlockError, 'Выберите регион'),
+        findsOneWidget,
+      );
+      expect(find.text('Укажите сумму, можно примерную'), findsNothing);
+      verifyNever(() => harness.mocks.saveStep(any()));
+    },
+  );
+
+  testWidgets('«Нет»: поле о должнике — не больше 500 символов', (
+    tester,
+  ) async {
+    await pumpWith(
+      tester,
+      EnforcementStatus.notOpened,
+      enforcement: const EnforcementDraft(
+        status: EnforcementStatus.notOpened,
+        writSent: false,
+      ),
+    );
+
+    final known = find.byType(AppTextArea);
+    await tester.ensureVisible(known);
+    await tester.enterText(
+      find.descendant(of: known, matching: find.byType(EditableText)),
+      'а' * 600,
+    );
     await tester.pump();
 
-    verify(harness.mocks.links.openOspSearch).called(1);
+    expect(
+      harness.session.formOf<EnforcementForm>()?.knownInfo.length,
+      EnforcementForm.knownInfoMaxLength,
+    );
+    expect(find.text('500 / 500'), findsOneWidget);
   });
 
   testWidgets('дата получения листа позже сегодня — ошибка у поля', (
@@ -110,8 +242,6 @@ void main() {
         writSent: true,
         writChannel: SubmissionChannel.post,
         writReceivedAt: harness.mocks.clock.now().add(const Duration(days: 3)),
-        region: '77',
-        debtAmount: 1000,
       ),
     );
 
@@ -299,7 +429,14 @@ void main() {
   testWidgets('«Проверяли на сайте ФССП» — нет при «Не возбуждено»', (
     tester,
   ) async {
-    await pumpWith(tester, EnforcementStatus.notOpened);
+    await pumpWith(
+      tester,
+      EnforcementStatus.notOpened,
+      enforcement: const EnforcementDraft(
+        status: EnforcementStatus.notOpened,
+        writSent: false,
+      ),
+    );
 
     expect(find.text('Проверяли на сайте ФССП?'), findsNothing);
     expect(find.text('Проверить в базе ФССП'), findsNothing);

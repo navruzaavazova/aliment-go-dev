@@ -144,6 +144,8 @@ class _PlanViewState extends State<PlanView>
           disputedAssumption: disputedAssumption,
           enforcementStatus: enforcementStatus,
         );
+      case PlanSwitchStatusCommand(:final caseTitle, :final status):
+        unawaited(_switchStatus(context, caseTitle: caseTitle, status: status));
       case PlanFindLawyerCommand():
         unawaited(_showLawyerSheet(context));
       case PlanOpenBlockCommand(:final blockId, :final isRestart):
@@ -195,6 +197,21 @@ class _PlanViewState extends State<PlanView>
       item: item,
     );
     if (mounted && changed) add(const PlanRefreshRequested());
+  }
+
+  /// Смена статуса (D84): «Сменить» — анкета готового дела. Вернулись —
+  /// план перечитывается: патч мог уйти, и план устарел (D73).
+  Future<void> _switchStatus(
+    BuildContext context, {
+    required String caseTitle,
+    required EnforcementStatus status,
+  }) async {
+    final router = widget.router;
+    final isConfirmed = await router.confirmStatusChange(context);
+    if (!isConfirmed || !context.mounted) return;
+
+    await router.openCaseIntake(context, caseTitle: caseTitle, status: status);
+    if (mounted) add(const PlanRefreshRequested());
   }
 
   Future<void> _openSubmissions(BuildContext context, String caseTitle) async {
@@ -972,6 +989,12 @@ class _Step extends StatelessWidget {
     final appLocale = Localizations.localeOf(context);
     final replyTarget = isReadOnly ? null : step.replyTarget;
     final goToBlock = isReadOnly ? null : step.goToBlock;
+    // Слот действия один: смена статуса старше «Пришёл ответ» (D84).
+    final statusSwitch = isReadOnly ? null : step.statusSwitch;
+    final switchLabel = switch (statusSwitch) {
+      EnforcementStatus.notOpened => locale.planSwitchStatusNotOpened,
+      _ => null,
+    };
 
     final deadline = step.showsBadge ? null : _deadlineText(context);
     final dueLabel = dueDate == null
@@ -1068,10 +1091,14 @@ class _Step extends StatelessWidget {
         for (final document in step.documents)
           _Document(document: document, download: download, onEvent: onEvent),
       ],
-      actionLabel: replyTarget == null ? null : locale.planReplyArrived,
-      onAction: replyTarget == null
-          ? null
-          : () => onEvent(PlanReplyArrivedTapped(replyTarget)),
+      actionLabel:
+          switchLabel ?? (replyTarget == null ? null : locale.planReplyArrived),
+      actionIcon: switchLabel == null ? null : AlgIcons.swapHoriz,
+      onAction: switch ((statusSwitch, switchLabel, replyTarget)) {
+        (final status?, _?, _) => () => onEvent(PlanStatusSwitchTapped(status)),
+        (_, _, final reply?) => () => onEvent(PlanReplyArrivedTapped(reply)),
+        _ => null,
+      },
     );
   }
 

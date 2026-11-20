@@ -30,4 +30,39 @@ void main() {
 
     await expectGolden('error');
   });
+
+  testWidgets('«Не возбуждено»: вопрос о листе раскрытием (D84)', (
+    tester,
+  ) async {
+    await harness.pumpStep(tester, IntakeStep.status);
+
+    await tester.tap(find.text('Не возбуждено'));
+    await tester.pumpAndSettle();
+
+    await expectGolden('writ_question');
+  });
+
+  testWidgets('«Не возбуждено» без ответа после «Дальше» — ошибка (D84)', (
+    tester,
+  ) async {
+    await harness.pumpStep(tester, IntakeStep.status);
+
+    await tester.tap(find.text('Не возбуждено'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Дальше'));
+    await tester.pumpAndSettle();
+
+    await expectGolden('writ_error');
+  });
+
+  testWidgets('«Да» — шаг 1 из 2 (D84)', (tester) async {
+    await harness.pumpStep(tester, IntakeStep.status);
+
+    await tester.tap(find.text('Не возбуждено'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Да, направлял(а)'));
+    await tester.pumpAndSettle();
+
+    await expectGolden('writ_sent');
+  });
 }

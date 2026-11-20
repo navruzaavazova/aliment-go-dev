@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+p{margin:0}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 64px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px;text-wrap:pretty}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;margin-left:8px;border-radius:5px;background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success);font:var(--olz-text-chip-sm);letter-spacing:0;vertical-align:1px}
+.alt{display:inline-flex;align-items:center;height:22px;padding:0 8px;margin-left:8px;border-radius:5px;background:var(--olz-container-high);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-sm);letter-spacing:0;vertical-align:1px}
+/* корпус */
+.strip{width:402px;box-sizing:border-box;background:var(--olz-background);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.top{padding:16px 20px 12px}
+.body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap)}
+.bar{padding:12px 20px 16px;border-top:1px solid var(--olz-outline-variant);background:var(--olz-container-low)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.cap{margin:0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+/* анкета */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:12px 8px 4px}
+.hero-i{width:64px;height:64px;border-radius:32px;background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center}
+.hero-t{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);text-wrap:balance}
+.hero-x{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.q{padding:14px 15px;display:flex;flex-direction:column;gap:10px}
+.qt{margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface);text-wrap:pretty}
+.ql{margin:2px 0 -2px;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips-c{justify-content:center}
+.fpill{display:inline-flex;align-items:center;gap:6px;min-height:44px;box-sizing:border-box;padding:0 16px;border-radius:var(--olz-radius-pill);background:var(--olz-container-high);border:1px solid var(--olz-outline-variant);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-muted)}
+.fpill-on{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary);font:var(--olz-text-chip)}
+.fpill-err{border-color:var(--olz-border-error)}
+.dep{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.dep-err{border-color:var(--olz-border-error)}
+.dl{display:flex;align-items:flex-start;gap:6px;margin:0;font:var(--olz-text-label);color:var(--olz-on-surface);text-wrap:pretty}
+.ext{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--olz-min-touch);font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.flabel{margin:0 0 6px;font:var(--olz-text-hint);color:var(--olz-on-surface-muted)}
+.fbox{background:var(--olz-container-low);border:1px solid var(--olz-outline);border-radius:var(--olz-radius-field)}
+.fbox-err{border-color:var(--olz-error)}
+.kv{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px}
+.fv{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface);text-wrap:pretty}
+.fh{margin:0;font:var(--olz-text-field-filled);color:var(--olz-on-surface-muted)}
+.ta{min-height:120px;box-sizing:border-box;padding:14px 16px}
+.cnt{display:flex;justify-content:space-between;gap:12px;margin:6px 4px 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.err{display:flex;align-items:center;gap:6px;margin:0;font:var(--olz-text-caption);color:var(--olz-error)}
+.ghost{padding:14px 15px;border-radius:var(--olz-radius-card);border:1px dashed var(--olz-outline);font:var(--olz-text-caption);color:var(--olz-on-surface-variant);text-wrap:pretty}
+/* план */
+.sum{padding:14px 15px;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.sum b{display:block;margin-bottom:4px;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-done{background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)}
+.badge-wait{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.cnd{display:flex;align-items:center;gap:6px;width:fit-content;margin:0 0 10px;padding:4px 10px;border-radius:8px;border:1px dashed var(--olz-on-surface-muted);font:var(--olz-text-caption);color:var(--olz-on-surface-variant)}
+.bw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.st{padding:12px 14px 14px}
+.sh{display:flex;align-items:flex-start;gap:12px}
+.sc{flex:1;min-width:0}
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.num-done{background:var(--olz-tint-success);color:var(--olz-success)}
+.stt{font:var(--olz-text-row-strong);color:var(--olz-on-surface);text-wrap:pretty}
+.stm{margin-top:3px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+.docs{display:flex;flex-direction:column;border-top:1px solid var(--olz-outline-variant);margin-top:12px}
+.doc{display:flex;align-items:center;gap:10px;min-height:44px}
+.doc + .doc{border-top:1px solid var(--olz-outline-variant)}
+.doc-t{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface)}
+.di{font-size:18px;flex:none;color:var(--olz-on-surface-muted)}
+.chev{font-size:20px;color:var(--olz-on-surface-muted);flex:none}
+.sites{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.site{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:var(--olz-min-touch);padding:0 14px;border-radius:var(--olz-radius-pill);background:var(--olz-container-low);border:1px solid var(--olz-outline);color:var(--olz-accent-text);font:var(--olz-text-chip)}
+.ans{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--olz-min-touch);margin:6px 0 -8px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+/* диалог */
+.scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--olz-background) 40%,#000)}
+.dlg-wrap{position:absolute;inset:0;display:flex;align-items:center;padding:0 20px}
+.dlg{width:100%;padding:20px;border-radius:var(--olz-radius-sheet);background:var(--olz-container-low);box-sizing:border-box}
+.dlg-t{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.dlg-d{margin:8px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty}
+/* таблицы */
+.tbl{max-width:1100px;border-radius:16px;overflow:hidden;background:var(--olz-background);border:1px solid var(--olz-outline-variant)}
+.tx{display:grid;grid-template-columns:180px minmax(0,1fr) 260px;gap:16px;padding:10px 16px;font:var(--olz-text-row);align-items:start}
+.tx + .tx{border-top:1px solid var(--olz-outline-variant)}
+.tx span:first-child{font:var(--olz-text-caption);color:var(--olz-on-surface-muted);padding-top:2px}
+.tx span:last-child{font:var(--olz-text-caption);color:var(--olz-on-surface-variant);padding-top:2px}
+.tr{display:grid;grid-template-columns:200px 70px minmax(0,1fr);gap:16px;padding:10px 16px;font:var(--olz-text-row);color:var(--olz-on-surface-variant);align-items:start}
+.tr + .tr{border-top:1px solid var(--olz-outline-variant)}
+.tr b{font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.th{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);background:var(--olz-container-low)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ch{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:6px;background:var(--olz-container-high);font:var(--olz-text-chip-sm);color:var(--olz-on-surface);white-space:nowrap}
+.ch-new{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.ch-off{background:none;border:1px dashed var(--olz-outline);color:var(--olz-on-surface-muted);text-decoration:line-through}
+.arr{font-size:16px;color:var(--olz-on-surface-muted)}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+.strike{text-decoration:line-through;opacity:.55}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0048 · Анкета «Не возбуждено» и «Окончено», без «частично»</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Пакет для разработки. «Не возбуждено» — маршрут по ответу «Вы уже направляли исполнительный лист в ОСП?» (К-34, вариант А). «Окончено» — ожидание без блокировки, «Не знаю» о постановлении и шаг со сменой статуса (К-35). «Частично отработал» убран (К-36 б). Бриф — AG-0041 v3, разделы Д-13, Д-14, Д-15. Новых компонентов кита нет.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>наш текст — подписи, которых нет у клиента; список — <a href="#copy">в конце</a></span>
+<span>Данные дела условные. Сегодня на кадрах — 19 ноября 2026</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px;max-width:860px">Версия 2 · 20.11.2026 — «Окончено» + «Не знаю» без шага-проверки, долг при смене статуса не стирается (решения анализа AG-0048). Опирается на: шапку и S4.4 — <a href="../AG-0024/AG-0024 Экраны.dc.html">AG-0024</a>, S4.6 — <a href="../AG-0025/AG-0025 Экраны.dc.html">AG-0025</a>, эталон Э1 «Не возбуждено» на S8 — <a href="../AG-0035/AG-0035 Экраны.dc.html#e1">AG-0035</a>, подсказку о подаче — <a href="../AG-0044/AG-0044 Экраны.dc.html#d1b">AG-0044</a>.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#route">Маршруты</a> · <a href="#d13-status">Д-13 · шаг 1 (вариант А)</a> · <a href="#d13-b">Д-13 · вариант Б</a> · <a href="#d13-yes">Д-13 · «Да»</a> · <a href="#d13-no">Д-13 · «Нет»</a> · <a href="#d13-plan">Д-13 · план</a> · <a href="#d14">Д-14 · «Окончено»</a> · <a href="#d14-switch">Д-14 · смена статуса</a> · <a href="#d15">Д-15 · без «частично»</a> · <a href="#copy">наш текст</a></p>
+
+<!-- ============================ Маршруты ============================ -->
+<section class="sec" id="route">
+<h2 class="sec-h"><a class="oid" href="#route">Маршруты</a>Шаги анкеты по статусу и ответу о листе</h2>
+<p class="sec-d">Маршрут целиком определяется на шаге 1: статусом и, при «Не возбуждено», ответом «Вы уже направляли…?». Шапка «Анкета · шаг N из M» и «анкета N из M» на S2 считаются по маршруту, как в D73. «Возбуждено» и «Окончено» не меняются.</p>
+<div class="tbl" style="max-width:1100px">
+<div class="tr th"><span>Ветка</span><span>Шагов</span><span>Шаги</span></div>
+<div class="tr"><span><b>Возбуждено</b></span><span>7</span><span class="chain"><span class="ch">Исполнительное производство</span><span class="msr arr">arrow_forward</span><span class="ch">Стороны</span><span class="msr arr">arrow_forward</span><span class="ch">Дети</span><span class="msr arr">arrow_forward</span><span class="ch">Исполнительный документ</span><span class="msr arr">arrow_forward</span><span class="ch">Производство и долг</span><span class="msr arr">arrow_forward</span><span class="ch">О должнике</span><span class="msr arr">arrow_forward</span><span class="ch">Что уже подавалось</span></span></div>
+<div class="tr"><span><b>Не возбуждено · «Нет»</b><br><span class="cap">лист не направляли</span></span><span>4</span><span class="chain"><span class="ch">Исполнительное производство<span style="opacity:.7">&nbsp;+ вопрос о листе</span></span><span class="msr arr">arrow_forward</span><span class="ch">Стороны</span><span class="msr arr">arrow_forward</span><span class="ch">Исполнительный документ</span><span class="msr arr">arrow_forward</span><span class="ch ch-new">Подача листа: ОСП и что известно о работе и имуществе</span><span class="ch ch-off">Дети</span><span class="ch ch-off">долг</span></span></div>
+<div class="tr"><span><b>Не возбуждено · «Да»</b><br><span class="cap">лист направляли</span></span><span>2</span><span class="chain"><span class="ch">Исполнительное производство<span style="opacity:.7">&nbsp;+ вопрос о листе</span></span><span class="msr arr">arrow_forward</span><span class="ch ch-new">Подача листа: способ и дата получения</span><span class="ch ch-off">Стороны</span><span class="ch ch-off">Дети</span><span class="ch ch-off">ИД</span><span class="ch ch-off">ОСП и долг</span></span></div>
+<div class="tr"><span><b>Не возбуждено</b><br><span class="cap">ответа о листе ещё нет</span></span><span>4</span><span>Шапка показывает длинную ветку («шаг 1 из 4»), пока не ответили. После ответа «Да» — «шаг 1 из 2»</span></div>
+<div class="tr"><span><b>Окончено</b></span><span>5</span><span class="chain"><span class="ch">Исполнительное производство</span><span class="msr arr">arrow_forward</span><span class="ch">Стороны</span><span class="msr arr">arrow_forward</span><span class="ch">Дети</span><span class="msr arr">arrow_forward</span><span class="ch">Исполнительный документ</span><span class="msr arr">arrow_forward</span><span class="ch">Производство и долг + вопросы окончания</span></span></div>
+<div class="tr"><span><b>Статус не выбран</b></span><span>7</span><span>Как «Возбуждено» — без изменений (D73)</span></div>
+</div>
+<p class="mono" style="max-width:1100px">После последнего шага маршрута — S5, как сейчас. «Стороны» и «Исполнительный документ» в ветке «Нет» — те же S4.1 и S4.3 без изменений: в них уже есть всё, что просит клиент (ФИО, адреса, дата рождения должника, суд, номер, дата, размер алиментов). Телефон и e-mail взыскателя остаются в S4.1, как сейчас (решение по вопросу 1, «Открыто» в README)</p>
+</section>
+
+<!-- ============================ Д-13 · шаг 1 ============================ -->
+<section class="sec" id="d13-status">
+<h2 class="sec-h"><a class="oid" href="#d13-status">Д-13 · шаг 1</a>Вопрос о листе — раскрытием под «Не возбуждено»<span class="rec">рекомендую</span></h2>
+<p class="sec-d">Вариант А. Вопрос клиента «Вы уже направляли исполнительный лист в ОСП?» раскрывается под чипами статуса блоком <b>FollowUpBlock</b>, как зависимые вопросы S4.6. Почему так: маршрут решается в одном месте, «из M» в шапке меняется сразу при ответе, и человек не проходит отдельный экран с одним вопросом. При раскрытии тело шага перестаёт центрироваться и прижимается к верху; StepHero остаётся. «Возбуждено» и «Окончено» — без раскрытия.</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.s1of4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of4_1 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="hero"><span class="hero-i"><span class="msr" style="font-size:32px">gavel</span></span><p class="hero-t">Что с исполнительным производством?</p><p class="hero-x">От ответа зависят следующие вопросы анкеты. Не уверены — проверьте дело в базе ФССП по ссылке ниже.</p></div>
+<div class="chips chips-c"><span class="fpill">Возбуждено</span><span class="fpill fpill-on">Не возбуждено</span><span class="fpill">Окончено</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Вы уже направляли исполнительный лист в ОСП?</p><div class="chips"><span class="fpill">Да, направлял(а)</span><span class="fpill">Нет, ещё не направлял(а)</span></div></div>
+<a class="ext" href="#d13-status"><span class="msr" style="font-size:18px">open_in_new</span>Проверить в базе ФССП</a>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">1 · «Не возбуждено», о листе не ответили. Шапка — по длинной ветке, «шаг 1 из 4». Ссылка «Проверить в базе ФССП» — под раскрытием: она про статус, а не про лист</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.s1of2 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of2_1 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="hero"><span class="hero-i"><span class="msr" style="font-size:32px">gavel</span></span><p class="hero-t">Что с исполнительным производством?</p><p class="hero-x">От ответа зависят следующие вопросы анкеты. Не уверены — проверьте дело в базе ФССП по ссылке ниже.</p></div>
+<div class="chips chips-c"><span class="fpill">Возбуждено</span><span class="fpill fpill-on">Не возбуждено</span><span class="fpill">Окончено</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Вы уже направляли исполнительный лист в ОСП?</p><div class="chips"><span class="fpill fpill-on">Да, направлял(а)</span><span class="fpill">Нет, ещё не направлял(а)</span></div></div>
+<a class="ext" href="#d13-status"><span class="msr" style="font-size:18px">open_in_new</span>Проверить в базе ФССП</a>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">2 · «Да» → «шаг 1 из 2». Дальше — «Подача листа»: способ и дата (<a href="#d13-yes">Д-13 · «Да»</a>)</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.s1of4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of4_1 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="hero"><span class="hero-i"><span class="msr" style="font-size:32px">gavel</span></span><p class="hero-t">Что с исполнительным производством?</p><p class="hero-x">От ответа зависят следующие вопросы анкеты. Не уверены — проверьте дело в базе ФССП по ссылке ниже.</p></div>
+<div class="chips chips-c"><span class="fpill">Возбуждено</span><span class="fpill fpill-on">Не возбуждено</span><span class="fpill">Окончено</span></div>
+<div class="dep dep-err"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Вы уже направляли исполнительный лист в ОСП?</p><div class="chips"><span class="fpill fpill-err">Да, направлял(а)</span><span class="fpill fpill-err">Нет, ещё не направлял(а)</span></div><p class="err"><span class="msr" style="font-size:16px">error</span><span class="dr">Выберите, направляли ли лист</span></p></div>
+<a class="ext" href="#d13-status"><span class="msr" style="font-size:18px">open_in_new</span>Проверить в базе ФССП</a>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">3 · «Дальше» без ответа о листе: ошибка блока, прокрутка к нему — как «Выберите, что с производством» (IntakeBlockError). «Дальше» активна всегда (D66)</div>
+</div>
+
+<div>
+<div class="strip" style="height:620px">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.s1of4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of4_1 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="hero"><span class="hero-i"><span class="msr" style="font-size:32px">gavel</span></span><p class="hero-t">Что с исполнительным производством?</p></div>
+<div class="chips chips-c"><span class="fpill">Возбуждено</span><span class="fpill fpill-on">Не возбуждено</span><span class="fpill">Окончено</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Вы уже направляли исполнительный лист в ОСП?</p><div class="chips"><span class="fpill" style="outline:2px solid var(--olz-primary);outline-offset:2px">Да, направлял(а)</span><span class="fpill fpill-on">Нет, ещё не направлял(а)</span></div></div>
+</div>
+<div class="scrim"></div>
+<div class="dlg-wrap"><div class="dlg">
+<p class="dlg-t dr">Сменить ответ?</p>
+<p class="dlg-d">Ответы, которые к новому статусу не относятся, сотрутся.</p>
+<div style="display:grid;gap:4px;margin-top:18px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.change }}" hint-size="100%,50px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.cancel }}" hint-size="100%,46px"></x-import></div>
+</div></div>
+</div>
+<div class="mono">4 · Смена ответа о листе, когда пройдены шаги ветки — ConfirmDialog, как смена статуса (D73). «Нет» → «Да» стирает стороны, ИД, ОСП и «Что известно…»; «Да» → «Нет» — способ и дату. Ничего не заполнено после шага 1 — меняется без диалога. Текст — тот же, что у смены статуса; заголовок — наш</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Д-13 · вариант Б ============================ -->
+<section class="sec" id="d13-b">
+<h2 class="sec-h"><a class="oid" href="#d13-b">Д-13 · вариант Б</a>Вопрос о листе — отдельным шагом 2<span class="alt">не рекомендую</span></h2>
+<p class="sec-d">Шаг 1 — только статус, как сейчас. Шаг 2 «Подача листа» начинается с вопроса о листе; при «Да» способ и дата раскрываются там же. Минусы: при «Нет» экран с одним вопросом и плашкой, а «из M» прыгает со «шаг 2 из 5» на «шаг 2 из 2» уже на втором экране. Плюс: шаг 1 не меняется в коде.</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.d2of5 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of5_2 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="glass q"><p class="qt">Вы уже направляли исполнительный лист в ОСП?</p><div class="chips"><span class="fpill">Да, направлял(а)</span><span class="fpill fpill-on">Нет, ещё не направлял(а)</span></div></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.findOsp }}" hint-size="100%,96px"></x-import>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">Б1 · «Нет»: шаг 2 из 5, дальше стороны, ИД и ОСП</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.d2of2 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of2_2 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="glass q"><p class="qt">Вы уже направляли исполнительный лист в ОСП?</p><div class="chips"><span class="fpill fpill-on">Да, направлял(а)</span><span class="fpill">Нет, ещё не направлял(а)</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Каким способом направляли?</p><div class="chips"><span class="fpill">Лично через канцелярию (под штамп)</span><span class="fpill fpill-on">Почтой (заказным с уведомлением)</span></div></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Дата получения ваших документов службой судебных приставов</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата получения" value="12.11.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">Б2 · «Да»: тот же экран становится последним — «шаг 2 из 2»</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Д-13 · «Да» ============================ -->
+<section class="sec" id="d13-yes">
+<h2 class="sec-h"><a class="oid" href="#d13-yes">Д-13 · «Да»</a>Подача листа — способ и дата</h2>
+<p class="sec-d">Вариант А, шаг 2 из 2 — последний: «Дальше» ведёт на S5. Только два вопроса клиента: «Каким способом направляли?» и «Дата получения ваших документов службой судебных приставов?». Оба обязательные: без даты не посчитать 6 рабочих дней (<code>Deadline.from: writ_received</code>, D73). Это та же «Подача листа» D73 без вопроса о листе (он переехал на шаг 1), без ОСП и долга.</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.d2of2 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of2_2 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="glass q"><p class="qt">Каким способом направляли?</p><div class="chips"><span class="fpill">Лично через канцелярию (под штамп)</span><span class="fpill">Почтой (заказным с уведомлением)</span></div></div>
+<div class="glass q"><p class="qt">Дата получения ваших документов службой судебных приставов</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата получения" hint="ДД.ММ.ГГГГ" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">1 · пусто. Вопросы — карточками, как на S4.4: раскрывать здесь нечего</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.d2of2 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of2_2 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="glass q"><p class="qt">Каким способом направляли?</p><div class="chips"><span class="fpill fpill-err">Лично через канцелярию (под штамп)</span><span class="fpill fpill-err">Почтой (заказным с уведомлением)</span></div><p class="err"><span class="msr" style="font-size:16px">error</span><span class="dr">Выберите способ</span></p></div>
+<div class="glass q"><p class="qt">Дата получения ваших документов службой судебных приставов</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата получения" hint="ДД.ММ.ГГГГ" error-text="Без даты не посчитать, сколько ждать ответа" state="error" on-change="{{ noop }}" hint-size="100%,96px"></x-import></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">2 · «Дальше» с пустыми полями. Ошибка даты — готовая строка intakeErrorSubmittedAtMissing; дата позже сегодня и несуществующая — готовые ошибки дат. «Выберите способ» — наш</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.d2of2 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of2_2 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="glass q"><p class="qt">Каким способом направляли?</p><div class="chips"><span class="fpill fpill-on">Лично через канцелярию (под штамп)</span><span class="fpill">Почтой (заказным с уведомлением)</span></div></div>
+<div class="glass q"><p class="qt">Дата получения ваших документов службой судебных приставов</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата получения" value="12.11.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">3 · заполнено. «Дальше» → S5 (чипс нет, D73) → план <a href="#d13-plan">Д-13 · план</a></div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Д-13 · «Нет» ============================ -->
+<section class="sec" id="d13-no">
+<h2 class="sec-h"><a class="oid" href="#d13-no">Д-13 · «Нет»</a>Стороны, лист, ОСП и одно поле о должнике</h2>
+<p class="sec-d">Вариант А, 4 шага. Шаги 2 и 3 — S4.1 «Стороны» и S4.3 «Исполнительный документ» без изменений, меняется только шапка. Шаг 4 «Подача листа»: инструкция клиента «Найдите ОСП…», отдел вручную (D55, D67: регион обязателен, мини-инструкция и «Открыть сайт») и одно многострочное поле клиента «Что известно о работе и имуществе». Детей, долга и вопросов о сроках нет: «Человек только начинает путь».</p>
+<div class="row">
+
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.p2of4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of4_2 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body"><div class="ghost">Тело — S4.1 без изменений: взыскатель (ФИО, адрес для корреспонденции, телефон, e-mail), должник (ФИО, дата рождения, адрес регистрации, фактический адрес)</div></div>
+</div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.w3of4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of4_3 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body"><div class="ghost">Тело — S4.3 без изменений: что на руках, кем выдан, дата, номер, как назначены алименты и сумма</div></div>
+</div>
+<div class="mono">Шаги 2 и 3 — только шапки. Шаг «Дети» пропущен: «Назад» с шага 3 ведёт на шаг 2</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.d4of4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of4_4 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.findOsp }}" hint-size="100%,96px"></x-import>
+<p class="caps">ОТДЕЛ СУДЕБНЫХ ПРИСТАВОВ</p>
+<div><p class="flabel">Регион</p><div class="fbox fbox-err"><div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">map</span><div style="flex:1;min-width:0"><p class="fh">Выберите регион</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div></div><p class="err" style="margin:6px 4px 0"><span class="msr" style="font-size:16px">error</span>Выберите регион</p></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.ospSite }}" hint-size="100%,150px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Название отдела" hint="Например, ОСП по Кировскому району" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес отдела" hint="Индекс, город, улица, дом" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Начальник ОСП" hint="ФИО" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps">О ДОЛЖНИКЕ</p>
+<div><p class="flabel">Что известно о работе и имуществе</p><div class="fbox ta"><p class="fh dr">Кратко: где работает, что есть из имущества</p></div><div class="cnt"><span class="dr">Необязательно</span><span>0 / 500</span></div></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">Шаг 4 · пусто, «Дальше» нажата: регион обязателен (D67), остальное — как в S4.4 сейчас. Плашка клиента «Найдите ОСП…» — сверху: она отвечает, какой отдел нужен; мини-инструкция D67 — у полей отдела: где взять название, адрес и начальника. Подзаголовок «О ДОЛЖНИКЕ», подсказка и «Необязательно» — наши. «Найти ОСП» — готовая подпись intakeWritFindOspAction</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.d4of4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of4_4 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.findOsp }}" hint-size="100%,96px"></x-import>
+<p class="caps">ОТДЕЛ СУДЕБНЫХ ПРИСТАВОВ</p>
+<div><p class="flabel">Регион</p><div class="fbox"><div class="kv" style="min-height:56px"><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">map</span><div style="flex:1;min-width:0"><p class="fv">Ханты-Мансийский автономный округ — Югра</p><p class="cap" style="margin-top:2px">86</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)">expand_more</span></div></div></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.ospSite }}" hint-size="100%,150px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Название отдела" value="Отделение судебных приставов по г. Нефтеюганску и Нефтеюганскому району УФССП России по ХМАО — Югре" on-change="{{ noop }}" hint-size="100%,104px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Адрес отдела" value="628305, г. Нефтеюганск, 11Б микрорайон, д. 21" on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Начальник ОСП" value="Абдурахманова-Покровская Е. В." on-change="{{ noop }}" hint-size="100%,80px"></x-import>
+<p class="caps">О ДОЛЖНИКЕ</p>
+<div><p class="flabel">Что известно о работе и имуществе</p><div class="fbox ta"><p class="fv">Работает вахтой в ООО «Северная буровая компания» с весны 2025, зарплату получает на карту. Есть автомобиль Toyota Camry 2018 г., оформлен на него. Живёт в квартире матери, своей недвижимости, насколько знаю, нет. Летом уезжает к родственникам в Тюменскую область, там у них общий гараж и дачный участок — не знаю, на кого оформлены. Говорил знакомым, что подрабатывает такси по выходным.</p></div><div class="cnt"><span class="dr">Необязательно</span><span>412 / 500</span></div></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">Шаг 4 · заполнено, длинные значения: регион в две строки, название отдела в три, длинная фамилия, поле о должнике почти до предела. Поле растёт по тексту, без внутренней прокрутки; на 500 ввод останавливается. «Дальше» → S5 → план — Э1 кадр 1 (<a href="../AG-0035/AG-0035 Экраны.dc.html#e1">AG-0035</a>)</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Д-13 · план ============================ -->
+<section class="sec" id="d13-plan">
+<h2 class="sec-h"><a class="oid" href="#d13-plan">Д-13 · план</a>S8 после «Да»: «Подождите до …», жалобы видны</h2>
+<p class="sec-d">Шаги не блокируются (К-35 а): ожидание — шаг с «ОТВЕТ ДО», условные шаги с жалобами доступны сразу, их документы можно открыть и скачать. Планы «Нет» и «6 рабочих дней прошли» — эталон Э1 (<a href="../AG-0035/AG-0035 Экраны.dc.html#e1">AG-0035</a>, кадры 1 и 3), он не меняется. Здесь Э1 кадр 2 в нынешнем виде S8: подсказка о подаче — над первым шагом адресата ОСП (AG-0044), документы готовы.</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.planNv }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass sum">Лист получен приставами 12 ноября. У пристава 6 рабочих дней, чтобы возбудить дело. Жалобы можно подготовить уже сейчас — пригодятся, если срок пройдёт.</div>
+<div class="glass st"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Подождите до 20 ноября</p><p class="stm">Осталось 1 рабочий день из 6</p></div></div>
+<div class="bw"><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ОТВЕТ ДО 20 НОЯБРЯ</span></div></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.post }}" hint-size="100%,120px"></x-import>
+<div class="glass st"><div class="cnd"><span class="msr" style="font-size:16px">call_split</span><span>Если за 6 рабочих дней не возбудят</span></div><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте жалобы начальнику ОСП и в УФССП</p><p class="stm">2 документа · подать одновременно</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di">description</span><span class="doc-t">Жалоба начальнику ОСП</span><span class="msr chev">chevron_right</span></div><div class="doc"><span class="msr di">description</span><span class="doc-t">Жалоба в УФССП</span><span class="msr chev">chevron_right</span></div></div></div>
+<div class="glass st"><div class="cnd"><span class="msr" style="font-size:16px">call_split</span><span>Если за 6 рабочих дней не возбудят</span></div><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Параллельно — в прокуратуру и уполномоченному по правам ребёнка</p><p class="stm">Сроки не отслеживаем — просто направляем</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di">description</span><span class="doc-t">Жалоба в прокуратуру</span><span class="msr chev">chevron_right</span></div><div class="doc"><span class="msr di">description</span><span class="doc-t">Обращение к уполномоченному</span><span class="msr chev">chevron_right</span></div></div></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">Получено 12 ноября → 6 р.д. → 20 ноября (DeadlineResolver, D73). Шаги 2–3 не приглушены и не заперты. Заголовок «Подождите до {дата}» — правило клиента; сводка и подписи шагов — примеры текста модели из Э1</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Д-14 ============================ -->
+<section class="sec" id="d14">
+<h2 class="sec-h"><a class="oid" href="#d14">Д-14 · «Окончено»</a>Ожидание без блокировки и «Не знаю» о постановлении</h2>
+<p class="sec-d">Анкета «Окончено» не меняется. Меняются планы S8. Ожидание ответа на заявление — «Подождите до {даты}», жалоба доступна сразу (К-35 а). При «Не знаю» на «Есть ли на руках постановление об окончании?» ничего не запрашиваем: если дела нет в базе ФССП — сразу заявление на возобновление (К-35 б). Отдельного шага-проверки нет: условие «Если дела нет в базе ФССП» и кнопка «База ФССП» — у шага заявления. Долг меньше 10 000 ₽ и «Да, потерял(а) я» не рисуем — ⏳ Q76 (1).</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.planClosed }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass sum">Пристав окончил дело, а долг остался. Подаём заявление об отмене постановления об окончании и возобновлении производства.</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.post }}" hint-size="100%,120px"></x-import>
+<div class="glass st"><div class="sh"><span class="num num-done"><span class="msr" style="font-size:16px">check</span></span><div class="sc"><p class="stt">Подайте заявление о возобновлении производства</p><p class="stm">Подано 6 ноября · вручено 9 ноября</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" style="color:var(--olz-success);font-variation-settings:'FILL' 1">check_circle</span><span class="doc-t">Об отмене постановления об окончании</span><span class="pill pill-done"><span class="msr" style="font-size:14px">check_circle</span>ПОДАНО</span></div></div></div>
+<div class="glass st"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подождите до 1 декабря</p><p class="stm">Ответ приходит почтой или в ОСП · осталось 8 рабочих дней из 16</p></div></div>
+<div class="bw"><span class="badge-wait"><span class="msr" style="font-size:14px">schedule</span>ОТВЕТ ДО 1 ДЕКАБРЯ</span></div></div>
+<div class="glass st"><div class="cnd"><span class="msr" style="font-size:16px">call_split</span><span>Если отказали или не ответили</span></div><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Обжалуйте бездействие</p><p class="stm">1 документ · можно подготовить заранее</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di">description</span><span class="doc-t">Жалоба начальнику ОСП</span><span class="msr chev">chevron_right</span></div></div>
+<div class="ans"><span class="msr" style="font-size:18px">mark_email_read</span>Пришёл ответ</div></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">1 · долг остался, заявление подано (мок «closed_plan»). Ожидание — шаг wait с «ОТВЕТ ДО»: 16 р.д. от вручения. Заголовок шага — «Подождите до {дата}» вместо «Дождитесь ответа» мока (К-35 а). Шаг 3 открыт до срока: жалобу можно подготовить, но подавать — по условию. «можно подготовить заранее» — пример текста модели</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.planClosed }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass sum">Постановления об окончании на руках нет. Если дела нет в базе ФССП, сразу подаём заявление о возобновлении производства.</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.post }}" hint-size="100%,120px"></x-import>
+<div class="glass st"><div class="cnd"><span class="msr" style="font-size:16px">call_split</span><span class="dr">Если дела нет в базе ФССП</span></div><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Подайте заявление о возобновлении производства</p><p class="stm">Об отмене постановления об окончании</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di">hourglass_empty</span><span class="doc-t">Об отмене постановления об окончании</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div>
+<div class="sites"><span class="site"><span class="msr" style="font-size:18px">open_in_new</span>База ФССП</span></div></div>
+<div class="glass st"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подождите до даты ответа</p><p class="stm">Срок появится, когда отметите подачу</p></div></div></div>
+<div class="glass st"><div class="cnd"><span class="msr" style="font-size:16px">call_split</span><span>Если отказали или не ответили</span></div><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Обжалуйте бездействие</p><p class="stm">1 документ</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di">description</span><span class="doc-t">Жалоба начальнику ОСП</span><span class="msr chev">chevron_right</span></div></div></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">2 · «Не знаю» о постановлении (К-35 б): дату и копию постановления не просим, отдельного шага-проверки нет — «сразу подаём заявление». Шаг 1 — заявление с условием «Если дела нет в базе ФССП» (condition) и SiteButton «База ФССП» в слоте links (FsspSites, адрес из инструкции клиента), под документом, как в порядке слотов AG-0047. Шаг 2 без даты — срок без точки отсчёта, без бейджа (Q42, AG-0035 v2): «Срок появится…» — пример текста модели. v2: убран шаг «Проверьте дело в базе ФССП» (решение анализа)</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Д-14 · смена статуса ============================ -->
+<section class="sec" id="d14-switch">
+<h2 class="sec-h"><a class="oid" href="#d14-switch">Д-14 · смена статуса</a>Лист потеряли приставы → «Изменить статус на «Не возбуждено»»</h2>
+<p class="sec-d">Шаг 3 правил клиента — «Заявление о возбуждении ИП по дубликату» — «направление в раздел «Не возбуждено»». Это не переход к блоку (П4), а смена статуса дела (Ан-3): кнопка клиента «Изменить статус на «Не возбуждено»» в слоте <code>action</code> StepCard, как «Пришёл ответ». Подтверждение — тот же ConfirmDialog смены статуса (D73). После «Сменить» — анкета на шаге 1 с выбранным «Не возбуждено» и вопросом о листе. Документа у шага нет: заявление по дубликату соберётся в ветке «Не возбуждено» с новыми номером и датой листа.</p>
+<div class="row">
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.planLost }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass sum">Приставы потеряли исполнительный лист. Получите справку об утере, затем дубликат листа в суде и предъявите его заново.</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.post }}" hint-size="100%,120px"></x-import>
+<div class="glass st"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Запросите у пристава справку об утере листа</p><p class="stm">Справка нужна суду для выдачи дубликата</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di">hourglass_empty</span><span class="doc-t">Заявление о выдаче справки об утере листа</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.court }}" hint-size="100%,100px"></x-import>
+<div class="glass st"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте в суд заявление о выдаче дубликата листа</p><p class="stm">Ст. 430 ГПК РФ — приложите справку об утере</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di">hourglass_empty</span><span class="doc-t">Заявление о выдаче дубликата листа</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div></div>
+<div class="glass st"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Подайте заявление о возбуждении производства по дубликату</p><p class="stm">Дальше — как при статусе «Не возбуждено»: дубликат и заявление — в ОСП</p></div></div>
+<div class="ans"><span class="msr" style="font-size:18px">swap_horiz</span>Изменить статус на «Не возбуждено»</div></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">1 · мок «closed_lost». Подсказка о подаче — над шагом 1 (ОСП) и над шагом 2 (суд, К-3), AG-0044. Кнопка — только у шага, который клиент ведёт в «Не возбуждено»; в архиве и «только чтение» её нет</div>
+</div>
+
+<div>
+<div class="strip" style="height:640px">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.planLost }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass sum">Приставы потеряли исполнительный лист. Получите справку об утере, затем дубликат листа в суде и предъявите его заново.</div>
+<div class="glass st"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Подайте заявление о возбуждении производства по дубликату</p><p class="stm">Дальше — как при статусе «Не возбуждено»: дубликат и заявление — в ОСП</p></div></div>
+<div class="ans"><span class="msr" style="font-size:18px">swap_horiz</span>Изменить статус на «Не возбуждено»</div></div>
+</div>
+<div class="scrim"></div>
+<div class="dlg-wrap"><div class="dlg">
+<p class="dlg-t">Сменить статус производства?</p>
+<p class="dlg-d">Ответы, которые к новому статусу не относятся, сотрутся.</p>
+<div style="display:grid;gap:4px;margin-top:18px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.change }}" hint-size="100%,50px"></x-import><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.cancel }}" hint-size="100%,46px"></x-import></div>
+</div></div>
+</div>
+<div class="mono">2 · ConfirmDialog D73 без новых строк. «Сменить» стирает дату и основание окончания и вопросы окончания; долг, стороны и ИД остаются (v2: долг не стирается — решение анализа). «Отмена» — назад на S8 без изменений</div>
+</div>
+
+<div>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.s1of4 }}" hint-size="100%,46px"></x-import><div style="margin-top:10px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ p.of4_1 }}" hint-size="100%,4px"></x-import></div></div>
+<div class="body">
+<div class="hero"><span class="hero-i"><span class="msr" style="font-size:32px">gavel</span></span><p class="hero-t">Что с исполнительным производством?</p><p class="hero-x">От ответа зависят следующие вопросы анкеты. Не уверены — проверьте дело в базе ФССП по ссылке ниже.</p></div>
+<div class="chips chips-c"><span class="fpill">Возбуждено</span><span class="fpill fpill-on">Не возбуждено</span><span class="fpill">Окончено</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Вы уже направляли исполнительный лист в ОСП?</p><div class="chips"><span class="fpill">Да, направлял(а)</span><span class="fpill">Нет, ещё не направлял(а)</span></div></div>
+<a class="ext" href="#d14-switch"><span class="msr" style="font-size:18px">open_in_new</span>Проверить в базе ФССП</a>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.next }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">3 · после «Сменить» — анкета дела на шаге 1: «Не возбуждено» выбрано, вопрос о листе пустой. «Нет» → стороны и ИД с прежними данными — человек меняет номер и дату на дубликат. Дальше S5 → новый план; прежний уходит в историю (D72)</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Д-15 ============================ -->
+<section class="sec" id="d15">
+<h2 class="sec-h"><a class="oid" href="#d15">Д-15 · без «частично»</a>«Отработал / Не отработал / Не знаю»</h2>
+<p class="sec-d">К-36 б: «Убери везде вариант «частично отработал». Оставляем только „Отработал / Не отработал / Не знаю“». На S4.6 (AG-0025) — вопрос 6.2 под «Да» в 5.35.1: убираем «Частично» и «Не назначали». Назначали ли работы, спрашивает q17_1 в блоке «Контроль адм. наказания»; поле <code>liability.administrative.works_served</code> у S4.6 и q17_2 общее. На S7 блока варианты q17_2 — из банка v4, «частично» там уже нет. Остальные кадры AG-0025 не меняются.</p>
+<div class="row" style="gap:20px;align-items:center">
+
+<div>
+<p class="rowcap">S4.6 · БЫЛО (AG-0025)</p>
+<div class="glass q" style="width:402px;box-sizing:border-box;background:var(--olz-background)"><p class="qt">Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)</p><div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Отработал ли обязательные работы?</p><div class="chips"><span class="fpill">Да</span><span class="fpill">Нет</span><span class="fpill fpill-on strike">Частично</span><span class="fpill strike">Не назначали</span><span class="fpill">Не знаю</span></div></div>
+</div>
+<div class="mono">Пять вариантов, два уходят</div>
+</div>
+<span class="msr" style="font-size:28px;color:var(--olz-on-surface-muted)">arrow_forward</span>
+<div>
+<p class="rowcap">S4.6 · СТАЛО</p>
+<div class="glass q" style="width:402px;box-sizing:border-box;background:var(--olz-background)"><p class="qt">Привлекался ли к административной ответственности? (ст. 5.35.1 КоАП)</p><div class="chips"><span class="fpill fpill-on">Да</span><span class="fpill">Нет</span><span class="fpill">Не знаю</span></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Дата постановления</p><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" value="12.02.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Отработал ли обязательные работы?</p><div class="chips"><span class="fpill">Отработал</span><span class="fpill fpill-on">Не отработал</span><span class="fpill">Не знаю</span></div></div>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)">subdirectory_arrow_right</span>Привлекался ли к уголовной ответственности? (ст. 157 УК РФ)</p><div class="chips"><span class="fpill">Да</span><span class="fpill fpill-on">Нет</span><span class="fpill">Не знаю</span></div></div>
+</div>
+<div class="mono">Подписи — дословно К-36 б. Черновик S4.6 с «Частично» или «Не назначали» открывается с пустым ответом на 6.2 — пусть уточнит ИИ (обязательных полей на S4.6 нет)</div>
+</div>
+
+<div>
+<p class="rowcap">S7 БЛОКА · КОНТРОЛЬ АДМ. НАКАЗАНИЯ</p>
+<div class="strip">
+<div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.qPun }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass q"><p class="qt">1 · Было ли должнику назначено наказание в виде обязательных работ (по ст. 5.35.1 КоАП)?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не знаю" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+<div class="glass q"><p class="qt">2 · Отработал ли должник эти обязательные работы?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да, отработал полностью" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет, не отработал" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не знаю" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+<div class="glass q"><p class="qt">3 · Уклоняется ли должник от отработки (не выходит на работу, прогуливает)?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да, уклоняется" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет, просто время не пришло" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не знаю" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.cont }}" hint-size="100%,54px"></x-import></div>
+</div>
+<div class="mono">q17_1–q17_3 банка v4, дословно; точка в конце вариантов на кадре опущена, как в прошлых пакетах. 2 — при «Да» на 1, 3 — при «Нет» или «Не знаю» на 2 (show_if). Ответ на 6.2 в S4.6 пишется в то же поле, что и 2: отвеченное в анкете на S7 не переспрашивается (AG-0037)</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Наш текст ============================ -->
+<section class="sec" id="copy">
+<h2 class="sec-h"><a class="oid" href="#copy">Наш текст</a>Подписи, которых нет в материалах клиента</h2>
+<p class="sec-d">На макете обведены пунктиром. Показываем клиенту вместе с остальными подписями AG-0041. Вопросы, варианты ответов и инструкция «Найдите ОСП…» — клиента (вкладка «Не возбуждено», К-34…К-36); ConfirmDialog смены статуса, мини-инструкция ОСП и ошибки дат — готовые строки D67, D73.</p>
+<div class="tbl">
+<div class="tx"><span>Д-13 · шаг 1</span><span>Ошибка «Выберите, направляли ли лист»</span><span>вопрос и варианты — клиента</span></div>
+<div class="tx"><span>Д-13 · смена ответа</span><span>Заголовок диалога «Сменить ответ?»</span><span>текст и кнопки — готовые строки D73</span></div>
+<div class="tx"><span>Д-13 · «Да»</span><span>Ошибка «Выберите способ»</span><span>ошибка даты — готовая строка</span></div>
+<div class="tx"><span>Д-13 · «Нет»</span><span>Подзаголовок «О ДОЛЖНИКЕ» · подсказка «Кратко: где работает, что есть из имущества» · «Необязательно» · счётчик «0 / 500»</span><span>подпись поля «Что известно о работе и имуществе» — клиента (К-34)</span></div>
+<div class="tx"><span>Д-14 · «Не знаю»</span><span>Условие «Если дела нет в базе ФССП»</span><span>смысл — К-35 б; шаг-проверка убран в v2</span></div>
+</div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    const step = (n, m) => `Анкета · шаг ${n} из ${m}`;
+    return {
+      t: true, f: false, noop,
+      h: {
+        s1of4: back('Исполнительное производство', step(1, 4)),
+        s1of2: back('Исполнительное производство', step(1, 2)),
+        d2of5: back('Подача листа', step(2, 5)),
+        d2of2: back('Подача листа', step(2, 2)),
+        p2of4: back('Стороны', step(2, 4)),
+        w3of4: back('Исполнительный документ', step(3, 4)),
+        d4of4: back('Подача листа', step(4, 4)),
+        planNv: back('Лист у приставов', 'Сидоров К. Н. · план от 19 ноября'),
+        planClosed: back('Пристав окончил дело', 'Орлов В. Г. · план от 19 ноября'),
+        planLost: back('Лист потерян', 'Орлов В. Г. · план от 19 ноября'),
+        qPun: back('Контроль адм. наказания · вопросы', 'Ответы уточняют план'),
+      },
+      p: {
+        of4_1: { value: 1 / 4 }, of4_2: { value: 2 / 4 }, of4_3: { value: 3 / 4 }, of4_4: { value: 1 },
+        of2_1: { value: 1 / 2 }, of2_2: { value: 1 }, of5_2: { value: 2 / 5 },
+      },
+      ib: {
+        findOsp: { icon: 'info', tone: 'info', text: 'Найдите ОСП по месту жительства должника на сайте ФССП', actionLabel: 'Найти ОСП', onAction: noop },
+        ospSite: { icon: 'info', tone: 'info', text: 'Откройте сайт управления ФССП вашего региона (адрес заканчивается на fssp.gov.ru). Меню → «Руководство» → руководство структурных подразделений: название отдела и ФИО начальника. Меню → «Контакты»: адрес и индекс отдела.', actionLabel: 'Открыть сайт', onAction: noop },
+        post: { icon: 'local_post_office', tone: 'info', text: 'Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: срок ответа 16 рабочих дней — со дня штампа. Жалобы в ГУФССП и выше — только почтой.' },
+        court: { icon: 'account_balance', tone: 'info', text: 'Подать в канцелярию районного суда лично под штамп, либо через портал ГАС "Правосудие" (электронно), либо почтой с описью вложения.' },
+      },
+      b: {
+        next: btn('Дальше', { variant: 'primary' }),
+        cont: btn('Продолжить', { variant: 'primary' }),
+        sit: btn('Ситуация изменилась', { variant: 'primaryGlow', leading: 'edit' }),
+        change: { label: 'Сменить', variant: 'primary', size: 'md50', onTap: noop },
+        cancel: { label: 'Отмена', variant: 'text', size: 'sm46', onTap: noop },
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

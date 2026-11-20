@@ -8,25 +8,32 @@ import 'package:intake/domain/services/intake_links.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/enforcement/enforcement_form.dart';
 import 'package:intake/presentation/enforcement/widgets/enforcement_fields.dart';
+import 'package:intake/presentation/enforcement/widgets/osp_head_field.dart';
 import 'package:intake/presentation/shared/intake_block_error.dart';
 import 'package:intake/presentation/shared/intake_text_field.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// ОТДЕЛ СУДЕБНЫХ ПРИСТАВОВ на S4.4 — при любом статусе: регион из списка
-/// субъектов (обязателен, D67), под ним мини-инструкция клиента с «Открыть
-/// сайт» управления региона (без региона — без кнопки), и два
-/// необязательных поля ручного ввода — отдел из справочника, как в макете,
-/// не делаем (⏳ Q13, D55).
+/// ОТДЕЛ СУДЕБНЫХ ПРИСТАВОВ на S4.4 — при любом статусе, кроме «не
+/// возбуждено» с направленным листом (D84): регион из списка субъектов
+/// (обязателен, D67), под ним мини-инструкция клиента с «Открыть сайт»
+/// управления региона (без региона — без кнопки), и два необязательных поля
+/// ручного ввода — отдел из справочника, как в макете, не делаем (⏳ Q13,
+/// D55). [showsHead] — «Начальник ОСП» здесь же: в «Подаче листа»
+/// производства нет, и его поле живёт в секции отдела (SPEC AG-0048 §4).
 class OspSection extends StatelessWidget {
   const OspSection({
     required this.fields,
     required this.links,
     required this.onPickRegion,
+    this.showsHead = false,
     super.key,
   });
 
   final EnforcementFields fields;
   final IntakeLinks links;
+
+  /// «Начальник ОСП» последним полем секции.
+  final bool showsHead;
 
   /// Выбор региона экраном поверх анкеты — его открывает вид.
   final VoidCallback onPickRegion;
@@ -79,6 +86,7 @@ class OspSection extends StatelessWidget {
           onChanged: (text) =>
               fields.onChanged(EnforcementField.ospAddress, text),
         ),
+        if (showsHead) OspHeadField(fields: fields),
       ].divider(const SizedBox(height: AlgLayout.screenGap)),
     );
   }

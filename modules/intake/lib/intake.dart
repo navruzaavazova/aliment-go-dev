@@ -16,6 +16,7 @@ export 'domain/entities/field_value.dart';
 export 'domain/entities/intake_draft.dart';
 export 'domain/entities/intake_mode.dart';
 export 'domain/entities/intake_step.dart';
+export 'domain/entities/intake_target.dart';
 export 'domain/entities/parties_draft.dart';
 export 'domain/entities/sync_outcome.dart';
 export 'domain/entities/writ_draft.dart';
