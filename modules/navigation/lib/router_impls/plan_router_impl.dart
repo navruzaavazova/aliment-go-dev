@@ -131,6 +131,29 @@ class PlanRouterImpl implements PlanRouter {
       ) !=
       null;
 
+  /// Диалог смены статуса D73 — тот же, что на шаге 1 анкеты (D84).
+  @override
+  Future<bool> confirmStatusChange(BuildContext context) =>
+      IntakeDialogs.confirmStatusChange(context);
+
+  /// Анкета готового дела поверх S8 (D84). Корневой роутер, как у S5:
+  /// анкета — роут верхнего уровня. Завершается, когда анкету закрыли —
+  /// «назад» с шага 1 или стек сменил ход с S5.
+  @override
+  Future<void> openCaseIntake(
+    BuildContext context, {
+    required String caseTitle,
+    required EnforcementStatus status,
+  }) => context.router.root.push<void>(
+    IntakeFlowRoute(
+      target: IntakeCaseEdit(
+        caseId: caseId,
+        caseTitle: caseTitle,
+        status: status,
+      ),
+    ),
+  );
+
   /// «Мои подачи» поверх S8 (AG-0023); `true` — план перечитать.
   @override
   Future<bool> openSubmissions(

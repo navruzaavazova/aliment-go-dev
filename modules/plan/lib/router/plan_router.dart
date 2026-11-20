@@ -50,6 +50,19 @@ abstract interface class PlanRouter {
     required CatalogItem item,
   });
 
+  /// «Изменить статус на «Не возбуждено»» (D84) — диалог смены статуса
+  /// D73. `true` — «Сменить».
+  Future<bool> confirmStatusChange(BuildContext context);
+
+  /// Анкета готового дела поверх S8 (D84): шаг 1 со статусом [status],
+  /// данные — из дела; в конце — один патч и S5 по делу [caseTitle].
+  /// Завершается, когда анкета закрыта: план перечитать — патч мог уйти.
+  Future<void> openCaseIntake(
+    BuildContext context, {
+    required String caseTitle,
+    required EnforcementStatus status,
+  });
+
   /// «Мои подачи» поверх S8 (AG-0023); [caseTitle] — подзаголовок шапки,
   /// пока дело грузится. `true` — подачи меняли или на S9 что-то
   /// сохранили: план перечитать (D61).

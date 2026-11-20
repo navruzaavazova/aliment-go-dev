@@ -6,12 +6,14 @@ import 'package:intake/domain/services/intake_links.dart';
 import 'package:intake/domain/services/intake_sync_service.dart';
 import 'package:intake/domain/usecases/add_submission_use_case.dart';
 import 'package:intake/domain/usecases/delete_submission_use_case.dart';
+import 'package:intake/domain/usecases/load_case_edit_draft_use_case.dart';
 import 'package:intake/domain/usecases/load_catalog_use_case.dart';
 import 'package:intake/domain/usecases/load_document_catalog_use_case.dart';
 import 'package:intake/domain/usecases/read_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_status_use_case.dart';
 import 'package:intake/domain/usecases/save_intake_step_use_case.dart';
 import 'package:intake/domain/usecases/save_submissions_use_case.dart';
+import 'package:intake/domain/usecases/submit_case_edit_use_case.dart';
 import 'package:intake/domain/usecases/sync_intake_draft_use_case.dart';
 import 'package:intake/domain/usecases/update_submission_use_case.dart';
 import 'package:mocktail/mocktail.dart';
@@ -26,6 +28,12 @@ class MockSaveIntakeStatusUseCase extends Mock
 
 class MockSyncIntakeDraftUseCase extends Mock
     implements SyncIntakeDraftUseCase {}
+
+class MockLoadCaseEditDraftUseCase extends Mock
+    implements LoadCaseEditDraftUseCase {}
+
+class MockSubmitCaseEditUseCase extends Mock
+    implements SubmitCaseEditUseCase {}
 
 class MockLoadCatalogUseCase extends Mock implements LoadCatalogUseCase {}
 
@@ -86,6 +94,9 @@ class IntakeMocks {
   final MockSaveIntakeStepUseCase saveStep = MockSaveIntakeStepUseCase();
   final MockSaveIntakeStatusUseCase saveStatus = MockSaveIntakeStatusUseCase();
   final MockSyncIntakeDraftUseCase syncDraft = MockSyncIntakeDraftUseCase();
+  final MockLoadCaseEditDraftUseCase loadCaseDraft =
+      MockLoadCaseEditDraftUseCase();
+  final MockSubmitCaseEditUseCase submitCaseEdit = MockSubmitCaseEditUseCase();
   final MockLoadCatalogUseCase loadCatalog = MockLoadCatalogUseCase();
   final MockLoadDocumentCatalogUseCase loadDocumentCatalog =
       MockLoadDocumentCatalogUseCase();

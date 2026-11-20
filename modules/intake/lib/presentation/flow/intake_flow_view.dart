@@ -5,6 +5,7 @@ import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:intake/di/intake_di_module.dart';
 import 'package:intake/domain/entities/intake_step.dart';
+import 'package:intake/domain/entities/intake_target.dart';
 import 'package:intake/presentation/children/children_screen.dart';
 import 'package:intake/presentation/debtor/debtor_screen.dart';
 import 'package:intake/presentation/enforcement/enforcement_screen.dart';
@@ -54,6 +55,29 @@ class IntakeFlowView extends StatelessWidget {
         router.close(context);
       case IntakeCaseGoneCommand():
         unawaited(_leaveAsGone(context));
+      case IntakeEditFailedCommand(:final isOffline, :final canRetry):
+        final locale = context.locale;
+        Toast(
+          icon: isOffline ? AlgIcons.cloudOff : AlgIcons.error,
+          text: isOffline
+              ? locale.commonNoConnection
+              : locale.commonSomethingWentWrong,
+          actionLabel: canRetry ? locale.commonRetry : null,
+          onAction: canRetry
+              ? () => context.read<IntakeFlowBloc>().add(
+                  const IntakeEditRetriedEvent(),
+                )
+              : null,
+        ).show(context);
+      // Завершили на другом устройстве (D70): тост и назад к делу —
+      // правка не сохранилась.
+      case IntakeEditCaseArchivedCommand():
+        Toast(
+          icon: AlgIcons.error,
+          tone: ToastTone.error,
+          text: context.locale.commonCaseArchivedElsewhere,
+        ).show(context);
+        router.close(context);
     }
   }
 
@@ -71,17 +95,27 @@ class IntakeFlowView extends StatelessWidget {
           // Клавиатура с ушедшего шага не должна дёргать панель
           // посреди перехода.
           listener: (_, _) => FocusManager.instance.primaryFocus?.unfocus(),
-          builder: (context, state) => state.status == IntakeFlowStatus.opening
-              // Черновик читается — фон темы, как у пустого экрана.
-              ? const Scaffold()
-              : _Shell(
-                  state: state,
-                  body: _StepBody(
-                    step: state.step,
-                    module: module,
-                    router: router,
-                  ),
-                ),
+          builder: (context, state) => switch (state.status) {
+            // Черновик читается — фон темы, как у пустого экрана; дело
+            // готового дела грузится по сети — спиннер (D84).
+            IntakeFlowStatus.opening => Scaffold(
+              body: module.target is IntakeCaseEdit
+                  ? Center(child: Spinner(color: context.alg.primary))
+                  : null,
+            ),
+            IntakeFlowStatus.loadFailed => _LoadFailed(
+              error: state.loadError ?? IntakeLoadError.server,
+              onLeave: () => router.close(context),
+            ),
+            IntakeFlowStatus.opened || IntakeFlowStatus.caseGone => _Shell(
+              state: state,
+              body: _StepBody(
+                step: state.step,
+                module: module,
+                router: router,
+              ),
+            ),
+          },
         ),
       );
 }
@@ -137,11 +171,57 @@ class _Shell extends StatelessWidget {
                 label: state.chrome.action.labelOf(locale),
                 onTap: () => _add(context, const IntakeActionTappedEvent()),
                 variant: ButtonVariant.primaryGlow,
-                isLoading: state.chrome.isSaving,
+                isLoading: state.isBusy,
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Анкета готового дела: дело не загрузилось (D84) — шапка с «назад»
+/// и «Повторить». Тексты — общие строки сети и сбоя.
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.error, required this.onLeave});
+
+  final IntakeLoadError error;
+  final VoidCallback onLeave;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+
+    return Scaffold(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SafeArea(
+            bottom: false,
+            child: ScreenHeader(
+              title: locale.intakeStatusTitle,
+              onLeadingTap: onLeave,
+            ),
+          ),
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                child: EmptyState(
+                  illustration: EmptyKind.offline,
+                  title: switch (error) {
+                    IntakeLoadError.offline => locale.commonNoConnection,
+                    IntakeLoadError.server => locale.commonSomethingWentWrong,
+                  },
+                  actionLabel: locale.commonRetry,
+                  onAction: () => context.read<IntakeFlowBloc>().add(
+                    const IntakeLoadRetriedEvent(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -347,11 +347,10 @@ class _DebtorOptions {
         (SpousePropertyKind.dacha, _locale.intakeDebtorSpouseKindDacha),
       ];
 
+  /// «Отработал / Не отработал / Не знаю» — К-36 б (D84).
   List<(WorksServed, String)> get worksServed => <(WorksServed, String)>[
-    (WorksServed.yes, _locale.intakeAnswerYes),
-    (WorksServed.no, _locale.intakeAnswerNo),
-    (WorksServed.partial, _locale.intakeDebtorWorksPartial),
-    (WorksServed.notAssigned, _locale.intakeDebtorWorksNotAssigned),
+    (WorksServed.yes, _locale.intakeDebtorWorksServed),
+    (WorksServed.no, _locale.intakeDebtorWorksNotServed),
     (WorksServed.unknown, _locale.intakeAnswerUnknown),
   ];
 

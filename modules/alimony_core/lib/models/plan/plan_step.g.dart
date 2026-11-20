@@ -59,6 +59,11 @@ PlanStep _$PlanStepFromJson(Map<String, dynamic> json) => PlanStep(
           ?.map((e) => StepAlternative.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
+  switchStatus: $enumDecodeNullable(
+    _$EnforcementStatusEnumMap,
+    json['switch_status'],
+    unknownValue: EnforcementStatus.unknown,
+  ),
 );
 
 Map<String, dynamic> _$PlanStepToJson(PlanStep instance) => <String, dynamic>{
@@ -78,6 +83,7 @@ Map<String, dynamic> _$PlanStepToJson(PlanStep instance) => <String, dynamic>{
   'links': instance.links.map((e) => _$StepLinkEnumMap[e]!).toList(),
   'go_to_block': instance.goToBlock,
   'alternatives': instance.alternatives.map((e) => e.toJson()).toList(),
+  'switch_status': _$EnforcementStatusEnumMap[instance.switchStatus],
 };
 
 const _$StepKindEnumMap = {
@@ -106,4 +112,11 @@ const _$StepLinkEnumMap = {
   StepLink.fsspWantedSearch: 'fssp_wanted_search',
   StepLink.adminClaimGuide: 'admin_claim_guide',
   StepLink.unknown: 'unknown',
+};
+
+const _$EnforcementStatusEnumMap = {
+  EnforcementStatus.notOpened: 'not_opened',
+  EnforcementStatus.active: 'active',
+  EnforcementStatus.closed: 'closed',
+  EnforcementStatus.unknown: 'unknown',
 };

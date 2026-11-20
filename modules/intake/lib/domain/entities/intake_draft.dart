@@ -80,16 +80,22 @@ class IntakeDraft extends Equatable {
 
   bool isCompleted(IntakeStep step) => completedSteps.contains(step);
 
-  /// Шаги анкеты по выбранному статусу производства (D73).
-  IntakeRoute get route => IntakeRoute.of(enforcement.status);
+  /// Шаги анкеты по выбранному статусу производства (D73) и ответу
+  /// о листе (D84).
+  IntakeRoute get route =>
+      IntakeRoute.of(enforcement.status, writSent: enforcement.writSent);
 
   /// Шаг, на котором анкета откроется. Обычно [step], но возвраты:
   /// - шаг статуса не пройден, а черновик дальше него (до AG-0034 статус
   ///   спрашивал S4.4) — на шаг статуса: от него зависят остальные шаги;
+  /// - «не возбуждено» без ответа о листе (черновик до AG-0048 спрашивал
+  ///   его на S4.4) — на шаг статуса: от ответа зависит маршрут (D84);
   /// - сумма долга (AG-0024, ответ клиента 17) и регион (D67, ответ
   ///   клиента 3.2) обязательны, и черновик, сохранённый дальше S4.4 без
   ///   них (дело до AG-0024 или AG-0028), открывается на S4.4 — иначе
-  ///   «Готово» на S4.5 увело бы дело дальше без них;
+  ///   «Готово» на S4.5 увело бы дело дальше без них. Долг — только
+  ///   «Возбуждено» и «Окончено», регион — везде, кроме «не возбуждено»
+  ///   с направленным листом (D84);
   /// - черновик, сохранённый дальше S4.6, когда шага ещё не было (до
   ///   AG-0025), открывается на S4.6 — иначе вопросы группы 1 ушли бы в S7
   ///   и не поместились бы в лимит хода (D64). Шаг пройден — возврата нет,
@@ -105,8 +111,17 @@ class IntakeDraft extends Equatable {
     if (!isCompleted(IntakeStep.status) && step != IntakeStep.status) {
       return IntakeStep.status;
     }
+    final isNotOpened = enforcement.status == EnforcementStatus.notOpened;
+    if (isNotOpened &&
+        enforcement.writSent == null &&
+        step != IntakeStep.status) {
+      return IntakeStep.status;
+    }
+    final needsDebt = !isNotOpened;
+    final needsRegion = !(isNotOpened && (enforcement.writSent ?? false));
     if (_isBeyond(IntakeStep.enforcement) &&
-        (enforcement.debtAmount == null || enforcement.region == null)) {
+        ((needsDebt && enforcement.debtAmount == null) ||
+            (needsRegion && enforcement.region == null))) {
       return IntakeStep.enforcement;
     }
     if (route.contains(IntakeStep.debtor) &&
@@ -127,15 +142,53 @@ class IntakeDraft extends Equatable {
   /// Сужает [completedSteps] — сохранять только режимом записи, который
   /// заменяет набор (`SaveIntakeStatusUseCase`).
   IntakeDraft withStatusChanged(EnforcementStatus status) {
-    final route = IntakeRoute.of(status);
+    final changed = enforcement.withStatus(status);
+    final route = IntakeRoute.of(status, writSent: changed.writSent);
 
     return copyWith(
       completedSteps: completedSteps.where(route.contains).toSet(),
-      enforcement: enforcement.withStatus(status),
+      enforcement: changed,
       debtor: route.contains(IntakeStep.debtor) ? debtor : const DebtorDraft(),
       submissions: route.contains(IntakeStep.submissions)
           ? submissions
           : const <Submission>[],
+    );
+  }
+
+  /// Смена ответа «Вы уже направляли исполнительный лист в ОСП?» при
+  /// «не возбуждено» (D84): поля S4.4 чужой ветки стираются
+  /// (`EnforcementDraft.withWritSent`, D47), шаги вне нового маршрута
+  /// уходят из пройденных вместе с ответами: «да» стирает стороны и ИД.
+  /// Дети в ветке «не возбуждено» не спрашиваются и не стираются.
+  ///
+  /// Анкета готового дела ([caseBaseline] — дело, каким оно пришло, D84)
+  /// стороны и ИД не стирает: в ветке «да» их шагов нет и патч их не шлёт,
+  /// а в «нет» они открываются заполненными. Поля «Подачи листа»
+  /// возвращаются к значениям дела — иначе «да» → «нет» открыло бы ОСП
+  /// пустым, и патч стёр бы его на сервере.
+  ///
+  /// Сужает [completedSteps] — сохранять, как и смену статуса, режимом
+  /// записи, который заменяет набор (`SaveIntakeStatusUseCase`).
+  IntakeDraft withWritSentChanged({
+    required bool? writSent,
+    IntakeDraft? caseBaseline,
+  }) {
+    final source = caseBaseline == null
+        ? enforcement
+        : enforcement.withWritBranchOf(caseBaseline.enforcement);
+    final changed = source.withWritSent(isSent: writSent);
+    final route = IntakeRoute.of(changed.status, writSent: changed.writSent);
+    final keepsSteps = caseBaseline != null;
+
+    return copyWith(
+      completedSteps: completedSteps.where(route.contains).toSet(),
+      enforcement: changed,
+      parties: keepsSteps || route.contains(IntakeStep.parties)
+          ? parties
+          : const PartiesDraft(),
+      writ: keepsSteps || route.contains(IntakeStep.writ)
+          ? writ
+          : const WritDraft(),
     );
   }
 

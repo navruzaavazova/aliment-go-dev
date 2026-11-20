@@ -416,18 +416,51 @@ class DocumentRouteArgs {
 
 /// generated route for
 /// [IntakeFlowScreenWrapper]
-class IntakeFlowRoute extends PageRouteInfo<void> {
-  const IntakeFlowRoute({List<PageRouteInfo>? children})
-    : super(IntakeFlowRoute.name, initialChildren: children);
+class IntakeFlowRoute extends PageRouteInfo<IntakeFlowRouteArgs> {
+  IntakeFlowRoute({
+    IntakeTarget target = IntakeTarget.newCase,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         IntakeFlowRoute.name,
+         args: IntakeFlowRouteArgs(target: target, key: key),
+         initialChildren: children,
+       );
 
   static const String name = 'IntakeFlowRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const IntakeFlowScreenWrapper();
+      final args = data.argsAs<IntakeFlowRouteArgs>(
+        orElse: () => const IntakeFlowRouteArgs(),
+      );
+      return IntakeFlowScreenWrapper(target: args.target, key: args.key);
     },
   );
+}
+
+class IntakeFlowRouteArgs {
+  const IntakeFlowRouteArgs({this.target = IntakeTarget.newCase, this.key});
+
+  final IntakeTarget target;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'IntakeFlowRouteArgs{target: $target, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! IntakeFlowRouteArgs) return false;
+    return target == other.target && key == other.key;
+  }
+
+  @override
+  int get hashCode => target.hashCode ^ key.hashCode;
 }
 
 /// generated route for

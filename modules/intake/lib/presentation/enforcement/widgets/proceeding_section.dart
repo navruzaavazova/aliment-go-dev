@@ -8,6 +8,7 @@ import 'package:intake/domain/services/intake_links.dart';
 import 'package:intake/presentation/enforcement/bloc/enforcement_bloc.dart';
 import 'package:intake/presentation/enforcement/enforcement_form.dart';
 import 'package:intake/presentation/enforcement/widgets/enforcement_fields.dart';
+import 'package:intake/presentation/enforcement/widgets/osp_head_field.dart';
 import 'package:intake/presentation/shared/intake_choice_chips.dart';
 import 'package:intake/presentation/shared/intake_question.dart';
 import 'package:intake/presentation/shared/intake_text_field.dart';
@@ -30,11 +31,6 @@ class ProceedingSection extends StatelessWidget {
 
   final EnforcementFields fields;
   final IntakeLinks links;
-
-  void _setOspHeadUnknown({required bool isUnknown}) {
-    if (isUnknown) fields.clear(EnforcementField.ospHeadName);
-    fields.add(EnforcementOspHeadUnknownChangedEvent(isUnknown: isUnknown));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,19 +89,7 @@ class ProceedingSection extends StatelessWidget {
           onChanged: (text) =>
               fields.onChanged(EnforcementField.bailiffName, text),
         ),
-        UnknownAnswerField(
-          key: fields.keyOf(EnforcementField.ospHeadName),
-          label: locale.intakeEnforcementOspHeadLabel,
-          isUnknown: form.isOspHeadNameUnknown,
-          onUnknownTap: () => _setOspHeadUnknown(isUnknown: true),
-          onEnterTap: () => _setOspHeadUnknown(isUnknown: false),
-          field: IntakeTextField(
-            controller: fields.controllerOf(EnforcementField.ospHeadName),
-            keyboardType: TextInputType.name,
-            onChanged: (text) =>
-                fields.onChanged(EnforcementField.ospHeadName, text),
-          ),
-        ),
+        OspHeadField(fields: fields),
         IntakeQuestion(
           title: locale.intakeEnforcementFsspQuestion,
           child: Column(

@@ -81,6 +81,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanToCurrentTapped>(_onToCurrentTapped);
     on<PlanDocumentTapped>(_onDocumentTapped);
     on<PlanReplyArrivedTapped>(_onReplyArrivedTapped);
+    on<PlanStatusSwitchTapped>(_onStatusSwitchTapped);
     on<PlanSituationChangedTapped>(_onSituationChangedTapped);
     on<PlanAssumptionWrongTapped>(_onAssumptionWrongTapped);
     on<PlanEditAnswerTapped>(_onEditAnswerTapped);
@@ -351,6 +352,21 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
       case null:
         _openDocument(target.templateId);
     }
+  }
+
+  /// «Изменить статус на «Не возбуждено»» (D84): диалог и анкета готового
+  /// дела — через вид и роутер. В режиме только чтения кнопки нет, нажатию
+  /// неоткуда взяться.
+  void _onStatusSwitchTapped(
+    PlanStatusSwitchTapped event,
+    Emitter<PlanState> emit,
+  ) {
+    final data = state.data;
+    if (data == null || data.isReadOnly) return;
+
+    addUiCommand(
+      PlanSwitchStatusCommand(caseTitle: data.caseTitle, status: event.status),
+    );
   }
 
   /// S9 с шагом для подзаголовка и сроком — первым, где документ стоит,

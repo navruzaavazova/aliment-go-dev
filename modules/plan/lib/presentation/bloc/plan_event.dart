@@ -25,6 +25,16 @@ final class PlanReplyArrivedTapped extends PlanEvent {
   List<Object?> get props => [target];
 }
 
+/// «Изменить статус на «Не возбуждено»» у шага (`switch_status`, D84).
+final class PlanStatusSwitchTapped extends PlanEvent {
+  const PlanStatusSwitchTapped(this.status);
+
+  final EnforcementStatus status;
+
+  @override
+  List<Object?> get props => [status];
+}
+
 /// Строка «Мои подачи» под шагами (AG-0023, D73).
 final class PlanSubmissionsTapped extends PlanEvent {
   const PlanSubmissionsTapped();

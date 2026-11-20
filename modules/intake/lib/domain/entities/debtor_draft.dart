@@ -76,7 +76,10 @@ class DebtorDraft extends Equatable {
   @DateOnlyNullableJson()
   final DateTime? administrativeDate;
 
-  @JsonKey(unknownEnumValue: WorksServed.unknown)
+  /// «Отработал / Не отработал / Не знаю» (К-36 б). Черновик до AG-0048
+  /// мог хранить «Частично» (`partial`) и «Не назначали» (`not_assigned`) —
+  /// их больше нет, 6.2 открывается пустым ([_worksServedFromJson]).
+  @JsonKey(fromJson: _worksServedFromJson, toJson: _worksServedToJson)
   final WorksServed? worksServed;
 
   /// Привлекался ли по ст. 157 УК РФ.
@@ -168,6 +171,13 @@ class DebtorDraft extends Equatable {
       (_edit()..documentsOnHand = isNone ? const [] : null).build();
 
   Map<String, dynamic> toJson() => _$DebtorDraftToJson(this);
+
+  /// Незнакомое значение — ответа нет, а не «не знаю»: «Частично» и «Не
+  /// назначали» не то же, что «Не знаю», модель уточнит на S7 (D84).
+  static WorksServed? _worksServedFromJson(Object? json) =>
+      WorksServed.values.where((value) => value.wireValue == json).firstOrNull;
+
+  static String? _worksServedToJson(WorksServed? value) => value?.wireValue;
 
   _DebtorAnswers _edit() => _DebtorAnswers(this);
 

@@ -75,6 +75,7 @@ EnforcementDraft _$EnforcementDraftFromJson(
     json['closing_order_on_hand'],
     unknownValue: YesNoUnknown.unknown,
   ),
+  knownInfo: json['known_info'] as String?,
 );
 
 Map<String, dynamic> _$EnforcementDraftToJson(
@@ -108,6 +109,7 @@ Map<String, dynamic> _$EnforcementDraftToJson(
   'closed_reason': _$ClosedReasonEnumMap[instance.closedReason],
   'writ_lost': _$WritLostEnumMap[instance.writLost],
   'closing_order_on_hand': _$YesNoUnknownEnumMap[instance.closingOrderOnHand],
+  'known_info': instance.knownInfo,
 };
 
 const _$EnforcementStatusEnumMap = {

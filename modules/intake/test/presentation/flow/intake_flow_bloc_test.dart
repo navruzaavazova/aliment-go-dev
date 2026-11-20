@@ -53,6 +53,8 @@ void main() {
     syncDraft: mocks.syncDraft,
     syncService: mocks.syncService,
     session: session,
+    loadCaseDraft: mocks.loadCaseDraft,
+    submitCaseEdit: mocks.submitCaseEdit,
   );
 
   void stubDraft(IntakeDraft? draft) => when(() => mocks.readDraft(any()))
@@ -291,7 +293,8 @@ void main() {
 
         expect(bloc.state.step, IntakeStep.parties);
         expect(bloc.state.enforcementStatus, EnforcementStatus.notOpened);
-        expect(bloc.state.route.count, 5);
+        // «Не возбуждено» без ответа о листе — по длинной ветке (D84).
+        expect(bloc.state.route.count, 4);
         await bloc.close();
       },
     );

@@ -35,6 +35,23 @@ abstract final class IntakeDialogs {
     return action == ConfirmDialogAction.primary;
   }
 
+  /// «Сменить ответ?» — ответ о листе на шаге 1, когда после него что-то
+  /// пройдено (D84). Текст и кнопки — строки смены статуса, заголовок —
+  /// наш текст (⏳ Q83). `true` — «Сменить»; «Отмена» и системная «назад» —
+  /// `false`, ответ прежний.
+  static Future<bool> confirmWritAnswerChange(BuildContext context) async {
+    final locale = context.locale;
+
+    final action = await ConfirmDialog(
+      title: locale.intakeWritAnswerChangeTitle,
+      message: locale.intakeStatusChangeText,
+      actionLabel: locale.intakeStatusChangeAction,
+      secondaryLabel: locale.intakeStatusChangeCancel,
+    ).show(context);
+
+    return action == ConfirmDialogAction.primary;
+  }
+
   /// «Удалить подачу?» (S4.5b-edit). `true` — «Удалить»; «Отмена»
   /// и системная «назад» — `false`.
   ///

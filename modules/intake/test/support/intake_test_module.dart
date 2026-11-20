@@ -21,7 +21,7 @@ import 'intake_mocks.dart';
 /// [IntakeMocks], сессия и блоки настоящие. Экраны получают его через
 /// параметр `module`.
 class IntakeTestDiModule extends IntakeDiModule {
-  const IntakeTestDiModule(this.mocks);
+  const IntakeTestDiModule(this.mocks, {super.target});
 
   final IntakeMocks mocks;
 
@@ -43,6 +43,9 @@ class IntakeTestDiModule extends IntakeDiModule {
           syncDraft: mocks.syncDraft,
           syncService: mocks.syncService,
           session: getIt<IntakeSession>(),
+          loadCaseDraft: mocks.loadCaseDraft,
+          submitCaseEdit: mocks.submitCaseEdit,
+          target: target,
         ),
       )
       ..registerFactory(
@@ -71,6 +74,7 @@ class IntakeTestDiModule extends IntakeDiModule {
           session: getIt<IntakeSession>(),
           saveStatus: mocks.saveStatus,
           clock: mocks.clock,
+          statuses: target.statuses,
         ),
       )
       ..registerFactory(

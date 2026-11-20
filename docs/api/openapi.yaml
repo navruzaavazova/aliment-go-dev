@@ -2148,8 +2148,14 @@ components:
             Исполнительное производство. Состав полей зависит от `status` — его спрашивает первый
             шаг анкеты (AG-0034, D73): `active` — номер, даты, пристав, ОСП; `closed` — то же
             с `closed_at` и вопросами окончания (`closed_reason`, `writ_lost`,
-            `closing_order_on_hand`); `not_opened` — «Подача листа» (`writ_sent`, `writ_channel`,
-            `writ_received_at`) и ОСП. Поля чужой ветки на пройденном шаге уходят `null` (D47).
+            `closing_order_on_hand`); `not_opened` — «Подача листа». Поля чужой ветки на пройденном
+            шаге уходят `null` (D47).
+            Маршрут `not_opened` — по `writ_sent`, его спрашивает тот же шаг 1 (AG-0048, D84):
+            `true` — только `writ_channel` и `writ_received_at`, стороны, ИД и ОСП анкета
+            не спрашивает и не пишет (`region`, `osp`, `osp_head_name` — `null`); `false` и без
+            ответа — стороны, ИД, ОСП с начальником и `debtor_profile.known_info`. Долг
+            (`debt`) в `not_opened` не спрашивается и анкетой не пишется — ключа нет, прежнее
+            значение остаётся.
           properties:
             status: { type: [string, 'null'], enum: [not_opened, active, closed, unknown, null], x-pii: false }
             number: { type: [string, 'null'], x-pii: true }
@@ -2186,7 +2192,8 @@ components:
               x-pii: false
               description: >
                 «Вы уже направляли исполнительный лист в ОСП?» — только при `status: not_opened`
-                (AG-0034, D73). Не `true` — `writ_channel` и `writ_received_at` уходят `null`.
+                (AG-0034, D73); с AG-0048 спрашивается на шаге 1 раскрытием и задаёт маршрут
+                анкеты (D84). Не `true` — `writ_channel` и `writ_received_at` уходят `null`.
             writ_channel:
               type: [string, 'null']
               enum: [in_person, post, null]
@@ -2254,9 +2261,12 @@ components:
                 date: { type: [string, 'null'], format: date, x-pii: false }
                 works_served:
                   type: [string, 'null']
-                  enum: ['yes', 'no', partial, not_assigned, unknown, null]
+                  enum: ['yes', 'no', unknown, null]
                   x-pii: false
-                  description: Отработал ли обязательные работы; `not_assigned` — не назначали (S4.6, AG-0025).
+                  description: >
+                    Отработал ли обязательные работы — «Отработал / Не отработал / Не знаю» (S4.6 и q17_2,
+                    К-36 б). `partial` и `not_assigned` убраны (AG-0048, D84): назначение работ спрашивает
+                    q17_1 блока «Контроль адм. наказания». Незнакомое значение клиент читает как `unknown`.
             criminal:
               type: object
               properties:
@@ -2302,6 +2312,15 @@ components:
         debtor_profile:
           type: object
           properties:
+            known_info:
+              type: [string, 'null']
+              maxLength: 500
+              x-pii: true
+              description: >
+                «Что известно о работе и имуществе» — необязательное многострочное поле анкеты
+                (К-34, AG-0048, D84). Заполняется только при `enforcement.status: not_opened`
+                и `enforcement.writ_sent: false`, иначе `null`; пустое — `null`. Свободный текст
+                с ПДн (⏳ Q22): в модель не уходит, только в документ (место в шаблонах — ⏳ клиенту).
             employment:
               type: [string, 'null']
               enum: [official, unofficial, pension, official_and_pension, disabled, unemployed, hidden_income, unknown, null]
@@ -2628,7 +2647,9 @@ components:
                   description: После осуждения снова не платит 3 месяца и более — q16_6 (К-31).
             punishment_control:
               type: object
-              description: Блок «Контроль административного наказания», q17_1, q17_3; q17_2 — `liability.administrative.works_served`.
+              description: >
+                Блок «Контроль административного наказания», q17_1, q17_3; q17_2 —
+                `liability.administrative.works_served` (`yes | no | unknown`, AG-0048).
               properties:
                 works_assigned: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
                 evading: { $ref: '#/components/schemas/YesNoUnknown', x-pii: false }
@@ -3422,6 +3443,19 @@ components:
             незнакомый клиенту — шаг без кнопки (AG-0036, D74).
           oneOf:
             - $ref: '#/components/schemas/BlockId'
+            - type: 'null'
+        switch_status:
+          description: >
+            Смена статуса производства дела с S8 — действие «Изменить статус на «Не возбуждено»»
+            в слоте `action` шага (К-35 в, AG-0048, D84): шаг «Заявление о возбуждении производства
+            по дубликату», когда лист потеряли приставы. Только `not_opened` и только при
+            `facts.enforcement.status: closed` — иначе `null`, проверяет валидатор. Приложение
+            показывает диалог смены статуса и открывает анкету дела на шаге 1; запись — одним
+            `patchCaseFacts` в конце анкеты. Незнакомое клиенту значение — шаг без действия.
+            В архиве и в прежней версии плана действия нет. Нет ключа — `null`.
+          oneOf:
+            - type: string
+              enum: [not_opened]
             - type: 'null'
         alternatives:
           type: array

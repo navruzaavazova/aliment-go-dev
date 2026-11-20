@@ -218,7 +218,7 @@ void main() {
           'administrative': {
             'status': 'yes',
             'date': '2024-02-20',
-            'works_served': 'not_assigned',
+            'works_served': 'no',
           },
           'criminal': {'status': 'no', 'punishment': null},
         },
@@ -250,7 +250,7 @@ void main() {
           administrative: AdministrativeLiability(
             status: YesNoUnknown.yes,
             date: DateTime.parse('2024-02-20'),
-            worksServed: WorksServed.notAssigned,
+            worksServed: WorksServed.no,
           ),
           criminal: const CriminalLiability(status: YesNoUnknown.no),
         ),
@@ -260,6 +260,30 @@ void main() {
         DocumentOnHand.complaintsAndReplies,
       ]);
       expect(Facts.fromJson(facts.toJson()), facts);
+    });
+
+    test('known_info (AG-0048): туда и обратно, нет ключа — null', () {
+      final facts = Facts.fromJson(const {
+        'debtor_profile': {
+          'known_info': 'Работает вахтой, есть автомобиль',
+          'wanted': null,
+        },
+      });
+      final without = Facts.fromJson(const {
+        'debtor_profile': {'wanted': 'no'},
+      });
+
+      expect(
+        facts.debtorProfile?.knownInfo,
+        'Работает вахтой, есть автомобиль',
+      );
+      expect(
+        (facts.toJson()['debtor_profile']
+            as Map<String, dynamic>)['known_info'],
+        'Работает вахтой, есть автомобиль',
+      );
+      expect(Facts.fromJson(facts.toJson()), facts);
+      expect(without.debtorProfile?.knownInfo, isNull);
     });
 
     test('S4.6: «Ничего нет» — пустой список, а не отсутствие ответа', () {

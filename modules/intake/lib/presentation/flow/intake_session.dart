@@ -20,9 +20,17 @@ class IntakeSession {
   /// после того, как черновик лёг в хранилище.
   IntakeDraft draft = const IntakeDraft();
 
-  /// Вход в анкету: черновик из хранилища или пустой.
-  void restore(IntakeDraft saved) {
+  /// Анкета готового дела (D84): дело, каким оно пришло. Патч правки —
+  /// разница с ним, смена ответа о листе возвращает к нему «Подачу листа».
+  /// У нового дела — `null`.
+  IntakeDraft? get caseBaseline => _caseBaseline;
+  IntakeDraft? _caseBaseline;
+
+  /// Вход в анкету: черновик из хранилища или пустой; у анкеты готового
+  /// дела — ещё и дело [caseBaseline].
+  void restore(IntakeDraft saved, {IntakeDraft? caseBaseline}) {
     draft = saved;
+    _caseBaseline = caseBaseline;
     _forms.clear();
   }
 

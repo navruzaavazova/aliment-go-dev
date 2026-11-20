@@ -9,8 +9,12 @@ import 'package:intake/presentation/shared/intake_step_form.dart';
 
 /// Поля S4.4 в порядке экрана.
 enum EnforcementField {
-  /// «Дата получения ваших документов…» — «Подача листа», только при
-  /// «не возбуждено»: она стоит над ОСП.
+  /// «Каким способом направляли?» — «Подача листа» при «не возбуждено»
+  /// и направленном листе (D84). Поле выбора, текста у него нет.
+  writChannel,
+
+  /// «Дата получения ваших документов…» — «Подача листа» при «не
+  /// возбуждено» и направленном листе.
   writReceivedAt,
   number,
   openedAt,
@@ -23,6 +27,10 @@ enum EnforcementField {
   ospAddress,
   bailiffName,
   ospHeadName,
+
+  /// «Что известно о работе и имуществе» — «Подача листа» при «не
+  /// возбуждено», лист не направляли (К-34, D84). Необязательное.
+  knownInfo,
   debtAmount,
   debtPeriodFrom,
   debtPeriodTo,
@@ -39,13 +47,15 @@ enum EnforcementField {
 ///   ФССП», ОСП, долг с веткой постановления о расчёте;
 /// - «Окончено» — то же с датой и вопросами окончания (основание, утеря
 ///   листа, постановление об окончании на руках);
-/// - «Не возбуждено» — «Подача листа», ОСП и долг без постановления
-///   о расчёте.
+/// - «Не возбуждено» — «Подача листа» по ответу о листе с шага 1 (D84):
+///   «да» — способ и дата получения, оба обязательны; «нет» — ОСП
+///   с начальником и «Что известно о работе и имуществе». Долга нет.
 /// Ввод скрытых полей стирается, а черновик собирается через
 /// `EnforcementDraft.withStatus` (D47).
 ///
-/// Обязательны регион (ответ клиента 3.2, D67) и сумма долга (ответ клиента
-/// 17) — при любом статусе; сумма 0 — «долга нет». Даты проверяются
+/// Обязательны регион (ответ клиента 3.2, D67) — везде, где есть ОСП,
+/// и сумма долга (ответ клиента 17) — при «возбуждено» и «окончено»; сумма
+/// 0 — «долга нет». Даты проверяются
 /// по формату и «не позже сегодняшней», сумма — «только цифры». ОСП — два
 /// необязательных поля ручного ввода; справочника нет (⏳ Q13, D55). Пустое
 /// уходит как `null`. Ответы-чипы необязательны.
@@ -53,8 +63,7 @@ enum EnforcementField {
 /// Период долга необязателен, но неполный — ошибка: «по» без «с» — у «с»,
 /// «с» без «по» и без «по сегодня» — у «по». Ветка постановления о расчёте:
 /// «да» — дата постановления, «нет» и «не знаю» — «запрашивали помесячный
-/// расчёт»; смена ответа стирает скрытую ветку. «Подача листа»: «да» —
-/// способ и дата получения, «нет» — подсказка, где найти ОСП.
+/// расчёт»; смена ответа стирает скрытую ветку.
 class EnforcementForm extends Equatable
     implements IntakeStepForm<EnforcementField> {
   const EnforcementForm({
@@ -83,6 +92,7 @@ class EnforcementForm extends Equatable
     this.closedReason,
     this.writLost,
     this.closingOrderOnHand,
+    this.knownInfo = '',
   });
 
   factory EnforcementForm.fromDraft(EnforcementDraft draft) => EnforcementForm(
@@ -114,7 +124,12 @@ class EnforcementForm extends Equatable
     closedReason: draft.closedReason,
     writLost: draft.writLost,
     closingOrderOnHand: draft.closingOrderOnHand,
+    knownInfo: draft.knownInfo ?? '',
   );
+
+  /// Предел поля «Что известно о работе и имуществе» — `maxLength`
+  /// контракта (`debtor_profile.known_info`, D84).
+  static const int knownInfoMaxLength = 500;
 
   /// Статус не выбран или `unknown` из данных — поля как у «Возбуждено»:
   /// маршрут у таких черновиков полный (`IntakeRoute`).
@@ -175,7 +190,8 @@ class EnforcementForm extends Equatable
   /// «Запрашивали помесячный расчёт?» — да / нет.
   final YesNoUnknown? calcRequested;
 
-  /// «Вы уже направляли исполнительный лист в ОСП?» — `null` — не ответили.
+  /// «Вы уже направляли исполнительный лист в ОСП?» — ответ шага 1 (D84),
+  /// здесь только читается; `null` — не ответили.
   final bool? writSent;
 
   /// «Каким способом направляли?» — канцелярия или почта.
@@ -187,6 +203,9 @@ class EnforcementForm extends Equatable
   final ClosedReason? closedReason;
   final WritLost? writLost;
   final YesNoUnknown? closingOrderOnHand;
+
+  /// «Что известно о работе и имуществе» как введено.
+  final String knownInfo;
 
   /// Номер, дата возбуждения, пристав и начальник ОСП.
   bool get showsProceedings => status != EnforcementStatus.notOpened;
@@ -204,10 +223,21 @@ class EnforcementForm extends Equatable
   bool get showsWritDelivery => status == EnforcementStatus.notOpened;
 
   /// Способ и дата получения — лист направляли.
-  bool get showsWritReceipt => showsWritDelivery && writSent == true;
+  bool get showsWritReceipt => showsWritDelivery && (writSent ?? false);
 
-  /// Подсказка «Найдите ОСП…» — лист ещё не направляли.
-  bool get showsOspSearch => showsWritDelivery && writSent == false;
+  /// ОСП с регионом — везде, кроме направленного листа (D84).
+  bool get showsOsp => !showsWritReceipt;
+
+  /// Подсказка «Найдите ОСП…», начальник ОСП в секции отдела и «Что
+  /// известно о работе и имуществе» — лист ещё не направляли (D84).
+  bool get showsOspSearch => showsWritDelivery && !showsWritReceipt;
+
+  /// «Что известно о работе и имуществе» — там же, где «Найдите ОСП…».
+  bool get showsKnownInfo => showsOspSearch;
+
+  /// Долг — только у производства: при «не возбуждено» не спрашивается
+  /// (D84).
+  bool get showsDebt => showsProceedings;
 
   /// Вопрос о постановлении о расчёте — расчёт бывает только в производстве.
   bool get showsCalcOrder => showsProceedings;
@@ -222,6 +252,7 @@ class EnforcementForm extends Equatable
 
   /// Текст поля — для контроллеров вида.
   String textOf(EnforcementField field) => switch (field) {
+    EnforcementField.writChannel => '',
     EnforcementField.writReceivedAt => writReceivedAt,
     EnforcementField.number => number,
     EnforcementField.openedAt => openedAt,
@@ -231,6 +262,7 @@ class EnforcementForm extends Equatable
     EnforcementField.bailiffName => bailiffName,
     EnforcementField.ospHeadName => ospHeadName,
     EnforcementField.region => '',
+    EnforcementField.knownInfo => knownInfo,
     EnforcementField.debtAmount => debtAmount,
     EnforcementField.debtPeriodFrom => debtPeriodFrom,
     EnforcementField.debtPeriodTo => debtPeriodTo,
@@ -239,6 +271,8 @@ class EnforcementForm extends Equatable
 
   EnforcementForm withText(EnforcementField field, String value) =>
       switch (field) {
+        // Способ — выбор чипом ([withWritChannel]), не текст.
+        EnforcementField.writChannel => this,
         EnforcementField.writReceivedAt => _copy(writReceivedAt: value),
         EnforcementField.number => _copy(number: value),
         EnforcementField.openedAt => _copy(openedAt: value),
@@ -249,6 +283,7 @@ class EnforcementForm extends Equatable
         EnforcementField.ospHeadName => _copy(ospHeadName: value),
         // Регион — выбор из списка ([withRegion]), не текст.
         EnforcementField.region => this,
+        EnforcementField.knownInfo => _copy(knownInfo: value),
         EnforcementField.debtAmount => _copy(debtAmount: value),
         EnforcementField.debtPeriodFrom => _copy(debtPeriodFrom: value),
         EnforcementField.debtPeriodTo => _copy(debtPeriodTo: value),
@@ -271,8 +306,8 @@ class EnforcementForm extends Equatable
       ospName: ospName,
       ospAddress: ospAddress,
       bailiffName: isOpened ? bailiffName : '',
-      ospHeadName: isOpened ? ospHeadName : '',
-      isOspHeadNameUnknown: isOpened && isOspHeadNameUnknown,
+      ospHeadName: ospHeadName,
+      isOspHeadNameUnknown: isOspHeadNameUnknown,
       debtAmount: debtAmount,
       isDebtApproximate: isDebtApproximate,
       debtPeriodFrom: debtPeriodFrom,
@@ -287,6 +322,7 @@ class EnforcementForm extends Equatable
       closedReason: isClosed ? closedReason : null,
       writLost: isClosed ? writLost : null,
       closingOrderOnHand: isClosed ? closingOrderOnHand : null,
+      knownInfo: isOpened ? '' : knownInfo,
     );
   }
 
@@ -325,12 +361,24 @@ class EnforcementForm extends Equatable
   EnforcementForm withCalcRequested(YesNoUnknown value) =>
       _copy(calcRequested: value);
 
-  /// «Направляли ли лист»: «нет» стирает способ и дату получения.
-  EnforcementForm withWritSent({required bool isSent}) => _copy(
-    writSent: isSent,
-    writChannel: isSent ? writChannel : null,
-    writReceivedAt: isSent ? writReceivedAt : '',
-  );
+  /// Ответ о листе с шага 1 (D84): «да» стирает ОСП с регионом
+  /// и начальником и «Что известно…», не «да» — способ и дату получения.
+  /// Форма, введённая до смены ответа, возвращается в сессию уже другой.
+  EnforcementForm withWritSent({required bool? isSent}) {
+    final isDelivered = isSent ?? false;
+
+    return _copy(
+      writSent: isSent,
+      writChannel: isDelivered ? writChannel : null,
+      writReceivedAt: isDelivered ? writReceivedAt : '',
+      region: isDelivered ? null : region,
+      ospName: isDelivered ? '' : ospName,
+      ospAddress: isDelivered ? '' : ospAddress,
+      ospHeadName: isDelivered ? '' : ospHeadName,
+      isOspHeadNameUnknown: !isDelivered && isOspHeadNameUnknown,
+      knownInfo: isDelivered ? '' : knownInfo,
+    );
+  }
 
   EnforcementForm withWritChannel(SubmissionChannel value) =>
       _copy(writChannel: value);
@@ -346,7 +394,9 @@ class EnforcementForm extends Equatable
   @override
   Map<EnforcementField, IntakeError> validate({required DateTime today}) {
     final writReceivedAtError = showsWritReceipt
-        ? IntakeInput.dateError(writReceivedAt, today: today)
+        ? (IntakeInput.isBlank(writReceivedAt)
+              ? IntakeError.submittedAtMissing
+              : IntakeInput.dateError(writReceivedAt, today: today))
         : null;
     final openedAtError = showsProceedings
         ? IntakeInput.dateError(openedAt, today: today)
@@ -359,15 +409,20 @@ class EnforcementForm extends Equatable
         : null;
 
     return {
+      if (showsWritReceipt && writChannel == null)
+        EnforcementField.writChannel: IntakeError.writChannelMissing,
       EnforcementField.writReceivedAt: ?writReceivedAtError,
       EnforcementField.openedAt: ?openedAtError,
       EnforcementField.closedAt: ?closedAtError,
-      if (region == null) EnforcementField.region: IntakeError.regionMissing,
-      EnforcementField.debtAmount: ?IntakeInput.amountError(
-        debtAmount,
-        whenEmpty: IntakeError.debtAmountRequired,
-      ),
-      ..._periodErrors(today),
+      if (showsOsp && region == null)
+        EnforcementField.region: IntakeError.regionMissing,
+      if (showsDebt) ...{
+        EnforcementField.debtAmount: ?IntakeInput.amountError(
+          debtAmount,
+          whenEmpty: IntakeError.debtAmountRequired,
+        ),
+        ..._periodErrors(today),
+      },
       EnforcementField.calcDate: ?calcDateError,
     };
   }
@@ -437,6 +492,7 @@ class EnforcementForm extends Equatable
       closedReason: closedReason,
       writLost: writLost,
       closingOrderOnHand: closingOrderOnHand,
+      knownInfo: IntakeInput.text(knownInfo),
     ).withStatus(status);
   }
 
@@ -478,6 +534,7 @@ class EnforcementForm extends Equatable
     Object? closedReason = _keep,
     Object? writLost = _keep,
     Object? closingOrderOnHand = _keep,
+    String? knownInfo,
   }) => EnforcementForm(
     status: status,
     number: number ?? this.number,
@@ -518,6 +575,7 @@ class EnforcementForm extends Equatable
     closingOrderOnHand: identical(closingOrderOnHand, _keep)
         ? this.closingOrderOnHand
         : closingOrderOnHand as YesNoUnknown?,
+    knownInfo: knownInfo ?? this.knownInfo,
   );
 
   @override
@@ -547,5 +605,6 @@ class EnforcementForm extends Equatable
     closedReason,
     writLost,
     closingOrderOnHand,
+    knownInfo,
   ];
 }

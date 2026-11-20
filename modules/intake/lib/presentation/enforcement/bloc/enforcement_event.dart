@@ -84,16 +84,6 @@ final class EnforcementCalcRequestedChangedEvent extends EnforcementEvent {
   List<Object?> get props => <Object?>[answer];
 }
 
-/// «Вы уже направляли исполнительный лист в ОСП?» — «да» / «нет».
-final class EnforcementWritSentChangedEvent extends EnforcementEvent {
-  const EnforcementWritSentChangedEvent({required this.isSent});
-
-  final bool isSent;
-
-  @override
-  List<Object?> get props => <Object?>[isSent];
-}
-
 /// «Каким способом направляли?».
 final class EnforcementWritChannelChangedEvent extends EnforcementEvent {
   const EnforcementWritChannelChangedEvent(this.channel);

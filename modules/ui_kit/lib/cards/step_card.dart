@@ -12,8 +12,9 @@ import 'package:ui_kit/theme/alg_typography.dart';
 ///
 /// Шаг всегда раскрыт: сворачивания тела в макете нет (AG-0015). Шаг-ветка
 /// (AG-0034, D73) — с плашкой условия [condition] над содержимым и текстовой
-/// кнопкой [actionLabel] внизу («Пришёл ответ»). Номер нейтральный
-/// ([isMuted]) — приглушённый шаг.
+/// кнопкой [actionLabel] внизу («Пришёл ответ»); у действия может быть
+/// иконка [actionIcon] — `swap_horiz` у смены статуса дела (AG-0048, D84).
+/// Номер нейтральный ([isMuted]) — приглушённый шаг.
 ///
 /// Шаг спецблока (AG-0037, D74) — с переходом [goToLabel] «Перейти к блоку
 /// «…»» на всю ширину под содержимым (макет AG-0035, П4). Метки блока над
@@ -46,6 +47,7 @@ class StepCard extends StatelessWidget {
     this.onGoTo,
     this.actionLabel,
     this.onAction,
+    this.actionIcon,
     this.isMuted = false,
     super.key,
   });
@@ -115,6 +117,9 @@ class StepCard extends StatelessWidget {
   /// Текстовая кнопка внизу карточки; без [onAction] не рисуется.
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Иконка перед подписью действия цветом ссылки; `null` — только текст.
+  final IconData? actionIcon;
 
   /// Номер на нейтральной заливке вместо тинта акцента.
   final bool isMuted;
@@ -275,6 +280,7 @@ class StepCard extends StatelessWidget {
             TextLink(
               label: action,
               onTap: onActionTap,
+              icon: actionIcon,
               textAlign: TextAlign.start,
             ),
           ],

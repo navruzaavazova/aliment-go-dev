@@ -12,6 +12,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../../support/intake_harness.dart';
+import '../../support/save_status_stub.dart';
 
 void main() {
   late IntakeHarness harness;
@@ -27,14 +28,8 @@ void main() {
     when(() => harness.mocks.saveStatus(any())).thenAnswer((invocation) async {
       final params =
           invocation.positionalArguments.single as SaveIntakeStatusParams;
-      final changed = params.draft.withStatusChanged(params.status);
 
-      return Result.success(
-        changed.copyWith(
-          step: IntakeStep.parties,
-          completedSteps: {...changed.completedSteps, IntakeStep.status},
-        ),
-      );
+      return Result.success(savedStatusDraft(params));
     });
   });
   tearDown(() => harness.dispose());
@@ -117,7 +112,7 @@ void main() {
     harness.router.nextStatusChangeAnswer = false;
     await harness.pumpStep(tester, IntakeStep.status, draft: filled);
 
-    await tester.tap(find.text('Не возбуждено'));
+    await tester.tap(find.text('Окончено'));
     await tester.tap(find.text('Дальше'));
     await tester.pumpAndSettle();
 
@@ -132,7 +127,7 @@ void main() {
       isTrue,
     );
 
-    await tester.tap(find.text('Не возбуждено'));
+    await tester.tap(find.text('Окончено'));
     await tester.pump();
 
     harness.router.nextStatusChangeAnswer = true;
@@ -164,5 +159,152 @@ void main() {
 
     expect(await answer, isFalse);
     expect(find.byType(ConfirmDialog), findsNothing);
+  });
+
+  group('вопрос о листе (D84)', () {
+    testWidgets('«Не возбуждено» раскрывает вопрос; шапка — по ответу', (
+      tester,
+    ) async {
+      await harness.pumpStep(tester, IntakeStep.status);
+      expect(
+        find.text('Вы уже направляли исполнительный лист в ОСП?'),
+        findsNothing,
+      );
+
+      await tester.tap(find.text('Не возбуждено'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Вы уже направляли исполнительный лист в ОСП?'),
+        findsOneWidget,
+      );
+      expect(find.text('Анкета · шаг 1 из 4'), findsOneWidget);
+
+      await tester.tap(find.text('Да, направлял(а)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Анкета · шаг 1 из 2'), findsOneWidget);
+
+      await tester.tap(find.text('Нет, ещё не направлял(а)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Анкета · шаг 1 из 4'), findsOneWidget);
+
+      await tester.tap(find.text('Окончено'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Вы уже направляли исполнительный лист в ОСП?'),
+        findsNothing,
+      );
+      expect(find.text('Анкета · шаг 1 из 5'), findsOneWidget);
+    });
+
+    testWidgets('без ответа «Дальше» — ошибка, шаг не меняется', (
+      tester,
+    ) async {
+      await harness.pumpStep(tester, IntakeStep.status);
+
+      await tester.tap(find.text('Не возбуждено'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Дальше'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Выберите, направляли ли лист'), findsOneWidget);
+      expect(harness.stepOf(tester), IntakeStep.status);
+      verifyNever(() => harness.mocks.saveStatus(any()));
+    });
+
+    testWidgets('«Да» — дальше «Подача листа», шаг 2 из 2', (tester) async {
+      await harness.pumpStep(tester, IntakeStep.status);
+
+      await tester.tap(find.text('Не возбуждено'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Да, направлял(а)'));
+      await tester.tap(find.text('Дальше'));
+      await tester.pumpAndSettle();
+
+      expect(harness.stepOf(tester), IntakeStep.enforcement);
+      expect(find.text('Подача листа'), findsOneWidget);
+      expect(find.text('Анкета · шаг 2 из 2'), findsOneWidget);
+    });
+
+    testWidgets('смена ответа после пройденных шагов — «Сменить ответ?»', (
+      tester,
+    ) async {
+      harness.router.nextWritAnswerChangeAnswer = false;
+      await harness.pumpStep(
+        tester,
+        IntakeStep.status,
+        draft: const IntakeDraft(
+          completedSteps: {IntakeStep.status, IntakeStep.parties},
+          enforcement: EnforcementDraft(
+            status: EnforcementStatus.notOpened,
+            writSent: false,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Да, направлял(а)'));
+      await tester.tap(find.text('Дальше'));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.writAnswerChangeAsked, 1);
+      expect(harness.router.statusChangeAsked, 0);
+      expect(harness.stepOf(tester), IntakeStep.status);
+      verifyNever(() => harness.mocks.saveStatus(any()));
+      // «Отмена» — прежний ответ.
+      expect(
+        tester
+            .widget<FilterPill>(
+              find.widgetWithText(FilterPill, 'Нет, ещё не направлял(а)'),
+            )
+            .selected,
+        isTrue,
+      );
+    });
+
+    testWidgets('диалог «Сменить ответ?»: тексты смены статуса', (
+      tester,
+    ) async {
+      // Состояние кадра SPEC §2: «Не возбуждено», «Нет», стороны и ИД
+      // пройдены — «шаг 1 из 4».
+      await harness.pumpStep(
+        tester,
+        IntakeStep.status,
+        draft: const IntakeDraft(
+          completedSteps: {
+            IntakeStep.status,
+            IntakeStep.parties,
+            IntakeStep.writ,
+          },
+          enforcement: EnforcementDraft(
+            status: EnforcementStatus.notOpened,
+            writSent: false,
+          ),
+        ),
+      );
+      expect(find.text('Анкета · шаг 1 из 4'), findsOneWidget);
+      expect(
+        find.text('Вы уже направляли исполнительный лист в ОСП?'),
+        findsOneWidget,
+      );
+      final context = tester.element(find.byType(Scaffold).first);
+
+      final answer = IntakeDialogs.confirmWritAnswerChange(context);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Сменить ответ?'), findsOneWidget);
+      expect(
+        find.text('Ответы, которые к новому статусу не относятся, сотрутся.'),
+        findsOneWidget,
+      );
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/status_writ_change_dialog.png'),
+      );
+
+      await tester.tap(find.text('Сменить'));
+      await tester.pumpAndSettle();
+
+      expect(await answer, isTrue);
+    });
   });
 }

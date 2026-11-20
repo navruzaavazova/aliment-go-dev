@@ -147,6 +147,7 @@ class PlanStepItem extends Equatable {
     int? planNumber,
     this.condition,
     this.replyTarget,
+    this.statusSwitch,
     this.deadline,
     this.dueDate,
     this.deadlineBadge = PlanDeadlineBadge.none,
@@ -186,6 +187,12 @@ class PlanStepItem extends Equatable {
 
   /// «Пришёл ответ» у ветки (D73); `null` — кнопки нет.
   final PlanReplyTarget? replyTarget;
+
+  /// «Изменить статус на «Не возбуждено»» (`switch_status`, К-35 в, D84):
+  /// статус, на который шаг меняет статус дела. Старше «Пришёл ответ» —
+  /// слот действия один. `null` — действия нет: прежняя версия плана,
+  /// дело уже не «Окончено» или значение незнакомое.
+  final EnforcementStatus? statusSwitch;
 
   /// Срок шага; `null` — срока нет.
   final Deadline? deadline;
@@ -268,6 +275,7 @@ class PlanStepItem extends Equatable {
     documents,
     condition,
     replyTarget,
+    statusSwitch,
     deadline,
     dueDate,
     deadlineBadge,

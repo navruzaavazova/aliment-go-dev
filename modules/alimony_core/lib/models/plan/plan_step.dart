@@ -1,3 +1,4 @@
+import 'package:alimony_core/models/enums/enforcement_status.dart';
 import 'package:alimony_core/models/enums/plan_phase.dart';
 import 'package:alimony_core/models/enums/step_kind.dart';
 import 'package:alimony_core/models/enums/step_link.dart';
@@ -13,9 +14,10 @@ part 'plan_step.g.dart';
 /// Шаг плана (`Plan.steps[]`) — карточка шага на S8.
 ///
 /// Поля спецблоков (D74) — [blockId], [warnings], [checklistId], [links],
-/// [goToBlock], [alternatives], — инструкция клиента [howtoId] (D82)
-/// и документы при прошедшем сроке [overdueDocuments] (D83) необязательные:
-/// у старых версий плана их нет, шаг разбирается без них.
+/// [goToBlock], [alternatives], — инструкция клиента [howtoId] (D82),
+/// документы при прошедшем сроке [overdueDocuments] (D83) и смена статуса
+/// [switchStatus] (D84) необязательные: у старых версий плана их нет, шаг
+/// разбирается без них.
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class PlanStep extends Equatable {
   const PlanStep({
@@ -35,6 +37,7 @@ class PlanStep extends Equatable {
     this.links = const [],
     this.goToBlock,
     this.alternatives = const [],
+    this.switchStatus,
   });
 
   factory PlanStep.fromJson(Map<String, dynamic> json) =>
@@ -90,6 +93,13 @@ class PlanStep extends Equatable {
   /// Выбор пути «или» — пусто или ровно два варианта.
   final List<StepAlternative> alternatives;
 
+  /// «Изменить статус на «Не возбуждено»» в слоте действия шага (К-35 в,
+  /// D84): статус, на который шаг предлагает сменить статус дела. Сейчас
+  /// только [EnforcementStatus.notOpened]; незнакомое значение —
+  /// [EnforcementStatus.unknown], экран действия не рисует.
+  @JsonKey(unknownEnumValue: EnforcementStatus.unknown)
+  final EnforcementStatus? switchStatus;
+
   Map<String, dynamic> toJson() => _$PlanStepToJson(this);
 
   @override
@@ -110,5 +120,6 @@ class PlanStep extends Equatable {
     links,
     goToBlock,
     alternatives,
+    switchStatus,
   ];
 }

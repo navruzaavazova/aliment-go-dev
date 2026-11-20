@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:documents/documents.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:navigation/routes/app_router.dart';
 import 'package:network/network.dart';
 import 'package:situation/data/repository/situation_draft_repository_impl.dart';
+import 'package:ui_kit/ui_kit.dart';
 
 import '../support/pump_navigation.dart';
 
@@ -29,6 +31,14 @@ class _ResultServer extends Fake implements RestClientService {
 
   /// `GET …/plan` отдаёт план `turn-v2` (S10 → S9, AG-0046); иначе — `404`.
   bool hasCurrentPlan = false;
+
+  /// Дело «Окончено», лист потеряли приставы (AG-0048, D84): ход
+  /// `turn-closed-lost` со сменой статуса в шаге.
+  bool isClosedLost = false;
+
+  /// `PATCH …/facts` — `409 case_archived`: дело завершили на другом
+  /// устройстве (D70).
+  bool isArchivedOnPatch = false;
 
   static const _missingField = <String, dynamic>{
     'field': 'debtor_profile.known_property',
@@ -61,45 +71,50 @@ class _ResultServer extends Fake implements RestClientService {
     },
   };
 
-  static Map<String, dynamic> _plan(String turnId) => <String, dynamic>{
-    'id': 'plan-$turnId',
-    'case_id': 'case-1',
-    'turn_id': turnId,
-    'version': turnId == 'turn-v2' ? 2 : 1,
-    'stale': false,
-    'created_at': turnId == 'turn-v2'
-        ? '2026-09-20T10:00:09Z'
-        : '2026-09-19T10:00:09Z',
-    'missing_fields': <String, dynamic>{},
-    'algorithm': 'base',
-    'summary': turnId == 'turn-v2'
-        ? 'Должник работает — обращаем взыскание на зарплату.'
-        : 'Пристав бездействует.',
-    'assumptions': turnId == 'turn-v2' ? <String>[] : <String>[_assumption],
-    'warnings': <Object>[],
-    'steps': [
-      {
-        'n': 1,
-        'kind': 'document',
-        'phase': 'now',
-        'title': 'Подайте запрос',
-        'body': 'Одним визитом',
-        'documents': turnId == 'turn-wait'
-            ? <String>[]
-            : <String>['req_ip_status_info'],
-        'condition': null,
-        'deadline': null,
-      },
-    ],
-    'documents': [
-      if (turnId != 'turn-wait')
-        {
-          'template_id': 'req_ip_status_info',
-          'required': true,
-          'condition': null,
-        },
-    ],
-  };
+  static Map<String, dynamic> _plan(String turnId) =>
+      turnId == 'turn-closed-lost'
+      ? _closedLostPlan
+      : <String, dynamic>{
+          'id': 'plan-$turnId',
+          'case_id': 'case-1',
+          'turn_id': turnId,
+          'version': turnId == 'turn-v2' ? 2 : 1,
+          'stale': false,
+          'created_at': turnId == 'turn-v2'
+              ? '2026-09-20T10:00:09Z'
+              : '2026-09-19T10:00:09Z',
+          'missing_fields': <String, dynamic>{},
+          'algorithm': 'base',
+          'summary': turnId == 'turn-v2'
+              ? 'Должник работает — обращаем взыскание на зарплату.'
+              : 'Пристав бездействует.',
+          'assumptions': turnId == 'turn-v2'
+              ? <String>[]
+              : <String>[_assumption],
+          'warnings': <Object>[],
+          'steps': [
+            {
+              'n': 1,
+              'kind': 'document',
+              'phase': 'now',
+              'title': 'Подайте запрос',
+              'body': 'Одним визитом',
+              'documents': turnId == 'turn-wait'
+                  ? <String>[]
+                  : <String>['req_ip_status_info'],
+              'condition': null,
+              'deadline': null,
+            },
+          ],
+          'documents': [
+            if (turnId != 'turn-wait')
+              {
+                'template_id': 'req_ip_status_info',
+                'required': true,
+                'condition': null,
+              },
+          ],
+        };
 
   Map<String, dynamic> _turn(String turnId) => <String, dynamic>{
     'id': turnId,
@@ -121,6 +136,45 @@ class _ResultServer extends Fake implements RestClientService {
     },
   };
 
+  /// Мок `closed_lost` (AG-0048): шаг 3 без документа со `switch_status`.
+  static const _closedLostPlan = <String, dynamic>{
+    'id': 'plan-closed-lost',
+    'case_id': 'case-1',
+    'turn_id': 'turn-closed-lost',
+    'version': 1,
+    'stale': false,
+    'created_at': '2026-09-19T10:00:09Z',
+    'missing_fields': <String, dynamic>{},
+    'algorithm': 'base',
+    'summary': 'Приставы потеряли исполнительный лист.',
+    'assumptions': <String>[],
+    'warnings': <Object>[],
+    'steps': [
+      {
+        'n': 1,
+        'kind': 'action',
+        'phase': 'now',
+        'title': 'Получите дубликат листа',
+        'body': 'В суде',
+        'documents': <String>[],
+        'condition': null,
+        'deadline': null,
+      },
+      {
+        'n': 2,
+        'kind': 'action',
+        'phase': 'later',
+        'title': 'Подайте заявление о возбуждении производства по дубликату',
+        'body': 'Как при статусе «Не возбуждено»',
+        'documents': <String>[],
+        'condition': null,
+        'deadline': null,
+        'switch_status': 'not_opened',
+      },
+    ],
+    'documents': <Object>[],
+  };
+
   Map<String, dynamic> _case() => <String, dynamic>{
     'id': 'case-1',
     'title': 'Иванов И. И.',
@@ -128,7 +182,21 @@ class _ResultServer extends Fake implements RestClientService {
     'plan_status': 'actual',
     'created_at': '2026-09-01T00:00:00Z',
     'updated_at': '2026-09-19T10:00:09Z',
-    'facts': {'schema_version': 1, 'submissions': submissions},
+    'facts': {
+      'schema_version': 1,
+      'submissions': submissions,
+      if (isClosedLost) ...{
+        'creditor': {'full_name': 'Иванова Мария Сергеевна'},
+        'enforcement': {
+          'status': 'closed',
+          'closed_at': '2026-05-01',
+          'closed_reason': 'impossible',
+          'writ_lost': 'bailiffs',
+          'region': '77',
+        },
+        'debt': {'amount': 90000},
+      },
+    },
     'submission_tracks': tracks,
   };
 
@@ -277,6 +345,12 @@ class _ResultServer extends Fake implements RestClientService {
     DataParser<T>? parser,
   }) async {
     patches.add(body);
+    if (isArchivedOnPatch) {
+      throw const ServerFailure<ServerError>(
+        statusCode: 409,
+        model: ServerError(code: 'case_archived', message: 'Case archived'),
+      );
+    }
 
     return parser!.parse(_case());
   }
@@ -752,6 +826,118 @@ void main() {
         PlanRoute.name,
       ]);
       expect((router.current.args! as PlanRouteArgs).turnId, 'turn-v2');
+    });
+  });
+
+  group('смена статуса с S8 (AG-0048, D84)', () {
+    testWidgets(
+      '«Изменить статус…» → «Сменить» → анкета дела → один патч → S5 по делу',
+      (tester) async {
+        server.isClosedLost = true;
+        final router = await pumpPlan(tester, 'turn-closed-lost');
+
+        final action = find.text('Изменить статус на «Не возбуждено»');
+        await tester.ensureVisible(action);
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        expect(find.text('Сменить статус производства?'), findsOneWidget);
+
+        await tester.tap(find.text('Сменить'));
+        await tester.pumpAndSettle();
+
+        expect(stackOf(router).last, IntakeFlowRoute.name);
+        expect(find.text('Анкета · шаг 1 из 4'), findsOneWidget);
+        expect(
+          find.text('Вы уже направляли исполнительный лист в ОСП?'),
+          findsOneWidget,
+        );
+        // До конца анкеты на сервер ничего не уходит.
+        expect(server.patches, isEmpty);
+
+        await tester.tap(find.text('Да, направлял(а)'));
+        await tester.tap(find.text('Дальше'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Лично через канцелярию (под штамп)'));
+        await tester.enterText(find.byType(EditableText).first, '14.09.2026');
+        await tester.tap(find.text('К описанию ситуации'));
+        await tester.pumpAndSettle();
+
+        expect(server.patches, hasLength(1));
+        final patch = server.patches.single! as Map<String, Object?>;
+        final enforcement = patch['enforcement']! as Map<String, Object?>;
+        expect(enforcement['status'], 'not_opened');
+        expect(enforcement['writ_sent'], isTrue);
+        expect(enforcement['writ_lost'], isNull);
+        expect(patch.containsKey('debt'), isFalse);
+        expect(patch.containsKey('creditor'), isFalse);
+
+        expect(stackOf(router).last, SituationRoute.name);
+        final args = (router.current.args! as SituationRouteArgs).args;
+        expect(args.caseId, 'case-1');
+        expect(args.caseTitle, 'Иванов И. И.');
+      },
+    );
+
+    testWidgets(
+      'патч правки — 409 case_archived: тост, анкета закрыта с последнего шага, S8 сверху',
+      (tester) async {
+        server
+          ..isClosedLost = true
+          ..isArchivedOnPatch = true;
+        final router = await pumpPlan(tester, 'turn-closed-lost');
+
+        final action = find.text('Изменить статус на «Не возбуждено»');
+        await tester.ensureVisible(action);
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Сменить'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Да, направлял(а)'));
+        await tester.tap(find.text('Дальше'));
+        await tester.pumpAndSettle();
+        expect(find.text('Анкета · шаг 2 из 2'), findsOneWidget);
+        await tester.tap(find.text('Лично через канцелярию (под штамп)'));
+        await tester.enterText(find.byType(EditableText).first, '14.09.2026');
+        await tester.tap(find.text('К описанию ситуации'));
+        await tester.pump();
+        await tester.pump();
+
+        expect(server.patches, hasLength(1));
+        expect(
+          find.text(
+            'Дело завершили на другом устройстве — изменения не сохранились',
+          ),
+          findsOneWidget,
+        );
+        await tester.pumpAndSettle();
+
+        // Анкета ушла целиком, а не на шаг назад (`PopScope(canPop: false)`
+        // на последнем шаге, ревью AG-0048).
+        expect(stackOf(router).last, PlanRoute.name);
+        expect(stackOf(router), isNot(contains(IntakeFlowRoute.name)));
+        expect(find.text('Анкета · шаг 1 из 2'), findsNothing);
+        expect(server.patches, hasLength(1));
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+      },
+    );
+
+    testWidgets('«Назад» с шага 1 правки — S8, патча нет', (tester) async {
+      server.isClosedLost = true;
+      final router = await pumpPlan(tester, 'turn-closed-lost');
+
+      final action = find.text('Изменить статус на «Не возбуждено»');
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Сменить'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(AlgIcons.arrowBack).last);
+      await tester.pumpAndSettle();
+
+      expect(stackOf(router).last, PlanRoute.name);
+      expect(server.patches, isEmpty);
     });
   });
 }

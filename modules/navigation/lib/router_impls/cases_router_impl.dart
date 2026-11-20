@@ -80,7 +80,7 @@ class CasesRouterImpl implements CasesRouter {
   /// Анкета сама решает, с какого шага открыться (D55).
   @override
   void openIntake(BuildContext context) =>
-      unawaited(context.router.push(const IntakeFlowRoute()));
+      unawaited(context.router.push(IntakeFlowRoute()));
 
   @override
   void openLogin(BuildContext context) =>

@@ -153,6 +153,10 @@ abstract final class AlgIcons {
   static const IconData subdirectoryArrowRight =
       Symbols.subdirectory_arrow_right_rounded;
 
+  /// Смена статуса дела из шага плана — действие `StepCard` «Изменить
+  /// статус на «Не возбуждено»» (AG-0048, D84).
+  static const IconData swapHoriz = Symbols.swap_horiz_rounded;
+
   /// Регион — субъект РФ на S4.4.
   static const IconData map = Symbols.map_rounded;
 

@@ -54,7 +54,7 @@ class CaseHubRouterImpl implements CaseHubRouter {
 
   @override
   void openIntake(BuildContext context) =>
-      unawaited(context.router.push(const IntakeFlowRoute()));
+      unawaited(context.router.push(IntakeFlowRoute()));
 
   @override
   void openSubmissions(

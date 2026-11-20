@@ -59,11 +59,7 @@ DebtorDraft _$DebtorDraftFromJson(Map<String, dynamic> json) => DebtorDraft(
   administrativeDate: const DateOnlyNullableJson().fromJson(
     json['administrative_date'] as String?,
   ),
-  worksServed: $enumDecodeNullable(
-    _$WorksServedEnumMap,
-    json['works_served'],
-    unknownValue: WorksServed.unknown,
-  ),
+  worksServed: DebtorDraft._worksServedFromJson(json['works_served']),
   criminalStatus: $enumDecodeNullable(
     _$YesNoUnknownEnumMap,
     json['criminal_status'],
@@ -97,7 +93,7 @@ Map<String, dynamic> _$DebtorDraftToJson(
   'administrative_date': const DateOnlyNullableJson().toJson(
     instance.administrativeDate,
   ),
-  'works_served': _$WorksServedEnumMap[instance.worksServed],
+  'works_served': DebtorDraft._worksServedToJson(instance.worksServed),
   'criminal_status': _$YesNoUnknownEnumMap[instance.criminalStatus],
   'documents_on_hand': instance.documentsOnHand
       ?.map((e) => _$DocumentOnHandEnumMap[e]!)
@@ -113,6 +109,7 @@ const _$YesNoUnknownEnumMap = {
 const _$HidingSignsEnumMap = {
   HidingSigns.bailiffSaysMissing: 'bailiff_says_missing',
   HidingSigns.selfHiding: 'self_hiding',
+  HidingSigns.notAppearing: 'not_appearing',
   HidingSigns.no: 'no',
   HidingSigns.unknown: 'unknown',
 };
@@ -143,14 +140,6 @@ const _$SpousePropertyKindEnumMap = {
   SpousePropertyKind.land: 'land',
   SpousePropertyKind.dacha: 'dacha',
   SpousePropertyKind.unknown: 'unknown',
-};
-
-const _$WorksServedEnumMap = {
-  WorksServed.yes: 'yes',
-  WorksServed.no: 'no',
-  WorksServed.partial: 'partial',
-  WorksServed.notAssigned: 'not_assigned',
-  WorksServed.unknown: 'unknown',
 };
 
 const _$DocumentOnHandEnumMap = {

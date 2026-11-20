@@ -5,6 +5,7 @@ import 'package:intake/domain/entities/debtor_draft.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/field_value.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:intake/domain/entities/writ_draft.dart';
@@ -299,11 +300,143 @@ void main() {
       final draft = IntakeDraft.fromJson(const {
         'step': 'writ',
         'completed_steps': ['parties', 'children'],
-        'enforcement': {'status': 'not_opened'},
+        'enforcement': {'status': 'closed'},
       });
 
       expect(draft.isCompleted(IntakeStep.status), isTrue);
       expect(draft.resumeStep, IntakeStep.writ);
+    });
+
+    test('«не возбуждено» без ответа о листе (до AG-0048) — на шаг 1', () {
+      final draft = IntakeDraft.fromJson(const {
+        'step': 'writ',
+        'completed_steps': ['status', 'parties', 'children'],
+        'enforcement': {'status': 'not_opened'},
+      });
+
+      expect(draft.resumeStep, IntakeStep.status);
+    });
+
+    test('«не возбуждено» с ответом о листе с S4.4 (до AG-0048) — по маршруту ответа', () {
+      final sent = IntakeDraft.fromJson(const {
+        'step': 'writ',
+        'completed_steps': ['status', 'parties', 'children'],
+        'enforcement': {'status': 'not_opened', 'writ_sent': true},
+      });
+      final notSent = IntakeDraft.fromJson(const {
+        'step': 'children',
+        'completed_steps': ['status', 'parties'],
+        'enforcement': {'status': 'not_opened', 'writ_sent': false},
+      });
+
+      // Шага ИД нет в маршруте «да» — последний шаг ветки.
+      expect(sent.resumeStep, IntakeStep.enforcement);
+      // Детей нет в маршруте «нет» — последний шаг ветки.
+      expect(notSent.resumeStep, IntakeStep.enforcement);
+    });
+
+    test('«не возбуждено»: долг не обязателен, регион — только при «нет»', () {
+      const noDebt = IntakeDraft(
+        step: IntakeStep.submissions,
+        completedSteps: {IntakeStep.status, IntakeStep.enforcement},
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: true,
+        ),
+      );
+      const noRegion = IntakeDraft(
+        step: IntakeStep.submissions,
+        completedSteps: {IntakeStep.status, IntakeStep.enforcement},
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: false,
+        ),
+      );
+
+      expect(noDebt.resumeStep, IntakeStep.enforcement);
+      expect(noDebt.route.contains(noDebt.step), isFalse);
+      expect(noRegion.resumeStep, IntakeStep.enforcement);
+    });
+
+    test('смена ответа о листе: «нет» → «да» стирает стороны, ИД, ОСП и known_info, шаги уходят из пройденных', () {
+      final draft = IntakeDraft(
+        step: IntakeStep.enforcement,
+        completedSteps: const {
+          IntakeStep.status,
+          IntakeStep.parties,
+          IntakeStep.writ,
+          IntakeStep.enforcement,
+        },
+        parties: const PartiesDraft(creditorFullName: 'Иванова Мария'),
+        children: const [ChildDraft(fullName: 'Иванов Пётр')],
+        writ: const WritDraft(number: 'ФС 012345678'),
+        enforcement: const EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: false,
+          region: '86',
+          ospName: 'ОСП',
+          knownInfo: 'Работает вахтой',
+          debtAmount: 5000,
+        ),
+      );
+
+      final changed = draft.withWritSentChanged(writSent: true);
+
+      expect(changed.completedSteps, {
+        IntakeStep.status,
+        IntakeStep.enforcement,
+      });
+      expect(changed.parties, const PartiesDraft());
+      expect(changed.writ, const WritDraft());
+      expect(changed.enforcement.region, isNull);
+      expect(changed.enforcement.ospName, isNull);
+      expect(changed.enforcement.knownInfo, isNull);
+      // Детей и долга в ветке нет — не стираются.
+      expect(changed.children, draft.children);
+      expect(changed.enforcement.debtAmount, 5000);
+      expect(changed.route, IntakeRoute.notOpenedSent);
+    });
+
+    test('смена ответа о листе: «да» → «нет» стирает способ и дату', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.status, IntakeStep.enforcement},
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: true,
+          writChannel: SubmissionChannel.post,
+          writReceivedAt: DateTime(2026, 11, 12),
+        ),
+      );
+
+      final changed = draft.withWritSentChanged(writSent: false);
+
+      expect(changed.enforcement.writChannel, isNull);
+      expect(changed.enforcement.writReceivedAt, isNull);
+      expect(changed.completedSteps, draft.completedSteps);
+      expect(changed.route, IntakeRoute.notOpened);
+    });
+
+    test('смена «возбуждено» → «не возбуждено»: дети уходят из пройденных, но не стираются; ответа о листе нет', () {
+      const draft = IntakeDraft(
+        completedSteps: {
+          IntakeStep.status,
+          IntakeStep.parties,
+          IntakeStep.children,
+          IntakeStep.writ,
+        },
+        children: [ChildDraft(fullName: 'Иванов Пётр')],
+        enforcement: EnforcementDraft(status: EnforcementStatus.active),
+      );
+
+      final changed = draft.withStatusChanged(EnforcementStatus.notOpened);
+
+      expect(changed.completedSteps, {
+        IntakeStep.status,
+        IntakeStep.parties,
+        IntakeStep.writ,
+      });
+      expect(changed.children, draft.children);
+      expect(changed.enforcement.writSent, isNull);
     });
 
     test('старый черновик без статуса — на шаг статуса', () {

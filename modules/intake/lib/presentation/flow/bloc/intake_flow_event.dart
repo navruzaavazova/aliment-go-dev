@@ -47,6 +47,16 @@ final class IntakeStepChromeChangedEvent extends IntakeFlowEvent {
   List<Object?> get props => <Object?>[step, chrome];
 }
 
+/// Анкета готового дела: «Повторить» загрузку дела (D84).
+final class IntakeLoadRetriedEvent extends IntakeFlowEvent {
+  const IntakeLoadRetriedEvent();
+}
+
+/// Анкета готового дела: «Повторить» в тосте — патч ещё раз (D84).
+final class IntakeEditRetriedEvent extends IntakeFlowEvent {
+  const IntakeEditRetriedEvent();
+}
+
 /// Сервис отправки сообщил: дела больше нет.
 final class _IntakeFlowCaseGoneEvent extends IntakeFlowEvent {
   const _IntakeFlowCaseGoneEvent();

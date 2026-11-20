@@ -1402,19 +1402,19 @@ abstract class AppLocalizations {
   /// **'Подача листа'**
   String get intakeWritDeliveryTitle;
 
-  /// S4.4 «Подача листа», вопрос 1. Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  /// Шаг статуса при «Не возбуждено»: вопрос раскрытием под чипами статуса (вариант А, AG-0048, D84). Документ клиента от 30.10.2026, вкладка «Не возбуждено».
   ///
   /// In ru, this message translates to:
   /// **'Вы уже направляли исполнительный лист в ОСП?'**
   String get intakeWritSentQuestion;
 
-  /// S4.4 «Подача листа», вопрос 1: «да». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  /// Шаг статуса, вопрос о листе: «да» — маршрут «шаг N из 2» (AG-0048, D84). Документ клиента от 30.10.2026, вкладка «Не возбуждено».
   ///
   /// In ru, this message translates to:
   /// **'Да, направлял(а)'**
   String get intakeWritSentYes;
 
-  /// S4.4 «Подача листа», вопрос 1: «нет». Документ клиента от 30.10.2026, вкладка «Не возбуждено» (AG-0034, D73).
+  /// Шаг статуса, вопрос о листе: «нет» — маршрут «шаг N из 4» (AG-0048, D84). Документ клиента от 30.10.2026, вкладка «Не возбуждено».
   ///
   /// In ru, this message translates to:
   /// **'Нет, ещё не направлял(а)'**
@@ -1461,6 +1461,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Найти ОСП'**
   String get intakeWritFindOspAction;
+
+  /// Шаг статуса при «Не возбуждено»: «Дальше» без ответа о листе (SPEC AG-0048 §2). Наш текст — ⏳ Q83.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите, направляли ли лист'**
+  String get intakeErrorWritSentMissing;
+
+  /// Диалог смены ответа о листе, когда после шага 1 что-то пройдено (SPEC AG-0048 §2); текст и кнопки — строки смены статуса. Наш текст — ⏳ Q83.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить ответ?'**
+  String get intakeWritAnswerChangeTitle;
+
+  /// «Подача листа» при «Да»: «Дальше» без способа (SPEC AG-0048 §3). Наш текст — ⏳ Q83.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите способ'**
+  String get intakeErrorWritChannelMissing;
+
+  /// «Подача листа» при «Нет»: подзаголовок над полем о должнике, капсом рисует SectionCaps (SPEC AG-0048 §4). Наш текст — ⏳ Q83.
+  ///
+  /// In ru, this message translates to:
+  /// **'О должнике'**
+  String get intakeKnownInfoCaps;
+
+  /// «Подача листа» при «Нет»: многострочное поле клиента (К-34, AG-0048), `debtor_profile.known_info`.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что известно о работе и имуществе'**
+  String get intakeKnownInfoLabel;
+
+  /// «Подача листа» при «Нет»: подсказка в пустом поле о должнике (SPEC AG-0048 §4). Наш текст — ⏳ Q83.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кратко: где работает, что есть из имущества'**
+  String get intakeKnownInfoHint;
+
+  /// «Подача листа» при «Нет»: слева в строке счётчика поля о должнике, справа — «N / 500» (SPEC AG-0048 §4). Наш текст — ⏳ Q83.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно'**
+  String get intakeKnownInfoOptional;
 
   /// S4.4 при «Окончено», вопрос 2. Документ клиента от 30.10.2026, вкладка «Окончено» (AG-0034, D73).
   ///
@@ -1744,17 +1786,17 @@ abstract class AppLocalizations {
   /// **'Отработал ли обязательные работы?'**
   String get intakeDebtorWorksQuestion;
 
-  /// S4.6: вариант ответа об обязательных работах — формулировка клиента (группа 1).
+  /// S4.6, 6.2: «отработал» — дословно К-36 б (AG-0048, D84); «Частично» и «Не назначали» убраны.
   ///
   /// In ru, this message translates to:
-  /// **'Частично'**
-  String get intakeDebtorWorksPartial;
+  /// **'Отработал'**
+  String get intakeDebtorWorksServed;
 
-  /// S4.6: вариант ответа об обязательных работах — формулировка клиента (группа 1).
+  /// S4.6, 6.2: «не отработал» — дословно К-36 б (AG-0048, D84).
   ///
   /// In ru, this message translates to:
-  /// **'Не назначали'**
-  String get intakeDebtorWorksNotAssigned;
+  /// **'Не отработал'**
+  String get intakeDebtorWorksNotServed;
 
   /// S4.6: зависимый вопрос при 5.35.1 КоАП «Да», чипы «Да · Нет · Не знаю» — формулировка клиента (группа 1).
   ///
@@ -2841,6 +2883,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Шаги'**
   String get planStepsCaps;
+
+  /// S8: действие шага `switch_status: not_opened` в слоте action (иконка swap_horiz) — смена статуса дела, когда лист потеряли приставы. Подпись клиента, К-35 в (AG-0048, D84).
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить статус на «Не возбуждено»'**
+  String get planSwitchStatusNotOpened;
 
   /// S8: кнопка у шага-ветки — правка подачи документа шага `depends_on_step` (S4.5b) или S9 для отметки (отзыв клиента 02.11). Черновик под ⏳ Q55 (AG-0034, D73).
   ///

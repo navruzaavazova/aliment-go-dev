@@ -76,6 +76,26 @@ void main() {
       closingOrderOnHand: YesNoUnknown.yes,
     );
 
+    test('«не возбуждено» + лист направлен — ОСП, начальник и known_info стираются, способ и дата остаются (D84)', () {
+      final enforcement = filled
+          .withStatus(EnforcementStatus.notOpened)
+          .withWritSent(isSent: true);
+      final notSent = const EnforcementDraft(
+        status: EnforcementStatus.notOpened,
+        region: '86',
+        knownInfo: 'Работает вахтой',
+      ).withWritSent(isSent: false);
+
+      expect(enforcement.region, isNull);
+      expect(enforcement.ospName, isNull);
+      expect(enforcement.ospAddress, isNull);
+      expect(enforcement.ospHeadName, const FieldEmpty<String>());
+      expect(enforcement.knownInfo, isNull);
+      expect(notSent.region, '86');
+      expect(notSent.knownInfo, 'Работает вахтой');
+      expect(notSent.withStatus(EnforcementStatus.active).knownInfo, isNull);
+    });
+
     test('не возбуждено — ОСП и долг без постановления о расчёте (D73)', () {
       final enforcement = filled.withStatus(EnforcementStatus.notOpened);
 
@@ -83,7 +103,8 @@ void main() {
       expect(enforcement.openedAt, isNull);
       expect(enforcement.closedAt, isNull);
       expect(enforcement.bailiffName, isNull);
-      expect(enforcement.ospHeadName, const FieldEmpty<String>());
+      // Начальник ОСП — в «Подаче листа» при «нет» (D84).
+      expect(enforcement.ospHeadName, filled.ospHeadName);
       expect(enforcement.ospName, 'ОСП по ЦАО');
       expect(enforcement.ospAddress, 'Москва, ул. Садовая, 3');
       expect(enforcement.debtAmount, 450000);

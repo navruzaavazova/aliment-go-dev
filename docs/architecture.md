@@ -150,7 +150,9 @@ D44, D47), и это сигнал модели, что здесь можно с�
 (`pension_kind`, `sick_leave`, `tax_deductions`, `rents_out`, `property_other_region`,
 `license_exceptions`) — в контракте с AG-0027 (D66). Поля веток «Не возбуждено» и «Окончено»
 (`writ_sent`, `writ_channel`, `writ_received_at`, `closed_reason`, `writ_lost`, `closing_order_on_hand`) —
-в контракте с AG-0034 (D73).
+в контракте с AG-0034 (D73). AG-0048 (D84): `writ_sent` спрашивает шаг 1 и задаёт маршрут «Не возбуждено»
+(«Да» — способ и дата, «Нет» — стороны, ИД, ОСП и `debtor_profile.known_info`), долг в этой ветке анкета
+не пишет; `works_served` — без `partial` и `not_assigned`.
 
 ```jsonc
 {
@@ -212,7 +214,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
     "ufssp_head_name": null,       // PII
     "in_fssp_database": "yes|no|unknown",  // S4.4 «Проверяли на сайте ФССП?», при not_opened — null
     // AG-0034 (D73): «Подача листа» — только при not_opened
-    "writ_sent": true,                     // «Вы уже направляли исполнительный лист в ОСП?»
+    "writ_sent": true,                     // «Вы уже направляли исполнительный лист в ОСП?» — шаг 1, маршрут анкеты (AG-0048, D84)
     "writ_channel": "in_person|post",      // канцелярия под штамп | почта заказным; только при writ_sent
     "writ_received_at": "2026-10-20",      // получение листа ОСП, не позже сегодня; только при writ_sent
     // AG-0034 (D73): вопросы окончания — только при closed
@@ -231,7 +233,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
   },
 
   "liability": {
-    "administrative": { "status": "yes|no|unknown", "date": null, "works_served": "yes|no|partial|not_assigned|unknown" },  // S4.6; not_assigned — «не назначали» (AG-0025)
+    "administrative": { "status": "yes|no|unknown", "date": null, "works_served": "yes|no|unknown" },  // S4.6 и q17_2; partial и not_assigned убраны (К-36 б, AG-0048)
     "criminal": { "status": "yes|no|unknown", "date": null, "punishment": null },
     "penalty_claimed": { "status": "yes|no|unknown", "period": { "from_month": "2023-03", "to_month": null } }  // q14_2, MonthPeriod (AG-0036, D74)
   },
@@ -249,6 +251,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
   ],
 
   "debtor_profile": {
+    "known_info": null,            // PII; «Что известно о работе и имуществе», ≤ 500, только not_opened + writ_sent: false (К-34, AG-0048); в модель не уходит (Q22)
     "employment": "official|unofficial|pension|official_and_pension|disabled|unemployed|hidden_income|unknown",  // S4.6; official_and_pension — «работает и пенсионер» (правило 12, AG-0025); disabled анкета не предлагает
     "has_property": "movable|real|both|no|unknown",          // S4.6, группа 1 №12 (AG-0025)
     "spouse_property": "yes|no|unknown",                     // S4.6 при new_marriage = yes (AG-0025)
@@ -342,6 +345,7 @@ AG-0043, D75), Контроль В2 — `liability.administrative.works_served`,
 | код региона | паспорт, СНИЛС, ИНН, банковские реквизиты |
 | количество детей, возраст, все ли несовершеннолетние | номер ИП, номер дела, название суда |
 | `employer_known: bool`, `known_addresses_count: int` | название ОСП, ФИО пристава и начальников |
+| — | `debtor_profile.known_info` — свободный текст о работе и имуществе (AG-0048, Q22) |
 | `sick_leave`, `tax_deductions` целиком (статус и годы) | название и адрес работодателя (`debtor.employer`) |
 | `clarifications[]`, ответ `fields` — без значения | значение ответа `fields` (AG-0027) |
 | вид имущества и год | марка, госномер, адрес имущества |
@@ -464,14 +468,15 @@ q4_1 — нет). Ссылки «Не знаю» на S7 у вопросов б�
 
 **Когда вопрос блока отвечен (ревью AG-0036, D74).** Вопросы блоков делят поля с анкетой (Розыск — `wanted`,
 `hiding_signs`; 157 УК — `liability.administrative.status`; Контроль — `works_served`), а наборы вариантов у них разные:
-в S4.6 у `wanted` есть «Не знаю», у q4_1 — нет; у `works_served` есть `partial`, у q17_2 — нет. Поэтому для
+в S4.6 у `wanted` есть «Не знаю», у q4_1 — нет; у `works_served` до AG-0048 был `partial`, у q17_2 — нет. Поэтому для
 вопросов блока правило «поле не `null`» не годится — действуют три правила:
 
 1. **Отвечен — только значением из своих вариантов.** Вопрос блока отвечен в `facts`, если значение его поля
    входит в `options[].value` этого вопроса: у `FollowUpAnswer` (и объекта вроде `liability.administrative`)
    смотрим `status`, у `multi` и `MultiFollowUpAnswer.values` — каждый элемент; `[]` — ответ, только если у
    вопроса есть исключающий вариант (`exclusive`). Иначе вопрос задаётся, и ответ блока перезаписывает поле
-   (`wanted: unknown` из S4.6 → q4_1 задаётся; `works_served: partial` → q17_2 задаётся, ⏳ Q72 (13)).
+   (`wanted: unknown` из S4.6 → q4_1 задаётся; `works_served: partial` старых дел → q17_2 задаётся, ⏳ Q72 (13);
+   с AG-0048 наборы `works_served` у S4.6 и q17_2 совпадают — `yes | no | unknown`).
 2. **`show_if` — по ответу этого хода, иначе по `facts`.** Целевой вопрос задан в этом ходе — условие по его
    ответу; отброшен как отвеченный по правилу 1 — по значению его поля в `facts`. Целевой вопрос сам скрыт —
    зависимый скрыт тоже.
@@ -611,8 +616,9 @@ AG-0047 (D83): у блока — `warnings[]` (предупреждение вв
 `need_info` с `block_id` — только этого блока, кроме одного случая (D76): в ходе `koap_5_35_1` по ответу
 «Требование выполнено» на заявление по 5.35.1 — `q17_1` блока «Контроль адм. наказания», если его поле не отвечено;
 другие вопросы чужих блоков отбрасываются; «поле уже заполнено» для вопроса блока — по правилу §7.4 «Когда
-вопрос блока отвечен»: значение не из вариантов вопроса (`wanted: unknown`, `works_served: partial`) — вопрос
-не отбрасывается. `state: in_plan` ⇔ у блока есть шаги; `closed` — шагов блока нет;
+вопрос блока отвечен»: значение не из вариантов вопроса (`wanted: unknown`, `works_served: partial` старых дел) — вопрос
+не отбрасывается. Смена статуса с S8 (AG-0048, D84): `steps[].switch_status` — только `not_opened` и только при
+`facts.enforcement.status: closed`, иначе `null`. `state: in_plan` ⇔ у блока есть шаги; `closed` — шагов блока нет;
 блок в `blocks[]` не больше одного раза. `no_action` ⇔ `steps: []`. `alternatives` — пусто или ровно два.
 Тексты клиента по id (AG-0047, D82): `howto_id` — из `instructions` банка (блок шага, затем весь банк), иначе
 `null`; `steps[].warnings[].code` из `notes` банка — плашка с текстом из банка, `text` модели у такого кода
@@ -655,7 +661,9 @@ system (одинаков для всех дел, версионируется):
              warnings code из notes банка с text "" (AG-0047, D82); административный иск —
              предупреждение блока blocks[].warnings pretrial_not_passed, срок from: last_reply,
              ходатайство о восстановлении срока — overdue_documents, PDF — links admin_claim_guide (D83);
-             вопрос блока отвечен, только если значение поля — из его вариантов (§7.4)
+             вопрос блока отвечен, только если значение поля — из его вариантов (§7.4);
+             «направление в раздел «Не возбуждено»» при утере листа приставами — шаг без документа
+             с switch_status: not_opened (К-35 в, AG-0048, D84)
 
 user (уникально для дела):
   ДЕЛО: <compact_facts>

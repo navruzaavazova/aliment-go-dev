@@ -427,6 +427,27 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('иконка действия — у ссылки (AG-0048, D84)', (tester) async {
+      var taps = 0;
+      await pumpKit(
+        tester,
+        StepCard(
+          number: 3,
+          title: 'Подайте заявление по дубликату',
+          actionLabel: 'Изменить статус на «Не возбуждено»',
+          actionIcon: AlgIcons.swapHoriz,
+          onAction: () => taps++,
+        ),
+      );
+
+      expect(
+        tester.widget<TextLink>(find.byType(TextLink)).icon,
+        AlgIcons.swapHoriz,
+      );
+      await tester.tap(find.text('Изменить статус на «Не возбуждено»'));
+      expect(taps, 1);
+    });
+
     testWidgets('без onAction кнопки нет, без условия — плашки нет', (
       tester,
     ) async {

@@ -6,9 +6,11 @@ import 'package:intake/domain/entities/debtor_draft.dart';
 import 'package:intake/domain/entities/enforcement_draft.dart';
 import 'package:intake/domain/entities/field_value.dart';
 import 'package:intake/domain/entities/intake_draft.dart';
+import 'package:intake/domain/entities/intake_route.dart';
 import 'package:intake/domain/entities/intake_step.dart';
 import 'package:intake/domain/entities/parties_draft.dart';
 import 'package:intake/domain/entities/writ_draft.dart';
+import 'package:intake/json/field_value_json.dart';
 
 void main() {
   const mapper = FactsPatchMapper();
@@ -294,22 +296,23 @@ void main() {
     });
 
     test('скрытое ветвлением уходит null, а не пропадает (D44)', () {
-      final filled = EnforcementDraft(
+      const filled = EnforcementDraft(
         status: EnforcementStatus.active,
         inFsspDatabase: YesNoUnknown.yes,
         hasCalcOrder: YesNoUnknown.no,
         calcRequested: YesNoUnknown.yes,
       );
-      final draft = IntakeDraft(
+      final notOpened = IntakeDraft(
         completedSteps: const {IntakeStep.enforcement},
-        enforcement: filled
-            .withStatus(EnforcementStatus.notOpened)
-            .withCalcOrder(YesNoUnknown.yes),
+        enforcement: filled.withStatus(EnforcementStatus.notOpened),
+      );
+      final calcOrder = IntakeDraft(
+        completedSteps: const {IntakeStep.enforcement},
+        enforcement: filled.withCalcOrder(YesNoUnknown.yes),
       );
 
-      final patch = snapshot(draft);
-      final enforcement = branch(patch, 'enforcement');
-      final debt = branch(patch, 'debt');
+      final enforcement = branch(snapshot(notOpened), 'enforcement');
+      final debt = branch(snapshot(calcOrder), 'debt');
 
       expect(enforcement.containsKey('in_fssp_database'), isTrue);
       expect(enforcement['in_fssp_database'], isNull);
@@ -368,7 +371,7 @@ void main() {
           drivesCar: YesNoUnknown.unknown,
           administrativeStatus: YesNoUnknown.yes,
           administrativeDate: DateTime.parse('2024-02-20'),
-          worksServed: WorksServed.notAssigned,
+          worksServed: WorksServed.no,
           criminalStatus: YesNoUnknown.no,
           documentsOnHand: const [
             DocumentOnHand.openingOrder,
@@ -393,7 +396,7 @@ void main() {
         'administrative': {
           'status': 'yes',
           'date': '2024-02-20',
-          'works_served': 'not_assigned',
+          'works_served': 'no',
         },
         'criminal': {'status': 'no'},
       });
@@ -496,7 +499,8 @@ void main() {
 
       final patch = snapshot(draft);
 
-      expect(patch.containsKey('debtor_profile'), isFalse);
+      // В `debtor_profile` — только поле S4.4 (D84).
+      expect(branch(patch, 'debtor_profile'), {'known_info': null});
       expect(patch.containsKey('liability'), isFalse);
       expect(patch.containsKey('bailiff_work'), isFalse);
     });
@@ -594,7 +598,8 @@ void main() {
 
       final patch = snapshot(draft);
 
-      expect(patch['enforcement'], {'status': 'active'});
+      // Ответ о листе — тоже шаг 1 (D84): вне «не возбуждено» — null.
+      expect(patch['enforcement'], {'status': 'active', 'writ_sent': null});
       expect(patch.containsKey('debt'), isFalse);
       expect(patch.containsKey('debtor_profile'), isFalse);
       expect(patch.containsKey('submissions'), isFalse);
@@ -635,8 +640,10 @@ void main() {
       expect(enforcement['writ_channel'], 'in_person');
       expect(enforcement['writ_received_at'], '2026-10-20');
       expect(enforcement['closed_reason'], isNull);
-      expect(branch(patch, 'debt')['has_calc_order'], isNull);
+      // Долг в «не возбуждено» не спрашивается и не пишется (D84).
+      expect(patch.containsKey('debt'), isFalse);
       expect(branch(patch, 'debtor_profile')['wanted'], isNull);
+      expect(branch(patch, 'debtor_profile')['known_info'], isNull);
       expect(
         branch(branch(patch, 'liability'), 'administrative')['status'],
         isNull,
@@ -677,7 +684,9 @@ void main() {
 
       final patch = snapshot(draft);
 
-      expect(patch.containsKey('debtor_profile'), isFalse);
+      // Только поле S4.4 (D84), ответов S4.6 нет.
+      expect(branch(patch, 'debtor_profile'), {'known_info': null});
+      expect(patch.containsKey('liability'), isFalse);
       expect(patch.containsKey('submissions'), isFalse);
     });
 
@@ -705,6 +714,429 @@ void main() {
       expect(branch(patch, 'enforcement')['status'], 'closed');
       expect(branch(patch, 'debtor_profile')['wanted'], isNull);
       expect(patch['submissions'], isEmpty);
+    });
+  });
+  group('«Не возбуждено» по ответу о листе (AG-0048, D84)', () {
+    test('«Нет»: ОСП, начальник и known_info; долга нет, known_info не перетирается зачисткой S4.6', () {
+      const draft = IntakeDraft(
+        completedSteps: {
+          IntakeStep.status,
+          IntakeStep.parties,
+          IntakeStep.writ,
+          IntakeStep.enforcement,
+        },
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          writSent: false,
+          region: '86',
+          ospName: 'ОСП по г. Нефтеюганску',
+          ospHeadName: FieldFilled('Абдурахманова Е. В.'),
+          knownInfo: '  Работает вахтой  ',
+          debtAmount: 120000,
+        ),
+      );
+
+      final patch = snapshot(draft);
+      final enforcement = branch(patch, 'enforcement');
+      final profile = branch(patch, 'debtor_profile');
+
+      expect(enforcement['status'], 'not_opened');
+      expect(enforcement['writ_sent'], isFalse);
+      expect(enforcement['region'], '86');
+      expect(enforcement['osp_head_name'], 'Абдурахманова Е. В.');
+      expect(enforcement['writ_channel'], isNull);
+      expect(patch.containsKey('debt'), isFalse);
+      expect(profile['known_info'], 'Работает вахтой');
+      // Зачистка S4.6 короткой ветки — в той же ветке, рядом.
+      expect(profile.containsKey('wanted'), isTrue);
+      expect(profile['wanted'], isNull);
+      expect(patch['submissions'], isEmpty);
+    });
+
+    test('«Да»: способ и дата; ОСП и known_info — null, стороны и ИД не трогаются — их шагов нет в маршруте', () {
+      final draft = IntakeDraft(
+        completedSteps: const {IntakeStep.status, IntakeStep.enforcement},
+        parties: const PartiesDraft(creditorFullName: 'Иванова Мария'),
+        enforcement: EnforcementDraft(
+          status: EnforcementStatus.notOpened,
+          region: '86',
+          ospName: 'ОСП по г. Нефтеюганску',
+          knownInfo: 'Работает вахтой',
+          writChannel: SubmissionChannel.post,
+          writReceivedAt: DateTime.parse('2026-11-12'),
+        ).withWritSent(isSent: true),
+      );
+
+      final patch = snapshot(draft);
+      final enforcement = branch(patch, 'enforcement');
+
+      expect(enforcement['writ_sent'], isTrue);
+      expect(enforcement['writ_channel'], 'post');
+      expect(enforcement['writ_received_at'], '2026-11-12');
+      expect(enforcement['region'], isNull);
+      expect(branch(enforcement, 'osp'), {'name': null, 'address': null});
+      expect(branch(patch, 'debtor_profile')['known_info'], isNull);
+      expect(patch.containsKey('creditor'), isFalse);
+      expect(patch.containsKey('writ'), isFalse);
+    });
+  });
+
+  group('Анкета готового дела (D84): разница с делом', () {
+    /// Дело «Окончено», лист потеряли приставы: всё заполнено, есть дети,
+    /// S4.6 и подачи.
+    final baseline = IntakeDraft(
+      parties: const PartiesDraft(
+        creditorFullName: 'Иванова Мария',
+        debtorFullName: 'Иванов Иван',
+      ),
+      children: [
+        ChildDraft(fullName: 'Иванов Пётр', birthDate: DateTime(2015, 4)),
+      ],
+      writ: const WritDraft(number: 'ФС 012345678', fixedAmount: 5000),
+      enforcement: EnforcementDraft(
+        status: EnforcementStatus.closed,
+        number: '12345/24/77001-ИП',
+        openedAt: DateTime.parse('2024-03-01'),
+        closedAt: DateTime.parse('2026-05-01'),
+        inFsspDatabase: YesNoUnknown.yes,
+        region: '77',
+        ospName: 'ОСП по ЦАО',
+        ospAddress: 'Москва, ул. Садовая, 3',
+        bailiffName: 'Сидоров С. С.',
+        ospHeadName: const FieldFilled('Петров П. П.'),
+        closedReason: ClosedReason.impossible,
+        writLost: WritLost.bailiffs,
+        closingOrderOnHand: YesNoUnknown.no,
+        debtAmount: 90000,
+        debtApproximate: true,
+      ),
+      debtor: const DebtorDraft(
+        wanted: YesNoUnknown.yes,
+        administrativeStatus: YesNoUnknown.yes,
+        documentsOnHand: [DocumentOnHand.openingOrder],
+      ),
+      submissions: [
+        Submission(
+          templateId: 'req_ip_status_info',
+          submittedAt: DateTime(2026, 9),
+          channel: SubmissionChannel.post,
+        ),
+      ],
+    );
+
+    /// Вход в правку: «Не возбуждено», ответа о листе нет
+    /// (`LoadCaseEditDraftUseCase`).
+    final opened = baseline.copyWith(
+      enforcement: baseline.enforcement.withStatus(EnforcementStatus.notOpened),
+    );
+
+    Map<String, Object?> caseEdit(IntakeDraft draft) =>
+        mapper.caseEdit(draft, baseline: baseline).value;
+
+    /// Поля S4.4, введённые в правке, — поверх черновика.
+    EnforcementDraft edited(
+      EnforcementDraft enforcement,
+      Map<String, Object?> fields,
+    ) => EnforcementDraft.fromJson({...enforcement.toJson(), ...fields});
+
+    /// Ключи, которые правка не шлёт никогда.
+    const caseOnly = [
+      'children',
+      'debtor_profile',
+      'liability',
+      'bailiff_work',
+      'submissions',
+    ];
+
+    test('«Нет»: статус, ответ о листе и поля окончания — `null`; производство, ОСП, долг, стороны и ИД не уходят', () {
+      final draft = opened.copyWith(
+        enforcement: opened.enforcement.withWritSent(isSent: false),
+      );
+
+      expect(caseEdit(draft), {
+        'schema_version': 1,
+        'enforcement': {
+          'status': 'not_opened',
+          'writ_sent': false,
+          'closed_at': null,
+          'closed_reason': null,
+          'writ_lost': null,
+          'closing_order_on_hand': null,
+        },
+      });
+    });
+
+    test(
+      '«Да»: регион, ОСП и начальник `null` не уходят — только способ и дата',
+      () {
+        final draft = opened.copyWith(
+          enforcement: edited(opened.enforcement.withWritSent(isSent: true), {
+            'writ_channel': 'in_person',
+            'writ_received_at': '2026-11-12',
+          }),
+        );
+
+        final enforcement = branch(caseEdit(draft), 'enforcement');
+
+        expect(enforcement['writ_sent'], isTrue);
+        expect(enforcement['writ_channel'], 'in_person');
+        expect(enforcement['writ_received_at'], '2026-11-12');
+        for (final key in [
+          'region',
+          'osp',
+          'osp_head_name',
+          'number',
+          'opened_at',
+          'bailiff_name',
+          'in_fssp_database',
+        ]) {
+          expect(enforcement.containsKey(key), isFalse, reason: key);
+        }
+        expect(caseEdit(draft).containsKey('debt'), isFalse);
+      },
+    );
+
+    test(
+      'изменённое в шагах маршрута уходит: ОСП, «Что известно…», стороны',
+      () {
+        final draft = opened.copyWith(
+          parties: const PartiesDraft(
+            creditorFullName: 'Петрова Мария',
+            debtorFullName: 'Иванов Иван',
+          ),
+          enforcement: edited(opened.enforcement.withWritSent(isSent: false), {
+            'osp_name': 'ОСП по Тверскому району',
+            'known_info': 'Вахта',
+          }),
+        );
+
+        final patch = caseEdit(draft);
+
+        expect(branch(patch, 'creditor'), {'full_name': 'Петрова Мария'});
+        expect(patch.containsKey('debtor'), isFalse);
+        expect(branch(branch(patch, 'enforcement'), 'osp'), {
+          'name': 'ОСП по Тверскому району',
+        });
+        // `debtor_profile` — только `known_info` шага S4.4.
+        expect(branch(patch, 'debtor_profile'), {'known_info': 'Вахта'});
+      },
+    );
+
+    test('цепочка ревью: «Окончено» → «Дальше» → назад → «Возбуждено» → конец маршрута — дети, S4.6 и подачи не уходят', () {
+      // Шаг 1 правки: «Окончено» стирает в черновике S4.6 и подачи,
+      // затем «Возбуждено» — полный маршрут с пустыми S4.6 и подачами.
+      final draft = opened
+          .withStatusChanged(EnforcementStatus.closed)
+          .withStatusChanged(EnforcementStatus.active)
+          .copyWith(completedSteps: IntakeStep.values.toSet());
+      expect(draft.debtor, const DebtorDraft());
+      expect(draft.submissions, isEmpty);
+      expect(draft.route.contains(IntakeStep.debtor), isTrue);
+
+      final patch = caseEdit(draft);
+
+      for (final key in caseOnly) {
+        expect(patch.containsKey(key), isFalse, reason: key);
+      }
+      expect(branch(patch, 'enforcement')['status'], 'active');
+    });
+
+    test('сразу «Возбуждено»: дети, S4.6 и подачи не уходят, нетронутые долг и ИД — тоже', () {
+      final draft = opened.withStatusChanged(EnforcementStatus.active);
+
+      final patch = caseEdit(draft);
+
+      for (final key in caseOnly) {
+        expect(patch.containsKey(key), isFalse, reason: key);
+      }
+      expect(patch.containsKey('debt'), isFalse);
+      expect(patch.containsKey('writ'), isFalse);
+      expect(patch.containsKey('alimony'), isFalse);
+      expect(branch(patch, 'enforcement')['status'], 'active');
+      expect(branch(patch, 'enforcement')['closed_at'], isNull);
+    });
+
+    test('«Не возбуждено» долг не шлёт; при другом статусе долг — видимые поля: изменённое и очищенное уходят', () {
+      final notOpened = opened.copyWith(
+        enforcement: edited(opened.enforcement.withWritSent(isSent: false), {
+          'debt_amount': 120000,
+        }),
+      );
+      final active = opened.withStatusChanged(EnforcementStatus.active);
+      final changed = active.copyWith(
+        enforcement: edited(active.enforcement, {'debt_amount': 120000}),
+      );
+      final cleared = active.copyWith(
+        enforcement: edited(active.enforcement, {'debt_amount': null}),
+      );
+
+      expect(caseEdit(notOpened).containsKey('debt'), isFalse);
+      expect(branch(caseEdit(changed), 'debt'), {'amount': 120000});
+      expect(branch(caseEdit(cleared), 'debt'), {'amount': null});
+    });
+
+    group('ответ о листе и ОСП (повторное ревью AG-0048)', () {
+      /// Дело с необязательными полями сторон и ИД, `known_info`
+      /// и способом подачи листа из прошлой ветки.
+      final full = baseline.copyWith(
+        parties: PartiesDraft(
+          creditorFullName: 'Иванова Мария',
+          creditorAddress: 'Москва, ул. Ленина, 1',
+          creditorPhone: '+79001234567',
+          creditorEmail: 'maria@example.ru',
+          debtorFullName: 'Иванов Иван',
+          debtorBirthDate: FieldFilled(DateTime(1985, 2, 3)),
+          debtorAddressRegistration: 'Москва, ул. Мира, 2',
+          debtorAddressActual: const FieldFilled('Тула, ул. Садовая, 5'),
+        ),
+        writ: const WritDraft(
+          type: WritType.courtDecision,
+          number: 'ФС 012345678',
+          fixedAmount: 5000,
+        ),
+        enforcement: edited(baseline.enforcement, {
+          'known_info': 'Работает на стройке',
+          'writ_channel': 'post',
+          'writ_received_at': '2024-02-01',
+        }),
+      );
+      final entered = full.copyWith(
+        enforcement: full.enforcement.withStatus(EnforcementStatus.notOpened),
+      );
+
+      Map<String, Object?> patchOf(IntakeDraft draft) =>
+          mapper.caseEdit(draft, baseline: full).value;
+
+      /// Шаг 1 правки: ответ о листе — как `SaveIntakeStatusUseCase`.
+      IntakeDraft answer(IntakeDraft draft, {required bool isSent}) =>
+          draft.withWritSentChanged(writSent: isSent, caseBaseline: full);
+
+      test('«Да» → «Дальше» → «Назад» → «Нет» → конец: стороны, ИД, ОСП и «Что известно…» как в деле — ни одного `null`, кроме полей окончания', () {
+        final yes = answer(entered, isSent: true);
+        expect(yes.enforcement.region, isNull);
+        final no = answer(
+          yes,
+          isSent: false,
+        ).copyWith(completedSteps: IntakeRoute.notOpened.steps.toSet());
+
+        expect(no.parties, full.parties);
+        expect(no.writ, full.writ);
+        expect(no.enforcement.region, '77');
+        expect(no.enforcement.ospName, 'ОСП по ЦАО');
+        expect(no.enforcement.ospHeadName, const FieldFilled('Петров П. П.'));
+        expect(no.enforcement.knownInfo, 'Работает на стройке');
+        expect(patchOf(no), {
+          'schema_version': 1,
+          'enforcement': {
+            'status': 'not_opened',
+            'writ_sent': false,
+            'closed_at': null,
+            'closed_reason': null,
+            'writ_lost': null,
+            'closing_order_on_hand': null,
+          },
+        });
+      });
+
+      test('«Да»: ОСП, начальник, регион и «Что известно…» не уходят — значение дела остаётся', () {
+        final yes = answer(entered, isSent: true);
+        final draft = yes.copyWith(
+          enforcement: edited(yes.enforcement, {
+            'writ_channel': 'in_person',
+            'writ_received_at': '2026-11-12',
+          }),
+        );
+
+        final patch = patchOf(draft);
+        final enforcement = branch(patch, 'enforcement');
+
+        for (final key in ['region', 'osp', 'osp_head_name']) {
+          expect(enforcement.containsKey(key), isFalse, reason: key);
+        }
+        expect(enforcement['writ_channel'], 'in_person');
+        expect(enforcement['writ_received_at'], '2026-11-12');
+        expect(patch.containsKey('debtor_profile'), isFalse);
+        expect(patch.containsKey('creditor'), isFalse);
+        expect(patch.containsKey('writ'), isFalse);
+      });
+
+      test('«Нет»: очищенные адрес отдела и «Что известно…» и «Не знаю» у начальника уходят `null`, новое название — значением', () {
+        final no = answer(entered, isSent: false);
+        final draft = no.copyWith(
+          enforcement: edited(no.enforcement, {
+            'osp_name': 'ОСП по Тверскому району',
+            'osp_address': null,
+            'osp_head_name': const FieldValueStringJson().toJson(
+              const FieldUnknown(),
+            ),
+            'known_info': null,
+          }),
+        );
+
+        final patch = patchOf(draft);
+        final enforcement = branch(patch, 'enforcement');
+
+        expect(enforcement['osp'], {
+          'name': 'ОСП по Тверскому району',
+          'address': null,
+        });
+        expect(enforcement.containsKey('osp_head_name'), isTrue);
+        expect(enforcement['osp_head_name'], isNull);
+        expect(branch(patch, 'debtor_profile'), {'known_info': null});
+        // Способ и дата подачи листа скрыты — значение дела остаётся.
+        expect(enforcement.containsKey('writ_channel'), isFalse);
+        expect(enforcement.containsKey('writ_received_at'), isFalse);
+      });
+
+      test('«Не знаю» там, где в деле ключа не было, уходит `null`; «не трогал» — не уходит (D44)', () {
+        final empty = full.copyWith(
+          parties: PartiesDraft(
+            creditorFullName: full.parties.creditorFullName,
+            debtorFullName: full.parties.debtorFullName,
+          ),
+          enforcement: edited(full.enforcement, {'osp_head_name': null}),
+        );
+        expect(empty.enforcement.ospHeadName, const FieldEmpty<String>());
+        final no = empty
+            .copyWith(
+              enforcement: empty.enforcement.withStatus(
+                EnforcementStatus.notOpened,
+              ),
+            )
+            .withWritSentChanged(writSent: false, caseBaseline: empty);
+        Map<String, Object?> patchFrom(IntakeDraft draft) =>
+            mapper.caseEdit(draft, baseline: empty).value;
+
+        final untouched = patchFrom(no);
+        final unknown = patchFrom(
+          no.copyWith(
+            parties: PartiesDraft(
+              creditorFullName: full.parties.creditorFullName,
+              debtorFullName: full.parties.debtorFullName,
+              debtorBirthDate: const FieldUnknown(),
+              debtorAddressActual: const FieldUnknown(),
+            ),
+            enforcement: edited(no.enforcement, {
+              'osp_head_name': const FieldValueStringJson().toJson(
+                const FieldUnknown(),
+              ),
+            }),
+          ),
+        );
+
+        expect(untouched.containsKey('debtor'), isFalse);
+        expect(
+          branch(untouched, 'enforcement').containsKey('osp_head_name'),
+          isFalse,
+        );
+        expect(branch(unknown, 'debtor'), {
+          'birth_date': null,
+          'address_actual': null,
+        });
+        final enforcement = branch(unknown, 'enforcement');
+        expect(enforcement.containsKey('osp_head_name'), isTrue);
+        expect(enforcement['osp_head_name'], isNull);
+      });
     });
   });
 }

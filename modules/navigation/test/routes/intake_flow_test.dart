@@ -480,7 +480,7 @@ void main() {
     // делом»: законченную анкету оно досылает и начинает чистую (D68).
     await router.navigate(const CasesRoute());
     await tester.pumpAndSettle();
-    unawaited(router.push(const IntakeFlowRoute()));
+    unawaited(router.push(IntakeFlowRoute()));
     await tester.pumpAndSettle();
 
     expect(intakeStepOf(tester), IntakeStep.submissions);
