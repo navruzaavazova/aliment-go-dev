@@ -1705,16 +1705,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planLinkFsspIpDatabase => 'Банк данных ФССП';
 
   @override
-  String get planLinkRosimRegional => 'Сайт Росимущества';
+  String get planLinkRosimRegional => 'ТУ Росимущества';
 
   @override
-  String get planLinkTorgiGovLots => 'Реестр лотов torgi.gov.ru';
+  String get planLinkTorgiGovLots => 'torgi.gov.ru';
 
   @override
   String get planLinkAlimonyIndexationCalc => 'Калькулятор индексации';
 
   @override
-  String get planLinkRosstatSalaries => 'Зарплаты — Росстат';
+  String get planLinkAlimonyIndexationCalcCondition => 'если алименты в ТДС';
+
+  @override
+  String get planLinkRosstatSalaries => 'Таблица СЗП Росстата';
+
+  @override
+  String get planLinkRosstatSalariesCondition =>
+      'если алименты в долях, а должник не работает';
+
+  @override
+  String get planLinkFsspWantedSearch => 'Проверить в реестре розыска';
 
   @override
   String get planLinkPenaltyCalc => 'Калькулятор неустойки';
@@ -1857,7 +1867,87 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planStopAlertTitle => 'Здесь нужен юрист';
 
   @override
-  String get planStopFindLawyer => 'Как найти юриста';
+  String get planStopFindLawyer => 'Обратиться к юристу';
+
+  @override
+  String get planLawyerSheetTitle => 'Обратиться к юристу';
+
+  @override
+  String get planLawyerTelegram => 'Telegram';
+
+  @override
+  String get planLawyerMax => 'Max';
+
+  @override
+  String get planLawyerWriteTelegram => 'Написать в Telegram';
+
+  @override
+  String get planLawyerWriteMax => 'Написать в Max';
+
+  @override
+  String planLawyerOpenFailed(String messenger) {
+    return 'Не удалось открыть $messenger';
+  }
+
+  @override
+  String get planHowToSheetTitle => 'Как подать обращение';
+
+  @override
+  String planHowToOpenSite(String site) {
+    return 'Открыть сайт $site';
+  }
+
+  @override
+  String get planQuoteCopy => 'Скопировать';
+
+  @override
+  String get planQuoteCopied => 'Скопировано';
+
+  @override
+  String get planQuoteCopiedToast => 'Текст скопирован';
+
+  @override
+  String get planGuideTitle => 'Скачать инструкцию по иску (PDF)';
+
+  @override
+  String get planGuideTitleDownloaded => 'Инструкция по иску (PDF)';
+
+  @override
+  String planGuideCaption(String size) {
+    return 'PDF · $size · для вас, в суд не подаётся';
+  }
+
+  @override
+  String get planGuideCaptionNoSize => 'PDF · для вас, в суд не подаётся';
+
+  @override
+  String get planGuideDownloading => 'Скачивается…';
+
+  @override
+  String planGuideDownloaded(String size) {
+    return 'Скачано · $size';
+  }
+
+  @override
+  String get planGuideOpen => 'Открыть';
+
+  @override
+  String get planGuideFailed => 'Не скачалось. Проверьте интернет';
+
+  @override
+  String get planPretrialFirstComplaints => 'Сначала подать жалобы';
+
+  @override
+  String get planDeadlineOverdue => 'Срок подачи прошёл';
+
+  @override
+  String get planOverdueDocumentCaption =>
+      '10 рабочих дней с последнего отказа прошли. Укажите уважительную причину и приложите доказательства';
+
+  @override
+  String commonFileSizeMb(String size) {
+    return '$size МБ';
+  }
 
   @override
   String get planStopEditAnswer => 'Изменить ответ';

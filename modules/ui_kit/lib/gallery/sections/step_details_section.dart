@@ -23,8 +23,8 @@ class StepDetailsSection extends StatelessWidget {
     tone: StepNoteTone.lawyer,
     title: 'Нужна помощь юриста',
     text: 'Иск подаётся в суд. Перед подачей покажите его юристу.',
-    linkLabel: 'Как найти юриста',
-    onLink: _noop,
+    lawyerLabel: 'Обратиться к юристу',
+    onLawyer: _noop,
   );
 
   static const StepNote _stateFee = StepNote(
@@ -91,7 +91,7 @@ class StepDetailsSection extends StatelessWidget {
         ),
       ),
       const GallerySpecimen(
-        label: 'StepNote — юрист: жёлтый тинт, «Как найти юриста»',
+        label: 'StepNote — юрист: жёлтый тинт, «Обратиться к юристу»',
         child: _lawyer,
       ),
       const GallerySpecimen(
@@ -110,8 +110,8 @@ class StepDetailsSection extends StatelessWidget {
               title: 'Административное исковое заявление',
             ),
           ],
-          notes: <Widget>[_lawyer, _stateFee],
           checklist: _checklist,
+          notes: <Widget>[_lawyer, _stateFee],
         ),
       ),
       const GallerySpecimen(

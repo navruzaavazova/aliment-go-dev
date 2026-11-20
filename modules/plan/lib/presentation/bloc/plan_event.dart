@@ -109,6 +109,34 @@ final class PlanGoToBlockTapped extends PlanEvent {
   final PlanBlockLink link;
 }
 
+/// «Сначала подать жалобы» в предупреждении блока (К-10, D83) — прокрутка
+/// к основному шагу [planNumber] с жалобой.
+final class PlanFirstComplaintsTapped extends PlanEvent {
+  const PlanFirstComplaintsTapped(this.planNumber);
+
+  final int planNumber;
+
+  @override
+  List<Object?> get props => [planNumber];
+}
+
+/// Тап по строке PDF-инструкции [guideId] (D83): нет файла или не скачалось —
+/// скачать, скачан — открыть системным просмотром; скачивается — ничего.
+final class PlanGuideTapped extends PlanEvent {
+  const PlanGuideTapped(this.guideId);
+
+  final String guideId;
+
+  @override
+  List<Object?> get props => [guideId];
+}
+
+/// План показан или перечитан — проверить, какие PDF шагов уже лежат
+/// на устройстве («Скачано» с первого кадра после проверки). Шлёт сам блок.
+final class PlanGuidesCheckRequested extends PlanEvent {
+  const PlanGuidesCheckRequested();
+}
+
 /// Тап по шапке раздела блока — свернуть или раскрыть (AG-0044).
 final class PlanBlockSectionToggled extends PlanEvent {
   const PlanBlockSectionToggled(this.blockId);

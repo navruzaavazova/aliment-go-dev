@@ -586,7 +586,8 @@ void main() {
       ToastPosition.top,
       ToastPosition.bottom,
     ]);
-    expect(AlertTone.values, <AlertTone>[AlertTone.error]);
+    // neutral — нарисован в пакете AG-0047 (SPEC §10), в ДС тона нет.
+    expect(AlertTone.values, <AlertTone>[AlertTone.error, AlertTone.neutral]);
     expect(EmptyKind.values, <EmptyKind>[
       EmptyKind.search,
       EmptyKind.filters,

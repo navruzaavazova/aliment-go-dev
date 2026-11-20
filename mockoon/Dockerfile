@@ -5,8 +5,8 @@ FROM mockoon/cli:9.9.0
 
 COPY --chown=mockoon mockoon/alimentgo_mock.json /home/mockoon/data/alimentgo_mock.json
 COPY --chown=mockoon mockoon/files /home/mockoon/data/files
-# Роут GET /question-bank читает ../question_bank/v3.json относительно файла окружения.
-COPY --chown=mockoon question_bank/v3.json /home/mockoon/question_bank/v3.json
+# Роут GET /question-bank читает ../question_bank/v4.json относительно файла окружения.
+COPY --chown=mockoon question_bank/v4.json /home/mockoon/question_bank/v4.json
 
 # Render по умолчанию ждёт веб-сервис на 10000.
 EXPOSE 10000

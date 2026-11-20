@@ -39,6 +39,9 @@ dependencies:
   archive: 4.3.0
   # Системный «Сохранить»: Android — SAF, iOS — document picker (D56).
   file_picker: 13.1.0
+  # Открыть скачанный файл системным просмотром — PDF-инструкция на S8
+  # (AG-0047). Android — свой FileProvider пакета, iOS — UIDocumentInteraction.
+  open_filex: 5.0.0
   # Версия сборки для «Версии» в профиле S11 (D71).
   package_info_plus: 10.2.2
   share_plus: 13.3.0

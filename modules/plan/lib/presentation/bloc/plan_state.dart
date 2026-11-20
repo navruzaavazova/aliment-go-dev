@@ -28,6 +28,7 @@ class PlanState extends Equatable {
     this.canRetry = true,
     this.download,
     this.sectionOverrides = const {},
+    this.guides = const {},
   });
 
   final PlanTarget target;
@@ -51,6 +52,14 @@ class PlanState extends Equatable {
   /// (D61). Блока, которого больше нет в плане, просто не читается.
   final Map<String, bool> sectionOverrides;
 
+  /// PDF-инструкции шагов по `guideId` (D83): скачивается, скачано, ошибка.
+  /// Нет записи — «Скачать».
+  final Map<String, PlanGuideStatus> guides;
+
+  /// Состояние PDF [guideId]; нет записи — [PlanGuideStatus.idle].
+  PlanGuideStatus guideOf(String guideId) =>
+      guides[guideId] ?? PlanGuideStatus.idle;
+
   /// Раздел раскрыт: выбор пользователя, иначе правило по умолчанию.
   bool isSectionExpanded(PlanBlockSection section) =>
       sectionOverrides[section.blockId] ?? section.expandedByDefault;
@@ -68,6 +77,7 @@ class PlanState extends Equatable {
     PlanStopped? stop,
     bool? canRetry,
     Map<String, bool>? sectionOverrides,
+    Map<String, PlanGuideStatus>? guides,
   }) => PlanState(
     target: target,
     phase: phase ?? this.phase,
@@ -76,7 +86,12 @@ class PlanState extends Equatable {
     canRetry: canRetry ?? this.canRetry,
     download: download,
     sectionOverrides: sectionOverrides ?? this.sectionOverrides,
+    guides: guides ?? this.guides,
   );
+
+  /// То же состояние с PDF [guideId] в [status].
+  PlanState withGuide(String guideId, PlanGuideStatus status) =>
+      copyWith(guides: {...guides, guideId: status});
 
   /// То же состояние с другим скачиванием; `null` — скачивание кончилось.
   PlanState withDownload(PlanDownloadTarget? download) => PlanState(
@@ -87,6 +102,7 @@ class PlanState extends Equatable {
     canRetry: canRetry,
     download: download,
     sectionOverrides: sectionOverrides,
+    guides: guides,
   );
 
   @override
@@ -98,5 +114,6 @@ class PlanState extends Equatable {
     canRetry,
     download,
     sectionOverrides,
+    guides,
   ];
 }

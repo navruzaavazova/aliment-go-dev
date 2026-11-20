@@ -38,5 +38,6 @@ const _$DeadlineFromEnumMap = {
   DeadlineFrom.delivery: 'delivery',
   DeadlineFrom.refusal: 'refusal',
   DeadlineFrom.writReceived: 'writ_received',
+  DeadlineFrom.lastReply: 'last_reply',
   DeadlineFrom.unknown: 'unknown',
 };

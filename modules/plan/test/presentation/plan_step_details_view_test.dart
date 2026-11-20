@@ -43,7 +43,7 @@ void main() {
       expect(find.text('1 шаг · подать до 12 октября'), findsOneWidget);
     });
 
-    testWidgets('плашки: юрист с «Как найти юриста», госпошлина, справка', (
+    testWidgets('плашки: юрист с «Обратиться к юристу», госпошлина, справка', (
       tester,
     ) async {
       await pump(tester);
@@ -53,10 +53,11 @@ void main() {
       expect(find.text('Госпошлина — 3 000 ₽.'), findsOneWidget);
       expect(find.text('Срок давности — 3 года.'), findsOneWidget);
 
-      await tester.tap(find.text('Как найти юриста'));
-      await tester.pump();
+      await tester.ensureVisible(find.byType(LawyerButton));
+      await tester.tap(find.byType(LawyerButton));
+      await tester.pumpAndSettle();
 
-      expect(harness.router.lawyerCalls, 1);
+      expect(find.text('Написать в Telegram'), findsOneWidget);
     });
 
     testWidgets('чек-лист клиента — только чтение', (tester) async {

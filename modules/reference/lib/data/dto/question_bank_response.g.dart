@@ -167,6 +167,16 @@ QuestionBlockDto _$QuestionBlockDtoFromJson(
           ?.map((e) => BlockChecklistDto.fromJson(e as Map<String, dynamic>))
           .toList() ??
       [],
+  instructions:
+      (json['instructions'] as List<dynamic>?)
+          ?.map((e) => BlockInstructionDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
+  notes:
+      (json['notes'] as List<dynamic>?)
+          ?.map((e) => BlockNoteDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      [],
 );
 
 Map<String, dynamic> _$QuestionBlockDtoToJson(QuestionBlockDto instance) =>
@@ -177,6 +187,8 @@ Map<String, dynamic> _$QuestionBlockDtoToJson(QuestionBlockDto instance) =>
       'order': instance.order,
       'closed_reasons': instance.closedReasons.map((e) => e.toJson()).toList(),
       'checklists': instance.checklists.map((e) => e.toJson()).toList(),
+      'instructions': instance.instructions.map((e) => e.toJson()).toList(),
+      'notes': instance.notes.map((e) => e.toJson()).toList(),
     };
 
 BlockClosedReasonDto _$BlockClosedReasonDtoFromJson(
@@ -198,3 +210,69 @@ BlockChecklistDto _$BlockChecklistDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$BlockChecklistDtoToJson(BlockChecklistDto instance) =>
     <String, dynamic>{'id': instance.id, 'items': instance.items};
+
+BlockInstructionDto _$BlockInstructionDtoFromJson(Map<String, dynamic> json) =>
+    BlockInstructionDto(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      subtitle: json['subtitle'] as String?,
+      text: json['text'] as String?,
+      steps:
+          (json['steps'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    BlockInstructionStepDto.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          [],
+      note: json['note'] as String?,
+      link: json['link'] as String?,
+    );
+
+Map<String, dynamic> _$BlockInstructionDtoToJson(
+  BlockInstructionDto instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'title': instance.title,
+  'subtitle': instance.subtitle,
+  'text': instance.text,
+  'steps': instance.steps.map((e) => e.toJson()).toList(),
+  'note': instance.note,
+  'link': instance.link,
+};
+
+BlockInstructionStepDto _$BlockInstructionStepDtoFromJson(
+  Map<String, dynamic> json,
+) => BlockInstructionStepDto(
+  text: json['text'] as String,
+  quote: json['quote'] as String?,
+);
+
+Map<String, dynamic> _$BlockInstructionStepDtoToJson(
+  BlockInstructionStepDto instance,
+) => <String, dynamic>{'text': instance.text, 'quote': instance.quote};
+
+BlockNoteDto _$BlockNoteDtoFromJson(Map<String, dynamic> json) => BlockNoteDto(
+  code: json['code'] as String,
+  tone: $enumDecode(
+    _$BlockNoteToneEnumMap,
+    json['tone'],
+    unknownValue: BlockNoteTone.unknown,
+  ),
+  text: json['text'] as String,
+  title: json['title'] as String?,
+);
+
+Map<String, dynamic> _$BlockNoteDtoToJson(BlockNoteDto instance) =>
+    <String, dynamic>{
+      'code': instance.code,
+      'tone': _$BlockNoteToneEnumMap[instance.tone]!,
+      'title': instance.title,
+      'text': instance.text,
+    };
+
+const _$BlockNoteToneEnumMap = {
+  BlockNoteTone.lawyer: 'lawyer',
+  BlockNoteTone.neutral: 'neutral',
+  BlockNoteTone.unknown: 'unknown',
+};

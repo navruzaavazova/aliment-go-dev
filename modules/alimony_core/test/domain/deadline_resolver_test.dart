@@ -239,6 +239,81 @@ void main() {
       });
     });
 
+    group('from: last_reply (AG-0047, D83)', () {
+      const lastReply = Deadline(
+        kind: DeadlineKind.workingDays,
+        value: 10,
+        from: DeadlineFrom.lastReply,
+      );
+
+      test('ответ 06.11 — 10 рабочих дней, срок 20.11 (SPEC AG-0047 §6)', () {
+        expect(
+          resolver.resolve(
+            lastReply,
+            const Facts(),
+            lastReplyAt: DateTime(2026, 11, 6),
+          ),
+          DateTime(2026, 11, 20),
+        );
+      });
+
+      test('ответ 23.10 — 4 ноября выходной, срок 09.11', () {
+        expect(
+          resolver.resolve(
+            lastReply,
+            const Facts(),
+            lastReplyAt: DateTime(2026, 10, 23),
+          ),
+          DateTime(2026, 11, 9),
+        );
+      });
+
+      test('даты нет (бездействие, не отвечено) — null', () {
+        expect(resolver.resolve(lastReply, const Facts()), isNull);
+      });
+
+      test('подачи и дата листа на расчёт не влияют', () {
+        const withTemplate = Deadline(
+          kind: DeadlineKind.workingDays,
+          value: 10,
+          from: DeadlineFrom.lastReply,
+          submissionTemplateId: _templateId,
+        );
+        final facts = Facts(
+          enforcement: Enforcement(writReceivedAt: DateTime(2026, 10, 2)),
+          submissions: [_submission(deliveredAt: DateTime(2026, 9, 3))],
+        );
+
+        expect(
+          resolver.resolve(
+            withTemplate,
+            facts,
+            lastReplyAt: DateTime(2026, 11, 6),
+          ),
+          DateTime(2026, 11, 20),
+        );
+        expect(resolver.resolve(withTemplate, facts), isNull);
+      });
+
+      test('lastReplyAt у другого отсчёта не используется', () {
+        expect(
+          resolver.resolve(
+            _workingDays,
+            const Facts(),
+            lastReplyAt: DateTime(2026, 11, 6),
+          ),
+          isNull,
+        );
+      });
+
+      test('dueAfterDelivery — null: отсчёт не от вручения', () {
+        expect(
+          resolver.dueAfterDelivery(lastReply, DateTime(2026, 11, 6)),
+          isNull,
+        );
+      });
+    });
+
     group('DeadlineResolver.dueAfterDelivery', () {
       final delivered = DateTime(2026, 9, 3);
 

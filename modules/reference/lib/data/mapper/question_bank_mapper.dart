@@ -26,6 +26,33 @@ extension QuestionBankMapper on QuestionBankResponse {
       for (final checklist in dto.checklists)
         BlockChecklist(id: checklist.id, items: checklist.items),
     ],
+    instructions: [
+      for (final instruction in dto.instructions)
+        BlockInstruction(
+          id: instruction.id,
+          title: instruction.title,
+          subtitle: instruction.subtitle,
+          text: instruction.text,
+          steps: [
+            for (final step in instruction.steps)
+              BlockInstructionStep(text: step.text, quote: step.quote),
+          ],
+          note: instruction.note,
+          link: instruction.link,
+        ),
+    ],
+    notes: [
+      for (final note in dto.notes)
+        BlockNote(
+          code: note.code,
+          // Незнакомый вид — нейтральная справка: текст клиента не теряем.
+          tone: note.tone == BlockNoteTone.unknown
+              ? BlockNoteTone.neutral
+              : note.tone,
+          title: note.title,
+          text: note.text,
+        ),
+    ],
   );
 
   static Question _question(QuestionDto dto) => Question(

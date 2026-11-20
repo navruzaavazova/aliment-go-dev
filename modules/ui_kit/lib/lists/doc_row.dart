@@ -14,7 +14,8 @@ import 'package:ui_kit/theme/alg_typography.dart';
 ///
 /// - [DocRow.new] — иконка и название: «что понадобится» (`RequirementsCard`),
 ///   документ без шаблона на S8 (D21), документ формы подачи — с подписью
-///   [caption] «Из плана · шаг N» (AG-0022);
+///   [caption] «Из плана · шаг N» (AG-0022); подпись [caption] есть у всех
+///   вариантов — пояснение к ходатайству на S8 (AG-0047);
 /// - [DocRow.ready] — документ готов: `check_circle` `success`, справа
 ///   действие `download`; пока документ скачивается ([isDownloading]) —
 ///   спиннер размером с иконку (AG-0017, ⏳ макета нет);
@@ -46,26 +47,26 @@ class DocRow extends StatelessWidget {
     required this.title,
     required this.onDownload,
     this.isDownloading = false,
+    this.caption,
     this.onTap,
     super.key,
   }) : _variant = _DocRowVariant.ready,
        icon = AlgIcons.checkCircle,
        iconColor = null,
        trailing = null,
-       caption = null,
        statusLabel = null;
 
   /// Не хватает данных: справа пилюля [statusLabel] — «Нужны данные».
   const DocRow.missing({
     required this.title,
     required String this.statusLabel,
+    this.caption,
     this.onTap,
     super.key,
   }) : _variant = _DocRowVariant.missing,
        icon = AlgIcons.editNote,
        iconColor = null,
        trailing = null,
-       caption = null,
        onDownload = null,
        isDownloading = false;
 
@@ -74,13 +75,13 @@ class DocRow extends StatelessWidget {
   const DocRow.submitted({
     required this.title,
     required String this.statusLabel,
+    this.caption,
     this.onTap,
     super.key,
   }) : _variant = _DocRowVariant.submitted,
        icon = AlgIcons.checkCircle,
        iconColor = null,
        trailing = null,
-       caption = null,
        onDownload = null,
        isDownloading = false;
 
@@ -99,7 +100,9 @@ class DocRow extends StatelessWidget {
   /// Что стоит справа от названия — только у [DocRow.new].
   final Widget? trailing;
 
-  /// Подпись под названием `caption` `onSurfaceMuted` — только у [DocRow.new].
+  /// Подпись под названием `caption` `onSurfaceMuted` — «Из плана · шаг N»
+  /// (AG-0022), пояснение к ходатайству о восстановлении срока при любом
+  /// статусе строки (SPEC AG-0047 §6).
   final String? caption;
 
   /// Тап по строке целиком: переход к документу.

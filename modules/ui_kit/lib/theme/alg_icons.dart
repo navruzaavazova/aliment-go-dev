@@ -208,6 +208,35 @@ abstract final class AlgIcons {
   /// Подсказка о подаче в суд над шагом (SPEC AG-0044 §3).
   static const IconData accountBalance = Symbols.account_balance_rounded;
 
+  // --- Справка в шаге (AG-0047, SPEC §2–§7) ---
+
+  /// Кнопка-инструкция в шаге — `HowToRow`.
+  static const IconData menuBook = Symbols.menu_book_rounded;
+
+  /// «Скопировать» у цитаты — `CopyQuote`.
+  static const IconData contentCopy = Symbols.content_copy_rounded;
+
+  /// Совет «ответ — на электронную почту» в шите инструкции.
+  static const IconData mail = Symbols.mail_rounded;
+
+  /// «Обратиться к юристу» — `LawyerButton`.
+  static const IconData supportAgent = Symbols.support_agent_rounded;
+
+  /// Telegram в шите юриста.
+  static const IconData send = Symbols.send_rounded;
+
+  /// Max в шите юриста.
+  static const IconData chat = Symbols.chat_rounded;
+
+  /// Таблица СЗП Росстата — `SiteRow`.
+  static const IconData tableChart = Symbols.table_chart_rounded;
+
+  /// Предупреждение `AlertCard` tone neutral — «Досудебный этап не пройден».
+  static const IconData warning = Symbols.warning_rounded;
+
+  /// PDF-инструкция клиента — `GuideFileRow` (AG-0047).
+  static const IconData pictureAsPdf = Symbols.picture_as_pdf_rounded;
+
   // --- Служебные ---
 
   /// Галерея кита в дебаг-меню. В экранах продукта не применяется.

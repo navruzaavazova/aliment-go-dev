@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
+import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,10 +14,14 @@ import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/plan_grouping.dart';
+import 'package:plan/domain/services/plan_lawyer_contacts.dart';
 import 'package:plan/domain/services/plan_links.dart';
+import 'package:plan/domain/usecases/check_guide_use_case.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
+import 'package:plan/domain/usecases/download_guide_use_case.dart';
 import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
+import 'package:plan/domain/usecases/open_guide_use_case.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/presentation/plan_screen.dart';
 import 'package:plan/router/plan_router.dart';
@@ -33,12 +40,80 @@ class MockDownloadDocumentUseCase extends Mock
 
 class MockLogger extends Mock implements Logger {}
 
+/// Справочные PDF на «устройстве» (D83): [stored] — что лежит; скачивание —
+/// [failure] или [pending]; [downloads] — сколько раз качали.
+class FakeGuideRepository implements GuideRepository {
+  final Map<String, GuideFile> stored = {};
+  int downloads = 0;
+
+  /// Задан — скачивание ждёт его.
+  Completer<GuideFile>? pending;
+
+  /// Ошибка скачивания; `null` — скачивается [file].
+  AppFailure? failure;
+
+  static const GuideFile file = GuideFile(
+    path: '/support/guides/admin_claim.pdf',
+    sizeBytes: 1260905,
+  );
+
+  @override
+  Future<GuideFile?> local(String guideId) async => stored[guideId];
+
+  @override
+  Future<GuideFile> download(String guideId) async {
+    downloads++;
+    final wait = pending;
+    final result = wait == null ? file : await wait.future;
+    final error = failure;
+    if (error != null) throw error;
+    stored[guideId] = result;
+
+    return result;
+  }
+}
+
+/// «Открыть» файл: запоминает пути, отвечает [result].
+class FakeFileOpenService implements FileOpenService {
+  final List<String> opened = [];
+  FileOpenResult result = FileOpenResult.opened;
+
+  @override
+  Future<FileOpenResult> open(String path, {String? mimeType}) async {
+    opened.add(path);
+
+    return result;
+  }
+}
+
 /// «Открыть сайт» шага: запоминает, какой сайт просили.
 class FakePlanLinks implements PlanLinks {
   final List<StepLink> opened = [];
 
   @override
   Future<void> open(StepLink link) async => opened.add(link);
+}
+
+/// Контакты юриста: запоминает, какой чат открывали; [opens] — открылось ли.
+class FakePlanLawyerContacts implements PlanLawyerContacts {
+  final List<PlanLawyerChannel> opened = [];
+  bool opens = true;
+
+  /// Задан — открытие ждёт его: мессенджер ещё открывается.
+  Completer<bool>? pending;
+
+  @override
+  String contactOf(PlanLawyerChannel channel) => switch (channel) {
+    PlanLawyerChannel.telegram => '@pravogolik',
+    PlanLawyerChannel.max => '+7 913 733 23 63',
+  };
+
+  @override
+  Future<bool> open(PlanLawyerChannel channel) async {
+    opened.add(channel);
+
+    return pending?.future ?? opens;
+  }
 }
 
 class FakeDownloadPlanDocumentsParams extends Fake
@@ -50,7 +125,6 @@ class FakeDownloadDocumentParams extends Fake
 /// Роутер-регистратор: запоминает выходы, никуда не ведёт.
 class FakePlanRouter implements PlanRouter {
   int caseCalls = 0;
-  int lawyerCalls = 0;
   final List<String> documents = <String>[];
 
   /// Шаг из `openDocument`: номер и название.
@@ -167,9 +241,6 @@ class FakePlanRouter implements PlanRouter {
 
     return submissionsChanged;
   }
-
-  @override
-  void findLawyer(BuildContext context) => lawyerCalls++;
 }
 
 /// DI плана для тестов: use case'ы — моки, блок настоящий.
@@ -180,23 +251,33 @@ class PlanTestDiModule extends PlanDiModule {
     required this.downloadDocument,
     required this.logger,
     required this.links,
+    required this.lawyer,
+    required this.guides,
+    required this.fileOpen,
   });
 
+  final FakeGuideRepository guides;
+  final FakeFileOpenService fileOpen;
   final MockLoadPlanUseCase loadPlan;
   final MockDownloadPlanDocumentsUseCase downloadPlanDocuments;
   final MockDownloadDocumentUseCase downloadDocument;
   final MockLogger logger;
   final FakePlanLinks links;
+  final FakePlanLawyerContacts lawyer;
 
   @override
   void initModule(GetIt getIt) => getIt
     ..registerFactory<PlanLinks>(() => links)
+    ..registerFactory<PlanLawyerContacts>(() => lawyer)
     ..registerFactoryParam<PlanBloc, PlanTarget, void>(
       (target, _) => PlanBloc(
         target: target,
         loadPlan: loadPlan,
         downloadPlanDocuments: downloadPlanDocuments,
         downloadDocument: downloadDocument,
+        checkGuide: CheckGuideUseCase(repository: guides),
+        downloadGuide: DownloadGuideUseCase(repository: guides),
+        openGuide: OpenGuideUseCase(fileOpenService: fileOpen),
         logger: logger,
       ),
     );
@@ -233,12 +314,18 @@ class PlanHarness {
   final MockLogger logger = MockLogger();
   final FakePlanRouter router = FakePlanRouter();
   final FakePlanLinks links = FakePlanLinks();
+  final FakePlanLawyerContacts lawyer = FakePlanLawyerContacts();
+  final FakeGuideRepository guides = FakeGuideRepository();
+  final FakeFileOpenService fileOpen = FakeFileOpenService();
   late final PlanTestDiModule module = PlanTestDiModule(
+    guides: guides,
+    fileOpen: fileOpen,
     loadPlan: loadPlan,
     downloadPlanDocuments: downloadPlanDocuments,
     downloadDocument: downloadDocument,
     logger: logger,
     links: links,
+    lawyer: lawyer,
   );
 
   /// План из фикстуры через настоящую группировку.
@@ -251,12 +338,15 @@ class PlanHarness {
     DateTime? staleSince,
     QuestionBank? bank,
     SubmissionsEntry? submissionsEntry,
+    Catalog? catalog,
+    DateTime? lastReplyAt,
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
       caseTitle: PlanFixture.caseTitle,
       facts: facts ?? PlanFixture.caseEntity().facts,
-      catalog: PlanFixture.catalog,
+      catalog: catalog ?? PlanFixture.catalog,
+      lastReplyAt: lastReplyAt,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
       today: today ?? PlanFixture.today,
       archivedAt: archivedAt,

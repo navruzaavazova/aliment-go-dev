@@ -80,6 +80,54 @@ abstract final class PlanBlocks {
     return const [];
   }
 
+  /// Инструкция клиента шага по `howto_id` (D82) — сначала в блоке шага,
+  /// затем во всём банке; id нет в банке или банка нет — `null`, шаг без
+  /// инструкции.
+  static BlockInstruction? instructionOf(PlanStep step, QuestionBank? bank) {
+    final id = step.howtoId;
+    if (id == null || bank == null) return null;
+
+    for (final block in _ownFirst(step, bank)) {
+      for (final instruction in block.instructions) {
+        if (instruction.id == id) return instruction;
+      }
+    }
+
+    return null;
+  }
+
+  /// Фиксированная плашка по коду `warnings[].code` (D82) — сначала в блоке
+  /// шага, затем во всём банке; кода в банке нет — `null`: плашка по тексту
+  /// модели, как раньше.
+  static BlockNote? noteOf(String code, PlanStep step, QuestionBank? bank) =>
+      _noteIn(code, step.blockId, bank);
+
+  /// Плашка блока по коду предупреждения блока (D83) — сначала в самом
+  /// блоке, затем во всём банке; нет — `null`.
+  static BlockNote? blockNoteOf(
+    String code,
+    String blockId,
+    QuestionBank? bank,
+  ) => _noteIn(code, blockId, bank);
+
+  static BlockNote? _noteIn(String code, String? blockId, QuestionBank? bank) {
+    if (bank == null) return null;
+
+    for (final block in [?bank.block(blockId), ...bank.blocks]) {
+      for (final note in block.notes) {
+        if (note.code == code) return note;
+      }
+    }
+
+    return null;
+  }
+
+  static List<QuestionBlock> _ownFirst(PlanStep step, QuestionBank bank) {
+    final own = bank.block(step.blockId);
+
+    return [?own, ...bank.blocks];
+  }
+
   static PlanBlockItem _item(
     QuestionBlock block,
     Plan plan,

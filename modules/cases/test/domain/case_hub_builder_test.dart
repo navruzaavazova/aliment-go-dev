@@ -163,6 +163,27 @@ void main() {
     expect(data.plan?.documentCount, 4);
   });
 
+  test('ходатайство на прошедший срок (overdue_documents) не в счёт (D83)', () {
+    final data = build(
+      value: plan(
+        steps: [
+          {
+            ...step(1, documents: ['req_a'], deadline: deadline),
+            'overdue_documents': ['req_b'],
+          },
+        ],
+        documents: ['req_a', 'req_b'],
+        missingFields: {
+          'req_b': ['enforcement.number'],
+        },
+      ),
+    );
+
+    // Даты последнего ответа у S3 нет — срок не посчитан, как «в срок» на S8.
+    expect(data.documents, const DocumentCounts(ready: 1, missing: 0));
+    expect(data.plan?.documentCount, 1);
+  });
+
   test('сводка плана: шаги, версия, ход', () {
     final data = build(value: plan(steps: [step(1), step(2)]));
 

@@ -1,6 +1,7 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/bloc.dart';
+import 'package:common_base/services.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
 import 'package:plan/domain/entities/download_all_outcome.dart';
@@ -12,13 +13,18 @@ import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
+import 'package:plan/domain/usecases/check_guide_use_case.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
+import 'package:plan/domain/usecases/download_guide_use_case.dart';
 import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
+import 'package:plan/domain/usecases/open_guide_use_case.dart';
 import 'package:plan/presentation/bloc/plan_download_target.dart';
+import 'package:plan/presentation/bloc/plan_guide_status.dart';
 import 'package:reference/reference.dart';
 
 export 'package:plan/presentation/bloc/plan_download_target.dart';
+export 'package:plan/presentation/bloc/plan_guide_status.dart';
 
 part 'plan_command.dart';
 part 'plan_event.dart';
@@ -50,6 +56,11 @@ part 'plan_state.dart';
 ///   сначала раскрывают раздел, затем просят экран прокрутить к нему.
 /// - Прежняя версия ([PlanVersionTarget], D72) — S8 в архиве: «Назад»
 ///   возвращает на S10, «К текущему плану» — текущая S8 вместо этой.
+/// - PDF-инструкция шага (D83, SPEC AG-0047 §4): план показан — проверка,
+///   лежит ли файл («Скачано»); тап — скачать, открыть или повторить.
+///   Работает и в режиме только чтения: это справка. События «Подготовлен
+///   документ» (D80) нет. «Сначала подать жалобы» — прокрутка к шагу
+///   с жалобой, в режиме только чтения кнопки нет.
 class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     with UiCommands<PlanCommand> {
   PlanBloc({
@@ -57,6 +68,9 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     required this._loadPlan,
     required this._downloadPlanDocuments,
     required this._downloadDocument,
+    required this._checkGuide,
+    required this._downloadGuide,
+    required this._openGuide,
     required this._logger,
   }) : super(PlanState(target: target)) {
     on<PlanRequested>(_onRequested, transformer: droppable());
@@ -78,11 +92,18 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanBlockTapped>(_onBlockTapped);
     on<PlanGoToBlockTapped>(_onGoToBlockTapped);
     on<PlanBlockSectionToggled>(_onSectionToggled);
+    on<PlanFirstComplaintsTapped>(_onFirstComplaintsTapped);
+    on<PlanGuidesCheckRequested>(_onGuidesCheckRequested);
+    // Одно действие с файлом за раз: двойной тап не качает дважды.
+    on<PlanGuideTapped>(_onGuideTapped, transformer: droppable());
   }
 
   final LoadPlanUseCase _loadPlan;
   final DownloadPlanDocumentsUseCase _downloadPlanDocuments;
   final DownloadDocumentUseCase _downloadDocument;
+  final CheckGuideUseCase _checkGuide;
+  final DownloadGuideUseCase _downloadGuide;
+  final OpenGuideUseCase _openGuide;
   final Logger _logger;
 
   Future<void> _onRequested(
@@ -95,9 +116,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
 
     result.fold(
       onSuccess: (outcome) => switch (outcome) {
-        PlanReady(:final data) => emit(
-          state.copyWith(phase: PlanScreenPhase.plan, data: data),
-        ),
+        PlanReady(:final data) => _showPlan(data, emit),
         PlanNoAction(:final data) => emit(
           state.copyWith(phase: PlanScreenPhase.noAction, data: data),
         ),
@@ -140,6 +159,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
           case PlanReady(:final data):
             final before = state.data;
             emit(state.copyWith(data: data));
+            add(const PlanGuidesCheckRequested());
             _updateBlockOnAnswer(before, data);
           case PlanNoAction() || PlanStopped() || PlanNotAvailable():
             _logger.info('S8: после S9 ход не план — показанный план остаётся');
@@ -149,6 +169,131 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
         'S8: план после S9 не перечитался — ${failure.runtimeType}',
       ),
     );
+  }
+
+  void _showPlan(PlanScreenData data, Emitter<PlanState> emit) {
+    emit(state.copyWith(phase: PlanScreenPhase.plan, data: data));
+    add(const PlanGuidesCheckRequested());
+  }
+
+  /// PDF шагов на устройстве — «Скачано»; не лежит — как было. Идёт
+  /// скачивание — не трогаем. Не прочиталось — «Скачать», не ошибка.
+  Future<void> _onGuidesCheckRequested(
+    PlanGuidesCheckRequested event,
+    Emitter<PlanState> emit,
+  ) async {
+    final ids = {
+      for (final step in state.data?.allSteps ?? const <PlanStepItem>[])
+        ?step.guideId,
+    };
+    for (final guideId in ids) {
+      final result = await _checkGuide(guideId);
+      if (isClosed) return;
+      // Идёт скачивание (в том числе начатое, пока проверяли) — его итог
+      // важнее.
+      if (state.guideOf(guideId).phase == PlanGuidePhase.downloading) continue;
+
+      result.fold(
+        onSuccess: (file) => emit(
+          state.withGuide(
+            guideId,
+            file == null
+                ? PlanGuideStatus.idle
+                : PlanGuideStatus(PlanGuidePhase.downloaded, file),
+          ),
+        ),
+        onFailure: (failure) => _logger.info(
+          'S8: PDF $guideId не прочитался — ${failure.runtimeType}',
+        ),
+      );
+    }
+  }
+
+  Future<void> _onGuideTapped(
+    PlanGuideTapped event,
+    Emitter<PlanState> emit,
+  ) async {
+    final guideId = event.guideId;
+    final status = state.guideOf(guideId);
+
+    switch ((status.phase, status.file)) {
+      case (PlanGuidePhase.downloading, _):
+        return;
+      case (PlanGuidePhase.downloaded, final file?):
+        await _openGuideFile(guideId, file, emit);
+      case _:
+        await _downloadGuideFile(guideId, emit);
+    }
+  }
+
+  Future<void> _downloadGuideFile(
+    String guideId,
+    Emitter<PlanState> emit,
+  ) async {
+    emit(
+      state.withGuide(
+        guideId,
+        const PlanGuideStatus(PlanGuidePhase.downloading),
+      ),
+    );
+    final result = await _downloadGuide(guideId);
+    if (isClosed) return;
+
+    result.fold(
+      onSuccess: (file) => emit(
+        state.withGuide(
+          guideId,
+          PlanGuideStatus(PlanGuidePhase.downloaded, file),
+        ),
+      ),
+      onFailure: (failure) {
+        _logger.info('S8: PDF $guideId не скачался — ${failure.runtimeType}');
+        emit(
+          state.withGuide(
+            guideId,
+            const PlanGuideStatus(PlanGuidePhase.failed),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Открыть системным просмотром. Файла уже нет (удалила ОС) — снова
+  /// «Скачать». Нечем открыть — строка остаётся «Скачано», текста для этого
+  /// случая в SPEC нет.
+  Future<void> _openGuideFile(
+    String guideId,
+    GuideFile file,
+    Emitter<PlanState> emit,
+  ) async {
+    final result = await _openGuide(file);
+    if (isClosed) return;
+
+    result.fold(
+      onSuccess: (opened) {
+        switch (opened) {
+          case FileOpenResult.opened:
+            break;
+          case FileOpenResult.notFound:
+            emit(state.withGuide(guideId, PlanGuideStatus.idle));
+          case FileOpenResult.noApp || FileOpenResult.failed:
+            _logger.info('S8: PDF $guideId не открылся — $opened');
+        }
+      },
+      onFailure: (failure) =>
+          _logger.info('S8: PDF $guideId не открылся — ${failure.runtimeType}'),
+    );
+  }
+
+  /// «Сначала подать жалобы» (К-10): к основному шагу с жалобой. Только
+  /// чтение — кнопки нет, нажатию неоткуда взяться.
+  void _onFirstComplaintsTapped(
+    PlanFirstComplaintsTapped event,
+    Emitter<PlanState> emit,
+  ) {
+    if (state.data?.isReadOnly ?? true) return;
+
+    addUiCommand(PlanScrollToStepCommand(event.planNumber));
   }
 
   /// Ответ по шагу блока появился или изменился (AG-0039, П8) — ход блока.

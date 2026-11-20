@@ -295,6 +295,97 @@ void main() {
       ]);
     });
 
+    test('инструкция клиента и реестр розыска (D82)', () {
+      final step = Plan.fromJson(
+        _planJson(
+          step: {
+            ...blockStep(),
+            'howto_id': 'lot_search',
+            'links': ['fssp_wanted_search'],
+          },
+        ),
+      ).steps.single;
+
+      expect(step.howtoId, 'lot_search');
+      expect(step.links, [StepLink.fsspWantedSearch]);
+      expect(
+        Plan.fromJson(_planJson(step: blockStep())).steps.single.howtoId,
+        isNull,
+      );
+    });
+
+    test('административный иск (D83): предупреждения блока, overdue_documents, last_reply, PDF', () {
+      final plan = Plan.fromJson({
+        ..._planJson(
+          step: {
+            ...blockStep(),
+            'documents': ['claim_admin'],
+            'overdue_documents': ['pet_restore_deadline'],
+            'deadline': {
+              'kind': 'working_days',
+              'value': 10,
+              'from': 'last_reply',
+            },
+            'links': ['admin_claim_guide'],
+          },
+        ),
+        'blocks': [
+          {
+            'block_id': 'admin_claim',
+            'state': 'in_plan',
+            'reason_code': null,
+            'warnings': [
+              {'code': 'pretrial_not_passed', 'text': ''},
+            ],
+          },
+        ],
+      });
+      final step = plan.steps.single;
+
+      expect(step.overdueDocuments, ['pet_restore_deadline']);
+      expect(step.deadline?.from, DeadlineFrom.lastReply);
+      expect(step.links, [StepLink.adminClaimGuide]);
+      expect(plan.blocks.single.warnings, const [
+        PlanWarning(code: 'pretrial_not_passed', text: ''),
+      ]);
+      expect(Plan.fromJson(plan.toJson()), plan);
+    });
+
+    test('старый план без полей D83 — пусто', () {
+      final plan = Plan.fromJson({
+        ..._planJson(step: blockStep()),
+        'blocks': [
+          {'block_id': 'search', 'state': 'in_plan', 'reason_code': null},
+        ],
+      });
+
+      expect(plan.steps.single.overdueDocuments, isEmpty);
+      expect(plan.blocks.single.warnings, isEmpty);
+    });
+
+    test('StepLink.fromId — id строкой из банка (D82)', () {
+      expect(StepLink.fromId('rosim_regional'), StepLink.rosimRegional);
+      expect(StepLink.fromId('fssp_wanted_search'), StepLink.fsspWantedSearch);
+      expect(StepLink.fromId('admin_claim_guide'), StepLink.adminClaimGuide);
+      expect(StepLink.fromId('gosuslugi'), StepLink.unknown);
+      expect(StepLink.fromId(null), isNull);
+      // Разбор строкой не отстаёт от JSON плана: id каждого значения
+      // из toJson шага читается обратно в то же значение.
+      for (final link in StepLink.values.where((l) => l != StepLink.unknown)) {
+        final step = PlanStep(
+          n: 1,
+          kind: StepKind.check,
+          phase: PlanPhase.now,
+          title: '',
+          body: '',
+          links: [link],
+        );
+        final id = (step.toJson()['links'] as List<Object?>).single as String?;
+
+        expect(StepLink.fromId(id), link, reason: id);
+      }
+    });
+
     test('round trip со спецблоками', () {
       final plan = Plan.fromJson({
         ..._planJson(step: blockStep()),
@@ -313,6 +404,7 @@ void main() {
           'block_id': 'koap_5_35_1',
           'state': 'closed',
           'reason_code': 'no_grounds',
+          'warnings': <Object?>[],
         },
       ]);
     });

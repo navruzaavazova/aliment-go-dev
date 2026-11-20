@@ -9,7 +9,7 @@ class PlanLinksImpl implements PlanLinks {
 
   final AppUrlLauncher _launcher;
 
-  /// Адрес сайта [link]; `null` — у `unknown` адреса нет.
+  /// Адрес сайта [link]; `null` — у `unknown` и у PDF иска адреса нет.
   ///
   /// Адреса — из текста клиента (`rules/v2/special_blocks.md`); сайты ФССП —
   /// общие с анкетой, [FsspSites] ядра. Сайты ТУ Росимущества у клиента
@@ -25,7 +25,9 @@ class PlanLinksImpl implements PlanLinks {
       'https://rosstat.gov.ru/labor_market_employment_salaries',
     StepLink.penaltyCalc =>
       'https://dogovor-urist.ru/calculator/peni_alimenty/',
-    StepLink.unknown => null,
+    StepLink.fsspWantedSearch => FsspSites.wantedRegistry,
+    // PDF клиента, а не сайт: файл с бэкенда, строка `GuideFileRow` (D83).
+    StepLink.adminClaimGuide || StepLink.unknown => null,
   };
 
   @override

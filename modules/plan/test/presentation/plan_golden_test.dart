@@ -230,6 +230,25 @@ void main() {
     await expectGolden('archive');
   });
 
+  testWidgets('S8 — справка клиента в шаге (AG-0047)', (tester) async {
+    harness.whenOutcome(
+      PlanHarness.ready(PlanFixture.withStepHelp(), bank: PlanFixture.helpBank),
+    );
+
+    await harness.pump(tester, surfaceSize: const Size(402, 2300));
+    // Без документов разделы свёрнуты (AG-0044) — раскрываем, снизу вверх.
+    for (final title in <String>[
+      'Административный иск',
+      'Расчёт задолженности',
+      'Арест и реализация',
+    ]) {
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+    }
+
+    await expectGolden('step_help');
+  });
+
   testWidgets('S8 — шаг спецблока изнутри: «Подать до», плашки, «или» (D74)', (
     tester,
   ) async {

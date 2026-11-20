@@ -65,6 +65,8 @@ class MockFileDownloader extends Mock implements FileDownloader {}
 
 class MockFileSaveService extends Mock implements FileSaveService {}
 
+class MockFileOpenService extends Mock implements FileOpenService {}
+
 /// «Поделиться» S9: переходы его не вызывают, удаление файлов — тишина.
 class _NoopShareFileService implements ShareFileService {
   @override
@@ -139,6 +141,12 @@ Future<void> setUpNavigationDi(TokensService tokensService) async {
     // Скачивание документов с S8 (AG-0017): переходы его не вызывают.
     ..registerLazySingleton<FileDownloader>(MockFileDownloader.new)
     ..registerLazySingleton<FileSaveService>(MockFileSaveService.new)
+    // PDF-инструкция шага (AG-0047, D83): адрес справочного файла и «Открыть»
+    // — переходы их не вызывают.
+    ..registerLazySingleton<NetworkConfig>(
+      () => const NetworkConfig(baseUrl: 'https://test.local'),
+    )
+    ..registerLazySingleton<FileOpenService>(MockFileOpenService.new)
     ..registerLazySingleton<ZipService>(() => const ZipService())
     ..registerFactory<ShareFileService>(_NoopShareFileService.new)
     ..registerLazySingleton<Logger>(MockLogger.new)

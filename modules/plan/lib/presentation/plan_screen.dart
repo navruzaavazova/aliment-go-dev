@@ -3,6 +3,7 @@ import 'package:common_base/di.dart';
 import 'package:flutter/widgets.dart';
 import 'package:plan/di/plan_di_module.dart';
 import 'package:plan/domain/entities/plan_target.dart';
+import 'package:plan/domain/services/plan_lawyer_contacts.dart';
 import 'package:plan/domain/services/plan_links.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 import 'package:plan/presentation/plan_view.dart';
@@ -28,7 +29,11 @@ class PlanScreen extends StatelessWidget {
     builder: (context, module) => BlocProvider<PlanBloc>(
       create: (_) =>
           module.get<PlanBloc>(param1: target)..add(const PlanRequested()),
-      child: PlanView(router: router, links: module.get<PlanLinks>()),
+      child: PlanView(
+        router: router,
+        links: module.get<PlanLinks>(),
+        lawyer: module.get<PlanLawyerContacts>(),
+      ),
     ),
   );
 }

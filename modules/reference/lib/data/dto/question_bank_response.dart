@@ -1,5 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:reference/domain/entities/question.dart';
+import 'package:reference/domain/entities/question_block.dart';
 
 part 'question_bank_response.g.dart';
 
@@ -175,6 +176,8 @@ class QuestionBlockDto {
     required this.order,
     this.closedReasons = const [],
     this.checklists = const [],
+    this.instructions = const [],
+    this.notes = const [],
   });
 
   factory QuestionBlockDto.fromJson(Map<String, dynamic> json) =>
@@ -190,6 +193,15 @@ class QuestionBlockDto {
 
   @JsonKey(defaultValue: <BlockChecklistDto>[])
   final List<BlockChecklistDto> checklists;
+
+  /// Инструкции клиента для шагов (D82). Нет ключа — пусто: банк до v4
+  /// и кэш, записанный до AG-0047.
+  @JsonKey(defaultValue: <BlockInstructionDto>[])
+  final List<BlockInstructionDto> instructions;
+
+  /// Фиксированные плашки шагов (D82). Нет ключа — пусто.
+  @JsonKey(defaultValue: <BlockNoteDto>[])
+  final List<BlockNoteDto> notes;
 
   Map<String, dynamic> toJson() => _$QuestionBlockDtoToJson(this);
 }
@@ -220,4 +232,74 @@ class BlockChecklistDto {
   final List<String> items;
 
   Map<String, dynamic> toJson() => _$BlockChecklistDtoToJson(this);
+}
+
+/// Элемент `QuestionBlock.instructions` — схема `BlockInstruction` (D82).
+@JsonSerializable(explicitToJson: true)
+class BlockInstructionDto {
+  const BlockInstructionDto({
+    required this.id,
+    required this.title,
+    this.subtitle,
+    this.text,
+    this.steps = const [],
+    this.note,
+    this.link,
+  });
+
+  factory BlockInstructionDto.fromJson(Map<String, dynamic> json) =>
+      _$BlockInstructionDtoFromJson(json);
+
+  final String id;
+  final String title;
+  final String? subtitle;
+  final String? text;
+
+  @JsonKey(defaultValue: <BlockInstructionStepDto>[])
+  final List<BlockInstructionStepDto> steps;
+
+  final String? note;
+
+  /// Id `StepLink` строкой: модуль банка от ядра не зависит.
+  final String? link;
+
+  Map<String, dynamic> toJson() => _$BlockInstructionDtoToJson(this);
+}
+
+/// Шаг инструкции — `BlockInstruction.steps[]`.
+@JsonSerializable()
+class BlockInstructionStepDto {
+  const BlockInstructionStepDto({required this.text, this.quote});
+
+  factory BlockInstructionStepDto.fromJson(Map<String, dynamic> json) =>
+      _$BlockInstructionStepDtoFromJson(json);
+
+  final String text;
+  final String? quote;
+
+  Map<String, dynamic> toJson() => _$BlockInstructionStepDtoToJson(this);
+}
+
+/// Элемент `QuestionBlock.notes` — схема `BlockNote` (D82).
+@JsonSerializable()
+class BlockNoteDto {
+  const BlockNoteDto({
+    required this.code,
+    required this.tone,
+    required this.text,
+    this.title,
+  });
+
+  factory BlockNoteDto.fromJson(Map<String, dynamic> json) =>
+      _$BlockNoteDtoFromJson(json);
+
+  final String code;
+
+  @JsonKey(unknownEnumValue: BlockNoteTone.unknown)
+  final BlockNoteTone tone;
+
+  final String? title;
+  final String text;
+
+  Map<String, dynamic> toJson() => _$BlockNoteDtoToJson(this);
 }

@@ -23,12 +23,18 @@ PlanStep _$PlanStepFromJson(Map<String, dynamic> json) => PlanStep(
   documents:
       (json['documents'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
+  overdueDocuments:
+      (json['overdue_documents'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
   condition: json['condition'] == null
       ? null
       : StepCondition.fromJson(json['condition'] as Map<String, dynamic>),
   deadline: json['deadline'] == null
       ? null
       : Deadline.fromJson(json['deadline'] as Map<String, dynamic>),
+  howtoId: json['howto_id'] as String?,
   blockId: json['block_id'] as String?,
   warnings:
       (json['warnings'] as List<dynamic>?)
@@ -62,8 +68,10 @@ Map<String, dynamic> _$PlanStepToJson(PlanStep instance) => <String, dynamic>{
   'title': instance.title,
   'body': instance.body,
   'documents': instance.documents,
+  'overdue_documents': instance.overdueDocuments,
   'condition': instance.condition?.toJson(),
   'deadline': instance.deadline?.toJson(),
+  'howto_id': instance.howtoId,
   'block_id': instance.blockId,
   'warnings': instance.warnings.map((e) => e.toJson()).toList(),
   'checklist_id': instance.checklistId,
@@ -95,5 +103,7 @@ const _$StepLinkEnumMap = {
   StepLink.alimonyIndexationCalc: 'alimony_indexation_calc',
   StepLink.rosstatSalaries: 'rosstat_salaries',
   StepLink.penaltyCalc: 'penalty_calc',
+  StepLink.fsspWantedSearch: 'fssp_wanted_search',
+  StepLink.adminClaimGuide: 'admin_claim_guide',
   StepLink.unknown: 'unknown',
 };

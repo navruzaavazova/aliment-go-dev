@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+p{margin:0}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 64px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px;text-wrap:pretty}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px}
+.strip{width:402px;box-sizing:border-box;background:var(--olz-background);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:16px 20px 12px}
+.body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap)}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.card{width:402px;box-sizing:border-box}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.p28{height:28px}
+.pill-error{background:var(--olz-tint-error);border:1px solid var(--olz-border-error);color:var(--olz-error)}
+.badge-file{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:5px 11px;border-radius:6px;background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.cnd{display:flex;align-items:center;gap:6px;width:fit-content;margin:0 0 10px;padding:4px 10px;border-radius:8px;border:1px dashed var(--olz-on-surface-muted);font:var(--olz-text-caption);color:var(--olz-on-surface-variant)}
+.bw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.st{padding:12px 14px 14px}
+.sh{display:flex;align-items:flex-start;gap:12px}
+.sc{flex:1;min-width:0}
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.stt{font:var(--olz-text-row-strong);color:var(--olz-on-surface);text-wrap:pretty}
+.stm{margin-top:3px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+.stx{margin:10px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.docs{display:flex;flex-direction:column;border-top:1px solid var(--olz-outline-variant);margin-top:12px}
+.doc{display:flex;align-items:center;gap:10px;min-height:44px}
+.doc + .doc{border-top:1px solid var(--olz-outline-variant)}
+.doc-t{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface)}
+.di{font-size:18px;flex:none;color:var(--olz-on-surface-muted)}
+.note{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 12px;border-radius:14px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline-variant)}
+.nt{font:var(--olz-text-row-title);color:var(--olz-on-surface)}
+.ns{margin-top:2px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.d{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 14px}
+.d + .d{border-top:1px solid var(--olz-outline-variant)}
+.dt{font:var(--olz-text-row-title);color:var(--olz-on-surface)}
+.ds{margin-top:3px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+.chev{font-size:20px;color:var(--olz-on-surface-muted);flex:none}
+.act{flex:none;font:var(--olz-text-chip);color:var(--olz-accent-text);white-space:nowrap}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+/* раздел блока — BlockSection, пакет AG-0044 */
+.bsec{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap);padding:6px 10px 10px;border-radius:calc(var(--olz-radius-card) + 6px);background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.bh{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 4px}
+.bh-i{flex:none;width:32px;height:32px;border-radius:10px;background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center}
+.bt{font:var(--olz-text-card-title);color:var(--olz-on-surface)}
+.bs{margin-top:2px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+/* экран */
+.screen{height:100%;box-sizing:border-box;padding:58px 0 0;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:8px var(--olz-screen-padding) 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* таблицы */
+.tx{display:grid;grid-template-columns:180px minmax(0,1fr) 260px;gap:16px;padding:10px 16px;font:var(--olz-text-row);align-items:start}
+.tx + .tx{border-top:1px solid var(--olz-outline-variant)}
+.tx span:first-child{font:var(--olz-text-caption);color:var(--olz-on-surface-muted);padding-top:2px}
+.tx span:last-child{font:var(--olz-text-caption);color:var(--olz-on-surface-variant);padding-top:2px}
+.tbl{max-width:1100px;border-radius:16px;overflow:hidden;background:var(--olz-background);border:1px solid var(--olz-outline-variant)}
+.tx2{display:grid;grid-template-columns:36px 200px minmax(0,1fr) 120px;gap:16px;padding:9px 16px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant);align-items:start}
+.tx2 + .tx2{border-top:1px solid var(--olz-outline-variant)}
+.tx2 b{font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.tx2 code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--olz-on-surface)}
+.th{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);background:var(--olz-container-low)}
+.tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:5px;background:var(--olz-tint-tertiary);border:1px solid var(--olz-border-tertiary);font:var(--olz-text-chip-sm);color:var(--olz-on-surface);white-space:nowrap}
+.new{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:5px;background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);font:var(--olz-text-chip-sm);color:var(--olz-accent-text);white-space:nowrap}
+.moved{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:5px;background:var(--olz-container-high);font:var(--olz-text-chip-sm);color:var(--olz-on-surface-variant);white-space:nowrap}
+/* шаг блока: новое AG-0047 */
+.chk{margin-top:12px;padding-top:10px;border-top:1px solid var(--olz-outline-variant)}
+.chl{margin:0 0 6px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.ci{display:flex;gap:10px;align-items:baseline;padding:4px 0;font:var(--olz-text-row);color:var(--olz-on-surface)}
+.ci::before{content:"";flex:none;width:5px;height:5px;border-radius:3px;background:var(--olz-on-surface-muted);transform:translateY(-3px)}
+.sites{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.site{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:var(--olz-min-touch);padding:0 14px;border-radius:var(--olz-radius-pill);background:var(--olz-container-low);border:1px solid var(--olz-outline);color:var(--olz-accent-text);font:var(--olz-text-chip)}
+.law{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 12px;border-radius:14px;background:var(--olz-tint-tertiary);border:1px solid var(--olz-border-tertiary)}
+.lawbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;min-height:var(--olz-min-touch);margin-top:10px;padding:0 14px;border-radius:var(--olz-radius-pill);background:var(--olz-container-low);border:1px solid var(--olz-border-tertiary);color:var(--olz-on-surface);font:var(--olz-text-chip)}
+.alertn{padding:15px 16px;border-radius:18px;background:var(--olz-background);border:1px solid var(--olz-outline)}
+.alertn-h{display:flex;gap:10px;align-items:flex-start}
+.alertn-t{font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.alertn-x{margin-top:4px;font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.alertn-b{display:flex;gap:8px;margin-top:13px}
+.il{display:flex;gap:10px;align-items:flex-start;font:var(--olz-text-row);color:var(--olz-on-surface);text-wrap:pretty}
+.in{flex:none;width:20px;height:20px;border-radius:10px;background:var(--olz-container-high);color:var(--olz-on-surface-variant);display:flex;align-items:center;justify-content:center;font:var(--olz-text-chip-sm);margin-top:1px}
+.quote{margin-left:30px;padding:10px 12px 4px;border-radius:14px;background:var(--olz-container-low);border:1px solid var(--olz-outline-variant);font:var(--olz-text-row);color:var(--olz-on-surface);text-wrap:pretty}
+.card.quote{margin-left:0}
+.copy{display:inline-flex;align-items:center;gap:6px;min-height:var(--olz-min-touch);font:var(--olz-text-chip);color:var(--olz-accent-text)}
+.hw{display:flex;align-items:center;gap:8px;min-height:48px;margin-top:12px;padding:0 12px 0 14px;border-radius:14px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline-variant);color:var(--olz-accent-text);font:var(--olz-text-chip)}
+.pdf{display:flex;align-items:center;gap:12px;min-height:60px;margin-top:12px;padding:9px 14px 9px 10px;border-radius:14px;border:1px solid var(--olz-outline)}
+.pdf-i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--olz-tint-error);color:var(--olz-error);display:flex;align-items:center;justify-content:center}
+.tools{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.tool{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:14px;background:var(--olz-container-low);border:1px solid var(--olz-outline)}
+.q{padding:14px 15px;display:flex;flex-direction:column;gap:8px}
+.qt{margin:0 0 4px;font:var(--olz-text-row-strong);color:var(--olz-on-surface);text-wrap:pretty}
+.dep{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.dl{display:flex;align-items:flex-start;gap:6px;font:var(--olz-text-label);color:var(--olz-on-surface)}
+.sb{background:var(--olz-background)}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0047 · Шаг блока: инструкции клиента, PDF, юрист</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Пакет для разработки. Что нового в шаге спецблока: фиксированные тексты клиента по id (плашка-инструкция или кнопка с шитом), PDF-инструкция по иску, кнопка «Обратиться к юристу» с выбором Telegram / Max, предупреждение «Досудебный этап не пройден» в «Административном иске», вопрос о дате последнего ответа, закрытый «Розыск должника». Бриф — AG-0041 v3, разделы Д-4 а–д, Д-5, Д-6.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>наш текст — подписи, которых нет у клиента; список — <a href="#copy">в конце</a></span>
+<span>Данные дела условные: имена, даты и документы — для примера. Сегодня на кадрах — 18 ноября</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px;max-width:860px">Версия 1 · 19.11.2026. Кадры Д-4…Д-6 и элементы кита перенесены из пакета AG-0041 v5; что поправлено при переносе — README пакета.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#order">Порядок в шаге</a> · <a href="#d4">Д-4 · инструкции, PDF, юрист</a> · <a href="#d4d">Д-4д · «Административный иск»</a> · <a href="#d5">Д-5 · самопроверка Расчёта</a> · <a href="#d6">Д-6 · закрытый Розыск</a> · <a href="#ro">только чтение</a> · <a href="#kit">кит</a> · <a href="#copy">наш текст</a></p>
+
+<!-- ============================ Порядок ============================ -->
+<section class="sec" id="order">
+<h2 class="sec-h"><a class="oid" href="#order">Порядок</a>Содержимое шага сверху вниз</h2>
+<p class="sec-d">Один порядок для всех шагов, основных и блочных: что подать → что приложить → помощь. Пустые слоты не рисуются. Новые слоты — инструкция, кнопка-инструкция и PDF. Плашки (<code>notes</code>) переезжают ниже чек-листа: было «сайты → плашки → чек-лист» (AG-0038).</p>
+<div class="tbl" style="max-width:980px">
+<div class="tx2 th"><span>#</span><span>Слот StepCard</span><span>Что в нём</span><span></span></div>
+<div class="tx2"><span>1</span><span><code>condition</code></span><span>плашка условия над номером — «Если пристав не исполняет решение суда»</span><span></span></div>
+<div class="tx2"><span>2</span><span><code>number · title · caption</code></span><span>номер, заголовок, текст шага</span><span></span></div>
+<div class="tx2"><span>3</span><span><code>badge</code></span><span>«ПОДАТЬ ДО» (SubmitBadge), «ОТВЕТ ДО» (WaitBadge) или пилюля error «Срок подачи прошёл» — под текстом шага, над документами, как в ките</span><span></span></div>
+<div class="tx2"><span>4</span><span><code>documents</code></span><span>строки DocRow</span><span></span></div>
+<div class="tx2"><span>5</span><span><code>choice</code></span><span>выбор «или» — StepAlternatives</span><span></span></div>
+<div class="tx2"><span>6</span><span><b><code>instruction</code></b></span><span>короткая инструкция клиента — InfoBanner tone info, текст по <code>howto_id</code></span><span><span class="new">новое</span></span></div>
+<div class="tx2"><span>7</span><span><code>links</code></span><span>сайты — SiteButton в строку; ссылки с условием — SiteRow столбиком (Д-5). Стоят под инструкцией, которая их объясняет</span><span></span></div>
+<div class="tx2"><span>8</span><span><code>checklist</code></span><span>«Что приложить» — StepChecklist</span><span></span></div>
+<div class="tx2"><span>9</span><span><b><code>howTo</code></b></span><span>пошаговая инструкция клиента — HowToRow → шит</span><span><span class="new">новое</span></span></div>
+<div class="tx2"><span>10</span><span><b><code>guide</code></b></span><span>PDF-инструкция — GuideFileRow</span><span><span class="new">новое</span></span></div>
+<div class="tx2"><span>11</span><span><code>notes</code></span><span>плашки StepNote: юрист — с LawyerButton, нейтральная (госпошлина)</span><span><span class="moved">ниже чек-листа</span></span></div>
+<div class="tx2"><span>12</span><span><code>goTo</code></span><span>«Перейти к блоку «…»» (П4)</span><span></span></div>
+<div class="tx2"><span>13</span><span><code>action</code></span><span>«Пришёл ответ» — TextLink</span><span></span></div>
+</div>
+<p class="mono" style="max-width:980px">Зазоры между слотами — 12, как сейчас (_detailsGap). Порядок не зависит от блока: модель отдаёт данные, а порядок задаёт StepCard</p>
+</section>
+
+<!-- ============================ Д-4 ============================ -->
+<section class="sec" id="d4">
+<h2 class="sec-h"><a class="oid" href="#d4">Д-4</a>Шаг блока: инструкции, PDF, юрист</h2>
+<p class="sec-d">Короткая инструкция (до 5 строк) — голубой плашкой прямо в шаге, как подсказка поиска ОСП на S4.4. Пошаговая — кнопкой, которая открывает шит. PDF-инструкция — отдельной карточкой, не похожей на документ к подаче. «Обратиться к юристу» — кнопка в жёлтой плашке юриста, открывает выбор Telegram / Max (К-7).</p>
+<div class="row">
+
+<!-- а -->
+<div><p class="rowcap">А · ПЛАШКА-ИНСТРУКЦИЯ В ШАГЕ</p>
+<div class="glass st card sb"><div class="sh"><span class="num">4</span><div class="sc"><p class="stt">Проверьте имущество на торгах</p><p class="stm">Без документов</p></div></div>
+<div style="margin-top:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.lot }}" hint-size="100%,120px"></x-import></div>
+<div class="sites"><span class="site dr"><span class="msr" style="font-size:18px" aria-hidden="true">open_in_new</span>ТУ Росимущества</span><span class="site dr"><span class="msr" style="font-size:18px" aria-hidden="true">open_in_new</span>torgi.gov.ru</span></div>
+</div>
+<div class="mono">InfoBanner tone info, слот instruction, иконка search. Текст — клиента (К-14), по howto_id шага. Кнопки сайтов — слот links под плашкой: rosim_regional открывает общий rosim.gov.ru (⏳ Q76 (4)), torgi_gov_lots — реестр лотов. Подписи кнопок — наш текст</div></div>
+
+<!-- б -->
+<div><p class="rowcap">Б · КНОПКА → ШИТ С ИНСТРУКЦИЕЙ</p>
+<div class="glass st card sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если на сайтах имущества нет</span></div><div class="sh"><span class="num">5</span><div class="sc"><p class="stt">Запрос в ТУ Росимущества</p><p class="stm">1 документ · электронно, на сайте ТУ</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Запрос в ТУ Росимущества</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div>
+<button type="button" class="hw" style="width:100%;text-align:left;cursor:pointer"><span class="msr" style="font-size:18px" aria-hidden="true">menu_book</span><span style="flex:1">Как подать обращение в ТУ Росимущества</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></button>
+</div>
+<div class="mono">HowToRow, слот howTo: нейтральная строка-кнопка, не спорит с документом и с переходом П4 (тот — тинт primary). Подпись — клиента, из title инструкции. Тап → шит справа</div></div>
+
+<div><p class="rowcap">Б · ШИТ «КАК ПОДАТЬ ОБРАЩЕНИЕ»</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.arrest }}" hint-size="100%,46px"></x-import></div>
+<div style="position:absolute;inset:0;background:var(--olz-scrim);display:flex;flex-direction:column;justify-content:flex-end">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.BottomSheetScaffold" dc-props="{{ sheetRosim }}" hint-size="100%,720px">
+<div style="padding:4px 20px 34px;display:flex;flex-direction:column;gap:12px">
+<div class="il"><span class="in">1</span><span class="dr">Откройте сайт ТУ Росимущества своего региона и выберите в меню «Обращение к Руководителю».</span></div>
+<div class="il"><span class="in">2</span><span><span class="dr">«Заполняем поля»: фамилия, имя, отчество, e-mail. Тематика — «Личное обращение к руководителю», подразделение — ТУ вашего региона. В текст обращения (до 3000 символов) вставьте:</span></span></div>
+<div class="quote"><p>«Прошу сообщить, принято ли на реализацию имущество должника (Козлов Дмитрий Сергеевич), переданное приставом (Ленинский РОСП г. Самары). Если нет — по какой причине (недосланы документы, ограничения)».</p><button type="button" class="copy dr" style="background:none;border:0;padding:0;cursor:pointer"><span class="msr" style="font-size:18px" aria-hidden="true">content_copy</span>Скопировать</button></div>
+<div class="il"><span class="in">3</span><span class="dr">«Подгружаем файлы, отправляем обращение»: прикрепите запрос из шага — один файл до 5 Мб, введите код с картинки и нажмите «Отправить обращение».</span></div>
+<div class="note" style="margin-top:0"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">mail</span><p class="ns" style="margin:0">В любом случае в обращении указывайте чтоб вам ответ направили по электронной почте</p></div>
+<div style="margin-top:4px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnRosim }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">HowToSheet в SheetFrame: заголовок, подзаголовок, шаги с номерами, цитата CopyQuote, совет клиента нейтральной строкой, «Открыть сайт ТУ Росимущества». Подписи в кавычках и совет про e-mail — клиента (16.11), связки — наш текст. В цитате ФИО должника и ОСП — из дела, на устройстве. Снимков сайта и строки про личный кабинет нет (⏳ Q76 (3)). Длинный текст — шит прокручивается, кнопка внизу</div></div>
+
+<!-- в -->
+<div><p class="rowcap">В · «СКАЧАТЬ ИНСТРУКЦИЮ ПО ИСКУ (PDF)»</p>
+<div class="glass st card sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте административный иск</p><p class="stm">1 документ · в районный суд</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Административное исковое заявление</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div>
+<button type="button" class="pdf" style="width:100%;background:none;text-align:left;cursor:pointer"><span class="pdf-i"><span class="msr" style="font-size:20px" aria-hidden="true">picture_as_pdf</span></span><span style="display:block;flex:1;min-width:0"><span class="nt" style="display:block">Скачать инструкцию по иску (PDF)</span><span class="ns dr" style="display:block">PDF · 1,2 МБ · для вас, в суд не подаётся</span></span><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">download</span></button>
+</div>
+<div class="mono">GuideFileRow, слот guide, по StepLink admin_claim_guide: карточка с рамкой, иконка PDF на tint-error, «для вас, в суд не подаётся», справа download, а не шеврон. От DocRow отличается рамкой и иконкой. Подпись — клиента (правило 4); размер — с сервера, вторая строка — наш текст. Заголовок файла клиента в UI не выносим (⏳ Q76 (2)). Состояния — <a href="#kit">кит</a></div></div>
+
+<!-- г -->
+<div><p class="rowcap">Г · «ОБРАТИТЬСЯ К ЮРИСТУ»</p>
+<div class="card law" style="margin:0"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface)" aria-hidden="true">gavel</span><div style="flex:1;min-width:0"><p class="nt dr">Нужна помощь юриста</p><p class="ns">Административный иск — это состязательный судебный процесс против госоргана. В нем очень много нюансов. Мы даем шаблон и инструкцию, но настоятельно рекомендуем вести дело с юристом.</p>
+<button type="button" class="lawbtn" style="cursor:pointer"><span class="msr" style="font-size:18px" aria-hidden="true">support_agent</span>Обратиться к юристу</button></div></div>
+<div class="mono">StepNote.lawyer с LawyerButton вместо ссылки «Как найти юриста». Кнопка во всю ширину плашки, светлая на жёлтом тинте. Тап — ActionSheet справа. Три места: шаг иска (Д-4д), «Математика сложная?» (Д-5), S8-stop</div></div>
+
+<div><p class="rowcap">Г · ШИТ «ОБРАТИТЬСЯ К ЮРИСТУ»</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.plan }}" hint-size="100%,46px"></x-import></div>
+<div style="position:absolute;inset:0;background:var(--olz-scrim);display:flex;flex-direction:column;justify-content:flex-end">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.BottomSheetScaffold" dc-props="{{ sheetLawyer }}" hint-size="100%,340px">
+<div style="padding:0 20px 34px;display:flex;flex-direction:column;gap:14px">
+<div class="glass" style="padding:2px 14px">
+<div class="doc" style="border-bottom:1px solid var(--olz-outline-variant)"><span class="msr di" aria-hidden="true">send</span><span class="doc-t">Telegram</span><span class="ds" style="margin:0">@pravogolik</span></div>
+<div class="doc"><span class="msr di" aria-hidden="true">chat</span><span class="doc-t">Max</span><span class="ds" style="margin:0">+7 913 733 23 63</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnTg }}" hint-size="100%,54px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnMax }}" hint-size="100%,54px"></x-import>
+</div>
+</div>
+</x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">ActionSheet кита (AG-0017): заголовок, контакты строками в слоте child, «Написать в Telegram» — primaryGlow, «Написать в Max» — secondary. Telegram — чат @pravogolik, Max — чат по номеру (К-7; это рабочие контакты клиента, не данные пользователя). Один шит на все три места. Не открылось — тост, <a href="#kit">кит</a></div></div>
+
+<div><p class="rowcap">Г · S8-STOP</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ hdrStop }}" hint-size="100%,46px"></x-import></div>
+<div class="body"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AlertCard" dc-props="{{ alertStop }}" hint-size="100%,190px"></x-import></div></div>
+<div class="mono">AlertCard stop (AG-0015): главная кнопка «Как найти юриста» → «Обратиться к юристу», открывает тот же шит. Текст stop и «Изменить ответ» не меняются; у завершённого дела «Изменить ответ» по-прежнему нет (AG-0031)</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Д-4д ============================ -->
+<section class="sec" id="d4d">
+<h2 class="sec-h"><a class="oid" href="#d4d">Д-4д</a>Блок «Административный иск» целиком</h2>
+<p class="sec-d">Три шага: госпошлина отдельным шагом (К-11), подача иска, судебный контроль — финальный условный шаг без вопроса (К-13). Досудебный этап не пройден — предупреждение вверху раздела и одна кнопка «Сначала подать жалобы» (К-10). Пропущен ли срок, план узнаёт из вопроса блока о дате последнего ответа (К-12, q22_3).</p>
+<div class="row">
+
+<div><p class="rowcap">БЛОК ЦЕЛИКОМ · ДОСУДЕБНЫЙ ЭТАП НЕ ПРОЙДЕН</p>
+<div class="strip"><div class="body" style="padding-top:20px">
+<div class="bsec">
+<div class="bh"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">gavel</span></span><div style="flex:1;min-width:0"><p class="bt">Административный иск</p><p class="bs dr">3 шага · подать до 20 ноября</p></div><span class="msr chev" aria-hidden="true">expand_less</span></div>
+<div class="alertn"><div class="alertn-h"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-variant);margin-top:1px" aria-hidden="true">warning</span><div style="flex:1;min-width:0"><p class="alertn-t dr">Досудебный этап не пройден</p><p class="alertn-x">Перед подачей административного иска нужно пройти досудебное обжалование (ст. 122-124 ФЗ-229). Сейчас суд может вернуть иск.</p></div></div>
+<div class="alertn-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaintsFirst }}" hint-size="100%,46px"></x-import></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Оплатите госпошлину</p><p class="stm dr">3 000 ₽ · квитанцию приложите к иску</p></div></div>
+<div class="note"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">payments</span><div><p class="ns" style="margin:0">⚠️ Важно: госпошлина за административный иск составляет 3 000 рублей (ст. 333.19 НК РФ). Без квитанции суд оставит иск без движения. Реквизиты для оплаты ищите на сайте вашего районного суда.</p><p class="ns" style="margin-top:6px">Если суд удовлетворит иск, вы сможете взыскать эти 3000 рублей с УФССП.</p></div></div>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.court }}" hint-size="100%,80px"></x-import>
+<div class="glass st sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте административный иск</p><p class="stx" style="margin-top:3px">Иск подается в районный суд по месту нахождения ОСП. Срок подачи — 10 дней с момента получения последнего отказа (если обжалуется длящееся бездействие — сроков нет).</p></div></div>
+<div class="bw"><span class="badge-file"><span class="msr" style="font-size:14px" aria-hidden="true">edit_calendar</span>ПОДАТЬ ДО 20 НОЯБРЯ</span></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Административное исковое заявление</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div>
+<div class="chk"><p class="chl dr">ЧТО ПРИЛОЖИТЬ</p><p class="ci">Копия ИП</p><p class="ci">Все жалобы и ответы</p><p class="ci">Доказательства нарушения</p><p class="ci">Квитанция об оплате госпошлины</p></div>
+<button type="button" class="pdf" style="width:100%;background:none;text-align:left;cursor:pointer"><span class="pdf-i"><span class="msr" style="font-size:20px" aria-hidden="true">picture_as_pdf</span></span><span style="display:block;flex:1;min-width:0"><span class="nt" style="display:block">Скачать инструкцию по иску (PDF)</span><span class="ns dr" style="display:block">PDF · 1,2 МБ · для вас, в суд не подаётся</span></span><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">download</span></button>
+<div class="law"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface)" aria-hidden="true">gavel</span><div style="flex:1;min-width:0"><p class="nt dr">Нужна помощь юриста</p><p class="ns">Административный иск — это состязательный судебный процесс против госоргана. В нем очень много нюансов. Мы даем шаблон и инструкцию, но настоятельно рекомендуем вести дело с юристом.</p><button type="button" class="lawbtn" style="cursor:pointer"><span class="msr" style="font-size:18px" aria-hidden="true">support_agent</span>Обратиться к юристу</button></div></div>
+</div>
+<div class="glass st sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если пристав не исполняет решение суда</span></div><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Подайте заявление о судебном контроле</p><p class="stm dr">1 документ · в тот же суд</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Заявление о судебном контроле</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div></div>
+</div>
+</div></div>
+<div class="mono">Предупреждение — AlertCard tone neutral (новый тон, <a href="#kit">кит</a>) вверху раздела, над шагом 1. Не жёлтое (жёлтый — юрист) и не красное (это не ошибка). Одна кнопка «Сначала подать жалобы» (К-10): прокручивает к шагам жалоб плана дела. Шаги иска не блокируются. Подсказка для суда — над шагом 2, первым шагом с документами (правило AG-0044). Шаг 2 — по порядку <a href="#order">слотов</a>: текст → «ПОДАТЬ ДО» → документ → чек-лист → PDF → юрист. «ПОДАТЬ ДО 20 НОЯБРЯ» — 10 рабочих дней от ответа 6 ноября</div></div>
+
+<div><p class="rowcap">ШАГ 2 · СРОК ПОДАЧИ ПРОШЁЛ</p>
+<div class="glass st card sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте административный иск</p><p class="stm">2 документа · в районный суд</p></div></div>
+<div class="bw"><span class="pill pill-error p28 dr">СРОК ПОДАЧИ ПРОШЁЛ</span></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Административное исковое заявление</span><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+<div class="doc" style="align-items:flex-start;padding:10px 0"><span class="msr di" style="margin-top:2px" aria-hidden="true">description</span><div style="flex:1;min-width:0"><p class="doc-t">Ходатайство о восстановлении срока</p><p class="stm dr" style="margin-top:2px">10 рабочих дней с последнего отказа прошли. Укажите уважительную причину и приложите доказательства</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div></div>
+</div>
+<div class="mono">Ходатайство — второй документ того же шага, не отдельный шаг: подаётся вместе с иском. Пояснение — под названием документа (DocRow с подписью). Вместо «ПОДАТЬ ДО» — пилюля error в слоте badge. Пример: ответ получен 23 октября — 10 рабочих дней истекли 9 ноября (4 ноября — выходной). Текст, чек-лист, PDF и юрист — как слева, здесь опущены</div></div>
+
+<div><p class="rowcap">ДОСУДЕБНЫЙ ЭТАП ПРОЙДЕН</p>
+<div class="card bsec">
+<div class="bh"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">gavel</span></span><div style="flex:1;min-width:0"><p class="bt">Административный иск</p><p class="bs">3 шага · подать до 20 ноября</p></div><span class="msr chev" aria-hidden="true">expand_less</span></div>
+<div class="glass st sb"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Оплатите госпошлину</p><p class="stm">3 000 ₽ · квитанцию приложите к иску</p></div></div></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.court }}" hint-size="100%,80px"></x-import>
+<div class="glass st sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте административный иск</p><p class="stm">1 документ · в районный суд</p></div></div></div>
+</div>
+<div class="mono">Предупреждения нет — раздел начинается с шага госпошлины. Содержимое шагов — как слева, здесь свёрнуто для краткости</div></div>
+
+<div><p class="rowcap">S7 БЛОКА · ДАТА ПОСЛЕДНЕГО ОТВЕТА · q22_3</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div style="height:100%;box-sizing:border-box;padding:58px 0 34px;background:var(--olz-background);display:flex;flex-direction:column;position:relative">
+<div style="flex:none;padding:4px var(--olz-screen-padding) 12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.qClaim }}" hint-size="100%,46px"></x-import></div>
+<div style="flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding);display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)">
+<div class="glass q"><p class="qt">Укажите дату получения последнего ответа/отказа от пристава (или выберите "Ответ не получен — бездействие")</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответ получен (укажите дату)" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)" aria-hidden="true">subdirectory_arrow_right</span><span>Дата получения ответа</span></p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" value="06.11.2026" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответ не получен — бездействие" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant)"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.cont }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">QuestionCard с раскрытием QuestionDateField под «Ответ получен» — как «Да (укажите дату)» в П2 AG-0035, нового компонента нет. Вопрос, варианты и подпись раскрытия — из банка v3 (q22_3, follow_up date), на кадре без точки в конце, как в прошлых пакетах. Дата → «ПОДАТЬ ДО» через 10 рабочих дней; если они прошли — ходатайство о восстановлении срока</div></div>
+
+<div><p class="rowcap">ШАГ 2 · «ОТВЕТ НЕ ПОЛУЧЕН — БЕЗДЕЙСТВИЕ»</p>
+<div class="glass st card sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте административный иск</p><p class="stx" style="margin-top:3px">Иск подается в районный суд по месту нахождения ОСП. Срок подачи — 10 дней с момента получения последнего отказа (если обжалуется длящееся бездействие — сроков нет).</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Административное исковое заявление</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div>
+</div>
+<div class="mono">Длящееся бездействие — сроков нет: ни «ПОДАТЬ ДО», ни ходатайства о восстановлении срока. Чек-лист, PDF и юрист — как в шаге целиком, здесь опущены</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Д-5 ============================ -->
+<section class="sec" id="d5">
+<h2 class="sec-h"><a class="oid" href="#d5">Д-5</a>Расчёт: «Проверьте расчёт пристава самостоятельно»</h2>
+<p class="sec-d">Один шаг: текст клиента, две ссылки всегда с подписями для ТДС и для долей (К-18) и жёлтый блок «Математика сложная?» с кнопкой юриста — тот же выбор Telegram / Max (<a href="#d4">Д-4г</a>). Расчёт целиком — пакет AG-0042, <code>#d8</code>.</p>
+<div class="row">
+
+<div><p class="rowcap">ШАГ САМОПРОВЕРКИ</p>
+<div class="glass st card sb"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Проверьте расчёт пристава самостоятельно</p><p class="stm dr">Без документов · до подачи жалобы</p></div></div>
+<p class="stx">Прежде чем жаловаться, проверьте, где пристав ошибся. Это нужно, чтобы приложить ваш правильный расчёт к жалобе.</p>
+<div class="tools">
+<a class="tool" href="#d5"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">calculate</span><div style="flex:1;min-width:0"><p class="nt">Калькулятор индексации</p><p class="ns">если алименты в ТДС</p></div><span class="msr" style="font-size:18px;color:var(--olz-accent-text)" aria-hidden="true">open_in_new</span></a>
+<a class="tool" href="#d5"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">table_chart</span><div style="flex:1;min-width:0"><p class="nt">Таблица СЗП Росстата</p><p class="ns">если алименты в долях, а должник не работает</p></div><span class="msr" style="font-size:18px;color:var(--olz-accent-text)" aria-hidden="true">open_in_new</span></a>
+</div>
+<div class="law"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface)" aria-hidden="true">gavel</span><div style="flex:1;min-width:0"><p class="nt">Математика сложная?</p><p class="ns">Индексация требует учёта кратности, а СЗП меняется каждый месяц. Если вы не уверены в расчётах или боитесь ошибиться в суде — обратитесь к юристу.</p><button type="button" class="lawbtn" style="cursor:pointer"><span class="msr" style="font-size:18px" aria-hidden="true">support_agent</span>Обратиться к юристу</button></div></div>
+</div>
+<div class="mono">Ссылки с условием — SiteRow (новое, <a href="#kit">кит</a>): строка на всю ширину, условие из скобок клиента второй строкой, слова клиента не меняются. Ссылки — alimony_indexation_calc и rosstat_salaries. «Математика сложная?» — та же плашка юриста: фраза клиента вместо заголовка «Нужна помощь юриста», текст плашки — фиксированный текст клиента по коду, не текст модели</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Д-6 ============================ -->
+<section class="sec" id="d6">
+<h2 class="sec-h"><a class="oid" href="#d6">Д-6</a>Закрытый блок «Розыск должника»</h2>
+<p class="sec-d">«Закрыт» значит «не нужен»: должник на месте. У закрытого блока нет раздела в плане, документов к подаче и статуса «К подаче» (К-24) — только строка в «Что ещё можно сделать». Состояния «Найден» нет (К-24): если должника нашли, блок закрывается, дальше — базовые ходатайства.</p>
+<div class="row">
+
+<div><p class="rowcap">СТРОКА В «ЧТО ЕЩЁ МОЖНО СДЕЛАТЬ»</p>
+<div class="glass card sb" style="overflow:hidden">
+<div class="d"><div style="flex:1;min-width:0"><p class="dt">Арест и реализация</p><p class="ds">Арест авто или недвижимости, торги, оставить за собой</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+<div class="d"><div style="flex:1;min-width:0"><p class="dt" style="color:var(--olz-on-surface-muted)">Розыск должника</p><p class="ds">Розыск не требуется.</p></div><span class="act">Пройти заново</span></div>
+</div>
+<div class="mono">BlockRow state closed — как в ките (AG-0037). Название и причина — из банка v3 (title, closed_reasons not_hiding). Ни пилюли, ни галочки: «закрыт» не похоже на «завершено». «Пройти заново» → вопросы блока, прежние ответы подставлены</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Только чтение ============================ -->
+<section class="sec" id="ro">
+<h2 class="sec-h"><a class="oid" href="#ro">Только чтение</a>Завершённое дело и S8 в архиве</h2>
+<p class="sec-d">Инструкция, шит, PDF и юрист — справка, а не действия по делу, поэтому работают и в завершённом деле (D70), и в прежнем плане (D72). У предупреждения «Досудебный этап не пройден» нет кнопки: она ведёт к подаче жалоб. Документы и сроки — как сейчас на S8 только для чтения.</p>
+<div class="row">
+
+<div><p class="rowcap">РАЗДЕЛ ИСКА В ПРЕЖНЕМ ПЛАНЕ</p>
+<div class="card bsec">
+<div class="bh"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">gavel</span></span><div style="flex:1;min-width:0"><p class="bt">Административный иск</p><p class="bs">3 шага</p></div><span class="msr chev" aria-hidden="true">expand_less</span></div>
+<div class="alertn"><div class="alertn-h"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-variant);margin-top:1px" aria-hidden="true">warning</span><div style="flex:1;min-width:0"><p class="alertn-t dr">Досудебный этап не пройден</p><p class="alertn-x">Перед подачей административного иска нужно пройти досудебное обжалование (ст. 122-124 ФЗ-229). Сейчас суд может вернуть иск.</p></div></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте административный иск</p><p class="stm">1 документ · в районный суд</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Административное исковое заявление</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div>
+<button type="button" class="pdf" style="width:100%;background:none;text-align:left;cursor:pointer"><span class="pdf-i"><span class="msr" style="font-size:20px" aria-hidden="true">picture_as_pdf</span></span><span style="display:block;flex:1;min-width:0"><span class="nt" style="display:block">Скачать инструкцию по иску (PDF)</span><span class="ns dr" style="display:block">PDF · 1,2 МБ · для вас, в суд не подаётся</span></span><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">download</span></button>
+<div class="law"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface)" aria-hidden="true">gavel</span><div style="flex:1;min-width:0"><p class="nt dr">Нужна помощь юриста</p><p class="ns">Административный иск — это состязательный судебный процесс против госоргана. В нем очень много нюансов. Мы даем шаблон и инструкцию, но настоятельно рекомендуем вести дело с юристом.</p><button type="button" class="lawbtn" style="cursor:pointer"><span class="msr" style="font-size:18px" aria-hidden="true">support_agent</span>Обратиться к юристу</button></div></div>
+</div>
+</div>
+<div class="mono">S8 в архиве: все разделы раскрыты, подпись раздела без срока (AG-0044), документы без статусов и скачивания (AG-0033). Новое здесь: AlertCard neutral без кнопки; GuideFileRow, HowToRow, инструкция и LawyerButton — как в текущем плане. В завершённом деле (D70) — то же</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Кит ============================ -->
+<section class="sec" id="kit">
+<h2 class="sec-h"><a class="oid" href="#kit">Кит</a>Новые элементы и состояния</h2>
+<p class="sec-d">Для разработки. Новое: GuideFileRow, HowToRow, CopyQuote, LawyerButton, SiteRow, тон neutral у AlertCard, HowToSheet (содержимое SheetFrame). Без изменений: InfoBanner tone info, ActionSheet, SheetFrame, QuestionCard + QuestionDateField, BlockRow closed, Toast.</p>
+<div class="row">
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">PDF-ИНСТРУКЦИЯ · GuideFileRow</p>
+<div class="card pdf sb" style="margin:0"><span class="pdf-i"><span class="msr" style="font-size:20px" aria-hidden="true">picture_as_pdf</span></span><div style="flex:1;min-width:0"><p class="nt">Скачать инструкцию по иску (PDF)</p><p class="ns">PDF · 1,2 МБ · для вас, в суд не подаётся</p></div><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">download</span></div>
+<div class="mono" style="margin-top:-6px">Обычное</div>
+<div class="card pdf sb" style="margin:0"><span class="pdf-i"><span class="msr" style="font-size:20px" aria-hidden="true">picture_as_pdf</span></span><div style="flex:1;min-width:0"><p class="nt">Скачать инструкцию по иску (PDF)</p><p class="ns">Скачивается…</p></div><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)" aria-hidden="true">progress_activity</span></div>
+<div class="mono" style="margin-top:-6px">Скачивается — вместо download индикатор, строка не нажимается</div>
+<div class="card pdf sb" style="margin:0"><span class="pdf-i"><span class="msr" style="font-size:20px" aria-hidden="true">picture_as_pdf</span></span><div style="flex:1;min-width:0"><p class="nt">Инструкция по иску (PDF)</p><p class="ns">Скачано · 1,2 МБ</p></div><span class="act">Открыть</span></div>
+<div class="mono" style="margin-top:-6px">Скачано — «Открыть» вместо иконки, открывает файл системным просмотром</div>
+<div class="card pdf sb" style="margin:0;border-color:var(--olz-border-error)"><span class="pdf-i"><span class="msr" style="font-size:20px" aria-hidden="true">picture_as_pdf</span></span><div style="flex:1;min-width:0"><p class="nt">Скачать инструкцию по иску (PDF)</p><p class="ns" style="color:var(--olz-error)">Не скачалось. Проверьте интернет</p></div><span class="act">Повторить</span></div>
+<div class="mono" style="margin-top:-6px">Ошибка — рамка error, «Повторить»</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">ЦИТАТА ШИТА · CopyQuote · HowToRow</p>
+<div class="card quote sb"><p>«Прошу сообщить, принято ли на реализацию имущество должника…»</p><span class="copy"><span class="msr" style="font-size:18px" aria-hidden="true">content_copy</span>Скопировать</span></div>
+<div class="mono" style="margin-top:-6px">Обычное</div>
+<div class="card quote sb"><p>«Прошу сообщить, принято ли на реализацию имущество должника…»</p><span class="copy" style="color:var(--olz-success)"><span class="msr" style="font-size:18px" aria-hidden="true">check</span>Скопировано</span></div>
+<div class="mono" style="margin-top:-6px">После тапа — 2 секунды и тост «Текст скопирован», затем снова «Скопировать». В буфер — текст без кавычек-ёлочек</div>
+<div class="card hw" style="margin:0"><span class="msr" style="font-size:18px" aria-hidden="true">menu_book</span><span style="flex:1">Как подать обращение в ТУ Росимущества</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></div>
+<div class="mono" style="margin-top:-6px">HowToRow — кнопка-инструкция в шаге, высота ≥ 48, подпись в две строки без многоточия. Тап → SheetFrame с HowToSheet</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">ЮРИСТ · LawyerButton · StepNote.lawyer</p>
+<div class="card" style="display:flex;flex-direction:column;gap:10px"><span class="lawbtn" style="margin:0;background:var(--olz-background)"><span class="msr" style="font-size:18px" aria-hidden="true">support_agent</span>Обратиться к юристу</span></div>
+<div class="mono" style="margin-top:-6px">LawyerButton: pill во всю ширину, container-low, граница border-tertiary, support_agent 18, подпись chip. Живёт только внутри плашки юриста; тап → ActionSheet «Обратиться к юристу»</div>
+<div class="card law" style="margin:0"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface)" aria-hidden="true">gavel</span><div style="flex:1;min-width:0"><p class="nt">Нужна помощь юриста</p><p class="ns">Текст плашки — модели (lawyer_required) или фиксированный текст клиента по коду («Математика сложная?»).</p><span class="lawbtn"><span class="msr" style="font-size:18px" aria-hidden="true">support_agent</span>Обратиться к юристу</span></div></div>
+<div class="mono" style="margin-top:-6px">StepNote.lawyer: вместо linkLabel / onLink («Как найти юриста») — LawyerButton под текстом. Нейтральный StepNote — без изменений</div>
+<div class="card" style="padding:0"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.Toast" dc-props="{{ toastNoApp }}" hint-size="100%,52px"></x-import></div>
+<div class="mono" style="margin-top:-6px">Мессенджер не открылся — тост, шит остаётся открытым: контакт виден строкой и его можно набрать вручную. Telegram без приложения открывается в браузере по t.me</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">ССЫЛКА С УСЛОВИЕМ · SiteRow · ПРЕДУПРЕЖДЕНИЕ · AlertCard neutral</p>
+<a class="card tool" href="#kit"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">calculate</span><div style="flex:1;min-width:0"><p class="nt">Калькулятор индексации</p><p class="ns">если алименты в ТДС</p></div><span class="msr" style="font-size:18px;color:var(--olz-accent-text)" aria-hidden="true">open_in_new</span></a>
+<div class="mono" style="margin-top:-6px">SiteRow: строка ≥ 56 на всю ширину, container-low, граница outline, радиус 14; иконка ссылки 20, название row-title, условие caption второй строкой, open_in_new 18. Если у хотя бы одной ссылки шага есть условие — все ссылки шага строками, столбиком через 8</div>
+<div class="card alertn"><div class="alertn-h"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-variant);margin-top:1px" aria-hidden="true">warning</span><div style="flex:1;min-width:0"><p class="alertn-t">Досудебный этап не пройден</p><p class="alertn-x">Перед подачей административного иска нужно пройти досудебное обжалование (ст. 122-124 ФЗ-229). Сейчас суд может вернуть иск.</p></div></div>
+<div class="alertn-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnComplaintsFirst }}" hint-size="100%,46px"></x-import></div></div>
+<div class="mono" style="margin-top:-6px">AlertCard tone neutral: подложка background, граница outline, иконка on-surface-variant; геометрия и кнопки — как у tone error (радиус 18, поля 15 · 16, primary sm46). У neutral кнопки необязательны: без кнопки — только чтение. В ДС тона нет, нарисовано разметкой по токенам</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Наш текст ============================ -->
+<section class="sec" id="copy">
+<h2 class="sec-h"><a class="oid" href="#copy">Наш текст</a>Подписи, которых нет в материалах клиента</h2>
+<p class="sec-d">На макете обведены пунктиром. Показываем клиенту вместе с остальными подписями AG-0041.</p>
+<div class="tbl">
+<div class="tx"><span>Д-4а · кнопки сайтов</span><span>«ТУ Росимущества» · «torgi.gov.ru»</span><span>текст плашки — клиента (К-14)</span></div>
+<div class="tx"><span>Д-4б · шит</span><span>Заголовок «Как подать обращение» · подзаголовок «В ТУ Росимущества вашего региона» · связки шагов · «Скопировать» / «Скопировано» · тост «Текст скопирован» · кнопка «Открыть сайт ТУ Росимущества»</span><span>подписи в кавычках и совет про e-mail — клиента (16.11)</span></div>
+<div class="tx"><span>Д-4в · PDF</span><span>«PDF · {размер} · для вас, в суд не подаётся» · «Скачивается…» · «Инструкция по иску (PDF)» · «Скачано · {размер}» · «Открыть» · «Не скачалось. Проверьте интернет» · «Повторить»</span><span>«Скачать инструкцию по иску (PDF)» — клиента (правило 4, ⏳ Q76 (2))</span></div>
+<div class="tx"><span>Д-4г · юрист</span><span>«Нужна помощь юриста» · шит «Обратиться к юристу» · «Написать в Telegram» · «Написать в Max» · S8-stop «Обратиться к юристу» вместо «Как найти юриста» · тост «Не удалось открыть {Telegram / Max}»</span><span>контакты и «Обратиться к юристу» — клиента (К-7, правило 5)</span></div>
+<div class="tx"><span>Д-4д · предупреждение</span><span>Заголовок «Досудебный этап не пройден»</span><span>текст и «Сначала подать жалобы» — клиента (К-10)</span></div>
+<div class="tx"><span>Д-4д · подписи шагов</span><span>«3 000 ₽ · квитанцию приложите к иску» · «1 документ · в тот же суд» · «{N} шага · подать до {дата}»</span><span>заголовки шагов — по правилам клиента</span></div>
+<div class="tx"><span>Д-4д · срок прошёл</span><span>«10 рабочих дней с последнего отказа прошли. Укажите уважительную причину и приложите доказательства» · пилюля «Срок подачи прошёл»</span><span>смысл — правило 2 клиента</span></div>
+<div class="tx"><span>Д-4д, Д-8 · чек-лист</span><span>«Что приложить»</span><span>заголовок из AG-0035; пункты — банк (admin_claim_docs)</span></div>
+<div class="tx"><span>Д-5 · подпись шага</span><span>«Без документов · до подачи жалобы»</span><span>подписи ссылок и плашки — клиента (К-18)</span></div>
+</div>
+<p class="mono" style="max-width:1100px">Вопрос К-12 и его варианты больше не «наш текст»: они в банке v3 (q22_3). Причина закрытия Розыска — тоже банк (closed_reasons)</p>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    return {
+      t: true, f: false, noop,
+      h: {
+        plan: back('Пристав бездействует', 'Иванов П. А. · план от 18 ноября'),
+        arrest: back('Арест имущества', 'Козлов Д. С. · план от 12 ноября'),
+        qClaim: back('Административный иск · вопросы', 'Ответы уточняют план'),
+      },
+      ib: {
+        court: { icon: 'account_balance', tone: 'info', text: 'Подать в канцелярию районного суда лично под штамп, либо через портал ГАС "Правосудие" (электронно), либо почтой с описью вложения.' },
+        lot: { icon: 'search', tone: 'info', text: 'Зайдите на сайт ТУ Росимущества  своего региона (rosim.gov.ru) в раздел "Маркетплейсы" -> "Купить". Либо на torgi.gov.ru в "Реестр лотов". Введите ФИО должника или кадастровый/госномер.' },
+      },
+      sheetRosim: { title: 'Как подать обращение', subtitle: 'В ТУ Росимущества вашего региона', onClose: noop },
+      btnRosim: { label: 'Открыть сайт ТУ Росимущества', leading: 'open_in_new', variant: 'primary', size: 'lg54', onTap: noop },
+      sheetLawyer: { title: 'Обратиться к юристу', onClose: noop },
+      btnTg: { label: 'Написать в Telegram', leading: 'send', variant: 'primaryGlow', size: 'lg54', onTap: noop },
+      btnMax: { label: 'Написать в Max', leading: 'chat', variant: 'secondary', size: 'lg54', onTap: noop },
+      toastNoApp: { icon: 'error', tone: 'neutral', text: 'Не удалось открыть Max' },
+      hdrStop: { variant: 'back', title: 'Разбор остановлен', subtitle: 'Иванов П. А. · 18 сентября', onLeadingTap: noop },
+      alertStop: { icon: 'block', tone: 'error', title: 'Здесь нужен юрист', text: 'Должник за границей — приставы не помогут. Приложение не сможет собрать документы для этого случая.', primaryLabel: 'Обратиться к юристу', onPrimary: noop, secondaryLabel: 'Изменить ответ', onSecondary: noop },
+      btnComplaintsFirst: { label: 'Сначала подать жалобы', variant: 'primary', size: 'sm46', onTap: noop },
+      b: {
+        cont: btn('Продолжить', { variant: 'primary' }),
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>
