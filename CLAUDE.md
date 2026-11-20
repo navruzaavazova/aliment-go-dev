@@ -52,7 +52,7 @@ alimentgo/
 │   └── common_base/         # Flutter: DI, base bloc, storage, сервисы, локализация (ARB)
 ├── modules/                 # всё, что знает домен
 │   ├── alimony_core/        # чистый Dart, без Flutter: модели контракта, DeadlineResolver, Pseudonymizer, TurnValidator,
-│   │                        #   PromptBuilder, DocxRenderer, WorkingDayCalendar, FsspRegionSite (сайт ГУФССП по региону, D65), FsspSites (общие сайты ФССП анкеты и плана, AG-0038), PlanDocumentLookup (шаг документа в плане, D80)
+│   │                        #   PromptBuilder, DocxRenderer, WorkingDayCalendar, FsspRegionSite (сайт ГУФССП по региону, D65), FsspSites (общие сайты ФССП анкеты и плана, AG-0038), PlanDocumentLookup (шаг документа в плане, D80), PlanShownDocuments (документы плана для счётчиков S8 и S3, D83)
 │   ├── case_data/           # домен дела: CaseRepository (с listCases, D68), TurnRepository (запуск по TurnInput, поллинг, отмена хода, разбор result), PlanRepository (getPlan, D68; getPlanVersion, D72), CaseHistoryRepository (журнал S10, D72; `markDocumentsPrepared`, D80), PreparedDocumentsReporter (событие «Подготовлен документ» без ожидания ответа, D80), FactsPatch, DocumentRepository (рендер документа, D56), эндпоинты cases, turns, plan, documents и history (D46);
 │   │                        #   устройство: CaseVisitService (отметки «открыто», пометки «перенесено из гостя», D69), LocalIntakeDraftService (черновик анкеты, реализует intake) (D68)
 │   ├── reference/           # справочники с бэкенда: банк вопросов и каталог документов, кэш по version (D54); справочные PDF клиента на устройстве (D83)
