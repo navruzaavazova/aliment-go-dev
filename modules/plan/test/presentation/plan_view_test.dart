@@ -982,7 +982,7 @@ void main() {
     });
   });
 
-  group('S8 в архиве (D72, SPEC AG-0033 §3)', () {
+  group('S8 в архиве (D72, SPEC AG-0046 §4)', () {
     Future<void> pumpArchive(
       WidgetTester tester, {
       PlanVersionArchive archive = PlanHarness.archive,
@@ -997,19 +997,20 @@ void main() {
       );
     }
 
-    testWidgets('шапка «План · версия N» · «дата · архив», баннер', (
+    testWidgets('шапка «Прежний план» · «дата · архив», плашка без версии', (
       tester,
     ) async {
       await pumpArchive(tester);
 
-      expect(find.text('План · версия 1'), findsOneWidget);
+      expect(find.text('Прежний план'), findsOneWidget);
       expect(find.text('19 сентября · архив'), findsOneWidget);
       expect(
         find.text(
-          'Это прежняя версия от 19 сентября. Сейчас действует версия 2.',
+          'Это прежний план от 19 сентября. Сейчас действует обновлённый.',
         ),
         findsOneWidget,
       );
+      expect(find.textContaining('версия'), findsNothing);
     });
 
     testWidgets('без действий, меняющих дело, и без скачивания', (
@@ -1054,14 +1055,18 @@ void main() {
       expect(harness.router.caseCalls, 0);
     });
 
-    testWidgets('текущей версии нет в журнале — без номера и переходов', (
-      tester,
-    ) async {
-      await pumpArchive(tester, archive: const PlanVersionArchive(version: 1));
+    testWidgets(
+      'текущей версии нет в журнале — короткая плашка, без переходов',
+      (tester) async {
+        await pumpArchive(
+          tester,
+          archive: const PlanVersionArchive(version: 1),
+        );
 
-      expect(find.text('Это прежняя версия от 19 сентября.'), findsOneWidget);
-      expect(find.text('Открыть'), findsNothing);
-      expect(find.text('К текущему плану'), findsNothing);
-    });
+        expect(find.text('Это прежний план от 19 сентября.'), findsOneWidget);
+        expect(find.text('Открыть'), findsNothing);
+        expect(find.text('К текущему плану'), findsNothing);
+      },
+    );
   });
 }

@@ -1,9 +1,11 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/data/data_source/history_remote_data_source.dart';
 import 'package:case_data/data/dto/case_event_page_response.dart';
+import 'package:case_data/data/dto/documents_prepared_request.dart';
 import 'package:case_data/data/repository/case_history_repository_impl.dart';
 import 'package:case_data/domain/entities/case_history_item.dart';
 import 'package:case_data/domain/entities/clarification.dart';
+import 'package:case_data/domain/entities/prepared_documents_action.dart';
 import 'package:case_data/domain/entities/question_answer.dart';
 import 'package:case_data/domain/entities/turn_digest.dart';
 import 'package:case_data/domain/entities/turn_failure_code.dart';
@@ -15,6 +17,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:network/network.dart';
 
 class _MockRemoteDataSource extends Mock implements HistoryRemoteDataSource {}
+
+class _FakeRequest extends Fake implements DocumentsPreparedRequest {}
 
 class _RecordingLogger implements Logger {
   final List<String> messages = [];
@@ -34,6 +38,8 @@ class _RecordingLogger implements Logger {
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(_FakeRequest()));
+
   late _MockRemoteDataSource remote;
   late _RecordingLogger logger;
   late CaseHistoryRepositoryImpl repository;
@@ -199,7 +205,7 @@ void main() {
           id: 'ev-submission',
           at: DateTime.utc(2026, 10, 14, 8),
           count: 5,
-          channel: SubmissionChannel.inPerson,
+          channels: {SubmissionChannel.inPerson},
         ),
         HistoryCaseCreated(id: 'ev-created', at: DateTime.utc(2026, 10, 10, 8)),
       ]);
@@ -270,12 +276,149 @@ void main() {
         final turn = items.first as HistoryTurn;
         expect(turn.digest.status, TurnStatus.unknown);
         expect(turn.clarifications.single.answer, isNull);
-        expect(
-          (items.last as HistorySubmission).channel,
+        expect((items.last as HistorySubmission).channels, {
           SubmissionChannel.unknown,
-        );
+        });
       },
     );
+  });
+
+  group('document_prepared (AG-0046)', () {
+    test('один документ и набор — HistoryDocumentsPrepared', () async {
+      stubPage([
+        {
+          'id': 'ev-all',
+          'kind': 'document_prepared',
+          'at': '2026-10-29T12:00:00Z',
+          'document_prepared': {
+            'template_ids': ['req_a', 'req_b', 'complaint_c'],
+          },
+        },
+        {
+          'id': 'ev-one',
+          'kind': 'document_prepared',
+          'at': '2026-10-29T11:00:00Z',
+          'document_prepared': {
+            'template_ids': ['req_a'],
+          },
+        },
+      ]);
+
+      final page = await repository.getHistory(caseId: caseId);
+
+      expect(page.items, [
+        HistoryDocumentsPrepared(
+          id: 'ev-all',
+          at: DateTime.utc(2026, 10, 29, 12),
+          templateIds: const ['req_a', 'req_b', 'complaint_c'],
+        ),
+        HistoryDocumentsPrepared(
+          id: 'ev-one',
+          at: DateTime.utc(2026, 10, 29, 11),
+          templateIds: const ['req_a'],
+        ),
+      ]);
+    });
+
+    test('без блока или с пустым списком — пропуск', () async {
+      stubPage([
+        {
+          'id': 'ev-no-block',
+          'kind': 'document_prepared',
+          'at': '2026-10-29T12:00:00Z',
+        },
+        {
+          'id': 'ev-empty',
+          'kind': 'document_prepared',
+          'at': '2026-10-29T11:00:00Z',
+          'document_prepared': {'template_ids': <String>[]},
+        },
+        {
+          'id': 'ev-created',
+          'kind': 'case_created',
+          'at': '2026-10-10T08:00:00Z',
+        },
+      ]);
+
+      final page = await repository.getHistory(caseId: caseId);
+
+      expect(page.items.map((item) => item.id), ['ev-created']);
+    });
+  });
+
+  group('markDocumentsPrepared (AG-0046)', () {
+    void stubMark() => when(
+      () => remote.markDocumentsPrepared(
+        caseId: any(named: 'caseId'),
+        request: any(named: 'request'),
+      ),
+    ).thenAnswer((_) async {});
+
+    test('тело — набор, action провода и день', () async {
+      stubMark();
+
+      await repository.markDocumentsPrepared(
+        caseId: caseId,
+        templateIds: const ['req_a'],
+        action: PreparedDocumentsAction.share,
+        localDate: DateTime(2026, 11, 19),
+      );
+
+      final request =
+          verify(
+                () => remote.markDocumentsPrepared(
+                  caseId: caseId,
+                  request: captureAny(named: 'request'),
+                ),
+              ).captured.single
+              as DocumentsPreparedRequest;
+      expect(request.toJson(), {
+        'template_ids': ['req_a'],
+        'action': 'share',
+        'local_date': '2026-11-19',
+      });
+    });
+
+    test('404 — CaseNotFoundFailure, сеть — как пришла', () async {
+      when(
+        () => remote.markDocumentsPrepared(
+          caseId: any(named: 'caseId'),
+          request: any(named: 'request'),
+        ),
+      ).thenThrow(
+        const ServerFailure<ServerError>(
+          statusCode: 404,
+          model: ServerError(code: 'case_not_found', message: 'Case not found'),
+        ),
+      );
+
+      await expectLater(
+        repository.markDocumentsPrepared(
+          caseId: caseId,
+          templateIds: const ['req_a'],
+          action: PreparedDocumentsAction.download,
+          localDate: DateTime(2026, 11, 19),
+        ),
+        throwsA(isA<CaseNotFoundFailure>()),
+      );
+
+      when(
+        () => remote.markDocumentsPrepared(
+          caseId: any(named: 'caseId'),
+          request: any(named: 'request'),
+        ),
+      ).thenThrow(const NoConnectionFailure());
+
+      await expectLater(
+        repository.markDocumentsPrepared(
+          caseId: caseId,
+          templateIds: const ['req_a'],
+          action: PreparedDocumentsAction.download,
+          localDate: DateTime(2026, 11, 19),
+        ),
+        throwsA(isA<NoConnectionFailure>()),
+      );
+    });
   });
 
   group('пропуск (D15)', () {

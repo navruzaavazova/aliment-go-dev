@@ -46,7 +46,11 @@ void main() {
       expect(kase.rawFacts.at('blocks.penalty'), isA<FactAbsent>());
       expect(
         kase.rawFacts.at('submissions'),
-        isA<FactPresent>().having((fact) => fact.value, 'value', isA<List<Object?>>()),
+        isA<FactPresent>().having(
+          (fact) => fact.value,
+          'value',
+          isA<List<Object?>>(),
+        ),
       );
     });
   });

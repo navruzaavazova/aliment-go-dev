@@ -2,23 +2,23 @@ import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
-import 'package:history/domain/clarification_resolver.dart';
-import 'package:history/domain/entities/clarification_line.dart';
 import 'package:history/presentation/bloc/case_history_bloc.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-/// Строка события S10 по виду (SPEC AG-0033 §2):
+/// Строка события S10 по виду (SPEC AG-0046 §2, D79):
 ///
 /// | Событие | Слева | Заголовок | Подпись | Нажатие |
 /// |---|---|---|---|---|
 /// | создание | точка | Дело создано | дата и время | — |
-/// | ход | `chat_bubble` | Ситуация описана / изменилась | суть · исход · N уточнений | раскрыть |
-/// | версия плана | точка `primary` | План · версия N | шагов · документов | S8 / S8 в архиве |
-/// | подача | `event_available` | Подано N документов | канал | «Мои подачи» |
-/// | ответ | `mark_email_unread` | Ответ пристава: {вид} | документ · срок жалобы | «Мои подачи» |
+/// | версия плана 1 | точка `primary` | План составлен | шагов · документов | S8 / S8 в архиве |
+/// | версия плана > 1 | точка `primary` | План обновлён | шагов · документов | S8 / S8 в архиве |
+/// | подачи дня | `event_available`, success | Поданы документы (N шт.) / Подан 1 документ | Лично · Почтой · Лично и почтой | «Мои подачи» |
+/// | ответ | `mark_email_unread`, error у отказа и отписки | Получен … по виду | документ · срок жалобы | «Мои подачи» |
+/// | документ (D80) | `description`, accent | Подготовлен документ «…» / Подготовлен документ | — | S9 |
+/// | набор документов (D80) | `description`, accent | Подготовлены документы (N шт.) | — | S8 |
 ///
-/// Суть хода `gist` — без кавычек: её формулирует модель, а не человек
-/// (⏳ Д-126).
+/// Ходов разбора нет: их убирает `HistoryTimeline.days`. Пилюли «Текущая»
+/// нет — текущая версия плана — верхнее событие плана в ленте.
 class HistoryItemRow extends StatelessWidget {
   const HistoryItemRow({
     required this.item,
@@ -41,37 +41,25 @@ class HistoryItemRow extends StatelessWidget {
         title: locale.historyCaseCreated,
         subtitle: _dateTime(locale, systemLocale, at),
       ),
-      final HistoryTurn turn => _TurnRow(
-        turn: turn,
-        state: state,
-        onEvent: onEvent,
-      ),
+      // В ленту не попадает: ходы убирает `HistoryTimeline.days`.
+      HistoryTurn() => const SizedBox.shrink(),
       final HistoryPlanVersion plan => HistoryEventRow.dot(
-        title: locale.historyPlanTitle(plan.version),
+        title: plan.version == 1
+            ? locale.historyPlanCreated
+            : locale.historyPlanUpdated,
         subtitle: locale.historyPlanMetrics(
           locale.historyPlanSteps(plan.stepsCount),
           locale.historyPlanDocuments(plan.documentsCount),
         ),
         isPrimary: true,
-        trailing: plan.isCurrent
-            ? HistoryEventStatus(
-                StatusPill(
-                  label: locale.historyPlanCurrent,
-                  tone: AlgStatusTone.needsUser,
-                ),
-              )
-            : const HistoryEventChevron(),
+        trailing: const HistoryEventChevron(),
         onTap: () => onEvent(CaseHistoryPlanTapped(plan.id)),
       ),
-      HistorySubmission(:final count, :final channel) => HistoryEventRow.icon(
+      HistorySubmission(:final count, :final channels) => HistoryEventRow.icon(
         icon: AlgIcons.eventAvailable,
         tone: HistoryEventTone.success,
         title: locale.historySubmissionTitle(count),
-        subtitle: switch (channel) {
-          SubmissionChannel.inPerson => locale.historySubmissionInPerson,
-          SubmissionChannel.post => locale.historySubmissionPost,
-          SubmissionChannel.unknown => null,
-        },
+        subtitle: _channels(locale, channels),
         trailing: const HistoryEventChevron(),
         onTap: () => onEvent(const CaseHistorySubmissionsTapped()),
       ),
@@ -87,6 +75,44 @@ class HistoryItemRow extends StatelessWidget {
         trailing: const HistoryEventChevron(),
         onTap: () => onEvent(const CaseHistorySubmissionsTapped()),
       ),
+      final HistoryDocumentsPrepared prepared => HistoryEventRow.icon(
+        icon: AlgIcons.description,
+        tone: HistoryEventTone.accent,
+        title: _preparedTitle(locale, prepared.templateIds),
+        trailing: const HistoryEventChevron(),
+        onTap: () => onEvent(CaseHistoryDocumentTapped(prepared.id)),
+      ),
+    };
+  }
+
+  /// Один документ — с названием из каталога, без названия — без него;
+  /// набор — числом.
+  String _preparedTitle(AppLocalizations locale, List<String> templateIds) {
+    if (templateIds.length > 1) {
+      return locale.historyDocumentsPrepared(templateIds.length);
+    }
+
+    final title = state.catalog?[templateIds.single]?.title;
+
+    return title == null
+        ? locale.historyDocumentPreparedUntitled
+        : locale.historyDocumentPrepared(title);
+  }
+
+  /// «Лично», «Почтой» или «Лично и почтой»; `unknown` в подпись не идёт,
+  /// известных каналов нет — подписи нет.
+  static String? _channels(
+    AppLocalizations locale,
+    Set<SubmissionChannel> channels,
+  ) {
+    final inPerson = channels.contains(SubmissionChannel.inPerson);
+    final post = channels.contains(SubmissionChannel.post);
+
+    return switch ((inPerson, post)) {
+      (true, true) => locale.historySubmissionBoth,
+      (true, false) => locale.historySubmissionInPerson,
+      (false, true) => locale.historySubmissionPost,
+      (false, false) => null,
     };
   }
 
@@ -134,119 +160,4 @@ String _dateTime(AppLocalizations locale, Locale systemLocale, DateTime at) {
     AppDateFormat.dayMonth(local, systemLocale),
     AppDateFormat.time(local, systemLocale),
   );
-}
-
-/// Ход: свёрнут — суть, исход и число уточнений; раскрыт — дата, номер
-/// хода и уточнения. Без уточнений не раскрывается.
-class _TurnRow extends StatelessWidget {
-  const _TurnRow({
-    required this.turn,
-    required this.state,
-    required this.onEvent,
-  });
-
-  final HistoryTurn turn;
-  final CaseHistoryState state;
-  final ValueChanged<CaseHistoryEvent> onEvent;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = context.locale;
-    final digest = turn.digest;
-    final bank = state.bank;
-    final lines = bank == null
-        ? const <ClarificationLine>[]
-        : [
-            for (final clarification in turn.clarifications)
-              ?ClarificationResolver.resolve(clarification, bank),
-          ];
-    final isExpandable = lines.isNotEmpty;
-    // Одно число у свёрнутого и раскрытого: вопросы, которых нет в банке,
-    // не показываются и не считаются. Банка нет — счётчик бэкенда
-    // (ревью AG-0033).
-    final count = bank == null ? digest.clarificationsCount : lines.length;
-    final isExpanded = isExpandable && state.expanded.contains(turn.id);
-    final planVersion = digest.planVersion;
-    final hasAssumption = lines.any(
-      (line) => line.answer is ClarificationUnknown,
-    );
-
-    return HistoryEventRow.icon(
-      icon: AlgIcons.chatBubble,
-      tone: HistoryEventTone.accent,
-      title: digest.isFirst
-          ? locale.historyTurnFirst
-          : locale.historyTurnChanged,
-      subtitle: isExpanded
-          ? locale.historyTurnIndex(
-              _dateTime(locale, Localizations.localeOf(context), turn.at),
-              digest.index,
-            )
-          : _collapsed(locale, digest, count),
-      trailing: isExpandable
-          ? HistoryEventToggle(isExpanded: isExpanded)
-          : null,
-      details: isExpanded
-          ? ClarificationList(
-              title: locale.historyClarificationsTitle(lines.length),
-              entries: <ClarificationEntry>[
-                for (final line in lines)
-                  ClarificationEntry(
-                    question: line.question,
-                    answer: _answer(locale, line.answer),
-                  ),
-              ],
-              note: hasAssumption && planVersion != null
-                  ? locale.historyAssumptionNote(planVersion)
-                  : null,
-            )
-          : null,
-      onTap: isExpandable
-          ? () => onEvent(CaseHistoryTurnToggled(turn.id))
-          : null,
-    );
-  }
-
-  /// «Удержания прекратились · Таймаут · 3 уточнения» — что есть.
-  static String? _collapsed(
-    AppLocalizations locale,
-    TurnDigest digest,
-    int count,
-  ) {
-    final parts = <String>[
-      ?digest.gist,
-      ?_outcome(locale, digest),
-      if (count > 0) locale.historyTurnClarifications(count),
-    ];
-
-    return parts.isEmpty ? null : parts.join(_separator);
-  }
-
-  /// Исход хода, кроме `ready`: о плане скажет событие версии.
-  static String? _outcome(AppLocalizations locale, TurnDigest digest) =>
-      switch (digest.status) {
-        TurnStatus.processing => locale.historyTurnProcessing,
-        TurnStatus.needInfo => locale.historyTurnNeedInfo,
-        TurnStatus.stop => locale.historyTurnStop,
-        TurnStatus.failed when digest.failureCode == TurnFailureCode.timeout =>
-          locale.historyTurnTimeout,
-        TurnStatus.failed => locale.historyTurnFailed,
-        TurnStatus.cancelled => locale.historyTurnCancelled,
-        TurnStatus.ready || TurnStatus.unknown => null,
-      };
-
-  static String _answer(AppLocalizations locale, ClarificationAnswer answer) =>
-      switch (answer) {
-        ClarificationLabels(:final labels) => labels.join(', '),
-        ClarificationFollowUp(:final label, :final period) => switch (period) {
-          null => label,
-          YearPeriod(:final fromYear, toYear: null) =>
-            locale.historyAnswerPeriodOpen(label, fromYear),
-          YearPeriod(:final fromYear, :final toYear?) =>
-            locale.historyAnswerPeriod(label, fromYear, toYear),
-        },
-        ClarificationUnknown() => locale.historyAnswerUnknown,
-        ClarificationWithheld() => locale.historyAnswerWithheld,
-        ClarificationUnavailable() => locale.historyAnswerUnavailable,
-      };
 }

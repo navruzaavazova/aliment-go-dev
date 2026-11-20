@@ -70,22 +70,24 @@ class HistoryPlanVersion extends CaseHistoryItem {
   ];
 }
 
-/// Подачи одного дня и канала — «Мои подачи».
+/// Подачи одного дня — «Мои подачи». С бэкенда приходит событие на день
+/// и канал (один канал в [channels]); S10 склеивает подачи дня в одно
+/// событие с суммой и всеми каналами (D79).
 class HistorySubmission extends CaseHistoryItem {
   const HistorySubmission({
     required super.id,
     required super.at,
     required this.count,
-    required this.channel,
+    required this.channels,
   });
 
   final int count;
 
-  /// Незнакомое — `unknown`.
-  final SubmissionChannel channel;
+  /// Каналы подач; незнакомый — `unknown`.
+  final Set<SubmissionChannel> channels;
 
   @override
-  List<Object?> get props => [...super.props, count, channel];
+  List<Object?> get props => [...super.props, count, channels];
 }
 
 /// Ответ пристава по подаче — «Мои подачи».
@@ -116,4 +118,23 @@ class HistoryResponse extends CaseHistoryItem {
     response,
     appealDueAt,
   ];
+}
+
+/// Документы отданы пользователю — «Скачать» или «Поделиться» на S9,
+/// `download` или «Скачать все» на S8 (AG-0046, D80). Повторы дня с тем же
+/// набором склеивает бэкенд, обновляя [at].
+///
+/// Один документ — S9; больше одного — набор «Скачать все», S8.
+class HistoryDocumentsPrepared extends CaseHistoryItem {
+  const HistoryDocumentsPrepared({
+    required super.id,
+    required super.at,
+    required this.templateIds,
+  });
+
+  /// Не пусто.
+  final List<String> templateIds;
+
+  @override
+  List<Object?> get props => [...super.props, templateIds];
 }

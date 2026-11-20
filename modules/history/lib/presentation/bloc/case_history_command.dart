@@ -8,12 +8,13 @@ sealed class CaseHistoryCommand extends UiCommand {
 final class CaseHistoryOpenPlanVersionCommand extends CaseHistoryCommand {
   const CaseHistoryOpenPlanVersionCommand({
     required this.version,
-    this.currentVersion,
     this.currentTurnId,
   });
 
   final int version;
-  final int? currentVersion;
+
+  /// Ход текущей версии — «Открыть» и «К текущему плану»; `null` — её нет
+  /// в журнале.
   final String? currentTurnId;
 }
 
@@ -22,6 +23,17 @@ final class CaseHistoryOpenCurrentPlanCommand extends CaseHistoryCommand {
   const CaseHistoryOpenCurrentPlanCommand(this.turnId);
 
   final String turnId;
+}
+
+/// S9 документа [templateId]: «в плане» или «из каталога» по [place].
+final class CaseHistoryOpenDocumentCommand extends CaseHistoryCommand {
+  const CaseHistoryOpenDocumentCommand({
+    required this.templateId,
+    required this.place,
+  });
+
+  final String templateId;
+  final HistoryDocumentPlace place;
 }
 
 final class CaseHistoryOpenSubmissionsCommand extends CaseHistoryCommand {

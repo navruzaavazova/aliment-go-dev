@@ -1,5 +1,6 @@
 import 'package:case_data/data/data_source/history_remote_data_source.dart';
 import 'package:case_data/data/dto/case_event_page_response.dart';
+import 'package:case_data/data/dto/documents_prepared_request.dart';
 import 'package:case_data/data/history_urls.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -59,5 +60,34 @@ void main() {
         parser: any(named: 'parser'),
       ),
     ).called(1);
+  });
+
+  test('markDocumentsPrepared — POST с телом по контракту', () async {
+    when(() => restClient.post<Object?>(any(), body: any(named: 'body')))
+        .thenAnswer((_) async => null);
+
+    await dataSource.markDocumentsPrepared(
+      caseId: 'case-1',
+      request: DocumentsPreparedRequest(
+        templateIds: const ['req_a', 'complaint_b'],
+        action: DocumentsPreparedRequest.download,
+        localDate: DateTime(2026, 11, 19, 23, 50),
+      ),
+    );
+
+    verify(
+      () => restClient.post<Object?>(
+        '/api/v1/cases/case-1/prepared-documents',
+        body: <String, dynamic>{
+          'template_ids': ['req_a', 'complaint_b'],
+          'action': 'download',
+          'local_date': '2026-11-19',
+        },
+      ),
+    ).called(1);
+    expect(
+      HistoryUrls.preparedDocuments('case-1'),
+      '/api/v1/cases/case-1/prepared-documents',
+    );
   });
 }

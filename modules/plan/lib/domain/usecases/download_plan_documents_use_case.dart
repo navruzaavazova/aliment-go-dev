@@ -14,18 +14,23 @@ import 'package:plan/domain/entities/plan_screen_data.dart';
 /// Документ, который не собрался (сеть, 5xx, `409`, `404`, `missing_fields`
 /// от рендера), пропускается — остальные идут в архив. Номера в именах
 /// файлов — по порядку в плане, с пропусками не сдвигаются.
+///
+/// Сохранённый архив — одно событие S10 со списком документов, попавших
+/// в него (AG-0046, D80); отмена диалога и пустой архив — не событие.
 class DownloadPlanDocumentsUseCase
     extends UseCase<DownloadAllOutcome, DownloadPlanDocumentsParams> {
   const DownloadPlanDocumentsUseCase({
     required this._documentRepository,
     required this._zipService,
     required this._fileSaveService,
+    required this._reporter,
     required this._logger,
   });
 
   final DocumentRepository _documentRepository;
   final ZipService _zipService;
   final FileSaveService _fileSaveService;
+  final PreparedDocumentsReporter _reporter;
   final Logger _logger;
 
   @override
@@ -33,6 +38,7 @@ class DownloadPlanDocumentsUseCase
     DownloadPlanDocumentsParams params,
   ) async {
     final entries = <ZipEntry>[];
+    final included = <String>[];
     final failed = <PlanDocumentItem>[];
 
     for (final (index, document) in params.documents.indexed) {
@@ -45,6 +51,7 @@ class DownloadPlanDocumentsUseCase
         entries.add(
           ZipEntry(name: params.entryName(index, document.title), bytes: bytes),
         );
+        included.add(document.templateId);
       }
     }
 
@@ -65,6 +72,12 @@ class DownloadPlanDocumentsUseCase
     }
 
     if (saved == FileSaveResult.cancelled) return const DownloadAllCancelled();
+
+    _reporter.report(
+      caseId: params.caseId,
+      templateIds: included,
+      action: PreparedDocumentsAction.download,
+    );
 
     return failed.isEmpty
         ? DownloadAllDone(entries.length)

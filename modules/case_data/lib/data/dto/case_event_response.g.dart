@@ -29,6 +29,11 @@ CaseEventResponse _$CaseEventResponseFromJson(Map<String, dynamic> json) =>
           : ResponseEventResponse.fromJson(
               json['response'] as Map<String, dynamic>,
             ),
+      documentPrepared: json['document_prepared'] == null
+          ? null
+          : DocumentPreparedEventResponse.fromJson(
+              json['document_prepared'] as Map<String, dynamic>,
+            ),
     );
 
 TurnDigestResponse _$TurnDigestResponseFromJson(Map<String, dynamic> json) =>
@@ -117,3 +122,11 @@ const _$SubmissionResponseEnumMap = {
   SubmissionResponse.fulfilled: 'fulfilled',
   SubmissionResponse.unknown: 'unknown',
 };
+
+DocumentPreparedEventResponse _$DocumentPreparedEventResponseFromJson(
+  Map<String, dynamic> json,
+) => DocumentPreparedEventResponse(
+  templateIds: (json['template_ids'] as List<dynamic>)
+      .map((e) => e as String)
+      .toList(),
+);

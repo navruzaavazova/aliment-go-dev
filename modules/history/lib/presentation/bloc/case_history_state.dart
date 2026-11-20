@@ -37,10 +37,8 @@ class CaseHistoryState extends Equatable {
     required this.target,
     this.phase = CaseHistoryPhase.loading,
     this.items = const [],
-    this.bank,
     this.catalog,
     this.nextCursor,
-    this.expanded = const {},
     this.error,
     this.more = CaseHistoryMore.idle,
   });
@@ -48,15 +46,12 @@ class CaseHistoryState extends Equatable {
   final CaseHistoryTarget target;
   final CaseHistoryPhase phase;
 
-  /// События всех загруженных страниц.
+  /// События всех загруженных страниц, с ходами: лента их не показывает
+  /// ([days]), а черновик ([isDraft]) по ним решается.
   final List<CaseHistoryItem> items;
 
-  final QuestionBank? bank;
   final Catalog? catalog;
   final String? nextCursor;
-
-  /// Раскрытые ходы — `id` событий.
-  final Set<String> expanded;
 
   final CaseHistoryError? error;
   final CaseHistoryMore more;
@@ -72,20 +67,16 @@ class CaseHistoryState extends Equatable {
   CaseHistoryState copyWith({
     CaseHistoryPhase? phase,
     List<CaseHistoryItem>? items,
-    QuestionBank? bank,
     Catalog? catalog,
     String? Function()? nextCursor,
-    Set<String>? expanded,
     CaseHistoryError? error,
     CaseHistoryMore? more,
   }) => CaseHistoryState(
     target: target,
     phase: phase ?? this.phase,
     items: items ?? this.items,
-    bank: bank ?? this.bank,
     catalog: catalog ?? this.catalog,
     nextCursor: nextCursor == null ? this.nextCursor : nextCursor(),
-    expanded: expanded ?? this.expanded,
     error: error ?? this.error,
     more: more ?? this.more,
   );
@@ -95,10 +86,8 @@ class CaseHistoryState extends Equatable {
     target,
     phase,
     items,
-    bank,
     catalog,
     nextCursor,
-    expanded,
     error,
     more,
   ];

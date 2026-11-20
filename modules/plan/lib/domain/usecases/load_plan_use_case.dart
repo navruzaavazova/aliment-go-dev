@@ -126,7 +126,6 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
         today: _clock.today(),
         archive: PlanVersionArchive(
           version: plan.version,
-          currentVersion: target.currentVersion,
           currentTurnId: target.currentTurnId,
         ),
         bank: bank,

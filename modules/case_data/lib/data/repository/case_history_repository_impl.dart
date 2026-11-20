@@ -1,8 +1,10 @@
 import 'package:case_data/data/data_source/history_remote_data_source.dart';
 import 'package:case_data/data/dto/case_event_response.dart';
+import 'package:case_data/data/dto/documents_prepared_request.dart';
 import 'package:case_data/data/mapper/case_event_mapper.dart';
 import 'package:case_data/domain/entities/case_history_item.dart';
 import 'package:case_data/domain/entities/case_history_page.dart';
+import 'package:case_data/domain/entities/prepared_documents_action.dart';
 import 'package:case_data/domain/failures/case_not_found_failure.dart';
 import 'package:case_data/domain/repository_interfaces/case_history_repository.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -36,6 +38,33 @@ class CaseHistoryRepositoryImpl implements CaseHistoryRepository {
       return CaseHistoryPage(
         items: List.unmodifiable(page.items.map(_item).nonNulls),
         nextCursor: page.nextCursor,
+      );
+    } on ServerFailure<ServerError> catch (failure) {
+      if (failure.statusCode != _notFound) rethrow;
+
+      throw CaseNotFoundFailure(message: failure.model.message);
+    }
+  }
+
+  @override
+  Future<void> markDocumentsPrepared({
+    required String caseId,
+    required List<String> templateIds,
+    required PreparedDocumentsAction action,
+    required DateTime localDate,
+  }) async {
+    try {
+      await _remoteDataSource.markDocumentsPrepared(
+        caseId: caseId,
+        request: DocumentsPreparedRequest(
+          templateIds: templateIds,
+          action: switch (action) {
+            PreparedDocumentsAction.download =>
+              DocumentsPreparedRequest.download,
+            PreparedDocumentsAction.share => DocumentsPreparedRequest.share,
+          },
+          localDate: localDate,
+        ),
       );
     } on ServerFailure<ServerError> catch (failure) {
       if (failure.statusCode != _notFound) rethrow;

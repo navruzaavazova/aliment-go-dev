@@ -1,5 +1,5 @@
 name: history
-description: "S10 «Вся история» (AG-0033) — журнал дела по дням: создание, разборы с уточнениями, версии плана, подачи и ответы пристава."
+description: "S10 «Вся история» (AG-0033, AG-0046) — журнал дела по дням: создание, версии плана, подачи и ответы пристава."
 version: 0.1.0
 publish_to: 'none'
 
@@ -13,7 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Каналы и ответы подач, период ответа S7.
+  # Каналы и ответы подач.
   alimony_core:
     path: ../alimony_core
 
@@ -29,7 +29,7 @@ dependencies:
   core_contracts:
     path: ../../packages/core_contracts
 
-  # Банк вопросов — тексты уточнений; каталог — названия документов ответов.
+  # Каталог — названия документов ответов.
   reference:
     path: ../reference
 

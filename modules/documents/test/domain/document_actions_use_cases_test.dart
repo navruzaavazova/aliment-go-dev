@@ -21,6 +21,8 @@ class _MockFileSaveService extends Mock implements FileSaveService {}
 
 class _MockShareFileService extends Mock implements ShareFileService {}
 
+class _MockReporter extends Mock implements PreparedDocumentsReporter {}
+
 void main() {
   const caseId = DocumentFixture.caseId;
   final file = DocumentBytes(
@@ -103,9 +105,24 @@ void main() {
   });
 
   group('SaveDocumentUseCase', () {
+    const templateId = 'pet_arrest_accounts_property';
     late _MockFileSaveService service;
+    late _MockReporter reporter;
+    late SaveDocumentUseCase useCase;
+    final params = SaveDocumentParams(
+      caseId: caseId,
+      templateId: templateId,
+      file: file,
+    );
 
-    setUp(() => service = _MockFileSaveService());
+    setUp(() {
+      service = _MockFileSaveService();
+      reporter = _MockReporter();
+      useCase = SaveDocumentUseCase(
+        fileSaveService: service,
+        reporter: reporter,
+      );
+    });
 
     When<Future<FileSaveResult>> whenSave() => when(
       () => service.save(
@@ -115,39 +132,66 @@ void main() {
       ),
     );
 
-    test('сохранено и отмена — как вернул диалог', () async {
-      final useCase = SaveDocumentUseCase(fileSaveService: service);
-
+    test('сохранено — как вернул диалог, событие download (AG-0046)', () async {
       whenSave().thenAnswer((_) async => FileSaveResult.saved);
+
       expect(
-        await useCase(file),
+        await useCase(params),
         const Result<AppFailure, FileSaveResult>.success(FileSaveResult.saved),
       );
+      verify(
+        () => reporter.report(
+          caseId: caseId,
+          templateIds: [templateId],
+          action: PreparedDocumentsAction.download,
+        ),
+      ).called(1);
+    });
 
+    test('отмена «Сохранить» — без события', () async {
       whenSave().thenAnswer((_) async => FileSaveResult.cancelled);
+
       expect(
-        await useCase(file),
+        await useCase(params),
         const Result<AppFailure, FileSaveResult>.success(
           FileSaveResult.cancelled,
         ),
       );
+      verifyZeroInteractions(reporter);
     });
 
-    test('сбой платформы — FileSaveFailure', () async {
+    test('сбой платформы — FileSaveFailure, без события', () async {
       whenSave().thenThrow(const FileSaveFailure());
 
       expect(
-        await SaveDocumentUseCase(fileSaveService: service)(file),
+        await useCase(params),
         const Result<AppFailure, FileSaveResult>.failure(FileSaveFailure()),
       );
+      verifyZeroInteractions(reporter);
     });
   });
 
   group('ShareDocumentUseCase', () {
+    const templateId = 'pet_arrest_accounts_property';
     const origin = Rect.fromLTWH(16, 700, 150, 54);
     late _MockShareFileService service;
+    late _MockReporter reporter;
+    late ShareDocumentUseCase useCase;
+    final params = ShareDocumentParams(
+      caseId: caseId,
+      templateId: templateId,
+      file: file,
+      origin: origin,
+    );
 
-    setUp(() => service = _MockShareFileService());
+    setUp(() {
+      service = _MockShareFileService();
+      reporter = _MockReporter();
+      useCase = ShareDocumentUseCase(
+        shareFileService: service,
+        reporter: reporter,
+      );
+    });
 
     When<Future<void>> whenShare() => when(
       () => service.share(
@@ -157,12 +201,10 @@ void main() {
       ),
     );
 
-    test('байты, имя и якорь — в сервис', () async {
+    test('байты, имя и якорь — в сервис, событие share (AG-0046)', () async {
       whenShare().thenAnswer((_) async {});
 
-      await ShareDocumentUseCase(shareFileService: service)(
-        ShareDocumentParams(file: file, origin: origin),
-      );
+      await useCase(params);
 
       verify(
         () => service.share(
@@ -171,17 +213,23 @@ void main() {
           origin: origin,
         ),
       ).called(1);
+      verify(
+        () => reporter.report(
+          caseId: caseId,
+          templateIds: [templateId],
+          action: PreparedDocumentsAction.share,
+        ),
+      ).called(1);
     });
 
-    test('сбой — ShareFailure', () async {
+    test('сбой — ShareFailure, без события', () async {
       whenShare().thenThrow(const ShareFailure());
 
       expect(
-        await ShareDocumentUseCase(shareFileService: service)(
-          ShareDocumentParams(file: file, origin: origin),
-        ),
+        await useCase(params),
         const Result<AppFailure, void>.failure(ShareFailure()),
       );
+      verifyZeroInteractions(reporter);
     });
   });
 }

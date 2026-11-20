@@ -6,12 +6,11 @@ sealed class PlanTarget extends Equatable {
   const factory PlanTarget({required String caseId, required String turnId}) =
       PlanTurnTarget;
 
-  /// [currentVersion] и [currentTurnId] — текущая версия плана для баннера
+  /// [currentTurnId] — ход текущей версии плана для плашки с «Открыть»
   /// и «К текущему плану»; `null` — её нет в журнале S10.
   const factory PlanTarget.version({
     required String caseId,
     required int version,
-    int? currentVersion,
     String? currentTurnId,
   }) = PlanVersionTarget;
 
@@ -36,14 +35,12 @@ final class PlanVersionTarget extends PlanTarget {
   const PlanVersionTarget({
     required super.caseId,
     required this.version,
-    this.currentVersion,
     this.currentTurnId,
   }) : super._();
 
   final int version;
-  final int? currentVersion;
   final String? currentTurnId;
 
   @override
-  List<Object?> get props => [caseId, version, currentVersion, currentTurnId];
+  List<Object?> get props => [caseId, version, currentTurnId];
 }

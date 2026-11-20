@@ -12,6 +12,7 @@ extension CaseEventMapper on CaseEventResponse {
   static const _planVersion = 'plan_version';
   static const _submission = 'submission';
   static const _response = 'response';
+  static const _documentPrepared = 'document_prepared';
 
   CaseHistoryItem? toEntity() => switch (kind) {
     _caseCreated => HistoryCaseCreated(id: id, at: at),
@@ -19,6 +20,7 @@ extension CaseEventMapper on CaseEventResponse {
     _planVersion => _planVersionEvent(),
     _submission => _submissionEvent(),
     _response => _responseEvent(),
+    _documentPrepared => _documentPreparedEvent(),
     _ => null,
   };
 
@@ -65,7 +67,7 @@ extension CaseEventMapper on CaseEventResponse {
       id: id,
       at: at,
       count: submission.count,
-      channel: submission.channel,
+      channels: Set.unmodifiable({submission.channel}),
     );
   }
 
@@ -80,6 +82,18 @@ extension CaseEventMapper on CaseEventResponse {
       templateId: response.templateId,
       response: response.response,
       appealDueAt: response.appealDueAt,
+    );
+  }
+
+  /// Без блока или с пустым списком — пропуск, как событие не по схеме.
+  HistoryDocumentsPrepared? _documentPreparedEvent() {
+    final templateIds = documentPrepared?.templateIds;
+    if (templateIds == null || templateIds.isEmpty) return null;
+
+    return HistoryDocumentsPrepared(
+      id: id,
+      at: at,
+      templateIds: List.unmodifiable(templateIds),
     );
   }
 }

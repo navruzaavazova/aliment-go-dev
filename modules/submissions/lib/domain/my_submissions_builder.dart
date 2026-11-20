@@ -63,22 +63,19 @@ abstract final class MySubmissionsBuilder {
   static ExitStep? _exitStep(Plan? plan, String templateId) {
     if (plan == null) return null;
 
-    for (final step in plan.steps) {
-      if (step.documents.contains(templateId)) {
-        return ExitStep(
-          planCreatedAt: plan.createdAt,
-          number: step.n,
-          title: step.title,
-          deadline: step.deadline,
-        );
-      }
+    final step = plan.stepWithDocument(templateId);
+    if (step != null) {
+      return ExitStep(
+        planCreatedAt: plan.createdAt,
+        number: step.n,
+        title: step.title,
+        deadline: step.deadline,
+      );
     }
 
-    final isPlanDocument = plan.documents.any(
-      (document) => document.templateId == templateId,
-    );
-
-    return isPlanDocument ? ExitStep(planCreatedAt: plan.createdAt) : null;
+    return plan.hasDocument(templateId)
+        ? ExitStep(planCreatedAt: plan.createdAt)
+        : null;
   }
 
   static int _activeOrder(SubmissionItem a, SubmissionItem b) {

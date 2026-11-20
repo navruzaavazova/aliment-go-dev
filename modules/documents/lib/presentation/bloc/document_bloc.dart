@@ -283,7 +283,15 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
   ) => _withFile(
     DocumentFileAction.download,
     emit,
-    (bytes) async => _failureOf(await _saveDocument(bytes)),
+    (bytes) async => _failureOf(
+      await _saveDocument(
+        SaveDocumentParams(
+          caseId: state.target.caseId,
+          templateId: state.target.templateId,
+          file: bytes,
+        ),
+      ),
+    ),
   );
 
   Future<void> _onShareTapped(
@@ -294,7 +302,12 @@ class DocumentBloc extends BaseBloc<DocumentEvent, DocumentState>
     emit,
     (bytes) async => _failureOf(
       await _shareDocument(
-        ShareDocumentParams(file: bytes, origin: event.origin),
+        ShareDocumentParams(
+          caseId: state.target.caseId,
+          templateId: state.target.templateId,
+          file: bytes,
+          origin: event.origin,
+        ),
       ),
     ),
   );

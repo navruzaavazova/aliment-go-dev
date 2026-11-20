@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+p{margin:0}
+button{all:unset;box-sizing:border-box;cursor:pointer}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#82858B;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 64px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px;text-wrap:pretty}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px}
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+/* экран */
+.screen{height:100%;box-sizing:border-box;padding:58px 0 0;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:8px var(--olz-screen-padding) 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding) 120px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+/* HistoryEventRow */
+.ev{display:flex;align-items:flex-start;gap:12px;padding:12px 14px}
+.ev + .ev{border-top:1px solid var(--olz-outline-variant)}
+.ic{font-size:18px;flex:none;width:18px;margin-top:1px}
+.dotc{flex:none;width:18px;display:flex;justify-content:center}
+.dot{flex:none;width:8px;height:8px;border-radius:4px;margin-top:6px;background:var(--olz-on-surface-disabled)}
+.dot-p{background:var(--olz-primary)}
+.dt{font:var(--olz-text-row-title);color:var(--olz-on-surface);text-wrap:pretty}
+.ds{margin-top:3px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+.chev{font-size:20px;color:var(--olz-on-surface-muted);flex:none}
+.note{margin:12px 12px 0;text-align:center;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+/* S8 архив */
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.doc{display:flex;align-items:center;gap:10px;min-height:44px}
+.doc + .doc{border-top:1px solid var(--olz-outline-variant)}
+.doc-t{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface)}
+/* таблицы */
+.tbl{max-width:1100px;border-radius:16px;overflow:hidden;background:var(--olz-background);border:1px solid var(--olz-outline-variant)}
+.tx{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 170px;gap:16px;padding:10px 16px;font:var(--olz-text-row);align-items:start}
+.tx + .tx{border-top:1px solid var(--olz-outline-variant)}
+.tx span:first-child{font:var(--olz-text-caption);color:var(--olz-on-surface-muted);padding-top:2px}
+.tx span:last-child{font:var(--olz-text-caption);color:var(--olz-on-surface-variant);padding-top:2px}
+.tx5{display:grid;grid-template-columns:150px 130px minmax(0,1.2fr) minmax(0,1fr) 170px;gap:14px;padding:10px 16px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant);align-items:start}
+.tx5 + .tx5{border-top:1px solid var(--olz-outline-variant)}
+.tx5 b{font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.th{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);background:var(--olz-container-low)}
+.th span{font:inherit !important;color:inherit !important}
+.was{color:var(--olz-on-surface-muted)}
+.list{max-width:860px;margin:0;padding:0 0 0 18px;font:var(--olz-text-row);color:var(--olz-on-surface-variant)}
+.list li + li{margin-top:6px}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0046 · S10: история хронологией</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Пакет для разработки. Клиент просит простую хронологию (замечания 09.11, К-5 от 16.11): «Дело создано», «Поданы документы (5 шт.)», «Получен отказ пристава», «Подготовлен документ «…»». Ходов разбора в ленте нет совсем — ни удачных, ни с таймаутом, ошибкой или отменой, вместе с раскрытием уточнений. Версия плана — «План составлен» или «План обновлён», тап открывает тот план. Новое событие — подготовленный документ: после «Скачать» или «Поделиться». Строки — прежний <b>HistoryEventRow</b>, новых компонентов нет. Бриф — AG-0041 v3, раздел Д-3.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>наш текст — на согласование; список — <a href="#copy">в конце</a></span>
+<span>Данные дел условные. Сегодня на кадрах — 19 ноября; сроки в днях рабочие (Q75)</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px;max-width:860px">Версия 1 · 19.11.2026. Основа — кадр <code>#d3</code> пакета AG-0041 v3. Что изменилось при переносе — README, «Перенос».</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#d3">Д-3 · S10</a> · <a href="#states">черновик, S8 в архиве, прочие состояния</a> · <a href="#events">события</a> · <a href="#copy">наш текст</a></p>
+
+<!-- ============================ Д-3 · S10 ============================ -->
+<section class="sec" id="d3">
+<h2 class="sec-h"><a class="oid" href="#d3">Д-3</a>S10 «История» — хронология</h2>
+<p class="sec-d">Лента по дням, новые сверху; внутри дня — по времени, новые сверху. Кликабельно всё, кроме «Дело создано». Пилюли «Текущая» нет: текущий план — верхнее событие «План составлен / обновлён», тап по нему открывает S8 как обычно, по остальным — S8 в архиве. Подачи одного дня — одной строкой по сумме каналов.</p>
+<div class="row">
+
+<div><p class="rowcap">ЛЕНТА НА ПРИМЕРЕ КЛИЕНТА</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.hist }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="padding-bottom:40px">
+<p class="caps" style="margin-top:0">8 НОЯБРЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="ev"><span class="msr ic" style="color:var(--olz-accent-text)" aria-hidden="true">description</span><div style="flex:1;min-width:0"><p class="dt">Подготовлен документ «Административный иск»</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+<div class="ev"><span class="dotc"><span class="dot dot-p"></span></span><div style="flex:1;min-width:0"><p class="dt dr">План обновлён</p><p class="ds">9 шагов · 11 документов</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+<p class="caps">6 НОЯБРЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="ev"><span class="msr ic" style="color:var(--olz-error)" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0"><p class="dt">Получен отказ пристава</p><p class="ds">Ходатайство о розыске имущества · жалобу — до 20 ноября</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+<p class="caps">23 ОКТЯБРЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="ev"><span class="msr ic" style="color:var(--olz-success)" aria-hidden="true">event_available</span><div style="flex:1;min-width:0"><p class="dt">Поданы документы (5 шт.)</p><p class="ds dr">Лично и почтой</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+<p class="caps">19 ОКТЯБРЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="ev"><span class="dotc"><span class="dot dot-p"></span></span><div style="flex:1;min-width:0"><p class="dt dr">План составлен</p><p class="ds">7 шагов · 9 документов</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+<div class="ev"><span class="dotc"><span class="dot"></span></span><div style="flex:1;min-width:0"><p class="dt">Дело создано</p><p class="ds">19 октября, 14:05</p></div></div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono">Подпись плана — шаги и документы версии (данные дают только счётчики, «что изменилось» — нет). Подпись ответа — название документа из каталога и срок жалобы, если он есть. «Подготовлен документ» — без подписи, тап → S9 этого документа</div></div>
+
+<div><p class="rowcap">ДЛИННЫЕ ЗНАЧЕНИЯ · ВСЕ ВИДЫ ОТВЕТОВ</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.histLong }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll" style="padding-bottom:40px">
+<p class="caps" style="margin-top:0">18 НОЯБРЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="ev"><span class="msr ic" style="color:var(--olz-accent-text)" aria-hidden="true">description</span><div style="flex:1;min-width:0"><p class="dt dr">Подготовлены документы (9 шт.)</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+<div class="ev"><span class="msr ic" style="color:var(--olz-accent-text)" aria-hidden="true">description</span><div style="flex:1;min-width:0"><p class="dt">Подготовлен документ «Заявление о перерасчёте задолженности по алиментам в связи с изменением прожиточного минимума в регионе»</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+<p class="caps">17 НОЯБРЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="ev"><span class="msr ic" style="color:var(--olz-on-surface-muted)" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0"><p class="dt dr">Пристав выполнил требование</p><p class="ds">Заявление о ходе исполнительного производства</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+<div class="ev"><span class="msr ic" style="color:var(--olz-on-surface-muted)" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0"><p class="dt dr">Получено уведомление от пристава</p><p class="ds">Ходатайство о выявлении имущества и доходов должника</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+<p class="caps">12 НОЯБРЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="ev"><span class="msr ic" style="color:var(--olz-error)" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0"><p class="dt dr">Получена отписка пристава</p><p class="ds">Жалоба начальнику ОСП на бездействие судебного пристава-исполнителя · жалобу — до 26 ноября</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+<div class="ev"><span class="msr ic" style="color:var(--olz-on-surface-muted)" aria-hidden="true">mark_email_unread</span><div style="flex:1;min-width:0"><p class="dt dr">Получена справка от пристава</p><p class="ds">Запрос справки о размере задолженности</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+<div class="ev"><span class="msr ic" style="color:var(--olz-success)" aria-hidden="true">event_available</span><div style="flex:1;min-width:0"><p class="dt dr">Подан 1 документ</p><p class="ds">Почтой</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+</div>
+</div>
+</x-import>
+<div class="mono">Заголовок и подпись — без обрезки, переносятся. «Подготовлены документы (N шт.)» — «Скачать все» одним событием (предложение, «Открыто» п. 2), тап → «Все документы» S3.D. Одна подача за день — «Подан 1 документ»: «(1 шт.)» читается плохо</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Состояния ============================ -->
+<section class="sec" id="states">
+<h2 class="sec-h"><a class="oid" href="#states">Состояния</a>Черновик, S8 в архиве, остальное — как было</h2>
+<p class="sec-d">Пустой ленты нет: «Дело создано» есть всегда. У черновика меняется подпись под лентой — ходов разбора в ленте больше нет. S8 в архиве открывается из «План составлен / обновлён»: в шапке и плашке вместо «версии» — дата, как клиент просила в истории. Остальные состояния S10 не меняются.</p>
+<div class="row">
+
+<div><p class="rowcap">ЧЕРНОВИК · ТОЛЬКО «ДЕЛО СОЗДАНО»</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.histDraft }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<p class="caps" style="margin-top:0">19 НОЯБРЯ</p>
+<div class="glass" style="overflow:hidden">
+<div class="ev"><span class="dotc"><span class="dot"></span></span><div style="flex:1;min-width:0"><p class="dt">Дело создано</p><p class="ds">19 ноября, 10:12</p></div></div>
+</div>
+<p class="note"><span class="dr">Когда опишете ситуацию, здесь появятся план, подачи и ответы пристава.</span></p>
+</div>
+</div>
+</x-import>
+<div class="mono">historyDraftNote — новый текст. Было: «…здесь появятся ходы разбора и версии плана.»</div></div>
+
+<div><p class="rowcap">S8 В АРХИВЕ · ИЗ «ПЛАН СОСТАВЛЕН»</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen" style="padding-bottom:0">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.archive }}" hint-size="100%,46px"></x-import></div>
+<div class="scroll">
+<div class="dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ bannerArchive }}" hint-size="100%,80px"></x-import></div>
+<div class="glass" style="padding:14px 15px">
+<p style="margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Пристав не совершает исполнительных действий. Начинаем с заявления о ходе производства и выявления имущества.</p>
+</div>
+<div class="glass" style="padding:12px 14px 14px">
+<div style="display:flex;align-items:flex-start;gap:12px"><span class="num">1</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Узнайте, что сделал пристав</p><p class="ds">2 документа · лично или почтой</p></div></div>
+<div style="border-top:1px solid var(--olz-outline-variant);margin-top:12px">
+<div class="doc"><span class="msr ic" style="color:var(--olz-on-surface-muted)" aria-hidden="true">description</span><span class="doc-t">Заявление о ходе исполнительного производства</span></div>
+<div class="doc"><span class="msr ic" style="color:var(--olz-on-surface-muted)" aria-hidden="true">description</span><span class="doc-t">Ходатайство о выявлении имущества и доходов должника</span></div>
+</div>
+</div>
+<div class="glass" style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px"><span class="num">2</span><div style="flex:1;min-width:0"><p style="margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)">Дождитесь ответа — 16 рабочих дней</p><p class="ds">Без документов</p></div></div>
+</div>
+<div class="sticky">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnToCurrent }}" hint-size="100%,50px"></x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">Меняются только шапка и плашка. Состав экрана — D72 / AG-0033 §3: без действий, документы без статусов и скачивания (Q70 Д-131). Текущей версии нет в журнале — плашка без второй фразы и без «Открыть»</div></div>
+
+</div>
+
+<p class="rowcap" style="margin-top:28px">БЕЗ ИЗМЕНЕНИЙ — РИСОВАТЬ НЕ НУЖНО</p>
+<ul class="list">
+<li>Загрузка — скелет строк, как сейчас в <code>modules/history</code>.</li>
+<li>«Нет связи» · «История откроется, когда интернет вернётся.» и «Не удалось загрузить историю» · «Попробуйте ещё раз через минуту.» — <code>historyOffline*</code>, <code>historyServer*</code>.</li>
+<li>«Дело не найдено» · «К списку дел» — <code>historyNotFound*</code>.</li>
+<li>Догрузка по курсору и «Не удалось загрузить ещё» — <code>historyMoreFailed</code>.</li>
+<li>Дело завершено (D70) — лента та же; нажатия ведут на экраны только для чтения: S8, «Мои подачи», S9.</li>
+</ul>
+</section>
+
+<!-- ============================ События ============================ -->
+<section class="sec" id="events">
+<h2 class="sec-h"><a class="oid" href="#events">События</a>Строка ленты по виду события</h2>
+<p class="sec-d">Все строки — <b>HistoryEventRow</b> из кита: <code>.icon</code> или <code>.dot</code>, тон, шеврон справа. Ходы <code>kind: turn</code> в ленту не попадают вовсе — со всеми исходами. Где фильтровать — на бэкенде или в клиенте, решает план (README, «Открыто»).</p>
+<div class="tbl">
+<div class="tx5 th"><span>kind</span><span>Вид</span><span>Заголовок</span><span>Подпись</span><span>Нажатие</span></div>
+<div class="tx5"><span><code>case_created</code></span><span>точка, disabled</span><span><b>Дело создано</b></span><span>«{дата}, {время}» (Д-129)</span><span>—</span></div>
+<div class="tx5"><span><code>turn</code></span><span>—</span><span>не показываем</span><span>—</span><span>—</span></div>
+<div class="tx5"><span><code>plan_version</code>, <code>version = 1</code></span><span>точка, primary</span><span><b>План составлен</b></span><span>«{N шагов} · {M документов}»</span><span>текущая — S8; иначе S8 в архиве</span></div>
+<div class="tx5"><span><code>plan_version</code>, <code>version &gt; 1</code></span><span>точка, primary</span><span><b>План обновлён</b></span><span>«{N шагов} · {M документов}»</span><span>текущая — S8; иначе S8 в архиве</span></div>
+<div class="tx5"><span><code>submission</code> за день</span><span><code>event_available</code>, success</span><span><b>Поданы документы (N шт.)</b>; при N = 1 — <b>Подан 1 документ</b></span><span>«Лично» · «Почтой» · «Лично и почтой»</span><span>«Мои подачи»</span></div>
+<div class="tx5"><span><code>response: refusal</code></span><span><code>mark_email_unread</code>, error</span><span><b>Получен отказ пристава</b></span><span>«{документ} · жалобу — до {дата}»; документа нет в каталоге — без него; срока нет — без него</span><span>«Мои подачи»</span></div>
+<div class="tx5"><span><code>formal_reply</code></span><span>то же, error</span><span><b>Получена отписка пристава</b></span><span>то же</span><span>«Мои подачи»</span></div>
+<div class="tx5"><span><code>certificate</code></span><span>то же, muted</span><span><b>Получена справка от пристава</b></span><span>то же</span><span>«Мои подачи»</span></div>
+<div class="tx5"><span><code>notice</code></span><span>то же, muted</span><span><b>Получено уведомление от пристава</b></span><span>то же</span><span>«Мои подачи»</span></div>
+<div class="tx5"><span><code>fulfilled</code></span><span>то же, muted</span><span><b>Пристав выполнил требование</b></span><span>то же</span><span>«Мои подачи»</span></div>
+<div class="tx5"><span>ответ неизвестного вида</span><span>то же, muted</span><span><b>Получен ответ пристава</b></span><span>то же</span><span>«Мои подачи»</span></div>
+<div class="tx5"><span><code>document_rendered</code> · новое</span><span><code>description</code>, accent</span><span><b>Подготовлен документ «{название}»</b></span><span>—</span><span>S9 документа; документа нет в плане — S9 «из каталога»</span></div>
+<div class="tx5"><span><code>document_rendered</code>, «Скачать все»</span><span><code>description</code>, accent</span><span><b>Подготовлены документы (N шт.)</b></span><span>—</span><span>«Все документы» S3.D</span></div>
+</div>
+<div class="mono" style="max-width:860px">Название документа — <code>CatalogItem.title</code> по <code>template_id</code>, в кавычках-ёлочках. Документа нет в каталоге — «Подготовлен документ» без названия. Повторное скачивание того же документа в тот же день новой строки не даёт (предложение, «Открыто» п. 3)</div>
+</section>
+
+<!-- ============================ Наш текст ============================ -->
+<section class="sec" id="copy">
+<h2 class="sec-h"><a class="oid" href="#copy">Наш текст</a>Подписи на согласование</h2>
+<p class="sec-d">Формулировки клиента: «Дело создано», «Поданы документы (N шт.)», «Получен отказ пристава», «Подготовлен документ «…»» (замечания 09.11, К-5). Остальное — наше, на кадрах обведено пунктиром. На согласование с клиентом.</p>
+<div class="tbl">
+<div class="tx th"><span>Место</span><span>Было (ARB)</span><span>Стало</span><span>Ключ</span></div>
+<div class="tx"><span>План, версия 1</span><span class="was">«План · версия 1» · пилюля «Текущая»</span><span>«План составлен», без пилюли</span><span>historyPlanTitle</span></div>
+<div class="tx"><span>План, версия N</span><span class="was">«План · версия N»</span><span>«План обновлён»</span><span>historyPlanTitle</span></div>
+<div class="tx"><span>Подачи за день</span><span class="was">«Подано N документов» · «Лично» / «Почтой»</span><span>«Поданы документы (N шт.)» — клиента; N = 1 — «Подан 1 документ»; подпись «Лично и почтой» — новая</span><span>historySubmission*</span></div>
+<div class="tx"><span>Ответ пристава</span><span class="was">«Ответ пристава: отказ / отписка / справка / уведомление / выполнено»</span><span>«Получен отказ пристава» — клиента; «Получена отписка пристава» · «Получена справка от пристава» · «Получено уведомление от пристава» · «Пристав выполнил требование» · «Получен ответ пристава»</span><span>historyResponse*</span></div>
+<div class="tx"><span>Документ, «Скачать все»</span><span class="was">—</span><span>«Подготовлены документы (N шт.)» — по образцу клиента</span><span>новый</span></div>
+<div class="tx"><span>Черновик</span><span class="was">«Когда опишете ситуацию, здесь появятся ходы разбора и версии плана.»</span><span>«Когда опишете ситуацию, здесь появятся план, подачи и ответы пристава.»</span><span>historyDraftNote</span></div>
+<div class="tx"><span>S8 в архиве, шапка</span><span class="was">«План · версия N» · «{дата} · архив»</span><span>«Прежний план» · «{дата} · архив»</span><span>planArchiveTitle</span></div>
+<div class="tx"><span>S8 в архиве, плашка</span><span class="was">«Это прежняя версия от {дата}. Сейчас действует версия {M}.» · без текущей — «Это прежняя версия от {дата}.»</span><span>«Это прежний план от {дата}. Сейчас действует обновлённый.» · без текущей — «Это прежний план от {дата}.»</span><span>planArchiveBanner*</span></div>
+</div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    return {
+      t: true, f: false, noop,
+      h: {
+        hist: back('История', 'Пристав бездействует · Иванов П. А.'),
+        histLong: back('История', 'Взыскание с бывшего супруга после переезда в другой регион · Константинопольская-Белозерская Е. В.'),
+        histDraft: back('История', 'Новое дело · Сидоров К. М.'),
+        archive: back('Прежний план', '19 октября · архив'),
+      },
+      bannerArchive: { icon: 'history', tone: 'info', text: 'Это прежний план от 19 октября. Сейчас действует обновлённый.', actionLabel: 'Открыть', onAction: noop },
+      btnToCurrent: { label: 'К текущему плану', variant: 'secondary', size: 'md50', onTap: noop },
+    };
+  }
+}
+</script>
+</body>
+</html>

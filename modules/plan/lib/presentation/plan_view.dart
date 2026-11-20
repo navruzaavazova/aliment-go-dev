@@ -29,9 +29,9 @@ import 'package:ui_kit/ui_kit.dart';
 /// Загрузка — скелет плана; ошибка — как S6-err (⏳ Q34). Системная «назад» —
 /// к делу, как «Назад» в шапке: на S6 и S7 закончившегося хода не возвращаются.
 ///
-/// S8 в архиве (D72, SPEC AG-0033 §3) — прежняя версия только для чтения:
-/// шапка «План · версия N» · «{дата} · архив», баннер с «Открыть», липкая
-/// «К текущему плану»; без «Ситуация изменилась», «Скачать все», «Это не
+/// S8 в архиве (D72, D79, SPEC AG-0046 §4) — прежний план только для чтения:
+/// шапка «Прежний план» · «{дата} · архив», плашка с «Открыть» (нет текущего
+/// плана в журнале — без «Открыть»), липкая «К текущему плану»; без «Ситуация изменилась», «Скачать все», «Это не
 /// так», отметки подачи и «Мои подачи»; документы без статусов. «Назад» —
 /// на S10.
 ///
@@ -546,8 +546,8 @@ class _PlanContent extends StatelessWidget {
   }
 }
 
-/// Шапка S8: «{алгоритм}» · «{дело} · план от {дата}»; прежняя версия —
-/// «План · версия N» · «{дата} · архив» (D72).
+/// Шапка S8: «{алгоритм}» · «{дело} · план от {дата}»; прежний план —
+/// «Прежний план» · «{дата} · архив» (D79).
 class _PlanHeader extends StatelessWidget {
   const _PlanHeader({required this.data, required this.onEvent});
 
@@ -569,7 +569,7 @@ class _PlanHeader extends StatelessWidget {
       // Незнакомый алгоритм — названия нет: заголовком встаёт дело.
       child: archive != null
           ? ScreenHeader(
-              title: locale.planArchiveTitle(archive.version),
+              title: locale.planArchiveTitle,
               subtitle: locale.planArchiveSubtitle(date),
               onLeadingTap: () => onEvent(const PlanBackTapped()),
             )
@@ -1295,9 +1295,9 @@ class _SubmissionsEntry extends StatelessWidget {
   }
 }
 
-/// Баннер S8 в архиве (SPEC AG-0033 §3, §4): «Это прежняя версия от {дата}.
-/// Сейчас действует версия M.» · «Открыть». Текущей нет в журнале — без
-/// номера и без «Открыть».
+/// Плашка S8 в архиве (SPEC AG-0046 §4, D79): «Это прежний план от {дата}.
+/// Сейчас действует обновлённый.» · «Открыть». Текущей нет в журнале —
+/// «Это прежний план от {дата}.» без «Открыть».
 class _ArchiveBanner extends StatelessWidget {
   const _ArchiveBanner({
     required this.archive,
@@ -1312,14 +1312,13 @@ class _ArchiveBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = context.locale;
-    final current = archive.currentVersion;
     final canOpen = archive.currentTurnId != null;
 
     return InfoBanner(
       icon: AlgIcons.history,
-      text: current == null
-          ? locale.planArchiveBannerNoCurrent(date)
-          : locale.planArchiveBanner(date, current),
+      text: canOpen
+          ? locale.planArchiveBanner(date)
+          : locale.planArchiveBannerNoCurrent(date),
       actionLabel: canOpen ? locale.planArchiveOpen : null,
       onAction: canOpen ? onOpen : null,
     );

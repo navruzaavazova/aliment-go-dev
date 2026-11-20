@@ -5506,13 +5506,13 @@ abstract class AppLocalizations {
   /// **'История'**
   String get historyTitle;
 
-  /// S10 (AG-0033): подпись под лентой, пока ходов разбора не было. SPEC AG-0033 §4.
+  /// S10 (AG-0033, AG-0046): подпись под лентой, пока ходов разбора не было. «Наш текст» — на согласование клиенту, ⏳ Q81. SPEC AG-0046 §3.
   ///
   /// In ru, this message translates to:
-  /// **'Когда опишете ситуацию, здесь появятся ходы разбора и версии плана.'**
+  /// **'Когда опишете ситуацию, здесь появятся план, подачи и ответы пристава.'**
   String get historyDraftNote;
 
-  /// S10 (AG-0033): дата и время события — подпись «Дело создано» и раскрытого хода: «14 сентября, 19:05».
+  /// S10 (AG-0033): дата и время события — подпись «Дело создано»: «14 сентября, 19:05».
   ///
   /// In ru, this message translates to:
   /// **'{date}, {time}'**
@@ -5524,113 +5524,17 @@ abstract class AppLocalizations {
   /// **'Дело создано'**
   String get historyCaseCreated;
 
-  /// S10 (AG-0033): ход — первый разбор дела. SPEC AG-0033 §2.
+  /// S10 (AG-0046, D79): первая версия плана (`version = 1`). «Наш текст» — на согласование клиенту, ⏳ Q81. SPEC AG-0046 §2, §5.
   ///
   /// In ru, this message translates to:
-  /// **'Ситуация описана'**
-  String get historyTurnFirst;
+  /// **'План составлен'**
+  String get historyPlanCreated;
 
-  /// S10 (AG-0033): ход — следующий разбор. SPEC AG-0033 §2.
+  /// S10 (AG-0046, D79): следующая версия плана (`version > 1`). «Наш текст» — на согласование клиенту, ⏳ Q81. SPEC AG-0046 §2, §5.
   ///
   /// In ru, this message translates to:
-  /// **'Ситуация изменилась'**
-  String get historyTurnChanged;
-
-  /// S10 (AG-0033): подпись хода — сколько вопросов S7 отвечено.
-  ///
-  /// In ru, this message translates to:
-  /// **'{count, plural, one{{count} уточнение} few{{count} уточнения} many{{count} уточнений} other{{count} уточнения}}'**
-  String historyTurnClarifications(int count);
-
-  /// S10 (AG-0033): подпись раскрытого хода — «18 сентября, 14:20 · ход 2».
-  ///
-  /// In ru, this message translates to:
-  /// **'{dateTime} · ход {index}'**
-  String historyTurnIndex(String dateTime, int index);
-
-  /// S10 (AG-0033): исход хода `processing` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130.
-  ///
-  /// In ru, this message translates to:
-  /// **'Идёт разбор'**
-  String get historyTurnProcessing;
-
-  /// S10 (AG-0033): исход хода `need_info` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130.
-  ///
-  /// In ru, this message translates to:
-  /// **'Ждёт ответов'**
-  String get historyTurnNeedInfo;
-
-  /// S10 (AG-0033): исход хода `stop` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130.
-  ///
-  /// In ru, this message translates to:
-  /// **'Нужен юрист'**
-  String get historyTurnStop;
-
-  /// S10 (AG-0033): исход хода `failed · timeout` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130.
-  ///
-  /// In ru, this message translates to:
-  /// **'Таймаут'**
-  String get historyTurnTimeout;
-
-  /// S10 (AG-0033): исход хода `failed` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130.
-  ///
-  /// In ru, this message translates to:
-  /// **'Ошибка'**
-  String get historyTurnFailed;
-
-  /// S10 (AG-0033): исход хода `cancelled` в подписи. Черновик — подписи исходов в кадрах `hist-*` ленты, ⏳ Д-130.
-  ///
-  /// In ru, this message translates to:
-  /// **'Отменён'**
-  String get historyTurnCancelled;
-
-  /// S10 (AG-0033): заголовок уточнений раскрытого хода — капс поднимает виджет. SPEC AG-0033 §2.
-  ///
-  /// In ru, this message translates to:
-  /// **'Уточнения · {count}'**
-  String historyClarificationsTitle(int count);
-
-  /// S10 (AG-0033): ответ «Не знаю» в уточнениях.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не знаю'**
-  String get historyAnswerUnknown;
-
-  /// S10 (AG-0033): ответ `fields` (работодатель) — значение с ПДн сервер не отдаёт (D66). Черновик, ⏳ Д-127.
-  ///
-  /// In ru, this message translates to:
-  /// **'Указано'**
-  String get historyAnswerWithheld;
-
-  /// S10 (AG-0033): ответ формы, которой клиент не показывает (число, дата, период). Черновик, ⏳ Д-127.
-  ///
-  /// In ru, this message translates to:
-  /// **'—'**
-  String get historyAnswerUnavailable;
-
-  /// S10 (AG-0033): ответ «Да» с периодом годами (D66). Черновик, ⏳ Д-127.
-  ///
-  /// In ru, this message translates to:
-  /// **'{label}, {from}–{to}'**
-  String historyAnswerPeriod(String label, int from, int to);
-
-  /// S10 (AG-0033): ответ «Да» с периодом «по сегодня» (D67). Черновик, ⏳ Д-127.
-  ///
-  /// In ru, this message translates to:
-  /// **'{label}, с {from} по сегодня'**
-  String historyAnswerPeriodOpen(String label, int from);
-
-  /// S10 (AG-0033): строка под уточнениями, если ответ «Не знаю» и разбор дал план. SPEC AG-0033 §2.
-  ///
-  /// In ru, this message translates to:
-  /// **'«Не знаю» стало допущением в версии {version}.'**
-  String historyAssumptionNote(int version);
-
-  /// S10 (AG-0033): событие версии плана. SPEC AG-0033 §2.
-  ///
-  /// In ru, this message translates to:
-  /// **'План · версия {version}'**
-  String historyPlanTitle(int version);
+  /// **'План обновлён'**
+  String get historyPlanUpdated;
 
   /// S10 (AG-0033): подпись версии плана — число шагов.
   ///
@@ -5650,40 +5554,40 @@ abstract class AppLocalizations {
   /// **'{steps} · {documents}'**
   String historyPlanMetrics(String steps, String documents);
 
-  /// S10 (AG-0033): пилюля текущей версии плана — капс поднимает пилюля. SPEC AG-0033 §2.
+  /// S10 (AG-0033, AG-0046): подачи дня одной строкой — сумма по каналам. «Поданы документы (N шт.)» — текст клиента; «Подан 1 документ» — «наш текст», ⏳ Q81. SPEC AG-0046 §2, §5.
   ///
   /// In ru, this message translates to:
-  /// **'Текущая'**
-  String get historyPlanCurrent;
-
-  /// S10 (AG-0033): событие подачи. SPEC AG-0033 §2.
-  ///
-  /// In ru, this message translates to:
-  /// **'{count, plural, one{Подан {count} документ} few{Подано {count} документа} many{Подано {count} документов} other{Подано {count} документа}}'**
+  /// **'{count, plural, =1{Подан 1 документ} other{Поданы документы ({count} шт.)}}'**
   String historySubmissionTitle(int count);
 
-  /// S10 (AG-0033): канал подачи в подписи события.
+  /// S10 (AG-0033, AG-0046): подпись подач дня — только лично.
   ///
   /// In ru, this message translates to:
   /// **'Лично'**
   String get historySubmissionInPerson;
 
-  /// S10 (AG-0033): канал подачи в подписи события.
+  /// S10 (AG-0033, AG-0046): подпись подач дня — только почтой.
   ///
   /// In ru, this message translates to:
   /// **'Почтой'**
   String get historySubmissionPost;
 
-  /// S10 (AG-0033): событие ответа пристава по виду ответа. SPEC AG-0033 §2.
+  /// S10 (AG-0046, D79): подпись подач дня, если были оба канала. «Наш текст» — на согласование клиенту, ⏳ Q81. SPEC AG-0046 §2.
   ///
   /// In ru, this message translates to:
-  /// **'Ответ пристава: {kind, select, refusal{отказ} formal_reply{отписка} certificate{справка} notice{уведомление} fulfilled{выполнено} other{ответ}}'**
+  /// **'Лично и почтой'**
+  String get historySubmissionBoth;
+
+  /// S10 (AG-0033, AG-0046): событие ответа пристава по виду ответа. «Получен отказ пристава» — текст клиента, остальные — «наш текст», ⏳ Q81. SPEC AG-0046 §2, §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'{kind, select, refusal{Получен отказ пристава} formal_reply{Получена отписка пристава} certificate{Получена справка от пристава} notice{Получено уведомление от пристава} fulfilled{Пристав выполнил требование} other{Получен ответ пристава}}'**
   String historyResponseTitle(String kind);
 
-  /// S10 (AG-0033): событие ответа незнакомого вида.
+  /// S10 (AG-0033, AG-0046): событие ответа незнакомого вида. «Наш текст», ⏳ Q81. SPEC AG-0046 §5.
   ///
   /// In ru, this message translates to:
-  /// **'Ответ пристава'**
+  /// **'Получен ответ пристава'**
   String get historyResponseUnknown;
 
   /// S10 (AG-0033): срок жалобы в подписи ответа пристава — «жалобу — до 16 октября».
@@ -5691,6 +5595,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'жалобу — до {date}'**
   String historyResponseAppeal(String date);
+
+  /// S10 (AG-0046, D80): документ скачан или им поделились (`document_prepared`, один `template_id`); {title} — `CatalogItem.title`. Текст клиента (К-5). SPEC AG-0046 §2, §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовлен документ «{title}»'**
+  String historyDocumentPrepared(String title);
+
+  /// S10 (AG-0046, D80): то же, документа нет в каталоге — без названия. SPEC AG-0046 §2, §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовлен документ'**
+  String get historyDocumentPreparedUntitled;
+
+  /// S10 (AG-0046, D80): «Скачать все» на S8 — набор из N > 1 документов одной строкой. «Наш текст», ⏳ Q81. SPEC AG-0046 §2, §5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовлены документы ({count} шт.)'**
+  String historyDocumentsPrepared(int count);
 
   /// S10 (AG-0033): нет сети на первой странице. Черновик — как у S3, ⏳ Д-128.
   ///
@@ -5740,11 +5662,11 @@ abstract class AppLocalizations {
   /// **'Не удалось загрузить ещё'**
   String get historyMoreFailed;
 
-  /// S8 в архиве (AG-0033, D72): заголовок шапки. SPEC AG-0033 §3.
+  /// S8 в архиве (AG-0033, AG-0046, D79): заголовок шапки, без номера версии. «Наш текст», ⏳ Q81. SPEC AG-0046 §4.
   ///
   /// In ru, this message translates to:
-  /// **'План · версия {version}'**
-  String planArchiveTitle(int version);
+  /// **'Прежний план'**
+  String get planArchiveTitle;
 
   /// S8 в архиве (AG-0033, D72): подзаголовок шапки — дата версии. SPEC AG-0033 §3.
   ///
@@ -5752,16 +5674,16 @@ abstract class AppLocalizations {
   /// **'{date} · архив'**
   String planArchiveSubtitle(String date);
 
-  /// S8 в архиве (AG-0033, D72): баннер `info` `history`. SPEC AG-0033 §4.
+  /// S8 в архиве (AG-0033, AG-0046, D79): плашка `info` `history`, текущая версия есть в журнале — с «Открыть». «Наш текст», ⏳ Q81. SPEC AG-0046 §4.
   ///
   /// In ru, this message translates to:
-  /// **'Это прежняя версия от {date}. Сейчас действует версия {current}.'**
-  String planArchiveBanner(String date, int current);
+  /// **'Это прежний план от {date}. Сейчас действует обновлённый.'**
+  String planArchiveBanner(String date);
 
-  /// S8 в архиве (AG-0033, D72): баннер, когда текущей версии нет в журнале S10. Черновик — в SPEC нет, ⏳ Д-128.
+  /// S8 в архиве (AG-0033, AG-0046, D79): плашка, когда текущей версии нет в журнале S10 — без «Открыть». «Наш текст», ⏳ Q81. SPEC AG-0046 §4.
   ///
   /// In ru, this message translates to:
-  /// **'Это прежняя версия от {date}.'**
+  /// **'Это прежний план от {date}.'**
   String planArchiveBannerNoCurrent(String date);
 
   /// S8 в архиве (AG-0033, D72): действие баннера — текущая S8. SPEC AG-0033 §3.
