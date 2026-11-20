@@ -12,13 +12,18 @@ import 'package:plan/domain/entities/plan_outcome.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/plan_grouping.dart';
+import 'package:plan/domain/usecases/check_guide_use_case.dart';
 import 'package:plan/domain/usecases/download_document_use_case.dart';
+import 'package:plan/domain/usecases/download_guide_use_case.dart';
 import 'package:plan/domain/usecases/download_plan_documents_use_case.dart';
 import 'package:plan/domain/usecases/load_plan_use_case.dart';
+import 'package:plan/domain/usecases/open_guide_use_case.dart';
 import 'package:plan/presentation/bloc/plan_bloc.dart';
 
 import '../support/download_fixture.dart';
 import '../support/plan_fixture.dart';
+import '../support/plan_harness.dart'
+    show FakeFileOpenService, FakeGuideRepository;
 
 class _MockLoadPlan extends Mock implements LoadPlanUseCase {}
 
@@ -38,6 +43,8 @@ void main() {
   late _MockDownloadAll downloadAll;
   late _MockDownloadOne downloadOne;
   late _MockLogger logger;
+  late FakeGuideRepository guides;
+  late FakeFileOpenService fileOpen;
 
   const target = PlanTarget(
     caseId: PlanFixture.caseId,
@@ -67,6 +74,8 @@ void main() {
     downloadAll = _MockDownloadAll();
     downloadOne = _MockDownloadOne();
     logger = _MockLogger();
+    guides = FakeGuideRepository();
+    fileOpen = FakeFileOpenService();
   });
 
   PlanBloc build() => PlanBloc(
@@ -74,6 +83,9 @@ void main() {
     loadPlan: loadPlan,
     downloadPlanDocuments: downloadAll,
     downloadDocument: downloadOne,
+    checkGuide: CheckGuideUseCase(repository: guides),
+    downloadGuide: DownloadGuideUseCase(repository: guides),
+    openGuide: OpenGuideUseCase(fileOpenService: fileOpen),
     logger: logger,
   );
 
@@ -599,6 +611,9 @@ void main() {
         loadPlan: loadPlan,
         downloadPlanDocuments: downloadAll,
         downloadDocument: downloadOne,
+        checkGuide: CheckGuideUseCase(repository: guides),
+        downloadGuide: DownloadGuideUseCase(repository: guides),
+        openGuide: OpenGuideUseCase(fileOpenService: fileOpen),
         logger: logger,
       );
       final commands = bloc.uiCommandsStream.toList();
@@ -631,6 +646,9 @@ void main() {
         loadPlan: loadPlan,
         downloadPlanDocuments: downloadAll,
         downloadDocument: downloadOne,
+        checkGuide: CheckGuideUseCase(repository: guides),
+        downloadGuide: DownloadGuideUseCase(repository: guides),
+        openGuide: OpenGuideUseCase(fileOpenService: fileOpen),
         logger: logger,
       ),
       act: (bloc) => bloc.add(const PlanRequested()),

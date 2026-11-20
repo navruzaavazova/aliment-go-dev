@@ -11,6 +11,14 @@ final class PlanOpenSubmissionsCommand extends PlanCommand {
   final String caseTitle;
 }
 
+/// «Сначала подать жалобы» (D83): экран прокручивает к основному шагу
+/// [planNumber].
+final class PlanScrollToStepCommand extends PlanCommand {
+  const PlanScrollToStepCommand(this.planNumber);
+
+  final int planNumber;
+}
+
 /// К делу S3: «Назад», ход без плана и стопа, `404`.
 final class PlanOpenCaseCommand extends PlanCommand {
   const PlanOpenCaseCommand();

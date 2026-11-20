@@ -48,6 +48,12 @@ import 'package:ui_kit/ui_kit.dart';
 /// «Обратиться к юристу» — в плашке юриста и на S8-stop — один шит
 /// с Telegram и Max клиента; не открылось — тост, шит открыт. Справка
 /// работает и в режиме только чтения (§9).
+///
+/// «Административный иск» (D83, SPEC AG-0047 §4, §6): предупреждение блока
+/// `AlertCard` neutral первым в разделе, «Сначала подать жалобы» —
+/// прокрутка к основному шагу с жалобой (только чтение — без кнопки);
+/// срок прошёл — пилюля «Срок подачи прошёл» и ходатайство с подписью;
+/// PDF шага — `GuideFileRow` в четырёх состояниях.
 class PlanView extends StatefulWidget {
   const PlanView({
     required this.router,
@@ -79,6 +85,9 @@ class _PlanViewState extends State<PlanView>
   /// прокручивают к шапке раздела (AG-0044).
   final Map<String, GlobalKey> _sectionKeys = {};
 
+  /// Основные шаги по исходному `n` — «Сначала подать жалобы» (D83).
+  final Map<int, GlobalKey> _stepKeys = {};
+
   /// Мессенджер юриста открывается: повторное нажатие, пока `launchUrl`
   /// не вернулся, не открывает чат второй раз (ревью AG-0047).
   bool _isOpeningLawyer = false;
@@ -86,18 +95,21 @@ class _PlanViewState extends State<PlanView>
   GlobalKey _sectionKey(String blockId) =>
       _sectionKeys.putIfAbsent(blockId, GlobalKey.new);
 
+  GlobalKey _stepKey(int planNumber) =>
+      _stepKeys.putIfAbsent(planNumber, GlobalKey.new);
+
   /// Раздел мог только что раскрыться — его место известно в следующем
   /// кадре. Шапка встаёт к верху области прокрутки, под шапку экрана.
   /// Раздел уже был раскрыт — блок не эмитит и кадр никто не просит:
   /// запрашиваем сами, иначе прокрутка ждёт следующего касания (ревью).
-  void _scrollToSection(String blockId) => WidgetsBinding.instance
+  void _scrollTo(GlobalKey? Function() key) => WidgetsBinding.instance
     ..addPostFrameCallback((_) {
-      final section = _sectionKeys[blockId]?.currentContext;
-      if (!mounted || section == null || !section.mounted) return;
+      final target = key()?.currentContext;
+      if (!mounted || target == null || !target.mounted) return;
 
       unawaited(
         Scrollable.ensureVisible(
-          section,
+          target,
           duration: _scrollDuration,
           curve: Curves.easeOut,
         ),
@@ -139,7 +151,9 @@ class _PlanViewState extends State<PlanView>
       case PlanUpdateBlockCommand(:final blockId, :final replyKey):
         router.updateBlock(context, blockId: blockId, replyKey: replyKey);
       case PlanScrollToBlockCommand(:final blockId):
-        _scrollToSection(blockId);
+        _scrollTo(() => _sectionKeys[blockId]);
+      case PlanScrollToStepCommand(:final planNumber):
+        _scrollTo(() => _stepKeys[planNumber]);
       case final PlanShowIncompleteSheetCommand sheet:
         unawaited(_showIncompleteSheet(context, sheet));
       case final PlanDownloadToastCommand toast:
@@ -439,7 +453,9 @@ class _PlanViewState extends State<PlanView>
                   hasReady: state.bundle?.hasReady ?? false,
                   actionsKey: _actionsKey,
                   sectionKey: _sectionKey,
+                  stepKey: _stepKey,
                   isSectionExpanded: state.isSectionExpanded,
+                  guideOf: state.guideOf,
                   onOpenLink: (link) => unawaited(widget.links.open(link)),
                   onOpenHowTo: (howTo) => unawaited(_showHowTo(context, howTo)),
                   onEvent: add,
@@ -518,7 +534,9 @@ class _PlanContent extends StatelessWidget {
     required this.hasReady,
     required this.actionsKey,
     required this.sectionKey,
+    required this.stepKey,
     required this.isSectionExpanded,
+    required this.guideOf,
     required this.onOpenLink,
     required this.onOpenHowTo,
     required this.onEvent,
@@ -536,8 +554,14 @@ class _PlanContent extends StatelessWidget {
   /// Ключ раздела блока — прокрутка к нему.
   final GlobalKey Function(String blockId) sectionKey;
 
+  /// Ключ основного шага по исходному `n` — «Сначала подать жалобы».
+  final GlobalKey Function(int planNumber) stepKey;
+
   /// Раскрыт ли раздел: выбор пользователя или правило по умолчанию.
   final bool Function(PlanBlockSection section) isSectionExpanded;
+
+  /// Состояние PDF-инструкции шага по `guideId` (D83).
+  final PlanGuideStatus Function(String guideId) guideOf;
   final ValueChanged<StepLink> onOpenLink;
   final ValueChanged<PlanHowToItem> onOpenHowTo;
   final ValueChanged<PlanEvent> onEvent;
@@ -554,19 +578,26 @@ class _PlanContent extends StatelessWidget {
     // и у прежней версии (D72) его нет.
     final isReadOnly = data.isArchived || archive != null;
     // Группа шагов — основные или раздел: подсказки о подаче над шагом.
-    List<Widget> stepWidgets(List<PlanStepItem> steps) => <Widget>[
-      for (final step in steps) ...<Widget>[
-        for (final hint in step.submitHints) _SubmitHint(hint),
-        _Step(
-          step: step,
-          isReadOnly: isReadOnly,
-          download: download,
-          onOpenLink: onOpenLink,
-          onOpenHowTo: onOpenHowTo,
-          onEvent: onEvent,
-        ),
-      ],
-    ];
+    List<Widget> stepWidgets(List<PlanStepItem> steps, {bool isMain = false}) =>
+        <Widget>[
+          for (final step in steps) ...<Widget>[
+            for (final hint in step.submitHints) _SubmitHint(hint),
+            _Step(
+              // Основной шаг — цель «Сначала подать жалобы» (D83).
+              key: isMain ? stepKey(step.planNumber) : null,
+              step: step,
+              isReadOnly: isReadOnly,
+              download: download,
+              guide: switch (step.guideId) {
+                final guideId? => guideOf(guideId),
+                null => null,
+              },
+              onOpenLink: onOpenLink,
+              onOpenHowTo: onOpenHowTo,
+              onEvent: onEvent,
+            ),
+          ],
+        ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -628,7 +659,7 @@ class _PlanContent extends StatelessWidget {
                     title: locale.planStepsCaps,
                     count: data.mainSteps.length,
                   ),
-                  ...stepWidgets(data.mainSteps),
+                  ...stepWidgets(data.mainSteps, isMain: true),
                 ],
                 // Спецблоки — под основными шагами, перед разделами (AG-0044).
                 if (data.blocks.isNotEmpty)
@@ -664,7 +695,11 @@ class _PlanContent extends StatelessWidget {
                     isExpanded: isSectionExpanded(section),
                     onToggle: () =>
                         onEvent(PlanBlockSectionToggled(section.blockId)),
-                    children: stepWidgets(section.steps),
+                    children: <Widget>[
+                      for (final warning in section.warnings)
+                        _BlockWarning(warning: warning, onEvent: onEvent),
+                      ...stepWidgets(section.steps),
+                    ],
                   ),
                 if (data.submissionsEntry case final entry?)
                   _SubmissionsEntry(
@@ -909,9 +944,11 @@ class _Step extends StatelessWidget {
     required this.step,
     required this.isReadOnly,
     required this.download,
+    required this.guide,
     required this.onOpenLink,
     required this.onOpenHowTo,
     required this.onEvent,
+    super.key,
   });
 
   final PlanStepItem step;
@@ -919,6 +956,9 @@ class _Step extends StatelessWidget {
   /// Завершённое дело или прежняя версия — без «Пришёл ответ».
   final bool isReadOnly;
   final PlanDownloadTarget? download;
+
+  /// PDF шага (D83); `null` — у шага его нет.
+  final PlanGuideStatus? guide;
   final ValueChanged<StepLink> onOpenLink;
   final ValueChanged<PlanHowToItem> onOpenHowTo;
   final ValueChanged<PlanEvent> onEvent;
@@ -953,6 +993,11 @@ class _Step extends StatelessWidget {
         ),
         (PlanDeadlineBadge.submit, final date?) => SubmitBadge(
           label: locale.planSubmitBadge(date),
+        ),
+        // Срок прошёл, в шаге — ходатайство (D83, SPEC AG-0047 §6).
+        (PlanDeadlineBadge.overdue, _) => StatusPill(
+          label: locale.planDeadlineOverdue,
+          tone: AlgStatusTone.deadEnd,
         ),
         _ => null,
       },
@@ -1003,6 +1048,13 @@ class _Step extends StatelessWidget {
       howTo: howTo == null
           ? null
           : HowToRow(label: howTo.title, onTap: () => onOpenHowTo(howTo)),
+      guide: switch ((step.guideId, guide)) {
+        (final guideId?, final status?) => _Guide(
+          status: status,
+          onTap: () => onEvent(PlanGuideTapped(guideId)),
+        ),
+        _ => null,
+      },
       notes: <Widget>[
         for (final note in step.notes) _Note(note: note, onEvent: onEvent),
       ],
@@ -1159,6 +1211,92 @@ String _sectionCaption(BuildContext context, PlanBlockSection section) {
   };
 }
 
+/// Предупреждение блока первым в разделе (D83, SPEC AG-0047 §6): заголовок
+/// и текст клиента из банка — `AlertCard` neutral; «Сначала подать жалобы»,
+/// если есть шаг с жалобой и экран не только для чтения. Кода нет в банке —
+/// текст модели нейтральной плашкой без заголовка.
+class _BlockWarning extends StatelessWidget {
+  const _BlockWarning({required this.warning, required this.onEvent});
+
+  final PlanBlockWarning warning;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = warning.title;
+    final step = warning.complaintStep;
+    if (title == null) {
+      return InfoBanner(icon: AlgIcons.info, text: warning.text);
+    }
+
+    return AlertCard(
+      icon: AlgIcons.warning,
+      tone: AlertTone.neutral,
+      title: title,
+      text: warning.text,
+      primaryLabel: step == null
+          ? null
+          : context.locale.planPretrialFirstComplaints,
+      onPrimary: step == null
+          ? null
+          : () => onEvent(PlanFirstComplaintsTapped(step)),
+    );
+  }
+}
+
+/// PDF-инструкция шага (SPEC AG-0047 §4): тексты под этап, размер — после
+/// скачивания; до него — «PDF · для вас, в суд не подаётся».
+class _Guide extends StatelessWidget {
+  const _Guide({required this.status, required this.onTap});
+
+  final PlanGuideStatus status;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+    final file = status.file;
+    final size = file == null
+        ? null
+        : AppFileSize.format(
+            file.sizeBytes,
+            locale,
+            Localizations.localeOf(context),
+          );
+
+    return switch ((status.phase, size)) {
+      (PlanGuidePhase.downloading, _) => GuideFileRow(
+        title: locale.planGuideTitle,
+        subtitle: locale.planGuideDownloading,
+        state: GuideFileState.downloading,
+        onTap: null,
+      ),
+      (PlanGuidePhase.downloaded, final size?) => GuideFileRow(
+        title: locale.planGuideTitleDownloaded,
+        subtitle: locale.planGuideDownloaded(size),
+        state: GuideFileState.downloaded,
+        actionLabel: locale.planGuideOpen,
+        onTap: onTap,
+      ),
+      (PlanGuidePhase.failed, _) => GuideFileRow(
+        title: locale.planGuideTitle,
+        subtitle: locale.planGuideFailed,
+        state: GuideFileState.failed,
+        actionLabel: locale.commonRetry,
+        onTap: onTap,
+      ),
+      _ => GuideFileRow(
+        title: locale.planGuideTitle,
+        subtitle: size == null
+            ? locale.planGuideCaptionNoSize
+            : locale.planGuideCaption(size),
+        state: GuideFileState.idle,
+        onTap: onTap,
+      ),
+    };
+  }
+}
+
 /// Подсказка о способе подачи над шагом (SPEC AG-0044 §3): ОСП — прежний
 /// текст (D73), суд — К-3. Вне шага, tone `info`.
 class _SubmitHint extends StatelessWidget {
@@ -1199,12 +1337,17 @@ class _Document extends StatelessWidget {
   Widget build(BuildContext context) {
     final templateId = document.templateId;
     final muted = context.alg.onSurfaceMuted;
+    // Ходатайство на прошедший срок — с пояснением под названием (D83).
+    final caption = document.isOverdueOnly
+        ? context.locale.planOverdueDocumentCaption
+        : null;
     void open() => onEvent(PlanDocumentTapped(templateId));
 
     return switch (document.status) {
       // Идёт любое скачивание — download неактивна; у этой строки — спиннер.
       PlanDocumentStatus.ready => DocRow.ready(
         title: document.title,
+        caption: caption,
         onTap: open,
         isDownloading: download == PlanDownloadDocument(templateId),
         onDownload: download == null
@@ -1215,12 +1358,14 @@ class _Document extends StatelessWidget {
       ),
       PlanDocumentStatus.missing => DocRow.missing(
         title: document.title,
+        caption: caption,
         statusLabel: context.locale.planDocMissing,
         onTap: open,
       ),
       // Подан — пилюля вместо скачивания; скачать — с S9 (AG-0022).
       PlanDocumentStatus.submitted => DocRow.submitted(
         title: document.title,
+        caption: caption,
         statusLabel: context.locale.planDocSubmitted,
         onTap: open,
       ),
@@ -1228,6 +1373,7 @@ class _Document extends StatelessWidget {
       PlanDocumentStatus.noTemplate => DocRow(
         icon: AlgIcons.description,
         title: document.title,
+        caption: caption,
         iconColor: muted,
         onTap: open,
       ),
@@ -1235,6 +1381,7 @@ class _Document extends StatelessWidget {
       PlanDocumentStatus.archived => DocRow(
         icon: AlgIcons.description,
         title: document.title,
+        caption: caption,
         iconColor: muted,
       ),
     };
