@@ -2195,7 +2195,9 @@ D73 (место и текст подсказки о подаче) и D74 (вид
   `BlockSection.children` (слота у раздела нет), пилюля — `StatusPill` `deadEnd` в слоте `badge`.
 - **Mockoon:** `GET /guides/admin_claim` — копия PDF клиента (`mockoon/files/admin_claim_guide.pdf`), прочие id —
   `404`; демо-дела `blk-admin-claim` (срок прошёл, ответ 23.10), `blk-admin-claim-ontime` (ответ 2 дня назад),
-  `blk-admin-claim-inaction` (бездействие, ход `mock-block-admin-claim-inaction`), все — «Только ОСП».
+  `blk-admin-claim-inaction` (бездействие, ход `mock-block-admin-claim-inaction`), все — «Только ОСП»;
+  `blk-admin-claim-complaints` (ход `mock-block-admin-claim-complaints`, «Не подавались», в срок) — жалоба основным
+  шагом 1: кнопка «Сначала подать жалобы» в демо (ревью части 2). Все четыре — и в списке по `MOCKOON_BLK_CASES`.
 Почему: предупреждение и срок — данные плана и дела, экран их не угадывает; текст клиента остаётся в банке, файл — на
 сервере, модель выбирает только id и вид отсчёта. Отвергнуто: ходатайство отдельным шагом-веткой — подаётся вместе
 с иском; PDF через «Поделиться» — `open_filex` собрался на Android и iOS.
