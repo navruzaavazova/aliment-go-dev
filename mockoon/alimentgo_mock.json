@@ -5781,7 +5781,7 @@
           "sendFileAsBody": false,
           "rules": [],
           "rulesOperator": "OR",
-          "disableTemplating": false,
+          "disableTemplating": true,
           "fallbackTo404": false,
           "default": true,
           "crudKey": "id",
