@@ -44,6 +44,9 @@ architecture: data / domain / presentation, BLoC, get_it, auto_route).
 
 ## Входные данные
 
+- `01b-design.md` и пакет дизайнера `.workflow/design/project/tasks/<TASK-ID>/` (`SPEC.md`, артборд),
+  если у задачи есть экраны: SPEC и артборд модуля копируются в `docs/design/<модуль>/` побайтно
+  (`docs/design/README.md`, «Пакеты модулей»).
 - `task.md`, `01-analysis.md`, `02-plan.md`. Если плана нет — предупреди:
   можно работать, но сначала согласуй с пользователем мини-план прямо в чате.
 - Если есть `04-review.md` с неотмеченными замечаниями или `05-testing.md`
