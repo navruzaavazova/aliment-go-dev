@@ -222,7 +222,7 @@ class _TypographyList extends StatelessWidget {
         ('emptyText', AlgTypography.emptyText, 'Проверьте интернет.'),
         ('secondary', AlgTypography.secondary, 'Анкета · шаг 2 из 5'),
         ('hint', AlgTypography.hint, 'Номер в формате 12345/26/77001-ИП'),
-        ('caption', AlgTypography.caption, '5 из 13 рабочих дней'),
+        ('caption', AlgTypography.caption, '5 из 16 рабочих дней'),
         ('caps', AlgTypography.caps, 'СЕЙЧАС · 2'),
         ('field', AlgTypography.field, '12345/26/77001-ИП'),
         ('fieldFilled', AlgTypography.fieldFilled, '12345/26/77001-ИП'),
