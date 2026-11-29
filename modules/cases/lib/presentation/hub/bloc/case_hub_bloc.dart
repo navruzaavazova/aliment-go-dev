@@ -68,8 +68,7 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
 
     switch (event) {
       case CaseHubFactsToggled():
-        if (data == null) return;
-        emit(state.copyWith(factsExpanded: !state.isFactsExpanded(data)));
+        _toggleFacts(data, emit);
       case CaseHubFactToggled(:final kind):
         final expanded = {...state.expanded};
         if (!expanded.remove(kind)) expanded.add(kind);
@@ -128,6 +127,14 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
         // Разбирают свои обработчики.
         break;
     }
+  }
+
+  /// «Факты дела» целиком (AG-0051): выбор записывается поверх правила по
+  /// умолчанию; дела ещё нет — нечего сворачивать.
+  void _toggleFacts(CaseHubData? data, Emitter<CaseHubState> emit) {
+    if (data == null) return;
+
+    emit(state.copyWith(factsExpanded: !state.isFactsExpanded(data)));
   }
 
   void _onActionChosen(CaseAction action, CaseHubData? data) {
