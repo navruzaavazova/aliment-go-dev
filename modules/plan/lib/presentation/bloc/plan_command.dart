@@ -192,8 +192,16 @@ final class PlanUpdateBlockCommand extends PlanCommand {
   final String replyKey;
 }
 
-/// «Раздел ниже» и «Перейти к блоку» блока в плане — прокрутить к шапке
-/// раздела [blockId]; раздел уже раскрыт состоянием (AG-0044).
+/// Шит «Что ещё можно сделать» (AG-0051, D85): строки [items] — не начатые,
+/// затем закрытые блоки. Выбранная строка возвращается [PlanBlockTapped].
+final class PlanShowBlocksCommand extends PlanCommand {
+  const PlanShowBlocksCommand(this.items);
+
+  final List<PlanBlockItem> items;
+}
+
+/// «Перейти к блоку» блока в плане — прокрутить к шапке раздела [blockId];
+/// раздел уже раскрыт состоянием (AG-0044).
 final class PlanScrollToBlockCommand extends PlanCommand {
   const PlanScrollToBlockCommand(this.blockId);
 

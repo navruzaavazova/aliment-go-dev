@@ -23,10 +23,11 @@ import 'package:ui_kit/ui_kit.dart';
 
 /// S8 (SPEC AG-0015): план с документами, план без документов (S8-wait)
 /// и `stop` (S8-stop). Слои плана — плашка «план устарел», резюме,
-/// предупреждения, допущения, основные шаги «Шаг 1…N» подряд (D73), «Что
-/// ещё можно сделать», разделы спецблоков `BlockSection`, «Мои подачи»
-/// (AG-0044); пустой слой не рисуется вместе с заголовком. Подсказка
-/// о способе подачи — над первым шагом своего адресата в каждой группе.
+/// предупреждения, допущения, основные шаги «Шаг 1…N» подряд (D73),
+/// разделы спецблоков `BlockSection` (AG-0044), кнопка «Добавить (другой)
+/// спецблок» с шитом `BlockSheet` (AG-0051, D85), «Мои подачи»; пустой
+/// слой не рисуется вместе с заголовком. Подсказка о способе подачи — над
+/// первым шагом своего адресата в каждой группе.
 ///
 /// Загрузка — скелет плана; ошибка — как S6-err (⏳ Q34). Системная «назад» —
 /// к делу, как «Назад» в шапке: на S6 и S7 закончившегося хода не возвращаются.
@@ -40,7 +41,8 @@ import 'package:ui_kit/ui_kit.dart';
 /// Шаг спецблока (D74, AG-0038) — бейдж «ПОДАТЬ ДО» у срока взыскателя,
 /// плашки юриста и госпошлины, чек-лист, «Открыть сайт» ([links]), выбор
 /// «или». План `no_action` без шагов — «Действий не требуется»: галочка,
-/// суть и «Ситуация изменилась» secondary, без резюме, блоков и «Скачать все».
+/// суть, «Добавить спецблок» при «Возбуждено» (D85) и «Ситуация изменилась»
+/// secondary, без резюме и «Скачать все».
 ///
 /// Справка клиента в шаге (D82, SPEC AG-0047) — инструкция плашкой
 /// `InfoBanner` или кнопкой `HowToRow` с шитом (цитата «Скопировать» —
@@ -81,8 +83,8 @@ class _PlanViewState extends State<PlanView>
   /// Липкая панель: тосты скачивания встают над ней.
   final GlobalKey _actionsKey = GlobalKey();
 
-  /// Разделы блоков по `blockId` — «Раздел ниже» и «Перейти к блоку»
-  /// прокручивают к шапке раздела (AG-0044).
+  /// Разделы блоков по `blockId` — «Перейти к блоку» в блок в плане
+  /// прокручивает к шапке раздела (AG-0044).
   final Map<String, GlobalKey> _sectionKeys = {};
 
   /// Основные шаги по исходному `n` — «Сначала подать жалобы» (D83).
@@ -148,6 +150,8 @@ class _PlanViewState extends State<PlanView>
         unawaited(_switchStatus(context, caseTitle: caseTitle, status: status));
       case PlanFindLawyerCommand():
         unawaited(_showLawyerSheet(context));
+      case PlanShowBlocksCommand(:final items):
+        unawaited(_showBlocks(context, items));
       case PlanOpenBlockCommand(:final blockId, :final isRestart):
         router.openBlock(context, blockId: blockId, isRestart: isRestart);
       case PlanUpdateBlockCommand(:final blockId, :final replyKey):
@@ -220,6 +224,30 @@ class _PlanViewState extends State<PlanView>
       caseTitle: caseTitle,
     );
     if (mounted && changed) add(const PlanRefreshRequested());
+  }
+
+  /// Шит «Что ещё можно сделать» (AG-0051, SPEC §3): не начатые, затем
+  /// закрытые блоки. Выбрали строку — вопросы блока через блок; закрыли
+  /// без выбора — ничего.
+  Future<void> _showBlocks(
+    BuildContext context,
+    List<PlanBlockItem> items,
+  ) async {
+    final locale = context.locale;
+    final blockId = await BlockSheet<String>(
+      title: locale.planBlocksTitle,
+      items: <BlockSheetItem<String>>[
+        for (final block in items)
+          BlockSheetItem<String>(
+            value: block.blockId,
+            title: block.title,
+            subtitle: _blockSubtitle(block),
+            isClosed: block.state == PlanBlockState.closed,
+          ),
+      ],
+      closeSemanticsLabel: locale.kitA11yClose,
+    ).show(context);
+    if (mounted && blockId != null) add(PlanBlockTapped(blockId));
   }
 
   /// Шит «Обратиться к юристу» (SPEC AG-0047 §5): контакты строками,
@@ -678,25 +706,6 @@ class _PlanContent extends StatelessWidget {
                   ),
                   ...stepWidgets(data.mainSteps, isMain: true),
                 ],
-                // Спецблоки — под основными шагами, перед разделами (AG-0044).
-                if (data.blocks.isNotEmpty)
-                  BlockList(
-                    title: locale.planBlocksTitle,
-                    rows: <BlockRow>[
-                      for (final block in data.blocks)
-                        BlockRow(
-                          title: block.title,
-                          subtitle: _blockSubtitle(locale, block),
-                          state: switch (block.state) {
-                            PlanBlockState.inPlan => BlockRowState.inPlan,
-                            PlanBlockState.notStarted =>
-                              BlockRowState.notStarted,
-                            PlanBlockState.closed => BlockRowState.closed,
-                          },
-                          onTap: () => onEvent(PlanBlockTapped(block.blockId)),
-                        ),
-                    ],
-                  ),
                 // Разделы блоков — по первому шагу блока (AG-0044).
                 for (final section in data.sections)
                   BlockSection(
@@ -717,6 +726,13 @@ class _PlanContent extends StatelessWidget {
                         _BlockWarning(warning: warning, onEvent: onEvent),
                       ...stepWidgets(section.steps),
                     ],
+                  ),
+                // Шит спецблоков — после разделов, перед «Мои подачи»
+                // (AG-0051, D85); строк нет — кнопки нет.
+                if (data.blocks.isNotEmpty)
+                  _AddBlockButton(
+                    hasSections: data.sections.isNotEmpty,
+                    onEvent: onEvent,
                   ),
                 if (data.submissionsEntry case final entry?)
                   _SubmissionsEntry(
@@ -826,7 +842,9 @@ class _CaseArchivedBanner extends StatelessWidget {
 
 /// «Действий не требуется» (D74, макет AG-0035, П9): план закрыт целиком —
 /// галочка и суть по центру, одна «Ситуация изменилась» secondary: ничего
-/// не торопит. Без резюме, предупреждений, блоков и «Скачать все».
+/// не торопит. Без резюме, предупреждений и «Скачать все». Под сутью —
+/// «Добавить спецблок», если есть строки шита (AG-0051, SPEC §4): на
+/// практике при «Возбуждено»; разделов на П9 нет.
 ///
 /// Завершённое дело — баннер и без кнопки (Д-111); прежняя версия — шапка
 /// и баннер архива, «К текущему плану» (D72).
@@ -899,6 +917,8 @@ class _NoActionContent extends StatelessWidget {
                       title: locale.planNoActionTitle,
                       text: data.summary.isEmpty ? null : data.summary,
                     ),
+                    if (data.blocks.isNotEmpty)
+                      _AddBlockButton(hasSections: false, onEvent: onEvent),
                   ].divider(const SizedBox(height: AlgLayout.screenGap)),
                 ),
               ),
@@ -1204,14 +1224,35 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// Подпись строки блока: «Раздел ниже» у «в плане» (AG-0044), пояснение
-/// «не начат», причина «закрыт» (макет AG-0035, П1).
-String? _blockSubtitle(AppLocalizations locale, PlanBlockItem block) =>
-    switch (block.state) {
-      PlanBlockState.inPlan => locale.planBlockInPlan,
-      PlanBlockState.closed => block.closedReason,
-      PlanBlockState.notStarted => block.hint,
-    };
+/// Подпись строки шита блоков: пояснение «не начат», причина «закрыт»
+/// (макет AG-0035, П1; SPEC AG-0051 §3).
+String? _blockSubtitle(PlanBlockItem block) => switch (block.state) {
+  PlanBlockState.closed => block.closedReason,
+  PlanBlockState.notStarted => block.hint,
+};
+
+/// Кнопка шита спецблоков (AG-0051, SPEC §2): `secondary md50` с `add`
+/// во всю ширину. Есть разделы блоков — «Добавить другой спецблок»
+/// (клиент), нет — «Добавить спецблок».
+class _AddBlockButton extends StatelessWidget {
+  const _AddBlockButton({required this.hasSections, required this.onEvent});
+
+  final bool hasSections;
+  final ValueChanged<PlanEvent> onEvent;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = context.locale;
+
+    return AppButton(
+      label: hasSections ? locale.planAddAnotherBlock : locale.planAddBlock,
+      onTap: () => onEvent(const PlanAddBlockTapped()),
+      variant: ButtonVariant.secondary,
+      size: ButtonSize.md50,
+      leading: AlgIcons.add,
+    );
+  }
+}
 
 /// Подпись шапки раздела блока (SPEC AG-0044 §2): вид посчитан в домене,
 /// здесь только текст и дата.

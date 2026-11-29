@@ -152,7 +152,7 @@ void main() {
       expect(find.text(PlanFixture.noAction().summary), findsOneWidget);
       expect(find.byType(MetricStrip), findsNothing);
       expect(find.byType(StepCard), findsNothing);
-      expect(find.byType(BlockList), findsNothing);
+      expect(find.byIcon(AlgIcons.add), findsNothing);
       expect(find.text('Скачать все'), findsNothing);
       expect(find.byType(AppButton), findsOneWidget);
 
@@ -161,6 +161,79 @@ void main() {
 
       expect(harness.router.situations, [(PlanFixture.caseTitle, null)]);
     });
+
+    testWidgets('«Возбуждено» — «Добавить спецблок» под сутью, шит (D85)', (
+      tester,
+    ) async {
+      harness.whenOutcome(
+        PlanHarness.noAction(
+          PlanFixture.noAction(),
+          facts: PlanFixture.factsWith(EnforcementStatus.active),
+          bank: PlanFixture.blockBank,
+        ),
+      );
+      await harness.pump(tester);
+
+      final add = find.widgetWithText(AppButton, 'Добавить спецблок');
+      expect(add, findsOneWidget);
+      expect(find.text('Добавить другой спецблок'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text(PlanFixture.noAction().summary)).dy,
+        lessThan(tester.getTopLeft(add).dy),
+      );
+      expect(
+        tester.getBottomLeft(add).dy,
+        lessThan(tester.getTopLeft(find.text('Ситуация изменилась')).dy),
+      );
+
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+
+      // Плана с шагами нет — все блоки банка не начаты.
+      expect(find.text('Что ещё можно сделать'), findsOneWidget);
+      expect(find.byType(BlockRow), findsNWidgets(4));
+
+      await tester.tap(find.text('Неустойка'));
+      await tester.pumpAndSettle();
+
+      expect(harness.router.blocks, [('penalty', false)]);
+    });
+
+    testWidgets(
+      'без статуса, «Окончено», завершённое дело, прежняя версия — без '
+      '«Добавить спецблок»',
+      (tester) async {
+        for (final outcome in [
+          PlanHarness.noAction(
+            PlanFixture.noAction(),
+            facts: PlanFixture.factsWith(null),
+            bank: PlanFixture.blockBank,
+          ),
+          PlanHarness.noAction(
+            PlanFixture.noAction(),
+            facts: PlanFixture.factsWith(EnforcementStatus.closed),
+            bank: PlanFixture.blockBank,
+          ),
+          PlanHarness.noAction(
+            PlanFixture.noAction(),
+            facts: PlanFixture.factsWith(EnforcementStatus.active),
+            bank: PlanFixture.blockBank,
+            archivedAt: DateTime(2026, 10, 2),
+          ),
+          PlanHarness.noAction(
+            PlanFixture.noAction(),
+            facts: PlanFixture.factsWith(EnforcementStatus.active),
+            bank: PlanFixture.blockBank,
+            archive: PlanHarness.archive,
+          ),
+        ]) {
+          harness.whenOutcome(outcome);
+          await harness.pump(tester);
+
+          expect(find.byIcon(AlgIcons.add), findsNothing);
+        }
+      },
+    );
 
     testWidgets('дело завершено — баннер и без кнопки (Д-111)', (tester) async {
       harness.whenOutcome(
