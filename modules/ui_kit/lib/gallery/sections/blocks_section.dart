@@ -65,7 +65,7 @@ class BlocksSection extends StatelessWidget {
           child: MetricStrip(
             items: <MetricItem>[
               MetricItem(value: '320 000 ₽', label: 'долг', isAccent: true),
-              MetricItem(value: '5 из 16', label: 'рабочих дней'),
+              MetricItem(value: '5 из 13', label: 'рабочих дней'),
               MetricItem(value: '3', label: 'документа'),
             ],
           ),

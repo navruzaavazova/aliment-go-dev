@@ -18,7 +18,7 @@ class DocumentPassport extends Equatable {
   final DocumentAddressee? addressee;
   final String? howToSubmit;
 
-  /// Готовый текст бейджа: «16 рабочих дней».
+  /// Готовый текст бейджа: «13 рабочих дней».
   final String? responseTerm;
 
   /// Вместо срока ответа, пока шаблона нет.
