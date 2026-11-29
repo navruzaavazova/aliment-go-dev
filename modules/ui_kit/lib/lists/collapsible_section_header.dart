@@ -4,7 +4,8 @@ import 'package:ui_kit/theme/alg_shapes.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
 
-/// Заголовок сворачиваемого раздела списка (AG-0031, «Завершённые · N»):
+/// Заголовок сворачиваемого раздела списка (AG-0031, «Завершённые · N» на S2;
+/// AG-0051, «Факты дела» на S3 без счётчика):
 /// `caps muted` со счётчиком и `expand_more` / `expand_less` справа,
 /// вся строка — тач-зона от 48.
 class CollapsibleSectionHeader extends StatelessWidget {

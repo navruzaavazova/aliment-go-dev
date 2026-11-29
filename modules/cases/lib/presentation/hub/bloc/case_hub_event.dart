@@ -20,6 +20,11 @@ final class CaseHubRefreshed extends CaseHubLoadEvent {
   const CaseHubRefreshed();
 }
 
+/// Заголовок «Факты дела» — свернуть или раскрыть все факты (AG-0051).
+final class CaseHubFactsToggled extends CaseHubEvent {
+  const CaseHubFactsToggled();
+}
+
 /// Раскрыть или свернуть секцию фактов.
 final class CaseHubFactToggled extends CaseHubEvent {
   const CaseHubFactToggled(this.kind);

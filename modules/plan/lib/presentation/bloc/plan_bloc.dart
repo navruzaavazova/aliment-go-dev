@@ -52,8 +52,12 @@ part 'plan_state.dart';
 ///   [PlanScreenData], своё состояние; «Ситуация изменилась» и «К текущему
 ///   плану» — как у плана.
 /// - Разделы блоков (AG-0044): выбор «раскрыт / свёрнут» — в состоянии,
-///   переживает тихую перезагрузку; «Раздел ниже» и «Перейти к блоку»
-///   сначала раскрывают раздел, затем просят экран прокрутить к нему.
+///   переживает тихую перезагрузку; «Перейти к блоку» в блок в плане
+///   сначала раскрывает раздел, затем просит экран прокрутить к нему.
+/// - Шит спецблоков (AG-0051, D85): «Добавить (другой) спецблок» — экран
+///   показывает шит из не начатых и закрытых блоков, выбранная строка —
+///   вопросы блока. Только чтение или строк нет — кнопки нет, нажатие
+///   ничего не делает.
 /// - Прежняя версия ([PlanVersionTarget], D72) — S8 в архиве: «Назад»
 ///   возвращает на S10, «К текущему плану» — текущая S8 вместо этой.
 /// - PDF-инструкция шага (D83, SPEC AG-0047 §4): план показан — проверка,
@@ -90,6 +94,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanDownloadRequested>(_onDownloadRequested, transformer: droppable());
     on<PlanFillMissingTapped>(_onFillMissingTapped);
     on<PlanSubmissionsTapped>(_onSubmissionsTapped);
+    on<PlanAddBlockTapped>(_onAddBlockTapped);
     on<PlanBlockTapped>(_onBlockTapped);
     on<PlanGoToBlockTapped>(_onGoToBlockTapped);
     on<PlanBlockSectionToggled>(_onSectionToggled);
@@ -465,6 +470,15 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     addUiCommand(PlanOpenSubmissionsCommand(data.caseTitle));
   }
 
+  /// Шит спецблоков (D85). Только чтение и пустой шит — кнопки нет,
+  /// нажатию неоткуда взяться.
+  void _onAddBlockTapped(PlanAddBlockTapped event, Emitter<PlanState> emit) {
+    final data = state.data;
+    if (data == null || data.isReadOnly || data.blocks.isEmpty) return;
+
+    addUiCommand(PlanShowBlocksCommand(data.blocks));
+  }
+
   void _onBlockTapped(PlanBlockTapped event, Emitter<PlanState> emit) {
     final data = state.data;
     if (data == null || data.isReadOnly) return;
@@ -475,8 +489,6 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     if (block == null) return;
 
     switch (block.state) {
-      case PlanBlockState.inPlan:
-        _scrollToSection(block.blockId, emit);
       case PlanBlockState.notStarted:
         addUiCommand(PlanOpenBlockCommand(block.blockId));
       case PlanBlockState.closed:

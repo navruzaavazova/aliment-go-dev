@@ -22,6 +22,7 @@ class CaseHubState extends Equatable {
     this.error,
     this.cachedHeader,
     this.expanded = const {},
+    this.factsExpanded,
     this.isRestoring = false,
   });
 
@@ -40,6 +41,16 @@ class CaseHubState extends Equatable {
   /// Раскрытые секции фактов.
   final Set<FactSectionKind> expanded;
 
+  /// «Факты дела» целиком (AG-0051, D85): выбор пользователя; `null` — не
+  /// выбирал, раскрытие следует за делом ([isFactsExpanded]). Живёт, пока
+  /// S3 в стеке: тихое перечитывание его не сбрасывает.
+  final bool? factsExpanded;
+
+  /// Раскрыты ли «Факты дела»: выбор пользователя, иначе по делу — есть
+  /// карточка плана (в том числе устаревшего) — свёрнуты, плана нет
+  /// (черновик, идёт разбор, stop) — раскрыты (SPEC AG-0051 §6).
+  bool isFactsExpanded(CaseHubData data) => factsExpanded ?? data.plan == null;
+
   /// «Вернуть в работу» в загрузке (AG-0031).
   final bool isRestoring;
 
@@ -51,6 +62,7 @@ class CaseHubState extends Equatable {
     ValueWrapper<CaseHubError>? error,
     ValueWrapper<CaseSummary>? cachedHeader,
     Set<FactSectionKind>? expanded,
+    bool? factsExpanded,
     bool? isRestoring,
   }) => CaseHubState(
     caseId: caseId,
@@ -59,6 +71,7 @@ class CaseHubState extends Equatable {
     error: error == null ? this.error : error.value,
     cachedHeader: cachedHeader == null ? this.cachedHeader : cachedHeader.value,
     expanded: expanded ?? this.expanded,
+    factsExpanded: factsExpanded ?? this.factsExpanded,
     isRestoring: isRestoring ?? this.isRestoring,
   );
 
@@ -70,6 +83,7 @@ class CaseHubState extends Equatable {
     error,
     cachedHeader,
     expanded,
+    factsExpanded,
     isRestoring,
   ];
 }

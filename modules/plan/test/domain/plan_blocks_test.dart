@@ -12,21 +12,40 @@ void main() {
   final plan = PlanFixture.withBlocks();
   final bank = PlanFixture.blockBank;
 
-  group('PlanBlocks.list (D74)', () {
+  group('PlanBlocks.list — строки шита (D74, D85)', () {
     final items = PlanBlocks.list(plan, bank, showList: true);
 
-    test('порядок — в плане → не начат → закрыт, внутри по order', () {
+    test('без блоков в плане: не начат → закрыт', () {
       expect(items.map((item) => (item.blockId, item.state)), [
-        ('search', PlanBlockState.inPlan),
-        ('koap_5_35_1', PlanBlockState.inPlan),
         ('penalty', PlanBlockState.notStarted),
         ('uk_157', PlanBlockState.closed),
       ]);
     });
 
     test('в плане — по шагам с block_id, даже если Plan.blocks «закрыт»', () {
-      expect(items[1].blockId, 'koap_5_35_1');
-      expect(items[1].state, PlanBlockState.inPlan);
+      // «5.35.1» закрыт в `Plan.blocks`, но его шаг в плане — раздел, не шит.
+      expect(
+        items.map((item) => item.blockId),
+        isNot(anyOf(contains('search'), contains('koap_5_35_1'))),
+      );
+    });
+
+    test('все блоки банка в плане — пусто', () {
+      final all = Plan(
+        id: 'p',
+        caseId: 'c',
+        turnId: 't',
+        version: 1,
+        createdAt: PlanFixture.createdAt,
+        algorithm: PlanAlgorithm.base,
+        summary: '',
+        steps: [
+          for (final (index, block) in bank.blocks.indexed)
+            PlanFixture.step(n: index + 1, blockId: block.id),
+        ],
+      );
+
+      expect(PlanBlocks.list(all, bank, showList: true), isEmpty);
     });
 
     test('закрыт — причина клиента по коду; кода нет — без причины', () {
@@ -71,60 +90,67 @@ void main() {
     });
 
     test('не начат — пояснение из банка', () {
-      expect(items[2].hint, 'Взыскать неустойку');
+      expect(items.first.hint, 'Взыскать неустойку');
     });
 
-    test('40 блоков — внутри состояния по order банка (без опоры на sort)', () {
-      final many = QuestionBank(
-        version: 'v9',
-        questions: const [],
-        blocks: [
-          for (var order = 1; order <= 40; order++)
-            QuestionBlock(
-              id: 'b$order',
-              title: 'Блок $order',
-              hint: '',
-              order: order,
-            ),
-        ],
-      );
-      // Каждый третий — в плане, каждый пятый — закрыт: состояния вперемешку.
-      final mixed = Plan(
-        id: 'p',
-        caseId: 'c',
-        turnId: 't',
-        version: 1,
-        createdAt: PlanFixture.createdAt,
-        algorithm: PlanAlgorithm.base,
-        summary: '',
-        steps: [
-          for (var order = 3; order <= 40; order += 3)
-            PlanFixture.step(n: order, blockId: 'b$order'),
-        ],
-        blocks: [
-          for (var order = 5; order <= 40; order += 5)
-            if (order % 3 != 0)
-              PlanBlock(blockId: 'b$order', state: BlockState.closed),
-        ],
-      );
+    test(
+      '40 блоков — не начат → закрыт, внутри по order (без опоры на sort)',
+      () {
+        final many = QuestionBank(
+          version: 'v9',
+          questions: const [],
+          blocks: [
+            for (var order = 1; order <= 40; order++)
+              QuestionBlock(
+                id: 'b$order',
+                title: 'Блок $order',
+                hint: '',
+                order: order,
+              ),
+          ],
+        );
+        // Каждый третий — в плане, каждый пятый — закрыт: состояния вперемешку.
+        final mixed = Plan(
+          id: 'p',
+          caseId: 'c',
+          turnId: 't',
+          version: 1,
+          createdAt: PlanFixture.createdAt,
+          algorithm: PlanAlgorithm.base,
+          summary: '',
+          steps: [
+            for (var order = 3; order <= 40; order += 3)
+              PlanFixture.step(n: order, blockId: 'b$order'),
+          ],
+          blocks: [
+            for (var order = 5; order <= 40; order += 5)
+              if (order % 3 != 0)
+                PlanBlock(blockId: 'b$order', state: BlockState.closed),
+          ],
+        );
 
-      final items = PlanBlocks.list(mixed, many, showList: true);
-      final orders = [
-        for (final item in items) int.parse(item.blockId.substring(1)),
-      ];
-
-      for (final state in PlanBlockState.values) {
-        final inState = [
-          for (final (index, item) in items.indexed)
-            if (item.state == state) orders[index],
+        final items = PlanBlocks.list(mixed, many, showList: true);
+        final orders = [
+          for (final item in items) int.parse(item.blockId.substring(1)),
         ];
-        expect(inState, [...inState]..sort(), reason: '$state');
-      }
-      expect(
-        items.map((item) => item.state.index).toList(),
-        [...items.map((item) => item.state.index)]..sort(),
-      );
-    });
+
+        // Блоки с шагами (каждый третий) — разделами, не в шите.
+        expect(orders.where((order) => order % 3 == 0), isEmpty);
+        expect(items, hasLength(40 - 13));
+
+        for (final state in PlanBlockState.values) {
+          final inState = [
+            for (final (index, item) in items.indexed)
+              if (item.state == state) orders[index],
+          ];
+          expect(inState, [...inState]..sort(), reason: '$state');
+        }
+        expect(
+          items.map((item) => item.state.index).toList(),
+          [...items.map((item) => item.state.index)]..sort(),
+        );
+      },
+    );
 
     test('showList: false — пусто', () {
       expect(PlanBlocks.list(plan, bank, showList: false), isEmpty);
@@ -151,7 +177,7 @@ void main() {
     });
   });
 
-  group('PlanGrouping: где список есть', () {
+  group('PlanGrouping: где шит есть', () {
     PlanScreenData build({
       EnforcementStatus? status = EnforcementStatus.active,
       DateTime? archivedAt,
@@ -172,15 +198,15 @@ void main() {
     PlanStepItem byN(PlanScreenData data, int n) =>
         data.allSteps.firstWhere((step) => step.planNumber == n);
 
-    test('«Возбуждено» — список и разделы', () {
+    test('«Возбуждено» — шит без блоков в плане и разделы', () {
       final data = build();
 
-      expect(data.blocks, hasLength(4));
+      expect(data.blocks.map((item) => item.blockId), ['penalty', 'uk_157']);
       expect(data.sections.first.title, 'Розыск');
       expect(byN(data, 4).goToBlock?.blockId, 'uk_157');
     });
 
-    test('«Не возбуждено», «Окончено», статуса нет — без списка', () {
+    test('«Не возбуждено», «Окончено», статуса нет — без шита', () {
       for (final status in [
         EnforcementStatus.notOpened,
         EnforcementStatus.closed,
@@ -190,20 +216,17 @@ void main() {
       }
     });
 
-    test(
-      'завершённое дело и прежняя версия — без списка, разделы на месте',
-      () {
-        final archived = build(archivedAt: DateTime(2026, 10));
-        final version = build(archive: const PlanVersionArchive(version: 1));
+    test('завершённое дело и прежняя версия — без шита, разделы на месте', () {
+      final archived = build(archivedAt: DateTime(2026, 10));
+      final version = build(archive: const PlanVersionArchive(version: 1));
 
-        expect(archived.blocks, isEmpty);
-        expect(version.blocks, isEmpty);
-        expect(version.sections.first.title, 'Розыск');
-        expect(byN(version, 4).goToBlock, isNull);
-      },
-    );
+      expect(archived.blocks, isEmpty);
+      expect(version.blocks, isEmpty);
+      expect(version.sections.first.title, 'Розыск');
+      expect(byN(version, 4).goToBlock, isNull);
+    });
 
-    test('банка нет — без разделов и списка, план целый', () {
+    test('банка нет — без разделов и шита, план целый', () {
       final data = build(withBank: false);
 
       expect(data.blocks, isEmpty);

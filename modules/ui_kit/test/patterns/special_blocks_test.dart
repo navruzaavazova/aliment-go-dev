@@ -4,67 +4,11 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../support/pump_kit.dart';
 
-/// Спецблоки AG-0037 (D74): строки и список S8, метка и переход в шаге,
-/// раскрытия S7 блока.
+/// Спецблоки AG-0037 (D74): строки шита блоков (AG-0051), переход в шаге,
+/// раскрытия S7 блока. Сам шит — `sheets/block_sheet_test.dart`.
 void main() {
-  List<BlockRow> rows(int count, List<String> taps) => <BlockRow>[
-    for (var index = 0; index < count; index++)
-      BlockRow(
-        title: 'Блок $index',
-        subtitle: 'Пояснение $index',
-        state: BlockRowState.notStarted,
-        onTap: () => taps.add('$index'),
-      ),
-  ];
-
-  group('BlockList', () {
-    testWidgets('больше 4 строк — 4 видны, «Ещё N» раскрывает и сворачивает', (
-      tester,
-    ) async {
-      await pumpKit(
-        tester,
-        SingleChildScrollView(
-          child: BlockList(title: 'Что ещё можно сделать', rows: rows(6, [])),
-        ),
-        surfaceSize: const Size(390, 1200),
-      );
-
-      expect(find.text('ЧТО ЕЩЁ МОЖНО СДЕЛАТЬ · 6'), findsOneWidget);
-      expect(find.text('Блок 3'), findsOneWidget);
-      expect(find.text('Блок 4'), findsNothing);
-
-      await tester.tap(find.text('Ещё 2'));
-      await tester.pump();
-
-      expect(find.text('Блок 5'), findsOneWidget);
-      expect(find.text('Свернуть'), findsOneWidget);
-
-      await tester.tap(find.text('Свернуть'));
-      await tester.pump();
-
-      expect(find.text('Блок 4'), findsNothing);
-    });
-
-    testWidgets('до 4 строк — без «Ещё»', (tester) async {
-      await pumpKit(tester, BlockList(title: 'Блоки', rows: rows(4, [])));
-
-      expect(find.text('Блок 3'), findsOneWidget);
-      expect(find.textContaining('Ещё'), findsNothing);
-      expect(find.text('Свернуть'), findsNothing);
-    });
-
-    testWidgets('тап по строке — её действие', (tester) async {
-      final taps = <String>[];
-      await pumpKit(tester, BlockList(title: 'Блоки', rows: rows(2, taps)));
-
-      await tester.tap(find.text('Блок 1'));
-
-      expect(taps, ['1']);
-    });
-  });
-
   group('BlockRow', () {
-    testWidgets('в плане — пилюля «В плане»; закрыт — «Пройти заново»', (
+    testWidgets('не начат — шеврон; закрыт — «Пройти заново»', (
       tester,
     ) async {
       final taps = <String>[];
@@ -73,11 +17,11 @@ void main() {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const BlockRow(
+            BlockRow(
               title: 'Розыск',
-              subtitle: 'Шаги 5–6 в плане',
-              state: BlockRowState.inPlan,
-              onTap: null,
+              subtitle: 'Объявить розыск',
+              state: BlockRowState.notStarted,
+              onTap: () => taps.add('open'),
             ),
             BlockRow(
               title: '5.35.1 КоАП',
@@ -89,10 +33,12 @@ void main() {
         ),
       );
 
-      expect(find.text('В ПЛАНЕ'), findsOneWidget);
+      expect(find.byIcon(AlgIcons.chevronRight), findsOneWidget);
+      expect(find.text('Пройти заново'), findsOneWidget);
+      await tester.tap(find.text('Розыск'));
       await tester.tap(find.text('Пройти заново'));
 
-      expect(taps, ['restart']);
+      expect(taps, ['open', 'restart']);
     });
   });
 

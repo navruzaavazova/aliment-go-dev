@@ -21,7 +21,8 @@ import 'package:ui_kit/ui_kit.dart';
 /// только для чтения; главное действие — в нижней панели. Состояния: план
 /// есть, черновик, план устарел, `stop`; загрузка, «Дело не найдено»,
 /// ошибка с «Повторить». История, «Что изменилось» и правка фактов —
-/// отдельные задачи.
+/// отдельные задачи. «Факты дела» сворачиваются заголовком: при плане
+/// свёрнуты, без плана раскрыты (AG-0051, D85).
 class CaseHubView extends StatelessWidget {
   const CaseHubView({
     required this.router,
@@ -183,6 +184,7 @@ class CaseHubView extends StatelessWidget {
                       CaseHubPhase.ready when data != null => _Hub(
                         data: data,
                         expanded: state.expanded,
+                        isFactsExpanded: state.isFactsExpanded(data),
                         onEvent: bloc.add,
                       ),
                       CaseHubPhase.ready => const _Loading(),
@@ -325,11 +327,15 @@ class _Hub extends StatelessWidget {
   const _Hub({
     required this.data,
     required this.expanded,
+    required this.isFactsExpanded,
     required this.onEvent,
   });
 
   final CaseHubData data;
   final Set<FactSectionKind> expanded;
+
+  /// «Факты дела» раскрыты (AG-0051): свёрнутые — один заголовок.
+  final bool isFactsExpanded;
   final ValueChanged<CaseHubEvent> onEvent;
 
   @override
@@ -415,19 +421,32 @@ class _Hub extends StatelessWidget {
           ),
           const SizedBox(height: AlgLayout.screenGap),
         ],
-        SectionCaps(title: locale.casesHubFactsCaps),
-        const SizedBox(height: AlgLayout.titleGapTop),
-        FactList(
-          children: <Widget>[
-            for (final kind in FactSections.visible(facts))
-              _Fact(
-                texts: FactSectionTexts.of(context, kind, facts, data.catalog),
-                isExpanded: expanded.contains(kind),
-                canFill: data.canFillIntake,
-                onEvent: onEvent,
-              ),
-          ],
+        // Факты сворачиваются, чтобы «Открыть план» была на виду
+        // (AG-0051, SPEC §6): тач-зона заголовка 48 — без капса и отступа.
+        CollapsibleSectionHeader(
+          title: locale.casesHubFactsCaps,
+          isExpanded: isFactsExpanded,
+          onTap: () => onEvent(const CaseHubFactsToggled()),
         ),
+        if (isFactsExpanded) ...<Widget>[
+          const SizedBox(height: AlgLayout.titleGapTop),
+          FactList(
+            children: <Widget>[
+              for (final kind in FactSections.visible(facts))
+                _Fact(
+                  texts: FactSectionTexts.of(
+                    context,
+                    kind,
+                    facts,
+                    data.catalog,
+                  ),
+                  isExpanded: expanded.contains(kind),
+                  canFill: data.canFillIntake,
+                  onEvent: onEvent,
+                ),
+            ],
+          ),
+        ],
         // «ИСТОРИЯ» макета «02 Дела»: последних событий над строкой нет —
         // журнал грузит S10 (AG-0033, followups §26).
         const SizedBox(height: AlgLayout.screenGap),

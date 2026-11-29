@@ -154,22 +154,9 @@
   "@kitQuestionTextHelper": {
     "description": "QuestionTextField (S7 блока, D74): подсказка под полем свободного текста — правило 07 кита (макет AG-0035, П2). Наш текст — ⏳ Q72."
   },
-  "kitBlockInPlan": "В плане",
-  "@kitBlockInPlan": {
-    "description": "BlockRow (S8, D74): пилюля у спецблока, чьи шаги уже в плане; капс — у пилюли (макет AG-0035, П1). Наш текст — ⏳ Q72."
-  },
   "kitBlockRestart": "Пройти заново",
   "@kitBlockRestart": {
-    "description": "BlockRow (S8, D74): действие у закрытого спецблока — вопросы блока с прежними ответами (макет AG-0035, П1). Наш текст — ⏳ Q72."
-  },
-  "kitBlockListMore": "Ещё {count}",
-  "@kitBlockListMore": {
-    "description": "BlockList (S8, D74): раскрыть свёрнутый список спецблоков; count — сколько строк скрыто (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72.",
-    "placeholders": {"count": {"type": "int", "example": "8"}}
-  },
-  "kitBlockListCollapse": "Свернуть",
-  "@kitBlockListCollapse": {
-    "description": "BlockList (S8, D74): свернуть раскрытый список спецблоков (макет AG-0035, П1, Д-145). Наш текст — ⏳ Q72."
+    "description": "BlockRow (шит спецблоков S8, D74, D85): действие у закрытого спецблока — вопросы блока с прежними ответами (макет AG-0035, П1). Наш текст — ⏳ Q72."
   },
   "authWordmark": "AlimentGo",
   "@authWordmark": {
@@ -1970,11 +1957,15 @@
   },
   "planBlocksTitle": "Что ещё можно сделать",
   "@planBlocksTitle": {
-    "description": "S8 (AG-0037, D74): заголовок списка спецблоков после шагов, перед «Мои подачи»; счётчик блоков добавляет SectionCaps (макет AG-0035, П1). Наш текст — ⏳ Q72."
+    "description": "S8 (AG-0037, D74; AG-0051, D85): заголовок шита спецблоков BlockSheet — его открывает «Добавить (другой) спецблок» (макет AG-0035, П1; SPEC AG-0051 §3). Наш текст — ⏳ Q72."
   },
-  "planBlockInPlan": "Раздел ниже",
-  "@planBlockInPlan": {
-    "description": "S8 (AG-0044): подпись строки спецблока «в плане» — шаги блока разделом ниже, тап раскрывает раздел и прокручивает к нему (SPEC AG-0044 §2, §7). Наш текст, ушёл клиенту в AG-0041 v3."
+  "planAddBlock": "Добавить спецблок",
+  "@planAddBlock": {
+    "description": "S8 и П9 (AG-0051, D85): кнопка шита спецблоков, когда разделов блоков в плане нет; «+» — иконка add (SPEC AG-0051 §2). Наш текст — укороченная формулировка клиента из чата 24.11, на согласование — ⏳ Q72."
+  },
+  "planAddAnotherBlock": "Добавить другой спецблок",
+  "@planAddAnotherBlock": {
+    "description": "S8 (AG-0051, D85): кнопка шита спецблоков, когда в плане есть хотя бы один раздел блока; «+» — иконка add (SPEC AG-0051 §2). Текст клиента — чат 24.11 («+ Добавить другой спецблок»)."
   },
   "planSectionSteps": "{count, plural, one{{count} шаг} few{{count} шага} many{{count} шагов} other{{count} шага}}",
   "@planSectionSteps": {

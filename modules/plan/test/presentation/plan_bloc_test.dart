@@ -698,10 +698,13 @@ void main() {
   });
 
   group('спецблоки (D74)', () {
-    PlanScreenData blocksData({DateTime? archivedAt}) => PlanGrouping.build(
+    PlanScreenData blocksData({
+      DateTime? archivedAt,
+      EnforcementStatus status = EnforcementStatus.active,
+    }) => PlanGrouping.build(
       plan: PlanFixture.withBlocks(),
       caseTitle: PlanFixture.caseTitle,
-      facts: PlanFixture.factsWith(EnforcementStatus.active),
+      facts: PlanFixture.factsWith(status),
       catalog: PlanFixture.catalog,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
       today: PlanFixture.today,
@@ -712,8 +715,13 @@ void main() {
     Future<List<PlanCommand>> commandsAfter(
       PlanEvent event, {
       DateTime? archivedAt,
+      EnforcementStatus status = EnforcementStatus.active,
     }) async {
-      whenLoad(Result.success(PlanReady(blocksData(archivedAt: archivedAt))));
+      whenLoad(
+        Result.success(
+          PlanReady(blocksData(archivedAt: archivedAt, status: status)),
+        ),
+      );
       final bloc = build();
       final commands = bloc.uiCommandsStream.toList();
 
@@ -726,20 +734,59 @@ void main() {
       return commands;
     }
 
-    test('«в плане» — раздел раскрыт, прокрутка к нему (AG-0044)', () async {
-      final commands = await commandsAfter(const PlanBlockTapped('search'));
+    test(
+      '«Добавить спецблок» — шит: не начатые, затем закрытые (D85)',
+      () async {
+        final commands = await commandsAfter(const PlanAddBlockTapped());
+        final sheet = commands.single as PlanShowBlocksCommand;
 
-      expect((commands.single as PlanScrollToBlockCommand).blockId, 'search');
+        expect(sheet.items.map((item) => (item.blockId, item.state)), [
+          ('penalty', PlanBlockState.notStarted),
+          ('uk_157', PlanBlockState.closed),
+        ]);
+      },
+    );
+
+    test('шит: только чтение и пустой шит — ничего', () async {
+      expect(
+        await commandsAfter(
+          const PlanAddBlockTapped(),
+          archivedAt: DateTime(2026, 10),
+        ),
+        isEmpty,
+      );
+      expect(
+        await commandsAfter(
+          const PlanAddBlockTapped(),
+          status: EnforcementStatus.notOpened,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('шит: план не загружен — ничего', () async {
+      final bloc = build();
+      final commands = bloc.uiCommandsStream.toList();
+
+      bloc.add(const PlanAddBlockTapped());
+      await Future<void>.delayed(Duration.zero);
+      await bloc.close();
+
+      expect(await commands, isEmpty);
     });
 
     blocTest<PlanBloc, PlanState>(
-      '«в плане» — свёрнутый раздел раскрывается до прокрутки',
+      '«Перейти к блоку» в плане — свёрнутый раздел раскрывается до прокрутки',
       setUp: () => whenLoad(Result.success(PlanReady(blocksData()))),
       build: build,
       act: (bloc) async {
         bloc.add(const PlanRequested());
         await Future<void>.delayed(Duration.zero);
-        bloc.add(const PlanBlockTapped('search'));
+        bloc.add(
+          const PlanGoToBlockTapped(
+            PlanBlockLink(blockId: 'search', title: 'Розыск', inPlan: true),
+          ),
+        );
       },
       skip: 2,
       expect: () => [
@@ -751,14 +798,14 @@ void main() {
       ],
     );
 
-    test('«не начат» — вопросы блока', () async {
+    test('строка шита «не начат» — вопросы блока', () async {
       final commands = await commandsAfter(const PlanBlockTapped('penalty'));
       final open = commands.single as PlanOpenBlockCommand;
 
       expect((open.blockId, open.isRestart), ('penalty', false));
     });
 
-    test('«закрыт» — «Пройти заново»', () async {
+    test('строка шита «закрыт» — «Пройти заново»', () async {
       final commands = await commandsAfter(const PlanBlockTapped('uk_157'));
       final open = commands.single as PlanOpenBlockCommand;
 
@@ -789,7 +836,7 @@ void main() {
       },
     );
 
-    test('только чтение и неизвестный блок — ничего', () async {
+    test('только чтение, неизвестный блок и блок в плане — ничего', () async {
       expect(
         await commandsAfter(
           const PlanGoToBlockTapped(
@@ -800,6 +847,8 @@ void main() {
         isEmpty,
       );
       expect(await commandsAfter(const PlanBlockTapped('ghost')), isEmpty);
+      // Блок в плане — раздел, строки шита у него нет (D85).
+      expect(await commandsAfter(const PlanBlockTapped('search')), isEmpty);
     });
 
     group('раскрытие разделов (AG-0044)', () {

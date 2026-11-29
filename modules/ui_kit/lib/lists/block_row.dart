@@ -1,29 +1,25 @@
 import 'package:common_base/localization.dart';
 import 'package:flutter/material.dart';
-import 'package:ui_kit/badges/alg_status_tone.dart';
-import 'package:ui_kit/badges/status_pill.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 import 'package:ui_kit/theme/alg_theme_context.dart';
 import 'package:ui_kit/theme/alg_typography.dart';
 
-/// Состояние спецблока в списке «Что ещё можно сделать» (макет AG-0035, П1).
+/// Состояние спецблока в шите «Что ещё можно сделать» (макет AG-0035, П1;
+/// AG-0051). Блоков «в плане» в шите нет — они разделами на S8.
 enum BlockRowState {
   /// Блока нет в плане: шеврон, тап — вопросы блока.
   notStarted,
 
-  /// Шаги блока в плане: пилюля «В плане» и стрелка вниз, тап — к шагам.
-  inPlan,
-
-  /// Блок закрыт по ответам: название приглушено, причина одной строкой
-  /// и «Пройти заново».
+  /// Блок закрыт по ответам: название приглушено, причина и «Пройти
+  /// заново».
   closed,
 }
 
-/// Строка спецблока на S8 (AG-0037, D74): название `rowTitle`, под ним
-/// подпись `caption` — пояснение блока, номера шагов или причина закрытия;
-/// справа — по [state]. Нажимается вся строка, высота не меньше 60.
+/// Строка спецблока (AG-0037, D74): название `rowTitle`, под ним подпись
+/// `caption` — пояснение блока или причина закрытия; справа — по [state].
+/// Нажимается вся строка, высота не меньше 60.
 ///
-/// Строки стоят в `BlockList` — линии между ними рисует список.
+/// Строки стоят в `BlockSheet` — линии между ними рисует шит.
 class BlockRow extends StatelessWidget {
   const BlockRow({
     required this.title,
@@ -45,8 +41,8 @@ class BlockRow extends StatelessWidget {
 
   final String title;
 
-  /// Пояснение «не начат», «Шаги 5–6 в плане» или причина закрытия;
-  /// `null` — строка из одного названия.
+  /// Пояснение «не начат» или причина закрытия; `null` — строка из одного
+  /// названия.
   final String? subtitle;
 
   final BlockRowState state;
@@ -103,20 +99,6 @@ class BlockRow extends StatelessWidget {
                     ExcludeSemantics(
                       child: Icon(
                         AlgIcons.chevronRight,
-                        size: _iconSize,
-                        color: colors.onSurfaceMuted,
-                      ),
-                    ),
-                  ],
-                  BlockRowState.inPlan => <Widget>[
-                    StatusPill(
-                      label: locale.kitBlockInPlan,
-                      tone: AlgStatusTone.needsUser,
-                    ),
-                    const SizedBox(width: _gap),
-                    ExcludeSemantics(
-                      child: Icon(
-                        AlgIcons.arrowDownward,
                         size: _iconSize,
                         color: colors.onSurfaceMuted,
                       ),

@@ -379,13 +379,23 @@ class PlanHarness {
     ),
   );
 
-  /// «Действий не требуется» (D74) из фикстуры через настоящую группировку.
+  /// «Действий не требуется» (D74) из фикстуры через настоящую группировку;
+  /// [facts] и [bank] — шит спецблоков на П9 (AG-0051).
   static PlanNoAction noAction(
     Plan plan, {
     DateTime? archivedAt,
     PlanVersionArchive? archive,
-  }) =>
-      PlanNoAction(ready(plan, archivedAt: archivedAt, archive: archive).data);
+    Facts? facts,
+    QuestionBank? bank,
+  }) => PlanNoAction(
+    ready(
+      plan,
+      archivedAt: archivedAt,
+      archive: archive,
+      facts: facts,
+      bank: bank,
+    ).data,
+  );
 
   /// S8 в архиве: версия 1, текущая — по ходу `turn-v2` (D72, D79).
   static const archiveTarget = PlanTarget.version(

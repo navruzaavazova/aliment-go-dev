@@ -58,3 +58,6 @@ app.*.map.json
 
 # Настройки Dart & Flutter DevTools — генерируются локально при первом запуске.
 devtools_options.yaml
+
+# Зеркало холста Claude Design для роли «Дизайнер» — локальная копия, источник — холст.
+.workflow/design/

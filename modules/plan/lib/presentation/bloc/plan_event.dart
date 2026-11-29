@@ -104,8 +104,14 @@ final class PlanFillMissingTapped extends PlanEvent {
   const PlanFillMissingTapped();
 }
 
-/// Строка «Что ещё можно сделать» (D74): «в плане» — к разделу блока,
-/// «не начат» — вопросы блока, «закрыт» — «Пройти заново».
+/// «Добавить спецблок» / «Добавить другой спецблок» после разделов и на П9
+/// (AG-0051, D85) — шит «Что ещё можно сделать».
+final class PlanAddBlockTapped extends PlanEvent {
+  const PlanAddBlockTapped();
+}
+
+/// Выбрана строка шита «Что ещё можно сделать» (D74, D85): «не начат» —
+/// вопросы блока, «закрыт» — «Пройти заново».
 final class PlanBlockTapped extends PlanEvent {
   const PlanBlockTapped(this.blockId);
 
