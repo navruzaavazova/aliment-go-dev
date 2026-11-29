@@ -118,20 +118,24 @@ void main() {
       );
     });
 
-    testWidgets('«Не возбуждено», «Окончено» — кнопки нет, разделы на месте', (
+    testWidgets('«Не возбуждено» — кнопки нет, разделы на месте', (
       tester,
     ) async {
-      for (final status in [
-        EnforcementStatus.notOpened,
-        EnforcementStatus.closed,
-      ]) {
-        whenBlocks(status: status);
+      whenBlocks(status: EnforcementStatus.notOpened);
 
-        await harness.pump(tester, surfaceSize: tall);
+      await harness.pump(tester, surfaceSize: tall);
 
-        expect(find.byIcon(AlgIcons.add), findsNothing, reason: '$status');
-        expect(find.byType(BlockSection), findsNWidgets(2), reason: '$status');
-      }
+      expect(find.byIcon(AlgIcons.add), findsNothing);
+      expect(find.byType(BlockSection), findsNWidgets(2));
+    });
+
+    testWidgets('«Окончено» — кнопки нет, разделы на месте', (tester) async {
+      whenBlocks(status: EnforcementStatus.closed);
+
+      await harness.pump(tester, surfaceSize: tall);
+
+      expect(find.byIcon(AlgIcons.add), findsNothing);
+      expect(find.byType(BlockSection), findsNWidgets(2));
     });
 
     testWidgets('дело завершено — ни кнопки, ни перехода', (tester) async {

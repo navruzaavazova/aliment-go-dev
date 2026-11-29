@@ -204,19 +204,44 @@ void main() {
       expect(find.text('Производство и долг'), findsNothing);
     });
 
-    testWidgets('плана нет: черновик и идёт разбор — раскрыты', (tester) async {
-      for (final data in [
+    Future<void> expectExpanded(WidgetTester tester, CaseHubData data) async {
+      whenData(data);
+
+      await harness.pumpHub(tester);
+
+      expect(find.text('ФАКТЫ ДЕЛА'), findsOneWidget);
+      expect(find.text('Производство и долг'), findsOneWidget);
+      expect(
+        tester
+            .widget<CollapsibleSectionHeader>(
+              find.byType(CollapsibleSectionHeader),
+            )
+            .isExpanded,
+        isTrue,
+      );
+    }
+
+    testWidgets('плана нет, черновик — раскрыты', (tester) async {
+      await expectExpanded(
+        tester,
         hubData(kind: CaseHubKind.draft, facts: const Facts()),
+      );
+    });
+
+    testWidgets('плана нет, идёт разбор — раскрыты', (tester) async {
+      await expectExpanded(
+        tester,
         hubData(kind: CaseHubKind.draft, activeTurnId: 'turn-busy'),
+      );
+      expect(find.text('Идёт разбор'), findsOneWidget);
+    });
+
+    testWidgets('плана нет, stop — раскрыты', (tester) async {
+      await expectExpanded(
+        tester,
         hubData(kind: CaseHubKind.stop, stopTurnId: 'stop'),
-      ]) {
-        whenData(data);
-
-        await harness.pumpHub(tester);
-
-        expect(find.text('ФАКТЫ ДЕЛА'), findsOneWidget);
-        expect(find.text('Производство и долг'), findsOneWidget);
-      }
+      );
+      expect(find.text('Разбор остановлен'), findsWidgets);
     });
   });
 

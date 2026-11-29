@@ -1,6 +1,8 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plan/domain/entities/plan_screen_data.dart';
+import 'package:plan/domain/entities/plan_target.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../support/plan_fixture.dart';
@@ -199,41 +201,49 @@ void main() {
       expect(harness.router.blocks, [('penalty', false)]);
     });
 
-    testWidgets(
-      'без статуса, «Окончено», завершённое дело, прежняя версия — без '
-      '«Добавить спецблок»',
-      (tester) async {
-        for (final outcome in [
-          PlanHarness.noAction(
-            PlanFixture.noAction(),
-            facts: PlanFixture.factsWith(null),
-            bank: PlanFixture.blockBank,
-          ),
-          PlanHarness.noAction(
-            PlanFixture.noAction(),
-            facts: PlanFixture.factsWith(EnforcementStatus.closed),
-            bank: PlanFixture.blockBank,
-          ),
-          PlanHarness.noAction(
-            PlanFixture.noAction(),
-            facts: PlanFixture.factsWith(EnforcementStatus.active),
-            bank: PlanFixture.blockBank,
-            archivedAt: DateTime(2026, 10, 2),
-          ),
-          PlanHarness.noAction(
-            PlanFixture.noAction(),
-            facts: PlanFixture.factsWith(EnforcementStatus.active),
-            bank: PlanFixture.blockBank,
-            archive: PlanHarness.archive,
-          ),
-        ]) {
-          harness.whenOutcome(outcome);
-          await harness.pump(tester);
+    /// П9 с банком блоков: кнопки «Добавить спецблок» нет (D85).
+    Future<void> expectNoAddBlock(
+      WidgetTester tester, {
+      EnforcementStatus? status = EnforcementStatus.active,
+      DateTime? archivedAt,
+      PlanVersionArchive? archive,
+      PlanTarget target = PlanHarness.target,
+    }) async {
+      harness.whenOutcome(
+        PlanHarness.noAction(
+          PlanFixture.noAction(),
+          facts: PlanFixture.factsWith(status),
+          bank: PlanFixture.blockBank,
+          archivedAt: archivedAt,
+          archive: archive,
+        ),
+      );
+      await harness.pump(tester, target: target);
 
-          expect(find.byIcon(AlgIcons.add), findsNothing);
-        }
-      },
-    );
+      expect(find.text('Действий не требуется'), findsOneWidget);
+      expect(find.byIcon(AlgIcons.add), findsNothing);
+      expect(find.text('Добавить спецблок'), findsNothing);
+    }
+
+    testWidgets('статуса нет — без «Добавить спецблок»', (tester) async {
+      await expectNoAddBlock(tester, status: null);
+    });
+
+    testWidgets('«Окончено» — без «Добавить спецблок»', (tester) async {
+      await expectNoAddBlock(tester, status: EnforcementStatus.closed);
+    });
+
+    testWidgets('дело завершено — без «Добавить спецблок»', (tester) async {
+      await expectNoAddBlock(tester, archivedAt: DateTime(2026, 10, 2));
+    });
+
+    testWidgets('прежняя версия — без «Добавить спецблок»', (tester) async {
+      await expectNoAddBlock(
+        tester,
+        archive: PlanHarness.archive,
+        target: PlanHarness.archiveTarget,
+      );
+    });
 
     testWidgets('дело завершено — баннер и без кнопки (Д-111)', (tester) async {
       harness.whenOutcome(
