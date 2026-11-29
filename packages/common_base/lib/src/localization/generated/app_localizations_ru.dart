@@ -116,18 +116,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get kitQuestionTextHelper => 'Без имён и адресов';
 
   @override
-  String get kitBlockInPlan => 'В плане';
-
-  @override
   String get kitBlockRestart => 'Пройти заново';
-
-  @override
-  String kitBlockListMore(int count) {
-    return 'Ещё $count';
-  }
-
-  @override
-  String get kitBlockListCollapse => 'Свернуть';
 
   @override
   String get authWordmark => 'AlimentGo';
@@ -1567,7 +1556,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planBlocksTitle => 'Что ещё можно сделать';
 
   @override
-  String get planBlockInPlan => 'Раздел ниже';
+  String get planAddBlock => 'Добавить спецблок';
+
+  @override
+  String get planAddAnotherBlock => 'Добавить другой спецблок';
 
   @override
   String planSectionSteps(int count) {

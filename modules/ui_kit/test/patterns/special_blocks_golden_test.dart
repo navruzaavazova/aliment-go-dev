@@ -7,7 +7,7 @@ import '../support/pump_kit.dart';
 void main() {
   group('Спецблоки AG-0037 — снимки, светлая тема (D48)', () {
     testWidgets(
-      'BlockRow × 3, BlockList, метка и переход, раскрытия × состояния',
+      'BlockRow × 2, BlockSheet × 2, переход в шаге, раскрытия × состояния',
       (tester) async {
         await pumpKit(
           tester,

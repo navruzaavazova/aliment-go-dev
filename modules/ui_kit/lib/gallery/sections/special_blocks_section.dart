@@ -6,13 +6,14 @@ import 'package:ui_kit/cards/question_month_period_field.dart';
 import 'package:ui_kit/cards/question_text_field.dart';
 import 'package:ui_kit/cards/step_card.dart';
 import 'package:ui_kit/gallery/gallery_section.dart';
-import 'package:ui_kit/lists/block_list.dart';
 import 'package:ui_kit/lists/block_row.dart';
 import 'package:ui_kit/lists/doc_row.dart';
+import 'package:ui_kit/sheets/block_sheet.dart';
 import 'package:ui_kit/theme/alg_icons.dart';
 
 /// Секция «Спецблоки» (AG-0037, D74, макет AG-0035): строки «Что ещё можно
-/// сделать» в трёх состояниях и список со «Ещё N», переход в `StepCard`, раскрытия S7 блока — дата, текст, «месяц и год» (Д-144).
+/// сделать» в двух состояниях и шит блоков (AG-0051), переход в `StepCard`,
+/// раскрытия S7 блока — дата, текст, «месяц и год» (Д-144).
 /// Своя секция — чтобы снимки паттернов и карточек вопроса не росли.
 class SpecialBlocksSection extends StatelessWidget {
   const SpecialBlocksSection({super.key});
@@ -26,12 +27,6 @@ class SpecialBlocksSection extends StatelessWidget {
     state: BlockRowState.notStarted,
     onTap: _noop,
   );
-  static const BlockRow _inPlan = BlockRow(
-    title: 'Розыск должника',
-    subtitle: 'Раздел ниже',
-    state: BlockRowState.inPlan,
-    onTap: _noop,
-  );
   static const BlockRow _closed = BlockRow(
     title: '5.35.1 КоАП',
     subtitle: 'Нет оснований — нужно 3 месяца неуплаты',
@@ -39,29 +34,58 @@ class SpecialBlocksSection extends StatelessWidget {
     onTap: _noop,
   );
 
-  static const List<BlockRow> _longList = <BlockRow>[
-    _inPlan,
-    BlockRow(
-      title: 'Арест и реализация',
-      subtitle: 'Арест авто или недвижимости, торги, оставить за собой',
-      state: BlockRowState.notStarted,
-      onTap: _noop,
-    ),
-    _notStarted,
-    BlockRow(
-      title: 'Расчёт задолженности',
-      subtitle: 'Проверить или оспорить расчёт пристава',
-      state: BlockRowState.notStarted,
-      onTap: _noop,
-    ),
-    BlockRow(
-      title: '157 УК',
-      subtitle: 'Привлечь должника к уголовной ответственности',
-      state: BlockRowState.notStarted,
-      onTap: _noop,
-    ),
-    _closed,
-  ];
+  /// Шит в деле с разделом «5.35.1 КоАП»: не начатые → закрытые (AG-0051).
+  /// Тексты — банк v4.
+  static const List<BlockSheetItem<String>> _sheetItems =
+      <BlockSheetItem<String>>[
+        BlockSheetItem(
+          value: 'arrest_sale',
+          title: 'Арест и реализация',
+          subtitle: 'Арест авто или недвижимости, торги, оставить за собой',
+        ),
+        BlockSheetItem(
+          value: 'debt_calc',
+          title: 'Расчёт задолженности',
+          subtitle: 'Проверить или оспорить расчёт пристава',
+        ),
+        BlockSheetItem(
+          value: 'penalty',
+          title: 'Неустойка',
+          subtitle: 'Взыскать неустойку за просрочку алиментов',
+        ),
+        BlockSheetItem(
+          value: 'uk_157',
+          title: '157 УК',
+          subtitle: 'Нет оснований для привлечения.',
+          isClosed: true,
+        ),
+      ];
+
+  /// Конец списка: закрытые с длинной причиной — без многоточия.
+  static const List<BlockSheetItem<String>> _longReasonItems =
+      <BlockSheetItem<String>>[
+        BlockSheetItem(
+          value: 'tds_change',
+          title: 'Изменение формы на ТДС',
+          subtitle: 'Алименты в твёрдой сумме вместо доли',
+        ),
+        BlockSheetItem(
+          value: 'spouse_share',
+          title: 'Выдел доли',
+          subtitle:
+              'Это имущество не является совместно нажитым. Выделить долю '
+              'нельзя.',
+          isClosed: true,
+        ),
+        BlockSheetItem(
+          value: 'deal_challenge',
+          title: 'Оспаривание сделки',
+          subtitle:
+              'Срок исковой давности (3 года) истек. Оспорить сделку '
+              'не получится.',
+          isClosed: true,
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) => GallerySection(
@@ -72,22 +96,27 @@ class SpecialBlocksSection extends StatelessWidget {
         child: _notStarted,
       ),
       const GallerySpecimen(
-        label: 'BlockRow — в плане: «Раздел ниже», «В плане», стрелка вниз',
-        child: _inPlan,
-      ),
-      const GallerySpecimen(
         label: 'BlockRow — закрыт: приглушено, причина, «Пройти заново»',
         child: _closed,
       ),
       const GallerySpecimen(
-        label: 'BlockList — свёрнут после 4 строк: «Ещё N»',
-        child: BlockList(title: 'Что ещё можно сделать', rows: _longList),
+        label: 'BlockSheet — не начатые, затем закрытые (AG-0051)',
+        child: BlockSheet<String>(
+          title: 'Что ещё можно сделать',
+          items: _sheetItems,
+          onSelected: _noopId,
+          onClose: _noop,
+          closeSemanticsLabel: 'Закрыть',
+        ),
       ),
       const GallerySpecimen(
-        label: 'BlockList — до 4 строк: без «Ещё»',
-        child: BlockList(
+        label: 'BlockSheet — конец списка: длинная причина закрытия',
+        child: BlockSheet<String>(
           title: 'Что ещё можно сделать',
-          rows: <BlockRow>[_inPlan, _notStarted, _closed],
+          items: _longReasonItems,
+          onSelected: _noopId,
+          onClose: _noop,
+          closeSemanticsLabel: 'Закрыть',
         ),
       ),
       const GallerySpecimen(
@@ -185,6 +214,7 @@ class SpecialBlocksSection extends StatelessWidget {
 }
 
 void _noop() {}
+void _noopId(String _) {}
 void _noopOption(int _) {}
 void _noopText(String _) {}
 
