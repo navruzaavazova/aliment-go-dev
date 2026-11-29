@@ -268,7 +268,7 @@ class PatternsSection extends StatelessWidget {
         child: StepCard(
           number: 1,
           title: 'Дождитесь ответа пристава',
-          caption: '16 раб. дней с вручения',
+          caption: '13 раб. дней с вручения',
           badge: WaitBadge(label: 'Ответ до 12 октября'),
         ),
       ),

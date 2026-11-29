@@ -11,7 +11,7 @@ class StepCondition extends Equatable {
   factory StepCondition.fromJson(Map<String, dynamic> json) =>
       _$StepConditionFromJson(json);
 
-  /// «прошло 16 рабочих дней без ответа или получена отписка».
+  /// «прошло 13 рабочих дней без ответа или получена отписка».
   final String text;
 
   /// Номер шага (`PlanStep.n`), от которого зависит условие.
