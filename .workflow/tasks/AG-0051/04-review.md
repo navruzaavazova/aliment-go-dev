@@ -10,7 +10,7 @@ analyze и тесты затронутых пакетов зелёные. Три
 - нет
 
 ### Важные
-- [ ] `modules/plan/test/presentation/plan_blocks_view_test.dart:121`, `plan_step_details_view_test.dart:202`,
+- [x] `modules/plan/test/presentation/plan_blocks_view_test.dart:121`, `plan_step_details_view_test.dart:202`,
   `modules/cases/test/presentation/case_hub_view_test.dart:207`: циклы `for (… in [...]) { whenOutcome/whenData;
   pump; expect }` внутри одного `testWidgets` проверяют только первую итерацию. Повторный
   `pumpWidget(MaterialApp(home: Screen(...)))` пересобирает страницу маршрута, но `State` экрана остаётся прежним:
@@ -28,11 +28,11 @@ analyze и тесты затронутых пакетов зелёные. Три
   случаи по отдельным `testWidgets`, например `for` на уровне `group`.
 
 ### Незначительные
-- [ ] `docs/decisions.md:2310`, D85: «первые четыре случая уже отсекает `showList`». Третий в перечне — S8-stop, а его
+- [x] `docs/decisions.md:2310`, D85: «первые четыре случая уже отсекает `showList`». Третий в перечне — S8-stop, а его
   отсекает не `showList`: у S8-stop отдельный `_StopContent` без `PlanScreenData`. В `showList` попадают архив,
   завершённое дело и «Не возбуждено» / «Окончено». Поправить формулировку, как в dev-notes: «S8-stop — отдельный
   экран».
-- [ ] `docs/design.md:185` (строка `CaseCard`, абзац о `CollapsibleSectionHeader`, колонка «Где»: «S2, шит «Ещё N
+- [x] `docs/design.md:185` (строка `CaseCard`, абзац о `CollapsibleSectionHeader`, колонка «Где»: «S2, шит «Ещё N
   дел»») и док-комментарий `modules/ui_kit/lib/lists/collapsible_section_header.dart:7` («AG-0031, «Завершённые ·
   N»»). Новое применение — «Факты дела» на S3 без счётчика (AG-0051) — не упомянуто. В остальном design.md по задаче
   обновлён.
