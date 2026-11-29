@@ -61,7 +61,7 @@ class SubmissionCard extends StatelessWidget {
   /// Доля срока 0–1; `null` — полосы и меты нет.
   final double? progress;
 
-  /// «15 из 16 рабочих дней».
+  /// «12 из 13 рабочих дней».
   final String? metaStart;
 
   /// «ответ до 12 октября».
