@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AG-0051 Экраны</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+p{margin:0}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#6F7278;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 64px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px;text-wrap:pretty}
+.sec-d + .sec-d{margin-top:-10px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;margin-left:8px;border-radius:5px;background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success);font:var(--olz-text-chip-sm);letter-spacing:0;vertical-align:middle}
+.alt{display:inline-flex;align-items:center;height:22px;padding:0 8px;margin-left:8px;border-radius:5px;background:var(--olz-container-high);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-sm);letter-spacing:0;vertical-align:middle}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+/* корпус: лента S8 */
+.strip{width:402px;box-sizing:border-box;background:var(--olz-background);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:16px 20px 12px}
+.body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap)}
+.bar{padding:12px 20px 16px;border-top:1px solid var(--olz-outline-variant);background:var(--olz-container-low)}
+.card{width:402px;box-sizing:border-box}
+/* корпус: экран в устройстве */
+.screen{height:100%;box-sizing:border-box;padding:58px 0 0;background:var(--olz-background);display:flex;flex-direction:column;position:relative}
+.hdr{flex:none;padding:8px var(--olz-screen-padding) 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:0 var(--olz-screen-padding) 120px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:var(--olz-grid-gap)}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px var(--olz-screen-padding) 42px;background:color-mix(in srgb,var(--olz-container-low) 94%,transparent);border-top:1px solid var(--olz-outline-variant);backdrop-filter:blur(var(--olz-blur));-webkit-backdrop-filter:blur(var(--olz-blur))}
+.overlay{position:absolute;inset:0;background:var(--olz-scrim);display:flex;flex-direction:column;justify-content:flex-end}
+/* общее */
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.caps{margin:8px 0 -4px 4px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.hair{height:1px;background:var(--olz-outline-variant)}
+.t{margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.s{margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.ht{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.pill-primary{background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text)}
+.badge-wait{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.badge-file{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:5px 11px;border-radius:6px;background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+/* план */
+.sum{padding:14px 15px;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.cnd{display:flex;align-items:center;gap:6px;width:fit-content;margin:0 0 10px;padding:4px 10px;border-radius:8px;border:1px dashed var(--olz-on-surface-muted);font:var(--olz-text-caption);color:var(--olz-on-surface-variant)}
+.bw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.st{padding:12px 14px 14px}
+.sb{background:var(--olz-background)}
+.sh{display:flex;align-items:flex-start;gap:12px}
+.sc{flex:1;min-width:0}
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.stt{font:var(--olz-text-row-strong);color:var(--olz-on-surface);text-wrap:pretty}
+.stm{margin-top:3px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+.docs{display:flex;flex-direction:column;border-top:1px solid var(--olz-outline-variant);margin-top:12px}
+.doc{display:flex;align-items:center;gap:10px;min-height:44px}
+.doc + .doc{border-top:1px solid var(--olz-outline-variant)}
+.doc-t{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface);text-wrap:pretty;padding:8px 0}
+.di{font-size:18px;flex:none;color:var(--olz-on-surface-muted)}
+.chev{font-size:20px;color:var(--olz-on-surface-muted);flex:none}
+/* BlockSection */
+.bsec{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap);padding:6px 10px 10px;border-radius:calc(var(--olz-radius-card) + 6px);background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.bsec-c{padding:6px 10px}
+.bh{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 4px;width:100%;box-sizing:border-box;background:none;border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.bh-i{flex:none;width:32px;height:32px;border-radius:10px;background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center}
+.bt{display:block;font:var(--olz-text-card-title);color:var(--olz-on-surface)}
+.bs{display:block;margin-top:2px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+/* BlockRow */
+.brow{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 14px;width:100%;box-sizing:border-box;background:none;border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.brow + .brow{border-top:1px solid var(--olz-outline-variant)}
+.dt{display:block;font:var(--olz-text-row-title);color:var(--olz-on-surface)}
+.dt-off{color:var(--olz-on-surface-muted)}
+.ds{display:block;margin-top:3px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+.again{flex:none;white-space:nowrap;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+/* «Мои подачи» · SectionLinkCard */
+.slc{display:flex;align-items:center;gap:12px;min-height:56px;padding:9px 14px}
+/* переход, вариант Б */
+.addrow{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 14px;width:100%;box-sizing:border-box;background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card);text-align:left;cursor:pointer;font:inherit;color:inherit}
+.addrow-i{flex:none;width:32px;height:32px;border-radius:10px;background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center}
+/* П9 */
+.calm{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:24px 20px 12px}
+.calm-i{width:64px;height:64px;border-radius:32px;background:var(--olz-tint-success);border:1px solid var(--olz-border-success);display:flex;align-items:center;justify-content:center;color:var(--olz-success)}
+/* S3 */
+.ctt{margin:0;font:var(--olz-text-card-title);color:var(--olz-on-surface)}
+.metric{margin:0;font:var(--olz-text-metric);color:var(--olz-on-surface)}
+.mcap{margin:2px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.lrow{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;font:var(--olz-text-row-title);color:var(--olz-accent-text)}
+.lmeta{font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.frow{display:flex;align-items:center;gap:12px;min-height:56px;padding:11px 14px}
+.kv{display:flex;align-items:flex-start;gap:12px;padding:7px 0}
+.kv-l{flex:none;width:112px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);padding-top:2px}
+.kv-v{flex:1;min-width:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)}
+.csh{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px;width:100%;box-sizing:border-box;background:none;border:0;text-align:left;cursor:pointer}
+.csh-t{flex:1;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.mark{outline:2px solid var(--olz-primary);outline-offset:2px}
+/* таблицы */
+.tbl{max-width:1100px;border-radius:16px;overflow:hidden;background:var(--olz-background);border:1px solid var(--olz-outline-variant)}
+.tx{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:16px;padding:10px 16px;font:var(--olz-text-row);align-items:start}
+.tx + .tx{border-top:1px solid var(--olz-outline-variant)}
+.tx span:first-child{font:var(--olz-text-caption);color:var(--olz-on-surface-muted);padding-top:2px}
+.tx span:last-child{font:var(--olz-text-caption);color:var(--olz-on-surface-variant);padding-top:2px}
+.th{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);background:var(--olz-container-low)}
+.th span{font:inherit !important;color:inherit !important}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0051 · S8: спецблоки за кнопкой, S3: «Факты дела» сворачиваются</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Пакет для разработки по замечаниям клиента 24.11. На S8 список «Что ещё можно сделать» уходит из ленты плана. Вместо него после разделов блоков стоит кнопка «Добавить спецблок» с шитом блоков. На S3 «Факты дела» сворачиваются, план и «Открыть план» остаются на виду. Контракт, API, банк и ход модели не меняются.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>наш текст этой задачи — <a href="#copy">в конце</a></span>
+<span>Данные дел условные. Сегодня на кадрах — 29 ноября, сроки в днях — рабочие (Q75)</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px;max-width:860px">Версия 1 · 29.11.2026. Пересматривает D77 (место списка, SPEC AG-0044 §1) и AG-0044 §6 (П9). Подсказки о подаче (AG-0044 §3) на кадрах опущены: здесь меняется только конец ленты, а их текст о сроке ответа правит AG-0053.</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#s8">S8 · кнопка вместо списка</a> · <a href="#trigger">вид кнопки</a> · <a href="#sheet">шит блоков</a> · <a href="#p9">П9</a> · <a href="#s3">S3 · факты</a> · <a href="#kit">кит</a> · <a href="#copy">наш текст</a></p>
+
+<!-- ============================ S8 ============================ -->
+<section class="sec" id="s8">
+<h2 class="sec-h"><a class="oid" href="#s8">S8</a>Список блоков → кнопка «Добавить спецблок»</h2>
+<p class="sec-d">«Что ещё можно сделать · 12» между основными шагами и разделами больше нет. Порядок ленты: основные шаги → разделы блоков (как в AG-0044) → кнопка → «Мои подачи». Кнопка — AppButton secondary md50 во всю ширину, слева иконка add. Подпись по разделам: есть хотя бы один — «Добавить другой спецблок» (формулировка клиента), нет ни одного — «Добавить спецблок». Тап открывает <a href="#sheet">шит блоков</a>.</p>
+<p class="sec-d">Кнопка есть только при статусе «Возбуждено» (Э1) и не в режиме только чтения. Кнопки нет и тогда, когда в шите не осталось ни одной строки, а также когда банк не загрузился и кэша нет; ошибку не показываем.</p>
+<div class="row">
+
+<!-- А · демо-дело -->
+<div><p class="rowcap">ДЕЛО ТОЛЬКО С РАЗДЕЛОМ БЛОКА · ЗАМЕЧАНИЕ КЛИЕНТА</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.plan }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass sum">Должник не платит больше 3 месяцев. Подаём заявление о привлечении по ст. 5.35.1 КоАП.</div>
+<div class="bsec">
+<button type="button" class="bh" aria-expanded="true"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">report</span></span><span style="flex:1;min-width:0"><span class="bt">5.35.1 КоАП</span><span class="bs">4 шага</span></span><span class="msr chev" aria-hidden="true">expand_less</span></button>
+<div class="glass st sb"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Подайте заявление о привлечении по ст. 5.35.1 КоАП</p><p class="stm">Должник не платит 3 месяца подряд и ещё не привлекался</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Заявление о привлечении к административной ответственности (ст. 5.35.1 КоАП)</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Дождитесь ответа пристава</p></div></div></div>
+<div class="glass st sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если пришло определение об отказе по КоАП</span></div><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Жалоба в районный суд на определение об отказе</p><p class="stm">Вы имеете право обжаловать это определение в районный суд по гл. 30 КоАП РФ.</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Жалоба в районный суд на определение об отказе</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div></div>
+<div class="glass st sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если пришло постановление об отказе в рамках ФЗ-229</span></div><div class="sh"><span class="num">4</span><div class="sc"><p class="stt">Оспорьте постановление об отказе</p><p class="stm">Один из двух путей</p></div></div></div>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.addOther }}" hint-size="100%,50px"></x-import>
+<div class="glass slc"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">schedule</span><div style="flex:1;min-width:0"><p class="t">Мои подачи</p><p class="s">1 ждёт ответа · ближайший 15 декабря</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Демо-дело без основных шагов: S8 начинается с резюме и раздела блока, списка над ним нет. Шаги и резюме — из мока 5.35.1 в Mockoon. После раздела — «Добавить другой спецблок»: в плане уже есть раздел. «Мои подачи» и «Ситуация изменилась» — как раньше</div></div>
+
+<!-- Б · основные шаги и разделы -->
+<div><p class="rowcap">ОСНОВНЫЕ ШАГИ И ДВА РАЗДЕЛА · КОНЕЦ ЛЕНТЫ</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.plan2 }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass st"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если пристав отказал или не ответил</span></div><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Подайте жалобу начальнику ОСП</p><p class="stm">1 документ · лично или почтой</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Жалоба начальнику ОСП</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div></div>
+<div class="bsec bsec-c">
+<button type="button" class="bh" aria-expanded="false"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">person_search</span></span><span style="flex:1;min-width:0"><span class="bt">Розыск должника</span><span class="bs">2 шага · ответ до 15 декабря</span></span><span class="msr chev" aria-hidden="true">expand_more</span></button>
+</div>
+<div class="bsec bsec-c">
+<button type="button" class="bh" aria-expanded="false"><span class="bh-i" style="background:var(--olz-tint-success);color:var(--olz-success)"><span class="msr" style="font-size:18px" aria-hidden="true">check</span></span><span style="flex:1;min-width:0"><span class="bt">Расчёт задолженности</span><span class="bs">Все шаги выполнены</span></span><span class="msr chev" aria-hidden="true">expand_more</span></button>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.addOther }}" hint-size="100%,50px"></x-import>
+<div class="glass slc"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">schedule</span><div style="flex:1;min-width:0"><p class="t">Мои подачи</p><p class="s">4 ждут ответа · ближайший 15 декабря</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Конец ленты: последний основной шаг, два свёрнутых раздела (только ожидание и «все шаги выполнены» — по умолчанию свёрнуты, AG-0044 §2), кнопка, «Мои подачи». Между шагом 3 и разделами раньше стоял список — теперь разделы идут сразу за основными шагами</div></div>
+
+<!-- В · без разделов -->
+<div><p class="rowcap">БЕЗ БЛОКОВ В ПЛАНЕ</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.plan3 }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass sum">Пристав не совершает исполнительных действий. Подаём ходатайство о розыске имущества; если пристав откажет или не ответит — жалоба начальнику ОСП.</div>
+<p class="caps">ШАГИ · 3</p>
+<div class="glass st"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Подайте ходатайство о розыске имущества</p><p class="stm">1 документ · лично или почтой</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Ходатайство о розыске имущества</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div></div>
+<div class="glass st"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Дождитесь ответа пристава</p></div></div></div>
+<div class="glass st"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если пристав отказал или не ответил</span></div><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Подайте жалобу начальнику ОСП</p><p class="stm">1 документ · лично или почтой</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Жалоба начальнику ОСП</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div></div>
+<div class="dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.add }}" hint-size="100%,50px"></x-import></div>
+<div class="glass slc"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">schedule</span><div style="flex:1;min-width:0"><p class="t">Мои подачи</p><p class="s">1 ждёт ответа · ближайший 15 декабря</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Разделов нет — подпись «Добавить спецблок» без «другой» (наш текст, укороченная формулировка клиента). Место то же: после последнего шага, перед «Мои подачи». Блоки открываются только этой кнопкой и переходом «Перейти к блоку» в шаге</div></div>
+
+<!-- Г · только чтение -->
+<div><p class="rowcap">ТОЛЬКО ЧТЕНИЕ · S8 В АРХИВЕ, ЗАВЕРШЁННОЕ ДЕЛО</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.arch }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.old }}" hint-size="100%,72px"></x-import>
+<div class="glass st"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Подайте жалобу начальнику ОСП</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Жалоба начальнику ОСП</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div></div>
+<div class="bsec">
+<button type="button" class="bh" aria-expanded="true"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">person_search</span></span><span style="flex:1;min-width:0"><span class="bt">Розыск должника</span><span class="bs">2 шага</span></span><span class="msr chev" aria-hidden="true">expand_less</span></button>
+<div class="glass st sb"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Подайте документы по розыску</p></div></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Дождитесь ответа пристава</p></div></div></div>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.toCurrent }}" hint-size="100%,50px"></x-import></div></div>
+<div class="mono">Прежний план (D72) и план завершённого дела (D70): кнопки нет, лента кончается последним разделом. Раньше список был виден, но не нажимался. Вход в блок меняет дело, а здесь менять нечего</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Вид кнопки ============================ -->
+<section class="sec" id="trigger">
+<h2 class="sec-h"><a class="oid" href="#trigger">Вид</a>Кнопка или строка-карточка</h2>
+<p class="sec-d">Клиент просит «кнопку», поэтому рекомендуем А: готовый AppButton кита, новых подписей не нужно. Б — строка-карточка с иконкой и перечнем блоков. Подпись под строкой придётся собирать из названий банка, и это ещё один наш текст. Б нарисована только для сравнения.</p>
+<div class="row">
+
+<div><p class="rowcap">А · APPBUTTON SECONDARY MD50<span class="rec"><span class="msr" style="font-size:14px" aria-hidden="true">check</span>рекомендуем</span></p>
+<div class="strip"><div class="body" style="padding-top:20px">
+<div class="bsec bsec-c">
+<button type="button" class="bh" aria-expanded="false"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">report</span></span><span style="flex:1;min-width:0"><span class="bt">5.35.1 КоАП</span><span class="bs">4 шага</span></span><span class="msr chev" aria-hidden="true">expand_more</span></button>
+</div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.addOther }}" hint-size="100%,50px"></x-import>
+<div class="glass slc"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">schedule</span><div style="flex:1;min-width:0"><p class="t">Мои подачи</p><p class="s">1 ждёт ответа · ближайший 15 декабря</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div></div>
+<div class="mono">Читается как действие, а не как ещё один раздел. Иконка add заменяет «+» из формулировки клиента</div></div>
+
+<div><p class="rowcap">Б · СТРОКА-КАРТОЧКА<span class="alt">не рекомендуем</span></p>
+<div class="strip"><div class="body" style="padding-top:20px">
+<div class="bsec bsec-c">
+<button type="button" class="bh" aria-expanded="false"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">report</span></span><span style="flex:1;min-width:0"><span class="bt">5.35.1 КоАП</span><span class="bs">4 шага</span></span><span class="msr chev" aria-hidden="true">expand_more</span></button>
+</div>
+<button type="button" class="addrow"><span class="addrow-i"><span class="msr" style="font-size:18px" aria-hidden="true">add</span></span><span style="flex:1;min-width:0"><span class="dt" style="color:var(--olz-accent-text)">Добавить другой спецблок</span><span class="ds dr">Розыск должника, Арест и реализация и ещё 9</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<div class="glass slc"><span class="msr" style="font-size:20px;color:var(--olz-accent-text)" aria-hidden="true">schedule</span><div style="flex:1;min-width:0"><p class="t">Мои подачи</p><p class="s">1 ждёт ответа · ближайший 15 декабря</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div></div>
+<div class="mono">Похожа на свёрнутый раздел и на «Мои подачи», поэтому теряется среди них. Нужен новый компонент кита и плюрал «и ещё N»</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Шит ============================ -->
+<section class="sec" id="sheet">
+<h2 class="sec-h"><a class="oid" href="#sheet">Шит</a>«Что ещё можно сделать»</h2>
+<p class="sec-d">SheetFrame: заголовок «Что ещё можно сделать» (уже в ARB, planBlocksTitle), без пояснения, с крестиком. В теле — строки BlockRow на одной панели стекла с волосяными линиями, как в BlockList, но без капса со счётчиком и без «Ещё N»: все строки сразу, длинный список прокручивается в шите. Сначала не начатые, за ними закрытые, внутри групп — порядок банка. Блоков «в плане» в шите нет: они уже разделами на S8. Подписей групп тоже нет.</p>
+<p class="sec-d">Тап по не начатому блоку закрывает шит и открывает поверх S8 вопросы блока (S7, AG-0037). «Пройти заново» у закрытого — то же S7 с прежними ответами (Д-6). Если всё отвечено, ход идёт сразу. Крестик, скрим, свайп вниз и «назад» закрывают шит без действия.</p>
+<div class="row">
+
+<div><p class="rowcap">ДЕЛО С РАЗДЕЛОМ 5.35.1 · ПОЛНЫЙ СПИСОК</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.plan }}" hint-size="100%,46px"></x-import></div>
+<div class="overlay">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.BottomSheetScaffold" dc-props="{{ sheetBlocks }}" hint-size="100%,770px">
+<div style="padding:0 20px 34px">
+<div class="glass" style="overflow:hidden;max-height:676px">
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Арест и реализация</span><span class="ds">Арест авто или недвижимости, торги, оставить за собой</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Расчёт задолженности</span><span class="ds">Проверить или оспорить расчёт пристава</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Неустойка</span><span class="ds">Взыскать неустойку за просрочку алиментов</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">157 УК</span><span class="ds">Привлечь должника к уголовной ответственности</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Контроль адм. наказания</span><span class="ds">Проверить, отбыл ли должник наказание</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Изменение формы на ТДС</span><span class="ds">Алименты в твёрдой сумме вместо доли</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Выдел доли</span><span class="ds">Выделить долю должника из общего имущества</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Оспаривание сделки</span><span class="ds">Должник переписал имущество на других</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Земельный участок</span><span class="ds">Обратить взыскание на участок через суд</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Административный иск</span><span class="ds">Обжаловать бездействие пристава в суде</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt dt-off">Розыск должника</span><span class="ds">Розыск не требуется.</span></span><span class="again">Пройти заново</span></button>
+</div>
+</div>
+</x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">5.35.1 в плане — в шите его нет. Десять не начатых по порядку банка v4, в конце закрытый «Розыск должника» с причиной из closed_reasons и «Пройти заново». Названия и подсказки — из банка (blocks[].title, hint). Список не влез — шит прокручивается, шапка шита остаётся на месте</div></div>
+
+<div><p class="rowcap">КОНЕЦ СПИСКА · ЗАКРЫТЫЕ С ДЛИННОЙ ПРИЧИНОЙ</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.plan2 }}" hint-size="100%,46px"></x-import></div>
+<div class="overlay">
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.BottomSheetScaffold" dc-props="{{ sheetBlocks }}" hint-size="100%,560px">
+<div style="padding:0 20px 34px">
+<div class="glass" style="overflow:hidden">
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Земельный участок</span><span class="ds">Обратить взыскание на участок через суд</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Административный иск</span><span class="ds">Обжаловать бездействие пристава в суде</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt dt-off">5.35.1 КоАП</span><span class="ds">Нет оснований для привлечения по 5.35.1 (нужно 3 месяца неуплаты).</span></span><span class="again">Пройти заново</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt dt-off">Контроль адм. наказания</span><span class="ds">Должнику не назначались обязательные работы.</span></span><span class="again">Пройти заново</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt dt-off">Оспаривание сделки</span><span class="ds">Срок исковой давности (3 года) истек. Оспорить сделку не получится.</span></span><span class="again">Пройти заново</span></button>
+</div>
+</div>
+</x-import>
+</div>
+</div>
+</x-import>
+<div class="mono">Другое дело: в плане «Розыск» и «Расчёт», три блока закрыты. Шит прокручен до конца: последние не начатые, за ними закрытые — тоже по порядку банка. Название закрытого приглушено, причина из closed_reasons — до трёх строк, без многоточия, «Пройти заново» справа по центру строки</div></div>
+
+</div>
+</section>
+
+<!-- ============================ П9 ============================ -->
+<section class="sec" id="p9">
+<h2 class="sec-h"><a class="oid" href="#p9">П9</a>«Действий не требуется» с кнопкой</h2>
+<p class="sec-d">Раньше на П9 блоков не было (AG-0044 §6). Теперь кнопка стоит под сутью — при тех же условиях, что на S8: «Возбуждено» и не только чтение. Разделов на П9 не бывает, поэтому подпись — «Добавить спецблок». После «Окончено → долг погашен» кнопки нет по Э1.</p>
+<div class="row">
+<div><x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.done }}" hint-size="100%,46px"></x-import></div>
+<div style="flex:1;padding:0 var(--olz-screen-padding) 140px;display:flex;flex-direction:column;justify-content:center;gap:var(--olz-grid-gap)">
+<div class="calm"><span class="calm-i"><span class="msr" style="font-size:32px" aria-hidden="true">task_alt</span></span><p class="ht">Действий не требуется</p></div>
+<div class="glass sum">Подавать ничего не нужно. Если ситуация изменится, опишите её — план соберётся заново.</div>
+<div class="dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.add }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sitSec }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">П9 (AG-0035) при «Возбуждено». Суть — пример ответа модели. Кнопка под сутью, во всю ширину, в общей колонке по центру. Липкая «Ситуация изменилась» — secondary, как была</div></div>
+</div>
+</section>
+
+<!-- ============================ S3 ============================ -->
+<section class="sec" id="s3">
+<h2 class="sec-h"><a class="oid" href="#s3">S3</a>«Факты дела» сворачиваются</h2>
+<p class="sec-d">Капс «ФАКТЫ ДЕЛА» заменяет CollapsibleSectionHeader без счётчика, со стрелкой и тач-зоной 48 — тот же вид, что у «Завершённых» на S2. Свёрнутый — только заголовок. Раскрытый — секции, как раньше, и каждая раскрывается своей строкой. Порядок S3 и «Открыть план» (LinkRow в карточке плана) не меняются.</p>
+<p class="sec-d">По умолчанию: есть карточка «Текущий план», в том числе устаревшего, — факты свёрнуты. Плана нет (черновик, идёт разбор, stop без плана) — раскрыты: там факты — главное содержание, в них строки «Заполнить». Выбор держится, пока S3 в стеке: возврат с S8, S5, S10 и тихое перечитывание его не сбрасывают. Новый вход с S2 — снова по умолчанию.</p>
+<div class="row">
+
+<div><p class="rowcap">ПЛАН ЕСТЬ · ФАКТЫ СВЁРНУТЫ</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnBack }}" hint-size="48px,48px"></x-import><div style="flex:1;min-width:0"><p class="t">Пристав бездействует</p><p class="s">Орлов В. Н. · план от 26 ноября</p></div><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnMore }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<div class="glass" style="padding:14px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Орлов Владимир Николаевич</p><p class="s">род. 02.07.1984 · Самарская область</p></div><span class="badge-wait"><span class="msr" style="font-size:14px" aria-hidden="true">schedule</span>ЖДЁМ ОТВЕТ</span></div>
+<div style="display:flex;margin:12px -15px -4px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">412 300 ₽</p><p class="mcap">долг на 1 ноября</p></div>
+<div style="flex:1;padding:0 15px;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">ИП возбуждено</p><p class="mcap">Октябрьский ОСП г. Самары</p></div>
+</div>
+</div>
+<p class="caps">ТЕКУЩИЙ ПЛАН</p>
+<div class="glass">
+<div style="padding:14px 15px 12px"><p style="margin:0;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty">Пристав не совершает исполнительных действий: запросов о доходах и имуществе не было с марта. Подаём базовый комплекс ходатайств одним визитом, затем — жалоба начальнику ОСП, если ответа не будет в срок.</p></div>
+<div style="display:flex;padding:0 0 12px">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">6</p><p class="mcap">шагов</p></div>
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">9</p><p class="mcap">документов</p></div>
+<div style="flex:1.1;padding:0 15px"><p class="metric" style="color:var(--olz-accent-text);white-space:nowrap">4 дек</p><p class="mcap">ближайший срок</p></div>
+</div>
+<div class="hair"></div>
+<a class="lrow mark" href="#s3"><span style="flex:1">Открыть план</span><span class="lmeta">версия 3 · 26 ноября</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></a>
+</div>
+<p class="caps">ДОКУМЕНТЫ · 9</p>
+<div class="glass">
+<div style="display:flex;padding:12px 0">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric">5</p><p class="mcap">готовы</p></div>
+<div style="flex:1;padding:0 15px"><p class="metric" style="color:var(--olz-accent-text)">2</p><p class="mcap">нужны данные</p></div>
+</div>
+<div class="hair"></div>
+<div class="lrow"><span style="flex:1">Все документы</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></div>
+</div>
+<button type="button" class="csh" aria-expanded="false"><span class="csh-t">ФАКТЫ ДЕЛА</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)" aria-hidden="true">expand_more</span></button>
+<p class="caps" style="margin-top:0">ИСТОРИЯ</p>
+<div class="glass"><div class="lrow"><span style="flex:1">Вся история</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></div></div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSituation }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">Резюме плана — в худшем виде, на четыре строки. «Открыть план» (обведена для показа) — в первом экране, под ней документы и свёрнутые факты. «Вся история» уходит под липкую панель и доступна прокруткой. Раньше на месте одной строки фактов было пять</div></div>
+
+<div><p class="rowcap">ФАКТЫ РАСКРЫТЫ · ПРОКРУТКА ВНИЗ</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnBack }}" hint-size="48px,48px"></x-import><div style="flex:1;min-width:0"><p class="t">Пристав бездействует</p><p class="s">Орлов В. Н. · план от 26 ноября</p></div><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnMore }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<div class="glass">
+<div class="lrow"><span style="flex:1">Все документы</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></div>
+</div>
+<button type="button" class="csh" aria-expanded="true"><span class="csh-t">ФАКТЫ ДЕЛА</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)" aria-hidden="true">expand_less</span></button>
+<div class="glass" style="overflow:hidden;margin-top:-4px">
+<div class="frow"><div style="flex:1;min-width:0"><p class="t">Стороны</p><p class="s">Вы — взыскатель · должник Орлов В. Н.</p></div><span class="msr chev" aria-hidden="true">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p class="t">Дети</p><p class="s">Двое · 2015 и 2020 г. р.</p></div><span class="msr chev" aria-hidden="true">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p class="t">Исполнительный документ</p><p class="s">Исполнительный лист от 14.01.2026</p></div><span class="msr chev" aria-hidden="true">expand_more</span></div>
+<div class="hair"></div>
+<div style="padding:11px 14px 8px;background:var(--olz-neutral-tint-fill)">
+<div style="display:flex;align-items:center;gap:12px;min-height:34px"><p class="t" style="flex:1">Производство и долг</p><span class="msr chev" aria-hidden="true">expand_less</span></div>
+<div class="kv"><span class="kv-l">Номер ИП</span><span class="kv-v">48213/26/63031-ИП от 02.03.2026</span></div>
+<div class="kv"><span class="kv-l">ОСП</span><span class="kv-v">Октябрьский ОСП г. Самары</span></div>
+<div class="kv" style="padding-bottom:0"><span class="kv-l">Долг</span><span class="kv-v">412 300 ₽ на 01.11.2026</span></div>
+</div>
+<div class="hair"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p class="t">Прошлые подачи</p><p class="s">Два ходатайства · ответа нет</p></div><span class="msr chev" aria-hidden="true">expand_more</span></div>
+</div>
+<p class="caps">ИСТОРИЯ</p>
+<div class="glass"><div class="lrow"><span style="flex:1">Вся история</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></div></div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnSituation }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">Тап по заголовку раскрывает факты, стрелка — expand_less. Секции те же (FactList, FactRow, FactExpanded); «Производство и долг» раскрыта своей строкой. Свернуть — тап по заголовку ещё раз; раскрытые секции внутри при этом запоминаются, пока S3 в стеке</div></div>
+
+<div><p class="rowcap">ПЛАНА НЕТ · ФАКТЫ РАСКРЫТЫ ПО УМОЛЧАНИЮ</p>
+<x-import component-from-global-scope="IOSDevice" from="../../uploads/Alimony/ios-frame.jsx" hint-size="402px,874px">
+<div class="screen">
+<div class="hdr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnBack }}" hint-size="48px,48px"></x-import><div style="flex:1;min-width:0"><p class="t">Новое дело</p><p class="s">черновик</p></div><x-import component-from-global-scope="OlamizDesignSystem_7ac666.IconCircleButton" dc-props="{{ btnMore }}" hint-size="48px,48px"></x-import></div>
+<div class="scroll">
+<div class="glass" style="padding:14px 15px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><p class="ctt">Сидоров Аркадий Вениаминович</p><p class="s">род. 19.11.1990 · Тверская область</p></div><span class="pill pill-primary" style="height:28px">ЧЕРНОВИК</span></div>
+<div style="display:flex;margin:12px -15px -4px;padding-top:12px;border-top:1px solid var(--olz-outline-variant)">
+<div style="flex:1;padding:0 15px;border-right:1px solid var(--olz-outline-variant)"><p class="metric" style="color:var(--olz-on-surface-muted)">—</p><p class="mcap">долг не рассчитан</p></div>
+<div style="flex:1;padding:0 15px;min-width:0"><p style="margin:0;font:var(--olz-text-row-title);color:var(--olz-on-surface)">ИП возбуждено</p><p class="mcap">Заволжский ОСП г. Твери</p></div>
+</div>
+</div>
+<div style="background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);border-radius:var(--olz-radius-card);padding:14px 15px">
+<div style="display:flex;align-items:flex-start;gap:10px"><span class="msr" style="font-size:20px;color:var(--olz-accent-text);flex:none" aria-hidden="true">chat_bubble</span><div style="flex:1;min-width:0"><p class="t">Плана пока нет</p><p style="margin:4px 0 0;font:var(--olz-text-row);color:var(--olz-on-surface-variant)">Опишите, что происходит, — через минуту будет план с документами.</p></div></div>
+</div>
+<button type="button" class="csh" aria-expanded="true"><span class="csh-t">ФАКТЫ ДЕЛА</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)" aria-hidden="true">expand_less</span></button>
+<div class="glass" style="overflow:hidden;margin-top:-4px">
+<div class="frow"><div style="flex:1;min-width:0"><p class="t">Стороны</p><p class="s">Вы — взыскатель · должник Сидоров А. В.</p></div><span class="msr chev" aria-hidden="true">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p class="t">Дети</p><p class="s">Один · 2018 г. р.</p></div><span class="msr chev" aria-hidden="true">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><div style="flex:1;min-width:0"><p class="t">Исполнительный документ</p><p class="s">Судебный приказ от 01.10.2026</p></div><span class="msr chev" aria-hidden="true">expand_more</span></div>
+<div class="hair"></div>
+<div class="frow"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)" aria-hidden="true">edit_note</span><div style="flex:1;min-width:0"><p class="t">Производство и долг</p><p class="s">Не заполнено</p></div><span class="pill pill-primary">ЗАПОЛНИТЬ</span></div>
+<div class="hair"></div>
+<div class="frow"><span class="msr" style="font-size:18px;color:var(--olz-accent-text)" aria-hidden="true">edit_note</span><div style="flex:1;min-width:0"><p class="t">Прошлые подачи</p><p class="s">Не заполнено</p></div><span class="pill pill-primary">ЗАПОЛНИТЬ</span></div>
+</div>
+<p class="caps">ИСТОРИЯ</p>
+<div class="glass"><div class="lrow"><span style="flex:1">Вся история</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></div></div>
+</div>
+<div class="sticky"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ btnDescribe }}" hint-size="100%,54px"></x-import></div>
+</div>
+</x-import>
+<div class="mono">Черновик из анкеты на устройстве: карточки плана нет, поэтому факты раскрыты сразу, строки «Заполнить» на виду. Заголовок тот же и сворачивается. Так же — «Идёт разбор» и stop без плана</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Кит ============================ -->
+<section class="sec" id="kit">
+<h2 class="sec-h"><a class="oid" href="#kit">Кит</a>Что берём и что меняется</h2>
+<p class="sec-d">Новых визуальных компонентов нет. Новое — обвязка шита BlockSheet из готовых частей. Уходит BlockList, а строка BlockRow.inPlan больше нигде не нужна.</p>
+<div class="row">
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">КНОПКА · APPBUTTON SECONDARY MD50</p>
+<div class="card"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.addOther }}" hint-size="100%,50px"></x-import></div>
+<div class="mono" style="margin-top:-6px">Есть хотя бы один раздел блока</div>
+<div class="card dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.add }}" hint-size="100%,50px"></x-import></div>
+<div class="mono" style="margin-top:-6px">Разделов нет, в том числе на П9. Готовый AppButton, leading add, во всю ширину; в ленте — с отступами grid-gap, как соседние карточки</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">BLOCKSHEET · SHEETFRAME + BLOCKROW</p>
+<div class="card" style="background:var(--olz-container-low);border-radius:var(--olz-radius-sheet);padding:12px 20px 20px">
+<div style="width:36px;height:5px;border-radius:3px;background:var(--olz-outline);margin:0 auto 14px"></div>
+<div style="display:flex;align-items:center;gap:12px;margin:0 0 14px"><p class="ht" style="flex:1">Что ещё можно сделать</p><span class="msr" style="font-size:22px;color:var(--olz-on-surface-variant)" aria-hidden="true">close</span></div>
+<div class="glass" style="overflow:hidden">
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt">Неустойка</span><span class="ds">Взыскать неустойку за просрочку алиментов</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></button>
+<button type="button" class="brow"><span style="flex:1;min-width:0"><span class="dt dt-off">Розыск должника</span><span class="ds">Розыск не требуется.</span></span><span class="again">Пройти заново</span></button>
+</div>
+</div>
+<div class="mono" style="margin-top:-6px">Обвязка SheetFrame (AG-0026) с заголовком и крестиком, без пояснения. Тело — строки BlockRow (AG-0037) notStarted и closed на одной GlassPanel с волосяными линиями, как в BlockList, но без SectionCaps и «Ещё N». Тап по строке закрывает шит с block_id; крестик, скрим и «назад» возвращают null</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">COLLAPSIBLESECTIONHEADER · S3</p>
+<div class="card" style="background:var(--olz-background);border-radius:16px;padding:4px 16px">
+<button type="button" class="csh" aria-expanded="false"><span class="csh-t">ФАКТЫ ДЕЛА</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)" aria-hidden="true">expand_more</span></button>
+</div>
+<div class="card" style="background:var(--olz-background);border-radius:16px;padding:4px 16px">
+<button type="button" class="csh" aria-expanded="true"><span class="csh-t">ФАКТЫ ДЕЛА</span><span class="msr" style="font-size:20px;color:var(--olz-on-surface-muted)" aria-hidden="true">expand_less</span></button>
+</div>
+<div class="mono" style="margin-top:-6px">Готовый компонент (AG-0031, Д-105), count не передаём. Скринридер: кнопка «Факты дела», «свёрнуто» / «развёрнуто»</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">УХОДИТ С S8</p>
+<div class="card glass" style="overflow:hidden;opacity:.55">
+<div style="padding:10px 14px 0"><p class="caps" style="margin:0">ЧТО ЕЩЁ МОЖНО СДЕЛАТЬ · 12</p></div>
+<div class="brow"><span style="flex:1;min-width:0"><span class="dt">Административный иск</span><span class="ds">Раздел ниже</span></span><span class="pill pill-primary">В ПЛАНЕ</span><span class="msr chev" aria-hidden="true">arrow_downward</span></div>
+<div class="brow"><span style="flex:1;min-width:0"><span class="dt">Розыск должника</span><span class="ds">Объявить розыск и проверить, как его ведут</span></span><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+</div>
+<div class="mono" style="margin-top:-6px">BlockList на S8 больше не нужен, других мест у него нет. BlockRow.inPlan («В ПЛАНЕ», «Раздел ниже», arrow_downward) — тоже: блоков в плане в шите нет. Убрать ли из кита — решает разработчик</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Наш текст ============================ -->
+<section class="sec" id="copy">
+<h2 class="sec-h"><a class="oid" href="#copy">Наш текст</a>Подписи, которых нет в материалах клиента</h2>
+<p class="sec-d">На макете обведены пунктиром. Остальные подписи — от клиента или уже в ARB.</p>
+<div class="tbl">
+<div class="tx th"><span>Где</span><span>Текст</span><span>Откуда / почему</span></div>
+<div class="tx"><span>S8, П9 · кнопка без разделов</span><span>«Добавить спецблок»</span><span>укороченная формулировка клиента «+ Добавить другой спецблок»: без разделов слово «другой» не к чему отнести. ⏳ Q72</span></div>
+<div class="tx"><span>S8 · кнопка при разделах</span><span>«Добавить другой спецблок»</span><span>клиент, чат 24.11; «+» — иконка add</span></div>
+<div class="tx"><span>Шит · заголовок</span><span>«Что ещё можно сделать»</span><span>уже в ARB (planBlocksTitle), был капсом списка</span></div>
+<div class="tx"><span>S3 · заголовок</span><span>«Факты дела»</span><span>уже в ARB (casesHubFactsCaps)</span></div>
+<div class="tx"><span>Вид Б · подпись</span><span>«{название}, {название} и ещё {N}»</span><span>только если выберут Б; рекомендуем А</span></div>
+</div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    return {
+      t: true, f: false, noop,
+      h: {
+        plan: back('Пристав бездействует', 'Орлов В. Н. · план от 26 ноября'),
+        plan2: back('Пристав бездействует', 'Иванов П. А. · план от 24 ноября'),
+        plan3: back('Пристав бездействует', 'Козлов Д. С. · план от 25 ноября'),
+        arch: back('Прежний план', '4 ноября · архив'),
+        done: back('Орлов В. Н.', 'План от 26 ноября'),
+      },
+      ib: {
+        old: { icon: 'history', tone: 'info', text: 'Это прежний план от 4 ноября. Сейчас действует обновлённый.' },
+      },
+      b: {
+        sit: btn('Ситуация изменилась', { variant: 'primaryGlow', leading: 'edit' }),
+        sitSec: btn('Ситуация изменилась', { variant: 'secondary' }),
+        toCurrent: { label: 'К текущему плану', variant: 'secondary', size: 'md50', onTap: noop },
+        addOther: { label: 'Добавить другой спецблок', leading: 'add', variant: 'secondary', size: 'md50', onTap: noop },
+        add: { label: 'Добавить спецблок', leading: 'add', variant: 'secondary', size: 'md50', onTap: noop },
+      },
+      sheetBlocks: { title: 'Что ещё можно сделать', onClose: noop },
+      btnBack: { icon: 'arrow_back', variant: 'surface', onTap: noop, ariaLabel: 'Назад' },
+      btnMore: { icon: 'more_horiz', variant: 'surface', onTap: noop, ariaLabel: 'Действия с делом' },
+      btnSituation: btn('Ситуация изменилась', { variant: 'primaryGlow', leading: 'edit' }),
+      btnDescribe: btn('Описать ситуацию', { variant: 'primaryGlow', leading: 'edit' }),
+    };
+  }
+}
+</script>
+</body>
+</html>
