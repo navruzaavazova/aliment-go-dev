@@ -35,6 +35,10 @@ part 'case_hub_state.dart';
 /// - Действия с делом (AG-0031) — шит из `more_horiz`, как на S2. Удаление
 ///   уходит в общую очередь и уводит на S2: тост «Отменить» там. Завершение —
 ///   тост и на S2. Завершённое дело — только чтение, «Вернуть в работу».
+/// - «Факты дела» сворачиваются (AG-0051, D85): пока пользователь не
+///   трогал заголовок, при плане свёрнуты, без плана — раскрыты; план
+///   появился при тихом перечитывании — свернутся сами. Выбор и раскрытые
+///   секции живут, пока S3 в стеке: новый вход с S2 — новый блок.
 class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
     with UiCommands<CaseHubCommand> {
   CaseHubBloc({
@@ -63,6 +67,9 @@ class CaseHubBloc extends BaseBloc<CaseHubEvent, CaseHubState>
     final data = state.data;
 
     switch (event) {
+      case CaseHubFactsToggled():
+        if (data == null) return;
+        emit(state.copyWith(factsExpanded: !state.isFactsExpanded(data)));
       case CaseHubFactToggled(:final kind):
         final expanded = {...state.expanded};
         if (!expanded.remove(kind)) expanded.add(kind);

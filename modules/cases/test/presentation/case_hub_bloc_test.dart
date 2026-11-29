@@ -154,6 +154,85 @@ void main() {
     expect(bloc.state.expanded, isEmpty);
   });
 
+  group('«Факты дела» целиком (AG-0051, D85)', () {
+    test('по умолчанию: есть план — свёрнуты, плана нет — раскрыты', () async {
+      final expected = <(CaseHubData, bool)>[
+        (hubData(), false),
+        (hubData(kind: CaseHubKind.stale), false),
+        (hubData(kind: CaseHubKind.draft), true),
+        (hubData(kind: CaseHubKind.draft, activeTurnId: 'turn-busy'), true),
+        (hubData(kind: CaseHubKind.stop, stopTurnId: 'stop'), true),
+      ];
+
+      for (final (data, isExpanded) in expected) {
+        final bloc = await opened(data);
+
+        expect(bloc.state.factsExpanded, isNull, reason: '${data.kind}');
+        expect(
+          bloc.state.isFactsExpanded(data),
+          isExpanded,
+          reason: '${data.kind}',
+        );
+        await bloc.close();
+      }
+    });
+
+    test('заголовок переключает', () async {
+      final data = hubData();
+      final bloc = await opened(data);
+
+      bloc.add(const CaseHubFactsToggled());
+      await pumpEventQueue();
+      expect(bloc.state.isFactsExpanded(data), isTrue);
+
+      bloc.add(const CaseHubFactsToggled());
+      await pumpEventQueue();
+      expect(bloc.state.isFactsExpanded(data), isFalse);
+    });
+
+    test('выбор переживает тихое перечитывание, секции — тоже', () async {
+      final bloc = await opened(hubData());
+      bloc
+        ..add(const CaseHubFactsToggled())
+        ..add(const CaseHubFactToggled(FactSectionKind.enforcement));
+      await pumpEventQueue();
+
+      bloc.add(const CaseHubRefreshed());
+      await pumpEventQueue();
+
+      expect(bloc.state.factsExpanded, isTrue);
+      expect(bloc.state.isFactsExpanded(bloc.state.data!), isTrue);
+      expect(bloc.state.expanded, {FactSectionKind.enforcement});
+    });
+
+    test('план появился при перечитывании — без выбора свернулись', () async {
+      final bloc = await opened(hubData(kind: CaseHubKind.draft));
+      expect(bloc.state.isFactsExpanded(bloc.state.data!), isTrue);
+      stub(Result.success(hubData()));
+
+      bloc.add(const CaseHubRefreshed());
+      await pumpEventQueue();
+
+      expect(bloc.state.isFactsExpanded(bloc.state.data!), isFalse);
+    });
+
+    test('дела ещё нет — заголовок ничего не меняет', () async {
+      stub(Result.failure(const NoConnectionFailure()));
+      final bloc = CaseHubBloc(
+        caseId: 'case-1',
+        load: load,
+        setArchived: MockSetArchived(),
+        removals: FakeRemovalQueue(),
+      )..add(const CaseHubRequested());
+      await pumpEventQueue();
+
+      bloc.add(const CaseHubFactsToggled());
+      await pumpEventQueue();
+
+      expect(bloc.state.factsExpanded, isNull);
+    });
+  });
+
   group('главное действие', () {
     test('план — S5 дела (D72: без прошлого текста)', () async {
       final bloc = await opened(hubData());

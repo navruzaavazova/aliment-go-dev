@@ -158,10 +158,73 @@ void main() {
     expect(harness.hubRouter.calls, ['turn:case-1:turn-busy']);
   });
 
+  group('«Факты дела» сворачиваются (AG-0051, D85)', () {
+    testWidgets('план есть — свёрнуты, «Открыть план» в первом экране', (
+      tester,
+    ) async {
+      whenData(hubData());
+
+      await harness.pumpHub(tester, size: const Size(402, 874));
+
+      expect(find.text('ФАКТЫ ДЕЛА'), findsOneWidget);
+      expect(find.text('Производство и долг'), findsNothing);
+      expect(find.text('Открыть план').hitTestable(), findsOneWidget);
+      expect(
+        tester
+            .widget<CollapsibleSectionHeader>(
+              find.byType(CollapsibleSectionHeader),
+            )
+            .isExpanded,
+        isFalse,
+      );
+    });
+
+    testWidgets('план устарел — тоже свёрнуты', (tester) async {
+      whenData(hubData(kind: CaseHubKind.stale));
+
+      await harness.pumpHub(tester);
+
+      expect(find.text('ФАКТЫ ДЕЛА'), findsOneWidget);
+      expect(find.text('Производство и долг'), findsNothing);
+    });
+
+    testWidgets('тап по заголовку — раскрыты, повторный — свёрнуты', (
+      tester,
+    ) async {
+      whenData(hubData());
+      await harness.pumpHub(tester);
+
+      await tapText(tester, 'ФАКТЫ ДЕЛА');
+
+      expect(find.text('Производство и долг'), findsOneWidget);
+      expect(find.byIcon(AlgIcons.expandLess), findsOneWidget);
+
+      await tapText(tester, 'ФАКТЫ ДЕЛА');
+
+      expect(find.text('Производство и долг'), findsNothing);
+    });
+
+    testWidgets('плана нет: черновик и идёт разбор — раскрыты', (tester) async {
+      for (final data in [
+        hubData(kind: CaseHubKind.draft, facts: const Facts()),
+        hubData(kind: CaseHubKind.draft, activeTurnId: 'turn-busy'),
+        hubData(kind: CaseHubKind.stop, stopTurnId: 'stop'),
+      ]) {
+        whenData(data);
+
+        await harness.pumpHub(tester);
+
+        expect(find.text('ФАКТЫ ДЕЛА'), findsOneWidget);
+        expect(find.text('Производство и долг'), findsOneWidget);
+      }
+    });
+  });
+
   testWidgets('факт раскрывается — строки «ключ — значение»', (tester) async {
     whenData(hubData());
 
     await harness.pumpHub(tester);
+    await tapText(tester, 'ФАКТЫ ДЕЛА');
     await tapText(tester, 'Производство и долг');
 
     expect(find.byType(FactExpanded), findsOneWidget);
@@ -187,6 +250,7 @@ void main() {
     );
 
     await harness.pumpHub(tester);
+    await tapText(tester, 'ФАКТЫ ДЕЛА');
     expect(find.text('Прошлые подачи'), findsNothing);
     await tapText(tester, 'Производство и долг');
 
@@ -214,6 +278,7 @@ void main() {
     );
 
     await harness.pumpHub(tester);
+    await tapText(tester, 'ФАКТЫ ДЕЛА');
     await tapText(tester, 'Производство и долг');
 
     expect(find.text('Основание окончания'), findsOneWidget);

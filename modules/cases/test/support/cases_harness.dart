@@ -243,7 +243,13 @@ class CasesHarness {
     settle: settle,
   );
 
-  Future<void> pumpHub(WidgetTester tester, {bool settle = true}) => _pump(
+  /// [size] — экран устройства; по умолчанию выше макета, чтобы S3 целиком
+  /// помещалась без прокрутки.
+  Future<void> pumpHub(
+    WidgetTester tester, {
+    bool settle = true,
+    Size size = _tall,
+  }) => _pump(
     tester,
     CaseHubScreen(
       caseId: 'case-1',
@@ -256,16 +262,20 @@ class CasesHarness {
       ),
     ),
     settle: settle,
+    size: size,
   );
+
+  static const Size _tall = Size(402, 1400);
 
   Future<void> _pump(
     WidgetTester tester,
     Widget home, {
     required bool settle,
+    Size size = _tall,
   }) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(402, 1400);
+      ..physicalSize = size;
     addTearDown(tester.view.reset);
     const padding = EdgeInsets.only(top: 58, bottom: 34);
 
