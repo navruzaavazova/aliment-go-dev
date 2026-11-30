@@ -156,6 +156,11 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
   `modules/ui_kit/lib/theme/alg_theme.dart`, `lib/alimentgo_app.dart`.
 - Личный workflow (вне git): `.workflow/roles/_project.md`.
 
+**Сделано в AG-0055 (D87):** D16, D25 и место `alimony_core` пересмотрены (бэкенд — Python, отдельный репозиторий),
+⏳ Q16 закрыт; предпроект убран из шапки `openapi.yaml` и architecture §2, §3, §7.9; `CLAUDE.md` — структура
+(`alimony_core`, `harness/`, `docs/backend/`), абзац о ядре, строка Q16 таблицы. **Осталось по D87:** харнесс
+в `CLAUDE.md` («Тесты», «Работа с моделью», «Режимы запуска», порядок работ) и `docs/testing.md` — с задачей харнесса.
+
 **Откуда.** `grep -rni предпроект` — на AG-0006 19 файлов, около 70 упоминаний; D41.
 
 ---
