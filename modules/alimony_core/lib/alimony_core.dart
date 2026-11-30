@@ -8,6 +8,7 @@ library;
 
 export 'calendar/production_calendar_year.dart';
 export 'calendar/ru_production_calendar_2026.dart';
+export 'calendar/ru_production_calendar_2027.dart';
 export 'domain/child_age.dart';
 export 'domain/deadline_resolver.dart';
 export 'domain/fssp_region_site.dart';

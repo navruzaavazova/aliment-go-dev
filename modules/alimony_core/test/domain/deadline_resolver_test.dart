@@ -143,7 +143,7 @@ void main() {
 
     test('дата вне календаря — null', () {
       final facts = Facts(
-        submissions: [_submission(deliveredAt: DateTime(2026, 12, 20))],
+        submissions: [_submission(deliveredAt: DateTime(2027, 12, 20))],
       );
 
       expect(resolver.resolve(_workingDays, facts), isNull);
@@ -226,7 +226,7 @@ void main() {
 
       test('вне календаря — null', () {
         expect(
-          resolver.resolve(writReceived, writFacts(DateTime(2026, 12, 28))),
+          resolver.resolve(writReceived, writFacts(DateTime(2027, 12, 27))),
           isNull,
         );
       });
@@ -375,7 +375,7 @@ void main() {
 
       test('вне календаря — null', () {
         expect(
-          resolver.dueAfterDelivery(_workingDays, DateTime(2026, 12, 20)),
+          resolver.dueAfterDelivery(_workingDays, DateTime(2027, 12, 20)),
           isNull,
         );
       });
