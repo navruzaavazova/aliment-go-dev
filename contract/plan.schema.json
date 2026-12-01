@@ -347,7 +347,7 @@
             "writ_received",
             "last_reply"
           ],
-          "description": "`delivery` — штамп ОСП или вручение почтой; `refusal` — дата отказа (architecture §6); `writ_received` — получение листа ОСП, отсчёт от `facts.enforcement.writ_received_at`, `submission_template_id` не используется (срок возбуждения, AG-0034, D73); `last_reply` — получение последнего ответа пристава, отсчёт от `facts.blocks.admin_claim.last_reply.date` при `status: yes` (q22_3, К-12; срок административного иска, AG-0047, D83), `submission_template_id` не используется; `status: no` («бездействие») или даты нет — срока нет, на экране относительный. Незнакомое значение клиент читает как `unknown` и показывает срок относительным (D15).\n"
+          "description": "`delivery` — штамп ОСП или вручение почтой; `refusal` — дата отказа (architecture §6); `writ_received` — получение листа ОСП, отсчёт от `facts.enforcement.writ_received_at` при `writ_sent: true` (лист не направлен — срока нет), `submission_template_id` не используется (срок возбуждения, AG-0034, D73); `last_reply` — получение последнего ответа пристава, отсчёт от `facts.blocks.admin_claim.last_reply.date` при `status: yes` (q22_3, К-12; срок административного иска, AG-0047, D83), `submission_template_id` не используется; `status: no` («бездействие») или даты нет — срока нет, на экране относительный. Незнакомое значение клиент читает как `unknown` и показывает срок относительным (D15).\n"
         },
         "submission_template_id": {
           "oneOf": [

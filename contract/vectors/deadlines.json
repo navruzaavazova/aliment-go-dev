@@ -583,6 +583,29 @@
       "expected": null
     },
     {
+      "id": "dl_writ_received_not_sent",
+      "kind": "deadline",
+      "note": "Лист не направлен, дата в деле осталась (правка готового дела, D84) — срока нет",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 6,
+          "from": "writ_received",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": false,
+            "writ_received_at": "2026-10-30"
+          }
+        }
+      },
+      "expected": null
+    },
+    {
       "id": "dl_last_reply",
       "kind": "deadline",
       "note": "10 рабочих от последнего ответа (q22_3)",
