@@ -15,14 +15,14 @@
 `core_contracts`, `network`, `common_base` и `modules/tokens`, секция `workspace:`, урезки melos
 сняты, `analyze:l10n` — свежесть генерации (D34), минимальный `app_bootstrap` и `CoreDiModule`
 на `FLAVOR`, `AppDateFormat` в локальной зоне (D37), HTTP-логгер убран (D38; возвращён в AG-0004, D39).
-- Остаётся открытым: ⏳ Q18 (`APP_MODE` против `FLAVOR`); урезанный bootstrap закрыт AG-0004 (§3);
+- Q18 закрыт в AG-0055 (остаётся `FLAVOR`); урезанный bootstrap закрыт AG-0004 (§3);
   `analyze:ui` — закрыто AG-0005 (§5, D40).
 
 **Что.** Превратить голый `flutter create` в workspace по [install.md](install.md): `.fvmrc`,
 melos + pub workspaces в корневом `pubspec.yaml`, пакеты `packages/core_contracts` → `network` →
 `common_base` (DI на `BaseDiModule`, base bloc, storage, локализация на русском), composition root
 `lib/app_bootstrap.dart` и `CoreDiModule`, корневой `analysis_options.yaml` с тремя инструментами.
-Дальше по порядку предпроекта ([CLAUDE.md](../CLAUDE.md)) — `contract/` и `modules/alimony_core`.
+Дальше — `contract/` и `modules/alimony_core` (сделаны: AG-0009, AG-0055).
 
 **Что учесть.**
 - Переносится с отбором, а не «как есть»: ядро olamiz само прошло отбор из homecreditbank (D31),
@@ -158,8 +158,15 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 
 **Сделано в AG-0055 (D87):** D16, D25 и место `alimony_core` пересмотрены (бэкенд — Python, отдельный репозиторий),
 ⏳ Q16 закрыт; предпроект убран из шапки `openapi.yaml` и architecture §2, §3, §7.9; `CLAUDE.md` — структура
-(`alimony_core`, `harness/`, `docs/backend/`), абзац о ядре, строка Q16 таблицы. **Осталось по D87:** харнесс
-в `CLAUDE.md` («Тесты», «Работа с моделью», «Режимы запуска», порядок работ) и `docs/testing.md` — с задачей харнесса.
+(`alimony_core`, `harness/`, `docs/backend/`), абзац о ядре, строка Q16 таблицы.
+
+**Сделано в AG-0055, часть 1 — §7 закрыт:** пометки на D2, D4, D17, D21, D23, D24; Q18 ✅, Q1, Q6, Q15 без
+предпроекта, риск «Расползание» закрыт; `product-spec.md` §5.1 — надгробие, §5.3 и §6 (критерии качества ответа
+модели — ожидания харнесса, номера и ссылки сохранены); `CLAUDE.md` — «Архитектура», запреты 1 и 7, «Запуск»,
+«Модель», «Порядок работ», таблица; `README.md`, `install.md`, `testing.md`, `documents-spec.md`,
+`design-documentation.md` §2, `code_rules/`; комментарии `app_bootstrap.dart`, `alimony_core.dart`,
+`writ_initiation_deadline.dart`; роли и шаблоны `.workflow`. Комментарии `check_ui_kit.dart`, `alg_theme.dart`,
+`alimentgo_app.dart` уже были чистыми (AG-0006).
 
 **Откуда.** `grep -rni предпроект` — на AG-0006 19 файлов, около 70 упоминаний; D41.
 
@@ -906,7 +913,7 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
   `switch_status` не ставит. Пакетом с остальными правками `rules/`. Заголовок ожидания «Подождите до {дата}»
   (К-35 а) — тоже правило модели (⏳ Q83 (3)).
 - **`Pseudonymizer` и его тест на `debtor_profile.known_info`** — поле `x-pii`, в модель не уходит; кода
-  `Pseudonymizer` нет (шаг 2 предпроекта), тест — вместе с ним.
+  `Pseudonymizer` нет — он на бэкенде (D87), тест — вместе с ним.
 - **`known_info` в документе** — плейсхолдера в шаблонах и `documents-spec.md` нет (⏳ Q83 (2)); до ответа поле
   только хранится в деле. На S3 в фактах «Производства» его тоже нет — строка появится вместе с местом в документе.
 - **`confirmed` у `patchCaseFacts` и схем AG-0048** (`works_served`, `known_info`, `switch_status`) — после

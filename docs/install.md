@@ -1,8 +1,8 @@
 # Инструкция по установке проекта
 
-> **Целевое состояние.** FVM, melos и пакеты ядра на месте (AG-0002, AG-0003); `contract/`,
-> `alimony_core`, фичи и харнесс появятся следующими задачами. Режим запуска до ⏳ Q18 —
-> `FLAVOR`, а не `APP_MODE` (см. «Запуск приложения»).
+> FVM, melos, пакеты ядра, фичи и `contract/` на месте. Бэкенда в этом репозитории нет: он на Python
+> в отдельном репозитории (D87), до него приложение работает против Mockoon. Сборка — по флейвору
+> `FLAVOR=dev|prod` (см. «Запуск приложения»).
 
 ## Что понадобится
 
@@ -10,8 +10,7 @@
 - [FVM](https://fvm.app) — менеджер версий Flutter
 - IDE: Android Studio / IntelliJ IDEA или VS Code с плагинами Flutter и Dart
 - Xcode (для сборок под iOS) и Android SDK (для сборок под Android)
-- Для режима `preproject` и харнесса — ключ модели (`YC_FOLDER_ID`, `YC_API_KEY`) от владельца
-  проекта (⏳ Q1). В файлах репозитория ключа нет и не будет — см. «Ключ модели» ниже.
+- Ключ модели не нужен: модель вызывает только бэкенд (D4, D87) — см. «Ключ модели» ниже.
 
 ## Установка Flutter через FVM
 
@@ -64,12 +63,13 @@ alimentgo/
 │   ├── network/            # чистый Dart: dio, RestClientService, парсеры, маппинг ошибок в AppFailure
 │   └── common_base/        # Flutter: DI, base bloc, storage, сервисы, локализация (ARB)
 ├── modules/                # знают про домен: ядро, кит, навигация, фичи
-│   ├── alimony_core/       # чистый Dart: модели контракта, Pseudonymizer, TurnValidator, ...
+│   ├── alimony_core/       # чистый Dart: модели контракта, календарь, сроки и расчёты для экранов
 │   ├── navigation/         # граф маршрутов auto_route, врапперы, роутеры
 │   └── <feature>/          # cases, intake, situation, turn, plan, documents, history
-├── contract/               # JSON Schema + VERSION
+├── contract/               # JSON Schema + VERSION, производственный календарь, векторы сроков (D88)
 ├── rules/ catalog/ question_bank/   # материалы клиента по версиям
-└── harness/                # Dart CLI: golden-кейсы против модели
+├── mockoon/                # моки API до бэкенда (D41, D57)
+└── tool/                   # скрипты разработчика; contract_test/ — проверка контракта (D88)
 ```
 
 `modules/*` → `common_base` и `network` → `core_contracts`; `common_base` от `network` не зависит.
@@ -118,7 +118,7 @@ workspace:
   - packages/network
   - packages/common_base
   - modules/<module_name>
-  - harness
+  - tool/contract_test
 
 dependencies:
   common_base:
@@ -242,14 +242,13 @@ fvm flutter build apk --release                              # сборка дл
 
 Инспектор и лента показывают запросы, ответы и ошибки **без маскирования**, персональные данные
 тоже (D39). Данные остаются на устройстве, пока их не отправили через share; QA-сборку `dev`
-с реальными данными кейсов не раздавать шире команды. Ключ модели бывает только в debug-сборке
-`preproject` (запрет 1), в QA-сборке его нет.
+с реальными данными кейсов не раздавать шире команды. Ключа модели в приложении нет ни в какой
+сборке (запрет 1).
 
-**Моки или сервер.** В dev фичи по умолчанию берут данные из встроенных моков
-(фикстуры модуля) и в сеть не ходят. Переключатель «Встроенные моки» в секции
-«ДАННЫЕ» дебаг-меню выключает их — фичи идут на сервер, выбранный выше. В prod встроенных
-моков нет вовсе. Фичи спрашивают о моках интерфейс `MockDataPolicy` из `common_base`
-и про дебаг-меню не знают. Как это сводится с `APP_MODE=mock` — ⏳ Q18.
+**Моки — это Mockoon.** Фичи всегда идут на сервер, выбранный выше: в `dev` по умолчанию —
+Mockoon на Render (D57), локальный Mockoon — раздел ниже. Переключатель «Встроенные моки»
+в секции «ДАННЫЕ» дебаг-меню — заготовка olamiz (`MockDataPolicy` в `common_base`): фичи его
+не спрашивают, встроенных фикстур в модулях нет (⏳ Q18 закрыт в AG-0055).
 
 Прокси на устройстве: включить в дебаг-меню, ввести `host:port` Charles, нажать
 «Применить и перезапустить». Приложение перезапустится с чистой сессией — токены
@@ -459,53 +458,17 @@ fvm flutter build apk --release --dart-define=FLAVOR=dev
   проверить с мобильного интернета без VPN. Не открывается — тот же `Dockerfile` на Yandex
   Serverless Containers.
 
-### Целевое состояние: `APP_MODE`
-
-`APP_MODE` и проверка «release с `preproject` падает на старте» ещё не реализованы
-(⏳ Q18). Ниже — целевое состояние.
-
-Режим задаётся `APP_MODE` через `--dart-define` и читается один раз при старте (D17):
-
-```
-# UI против фикстур — режим по умолчанию для разработки экранов
-fvm flutter run --dart-define=APP_MODE=mock
-
-# Предпроект: прямой вызов модели, только debug
-fvm flutter run --dart-define=APP_MODE=preproject \
-  --dart-define=YC_FOLDER_ID=$YC_FOLDER_ID --dart-define=YC_API_KEY=$YC_API_KEY
-
-# Основной проект: бэкенд
-fvm flutter run --dart-define=APP_MODE=prod --dart-define=API_BASE_URL=https://...
-```
-
-Release-сборка с `APP_MODE=preproject` падает на старте — это проверка запрета, а не баг.
-Как `APP_MODE` сводится с флейворами и дебаг-гейтом из olamiz — ⏳ Q18.
-
 ### Ключ модели
 
-- Ключ передаётся **только** через `--dart-define` и только в debug-сборку `preproject` (D4).
-  В код, assets, `.env`-файлы и git он не попадает; `.env*` в `.gitignore`.
-- **Не кладите ключ в run-конфигурации IDE**, которые лежат в репозитории: `.vscode/` в этом
-  проекте не игнорируется, и `launch.json` с ключом уедет в git. Передавайте его из переменных
-  окружения, как в примере выше.
-- Сборка с ключом уходит только владельцу ключа: Android — apk, iPhone — TestFlight internal
-  (⏳ Q15). Дальше она не распространяется.
+Приложению ключ модели не нужен: модель вызывает только бэкенд (D4, D87), ключ живёт там.
+Секретов в репозитории нет; `.env*` — в `.gitignore`. Не кладите секреты в run-конфигурации
+IDE: `.vscode/` в этом проекте не игнорируется, и `launch.json` уедет в git.
 
 ## Харнесс
 
-Golden-кейсы клиента против живой модели (D24, D25):
-
-```
-fvm dart run harness:run --rules rules/v1.md --catalog catalog/v1.json \
-  --cases harness/cases --repeat 5 --out harness/out/$(date +%F)
-```
-
-- `base_url`, `modelUri` и температура — в `harness/config.yaml`, не в коде приложения; ключа
-  в конфиге нет.
-- Каждый прогон тратит токены: кейсы × повторы × раунды оплачивает клиент — лишних прогонов не делаем.
-- Результат — `harness/out/<дата>/`: диф с ожиданием по каждому кейсу и метрики
-  ([testing.md](testing.md), «Метрики живой модели»). Ответы модели по golden-кейсам копируются
-  в фикстуры модуля — заглушка режима `mock` кормится живой моделью.
+Харнесс — golden-кейсы клиента против живой модели (D24) — на Python в репозитории бэкенда
+(D25, D87), запуск и параметры — там. Каждый прогон тратит токены клиента: кейсы × повторы ×
+раунды — лишних прогонов не делаем.
 
 ## Тесты
 
@@ -513,7 +476,7 @@ fvm dart run harness:run --rules rules/v1.md --catalog catalog/v1.json \
 fvm dart run melos run test
 ```
 
-Отдельно: `fvm dart test` в чистом Dart-пакете (в том числе `modules/alimony_core`), `fvm flutter test` —
+Отдельно: `fvm dart test` в чистом Dart-пакете (в том числе `modules/alimony_core` и `tool/contract_test`), `fvm flutter test` —
 во Flutter-пакете или в корне. Подход, golden-снимки и golden-кейсы — в [документе по тестированию](testing.md).
 
 ## Частые проблемы
@@ -531,5 +494,3 @@ fvm dart run melos run test
   компилирует плагин и занимает до минуты.
 - **`flutter analyze` зелёный, а `melos run analyze` падает** — `flutter analyze` не запускает плагины
   анализатора, DCL и bloc_lint; источник истины — `fvm dart run melos run analyze`.
-- **Приложение в `preproject` падает на старте** — это release-сборка: режим с прямым вызовом
-  модели работает только в debug (D4).
