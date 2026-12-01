@@ -18,7 +18,7 @@
 - нет
 
 ### Важные
-- [x] `contract/vectors/deadlines.json:236` (`dl_latest_submission`), `:484` (`dl_writ_received_missing`),
+- [ ] `contract/vectors/deadlines.json:236` (`dl_latest_submission`), `:484` (`dl_writ_received_missing`),
   `docs/architecture.md:99` — векторы и спецификация не закрепляют правило выбора подачи, а векторы заведены ровно
   затем, чтобы две реализации сроков не разошлись (D87).
   - Ничья по `submitted_at`: Dart (`PlanSubmissions.latest`) берёт последнюю в списке; в architecture §6 правила нет,
@@ -34,6 +34,21 @@
     «ничья по `submitted_at`» и «свежая не вручена»; `dl_writ_received_missing` развести на два вектора (нет даты
     при `writ_sent: true`; `writ_sent: false` с датой); правило ничьей — в architecture §6. Ожидания — независимо
     от ядра, как остальные.
+  - **Итерация 1 — возвращено частично.** Сделано и подтверждено: `dl_latest_submission` (свежая — в середине
+    списка), `dl_latest_tie`, `dl_latest_not_delivered`, `dl_writ_received_no_date`, `wi_not_sent`, `wi_no_date`,
+    правило ничьей и «к старой не откатываемся» в architecture §6. Не сделано: вектор «`writ_sent: false` с датой»
+    для `DeadlineResolver`. Обоснование dev-notes («дата бывает только при `writ_sent: true`, факты заведомо
+    неверные») не выдерживает D84: анкета готового дела (`FactsPatchMapper.caseEdit` → `_dropHidden`,
+    `modules/intake/lib/data/mapper/facts_patch_mapper.dart:173–184`) при смене ответа «Да» → «Нет» способ и дату
+    подачи листа **не шлёт**, на сервере остаётся старый `writ_received_at`. Такие факты в системе — штатные.
+    - Где стреляет: после правки «Нет» S8 показывает устаревший план (плашка «план устарел»), и шаг
+      `from: writ_received` получает дату от `DeadlineResolver`. `WritInitiationDeadline` и compact бэкенда
+      (`writ_initiation_due_at`) на тех же фактах дают `null`. Как посчитает бэкенд свою реализацию резолвера,
+      векторы не определяют.
+    - Фикс (на выбор пользователя): (а) лучше — `DeadlineResolver` для `from: writ_received` требует
+      `writ_sent == true`, как `WritInitiationDeadline` и описание поля в контракте; unit-тест и вектор
+      `dl_writ_received_not_sent` → `null`; (б) минимум — записать в architecture §6 и описании
+      `writ_received_at`, что после правки дела дата может пережить «Нет», и закрепить выбранное поведение вектором.
 - [x] `contract/turn_result.schema.json:3, 10, 20, 81` — модельная форма называется `TurnResult` и держит
   `$defs/ReadyResult`, а в `openapi.yaml` HTTP-формы с теми же именами и другим содержимым (у `ready` — `Plan`).
   - Где стреляет: бэкенд генерирует модели из `contract/` и `openapi.yaml` (D87) — два разных `TurnResult` /
@@ -74,6 +89,14 @@
 - [x] `02-plan.md`, «Критерии готовности» — «`grep -rni предпроект` находит только decisions / followups / client»
   буквально не выполнено: `docs/open-questions.md:34` (Q20) и строка Q18 (`APP_MODE` / `preproject` в тексте вопроса).
   Это история закрытых вопросов, допустимо — поправить формулировку критерия или отметить исключение в dev-notes.
+- [ ] (итерация 1) `docs/api/openapi.yaml:3–6` и `docs/architecture.md:108–109` — тот же класс расхождения, что
+  исправленный `CLAUDE.md:16`. Шапка `openapi.yaml`: «ЭТО НАБРОСОК, А НЕ КОНТРАКТ… все эндпоинты и схемы — черновик,
+  они не обсуждались». architecture §7: «эндпоинты §7.9 в статусе `draft`». При этом в файле 43 × `proposed`
+  и ни одного `draft`, а схемы — в `contract/`.
+  - Где стреляет: бэкенд по брифу (`docs/backend/README.md` §5) читает сначала шапку `openapi.yaml`, видит «не
+    контракт» и расходится с `CLAUDE.md` п. 2 и `confirmation.md`.
+  - Фикс: шапка и architecture §7 — все эндпоинты `proposed`, путь нового — `draft` → `proposed` → `confirmed`,
+    схемы — `contract/` (как в `CLAUDE.md` п. 2). Можно вместе с частью 2 (`confirmation.md`), но до мержа.
 
 ## Что проверено и ок
 - **Календарь против постановлений** (веб-поиск): 2026 — ПП № 1466 от 24.09.2025 (3.01→9.01, 4.01→31.12; 9.03,
@@ -135,3 +158,59 @@
 - Модельная схема `turn_result` содержит `discriminator` (ключ OpenAPI) и `x-pii` — проверить, примет ли их
   `response_format` Yandex (часть 3).
 - Mockoon, `question_bank/` и каталог против схем `contract/` — эпик роадмапа (как в плане).
+
+## Повторное ревью (итерация 1)
+
+Коммиты `9931a5e..12e661a`: `d96d42d` (`contract:` — `ModelTurnResult`, векторы), `838ecaf` (остальные правки),
+`12e661a` (workflow).
+
+### Вердикт
+Нужны исправления, мелкие. Из 9 пунктов 8 подтверждены по коду и докам. Один пункт возвращён частично: векторы
+сделаны, кроме случая «`writ_sent: false` с датой» для `DeadlineResolver`. Обоснование отступления опровергает D84:
+такие факты в системе бывают. Одно новое незначительное замечание: шапка `openapi.yaml` и architecture §7 всё ещё
+говорят «набросок / `draft`». Блокирующих нет, переименование модельной формы HTTP API не задело.
+
+### По пунктам
+- **Векторы и правило выбора подачи** — возвращено частично, подробности в самом пункте. Независимо пересчитаны
+  (Python по `contract/calendar/`, без кода ядра) все 39 векторов, расхождений 0. Отдельно:
+  - `dl_latest_submission` → 22.10. Свежая подача теперь в середине списка: «первая подходящая» дала бы 22.09,
+    «последняя в списке» — 20.08.
+  - `dl_latest_tie` → 22.10. `max()` Python, который берёт первую, дал бы 20.10.
+  - `dl_latest_not_delivered` → `null`. «Сначала отфильтровать врученные» дало бы 22.09.
+  - `dl_writ_received_no_date`, `wi_not_sent` (`writ_sent: false` с датой), `wi_no_date` → `null`.
+  - Правило ничьей и «к старой не откатываемся» — в architecture §6 (`:99`).
+  - Не сделан вектор «`writ_sent: false` с датой» для `DeadlineResolver`.
+- **`ModelTurnResult` / `ModelReadyResult`** — подтверждено. Поправлены `title`, `$defs`, `oneOf`,
+  `discriminator.mapping`; D88, `contract/README.md`, комментарий над `TurnResult` в `openapi.yaml`, `CLAUDE.md`,
+  имя теста в `schemas_test`. Ссылок на старое `#/$defs/ReadyResult` в `contract/`, `docs/`, `tool/` нет.
+  Сверка раскрытых `$ref` против `openapi.yaml@aa70bea`: 78 сравнений, 7 расхождений, все — текст описаний
+  (`/meta`, `Meta`, `TurnRequest.description` без «переезжает»). Без `description` и `x-status` — 0 расхождений.
+- **D87 и D4** — подтверждено.
+- **Ссылки на `openapi.yaml` для уехавших схем** — подтверждено: `documents-spec.md:178`, architecture `:311`
+  и `:326`, `catalog.dart:125`, `date_only_json.dart:4`, `turn_request.schema.json:4`. Сверх списка — Q22.
+- **`CLAUDE.md` п. 2 и ассеты** — подтверждено. Те же формулировки в шапке `openapi.yaml` и architecture §7
+  остались — новое замечание.
+- **`min_app_version`** — подтверждено: справка, порог только `426` по `X-Contract-Version`. Поправлены D87,
+  описание `/meta`, `Meta.min_app_version.description`; нового поля нет.
+- **Критерий 8.1** — подтверждено: Q98 заведён (вопрос клиенту, ⏳), оговорка критерия 8 — «объём ⏳ Q98»,
+  `CLAUDE.md` — «Q1–Q98».
+- **Проверка версии контракта** — подтверждено.
+  - `tool/contract_test/test/version_test.dart` читает константу регулярным выражением и падает явно, если формат
+    объявления сменится. Идёт первым в `melos run test`.
+  - Корневой `test/config/contract_version_test.dart` удалён — вместо дубля, допустимо: проверка одна, и она
+    запускается. Ссылки в `contract/README.md` и `contract_config.dart` поправлены, упоминаний удалённого файла
+    вне `.workflow/tasks` нет.
+- **Критерий grep в плане** — подтверждено: исключение Q18 и Q20 записано.
+
+### Новые замечания
+- `docs/api/openapi.yaml:3–6`, `docs/architecture.md:108–109` — «набросок / все эндпоинты и схемы — черновик /
+  `draft`» при 43 × `proposed` и схемах в `contract/`. Подробности — в «Незначительных».
+
+### Что проверено
+- `fvm dart run melos run analyze` — exit 0: analyzer 0 issues, dcl — прежние метрики-предупреждения (не фатальные),
+  bloc 0 issues, l10n ок, кит 899 файлов. `dart format` по изменённым Dart-файлам (5) — 0 изменений.
+- `modules/alimony_core` — 196 ✓ (было 193, +3 вектора). `tool/contract_test` — 42 ✓ (+`version_test`). Корневой
+  `fvm flutter test` — 49 ✓ (−1 удалённый тест). Совпадает с dev-notes.
+- Flutter-пакеты не перепрогонялись: из Dart в них поменялись только комментарии (`catalog.dart`).
+- Отступление разработчика (вектор «`writ_sent: false` с датой») сверено с D84 и `FactsPatchMapper.caseEdit`:
+  `_dropHidden` при «не да» убирает `writ_channel` и `writ_received_at` из патча — на сервере остаётся прежняя дата.
