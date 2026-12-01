@@ -122,7 +122,7 @@ class CatalogItem extends Equatable {
   ];
 }
 
-/// Адресат документа каталога (`Addressee` в `docs/api/openapi.yaml`) —
+/// Адресат документа каталога (`Addressee` в `contract/catalog_item.schema.json`) —
 /// формат каталога, не юридическое содержание.
 enum CatalogAddressee {
   @JsonValue('osp')

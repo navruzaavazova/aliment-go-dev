@@ -96,7 +96,7 @@ S10 журнал дела → GET /cases/{id}/events: разборы (TurnDigest
 **Дата срока на S8 (AG-0015, D54).** Шаг ссылается на подачу через `deadline.submission_template_id`; дату считает клиент — `DeadlineResolver` и `WorkingDayCalendar` в `alimony_core`, календарь — копия `contract/calendar/` в ядре на покрытые годы (2026–2027, D88); тот же расчёт делает бэкенд, общие эталонные векторы — `contract/vectors/deadlines.json` (D87). Правило до ответа клиента (⏳ Q41):
 - день вручения — день 0; `working_days` — N-й рабочий день после него, `calendar_days` — N суток после него, без переноса с выходного;
 - `from: delivery` — от `delivered_at` подачи; `from: refusal` — от `response_at`, если `response: refusal`, иначе даты нет;
-- несколько подач с одним `template_id` — берётся самая свежая по `submitted_at`;
+- несколько подач с одним `template_id` — берётся самая свежая по `submitted_at`, при равных — последняя в списке `facts.submissions`; у выбранной нет нужной даты (письмо не вручено, ответ не отказ) — срока нет, к более старой подаче не откатываемся (векторы `dl_latest_*`, AG-0055);
 - подачи нет, нет нужной даты или путь выходит за покрытые календарём годы — даты нет, на экране срок относительный («13 раб. дней с вручения»).
 - дата раньше сегодняшней — на S8 как непосчитанная: без бейджа и не «ближайший срок» (⏳ Q42).
 - `from: writ_received` — срок возбуждения производства: от `enforcement.writ_received_at` (получение листа ОСП), `submission_template_id` не нужен (AG-0034, D73). Правило клиента — 6 рабочих дней (вкладка «Не возбуждено» документа 30.10.2026); день получения — день 0, как у подач.
@@ -308,7 +308,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
     "uk_157": { "within_year": "yes|no", "unpaid_after": "yes|no", "sentenced": "yes|no|unknown", "punishment": "forced_labor|correctional_labor|other", "unpaid_after_sentence": "yes|no" },
     "admin_claim": { "violation": "bailiff_inaction", "appeal_levels": "osp_only", "last_reply": { "status": "yes", "date": "2026-11-02" } },
     "debt_calc": { "agreement": "wrong|correct|unknown", "errors": { "values": ["fixed_not_indexed", "other"], "text": null }, "moved_region": "yes|no" },
-    "…": "ветка на каждый блок — openapi.yaml, Facts.blocks"
+    "…": "ветка на каждый блок — contract/facts.schema.json, Facts.blocks"
   },
 
   "situation": {
@@ -323,7 +323,7 @@ D44, D47), и это сигнал модели, что здесь можно с�
 AG-0026 (D65, ⏳ Q55): реквизиты ответа (`tracking_number`, `response_*`) — для строки жалобы «Постановление № … от … — отказ в …»; в модель уходят только `response`, `response_doc_kind` и `response_essence` — enum без ПДн; номер, идентификатор и текст «иное» `Pseudonymizer.compact()` исключает. Скрытое формой уходит `null` (D64): без ответа — вид, номер, суть, текст; «выполнено» — вид, суть, текст; справка — номер, вид, суть списком; уведомление — вид, суть списком; суть ≠ «иное» у отписки и отказа — текст; лично — идентификатор (D67). Новые обстоятельства о должнике и сведения об имуществе для жалобы в `facts` не пишутся — поля S9 `transient` с `notice: document_only`, только в `transient_facts` рендера (D61). `enforcement.ufssp` — название и адрес ГУФССП региона, оба вводит взыскатель (бэкенд по `region` не подставляет, D67); руководитель — `ufssp_head_name`; все три — поля S9 жалобы 2-го уровня и заявления о служебной проверке с `notice: ufssp_instruction`, в анкете не спрашиваются (ответ 18). Шаг анкеты S4.6 «О должнике» (AG-0025) заполняет `debtor_profile.wanted`, `hiding_signs`, `employment`, `has_property`, `new_marriage`, `spouse_property`, `spouse_property_kinds`, `drives_car`, `liability.administrative` (`status`, `date`, `works_served`), `liability.criminal.status`, `bailiff_work.documents_on_hand`; остальные ключи этих веток пишет ход, патч анкеты их не трогает. У ответов шага три состояния: значение, `unknown` — «не знаю» (модель не спрашивает), `null` — ответа нет или вопрос скрыт ветвлением (модель уточнит). `documents_on_hand`: `null` — ответа нет, `[]` — «Ничего нет». `criminal.status` при `administrative.status` ≠ `yes` — `null`, `no` не подставляется. Снимок анкеты шлёт `null` по каждому пустому полю пройденного шага — ответ, данный на S7, следующая правка анкеты сотрёт (⏳ Q56).
 
 **AG-0036 (D74) — ответы спецблоков.** Вопросы блоков пишут в `facts.blocks.<block_id>.*` (ветка
-на блок, схема — `openapi.yaml`, `Facts.blocks`). Ветку пишет ход по `field` вопроса; анкета её не трогает,
+на блок, схема — `contract/facts.schema.json`, `Facts.blocks`). Ветку пишет ход по `field` вопроса; анкета её не трогает,
 модель ядра `Facts` её не разбирает (правило `Facts` — только поля анкеты). Вопрос блока, совпавший с уже
 существующим по тексту и вариантам, пишет в прежнее поле: Розыск — `debtor_profile.wanted` и `hiding_signs`
 (новый вариант `not_appearing`), 157 УК В1 — `liability.administrative.status` (с банка v3 без даты, строкой

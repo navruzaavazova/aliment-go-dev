@@ -175,7 +175,7 @@
 
 ## 5. Документ на S9: паспорт и дозаполнение ✅ D61
 
-**Паспорт** — поля `CatalogItem` (`docs/api/openapi.yaml`): `purpose` («Зачем»), `how_to_submit` («Как
+**Паспорт** — поля `CatalogItem` (`contract/catalog_item.schema.json`): `purpose` («Зачем»), `how_to_submit` («Как
 подать» — только лично и почтой), `response_term` («Срок ответа», готовый текст бейджа) и
 `when_to_submit` («Когда подавать», пока шаблона нет). Тексты — клиента 🔒, в каталоге каждой версии;
 в моке Mockoon — заглушки. Адресат — пристав и ОСП из `facts.enforcement`.

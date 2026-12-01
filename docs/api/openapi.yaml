@@ -485,8 +485,8 @@ paths:
       summary: Версии приложения, контракта, правил и справочников
       description: >
         Первый запрос при старте — до входа, поэтому без авторизации. Обязательное
-        обновление — не по `min_app_version`, а по `426 upgrade_required` на любом запросе
-        (AG-0031): `min_app_version` — тот же порог, что у `426`, клиент по нему не блокирует
+        обновление — только по `426 upgrade_required` на любом запросе: порог — версия
+        контракта `X-Contract-Version` (AG-0031, D70). `min_app_version` — справка, не порог
         (D87). Версии каталога и банка вопросов — ключ кэша справочников: совпали
         с закэшированными — `/catalog` и `/question-bank` заново не запрашиваются.
       security: []
@@ -1514,6 +1514,9 @@ components:
       properties:
         min_app_version:
           type: string
+          description: >
+            Минимальная версия приложения — справка для текста обновления и ссылки на стор,
+            не порог: обновление решает только `426` по `X-Contract-Version` (D70, D87).
           example: 1.0.0
         contract_version:
           type: string
@@ -2231,8 +2234,8 @@ components:
         next_cursor:
           type: [string, 'null']
           description: "`null` — страниц больше нет."
-    # Итог хода в API. Модельная версия — contract/turn_result.schema.json: тот же oneOf,
-    # но у `ready` вместо `Plan` — `PlanContent`: полей бэкенда модель не возвращает.
+    # Итог хода в API. Модельная версия — `ModelTurnResult` в contract/turn_result.schema.json:
+    # тот же oneOf, но у `ready` вместо `Plan` — `PlanContent`: полей бэкенда модель не возвращает.
     TurnResult:
       description: Итог хода — ровно один из трёх вариантов (architecture §7.5).
       oneOf:

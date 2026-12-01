@@ -3,5 +3,5 @@
 /// обновления (D70).
 ///
 /// Источник — `contract/VERSION` (AG-0055, D88); здесь копия, совпадение
-/// держит `test/config/contract_version_test.dart`.
+/// держит `tool/contract_test/test/version_test.dart`.
 const String appContractVersion = '0.1';

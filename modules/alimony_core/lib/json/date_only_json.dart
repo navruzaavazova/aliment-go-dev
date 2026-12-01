@@ -1,7 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 /// `DateTime` ↔ `yyyy-MM-dd` — JSON Schema `format: date`
-/// (`docs/api/openapi.yaml`, поля `birth_date`, `issued_at`, `submitted_at`).
+/// (`contract/facts.schema.json`, поля `birth_date`, `issued_at`, `submitted_at`).
 ///
 /// `toIso8601String()` не годится: он пишет дату со временем
 /// (`2018-05-01T00:00:00.000`), а контракт ждёт одну дату.
