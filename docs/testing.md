@@ -11,11 +11,14 @@
 - `modules/alimony_core` — unit на всё. Обязательные: `Pseudonymizer` — на фикстурах каждого
   кейса выход не содержит ФИО, адресов, номеров ИП, паспортов (регекс-проверка + явные значения
   из фикстуры); `TurnValidator` — каждый пункт [architecture.md](architecture.md) §7.7 отдельным
-  тестом; `WorkingDayCalendar` — праздники и переносы; `DocxRenderer` — повторяющиеся блоки,
+  тестом; `WorkingDayCalendar` — праздники и переносы, совпадение с `contract/calendar/` день за днём; эталонные
+  векторы сроков `contract/vectors/deadlines.json` — общие с бэкендом (D87, D88); `DocxRenderer` — повторяющиеся блоки,
   условные абзацы, отсутствие `{{` в результате.
 - Приложение: widget-тесты на каждое состояние StepCard, DocumentCard, QuestionCard (по типам),
   S6, S8, S9. Состояния — из [design-documentation.md](design-documentation.md).
-- `contract_test`: все фикстуры и golden-кейсы валидируются JSON Schema из `contract/`.
+- `contract_test` (`tool/contract_test`, D88): схемы `contract/` компилируются как JSON Schema 2020-12, каждый
+  `$ref` в `contract/` и `docs/api/openapi.yaml` разрешается, календарь и векторы проходят свои схемы. Ответы
+  Mockoon против договора — эпик роадмапа бэкенда.
 - Golden-кейсы против живой модели — только через харнесс, не в `flutter test`.
 
 Сверх минимума тестами покрываются экраны, переиспользуемые виджеты, блоки и вспомогательные
@@ -25,7 +28,7 @@
 
 ```
 fvm dart run melos run test        # весь репозиторий: чистые Dart-пакеты, Flutter-пакеты, приложение
-fvm dart test                      # один чистый Dart-пакет, из его папки (alimony_core, core_contracts, network)
+fvm dart test                      # один чистый Dart-пакет, из его папки (alimony_core, core_contracts, network, tool/contract_test)
 fvm flutter test                   # один Flutter-пакет или приложение, из его папки
 fvm flutter test test/<группа>     # одна группа
 ```
