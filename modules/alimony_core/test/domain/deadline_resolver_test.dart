@@ -206,6 +206,22 @@ void main() {
         expect(resolver.resolve(writReceived, const Facts()), isNull);
       });
 
+      test('лист не направлен — null, даже если дата в деле осталась', () {
+        // Правка готового дела скрытое не стирает (D84): после «Да» → «Нет»
+        // дата остаётся на сервере; срок возбуждения её тоже не берёт.
+        for (final writSent in [false, null]) {
+          final facts = Facts(
+            enforcement: Enforcement(
+              status: EnforcementStatus.notOpened,
+              writSent: writSent,
+              writReceivedAt: DateTime(2026, 10, 2),
+            ),
+          );
+
+          expect(resolver.resolve(writReceived, facts), isNull);
+        }
+      });
+
       test('submission_template_id и подачи на расчёт не влияют', () {
         const withTemplate = Deadline(
           kind: DeadlineKind.workingDays,
