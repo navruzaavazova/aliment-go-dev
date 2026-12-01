@@ -121,3 +121,52 @@
 - Переключатель «Встроенные моки» (`MockDataPolicy`) в дебаг-меню ни на что не влияет — убрать или задействовать
   отдельной задачей (не в scope).
 - Части 2 («Фундамент») и 3 (оркестрация) — впереди.
+
+## Исправления по ревью/тестам (итерация 1)
+
+Ревью части 1 (`04-review.md`): 0 критичных, 2 важных, 7 незначительных — исправлены все. Коммиты `d96d42d`
+(`contract:`) и `838ecaf`.
+
+**Важные**
+- **Правило выбора подачи в векторах и спецификации.** `contract/vectors/deadlines.json` — 39 векторов (было 36):
+  - `dl_latest_submission` — свежая подача в середине списка (проходила бы реализация «первая подходящая»);
+  - `dl_latest_tie` — равные `submitted_at`, берётся последняя в списке: ожидание 22.10, «первая» дала бы 20.10;
+  - `dl_latest_not_delivered` — свежая почтовая подача не вручена → `null`, реализация «сначала отфильтровать
+    врученные» дала бы 22.09;
+  - `dl_writ_received_missing` разведён: `dl_writ_received_no_date` (лист направлен, даты нет → `null`), а «не
+    направлен, но дата есть» — `wi_not_sent` (у срока возбуждения проверка `writ_sent` есть) + `wi_no_date`.
+  - architecture §6: при равных `submitted_at` — последняя в списке `facts.submissions`; у выбранной подачи нет
+    нужной даты — срока нет, к более старой не откатываемся. Doc-комментарий `PlanSubmissions.latest` правило уже
+    содержал. Ожидания — тем же независимым скриптом, в него добавлено правило ничьей.
+  - **Отступление от фикса ревью:** вектора «`writ_sent: false` с датой» для `DeadlineResolver` (`kind: deadline`)
+    нет. Резолвер на `writ_sent` не смотрит, а по описанию `enforcement.writ_received_at` в контракте дата бывает
+    только при `writ_sent: true` — вектор закрепил бы поведение на заведомо неверных фактах. Причины `null`
+    разведены: «нет даты» — `dl_writ_received_no_date`, «не направлен» — `wi_not_sent`.
+- **Модельная `turn_result` переименована:** `title` → `ModelTurnResult`, `$defs/ReadyResult` → `ModelReadyResult`,
+  поправлены `oneOf` и `discriminator.mapping`; описание корня и `contract/README.md` объясняют связь с HTTP-формой;
+  комментарий над `TurnResult` в `openapi.yaml`, D88 (почему — коллизия при кодогене), `CLAUDE.md`, имя теста
+  в `schemas_test`. `NeedInfoResult`, `StopResult`, `Gist` не тронуты — в API они алиасы. VERSION — `0.1`.
+  Повторная сверка раскрытых схем: HTTP API не изменился (2 намеренных расхождения — описания `/meta` из шага 6).
+
+**Незначительные**
+- D87: харнесс в `CLAUDE.md` / `testing.md` — «поправлены в AG-0055»; D4: «Q18 закрыт, ⏳ Q15 — без привязки».
+- Ссылки на `openapi.yaml` для уехавших схем → `contract/`: `documents-spec.md` (`CatalogItem`), architecture
+  (`Facts.blocks` ×2), комментарии `catalog.dart` (`Addressee`) и `date_only_json.dart`, `description`
+  `turn_request.schema.json` без «переезжает в contract/». Сверх списка ревью — Q22 («в `openapi.yaml` … помечены
+  `x-pii`» → `contract/facts.schema.json`).
+- `CLAUDE.md` п. 2: все эндпоинты — `proposed`, путь нового — `draft` → `proposed` → `confirmed`
+  (`docs/backend/confirmation.md`); ассеты — только шрифты кита, PDF клиента `reference` скачивает (`GET /guides`,
+  D83); «Q1–Q98».
+- `min_app_version` — справка для текста обновления и ссылки на стор, не порог; порог один — `426` по
+  `X-Contract-Version`: D87, описание `/meta` и новое `description` у `Meta.min_app_version`.
+- Q98 — место критерия 8.1 клиента (вопрос клиенту); оговорка критерия 8 в product-spec §6 — «объём ⏳ Q98».
+- Проверка `appContractVersion == contract/VERSION` — `tool/contract_test/test/version_test.dart` (чистый Dart,
+  первым в `melos run test`, константу читает регулярным выражением; формат объявления поменяется — тест упадёт
+  явно); `test/config/contract_version_test.dart` удалён, ссылки в `contract/README.md` и `contract_config.dart`
+  поправлены. Отрицательная проверка: `0.2` в константе → тест падает.
+- `02-plan.md`, критерий grep: история — это ещё и формулировки закрытых Q18 и Q20 в `docs/open-questions.md`.
+
+**Проверка:** `fvm dart run melos run analyze` — 0 issues; `alimony_core` 196, `contract_test` 42, `core_contracts`
+30, `network` 83, `reference` 84, приложение (корень) 49 — зелёные. Flutter-пакеты, которые правки не задели, не
+перепрогонялись (из Dart поменялись только комментарии и тесты). На устройстве по-прежнему не прогонялось —
+пункт «Тестировщику» в силе.

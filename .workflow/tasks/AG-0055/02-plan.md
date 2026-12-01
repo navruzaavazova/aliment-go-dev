@@ -203,7 +203,8 @@
 - `fvm dart run melos run analyze` чист (включая `tool/contract_test`); `fvm dart run melos run test` зелёный —
   `contract_test`, векторы, синхронизация календаря, тест версии контракта.
 - D87 поправлен, D88 записано; Q12 и Q18 закрыты, Q1, Q6, Q15 обновлены; followups §7 и §13 — сделано.
-- `grep -rni предпроект` вне `.workflow/tasks/` находит только `docs/decisions.md`, `docs/followups.md`,
-  `docs/client/`; `grep -rn 'InProcess\|APP_MODE\|preproject'` вне истории — пусто.
+- `grep -rni предпроект` вне `.workflow/tasks/` находит только историю: `docs/decisions.md`, `docs/followups.md`,
+  `docs/client/` и формулировки закрытых вопросов в `docs/open-questions.md` (Q18, Q20);
+  `grep -rn 'InProcess\|APP_MODE\|preproject'` вне той же истории — пусто (уточнено по ревью).
 - На устройстве против Mockoon: подача с вручением в конце декабря 2026 → на S8 «ОТВЕТ ДО» с датой в январе 2027,
   а не относительный срок.
