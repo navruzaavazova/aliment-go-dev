@@ -170,3 +170,38 @@
 30, `network` 83, `reference` 84, приложение (корень) 49 — зелёные. Flutter-пакеты, которые правки не задели, не
 перепрогонялись (из Dart поменялись только комментарии и тесты). На устройстве по-прежнему не прогонялось —
 пункт «Тестировщику» в силе.
+
+## Исправления по ревью/тестам (итерация 2)
+
+Повторное ревью: 8 из 9 подтверждены, 1 возвращён частично, 1 новое незначительное — исправлены оба. Коммиты
+`8251179` (`contract:`) и `2c0653b`.
+
+- **Векторы: «`writ_sent: false` с датой» для `DeadlineResolver`** — возврат принят: отступление итерации 1 было
+  неверным. При правке готового дела «Да» → «Нет» `FactsPatchMapper.caseEdit` (`_dropHidden`, D84) не отправляет
+  скрытое, и `writ_received_at` остаётся на сервере — такие факты штатные. Решение пользователя — вариант A:
+  - `DeadlineResolver`: `from: writ_received` — от `writ_received_at` только при `writ_sent == true`, как
+    `WritInitiationDeadline`; doc-комментарии резолвера и `DeadlineFrom`;
+  - юнит-тест «лист не направлен (`false` и `null`) — `null`, даже если дата осталась»;
+  - вектор `dl_writ_received_not_sent` (ожидание — независимым скриптом, в него добавлено то же правило) — при
+    прежнем поведении дал бы 10.11; 40 векторов;
+  - architecture §6 и описание `Deadline.from` в `contract/plan.schema.json` (только описание, VERSION `0.1`);
+  - `plan_sections_test`: фикстура с `status: active` и датой листа без `writSent` — дата там лишь опора сроков
+    подписей разделов, добавлен `writSent: true`, смысл тестов прежний.
+  - Влияние на экраны: шаг «срок возбуждения» на S8 при ответе «Нет» / «Не знаю» о листе теперь без даты — раньше
+    устаревшая дата давала срок.
+- **«Набросок / `draft`» про API** — шапка, `info` и `servers` `openapi.yaml` (в `servers` был `API_BASE_URL`
+  «в режиме `prod`» — теперь пресет флейвора или дебаг-меню), architecture §7 (вводный абзац). Сверх замечания
+  то же поправлено в `README.md`, дереве и списке доков `CLAUDE.md`, `_project.md`. `info.version: 0.1.0-draft`
+  не трогала — версия документа, не статус эндпоинтов.
+
+**Проверка:** `fvm dart run melos run analyze` — 0 issues (поймал и исправлен `comment_references` в doc-комментарии
+резолвера); `fvm dart run melos run test` — `alimony_core` 198, `contract_test` 42, `core_contracts` 30, `network` 83;
+Flutter-пакеты: `intake` 823, `plan` 405, `cases` 243, `case_data` 240, `turn` 240, `navigation` 129, `situation` 122,
+`documents` 120, `common_base` 105, `reference` 84, `debug_service` 76, `history` 71, `submissions` 66, `profile` 60,
+`tokens` 51, `app_update` 15 — зелёные; `auth` (27) и `ui_kit` (19) — прежний дрейф снимков; приложение — 49.
+На устройстве не прогонялось — пункт «Тестировщику» в силе; добавить: «Не возбуждено» + «Нет» о листе в анкете
+готового дела → на S8 срок возбуждения без даты.
+
+**IDE:** VS Code показывает `uri_does_not_exist` для `package:json_schema` в `tool/contract_test/test/support/contract_files.dart`.
+Это кэш анализатора: контекст пакета создан до `pub get`; CLI `dart analyze` и тесты пакета зелёные. Лечится
+«Dart: Restart Analysis Server».

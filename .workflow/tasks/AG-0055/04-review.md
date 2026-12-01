@@ -18,7 +18,7 @@
 - нет
 
 ### Важные
-- [ ] `contract/vectors/deadlines.json:236` (`dl_latest_submission`), `:484` (`dl_writ_received_missing`),
+- [x] `contract/vectors/deadlines.json:236` (`dl_latest_submission`), `:484` (`dl_writ_received_missing`),
   `docs/architecture.md:99` — векторы и спецификация не закрепляют правило выбора подачи, а векторы заведены ровно
   затем, чтобы две реализации сроков не разошлись (D87).
   - Ничья по `submitted_at`: Dart (`PlanSubmissions.latest`) берёт последнюю в списке; в architecture §6 правила нет,
@@ -89,7 +89,7 @@
 - [x] `02-plan.md`, «Критерии готовности» — «`grep -rni предпроект` находит только decisions / followups / client»
   буквально не выполнено: `docs/open-questions.md:34` (Q20) и строка Q18 (`APP_MODE` / `preproject` в тексте вопроса).
   Это история закрытых вопросов, допустимо — поправить формулировку критерия или отметить исключение в dev-notes.
-- [ ] (итерация 1) `docs/api/openapi.yaml:3–6` и `docs/architecture.md:108–109` — тот же класс расхождения, что
+- [x] (итерация 1) `docs/api/openapi.yaml:3–6` и `docs/architecture.md:108–109` — тот же класс расхождения, что
   исправленный `CLAUDE.md:16`. Шапка `openapi.yaml`: «ЭТО НАБРОСОК, А НЕ КОНТРАКТ… все эндпоинты и схемы — черновик,
   они не обсуждались». architecture §7: «эндпоинты §7.9 в статусе `draft`». При этом в файле 43 × `proposed`
   и ни одного `draft`, а схемы — в `contract/`.
