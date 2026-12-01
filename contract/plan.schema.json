@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PlanContent",
+  "type": "object",
+  "description": "План в том виде, в каком его возвращает модель, после валидации (architecture §7.7). Свободный текст модели — только `summary`, `steps[].title`, `steps[].body`, `steps[].alternatives[].title` и `.body`, `assumptions[]`, `warnings[].text` и `steps[].warnings[].text` (D6, D74).\n",
+  "required": [
+    "algorithm",
+    "summary",
+    "assumptions",
+    "warnings",
+    "steps",
+    "documents"
+  ],
+  "properties": {
+    "algorithm": {
+      "type": "string",
+      "enum": [
+        "base",
+        "not_opened",
+        "closed_with_debt",
+        "hidden_income",
+        "search",
+        "reopen",
+        "no_action"
+      ],
+      "description": "`no_action` — «Действий не требуется»: план дела закрыт целиком («Окончено» → «Фактическое исполнение»), это не `stop` (AG-0036, D74). `no_action` ⇔ `steps: []` — проверяет валидатор; суть — в `summary`, S8 показывает её без шагов с «Ситуация изменилась». Обычная версия плана, видна в S10.\n"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "assumptions": {
+      "type": "array",
+      "description": "Допущения модели; у каждого на S8 — «это не так» → S5.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PlanWarning"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PlanStep"
+      }
+    },
+    "documents": {
+      "type": "array",
+      "description": "Дедуплицированный список для экрана документов; привязка к шагам — `steps[].documents` и `steps[].alternatives[].documents`.\n",
+      "items": {
+        "$ref": "#/$defs/PlanDocument"
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "description": "Спецблоки, которых коснулся план (AG-0036, D74): `in_plan` — у блока есть шаги (`steps[].block_id`), `closed` — блок закрыт по ответам, шагов у него нет. Блока банка здесь нет — «не начат». Каждый `block_id` — не больше одного раза. Нет ключа — пусто: старые версии плана. Список целиком — в каждой версии: блок, которого не коснулся ход, бэкенд переносит из прошлой версии (⏳ Q69).\n",
+      "items": {
+        "$ref": "#/$defs/PlanBlock"
+      }
+    }
+  },
+  "$defs": {
+    "PlanBlock": {
+      "type": "object",
+      "required": [
+        "block_id",
+        "state",
+        "reason_code"
+      ],
+      "properties": {
+        "block_id": {
+          "$ref": "question.schema.json#/$defs/BlockId"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "in_plan",
+            "closed"
+          ],
+          "description": "Незнакомое значение клиент читает как `unknown` и показывает блок «не начат» (D15).\n"
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Только при `closed`: код из `QuestionBank.blocks[].closed_reasons` этого блока — причину на S8 пишет текст клиента из банка, а не модель (запрет 3). Код вне банка отбрасывает валидатор; при `in_plan` — `null`.\n",
+          "example": "no_grounds"
+        },
+        "warnings": {
+          "type": "array",
+          "description": "Предупреждения блока — вверху его раздела на S8, над первым шагом (AG-0047, D83). Код — из `QuestionBank.blocks[].notes` этого блока, `text: \"\"`: заголовок и текст — клиента из банка (D82). Сейчас один код — `pretrial_not_passed` у `admin_claim` при `blocks.admin_claim.appeal_levels` ∈ `none` | `osp_only` (правило 1, К-10). Код вне `notes` блока отбрасывает валидатор; только при `in_plan`. Кода нет в банке клиента и текст пустой — предупреждения нет. Нет ключа — пусто.\n",
+          "items": {
+            "$ref": "#/$defs/PlanWarning"
+          }
+        }
+      }
+    },
+    "PlanWarning": {
+      "type": "object",
+      "required": [
+        "code",
+        "text"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Из перечня кодов (architecture §7.7 п. 2). У предупреждений шага (`steps[].warnings`) — `lawyer_required` (плашка «Нужна помощь юриста» у искового шага) и `state_fee` (госпошлина), AG-0036, D74. Код строкой: незнакомый клиент показывает нейтрально по `text`. Код из `QuestionBank.blocks[].notes` (AG-0047, D82: `calc_complex`, `admin_claim_state_fee`, `admin_claim_lawyer`, `pretrial_not_passed`) — фиксированная плашка: заголовок, текст и тон — из банка, `text` модели не показывается и может быть пустым. У предупреждений блока (`blocks[].warnings`) — только коды из `notes` блока (AG-0047, D83).\n",
+          "examples": [
+            "no_gosuslugi",
+            "lawyer_recommended",
+            "lawyer_required",
+            "state_fee",
+            "calc_complex"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "description": "Свободный текст модели (D6). У кода из `notes` банка — пустая строка: текст плашки — клиента из банка (AG-0047, D82).\n"
+        }
+      }
+    },
+    "PlanStep": {
+      "type": "object",
+      "required": [
+        "n",
+        "kind",
+        "phase",
+        "title",
+        "body",
+        "documents",
+        "condition",
+        "deadline"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "action",
+            "document",
+            "wait",
+            "check"
+          ]
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "now",
+            "later",
+            "if"
+          ],
+          "x-pii": false,
+          "description": "Фаза шага: `now` — сейчас, `later` — потом, `if` — по условию. Ставит модель по правилам клиента; `if` ⇔ `condition` не `null` — проверяет валидатор (architecture §7.7). Добавлено в AG-0015 (D54). С AG-0034 S8 по `phase` не группирует — шаги идут подряд по `n`, ветка видна по `condition` (D73, Q37 закрыт); поле остаётся для модели и валидатора.\n"
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "catalog_item.schema.json#/$defs/TemplateId"
+          }
+        },
+        "overdue_documents": {
+          "type": "array",
+          "description": "Документы, которые S8 показывает в шаге только при прошедшем сроке шага — посчитанная дата `deadline` раньше сегодняшней (AG-0047, D83): ходатайство о восстановлении срока у иска (правило 2 «Административного иска»). Подаются вместе с документами шага, а не отдельным шагом. Срок не посчитан или не прошёл — их нет на экране и в «Скачать все». Тоже входят в `Plan.documents` и `missing_fields`: показ без нового хода, `missing_fields` бэкенд считает заранее. Из каталога и только у шага с `deadline` — проверяет валидатор. Нет ключа — пусто.\n",
+          "items": {
+            "$ref": "catalog_item.schema.json#/$defs/TemplateId"
+          }
+        },
+        "condition": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/StepCondition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deadline": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Deadline"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "howto_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Инструкция клиента в шаге — id из `QuestionBank.blocks[].instructions` (сначала блок шага, затем весь банк; AG-0047, D82). Вид задаёт инструкция: без `steps` — плашка с текстом в шаге, со `steps` — кнопка «{title}» и шит. Тексты — из банка, модель их не пишет (запрет 3). Вне банка — отбрасывает валидатор; клиенту незнакомый — шаг без инструкции. Нет ключа — `null`.\n",
+          "example": "lot_search"
+        },
+        "block_id": {
+          "description": "Шаг спецблока — метка с названием блока на S8; у базовых шагов `null` (AG-0036, D74). Из банка и из `blocks[]` плана со `state: in_plan` — проверяет валидатор. Нет ключа — `null`: старые версии плана. Шаги блока вливаются в общий список `steps` по `n`.\n",
+          "oneOf": [
+            {
+              "$ref": "question.schema.json#/$defs/BlockId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warnings": {
+          "type": "array",
+          "description": "Предупреждения внутри шага — коды `lawyer_required`, `state_fee` (AG-0036, D74). Нет ключа — пусто.\n",
+          "items": {
+            "$ref": "#/$defs/PlanWarning"
+          }
+        },
+        "checklist_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Чек-лист только для чтения — id из `QuestionBank.blocks[].checklists` блока шага (`block_id`); пункты — тексты клиента из банка, модель их не пишет (AG-0036, D74). Вне банка — отбрасывает валидатор.\n",
+          "example": "deal_evidence"
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "Сайты для инструкции шага — «Открыть сайт», не больше двух. Только id: адреса зашиты в приложении (`PlanLinks`, как `IntakeLinks` и `DocumentLinks`). Незнакомый id клиент пропускает (AG-0036, D74). Нет ключа — пусто.\n",
+          "items": {
+            "$ref": "question.schema.json#/$defs/StepLink"
+          }
+        },
+        "go_to_block": {
+          "description": "Шаг перехода «Перейти к блоку …» — S7 вопросов этого блока, ход с `block_id` (157 УК → 5.35.1, «Расчёт верный» → «Неустойка»). Из банка — проверяет валидатор; незнакомый клиенту — шаг без кнопки (AG-0036, D74).\n",
+          "oneOf": [
+            {
+              "$ref": "question.schema.json#/$defs/BlockId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "switch_status": {
+          "description": "Смена статуса производства дела с S8 — действие «Изменить статус на «Не возбуждено»» в слоте `action` шага (К-35 в, AG-0048, D84): шаг «Заявление о возбуждении производства по дубликату», когда лист потеряли приставы. Только `not_opened` и только при `facts.enforcement.status: closed` — иначе `null`, проверяет валидатор. Приложение показывает диалог смены статуса и открывает анкету дела на шаге 1; запись — одним `patchCaseFacts` в конце анкеты. Незнакомое клиенту значение — шаг без действия. В архиве и в прежней версии плана действия нет. Нет ключа — `null`.\n",
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "not_opened"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "alternatives": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "Выбор пути — один шаг с двумя вариантами «или» («Административный иск ИЛИ иск об определении задолженности»). Пусто — шаг без выбора; иначе ровно два — проверяет валидатор. Документы вариантов тоже в `documents` плана (AG-0036, D74). Нет ключа — пусто.\n",
+          "items": {
+            "$ref": "#/$defs/StepAlternative"
+          }
+        }
+      }
+    },
+    "StepAlternative": {
+      "type": "object",
+      "required": [
+        "title",
+        "body",
+        "documents"
+      ],
+      "description": "Вариант «или» внутри шага — свободный текст модели той же категории, что `steps[].title` / `body` (D6, D74).",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "catalog_item.schema.json#/$defs/TemplateId"
+          }
+        }
+      }
+    },
+    "StepCondition": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "depends_on_step": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "`n` шага, ответ на документ которого запускает эту ветку. По первому документу того шага S8 показывает «Пришёл ответ»: подача есть — её правка (S4.5b), нет — S9 документа для отметки. Шага нет или у него нет документа из каталога — кнопки нет (AG-0034, D73).\n"
+        }
+      }
+    },
+    "Deadline": {
+      "type": "object",
+      "required": [
+        "kind",
+        "value",
+        "from"
+      ],
+      "description": "Срок — правило клиента 🔒; дни считает код, а не модель (D13).",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "working_days",
+            "calendar_days"
+          ],
+          "description": "`calendar_days` — «10 суток» из architecture §6."
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "from": {
+          "type": "string",
+          "enum": [
+            "delivery",
+            "refusal",
+            "writ_received",
+            "last_reply"
+          ],
+          "description": "`delivery` — штамп ОСП или вручение почтой; `refusal` — дата отказа (architecture §6); `writ_received` — получение листа ОСП, отсчёт от `facts.enforcement.writ_received_at`, `submission_template_id` не используется (срок возбуждения, AG-0034, D73); `last_reply` — получение последнего ответа пристава, отсчёт от `facts.blocks.admin_claim.last_reply.date` при `status: yes` (q22_3, К-12; срок административного иска, AG-0047, D83), `submission_template_id` не используется; `status: no` («бездействие») или даты нет — срока нет, на экране относительный. Незнакомое значение клиент читает как `unknown` и показывает срок относительным (D15).\n"
+        },
+        "submission_template_id": {
+          "oneOf": [
+            {
+              "$ref": "catalog_item.schema.json#/$defs/TemplateId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-pii": false,
+          "description": "Подача, от которой идёт отсчёт (`facts.submissions[].template_id`, из каталога — проверяет валидатор). По её `delivered_at` (или `response_at` при `from: refusal`) клиент считает дату (architecture §6). `null` — подачи ещё нет, срок на экране относительный. Поле необязательное: нет ключа — то же, что `null`. Дат модель не видит (D13). Добавлено в AG-0015 (D54).\n"
+        }
+      }
+    },
+    "PlanDocument": {
+      "type": "object",
+      "required": [
+        "template_id",
+        "required",
+        "condition"
+      ],
+      "properties": {
+        "template_id": {
+          "$ref": "catalog_item.schema.json#/$defs/TemplateId"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

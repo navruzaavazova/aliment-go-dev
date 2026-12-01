@@ -1,0 +1,1859 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Facts",
+  "type": "object",
+  "description": "Состояние дела (D5). `null` — «неизвестно»: «не знаю», не заполнено на пройденном шаге анкеты или не применимо (`share` при `kind: fixed`, D47) — сигнал модели, что здесь можно спросить. Отсутствие ключа — «не заполнял»: поля никто не касался, и `PATCH` его не трогает (RFC 7396, D44). Массивы — пустые, если ничего не известно. Поля с `x-pii: true` в модель не уходят (D7); что уходит вместо них — architecture §7.3.\n",
+  "required": [
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "x-pii": false
+    },
+    "creditor": {
+      "type": "object",
+      "description": "Взыскатель — шапка любого документа. Паспорт, СНИЛС, ИНН и банковские реквизиты нужны только `req_open_enforcement`; хранить ли их — ⏳ Q9.\n",
+      "properties": {
+        "full_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "passport": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "snils": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "inn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "bank": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true
+            },
+            "account": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true
+            },
+            "bik": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true
+            }
+          }
+        }
+      }
+    },
+    "debtor": {
+      "type": "object",
+      "properties": {
+        "full_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "birth_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "x-pii": true
+        },
+        "address_registration": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "address_actual": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "employer": {
+          "type": "object",
+          "description": "В модель уходит только `employer_known` — известен ли работодатель.",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true
+            },
+            "address": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true
+            }
+          }
+        },
+        "inn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "snils": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "contacts": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "known_addresses": {
+          "type": "array",
+          "x-pii": true,
+          "description": "В модель уходит только количество — `known_addresses_count`.",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "address"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "mother",
+                  "partner",
+                  "rental",
+                  "other"
+                ],
+                "x-pii": false
+              },
+              "address": {
+                "type": "string",
+                "x-pii": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "children": {
+      "type": "array",
+      "x-pii": true,
+      "description": "В модель уходят количество, возрасты и все ли дети несовершеннолетние.",
+      "items": {
+        "type": "object",
+        "required": [
+          "full_name",
+          "birth_date"
+        ],
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "x-pii": true
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "x-pii": true
+          }
+        }
+      }
+    },
+    "writ": {
+      "type": "object",
+      "description": "Исполнительный документ.",
+      "properties": {
+        "type": {
+          "$comment": "Сколько видов исполнительного документа и как они называются — ⏳ Q28: на экране S4.3 «Исполнительный лист» и «Судебный приказ», здесь решение и приказ. Юридическая логика, значения не трогаем до ответа клиента (AG-0009).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "court_decision",
+            "court_order",
+            null
+          ],
+          "x-pii": false
+        },
+        "issued_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true,
+          "description": "Название суда — только в шапку документа."
+        },
+        "issued_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "x-pii": false
+        },
+        "number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        }
+      }
+    },
+    "alimony": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "share",
+            "fixed",
+            "mixed",
+            null
+          ],
+          "x-pii": false
+        },
+        "share": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": false,
+          "example": "1/4",
+          "description": "Назначенная доля от дохода строкой. Не enum: суд назначает любую долю — дети от разных браков, несколько взыскателей. Экран S4.3 даёт чипы 1/6 · 1/4 · 1/3 · 1/2 как быстрый выбор (AG-0009).\n"
+        },
+        "fixed_amount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-pii": false
+        },
+        "fixed_since": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "x-pii": false,
+          "description": "Дата начала взыскания твёрдой суммы — её спрашивает S4.3 (AG-0009).\n"
+        },
+        "mixed_variant": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "a",
+            "b",
+            null
+          ],
+          "x-pii": false,
+          "description": "`a` — доли, но не ниже ПМ; `b` — доли + ТДС."
+        }
+      }
+    },
+    "enforcement": {
+      "type": "object",
+      "description": "Исполнительное производство. Состав полей зависит от `status` — его спрашивает первый шаг анкеты (AG-0034, D73): `active` — номер, даты, пристав, ОСП; `closed` — то же с `closed_at` и вопросами окончания (`closed_reason`, `writ_lost`, `closing_order_on_hand`); `not_opened` — «Подача листа». Поля чужой ветки на пройденном шаге уходят `null` (D47). Маршрут `not_opened` — по `writ_sent`, его спрашивает тот же шаг 1 (AG-0048, D84): `true` — только `writ_channel` и `writ_received_at`, стороны, ИД и ОСП анкета не спрашивает и не пишет (`region`, `osp`, `osp_head_name` — `null`); `false` и без ответа — стороны, ИД, ОСП с начальником и `debtor_profile.known_info`. Долг (`debt`) в `not_opened` не спрашивается и анкетой не пишется — ключа нет, прежнее значение остаётся.\n",
+      "properties": {
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "not_opened",
+            "active",
+            "closed",
+            "unknown",
+            null
+          ],
+          "x-pii": false
+        },
+        "number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "opened_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "x-pii": false
+        },
+        "closed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "x-pii": false
+        },
+        "region": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": false,
+          "description": "Код региона, например `77`; уходит в модель. Обязателен в анкете (S4.4, ответ клиента 3.2 от 14.10.2026; D67); `null` — только у дел, заведённых до AG-0028: клиент возвращает такое дело на S4.4.\n"
+        },
+        "osp": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true
+            },
+            "address": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true
+            }
+          }
+        },
+        "ufssp": {
+          "type": "object",
+          "description": "ГУФССП региона — адресат жалобы 2-го уровня и заявления о служебной проверке (ответ клиента 3). Название и адрес вводит взыскатель на S9 полями `missing_fields` с плашкой `ufssp_instruction`; бэкенд название по `region` не подставляет (ответ клиента 3.2 от 14.10.2026; пересмотр D65 в D67).\n",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true
+            },
+            "address": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true
+            }
+          }
+        },
+        "bailiff_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "osp_head_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "ufssp_head_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true
+        },
+        "in_fssp_database": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false
+        },
+        "writ_sent": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "x-pii": false,
+          "description": "«Вы уже направляли исполнительный лист в ОСП?» — только при `status: not_opened` (AG-0034, D73); с AG-0048 спрашивается на шаге 1 раскрытием и задаёт маршрут анкеты (D84). Не `true` — `writ_channel` и `writ_received_at` уходят `null`.\n"
+        },
+        "writ_channel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "in_person",
+            "post",
+            null
+          ],
+          "x-pii": false,
+          "description": "Каким способом лист направлен в ОСП: `in_person` — канцелярия под штамп, `post` — почта заказным с уведомлением; значения — как у `submissions[].channel` (AG-0034, D73). Только при `writ_sent: true`.\n"
+        },
+        "writ_received_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "x-pii": false,
+          "description": "Дата получения листа службой судебных приставов (штамп канцелярии или вручение почтой), не позже сегодняшней. От неё клиент считает срок возбуждения — `Deadline.from: writ_received`; в compact бэкенд добавляет вычисляемые `writ_initiation_due_at` и `writ_initiation_expired` (architecture §7.3, D13). Только при `writ_sent: true` (AG-0034, D73).\n"
+        },
+        "closed_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "actual_execution",
+            "sent_to_employer",
+            "impossible",
+            "unknown",
+            null
+          ],
+          "x-pii": false,
+          "description": "Основание окончания: `actual_execution` — фактическое исполнение, `sent_to_employer` — документы направлены для удержания на работу, `impossible` — невозможность взыскания, `unknown` — «не знаю». Только при `status: closed` (AG-0034, D73).\n"
+        },
+        "writ_lost": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "bailiffs",
+            "creditor",
+            "no",
+            null
+          ],
+          "x-pii": false,
+          "description": "«Терялся ли исполнительный лист?»: `bailiffs` — потеряли приставы, `creditor` — потерял взыскатель, `no` — нет. Только при `status: closed` (AG-0034, D73).\n"
+        },
+        "closing_order_on_hand": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false,
+          "description": "«Есть ли на руках постановление об окончании?» — только при `status: closed` (AG-0034, D73).\n"
+        }
+      }
+    },
+    "debt": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-pii": false
+        },
+        "approximate": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "x-pii": false
+        },
+        "period": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Period"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-pii": false
+        },
+        "has_calc_order": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false
+        },
+        "calc_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "x-pii": false
+        },
+        "calc_requested": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "yes",
+            "no",
+            null
+          ],
+          "x-pii": false,
+          "description": "Запрашивали ли помесячный расчёт — при `has_calc_order` ≠ `yes` (S4.4, AG-0024)."
+        }
+      }
+    },
+    "liability": {
+      "type": "object",
+      "properties": {
+        "administrative": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "x-pii": false
+            },
+            "works_served": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "yes",
+                "no",
+                "unknown",
+                null
+              ],
+              "x-pii": false,
+              "description": "Отработал ли обязательные работы — «Отработал / Не отработал / Не знаю» (S4.6 и q17_2, К-36 б). `partial` и `not_assigned` убраны (AG-0048, D84): назначение работ спрашивает q17_1 блока «Контроль адм. наказания». Незнакомое значение клиент читает как `unknown`.\n"
+            }
+          }
+        },
+        "criminal": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "x-pii": false
+            },
+            "punishment": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-pii": true,
+              "description": "Свободный текст — может содержать ПДн, ⏳ Q22."
+            }
+          }
+        },
+        "penalty_claimed": {
+          "x-pii": false,
+          "description": "Взыскивали ли неустойку и за какой период — q14_2 блока «Неустойка», `FollowUpAnswer` с `month_period` (AG-0036, D74). До AG-0036 — набросок `{status: yes|no|planned, period: Period}`, которого никто не писал.\n",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FollowUpAnswer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "property": {
+      "type": "array",
+      "x-pii": false,
+      "description": "Имущество должника; ПДн — поля `details` и `address`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "car",
+              "apartment",
+              "house",
+              "land",
+              "llc_share",
+              "other"
+            ],
+            "x-pii": false
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-pii": false,
+            "description": "Вид и год без марки и госномера — «легковой автомобиль, 2019»; уходит в модель. Если это свободный ввод — ⏳ Q22.\n"
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-pii": true,
+            "description": "Марка, госномер, реквизиты доли — только в документ."
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-pii": true
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "debtor",
+              "spouse",
+              "unknown",
+              null
+            ],
+            "x-pii": false
+          },
+          "arrested": {
+            "$ref": "#/$defs/YesNoUnknown",
+            "x-pii": false
+          },
+          "arrest_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "x-pii": false
+          },
+          "valuation": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-pii": false
+          }
+        }
+      }
+    },
+    "debtor_profile": {
+      "type": "object",
+      "properties": {
+        "known_info": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500,
+          "x-pii": true,
+          "description": "«Что известно о работе и имуществе» — необязательное многострочное поле анкеты (К-34, AG-0048, D84). Заполняется только при `enforcement.status: not_opened` и `enforcement.writ_sent: false`, иначе `null`; пустое — `null`. Свободный текст с ПДн (⏳ Q22): в модель не уходит, только в документ (место в шаблонах — ⏳ клиенту).\n"
+        },
+        "employment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "official",
+            "unofficial",
+            "pension",
+            "official_and_pension",
+            "disabled",
+            "unemployed",
+            "hidden_income",
+            "unknown",
+            null
+          ],
+          "x-pii": false,
+          "description": "`official_and_pension` — работает официально и получает пенсию (правило клиента 12; S4.6, AG-0025). `disabled` анкета не предлагает.\n"
+        },
+        "has_property": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "movable",
+            "real",
+            "both",
+            "no",
+            "unknown",
+            null
+          ],
+          "x-pii": false,
+          "description": "Есть ли имущество — движимое, недвижимое, и то, и другое (S4.6, AG-0025)."
+        },
+        "is_entrepreneur": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "ip",
+            "llc_director",
+            "no",
+            "unknown",
+            null
+          ],
+          "x-pii": false
+        },
+        "declared_income": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "mrot",
+            "below_mrot",
+            "minimal",
+            "unknown",
+            null
+          ],
+          "x-pii": false
+        },
+        "has_llc_share": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false
+        },
+        "drives_car": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false
+        },
+        "new_marriage": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false
+        },
+        "spouse_property": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false,
+          "description": "Есть ли имущество на супругу — при `new_marriage` = `yes` (S4.6, AG-0025)."
+        },
+        "spouse_property_kinds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "x-pii": false,
+          "description": "Виды имущества на супругу — при `spouse_property` = `yes`; необязательно (S4.6, AG-0025).\n",
+          "items": {
+            "type": "string",
+            "enum": [
+              "car",
+              "apartment",
+              "house",
+              "land",
+              "dacha"
+            ]
+          }
+        },
+        "pension_kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "old_age",
+            "disability",
+            "military",
+            null
+          ],
+          "x-pii": false,
+          "description": "Вид пенсии — вопрос S7 q5_8 (ответ клиента 5, AG-0027). «Не знаю» в вариантах нет (⏳ Q59 К5): «Не знаю» на S7 уходит `null`.\n"
+        },
+        "sick_leave": {
+          "x-pii": false,
+          "description": "Уходил ли должник на больничный, период годами — q5_9 (ответ клиента 7, AG-0027).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FollowUpAnswer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tax_deductions": {
+          "x-pii": false,
+          "description": "Получал ли должник налоговые вычеты, период годами — q5_10 (ответ клиента 7, AG-0027).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FollowUpAnswer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rents_out": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false,
+          "description": "Сдаёт ли должник имущество в аренду — q5_11; реквизиты договора — поля S9 (ответ 8, AG-0027)."
+        },
+        "property_other_region": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false,
+          "description": "Есть ли имущество в другом регионе — q5_12; адрес — поле S9, PII (AG-0027)."
+        },
+        "license_exceptions": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "x-pii": false,
+          "description": "Исключения для ограничения специального права (правило клиента 10, ответ 6) — q5_13. `[]` — «Ничего из этого», `null` — «Не знаю» или не спрашивали. Список клиента 🔒, `value` — предложение фронта (⏳ Q59 К1, К2).\n",
+          "items": {
+            "type": "string",
+            "enum": [
+              "debt_under_10k",
+              "not_driving",
+              "poor_transport_access",
+              "driving_main_income",
+              "disabled_debtor",
+              "disabled_dependent"
+            ]
+          }
+        },
+        "new_children": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false
+        },
+        "abroad": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "no",
+            "lives",
+            "works",
+            "residence_permit",
+            "unknown",
+            null
+          ],
+          "x-pii": false,
+          "description": "Любое значение, кроме `no`, ведёт к `stop` (architecture §7.4, блок 10)."
+        },
+        "wanted": {
+          "$ref": "#/$defs/YesNoUnknown",
+          "x-pii": false
+        },
+        "hiding_signs": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "bailiff_says_missing",
+            "self_hiding",
+            "not_appearing",
+            "no",
+            "unknown",
+            null
+          ],
+          "x-pii": false,
+          "description": "Признаки, что скрывается — S4.6 и q4_2 блока «Розыск». `not_appearing` — «не приходит в отдел, не привлекается к ответственности», вариант блока (AG-0036, D74); S4.6 его не предлагает.\n"
+        }
+      }
+    },
+    "payments": {
+      "type": "object",
+      "properties": {
+        "pays": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "direct",
+            "via_bailiff",
+            "no",
+            "irregular",
+            "unknown",
+            null
+          ],
+          "x-pii": false
+        },
+        "details": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true,
+          "description": "Свободный текст — может содержать ПДн, ⏳ Q22."
+        }
+      }
+    },
+    "bailiff_work": {
+      "type": "object",
+      "properties": {
+        "last_actions": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-pii": true,
+          "description": "Свободный текст — может содержать ПДн, ⏳ Q22."
+        },
+        "problems": {
+          "type": "array",
+          "x-pii": false,
+          "items": {
+            "type": "string",
+            "enum": [
+              "inaction",
+              "formal_replies",
+              "unlawful_orders",
+              "no_response",
+              "other"
+            ]
+          }
+        },
+        "documents_on_hand": {
+          "type": "array",
+          "x-pii": false,
+          "items": {
+            "type": "string",
+            "enum": [
+              "opening_order",
+              "debt_calc",
+              "refusals",
+              "complaints_and_replies",
+              "other"
+            ]
+          }
+        },
+        "refusals": {
+          "type": "array",
+          "x-pii": false,
+          "items": {
+            "type": "object",
+            "required": [
+              "about",
+              "kind"
+            ],
+            "properties": {
+              "about": {
+                "$ref": "catalog_item.schema.json#/$defs/TemplateId",
+                "x-pii": false
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "unmotivated",
+                  "motivated"
+                ],
+                "x-pii": false
+              },
+              "date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "x-pii": false
+              }
+            }
+          }
+        },
+        "unfulfilled": {
+          "type": "array",
+          "x-pii": false,
+          "items": {
+            "$ref": "catalog_item.schema.json#/$defs/TemplateId"
+          }
+        }
+      }
+    },
+    "submissions": {
+      "type": "array",
+      "x-pii": false,
+      "description": "Что уже подавалось (S4.5). `elapsed_working_days` по каждой подаче считает код (D13), в фактах его нет; сроки и состояния подач — `Case.submission_tracks` (AG-0023).\n",
+      "items": {
+        "type": "object",
+        "required": [
+          "template_id",
+          "submitted_at",
+          "channel"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "x-pii": false,
+            "description": "Id подачи — ставит сервер (`addSubmission`, `patchCaseFacts` для элементов без `id`); в запросах необязателен, в теле `addSubmission` и `updateSubmission` игнорируется. Нужен для правки и удаления подачи и связи с `SubmissionTrack`. В модель не уходит (AG-0023, D63).\n"
+          },
+          "template_id": {
+            "$ref": "catalog_item.schema.json#/$defs/TemplateId",
+            "x-pii": false
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date",
+            "x-pii": false
+          },
+          "delivered_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "x-pii": false,
+            "description": "Штамп ОСП или вручение почтой — от этой даты отсчёт сроков. Лично — равна `submitted_at`; почтой — `null`, пока письмо не вручено: подача «в пути», срок не идёт (пересмотр D62, D63).\n"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "in_person",
+              "post"
+            ],
+            "x-pii": false
+          },
+          "response": {
+            "type": "string",
+            "enum": [
+              "none",
+              "refusal",
+              "formal_reply",
+              "certificate",
+              "notice",
+              "fulfilled"
+            ],
+            "default": "none",
+            "x-pii": false,
+            "description": "Ответ пристава: нет ответа · отказ · отписка · справка · уведомление · выполнено. Справка и уведомление ведут трек как отписка — `closed`, выход `complaint_osp_head` (ответ клиента 3.7 от 14.10.2026; D67). `reply` удалён.\n"
+          },
+          "response_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "x-pii": false
+          },
+          "refusal_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unmotivated",
+              "motivated",
+              null
+            ],
+            "x-pii": false,
+            "description": "Вид отказа у документов по 5.35.1 КоАП и 157 УК (`CatalogItem.category` `koap_5_35_1`, `uk_157`), К-26 от 16.11 (AG-0043, D75): `motivated` — определение об отказе в возбуждении дела по КоАП — жалоба в районный суд, 10 суток; `unmotivated` — постановление об отказе в удовлетворении ходатайства в рамках ФЗ-229 — «или» жалоба в районный суд по КоАП, «или» административный иск по КАС. Только при `response = refusal`, иначе `null` (D59).\n"
+          },
+          "tracking_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{14}$",
+            "x-pii": true,
+            "description": "Почтовый идентификатор отправления — при `channel = post` обязателен, 14 цифр; при `in_person` — `null`. Подставляется в жалобу, в модель не уходит (AG-0026, D65; обязателен — ответ клиента 3.8 от 14.10.2026, D67).\n"
+          },
+          "response_doc_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ruling",
+              "other",
+              null
+            ],
+            "x-pii": false,
+            "description": "Вид документа ответа пристава: постановление · иной ответ. Только при `response` `formal_reply` или `refusal`, иначе `null`; уходит в модель (AG-0026, D65, ответ клиента 10). Справка и уведомление — значения `response` (D67).\n"
+          },
+          "response_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 50,
+            "x-pii": true,
+            "description": "Номер документа ответа — при `response` `formal_reply`, `refusal`, `notice`, `fulfilled`, иначе `null`: у справки номера нет (ответ клиента 3.7, D67). В жалобу «Постановление № … от … — отказ в …». В модель не уходит (AG-0026, D65).\n"
+          },
+          "response_essence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "refuse_debt_calc",
+              "refuse_account_arrest",
+              "refuse_special_right_limit",
+              "refuse_accounting_check",
+              "refuse_address_visit",
+              "refuse_search",
+              "refuse_admin_liability",
+              "other",
+              null
+            ],
+            "x-pii": false,
+            "description": "Суть ответа из списка клиента (ответ 10): отказ в расчёте задолженности · в аресте счетов · в ограничении спец. права · в проверке бухгалтерии · в выходе по адресу · в розыске · в привлечении к административной ответственности · иное. Только при `response` `formal_reply` или `refusal`, иначе `null`; уходит в модель (AG-0026, D65).\n"
+          },
+          "response_essence_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "x-pii": true,
+            "description": "Суть ответа своими словами — при `response_essence = other`, а также при `response` `certificate` и `notice` (списка сути у них нет, D67), иначе `null`; пустой текст допустим. В модель не уходит (AG-0026, D65, Q22).\n"
+          }
+        }
+      }
+    },
+    "blocks": {
+      "type": "object",
+      "x-pii": false,
+      "description": "Ответы на вопросы спецблоков (AG-0036, D74) — ветка на блок, ключ — `QuestionBank.blocks[].id`. Пишет ход (`answers` или `block_id`) по `field` вопроса; анкета их не касается, модель ядра их не разбирает. Вопросы, совпавшие с анкетой по тексту и вариантам, пишут в прежние поля (`debtor_profile.wanted`, `debtor_profile.hiding_signs`, `liability.administrative.status`, `liability.administrative.works_served`, `liability.penalty_claimed`), здесь их нет. Значения enum — предложение фронта, подписи — клиента 🔒. ПДн — только свободный текст `debt_calc.errors` (⏳ Q22).\n",
+      "properties": {
+        "arrest_sale": {
+          "type": "object",
+          "description": "Блок «Арест и реализация», q12_1…q12_6.",
+          "properties": {
+            "property_kinds": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "x-pii": false,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "car",
+                  "real_estate",
+                  "land"
+                ]
+              }
+            },
+            "has_details": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "auction_stage": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "first_running",
+                "first_failed",
+                "repeat_running",
+                "repeat_failed",
+                "unknown",
+                null
+              ],
+              "x-pii": false
+            },
+            "keep_offer_received": {
+              "x-pii": false,
+              "description": "`FollowUpAnswer` с `date` — дата получения уведомления под «Да» (К-16 (б), банк v3, AG-0043).\n",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/FollowUpAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "appraisal_agreed": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false,
+              "description": "Согласен ли взыскатель с оценкой — q12_5, `ask_when: on_reply` (К-16 (г)).\n"
+            },
+            "rosim_reply": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "docs_missing",
+                "objective_reasons",
+                "no_reply",
+                null
+              ],
+              "x-pii": false,
+              "description": "Что ответило Росимущество — q12_6, `ask_when: on_reply` (К-16 (г)): `docs_missing` — пристав не дослал или не оформил документы, `objective_reasons` — объективные причины приостановки, `no_reply` — не ответило.\n"
+            }
+          }
+        },
+        "debt_calc": {
+          "type": "object",
+          "description": "Блок «Расчёт задолженности», q13_1…q13_3.",
+          "properties": {
+            "agreement": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "wrong",
+                "correct",
+                "unknown",
+                null
+              ],
+              "x-pii": false
+            },
+            "errors": {
+              "x-pii": true,
+              "description": "`MultiFollowUpAnswer`: `values` — из `debt_cut`, `fake_payments`, `fixed_not_indexed`, `arithmetic`, `income_understated`, `hidden_income`, `other`; `text` — «Другое», свободный текст (⏳ Q22). В модель уходит только `values` (architecture §7.3).\n",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/MultiFollowUpAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "moved_region": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            }
+          }
+        },
+        "penalty": {
+          "type": "object",
+          "description": "Блок «Неустойка», q14_1; q14_2 — `liability.penalty_claimed`.",
+          "properties": {
+            "has_monthly_calc": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            }
+          }
+        },
+        "koap_5_35_1": {
+          "type": "object",
+          "description": "Блок «5.35.1 КоАП», q15_1, q15_2.",
+          "properties": {
+            "unpaid_3_months": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "liable_last_year": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false,
+              "description": "Привлекался ли за последний год — q15_2 без даты (К-28, банк v3, AG-0043). До v3 — `FollowUpAnswer` с датой постановления; старое значение-объект считается отвеченным (architecture §7.4).\n"
+            }
+          }
+        },
+        "uk_157": {
+          "type": "object",
+          "description": "Блок «157 УК», q16_2…q16_6; q16_1 — `liability.administrative.status` (банк v3, AG-0043; до v3 — объект `liability.administrative` с датой).\n",
+          "properties": {
+            "within_year": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "unpaid_after": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "sentenced": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false,
+              "description": "Вынесен ли приговор и вступил ли в силу — q16_4 (К-30)."
+            },
+            "punishment": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "forced_labor",
+                "correctional_labor",
+                "other",
+                null
+              ],
+              "x-pii": false,
+              "description": "Наказание по приговору — q16_5 (К-30). Не путать с `liability.criminal.punishment` — свободным текстом анкеты (`x-pii: true`).\n"
+            },
+            "unpaid_after_sentence": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false,
+              "description": "После осуждения снова не платит 3 месяца и более — q16_6 (К-31)."
+            }
+          }
+        },
+        "punishment_control": {
+          "type": "object",
+          "description": "Блок «Контроль административного наказания», q17_1, q17_3; q17_2 — `liability.administrative.works_served` (`yes | no | unknown`, AG-0048).\n",
+          "properties": {
+            "works_assigned": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "evading": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            }
+          }
+        },
+        "tds_change": {
+          "type": "object",
+          "description": "Блок «Изменение формы на ТДС», q18_1…q18_3.",
+          "properties": {
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "mrot_job",
+                "unemployed",
+                "self_employed",
+                null
+              ],
+              "x-pii": false
+            },
+            "goal": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "fixed",
+                "share_not_below_fixed",
+                "unknown",
+                null
+              ],
+              "x-pii": false
+            },
+            "has_evidence": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            }
+          }
+        },
+        "spouse_share": {
+          "type": "object",
+          "description": "Блок «Выдел доли», q19_1…q19_5.",
+          "properties": {
+            "property_kind": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "real_estate",
+                "car",
+                "both",
+                null
+              ],
+              "x-pii": false
+            },
+            "has_details": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "acquired": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "during_marriage",
+                "before_marriage",
+                "after_divorce",
+                "unknown",
+                null
+              ],
+              "x-pii": false
+            },
+            "applied": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "bailiff_reaction": {
+              "$ref": "#/$defs/BailiffReaction",
+              "x-pii": false
+            }
+          }
+        },
+        "deal_challenge": {
+          "type": "object",
+          "description": "Блок «Оспаривание сделки», q20_1…q20_5.",
+          "properties": {
+            "deal_kind": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "sold",
+                "gifted",
+                "marriage_contract",
+                null
+              ],
+              "x-pii": false
+            },
+            "owner_now": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "spouse",
+                "relative",
+                "partner",
+                "stranger",
+                null
+              ],
+              "x-pii": false
+            },
+            "learned": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "recent",
+                "long_ago",
+                null
+              ],
+              "x-pii": false,
+              "description": "`recent` — менее 3 лет назад, `long_ago` — более."
+            },
+            "applied": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "bailiff_reaction": {
+              "$ref": "#/$defs/BailiffReaction",
+              "x-pii": false
+            }
+          }
+        },
+        "land_plot": {
+          "type": "object",
+          "description": "Блок «Земельный участок», q21_1…q21_4.",
+          "properties": {
+            "has_details": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "registration_ban": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "applied": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false
+            },
+            "bailiff_reaction": {
+              "$ref": "#/$defs/BailiffReaction",
+              "x-pii": false
+            }
+          }
+        },
+        "admin_claim": {
+          "type": "object",
+          "description": "Блок «Административный иск», q22_1…q22_3.",
+          "properties": {
+            "violation": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "bailiff_inaction",
+                "unlawful_order",
+                "head_inaction",
+                null
+              ],
+              "x-pii": false
+            },
+            "appeal_levels": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "all_levels",
+                "osp_ufssp",
+                "osp_only",
+                "none",
+                null
+              ],
+              "x-pii": false
+            },
+            "last_reply": {
+              "x-pii": false,
+              "description": "Последний ответ пристава — q22_3 (К-12, банк v3, AG-0043): `FollowUpAnswer` с `date` — дата получения под `yes` («Ответ получен»); `no` — «Ответ не получен — бездействие», `date: null`. От даты считается срок иска.\n",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/FollowUpAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "situation": {
+      "type": "object",
+      "description": "Текста ситуации здесь нет (AG-0033, D72): исходный текст не храним — он живёт в `Turn.input.message` до итога разбора или TTL. Остались только уточнения.\n",
+      "properties": {
+        "clarifications": {
+          "type": "array",
+          "x-pii": false,
+          "description": "Ответы на уточняющие вопросы — их пишет ход с `answers`, клиент не правит. Ответ на вопрос типа `text` — свободный текст, ⏳ Q22. Ответ `fields` (ПДн, AG-0027) пишется без значения — `answer: null`, значение живёт только в поле `facts` вопроса. Валидатор отбрасывает вопрос, чей `question_id` здесь уже есть (architecture §7.7).\n",
+          "items": {
+            "type": "object",
+            "required": [
+              "question_id",
+              "answer"
+            ],
+            "properties": {
+              "question_id": {
+                "$ref": "question.schema.json#/$defs/QuestionId",
+                "x-pii": false
+              },
+              "answer": {
+                "$ref": "#/$defs/AnswerValue",
+                "x-pii": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "YesNoUnknown": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "yes",
+        "no",
+        "unknown",
+        null
+      ]
+    },
+    "YearPeriod": {
+      "type": "object",
+      "description": "Период годами «2022–2024» — раскрытие вопросов о больничных и вычетах (ответ клиента 7 от 11.10.2026; AG-0027, D66). Один год — `from_year` = `to_year`; «по сегодня» — `to_year: null` (ответ клиента 3.5 от 14.10.2026; AG-0028, D67).\n",
+      "required": [
+        "from_year",
+        "to_year"
+      ],
+      "properties": {
+        "from_year": {
+          "type": "integer",
+          "minimum": 1900,
+          "description": "Не позже текущего года."
+        },
+        "to_year": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1900,
+          "description": "Не меньше `from_year`, не позже текущего года; `null` — по сегодня."
+        }
+      },
+      "additionalProperties": false
+    },
+    "FollowUpAnswer": {
+      "description": "Ответ «да / нет / не знаю» с раскрытием под вариантом `QuestionFollowUp.on_value` (AG-0027, D66). Форма — по виду раскрытия, ровно один ключ кроме `status`: `period` — `year_period` (`YearPeriod`) и `month_period` (`MonthPeriod`); `date` — дата; `text` — свободный текст (AG-0036, D74). Раскрытие не `null` только при `status` = `on_value`; поле необязательное внутри раскрытия — `null` и при нём. Поле `facts` с этим объектом заполнено, когда `status` не `null` (architecture §7.7).\n",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "period"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "period": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/YearPeriod"
+                },
+                {
+                  "$ref": "#/$defs/MonthPeriod"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "date"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "text"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 300,
+              "x-pii": true,
+              "description": "Свободный текст — может содержать ПДн, ⏳ Q22."
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "MultiFollowUpAnswer": {
+      "type": "object",
+      "description": "Ответ `multi` с раскрытием `text` под вариантом `on_value` — «Другое (свободный текст)» (AG-0036, D74). `values` — как обычный ответ `multi`; `text` не `null` только при `on_value` в `values`. **ПДн:** `text` — свободный текст (⏳ Q22): в `situation.clarifications` и в модель не уходит, только в поле `facts` вопроса.\n",
+      "required": [
+        "values",
+        "text"
+      ],
+      "properties": {
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300,
+          "x-pii": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MonthPeriod": {
+      "type": "object",
+      "description": "Период «месяц и год» — раскрытие `month_period`: неустойка считается помесячно (AG-0036, D74). Ключи — не `from`/`to` и не `from_year`/`to_year`: иначе `oneOf` совпал бы с `Period` или `YearPeriod` (урок D66). «По сегодня» — `to_month: null`.\n",
+      "required": [
+        "from_month",
+        "to_month"
+      ],
+      "properties": {
+        "from_month": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+          "example": "2023-03",
+          "description": "`ГГГГ-ММ`, не позже текущего месяца."
+        },
+        "to_month": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+          "description": "Не раньше `from_month`, не позже текущего месяца; `null` — по сегодня."
+        }
+      },
+      "additionalProperties": false
+    },
+    "BailiffReaction": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "«Что сделал пристав?» по заявлению взыскателя — вопросы блоков «Выдел доли», «Оспаривание сделки», «Земельный участок» (AG-0036, D74). `arrested_no_claim` — только «Выдел доли».\n",
+      "enum": [
+        "nothing",
+        "refused",
+        "arrested_no_claim",
+        "claim_filed",
+        null
+      ]
+    },
+    "Period": {
+      "type": "object",
+      "description": "Период «с — по». Форму предложил фронт: в architecture §7.2 тип `period` не задан.\n",
+      "required": [
+        "from"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "description": "`null` — по настоящее время"
+        }
+      }
+    },
+    "AnswerValue": {
+      "description": "Форма зависит от `type` вопроса (architecture §7.4): `single`, `text`, `region` — строка (для `single` — `value` варианта); `multi` — массив `value`; `number` — число; `date` — дата ISO 8601; `period` — `Period`; `fields` — объект по `Question.fields[].key` со значениями `string | null`, «Не знаю» — `null` целиком; `single` с `follow_up` — `FollowUpAnswer`, «Не знаю» — `{status: unknown, period: null}` (AG-0027, D66); `single` с раскрытием `date`, `text`, `month_period` — `FollowUpAnswer` той же формы с ключом `date`, `text` или `period` (AG-0036, D74); `multi` с раскрытием `text` («Другое») — `MultiFollowUpAnswer`. У `multi` исключающий вариант (`QuestionOption.exclusive`) в массив не попадает: «Ничего из этого» — `[]`. **ПДн:** у `fields` значения — ПДн (`x-pii: true`, работодатель): бэкенд пишет их только в поле `facts` вопроса, в `situation.clarifications` — без значения, в логи и в модель не отдаёт (architecture §7.3). В `Turn.input` ответ хранится как есть — это ПДн, хранение и логи ⏳ Q59. У остальных форм ПДн нет. «Не знаю» — `unknown`, если он есть среди вариантов вопроса, иначе `null`; правило одно для всех типов, решает содержимое банка, а не клиент (AG-0014). На практике `unknown` приходит от `single`-вопросов, чьё поле `facts` знает такое значение (`debtor_profile.*`), а `multi` отвечает `null`: в массивах `facts` (`bailiff_work.problems`, `bailiff_work.documents_on_hand`) значения `unknown` нет. «Не знаю» — полноценный ответ: поле `facts` остаётся «неизвестно» (D44) и становится допущением в плане.\n",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "$ref": "#/$defs/Period"
+        },
+        {
+          "$ref": "#/$defs/FollowUpAnswer"
+        },
+        {
+          "$ref": "#/$defs/MultiFollowUpAnswer"
+        },
+        {
+          "type": "object",
+          "description": "Ответ `fields` — ключи из `Question.fields[].key`. Ключи `status`, `period`, `from`, `to` запрещены: иначе объект совпал бы с `FollowUpAnswer` или `Period`, а `oneOf` требует ровно одного совпадения (AG-0027, ревью; D66).\n",
+          "x-pii": true,
+          "minProperties": 1,
+          "propertyNames": {
+            "not": {
+              "enum": [
+                "status",
+                "period",
+                "from",
+                "to"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
