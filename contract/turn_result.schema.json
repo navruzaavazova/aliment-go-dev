@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "TurnResult",
-  "description": "Итог хода — ровно один из трёх вариантов (architecture §7.5).",
+  "title": "ModelTurnResult",
+  "description": "Итог хода в форме ответа модели — ровно один из трёх вариантов (architecture §7.5). Схема `response_format` и `TurnValidator`; итог хода в HTTP API — `TurnResult` в docs/api/openapi.yaml, у `ready` там `Plan` (D88).",
   "oneOf": [
     {
       "$ref": "#/$defs/NeedInfoResult"
     },
     {
-      "$ref": "#/$defs/ReadyResult"
+      "$ref": "#/$defs/ModelReadyResult"
     },
     {
       "$ref": "#/$defs/StopResult"
@@ -17,7 +17,7 @@
     "propertyName": "status",
     "mapping": {
       "need_info": "#/$defs/NeedInfoResult",
-      "ready": "#/$defs/ReadyResult",
+      "ready": "#/$defs/ModelReadyResult",
       "stop": "#/$defs/StopResult"
     }
   },
@@ -78,7 +78,7 @@
         }
       }
     },
-    "ReadyResult": {
+    "ModelReadyResult": {
       "$comment": "Модельная форма: `plan` — содержимое плана (`PlanContent`), полей бэкенда модель не возвращает. В HTTP API итог хода — `TurnResult` из docs/api/openapi.yaml: у `ready` там `Plan` — сохранённая версия с `id`, `version`, `stale` (D14, architecture §7.5).",
       "type": "object",
       "required": [

@@ -235,7 +235,50 @@
     {
       "id": "dl_latest_submission",
       "kind": "deadline",
-      "note": "Несколько подач — самая свежая по submitted_at",
+      "note": "Несколько подач — самая свежая по submitted_at, хотя в списке она не первая",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-09-01",
+              "channel": "in_person",
+              "delivered_at": "2026-09-03",
+              "response": "none",
+              "response_at": null
+            },
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-10-01",
+              "channel": "in_person",
+              "delivered_at": "2026-10-05",
+              "response": "none",
+              "response_at": null
+            },
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-08-03",
+              "channel": "in_person",
+              "delivered_at": "2026-08-03",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": "2026-10-22"
+    },
+    {
+      "id": "dl_latest_tie",
+      "kind": "deadline",
+      "note": "Равные submitted_at — последняя в списке facts.submissions",
       "input": {
         "deadline": {
           "kind": "working_days",
@@ -250,15 +293,15 @@
               "template_id": "req_ip_status_info",
               "submitted_at": "2026-10-01",
               "channel": "in_person",
-              "delivered_at": "2026-10-05",
+              "delivered_at": "2026-10-01",
               "response": "none",
               "response_at": null
             },
             {
               "template_id": "req_ip_status_info",
-              "submitted_at": "2026-09-01",
+              "submitted_at": "2026-10-01",
               "channel": "in_person",
-              "delivered_at": "2026-09-03",
+              "delivered_at": "2026-10-05",
               "response": "none",
               "response_at": null
             }
@@ -266,6 +309,41 @@
         }
       },
       "expected": "2026-10-22"
+    },
+    {
+      "id": "dl_latest_not_delivered",
+      "kind": "deadline",
+      "note": "Свежая подача почтой не вручена — срока нет, к старой врученной не откатываемся",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-09-01",
+              "channel": "in_person",
+              "delivered_at": "2026-09-03",
+              "response": "none",
+              "response_at": null
+            },
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-10-01",
+              "channel": "post",
+              "delivered_at": null,
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": null
     },
     {
       "id": "dl_no_submission",
@@ -481,9 +559,9 @@
       "expected": "2026-11-10"
     },
     {
-      "id": "dl_writ_received_missing",
+      "id": "dl_writ_received_no_date",
       "kind": "deadline",
-      "note": "Даты получения листа нет",
+      "note": "Лист направлен, даты получения нет — срока нет",
       "input": {
         "deadline": {
           "kind": "working_days",
@@ -496,7 +574,9 @@
           "submissions": [],
           "enforcement": {
             "status": "not_opened",
-            "writ_sent": false
+            "writ_sent": true,
+            "writ_channel": "post",
+            "writ_received_at": null
           }
         }
       },
@@ -605,14 +685,35 @@
     {
       "id": "wi_not_sent",
       "kind": "writ_initiation",
-      "note": "Лист не направляли — срока нет",
+      "note": "Лист не направляли — срока нет, даже если дата получения есть",
       "input": {
         "facts": {
           "schema_version": 1,
           "submissions": [],
           "enforcement": {
             "status": "not_opened",
-            "writ_sent": false
+            "writ_sent": false,
+            "writ_channel": "post",
+            "writ_received_at": "2026-10-02"
+          }
+        },
+        "today": "2026-10-12"
+      },
+      "expected": null
+    },
+    {
+      "id": "wi_no_date",
+      "kind": "writ_initiation",
+      "note": "Лист направлен, даты получения нет — срока нет",
+      "input": {
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": true,
+            "writ_channel": "post",
+            "writ_received_at": null
           }
         },
         "today": "2026-10-12"

@@ -61,7 +61,7 @@ void main() {
       expect(facts.validate(withTemplate('Не id')).isValid, isFalse);
     });
 
-    test('TurnResult модели: у ready — PlanContent, без полей бэкенда', () {
+    test('ModelTurnResult: у ready — PlanContent, без полей бэкенда', () {
       final turnResult = schemaOf(
         contractFiles('turn_result.schema.json').single,
       );

@@ -11,7 +11,7 @@ HTTP API — [docs/api/openapi.yaml](../docs/api/openapi.yaml): ссылаетс
 |---|---|---|
 | `facts.schema.json` | `Facts` | Состояние дела (D5); пометка `x-pii` на каждом листовом поле и массиве |
 | `turn_request.schema.json` | `TurnRequest` | Ход: текст ситуации, ответы, ход блока |
-| `turn_result.schema.json` | `TurnResult` | Итог хода **в форме модели** — `response_format` и `TurnValidator`; у `ready` — `PlanContent`. HTTP-форма с сохранённым `Plan` — в `openapi.yaml` |
+| `turn_result.schema.json` | `ModelTurnResult` | Итог хода **в форме модели** — `response_format` и `TurnValidator`; у `ready` (`ModelReadyResult`) — `PlanContent`. HTTP-форма с сохранённым `Plan` — `TurnResult` / `ReadyResult` в `openapi.yaml`; имена разные, чтобы генерация моделей не столкнула их |
 | `plan.schema.json` | `PlanContent` | Содержимое плана: шаги, сроки, блоки |
 | `catalog_item.schema.json` | `CatalogItem` | Документ каталога; `Catalog` с группами, `TemplateId` |
 | `question.schema.json` | `Question` | Вопрос банка; `QuestionBank` с блоками, `QuestionId`, `BlockId`, `StepLink` |
@@ -46,6 +46,6 @@ HTTP API — [docs/api/openapi.yaml](../docs/api/openapi.yaml): ссылаетс
 - `tool/contract_test` — схемы компилируются, все `$ref` здесь и в `openapi.yaml` разрешаются, календарь
   и векторы проходят свои схемы (`fvm dart run melos run test`).
 - `modules/alimony_core` — векторы сроков и синхронизация календаря.
-- `test/config/contract_version_test.dart` — `appContractVersion` совпадает с `VERSION`.
+- `tool/contract_test/test/version_test.dart` — `appContractVersion` приложения совпадает с `VERSION`.
 
 Переезд в отдельный репозиторий спеки, общий для приложения и бэкенда, — ⏳ Q96, роадмап бэкенда.

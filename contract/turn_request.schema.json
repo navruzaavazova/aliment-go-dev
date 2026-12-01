@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "TurnRequest",
-  "description": "Ввод хода — ровно одно из трёх (переезжает в contract/turn_request). `message` — ситуация своими словами; `answers` — ответы на вопросы последнего `need_info`, не больше 4 (D8); `block_id` + `answers` — ход спецблока, от 0 до 6 ответов на вопросы этого блока (AG-0036, D74).\n",
+  "description": "Ввод хода — ровно одно из трёх. `message` — ситуация своими словами; `answers` — ответы на вопросы последнего `need_info`, не больше 4 (D8); `block_id` + `answers` — ход спецблока, от 0 до 6 ответов на вопросы этого блока (AG-0036, D74).\n",
   "oneOf": [
     {
       "type": "object",
