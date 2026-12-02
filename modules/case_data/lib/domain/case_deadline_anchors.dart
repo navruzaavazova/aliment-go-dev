@@ -14,7 +14,9 @@ import 'package:case_data/domain/entities/raw_facts.dart';
 ///   (q15_3, жалоба в райсуд в конце Пути Б).
 ///
 /// Дата есть только при `status: yes`; `no`, `unknown`, пустая или кривая
-/// дата, не отвечено — `null`: срок от неё не считается.
+/// дата, не отвечено — `null`: срок от неё не считается. Оценка — только
+/// при аресте «Да», как `show_if` у q12_8: старая дата оценки после «Арест —
+/// Нет» срока не даёт (так же `writ_received` — только при `writ_sent`).
 ///
 /// Когда `Facts` начнёт разбирать `blocks`, функция переезжает в ядро.
 abstract final class CaseDeadlineAnchors {
@@ -26,9 +28,16 @@ abstract final class CaseDeadlineAnchors {
   static DeadlineAnchors of(RawFacts facts) => DeadlineAnchors(
     lastReply: dateOf(facts, lastReplyPath),
     arrestImposed: dateOf(facts, arrestImposedPath),
-    appraisalDone: dateOf(facts, appraisalDonePath),
+    appraisalDone: _isYes(facts, arrestImposedPath)
+        ? dateOf(facts, appraisalDonePath)
+        : null,
     rulingReceived: dateOf(facts, rulingReceivedPath),
   );
+
+  static bool _isYes(RawFacts facts, String path) => switch (facts.at(path)) {
+    FactPresent(:final Map<String, Object?> value) => value['status'] == 'yes',
+    _ => false,
+  };
 
   /// Дата ответа «Да» по пути [path] — календарный день без времени.
   static DateTime? dateOf(RawFacts facts, String path) {

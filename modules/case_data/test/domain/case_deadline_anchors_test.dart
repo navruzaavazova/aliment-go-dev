@@ -85,18 +85,33 @@ void main() {
     });
 
     test('арест «Нет» — оценки нет, даже если старая дата осталась', () {
-      // Скрытое стирает ход по кнопке (null, D89); здесь — только правило
-      // «дата только при „Да“» у каждого ответа отдельно.
+      // Скрытое стирает ход по кнопке (null, D89); защита — от старых данных.
       const facts = RawFacts({
         'blocks': {
           'arrest_sale': {
             'arrest_imposed': {'status': 'no', 'date': null},
-            'appraisal_done': null,
+            'appraisal_done': {'status': 'yes', 'date': '2026-11-20'},
           },
         },
       });
 
       expect(CaseDeadlineAnchors.of(facts), const DeadlineAnchors());
+    });
+
+    test('арест «Да» без даты — оценка считается', () {
+      const facts = RawFacts({
+        'blocks': {
+          'arrest_sale': {
+            'arrest_imposed': {'status': 'yes', 'date': null},
+            'appraisal_done': {'status': 'yes', 'date': '2026-11-20'},
+          },
+        },
+      });
+
+      expect(
+        CaseDeadlineAnchors.of(facts),
+        DeadlineAnchors(appraisalDone: DateTime(2026, 11, 20)),
+      );
     });
 
     test('фактов нет — все даты null', () {

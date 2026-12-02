@@ -866,6 +866,23 @@ void main() {
         expect(ask.draftKey, 'block-ask:case-1:arrest_sale:q12_7');
       });
 
+      test('часть id отметки незнакома банку — банк перезапрошен, известные показаны', () async {
+        whenBank(fixtureQuestionnaireBank);
+        whenFacts(const {});
+
+        final round = await loadBlock(
+          const BlockQuestionsTarget.ask(
+            caseId: 'case-1',
+            blockId: 'arrest_sale',
+            ask: ['q12_7', 'q12_99'],
+          ),
+        ) as QuestionRound?;
+
+        expect(round?.questions.first.id, 'q12_7');
+        expect(round?.questions.map((q) => q.id), isNot(contains('q12_99')));
+        verify(() => banks.get(refresh: true)).called(1);
+      });
+
       test('вопросов отметки нет и после перезапроса — недоступно', () async {
         whenBank(fixtureArrestBank);
         whenFacts(const {});
