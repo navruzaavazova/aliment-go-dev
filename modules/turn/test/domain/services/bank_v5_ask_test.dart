@@ -7,8 +7,8 @@ import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:turn/domain/services/block_question_rules.dart';
 
 /// Шаги-отметки на банке `question_bank/v5.json`, который отдаёт Mockoon
-/// (D89): набор вопросов — в лимите хода блока (6 ответов, `TurnRequest`),
-/// на входе в блок вопросы опросника не задаются.
+/// (D89): набор вопросов — в лимите хода блока (6 ответов, `TurnRequest`).
+/// Вход в блок на банке v5 — в тестах `LoadQuestionRoundUseCase`.
 void main() {
   final bank = QuestionBankResponse.fromJson(
     jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
@@ -36,26 +36,6 @@ void main() {
         'q12_7',
       ]).map((question) => question.id),
       ['q12_7', 'q12_8', 'q12_5', 'q12_9', 'q12_3', 'q12_4'],
-    );
-  });
-
-  test('вход в «Арест»: опросника нет, этап торгов виден', () {
-    final entry = [
-      for (final question in bank.questionsOf('arrest_sale'))
-        if (!question.onReply && !question.onDemand) question,
-    ];
-    final onDemand = {
-      for (final question in bank.questionsOf('arrest_sale'))
-        if (question.onDemand) question.id,
-    };
-
-    expect(
-      BlockQuestionRules.visibleQuestions(
-        entry,
-        const {},
-        onDemandIds: onDemand,
-      ).map((question) => question.id),
-      ['q12_1', 'q12_2', 'q12_3'],
     );
   });
 }

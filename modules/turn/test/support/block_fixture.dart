@@ -268,3 +268,9 @@ Question _yesNoDate(String id, String text, String field, {String? after}) =>
           : QuestionShowIf(questionId: after, values: const ['yes']),
       onDemand: true,
     );
+
+/// Вопросы «по кнопке» «Ареста» из [fixtureQuestionnaireBank] по id (D89).
+final Map<String, Question> fixtureQuestionnaireOnDemand = {
+  for (final question in fixtureQuestionnaireBank.questions)
+    if (question.onDemand) question.id: question,
+};

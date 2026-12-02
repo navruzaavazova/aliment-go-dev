@@ -44,7 +44,9 @@ import 'package:turn/domain/services/block_question_rules.dart';
 /// не виден — [QuestionsUnavailableFailure].
 ///
 /// `show_if` по вопросу `on_demand`, которого нет ни в ходе, ни в `facts`,
-/// не проверяется (D89): раунд несёт id таких вопросов блока.
+/// не проверяется, если не скрыт сам целевой по своей цепочке (D89, ревью
+/// AG-0054): раунд несёт вопросы `on_demand` блока, а при входе и «Пройти
+/// заново» — и их ответы из `facts` для `show_if`.
 ///
 /// Выбор — из черновика цели; у «Пройти заново» он поверх ответов `facts`.
 /// Сеть и прочее — `Result.failure`.
@@ -88,7 +90,7 @@ class LoadQuestionRoundUseCase
       bank = await _bankRepository.get(refresh: true);
     }
     final block = bank.block(blockId);
-    final onDemandIds = _onDemandIds(bank, blockId);
+    final onDemand = _onDemand(bank, blockId);
 
     final questions = [for (final id in ids) ?bank[id]];
     if (questions.length != ids.length) {
@@ -109,7 +111,7 @@ class LoadQuestionRoundUseCase
       questions,
       choices,
       answeredInFacts: answered,
-      onDemandIds: onDemandIds,
+      onDemand: onDemand,
     );
     if (visible.isEmpty) {
       _logger.warning(
@@ -125,7 +127,7 @@ class LoadQuestionRoundUseCase
       blockId: blockId,
       block: block,
       answeredInFacts: answered,
-      onDemandIds: onDemandIds,
+      onDemand: onDemand,
     );
   }
 
@@ -156,7 +158,7 @@ class LoadQuestionRoundUseCase
     final block = bank.block(target.blockId);
     if (target.isAsk) return _ask(target, bank, block);
 
-    final onDemandIds = _onDemandIds(bank, target.blockId);
+    final onDemand = _onDemand(bank, target.blockId);
     final all = [
       for (final question in bank.questionsOf(target.blockId))
         if (!question.onReply && !question.onDemand) question,
@@ -175,6 +177,13 @@ class LoadQuestionRoundUseCase
       for (final question in all)
         if (!answered.containsKey(question.id)) question,
     ]);
+    // Ответы «по кнопке» из `facts` — для `show_if` вопросов входа и при
+    // «Пройти заново»: их не задают, но по ним скрыт зависимый (ревью
+    // AG-0054). В плашку «Часть ответов уже есть» не идут.
+    final forShowIf = Map<String, AnsweredFact>.unmodifiable({
+      ...answered,
+      ...BlockQuestionRules.answeredInFacts(onDemand.values, facts),
+    });
 
     final draft = await _draftRepository.read(target.draftKey);
     final choices = _validChoices(questions, {
@@ -187,8 +196,8 @@ class LoadQuestionRoundUseCase
     final visible = BlockQuestionRules.visibleQuestions(
       questions,
       choices,
-      answeredInFacts: answered,
-      onDemandIds: onDemandIds,
+      answeredInFacts: forShowIf,
+      onDemand: onDemand,
     );
     if (visible.isEmpty) return BlockAllAnswered(target.blockId);
 
@@ -198,9 +207,9 @@ class LoadQuestionRoundUseCase
       choices: choices,
       blockId: block.id,
       block: block,
-      answeredInFacts: answered,
+      answeredInFacts: forShowIf,
       hasSkipped: answered.isNotEmpty,
-      onDemandIds: onDemandIds,
+      onDemand: onDemand,
     );
   }
 
@@ -234,13 +243,13 @@ class LoadQuestionRoundUseCase
         question.id: ?BlockQuestionRules.choiceFromFacts(question, facts),
       ...?draft?.choices,
     });
-    final onDemandIds = _onDemandIds(bank, target.blockId);
+    final onDemand = _onDemand(bank, target.blockId);
 
     final visible = BlockQuestionRules.visibleQuestions(
       questions,
       choices,
       answeredInFacts: answered,
-      onDemandIds: onDemandIds,
+      onDemand: onDemand,
     );
     if (visible.isEmpty) {
       _logger.warning(
@@ -257,17 +266,17 @@ class LoadQuestionRoundUseCase
       blockId: block.id,
       block: block,
       answeredInFacts: answered,
-      onDemandIds: onDemandIds,
+      onDemand: onDemand,
     );
   }
 
-  /// Id вопросов «по кнопке» блока [blockId] (D89); блока нет — пусто.
-  static Set<String> _onDemandIds(QuestionBank bank, String? blockId) =>
+  /// Вопросы «по кнопке» блока [blockId] по id (D89); блока нет — пусто.
+  static Map<String, Question> _onDemand(QuestionBank bank, String? blockId) =>
       blockId == null
       ? const {}
       : {
           for (final question in bank.questionsOf(blockId))
-            if (question.onDemand) question.id,
+            if (question.onDemand) question.id: question,
         };
 
   static bool _hasAll(QuestionBank bank, List<String> ids) =>

@@ -12,7 +12,8 @@ import 'package:turn/domain/entities/answered_fact.dart';
 /// 2. `show_if` — по ответу этого хода; целевой отброшен как отвеченный —
 ///    по `facts`; целевой скрыт — зависимый тоже ([visibleQuestions]).
 ///    Целевой — вопрос «по кнопке» (`on_demand`), которого нет ни в ходе,
-///    ни в `facts`, — условие не проверяется, вопрос виден (D89).
+///    ни в `facts`, — условие не проверяется, если не скрыт сам целевой:
+///    его цепочка `show_if` — по тем же правилам (D89, ревью AG-0054).
 /// 3. Шаг-отметка (D89) — вопросы `ask` и зависимые от них по `show_if`
 ///    ([askSet]).
 abstract final class BlockQuestionRules {
@@ -60,13 +61,16 @@ abstract final class BlockQuestionRules {
   /// и зависимый (устаревшее значение в `facts` не открывает вопрос).
   /// Целевого нет ни среди вопросов, ни среди отброшенных — зависимый
   /// скрыт: условие проверить не по чему. Исключение — целевой из
-  /// [onDemandIds]: его задаёт только кнопка шага, пока её не нажимали,
-  /// условие не проверяется — `q12_3` при входе в «Арест» (D89).
+  /// [onDemand] (вопросы «по кнопке» блока по id): его задаёт только кнопка
+  /// шага, и пока он не отвечен, условие не проверяется — зависимый виден,
+  /// если виден сам целевой по своей цепочке `show_if`. `q12_3` при входе
+  /// в «Арест» до опросника — виден; после «Арест — Нет» — скрыт: целевой
+  /// `q12_9` скрыт за `q12_7` (D89, ревью AG-0054).
   static List<Question> visibleQuestions(
     List<Question> questions,
     Map<String, AnswerChoice> choices, {
     Map<String, AnsweredFact> answeredInFacts = const {},
-    Set<String> onDemandIds = const {},
+    Map<String, Question> onDemand = const {},
   }) {
     final byId = {for (final question in questions) question.id: question};
     final visible = <String, bool>{};
@@ -95,8 +99,10 @@ abstract final class BlockQuestionRules {
         result =
             isVisible(fact.question, next) &&
             fact.values.any(showIf.values.contains);
+      } else if (onDemand[targetId] case final target?) {
+        result = isVisible(target, next);
       } else {
-        result = onDemandIds.contains(targetId);
+        result = false;
       }
 
       return visible[question.id] = result;

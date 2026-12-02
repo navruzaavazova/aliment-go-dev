@@ -27,7 +27,7 @@ class QuestionsState extends Equatable {
     this.block,
     this.answeredInFacts = const {},
     this.hasSkipped = false,
-    this.onDemandIds = const {},
+    this.onDemand = const {},
     this.isSubmitting = false,
     this.showErrors = false,
   });
@@ -68,8 +68,8 @@ class QuestionsState extends Equatable {
   /// в анкете».
   final bool hasSkipped;
 
-  /// Вопросы блока «по кнопке» — для исключения `show_if` (D89).
-  final Set<String> onDemandIds;
+  /// Вопросы блока «по кнопке» по id — для исключения `show_if` (D89).
+  final Map<String, Question> onDemand;
 
   /// Ответы уходят: выбор не меняется, «Продолжить» с индикатором.
   final bool isSubmitting;
@@ -94,7 +94,7 @@ class QuestionsState extends Equatable {
     questions,
     choices,
     answeredInFacts: answeredInFacts,
-    onDemandIds: onDemandIds,
+    onDemand: onDemand,
   );
 
   /// Вопросы шага-отметки, скрытые `show_if` при текущем выборе, — уходят
@@ -136,7 +136,7 @@ class QuestionsState extends Equatable {
     QuestionBlock? block,
     Map<String, AnsweredFact>? answeredInFacts,
     bool? hasSkipped,
-    Set<String>? onDemandIds,
+    Map<String, Question>? onDemand,
     bool? isSubmitting,
     bool? showErrors,
   }) => QuestionsState(
@@ -151,7 +151,7 @@ class QuestionsState extends Equatable {
     block: block ?? this.block,
     answeredInFacts: answeredInFacts ?? this.answeredInFacts,
     hasSkipped: hasSkipped ?? this.hasSkipped,
-    onDemandIds: onDemandIds ?? this.onDemandIds,
+    onDemand: onDemand ?? this.onDemand,
     isSubmitting: isSubmitting ?? this.isSubmitting,
     showErrors: showErrors ?? this.showErrors,
   );
@@ -169,7 +169,7 @@ class QuestionsState extends Equatable {
     block,
     answeredInFacts,
     hasSkipped,
-    onDemandIds,
+    onDemand,
     isSubmitting,
     showErrors,
   ];

@@ -28,13 +28,14 @@ class BlockQuestionsScreenWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => QuestionsScreen(
-    target: BlockQuestionsTarget(
-      caseId: caseId,
-      blockId: blockId,
-      isRestart: isRestart,
-      replyKey: replyKey,
-      ask: ask,
-    ),
+    target: ask.isEmpty
+        ? BlockQuestionsTarget(
+            caseId: caseId,
+            blockId: blockId,
+            isRestart: isRestart,
+            replyKey: replyKey,
+          )
+        : BlockQuestionsTarget.ask(caseId: caseId, blockId: blockId, ask: ask),
     router: QuestionsRouterImpl(caseId: caseId),
   );
 }

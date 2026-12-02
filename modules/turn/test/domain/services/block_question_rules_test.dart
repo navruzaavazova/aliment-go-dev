@@ -267,7 +267,7 @@ void main() {
 
   group('вопросы «по кнопке» (D89)', () {
     final arrest = fixtureQuestionnaireBank.questionsOf('arrest_sale');
-    const onDemand = {'q12_7', 'q12_8', 'q12_5', 'q12_9'};
+    final onDemand = fixtureQuestionnaireOnDemand;
     Question q(String id) => fixtureQuestionnaireBank[id]!;
 
     test('askSet — вопрос и все зависимые по show_if, в порядке банка', () {
@@ -291,7 +291,7 @@ void main() {
           BlockQuestionRules.visibleQuestions(
             entry,
             const {},
-            onDemandIds: onDemand,
+            onDemand: onDemand,
           ),
           [q('q12_1'), q('q12_3')],
         );
@@ -317,7 +317,7 @@ void main() {
           [q('q12_3')],
           const {},
           answeredInFacts: answered,
-          onDemandIds: onDemand,
+          onDemand: onDemand,
         ),
         isEmpty,
       );
@@ -330,7 +330,7 @@ void main() {
         for (final question in BlockQuestionRules.visibleQuestions(
           set,
           choices,
-          onDemandIds: onDemand,
+          onDemand: onDemand,
         ))
           question.id,
       ];
@@ -349,6 +349,63 @@ void main() {
         }),
         ['q12_7', 'q12_8', 'q12_5', 'q12_9'],
       );
+    });
+  });
+
+  group('исключение show_if — цепочка целевого по facts (ревью AG-0054)', () {
+    Question q(String id) => fixtureQuestionnaireBank[id]!;
+    final entry = [q('q12_1'), q('q12_3'), q('q12_4')];
+    List<String> visibleIds(Map<String, Object?> blockFacts) => [
+      for (final question in BlockQuestionRules.visibleQuestions(
+        entry,
+        const {},
+        answeredInFacts: BlockQuestionRules.answeredInFacts(
+          fixtureQuestionnaireOnDemand.values,
+          facts({
+            'blocks': {'arrest_sale': blockFacts},
+          }),
+        ),
+        onDemand: fixtureQuestionnaireOnDemand,
+      ))
+        question.id,
+    ];
+
+    test('опросник не пройден — этап торгов виден (D81)', () {
+      expect(visibleIds(const {}), ['q12_1', 'q12_3']);
+    });
+
+    test('«Арест — Нет»: торги скрыты за арестом — этап торгов скрыт', () {
+      expect(
+        visibleIds(const {
+          'arrest_imposed': {'status': 'no', 'date': null},
+          'appraisal_done': null,
+          'auction_transferred': null,
+        }),
+        ['q12_1'],
+      );
+    });
+
+    test('«Оценка — Нет» — этап торгов скрыт', () {
+      expect(
+        visibleIds(const {
+          'arrest_imposed': {'status': 'yes', 'date': null},
+          'appraisal_done': {'status': 'no', 'date': null},
+        }),
+        ['q12_1'],
+      );
+    });
+
+    test('«Передано на торги — Нет» — скрыт, «Да» — виден', () {
+      const passed = {
+        'arrest_imposed': {'status': 'yes', 'date': null},
+        'appraisal_done': {'status': 'yes', 'date': null},
+      };
+
+      expect(visibleIds({...passed, 'auction_transferred': 'no'}), ['q12_1']);
+      expect(visibleIds({...passed, 'auction_transferred': 'yes'}), [
+        'q12_1',
+        'q12_3',
+      ]);
     });
   });
 

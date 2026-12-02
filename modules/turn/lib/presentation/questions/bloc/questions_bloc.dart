@@ -105,7 +105,7 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
             block: round.block,
             answeredInFacts: round.answeredInFacts,
             hasSkipped: round.hasSkipped,
-            onDemandIds: round.onDemandIds,
+            onDemand: round.onDemand,
           ),
         );
       case QuestionRoundGone():

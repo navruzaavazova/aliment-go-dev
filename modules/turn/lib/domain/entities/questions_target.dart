@@ -43,11 +43,20 @@ class BlockQuestionsTarget extends QuestionsTarget {
     required this.blockId,
     this.isRestart = false,
     this.replyKey,
-    this.ask = const [],
-  }) : assert(
+  }) : ask = const [],
+       assert(
          !(isRestart && replyKey != null),
          '«Пройти заново» и ход после ответа — разные входы',
        );
+
+  /// Шаг-отметка «по кнопке» (D89): только вопросы [ask], без «Пройти
+  /// заново» и хода после ответа — совместить их нельзя конструкцией.
+  const BlockQuestionsTarget.ask({
+    required this.caseId,
+    required this.blockId,
+    required this.ask,
+  }) : isRestart = false,
+       replyKey = null;
 
   @override
   final String caseId;
@@ -56,8 +65,8 @@ class BlockQuestionsTarget extends QuestionsTarget {
   final bool isRestart;
   final String? replyKey;
 
-  /// Вопросы шага-отметки (D89); пусто — вход в блок. Не вместе
-  /// с [isRestart] и [replyKey]: у отметки свой вход.
+  /// Вопросы шага-отметки (D89, [BlockQuestionsTarget.ask]); пусто — вход
+  /// в блок.
   final List<String> ask;
 
   bool get afterReply => replyKey != null;

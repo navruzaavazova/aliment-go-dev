@@ -1,8 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:reference/data/dto/question_bank_response.dart';
+import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/data/repository/answers_draft_repository_impl.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
@@ -11,6 +16,7 @@ import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
+import 'package:turn/domain/services/block_question_rules.dart';
 import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 
 import '../../support/block_fixture.dart';
@@ -628,7 +634,7 @@ void main() {
     });
 
     group('шаг-отметка «по кнопке» (D89)', () {
-      const ask = BlockQuestionsTarget(
+      const ask = BlockQuestionsTarget.ask(
         caseId: 'case-1',
         blockId: 'arrest_sale',
         ask: ['q12_7'],
@@ -652,7 +658,7 @@ void main() {
             'q12_3',
             'q12_4',
           ]);
-          expect(round?.onDemandIds, {'q12_7', 'q12_8', 'q12_5', 'q12_9'});
+          expect(round?.onDemand.keys, {'q12_7', 'q12_8', 'q12_5', 'q12_9'});
         },
       );
 
@@ -689,6 +695,157 @@ void main() {
           expect(round?.blockId, 'arrest_sale');
         },
       );
+
+      List<String> visibleOf(QuestionRound? round) => [
+        if (round != null)
+          for (final question in BlockQuestionRules.visibleQuestions(
+            round.questions,
+            round.choices,
+            answeredInFacts: round.answeredInFacts,
+            onDemand: round.onDemand,
+          ))
+            question.id,
+      ];
+
+      test(
+        'вход: «Торги — Нет» в facts — этап торгов скрыт, без плашки (ревью)',
+        () async {
+          whenBank(fixtureQuestionnaireBank);
+          whenFacts(const {
+            'blocks': {
+              'arrest_sale': {
+                'arrest_imposed': {'status': 'yes', 'date': '2026-10-15'},
+                'appraisal_done': {'status': 'yes', 'date': '2026-11-02'},
+                'auction_transferred': 'no',
+              },
+            },
+          });
+
+          final round = await loadBlock(
+            const BlockQuestionsTarget(
+              caseId: 'case-1',
+              blockId: 'arrest_sale',
+            ),
+          ) as QuestionRound?;
+
+          expect(visibleOf(round), ['q12_1']);
+          expect(round?.hasSkipped, isFalse);
+        },
+      );
+
+      test('«Пройти заново» после «Арест — Нет» — этап торгов скрыт', () async {
+        whenBank(fixtureQuestionnaireBank);
+        whenFacts(const {
+          'blocks': {
+            'arrest_sale': {
+              'property_kinds': 'car',
+              'arrest_imposed': {'status': 'no', 'date': null},
+              'auction_stage': null,
+            },
+          },
+        });
+
+        final round = await loadBlock(
+          const BlockQuestionsTarget(
+            caseId: 'case-1',
+            blockId: 'arrest_sale',
+            isRestart: true,
+          ),
+        ) as QuestionRound?;
+
+        expect(visibleOf(round), ['q12_1']);
+      });
+
+      test(
+        'вход: всё, что видно, отвечено, этап торгов скрыт — BlockAllAnswered',
+        () async {
+          whenBank(fixtureQuestionnaireBank);
+          whenFacts(const {
+            'blocks': {
+              'arrest_sale': {
+                'property_kinds': 'car',
+                'arrest_imposed': {'status': 'no', 'date': null},
+              },
+            },
+          });
+
+          expect(
+            await loadBlock(
+              const BlockQuestionsTarget(
+                caseId: 'case-1',
+                blockId: 'arrest_sale',
+              ),
+            ),
+            const BlockAllAnswered('arrest_sale'),
+          );
+        },
+      );
+
+      group('банк v5, который отдаёт Mockoon', () {
+        final v5 = QuestionBankResponse.fromJson(
+          jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+              as Map<String, dynamic>,
+        ).toEntity();
+        const entry = BlockQuestionsTarget(
+          caseId: 'case-1',
+          blockId: 'arrest_sale',
+        );
+
+        test(
+          'вход до опросника — его вопросов нет, этап торгов виден',
+          () async {
+            whenBank(v5);
+            whenFacts(const {});
+
+            final round = await loadBlock(entry) as QuestionRound?;
+
+            expect(round?.questions.any((q) => q.onDemand), isFalse);
+            expect(visibleOf(round), ['q12_1', 'q12_2', 'q12_3']);
+          },
+        );
+
+        test('вход после «Арест — Нет» — этап торгов скрыт', () async {
+          whenBank(v5);
+          whenFacts(const {
+            'blocks': {
+              'arrest_sale': {
+                'arrest_imposed': {'status': 'no', 'date': null},
+                'appraisal_done': null,
+                'auction_transferred': null,
+                'auction_stage': null,
+                'keep_offer_received': null,
+              },
+            },
+          });
+
+          final round = await loadBlock(entry) as QuestionRound?;
+
+          expect(visibleOf(round), ['q12_1', 'q12_2']);
+        });
+
+        test('отметка — шесть вопросов опросника по порядку', () async {
+          whenBank(v5);
+          whenFacts(const {});
+
+          final round = await loadBlock(
+            const BlockQuestionsTarget.ask(
+              caseId: 'case-1',
+              blockId: 'arrest_sale',
+              ask: ['q12_7'],
+            ),
+          ) as QuestionRound?;
+
+          expect(round?.questions.map((q) => q.id), [
+            'q12_7',
+            'q12_8',
+            'q12_5',
+            'q12_9',
+            'q12_3',
+            'q12_4',
+          ]);
+          expect(visibleOf(round), ['q12_7']);
+        });
+      });
 
       test('черновик отметки — поверх ответов из facts, свой ключ', () async {
         whenBank(fixtureQuestionnaireBank);

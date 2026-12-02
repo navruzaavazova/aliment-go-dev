@@ -717,7 +717,7 @@ void main() {
     });
 
     test('шаг-отметка (D89): скрытые вопросы набора уходят null', () async {
-      const ask = BlockQuestionsTarget(
+      const ask = BlockQuestionsTarget.ask(
         caseId: 'case-1',
         blockId: 'arrest_sale',
         ask: ['q12_7'],
@@ -736,7 +736,7 @@ void main() {
               'q12_8': AnswerChoice.values({'no'}),
             },
             blockId: 'arrest_sale',
-            onDemandIds: const {'q12_7', 'q12_8', 'q12_5', 'q12_9'},
+            onDemand: fixtureQuestionnaireOnDemand,
           ),
         ),
       );

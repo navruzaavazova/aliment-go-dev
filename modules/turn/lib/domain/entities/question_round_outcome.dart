@@ -23,7 +23,7 @@ class QuestionRound extends QuestionRoundOutcome {
     this.block,
     this.answeredInFacts = const {},
     this.hasSkipped = false,
-    this.onDemandIds = const {},
+    this.onDemand = const {},
   });
 
   /// Номер раунда, 1–3; у вопросов блока без хода — 1, на экран не идёт.
@@ -53,9 +53,9 @@ class QuestionRound extends QuestionRoundOutcome {
   /// Часть вопросов блока отброшена: ответ есть в `facts`.
   final bool hasSkipped;
 
-  /// Вопросы блока «по кнопке» (`on_demand`, D89) — для исключения
+  /// Вопросы блока «по кнопке» (`on_demand`, D89) по id — для исключения
   /// `show_if` (`BlockQuestionRules.visibleQuestions`).
-  final Set<String> onDemandIds;
+  final Map<String, Question> onDemand;
 
   @override
   List<Object?> get props => [
@@ -66,7 +66,7 @@ class QuestionRound extends QuestionRoundOutcome {
     block,
     answeredInFacts,
     hasSkipped,
-    onDemandIds,
+    onDemand,
   ];
 }
 

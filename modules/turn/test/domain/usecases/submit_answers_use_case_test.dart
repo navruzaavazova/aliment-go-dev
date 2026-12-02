@@ -547,7 +547,7 @@ void main() {
   });
 
   group('шаг-отметка (D89)', () {
-    const ask = BlockQuestionsTarget(
+    const ask = BlockQuestionsTarget.ask(
       caseId: 'case-1',
       blockId: 'arrest_sale',
       ask: ['q12_7'],
