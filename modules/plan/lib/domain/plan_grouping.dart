@@ -36,8 +36,9 @@ import 'package:reference/reference.dart';
 ///   подсказки: у них не 13 дней, а «до 30 дней» текстом шага. Над первым
 ///   шагом группы с документом этого адресата (документы «или» в счёт), ОСП
 ///   перед судом. ОСП в разделе блока с плашкой `submit_hint` в банке — её
-///   текст (157 УК, «Арест»); в основных шагах при «Не возбуждено» над
-///   документом не-жалобой — вариант «6 рабочих дней» (возбуждение ИП).
+///   текст (157 УК, «Арест»); в основных шагах плана «Не возбуждено»
+///   (`algorithm: not_opened`) над документом не-жалобой — вариант
+///   «6 рабочих дней» (возбуждение ИП).
 ///   В архиве — так же; S8-wait (документов из каталога в плане нет) — без
 ///   подсказок.
 /// - Шаг-отметка (D89): `ask` шага блока из банка — кнопка S7 с вопросами
@@ -110,6 +111,15 @@ abstract final class PlanGrouping {
   static const String notExpiredYetCode = 'not_expired_yet';
   static const String overdueMotionCode = 'overdue_motion';
 
+  /// Коды, которые читает только приложение: в `warnings[]` шага и блока
+  /// их не бывает — модель их не ставит, валидатор отбрасывает; пришли —
+  /// пропускаются, чтобы не подтянуть чужой текст из банка (ревью AG-0054).
+  static const Set<String> _appOnlyCodes = {
+    submitHintCode,
+    notExpiredYetCode,
+    overdueMotionCode,
+  };
+
   static PlanScreenData build({
     required Plan plan,
     required String caseTitle,
@@ -164,9 +174,10 @@ abstract final class PlanGrouping {
             final note? => PlanSubmitHint.block(note.text),
             null => null,
           },
+          // По плану, а не по статусу дела: план «Окончено» после смены
+          // статуса (D84) и прежняя версия «Не возбуждено» — как были (ревью).
           isNotOpened:
-              blockId == null &&
-              facts.enforcement?.status == EnforcementStatus.notOpened,
+              blockId == null && plan.algorithm == PlanAlgorithm.notOpened,
         ),
         // S8-wait — подавать нечего, подсказок нет (SPEC AG-0044 §6).
         withHints: documentCount > 0,
@@ -405,18 +416,19 @@ abstract final class PlanGrouping {
     for (final block in plan.blocks)
       if (block.blockId == blockId)
         for (final warning in block.warnings)
-          if (PlanBlocks.blockNoteOf(warning.code, blockId, bank)
-              case final fixed?)
-            PlanBlockWarning(
-              code: warning.code,
-              title: fixed.title,
-              text: fixed.text,
-              complaintStep: warning.code == pretrialNotPassed
-                  ? complaintStep
-                  : null,
-            )
-          else if (warning.text.trim().isNotEmpty)
-            PlanBlockWarning(code: warning.code, text: warning.text),
+          if (!_appOnlyCodes.contains(warning.code))
+            if (PlanBlocks.blockNoteOf(warning.code, blockId, bank)
+                case final fixed?)
+              PlanBlockWarning(
+                code: warning.code,
+                title: fixed.title,
+                text: fixed.text,
+                complaintStep: warning.code == pretrialNotPassed
+                    ? complaintStep
+                    : null,
+              )
+            else if (warning.text.trim().isNotEmpty)
+              PlanBlockWarning(code: warning.code, text: warning.text),
   ];
 
   /// Раздел блока: подпись и раскрытие по умолчанию — по его шагам.
@@ -758,7 +770,8 @@ abstract final class PlanGrouping {
       }.toList(),
       notes: [
         for (final warning in step.warnings)
-          ?_note(warning, PlanBlocks.noteOf(warning.code, step, bank)),
+          if (!_appOnlyCodes.contains(warning.code))
+            ?_note(warning, PlanBlocks.noteOf(warning.code, step, bank)),
       ],
     );
   }

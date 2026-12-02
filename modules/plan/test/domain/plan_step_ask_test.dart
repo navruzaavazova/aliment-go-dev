@@ -26,7 +26,8 @@ void main() {
       CatalogItem(
         id: 'complaint_arrest_art85_osp',
         title: 'Жалоба по ст. 85 — начальнику ОСП',
-        hasTemplate: false,
+        // С шаблоном: без него документ не становится «подан» (D61).
+        hasTemplate: true,
         addressee: CatalogAddressee.osp,
       ),
       CatalogItem(
@@ -118,6 +119,8 @@ void main() {
     Facts facts = const Facts(),
     DeadlineAnchors anchors = const DeadlineAnchors(),
     PlanVersionArchive? archive,
+    PlanAlgorithm algorithm = PlanAlgorithm.base,
+    List<PlanBlock> blocks = const [],
   }) => PlanGrouping.build(
     plan: Plan(
       id: 'plan-1',
@@ -125,9 +128,10 @@ void main() {
       turnId: PlanFixture.turnId,
       version: 1,
       createdAt: PlanFixture.createdAt,
-      algorithm: PlanAlgorithm.base,
+      algorithm: algorithm,
       summary: 'План',
       steps: steps,
+      blocks: blocks,
       documents: [
         for (final step in steps)
           for (final id in step.documents)
@@ -238,15 +242,59 @@ void main() {
       expect(notesOf(build(steps: [complaint])), isEmpty);
     });
 
-    test('срок шага, бейдж и «ближайший срок» не меняет', () {
+    test('срок шага, бейдж и «ближайший срок» — по своему сроку шага', () {
+      // Свой срок — 10 суток от ареста 15.11: 25.11; «можно с» — 15.12.
+      final withDeadline = PlanFixture.step(
+        n: 4,
+        kind: StepKind.document,
+        blockId: 'arrest_sale',
+        documents: const ['complaint_arrest_art85_osp'],
+        deadline: const Deadline(
+          kind: DeadlineKind.calendarDays,
+          value: 10,
+          from: DeadlineFrom.arrestImposed,
+        ),
+        notBefore: month,
+      );
+      final data = build(
+        steps: [withDeadline],
+        anchors: DeadlineAnchors(arrestImposed: DateTime(2026, 11, 15)),
+      );
+      final item = data.allSteps.single;
+
+      expect(item.dueDate, DateTime(2026, 11, 25));
+      expect(item.deadlineBadge, PlanDeadlineBadge.submit);
+      expect(data.nearestDeadline, DateTime(2026, 11, 25));
+      expect(notesOf(data), ['Срок ещё не истёк, но подать жалобу можно.']);
+    });
+
+    test('документы шага поданы по плану — плашки нет', () {
       final data = build(
         steps: [complaint],
         anchors: DeadlineAnchors(arrestImposed: DateTime(2026, 11)),
+        facts: Facts(
+          submissions: [
+            Submission(
+              templateId: 'complaint_arrest_art85_osp',
+              submittedAt: DateTime(2026, 11, 18),
+              channel: SubmissionChannel.inPerson,
+              deliveredAt: DateTime(2026, 11, 18),
+            ),
+          ],
+        ),
       );
 
-      expect(data.allSteps.single.dueDate, isNull);
-      expect(data.allSteps.single.deadlineBadge, PlanDeadlineBadge.none);
-      expect(data.nearestDeadline, isNull);
+      expect(notesOf(data), isEmpty);
+    });
+
+    test('прежняя версия плана — плашки нет', () {
+      final data = build(
+        steps: [complaint],
+        anchors: DeadlineAnchors(arrestImposed: DateTime(2026, 11)),
+        archive: const PlanVersionArchive(version: 1),
+      );
+
+      expect(notesOf(data), isEmpty);
     });
 
     test('плашки нет в банке блока — нет и плашки, чужая не берётся', () {
@@ -335,8 +383,7 @@ void main() {
       ]);
     });
 
-    test('«Не возбуждено»: заявление — 6 дней, жалоба — 13', () {
-      final notOpened = PlanFixture.factsWith(EnforcementStatus.notOpened);
+    test('план «Не возбуждено»: заявление — 6 дней, жалоба — 13', () {
       final application = build(
         steps: [
           PlanFixture.step(
@@ -345,7 +392,7 @@ void main() {
             documents: const ['req_open_enforcement'],
           ),
         ],
-        facts: notOpened,
+        algorithm: PlanAlgorithm.notOpened,
       );
       final complaints = build(
         steps: [
@@ -355,7 +402,7 @@ void main() {
             documents: const ['complaint_osp_head'],
           ),
         ],
-        facts: notOpened,
+        algorithm: PlanAlgorithm.notOpened,
       );
 
       expect(application.mainSteps.single.submitHints, [
@@ -378,13 +425,108 @@ void main() {
             documents: const ['complaint_osp_head'],
           ),
         ],
-        facts: PlanFixture.factsWith(EnforcementStatus.notOpened),
+        algorithm: PlanAlgorithm.notOpened,
       );
 
       expect(hintsOf(data.mainSteps), [
         [PlanSubmitHint.ospNotOpened],
         <PlanSubmitHint>[],
       ]);
+    });
+
+    test('статус «Не возбуждено», а план другой (D84) — обычная ОСП', () {
+      final data = build(
+        steps: [
+          PlanFixture.step(
+            n: 1,
+            kind: StepKind.document,
+            documents: const ['req_open_enforcement'],
+          ),
+        ],
+        facts: PlanFixture.factsWith(EnforcementStatus.notOpened),
+        algorithm: PlanAlgorithm.closedWithDebt,
+      );
+
+      expect(data.mainSteps.single.submitHints, [PlanSubmitHint.osp]);
+    });
+
+    test('«Не возбуждено» в разделе блока — обычная ОСП, не 6 дней', () {
+      final data = build(
+        steps: [
+          PlanFixture.step(
+            n: 1,
+            kind: StepKind.document,
+            blockId: 'search',
+            documents: const ['pet_search'],
+          ),
+        ],
+        algorithm: PlanAlgorithm.notOpened,
+      );
+
+      expect(data.sections.single.steps.single.submitHints, [
+        PlanSubmitHint.osp,
+      ]);
+    });
+
+    test('«Арест» — текст блока, без срока (ответ 9)', () {
+      final data = build(
+        steps: [
+          PlanFixture.step(
+            n: 1,
+            kind: StepKind.document,
+            blockId: 'arrest_sale',
+            documents: const ['pet_arrest'],
+          ),
+        ],
+      );
+
+      expect(data.sections.single.steps.single.submitHints, [
+        const PlanSubmitHint.block(
+          'Подайте почтой 1 классом с описью вложения.',
+        ),
+      ]);
+    });
+  });
+
+  group('коды только для приложения в warnings[] (ревью)', () {
+    test('у шага — пропускаются, чужой текст не подтягивается', () {
+      final data = build(
+        steps: [
+          PlanFixture.step(
+            n: 1,
+            warnings: const [
+              PlanWarning(code: 'submit_hint', text: ''),
+              PlanWarning(code: 'not_expired_yet', text: ''),
+              PlanWarning(code: 'overdue_motion', text: ''),
+            ],
+          ),
+          PlanFixture.step(
+            n: 2,
+            blockId: 'arrest_sale',
+            warnings: const [PlanWarning(code: 'not_expired_yet', text: '')],
+          ),
+        ],
+      );
+
+      expect(
+        [for (final step in data.allSteps) step.notes],
+        [isEmpty, isEmpty],
+      );
+    });
+
+    test('у блока — пропускаются', () {
+      final data = build(
+        steps: [PlanFixture.step(n: 1, blockId: 'arrest_sale')],
+        blocks: const [
+          PlanBlock(
+            blockId: 'arrest_sale',
+            state: BlockState.inPlan,
+            warnings: [PlanWarning(code: 'submit_hint', text: '')],
+          ),
+        ],
+      );
+
+      expect(data.sections.single.warnings, isEmpty);
     });
   });
 }
