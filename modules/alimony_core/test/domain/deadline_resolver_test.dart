@@ -267,7 +267,7 @@ void main() {
           resolver.resolve(
             lastReply,
             const Facts(),
-            lastReplyAt: DateTime(2026, 11, 6),
+            anchors: DeadlineAnchors(lastReply: DateTime(2026, 11, 6)),
           ),
           DateTime(2026, 11, 20),
         );
@@ -278,7 +278,7 @@ void main() {
           resolver.resolve(
             lastReply,
             const Facts(),
-            lastReplyAt: DateTime(2026, 10, 23),
+            anchors: DeadlineAnchors(lastReply: DateTime(2026, 10, 23)),
           ),
           DateTime(2026, 11, 9),
         );
@@ -304,19 +304,19 @@ void main() {
           resolver.resolve(
             withTemplate,
             facts,
-            lastReplyAt: DateTime(2026, 11, 6),
+            anchors: DeadlineAnchors(lastReply: DateTime(2026, 11, 6)),
           ),
           DateTime(2026, 11, 20),
         );
         expect(resolver.resolve(withTemplate, facts), isNull);
       });
 
-      test('lastReplyAt у другого отсчёта не используется', () {
+      test('дата ответа у другого отсчёта не используется', () {
         expect(
           resolver.resolve(
             _workingDays,
             const Facts(),
-            lastReplyAt: DateTime(2026, 11, 6),
+            anchors: DeadlineAnchors(lastReply: DateTime(2026, 11, 6)),
           ),
           isNull,
         );
@@ -393,6 +393,121 @@ void main() {
         expect(
           resolver.dueAfterDelivery(_workingDays, DateTime(2027, 12, 20)),
           isNull,
+        );
+      });
+    });
+
+    group('даты из ответов спецблока (D89)', () {
+      const arrest = Deadline(
+        kind: DeadlineKind.months,
+        value: 1,
+        from: DeadlineFrom.arrestImposed,
+      );
+      const appraisal = Deadline(
+        kind: DeadlineKind.workingDays,
+        value: 20,
+        from: DeadlineFrom.appraisalDone,
+      );
+      const ruling = Deadline(
+        kind: DeadlineKind.calendarDays,
+        value: 10,
+        from: DeadlineFrom.rulingReceived,
+      );
+
+      test('арест 15.10 — месяц, 15.11 вс → 16.11 (ст. 85 ФЗ-229)', () {
+        expect(
+          resolver.resolve(
+            arrest,
+            const Facts(),
+            anchors: DeadlineAnchors(arrestImposed: DateTime(2026, 10, 15)),
+          ),
+          DateTime(2026, 11, 16),
+        );
+      });
+
+      test('оценка 20.11 — 20 рабочих дней, 18.12 (ч. 6 ст. 87 ФЗ-229)', () {
+        expect(
+          resolver.resolve(
+            appraisal,
+            const Facts(),
+            anchors: DeadlineAnchors(appraisalDone: DateTime(2026, 11, 20)),
+          ),
+          DateTime(2026, 12, 18),
+        );
+      });
+
+      test('новое определение 01.12 — 10 суток, 11.12', () {
+        expect(
+          resolver.resolve(
+            ruling,
+            const Facts(),
+            anchors: DeadlineAnchors(rulingReceived: DateTime(2026, 12)),
+          ),
+          DateTime(2026, 12, 11),
+        );
+      });
+
+      test('у каждого отсчёта — своя дата, чужая не подставляется', () {
+        final others = DeadlineAnchors(
+          lastReply: DateTime(2026, 11, 6),
+          appraisalDone: DateTime(2026, 11, 20),
+          rulingReceived: DateTime(2026, 12),
+        );
+
+        expect(
+          resolver.resolve(arrest, const Facts(), anchors: others),
+          isNull,
+        );
+        expect(
+          resolver.resolve(
+            _workingDays,
+            const Facts(),
+            anchors: DeadlineAnchors(arrestImposed: DateTime(2026, 10, 15)),
+          ),
+          isNull,
+        );
+      });
+
+      test('даты нет — null; подачи на расчёт не влияют', () {
+        const withTemplate = Deadline(
+          kind: DeadlineKind.workingDays,
+          value: 20,
+          from: DeadlineFrom.appraisalDone,
+          submissionTemplateId: _templateId,
+        );
+        final facts = Facts(
+          submissions: [_submission(deliveredAt: DateTime(2026, 9, 3))],
+        );
+
+        expect(resolver.resolve(withTemplate, facts), isNull);
+        expect(resolver.resolve(arrest, const Facts()), isNull);
+      });
+
+      test('dueAfterDelivery — null: отсчёт не от вручения', () {
+        expect(
+          resolver.dueAfterDelivery(arrest, DateTime(2026, 10, 15)),
+          isNull,
+        );
+      });
+    });
+
+    group('kind: months от вручения (D89)', () {
+      const months = Deadline(
+        kind: DeadlineKind.months,
+        value: 1,
+        from: DeadlineFrom.delivery,
+        submissionTemplateId: _templateId,
+      );
+
+      test('resolve и dueAfterDelivery — по ст. 16 ФЗ-229', () {
+        final facts = Facts(
+          submissions: [_submission(deliveredAt: DateTime(2026, 10, 31))],
+        );
+
+        expect(resolver.resolve(months, facts), DateTime(2026, 11, 30));
+        expect(
+          resolver.dueAfterDelivery(months, DateTime(2026, 10, 15)),
+          DateTime(2026, 11, 16),
         );
       });
     });

@@ -662,6 +662,257 @@
       "expected": null
     },
     {
+      "id": "dl_delivery_13_checklist_3_2",
+      "kind": "deadline",
+      "note": "Чек-лист клиента 3.2: подача 16.11.2026 — ответ до 03.12 (13 рабочих, D86, AG-0054)",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-11-16",
+              "channel": "in_person",
+              "delivered_at": "2026-11-16",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": "2026-12-03"
+    },
+    {
+      "id": "dl_uk157_10_days",
+      "kind": "deadline",
+      "note": "157 УК: ожидание 10 суток со дня вручения заявления (ответ 6, AG-0054)",
+      "input": {
+        "deadline": {
+          "kind": "calendar_days",
+          "value": 10,
+          "from": "delivery",
+          "submission_template_id": "req_uk_157"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_uk_157",
+              "submitted_at": "2026-11-20",
+              "channel": "in_person",
+              "delivered_at": "2026-11-20",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": "2026-11-30"
+    },
+    {
+      "id": "dl_koap_copy_received",
+      "kind": "deadline",
+      "note": "5.35.1 КоАП: жалоба в райсуд — 10 суток со дня получения копии (response_at), а не с даты документа (чек-лист 3.5, AG-0054)",
+      "input": {
+        "deadline": {
+          "kind": "calendar_days",
+          "value": 10,
+          "from": "refusal",
+          "submission_template_id": "req_koap_5_35_1"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_koap_5_35_1",
+              "submitted_at": "2026-11-02",
+              "channel": "in_person",
+              "delivered_at": "2026-11-03",
+              "response": "refusal",
+              "response_at": "2026-12-01"
+            }
+          ]
+        }
+      },
+      "expected": "2026-12-11"
+    },
+    {
+      "id": "dl_ruling_received",
+      "kind": "deadline",
+      "note": "Путь Б 5.35.1: новое определение получено 01.12 — 10 суток на жалобу в райсуд (q15_3, D89)",
+      "input": {
+        "deadline": {
+          "kind": "calendar_days",
+          "value": 10,
+          "from": "ruling_received",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "ruling_received_at": "2026-12-01"
+      },
+      "expected": "2026-12-11"
+    },
+    {
+      "id": "dl_arrest_month",
+      "kind": "deadline",
+      "note": "Ст. 85 ФЗ-229: месяц от наложения ареста 15.10 — 15.11 вс, перенос на пн 16.11 (ст. 16 ФЗ-229, ⏳ Q103, D89)",
+      "input": {
+        "deadline": {
+          "kind": "months",
+          "value": 1,
+          "from": "arrest_imposed",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "arrest_imposed_at": "2026-10-15"
+      },
+      "expected": "2026-11-16"
+    },
+    {
+      "id": "dl_arrest_month_end",
+      "kind": "deadline",
+      "note": "Месяц от 31.10 — числа 31 в ноябре нет, последний день 30.11 (ст. 16 ФЗ-229, ⏳ Q103)",
+      "input": {
+        "deadline": {
+          "kind": "months",
+          "value": 1,
+          "from": "arrest_imposed",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "arrest_imposed_at": "2026-10-31"
+      },
+      "expected": "2026-11-30"
+    },
+    {
+      "id": "dl_arrest_month_end_weekend",
+      "kind": "deadline",
+      "note": "Месяц от 31.01.2027 — последний день 28.02 вс, перенос на пн 01.03 (⏳ Q103)",
+      "input": {
+        "deadline": {
+          "kind": "months",
+          "value": 1,
+          "from": "arrest_imposed",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "arrest_imposed_at": "2027-01-31"
+      },
+      "expected": "2027-03-01"
+    },
+    {
+      "id": "dl_arrest_month_after_years",
+      "kind": "deadline",
+      "note": "Месяц от 01.12.2027 уходит в 2028 — вне календаря",
+      "input": {
+        "deadline": {
+          "kind": "months",
+          "value": 1,
+          "from": "arrest_imposed",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "arrest_imposed_at": "2027-12-01"
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_arrest_missing",
+      "kind": "deadline",
+      "note": "Даты ареста нет (ответ «Нет» или «Не знаю») — срока нет",
+      "input": {
+        "deadline": {
+          "kind": "months",
+          "value": 1,
+          "from": "arrest_imposed",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_appraisal_20",
+      "kind": "deadline",
+      "note": "Ч. 6 ст. 87 ФЗ-229: 20 рабочих от оценки 20.11 (D89)",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 20,
+          "from": "appraisal_done",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "appraisal_done_at": "2026-11-20"
+      },
+      "expected": "2026-12-18"
+    },
+    {
+      "id": "dl_appraisal_10_dispute",
+      "kind": "deadline",
+      "note": "Оспаривание оценки: 10 рабочих от оценки 14.12 (правило 4 «Ареста», D89)",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 10,
+          "from": "appraisal_done",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "appraisal_done_at": "2026-12-14"
+      },
+      "expected": "2026-12-28"
+    },
+    {
+      "id": "dl_appraisal_other_anchor",
+      "kind": "deadline",
+      "note": "Отсчёт от оценки, дана только дата ареста — чужая дата не подставляется",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 20,
+          "from": "appraisal_done",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "arrest_imposed_at": "2026-10-15"
+      },
+      "expected": null
+    },
+    {
       "id": "wi_due_day",
       "kind": "writ_initiation",
       "note": "В день срока ещё не истёк",

@@ -40,7 +40,12 @@ void main() {
           resolver.resolve(
             Deadline.fromJson(input['deadline'] as Map<String, dynamic>),
             Facts.fromJson(input['facts'] as Map<String, dynamic>),
-            lastReplyAt: _date(input['last_reply_at']),
+            anchors: DeadlineAnchors(
+              lastReply: _date(input['last_reply_at']),
+              arrestImposed: _date(input['arrest_imposed_at']),
+              appraisalDone: _date(input['appraisal_done_at']),
+              rulingReceived: _date(input['ruling_received_at']),
+            ),
           ),
         ),
         'writ_initiation' => _writInitiation(

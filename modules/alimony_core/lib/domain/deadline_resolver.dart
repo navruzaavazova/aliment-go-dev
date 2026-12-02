@@ -1,3 +1,4 @@
+import 'package:alimony_core/domain/deadline_anchors.dart';
 import 'package:alimony_core/domain/plan_submissions.dart';
 import 'package:alimony_core/domain/working_day_calendar.dart';
 import 'package:alimony_core/models/enums/deadline_from.dart';
@@ -19,12 +20,15 @@ import 'package:alimony_core/models/submission.dart';
 ///   (AG-0034, D73). Лист не направлен — срока нет, даже если дата
 ///   в деле осталась: правка готового дела скрытое не стирает (D84),
 ///   и так же считает `WritInitiationDeadline` (ревью AG-0055);
-/// - `from: last_reply` — от даты последнего ответа пристава `lastReplyAt`
-///   (q22_3, срок административного иска, AG-0047, D83): ветку
-///   `facts.blocks` ядро не разбирает, дату достаёт вызывающий из сырых
-///   фактов. Нет даты («бездействие», не ответили) — срока нет;
+/// - `from: last_reply`, `arrest_imposed`, `appraisal_done`,
+///   `ruling_received` — от даты из ответов спецблока ([DeadlineAnchors]):
+///   последний ответ пристава (q22_3, срок административного иска, AG-0047,
+///   D83), наложение ареста и оценка (q12_7, q12_8), новое определение
+///   по КоАП (q15_3) — D89. Ветку `facts.blocks` ядро не разбирает, даты
+///   достаёт вызывающий из сырых фактов. Даты нет — срока нет;
 /// - дата отсчёта — день 0; `working_days` — N-й рабочий день после неё,
-///   `calendar_days` — N суток.
+///   `calendar_days` — N суток, `months` — по ст. 16 ФЗ-229
+///   ([WorkingDayCalendar.addMonths], ⏳ Q103).
 ///
 /// Не хватает чего-то из этого или дата вне календаря — `null`: срок на экране
 /// относительный.
@@ -33,14 +37,23 @@ class DeadlineResolver {
 
   final WorkingDayCalendar _calendar;
 
-  DateTime? resolve(Deadline deadline, Facts facts, {DateTime? lastReplyAt}) {
+  DateTime? resolve(
+    Deadline deadline,
+    Facts facts, {
+    DeadlineAnchors anchors = const DeadlineAnchors(),
+  }) {
     final start = switch (deadline.from) {
       DeadlineFrom.writReceived =>
         facts.enforcement?.writSent == true
             ? facts.enforcement?.writReceivedAt
             : null,
-      DeadlineFrom.lastReply => lastReplyAt,
-      _ => _submissionStart(deadline, facts),
+      DeadlineFrom.lastReply ||
+      DeadlineFrom.arrestImposed ||
+      DeadlineFrom.appraisalDone ||
+      DeadlineFrom.rulingReceived => anchors.of(deadline.from),
+      DeadlineFrom.delivery ||
+      DeadlineFrom.refusal ||
+      DeadlineFrom.unknown => _submissionStart(deadline, facts),
     };
     if (start == null) return null;
 
@@ -50,8 +63,9 @@ class DeadlineResolver {
   /// Срок ответа по подаче, врученной [deliveredAt], — подпись под датой
   /// вручения на форме S4.5b до сохранения (D62, D63). Только отсчёт
   /// от вручения: `working_days` — N-й рабочий день, `calendar_days` —
-  /// N суток. Срок от отказа или неизвестный вид — `null`, как и дата вне
-  /// календаря. После записи срок подачи — `due_at` трека бэкенда.
+  /// N суток, `months` — по ст. 16 ФЗ-229. Срок от отказа или неизвестный
+  /// вид — `null`, как и дата вне календаря. После записи срок подачи —
+  /// `due_at` трека бэкенда.
   DateTime? dueAfterDelivery(Deadline deadline, DateTime deliveredAt) {
     if (deadline.from != DeadlineFrom.delivery) return null;
 
@@ -64,8 +78,8 @@ class DeadlineResolver {
       deadline.value < 1
           ? null
           : _calendar.addCalendarDays(start, deadline.value),
-    // `months` считает шаг 2 AG-0054 (`addMonths`).
-    DeadlineKind.months || DeadlineKind.unknown => null,
+    DeadlineKind.months => _calendar.addMonths(start, deadline.value),
+    DeadlineKind.unknown => null,
   };
 
   static DateTime? _submissionStart(Deadline deadline, Facts facts) {

@@ -20,7 +20,7 @@ enum DeadlineFrom {
   /// Получение последнего ответа пристава — `facts.blocks.admin_claim
   /// .last_reply.date` (q22_3, К-12), срок административного иска
   /// (AG-0047, D83). Ветку `blocks` ядро не разбирает: дату передаёт
-  /// вызывающий (`DeadlineResolver.resolve`, `lastReplyAt`).
+  /// вызывающий (`DeadlineAnchors`).
   @JsonValue('last_reply')
   lastReply,
 

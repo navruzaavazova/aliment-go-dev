@@ -101,4 +101,60 @@ void main() {
       );
     });
   });
+
+  group('addMonths — ст. 16 ФЗ-229 (⏳ Q103, D89)', () {
+    test('то же число через месяц, день рабочий — без переноса', () {
+      expect(
+        calendar.addMonths(DateTime(2026, 9, 13), 1),
+        DateTime(2026, 10, 13),
+      );
+    });
+
+    test('день срока — выходной: перенос на следующий рабочий', () {
+      // 15.11.2026 — вс → пн 16.11.
+      expect(
+        calendar.addMonths(DateTime(2026, 10, 15), 1),
+        DateTime(2026, 11, 16),
+      );
+    });
+
+    test('числа нет в месяце — последний день месяца', () {
+      // 31.10 → 30.11 (пн, рабочий).
+      expect(
+        calendar.addMonths(DateTime(2026, 10, 31), 1),
+        DateTime(2026, 11, 30),
+      );
+    });
+
+    test('последний день месяца — выходной: перенос в следующий месяц', () {
+      // 31.01.2027 → 28.02 (вс) → пн 01.03.
+      expect(
+        calendar.addMonths(DateTime(2027, 1, 31), 1),
+        DateTime(2027, 3),
+      );
+    });
+
+    test('через год и новогодние каникулы', () {
+      // 31.12.2026 → 31.01.2027 (вс) → пн 01.02.
+      expect(
+        calendar.addMonths(DateTime(2026, 12, 31), 1),
+        DateTime(2027, 2),
+      );
+    });
+
+    test('время суток на входе отбрасывается', () {
+      expect(
+        calendar.addMonths(DateTime(2026, 9, 13, 18, 30), 1),
+        DateTime(2026, 10, 13),
+      );
+    });
+
+    test('день срока вне покрытых лет — null', () {
+      expect(calendar.addMonths(DateTime(2027, 12), 1), isNull);
+    });
+
+    test('months < 1 — null', () {
+      expect(calendar.addMonths(DateTime(2026, 9, 13), 0), isNull);
+    });
+  });
 }

@@ -451,7 +451,7 @@ abstract final class PlanGrouping {
     return context.resolver.resolve(
       deadline,
       context.facts,
-      lastReplyAt: context.lastReplyAt,
+      anchors: DeadlineAnchors(lastReply: context.lastReplyAt),
     );
   }
 
