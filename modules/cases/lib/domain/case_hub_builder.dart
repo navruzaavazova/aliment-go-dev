@@ -40,18 +40,12 @@ abstract final class CaseHubBuilder {
         ? CaseHubKind.stale
         : CaseHubKind.plan;
 
-    final anchors = CaseDeadlineAnchors.of(caseEntity.rawFacts);
-    DateTime? resolved(PlanStep step) => switch (step.deadline) {
-      final deadline? => resolver.resolve(
-        deadline,
-        caseEntity.facts,
-        anchors: anchors,
-      ),
-      null => null,
-    };
-    bool isOverdueShown(PlanStep step) =>
-        step.overdueDocuments.isNotEmpty &&
-        (resolved(step)?.isBefore(today) ?? false);
+    final dates = _StepDates(
+      facts: caseEntity.facts,
+      anchors: CaseDeadlineAnchors.of(caseEntity.rawFacts),
+      resolver: resolver,
+      today: today,
+    );
 
     final hasUnfinishedDraft =
         draft != null && !draft.finished && draft.caseId == caseEntity.id;
@@ -70,12 +64,12 @@ abstract final class CaseHubBuilder {
               plan,
               catalog,
               today,
-              resolved: resolved,
-              isOverdueShown: isOverdueShown,
+              resolved: dates.of,
+              isOverdueShown: dates.isOverdueShown,
             ),
       documents: plan == null
           ? null
-          : _counts(plan, catalog, isOverdueShown: isOverdueShown),
+          : _counts(plan, catalog, isOverdueShown: dates.isOverdueShown),
       stopTurnId: stopTurnId,
       activeTurnId: caseEntity.activeTurnId,
       canFillIntake: hasUnfinishedDraft,
@@ -144,4 +138,30 @@ abstract final class CaseHubBuilder {
 
     return DocumentCounts(ready: ready, missing: missing);
   }
+}
+
+/// Даты сроков шагов плана по делу — как на S8: [DeadlineResolver] с датами
+/// из ответов спецблоков (D83, D89).
+class _StepDates {
+  const _StepDates({
+    required this.facts,
+    required this.anchors,
+    required this.resolver,
+    required this.today,
+  });
+
+  final Facts facts;
+  final DeadlineAnchors anchors;
+  final DeadlineResolver resolver;
+  final DateTime today;
+
+  /// Дата срока шага; срока нет или он не посчитан — `null`.
+  DateTime? of(PlanStep step) => switch (step.deadline) {
+    final deadline? => resolver.resolve(deadline, facts, anchors: anchors),
+    null => null,
+  };
+
+  /// Ходатайство на прошедший срок в счёт: срок посчитан и прошёл (D83).
+  bool isOverdueShown(PlanStep step) =>
+      step.overdueDocuments.isNotEmpty && (of(step)?.isBefore(today) ?? false);
 }

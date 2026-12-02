@@ -627,6 +627,102 @@ void main() {
       });
     });
 
+    group('шаг-отметка «по кнопке» (D89)', () {
+      const ask = BlockQuestionsTarget(
+        caseId: 'case-1',
+        blockId: 'arrest_sale',
+        ask: ['q12_7'],
+      );
+
+      test(
+        'вход в блок — без on_demand; q12_3 виден, его целевой on_demand',
+        () async {
+          whenBank(fixtureQuestionnaireBank);
+          whenFacts(const {});
+
+          final round = await loadBlock(
+            const BlockQuestionsTarget(
+              caseId: 'case-1',
+              blockId: 'arrest_sale',
+            ),
+          ) as QuestionRound?;
+
+          expect(round?.questions.map((q) => q.id), [
+            'q12_1',
+            'q12_3',
+            'q12_4',
+          ]);
+          expect(round?.onDemandIds, {'q12_7', 'q12_8', 'q12_5', 'q12_9'});
+        },
+      );
+
+      test(
+        'отметка — вопрос и зависимые, отвеченные заново из facts',
+        () async {
+          whenBank(fixtureQuestionnaireBank);
+          whenFacts(const {
+            'blocks': {
+              'arrest_sale': {
+                'property_kinds': 'car',
+                'arrest_imposed': {'status': 'yes', 'date': '2026-10-15'},
+                'appraisal_done': {'status': 'no', 'date': null},
+              },
+            },
+          });
+
+          final round = await loadBlock(ask) as QuestionRound?;
+
+          expect(round?.questions.map((q) => q.id), [
+            'q12_7',
+            'q12_8',
+            'q12_5',
+            'q12_9',
+            'q12_3',
+            'q12_4',
+          ]);
+          expect(
+            round?.choices['q12_7'],
+            const AnswerChoice.values({'yes'}, date: '15.10.2026'),
+          );
+          expect(round?.choices['q12_8'], const AnswerChoice.values({'no'}));
+          expect(round?.hasSkipped, isFalse);
+          expect(round?.blockId, 'arrest_sale');
+        },
+      );
+
+      test('черновик отметки — поверх ответов из facts, свой ключ', () async {
+        whenBank(fixtureQuestionnaireBank);
+        whenFacts(const {
+          'blocks': {
+            'arrest_sale': {
+              'arrest_imposed': {'status': 'yes', 'date': null},
+            },
+          },
+        });
+        await drafts.saveChoices(ask.draftKey, const {
+          'q12_7': AnswerChoice.values({'no'}),
+        });
+
+        final round = await loadBlock(ask) as QuestionRound?;
+
+        expect(round?.choices['q12_7'], const AnswerChoice.values({'no'}));
+        expect(ask.draftKey, 'block-ask:case-1:arrest_sale:q12_7');
+      });
+
+      test('вопросов отметки нет и после перезапроса — недоступно', () async {
+        whenBank(fixtureArrestBank);
+        whenFacts(const {});
+
+        final result = await useCase(ask);
+
+        expect(
+          result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+          isA<QuestionsUnavailableFailure>(),
+        );
+        verify(() => banks.get(refresh: true)).called(1);
+      });
+    });
+
     test('дела нет — failure наверх', () async {
       whenBank(fixtureSearchBank);
       when(() => cases.getCase(caseId: 'case-1'))

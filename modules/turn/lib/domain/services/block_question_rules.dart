@@ -11,6 +11,10 @@ import 'package:turn/domain/entities/answered_fact.dart';
 ///    вариантов ([isAnsweredInFacts]).
 /// 2. `show_if` — по ответу этого хода; целевой отброшен как отвеченный —
 ///    по `facts`; целевой скрыт — зависимый тоже ([visibleQuestions]).
+///    Целевой — вопрос «по кнопке» (`on_demand`), которого нет ни в ходе,
+///    ни в `facts`, — условие не проверяется, вопрос виден (D89).
+/// 3. Шаг-отметка (D89) — вопросы `ask` и зависимые от них по `show_if`
+///    ([askSet]).
 abstract final class BlockQuestionRules {
   /// Значения ответа в поле `facts`: строка — она сама, массив — его
   /// элементы, объект — `status` (`FollowUpAnswer`, `liability.administrative`)
@@ -55,11 +59,14 @@ abstract final class BlockQuestionRules {
   /// сам виден, только если видна его цепочка `show_if` — иначе скрыт
   /// и зависимый (устаревшее значение в `facts` не открывает вопрос).
   /// Целевого нет ни среди вопросов, ни среди отброшенных — зависимый
-  /// скрыт: условие проверить не по чему.
+  /// скрыт: условие проверить не по чему. Исключение — целевой из
+  /// [onDemandIds]: его задаёт только кнопка шага, пока её не нажимали,
+  /// условие не проверяется — `q12_3` при входе в «Арест» (D89).
   static List<Question> visibleQuestions(
     List<Question> questions,
     Map<String, AnswerChoice> choices, {
     Map<String, AnsweredFact> answeredInFacts = const {},
+    Set<String> onDemandIds = const {},
   }) {
     final byId = {for (final question in questions) question.id: question};
     final visible = <String, bool>{};
@@ -89,7 +96,7 @@ abstract final class BlockQuestionRules {
             isVisible(fact.question, next) &&
             fact.values.any(showIf.values.contains);
       } else {
-        result = false;
+        result = onDemandIds.contains(targetId);
       }
 
       return visible[question.id] = result;
@@ -99,6 +106,36 @@ abstract final class BlockQuestionRules {
       for (final question in questions)
         if (isVisible(question, const {})) question,
     ];
+  }
+
+  /// Вопросы шага-отметки (D89): [ask] и вопросы, которые от них зависят
+  /// по `show_if`, — на любой глубине, в порядке [blockQuestions] (порядок
+  /// банка — порядок на S7). Вопросов [ask] среди [blockQuestions] нет —
+  /// пусто.
+  static List<Question> askSet(
+    List<Question> blockQuestions,
+    Iterable<String> ask,
+  ) {
+    final ids = {
+      for (final question in blockQuestions)
+        if (ask.contains(question.id)) question.id,
+    };
+    if (ids.isEmpty) return const [];
+
+    var grown = true;
+    while (grown) {
+      final dependents = {
+        for (final question in blockQuestions)
+          if (ids.contains(question.showIf?.questionId)) question.id,
+      };
+      grown = !ids.containsAll(dependents);
+      ids.addAll(dependents);
+    }
+
+    return List.unmodifiable([
+      for (final question in blockQuestions)
+        if (ids.contains(question.id)) question,
+    ]);
   }
 
   /// «Пройти заново»: прежний ответ из `facts` → выбор на карточке.

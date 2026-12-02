@@ -34,6 +34,7 @@ class BlockQuestionsRoute extends PageRouteInfo<BlockQuestionsRouteArgs> {
     required String blockId,
     bool isRestart = false,
     String? replyKey,
+    List<String> ask = const [],
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -43,6 +44,7 @@ class BlockQuestionsRoute extends PageRouteInfo<BlockQuestionsRouteArgs> {
            blockId: blockId,
            isRestart: isRestart,
            replyKey: replyKey,
+           ask: ask,
            key: key,
          ),
          initialChildren: children,
@@ -59,6 +61,7 @@ class BlockQuestionsRoute extends PageRouteInfo<BlockQuestionsRouteArgs> {
         blockId: args.blockId,
         isRestart: args.isRestart,
         replyKey: args.replyKey,
+        ask: args.ask,
         key: args.key,
       );
     },
@@ -71,6 +74,7 @@ class BlockQuestionsRouteArgs {
     required this.blockId,
     this.isRestart = false,
     this.replyKey,
+    this.ask = const [],
     this.key,
   });
 
@@ -82,11 +86,13 @@ class BlockQuestionsRouteArgs {
 
   final String? replyKey;
 
+  final List<String> ask;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'BlockQuestionsRouteArgs{caseId: $caseId, blockId: $blockId, isRestart: $isRestart, replyKey: $replyKey, key: $key}';
+    return 'BlockQuestionsRouteArgs{caseId: $caseId, blockId: $blockId, isRestart: $isRestart, replyKey: $replyKey, ask: $ask, key: $key}';
   }
 
   @override
@@ -97,6 +103,7 @@ class BlockQuestionsRouteArgs {
         blockId == other.blockId &&
         isRestart == other.isRestart &&
         replyKey == other.replyKey &&
+        const ListEquality<String>().equals(ask, other.ask) &&
         key == other.key;
   }
 
@@ -106,6 +113,7 @@ class BlockQuestionsRouteArgs {
       blockId.hashCode ^
       isRestart.hashCode ^
       replyKey.hashCode ^
+      const ListEquality<String>().hash(ask) ^
       key.hashCode;
 }
 

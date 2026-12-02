@@ -265,6 +265,93 @@ void main() {
     });
   });
 
+  group('вопросы «по кнопке» (D89)', () {
+    final arrest = fixtureQuestionnaireBank.questionsOf('arrest_sale');
+    const onDemand = {'q12_7', 'q12_8', 'q12_5', 'q12_9'};
+    Question q(String id) => fixtureQuestionnaireBank[id]!;
+
+    test('askSet — вопрос и все зависимые по show_if, в порядке банка', () {
+      expect(
+        BlockQuestionRules.askSet(arrest, const ['q12_7']).map((q) => q.id),
+        ['q12_7', 'q12_8', 'q12_5', 'q12_9', 'q12_3', 'q12_4'],
+      );
+      expect(
+        BlockQuestionRules.askSet(arrest, const ['q12_9']).map((q) => q.id),
+        ['q12_9', 'q12_3', 'q12_4'],
+      );
+      expect(BlockQuestionRules.askSet(arrest, const ['q99_1']), isEmpty);
+    });
+
+    test(
+      'целевой on_demand не задан и не отвечен — условие не проверяется',
+      () {
+        final entry = [q('q12_1'), q('q12_3'), q('q12_4')];
+
+        expect(
+          BlockQuestionRules.visibleQuestions(
+            entry,
+            const {},
+            onDemandIds: onDemand,
+          ),
+          [q('q12_1'), q('q12_3')],
+        );
+        // Без пометки — как раньше: целевого нет, зависимый скрыт.
+        expect(BlockQuestionRules.visibleQuestions(entry, const {}), [
+          q('q12_1'),
+        ]);
+      },
+    );
+
+    test('целевой on_demand отвечен в facts «Нет» — зависимый скрыт', () {
+      final answered = BlockQuestionRules.answeredInFacts(
+        [q('q12_9')],
+        facts(const {
+          'blocks': {
+            'arrest_sale': {'auction_transferred': 'no'},
+          },
+        }),
+      );
+
+      expect(
+        BlockQuestionRules.visibleQuestions(
+          [q('q12_3')],
+          const {},
+          answeredInFacts: answered,
+          onDemandIds: onDemand,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('«Нет» обрывает следующие вопросы опросника', () {
+      final set = BlockQuestionRules.askSet(arrest, const ['q12_7']);
+
+      List<String> visibleIds(Map<String, AnswerChoice> choices) => [
+        for (final question in BlockQuestionRules.visibleQuestions(
+          set,
+          choices,
+          onDemandIds: onDemand,
+        ))
+          question.id,
+      ];
+
+      expect(
+        visibleIds(const {
+          'q12_7': AnswerChoice.values({'no'}),
+        }),
+        ['q12_7'],
+      );
+      expect(
+        visibleIds(const {
+          'q12_7': AnswerChoice.values({'yes'}),
+          'q12_8': AnswerChoice.values({'yes'}),
+          'q12_9': AnswerChoice.values({'no'}),
+        }),
+        ['q12_7', 'q12_8', 'q12_5', 'q12_9'],
+      );
+    });
+  });
+
   group('choiceFromFacts — «Пройти заново»', () {
     test('single — вариант; не из вариантов — без ответа', () {
       expect(

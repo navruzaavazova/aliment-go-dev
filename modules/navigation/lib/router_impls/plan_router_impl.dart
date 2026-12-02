@@ -175,12 +175,14 @@ class PlanRouterImpl implements PlanRouter {
     BuildContext context, {
     required String blockId,
     bool isRestart = false,
+    List<String> ask = const [],
   }) => unawaited(
     context.router.root.push(
       BlockQuestionsRoute(
         caseId: caseId,
         blockId: blockId,
         isRestart: isRestart,
+        ask: ask,
       ),
     ),
   );

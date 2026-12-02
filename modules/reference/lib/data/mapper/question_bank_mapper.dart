@@ -94,5 +94,6 @@ extension QuestionBankMapper on QuestionBankResponse {
       null => null,
     },
     onReply: dto.askWhen == 'on_reply',
+    onDemand: dto.askWhen == 'on_demand',
   );
 }

@@ -152,8 +152,13 @@ class _PlanViewState extends State<PlanView>
         unawaited(_showLawyerSheet(context));
       case PlanShowBlocksCommand(:final items):
         unawaited(_showBlocks(context, items));
-      case PlanOpenBlockCommand(:final blockId, :final isRestart):
-        router.openBlock(context, blockId: blockId, isRestart: isRestart);
+      case PlanOpenBlockCommand(:final blockId, :final isRestart, :final ask):
+        router.openBlock(
+          context,
+          blockId: blockId,
+          isRestart: isRestart,
+          ask: ask,
+        );
       case PlanUpdateBlockCommand(:final blockId, :final replyKey):
         router.updateBlock(context, blockId: blockId, replyKey: replyKey);
       case PlanScrollToBlockCommand(:final blockId):

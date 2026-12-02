@@ -142,12 +142,17 @@ class FakePlanRouter implements PlanRouter {
   /// `openBlock`: блок и «Пройти заново» (D74).
   final List<(String, bool)> blocks = <(String, bool)>[];
 
+  /// `openBlock` с кнопки шага-отметки: блок и вопросы `ask` (D89).
+  final List<(String, List<String>)> asks = <(String, List<String>)>[];
+
   @override
   void openBlock(
     BuildContext context, {
     required String blockId,
     bool isRestart = false,
-  }) => blocks.add((blockId, isRestart));
+    List<String> ask = const [],
+  }) =>
+      ask.isEmpty ? blocks.add((blockId, isRestart)) : asks.add((blockId, ask));
 
   /// `updateBlock`: блоки хода после ответа (AG-0039).
   final List<String> updatedBlocks = <String>[];

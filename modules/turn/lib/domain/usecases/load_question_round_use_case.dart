@@ -31,10 +31,20 @@ import 'package:turn/domain/services/block_question_rules.dart';
 ///   видимых — [BlockAllAnswered]: S7 пропускается, сразу ход;
 /// - вопросы `on_reply` (AG-0043, D75) не задаются ни при входе, ни при
 ///   «Пройти заново»: их задаёт модель, когда пришёл ответ, — раундом хода;
+///   вопросы `on_demand` (D89) — тоже: их задаёт только шаг-отметка;
 /// - «Пройти заново» — все вопросы блока, прежние ответы из `facts`;
 /// - ход после ответа ([BlockQuestionsTarget.afterReply], П8) — сразу
 ///   [BlockAllAnswered] без банка и дела: что спросить, решает модель
 ///   (`need_info` с `block_id` — обычный раунд S7).
+///
+/// **Шаг-отметка** ([BlockQuestionsTarget.isAsk], D89) — вопросы `ask`
+/// и зависимые от них по `show_if` (`BlockQuestionRules.askSet`), все
+/// заново: выбор — из `facts`, поверх — черновик; `BlockAllAnswered` не
+/// бывает. Вопросов отметки нет в банке и после перезапроса или ни один
+/// не виден — [QuestionsUnavailableFailure].
+///
+/// `show_if` по вопросу `on_demand`, которого нет ни в ходе, ни в `facts`,
+/// не проверяется (D89): раунд несёт id таких вопросов блока.
 ///
 /// Выбор — из черновика цели; у «Пройти заново» он поверх ответов `facts`.
 /// Сеть и прочее — `Result.failure`.
@@ -78,6 +88,7 @@ class LoadQuestionRoundUseCase
       bank = await _bankRepository.get(refresh: true);
     }
     final block = bank.block(blockId);
+    final onDemandIds = _onDemandIds(bank, blockId);
 
     final questions = [for (final id in ids) ?bank[id]];
     if (questions.length != ids.length) {
@@ -98,6 +109,7 @@ class LoadQuestionRoundUseCase
       questions,
       choices,
       answeredInFacts: answered,
+      onDemandIds: onDemandIds,
     );
     if (visible.isEmpty) {
       _logger.warning(
@@ -113,6 +125,7 @@ class LoadQuestionRoundUseCase
       blockId: blockId,
       block: block,
       answeredInFacts: answered,
+      onDemandIds: onDemandIds,
     );
   }
 
@@ -137,13 +150,16 @@ class LoadQuestionRoundUseCase
     if (target.afterReply) return BlockAllAnswered(target.blockId);
 
     var bank = await _bankRepository.get();
-    if (bank.block(target.blockId) == null) {
+    if (bank.block(target.blockId) == null || !_hasAll(bank, target.ask)) {
       bank = await _bankRepository.get(refresh: true);
     }
     final block = bank.block(target.blockId);
+    if (target.isAsk) return _ask(target, bank, block);
+
+    final onDemandIds = _onDemandIds(bank, target.blockId);
     final all = [
       for (final question in bank.questionsOf(target.blockId))
-        if (!question.onReply) question,
+        if (!question.onReply && !question.onDemand) question,
     ];
     if (block == null || all.isEmpty) {
       _logger.warning('Блока ${target.blockId} нет в банке ${bank.version}');
@@ -172,6 +188,7 @@ class LoadQuestionRoundUseCase
       questions,
       choices,
       answeredInFacts: answered,
+      onDemandIds: onDemandIds,
     );
     if (visible.isEmpty) return BlockAllAnswered(target.blockId);
 
@@ -183,8 +200,75 @@ class LoadQuestionRoundUseCase
       block: block,
       answeredInFacts: answered,
       hasSkipped: answered.isNotEmpty,
+      onDemandIds: onDemandIds,
     );
   }
+
+  /// Шаг-отметка (D89): вопросы `ask` с зависимыми, все заново.
+  Future<QuestionRoundOutcome> _ask(
+    BlockQuestionsTarget target,
+    QuestionBank bank,
+    QuestionBlock? block,
+  ) async {
+    final blockQuestions = bank.questionsOf(target.blockId);
+    final questions = BlockQuestionRules.askSet(blockQuestions, target.ask);
+    if (block == null || questions.isEmpty) {
+      _logger.warning(
+        'Вопросов отметки ${target.ask.join(', ')} блока ${target.blockId} '
+        'нет в банке ${bank.version}',
+      );
+      throw const QuestionsUnavailableFailure();
+    }
+
+    final facts = (await _caseRepository.getCase(caseId: target.caseId))
+        .rawFacts;
+    // Вне отметки — для `show_if` её вопросов по ответам из `facts`.
+    final outside = [
+      for (final question in blockQuestions)
+        if (!questions.contains(question)) question,
+    ];
+    final answered = BlockQuestionRules.answeredInFacts(outside, facts);
+    final draft = await _draftRepository.read(target.draftKey);
+    final choices = _validChoices(questions, {
+      for (final question in questions)
+        question.id: ?BlockQuestionRules.choiceFromFacts(question, facts),
+      ...?draft?.choices,
+    });
+    final onDemandIds = _onDemandIds(bank, target.blockId);
+
+    final visible = BlockQuestionRules.visibleQuestions(
+      questions,
+      choices,
+      answeredInFacts: answered,
+      onDemandIds: onDemandIds,
+    );
+    if (visible.isEmpty) {
+      _logger.warning(
+        'Вопросы отметки ${target.ask.join(', ')} скрыты show_if — '
+        'показать нечего',
+      );
+      throw const QuestionsUnavailableFailure();
+    }
+
+    return QuestionRound(
+      round: 1,
+      questions: questions,
+      choices: choices,
+      blockId: block.id,
+      block: block,
+      answeredInFacts: answered,
+      onDemandIds: onDemandIds,
+    );
+  }
+
+  /// Id вопросов «по кнопке» блока [blockId] (D89); блока нет — пусто.
+  static Set<String> _onDemandIds(QuestionBank bank, String? blockId) =>
+      blockId == null
+      ? const {}
+      : {
+          for (final question in bank.questionsOf(blockId))
+            if (question.onDemand) question.id,
+        };
 
   static bool _hasAll(QuestionBank bank, List<String> ids) =>
       ids.every((id) => bank[id] != null);

@@ -73,11 +73,13 @@ abstract interface class PlanRouter {
 
   /// S7 вопросов спецблока [blockId] поверх S8 (D74): строка «Что ещё
   /// можно сделать» или «Перейти к блоку». [isRestart] — «Пройти заново».
+  /// [ask] — кнопка шага-отметки (D89): вопросы `on_demand` с зависимыми.
   /// «Назад» с S7 — на эту S8; ход с S7 сам схлопывает стек.
   void openBlock(
     BuildContext context, {
     required String blockId,
     bool isRestart = false,
+    List<String> ask = const [],
   });
 
   /// Ответ по шагу блока [blockId] появился или изменился (AG-0039, П8):
