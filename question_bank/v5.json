@@ -1,0 +1,1837 @@
+{
+  "version": "v5",
+  "questions": [
+    {
+      "id": "q3_1",
+      "block": "debt",
+      "text": "Какой сейчас долг по алиментам?",
+      "type": "number",
+      "options": [],
+      "field": "debt.amount",
+      "ask_when": "always"
+    },
+    {
+      "id": "q3_2",
+      "block": "debt",
+      "text": "Когда возбудили производство?",
+      "type": "date",
+      "options": [],
+      "field": "enforcement.opened_at",
+      "ask_when": "always"
+    },
+    {
+      "id": "q3_3",
+      "block": "debt",
+      "text": "В каком регионе ведётся производство?",
+      "type": "region",
+      "options": [],
+      "field": "enforcement.region",
+      "ask_when": "always"
+    },
+    {
+      "id": "q3_5",
+      "block": "debt",
+      "text": "За какой период накопился долг?",
+      "type": "period",
+      "options": [],
+      "field": "debt.period",
+      "ask_when": "always"
+    },
+    {
+      "id": "q5_1",
+      "block": "debtor",
+      "text": "Чем занимается должник?",
+      "type": "single",
+      "options": [
+        {
+          "value": "official",
+          "label": "Работает официально"
+        },
+        {
+          "value": "unofficial",
+          "label": "Работает неофициально"
+        },
+        {
+          "value": "pension",
+          "label": "Получает пенсию"
+        },
+        {
+          "value": "disabled",
+          "label": "Получает пособие по инвалидности"
+        },
+        {
+          "value": "unemployed",
+          "label": "Не работает"
+        },
+        {
+          "value": "hidden_income",
+          "label": "Скрывает доходы"
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю"
+        }
+      ],
+      "field": "debtor_profile.employment",
+      "ask_when": "always"
+    },
+    {
+      "id": "q5_6",
+      "block": "debtor",
+      "text": "Ездит ли должник на автомобиле?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да"
+        },
+        {
+          "value": "no",
+          "label": "Нет"
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю"
+        }
+      ],
+      "field": "debtor_profile.drives_car",
+      "ask_when": "always"
+    },
+    {
+      "id": "q5_7",
+      "block": "debtor",
+      "text": "Работодатель — название, адрес",
+      "type": "fields",
+      "options": [],
+      "fields": [
+        {
+          "key": "name",
+          "label": "Название",
+          "required": true
+        },
+        {
+          "key": "address",
+          "label": "Адрес",
+          "required": false
+        }
+      ],
+      "field": "debtor.employer",
+      "follow_up": null,
+      "ask_when": "if:debtor_profile.employment in [official, official_and_pension]"
+    },
+    {
+      "id": "q5_8",
+      "block": "debtor",
+      "text": "Вид пенсии",
+      "type": "single",
+      "options": [
+        {
+          "value": "old_age",
+          "label": "По старости"
+        },
+        {
+          "value": "disability",
+          "label": "По инвалидности"
+        },
+        {
+          "value": "military",
+          "label": "Военная"
+        }
+      ],
+      "field": "debtor_profile.pension_kind",
+      "ask_when": "if:debtor_profile.employment in [pension, official_and_pension]"
+    },
+    {
+      "id": "q5_9",
+      "block": "debtor",
+      "text": "Уходил ли должник на больничный?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да"
+        },
+        {
+          "value": "no",
+          "label": "Нет"
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю"
+        }
+      ],
+      "field": "debtor_profile.sick_leave",
+      "follow_up": {
+        "on_value": "yes",
+        "type": "year_period"
+      },
+      "ask_when": "if:debtor_profile.employment in [official, official_and_pension]"
+    },
+    {
+      "id": "q5_10",
+      "block": "debtor",
+      "text": "Получал ли должник налоговые вычеты?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да"
+        },
+        {
+          "value": "no",
+          "label": "Нет"
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю"
+        }
+      ],
+      "field": "debtor_profile.tax_deductions",
+      "follow_up": {
+        "on_value": "yes",
+        "type": "year_period"
+      },
+      "ask_when": "if:debtor_profile.employment in [official, official_and_pension] or debtor_profile.is_entrepreneur==ip"
+    },
+    {
+      "id": "q5_11",
+      "block": "debtor",
+      "text": "Сдаёт ли должник имущество в аренду?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да"
+        },
+        {
+          "value": "no",
+          "label": "Нет"
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю"
+        }
+      ],
+      "field": "debtor_profile.rents_out",
+      "ask_when": "if:debtor_profile.has_property!=no"
+    },
+    {
+      "id": "q5_12",
+      "block": "debtor",
+      "text": "Есть ли у должника имущество в другом регионе?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да"
+        },
+        {
+          "value": "no",
+          "label": "Нет"
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю"
+        }
+      ],
+      "field": "debtor_profile.property_other_region",
+      "ask_when": "if:debtor_profile.has_property!=no"
+    },
+    {
+      "id": "q5_13",
+      "block": "debtor",
+      "text": "Что из этого относится к должнику?",
+      "type": "multi",
+      "options": [
+        {
+          "value": "poor_transport_access",
+          "label": "Должник живет в местности с плохой транспортной развязкой и автомобиль для должника – единственный источник обеспечения жизнедеятельности"
+        },
+        {
+          "value": "driving_main_income",
+          "label": "Основной доход — водительские права"
+        },
+        {
+          "value": "disabled_debtor",
+          "label": "Должник Инвалид I или II группы"
+        },
+        {
+          "value": "disabled_dependent",
+          "label": "Если на иждивении должника находится гражданин – инвалид 1 или 2 группы, либо ребенок инвалид, транспорт нужен из-за инвалидности"
+        },
+        {
+          "value": "none",
+          "label": "Ничего из этого",
+          "exclusive": true
+        }
+      ],
+      "field": "debtor_profile.license_exceptions",
+      "ask_when": "if:debtor_profile.drives_car==yes"
+    },
+    {
+      "id": "q7_1",
+      "block": "bailiff",
+      "text": "Что пристав делал в последний раз?",
+      "type": "text",
+      "options": [],
+      "field": "bailiff_work.last_actions",
+      "ask_when": "always"
+    },
+    {
+      "id": "q7_2",
+      "block": "bailiff",
+      "text": "Что мешает взысканию?",
+      "type": "multi",
+      "options": [
+        {
+          "value": "inaction",
+          "label": "Пристав ничего не делает"
+        },
+        {
+          "value": "formal_replies",
+          "label": "Отвечает отписками"
+        },
+        {
+          "value": "unlawful_orders",
+          "label": "Выносит незаконные постановления"
+        },
+        {
+          "value": "no_response",
+          "label": "Не отвечает на обращения"
+        },
+        {
+          "value": "other",
+          "label": "Другое"
+        }
+      ],
+      "field": "bailiff_work.problems",
+      "ask_when": "always"
+    },
+    {
+      "id": "q7_3",
+      "block": "bailiff",
+      "text": "Какие документы у вас на руках?",
+      "type": "multi",
+      "options": [
+        {
+          "value": "opening_order",
+          "label": "Постановление о возбуждении"
+        },
+        {
+          "value": "debt_calc",
+          "label": "Расчёт задолженности"
+        },
+        {
+          "value": "refusals",
+          "label": "Отказы пристава"
+        },
+        {
+          "value": "complaints_and_replies",
+          "label": "Жалобы и ответы на них"
+        },
+        {
+          "value": "other",
+          "label": "Другое"
+        }
+      ],
+      "field": "bailiff_work.documents_on_hand",
+      "ask_when": "always"
+    },
+    {
+      "id": "q9_1",
+      "block": "business",
+      "text": "Должник — ИП или директор фирмы?",
+      "type": "single",
+      "options": [
+        {
+          "value": "ip",
+          "label": "ИП"
+        },
+        {
+          "value": "llc_director",
+          "label": "Директор фирмы"
+        },
+        {
+          "value": "no",
+          "label": "Нет"
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю"
+        }
+      ],
+      "field": "debtor_profile.is_entrepreneur",
+      "ask_when": "always"
+    },
+    {
+      "id": "q4_1",
+      "block": "search",
+      "text": "Должник в официальном розыске?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да, в розыске."
+        },
+        {
+          "value": "no",
+          "label": "Нет, не в розыске."
+        }
+      ],
+      "field": "debtor_profile.wanted",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q4_2",
+      "block": "search",
+      "text": "Есть ли признаки, что должник скрывается?",
+      "type": "single",
+      "options": [
+        {
+          "value": "bailiff_says_missing",
+          "label": "Да, пристав сообщил, что пропал."
+        },
+        {
+          "value": "self_hiding",
+          "label": "Да, сам скрывается (не отвечает на звонки, сменил адрес)."
+        },
+        {
+          "value": "not_appearing",
+          "label": "Да, не приходит в отдел, не привлекается к ответственности."
+        },
+        {
+          "value": "no",
+          "label": "Нет, должник на месте."
+        }
+      ],
+      "field": "debtor_profile.hiding_signs",
+      "show_if": {
+        "question_id": "q4_1",
+        "values": [
+          "no"
+        ]
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q12_1",
+      "block": "arrest_sale",
+      "text": "Какое имущество должника вам известно?",
+      "type": "multi",
+      "options": [
+        {
+          "value": "car",
+          "label": "Автомобиль (движимое)."
+        },
+        {
+          "value": "real_estate",
+          "label": "Недвижимость (квартира, дом, дача)."
+        },
+        {
+          "value": "land",
+          "label": "Земельный участок."
+        }
+      ],
+      "field": "blocks.arrest_sale.property_kinds",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q12_2",
+      "block": "arrest_sale",
+      "text": "Есть ли у вас точные характеристики имущества?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да (марка, госномер / кадастровый номер, адрес)."
+        },
+        {
+          "value": "no",
+          "label": "Нет, только примерные данные."
+        }
+      ],
+      "field": "blocks.arrest_sale.has_details",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q12_7",
+      "block": "arrest_sale",
+      "text": "Арест наложен?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.arrest_sale.arrest_imposed",
+      "follow_up": {
+        "on_value": "yes",
+        "type": "date",
+        "label": "Дата наложения ареста"
+      },
+      "ask_when": "on_demand"
+    },
+    {
+      "id": "q12_8",
+      "block": "arrest_sale",
+      "text": "Оценка проведена?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.arrest_sale.appraisal_done",
+      "follow_up": {
+        "on_value": "yes",
+        "type": "date",
+        "label": "Дата оценки"
+      },
+      "show_if": {
+        "question_id": "q12_7",
+        "values": [
+          "yes"
+        ]
+      },
+      "ask_when": "on_demand"
+    },
+    {
+      "id": "q12_5",
+      "block": "arrest_sale",
+      "text": "Согласны ли вы с оценкой?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.arrest_sale.appraisal_agreed",
+      "show_if": {
+        "question_id": "q12_8",
+        "values": [
+          "yes"
+        ]
+      },
+      "ask_when": "on_demand"
+    },
+    {
+      "id": "q12_9",
+      "block": "arrest_sale",
+      "text": "Передано на торги?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.arrest_sale.auction_transferred",
+      "show_if": {
+        "question_id": "q12_8",
+        "values": [
+          "yes"
+        ]
+      },
+      "ask_when": "on_demand"
+    },
+    {
+      "id": "q12_3",
+      "block": "arrest_sale",
+      "text": "На каком этапе сейчас торги (если вы знаете)?",
+      "type": "single",
+      "options": [
+        {
+          "value": "first_running",
+          "label": "Идут первые торги."
+        },
+        {
+          "value": "first_failed",
+          "label": "Первые торги не состоялись (снижение цены на 15%)."
+        },
+        {
+          "value": "repeat_running",
+          "label": "Идут повторные торги."
+        },
+        {
+          "value": "repeat_failed",
+          "label": "Повторные торги не состоялись."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.arrest_sale.auction_stage",
+      "show_if": {
+        "question_id": "q12_9",
+        "values": [
+          "yes"
+        ]
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q12_4",
+      "block": "arrest_sale",
+      "text": "Получали ли вы от пристава уведомление с предложением оставить имущество за собой?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да, получил(а) — укажите дату."
+        },
+        {
+          "value": "no",
+          "label": "Нет, не получал(а)."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.arrest_sale.keep_offer_received",
+      "follow_up": {
+        "on_value": "yes",
+        "type": "date",
+        "label": "Дата получения уведомления"
+      },
+      "show_if": {
+        "question_id": "q12_3",
+        "values": [
+          "repeat_failed"
+        ]
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q12_6",
+      "block": "arrest_sale",
+      "text": "Что ответило Росимущество?",
+      "type": "single",
+      "options": [
+        {
+          "value": "docs_missing",
+          "label": "Пристав не дослал документы или не оформил их."
+        },
+        {
+          "value": "objective_reasons",
+          "label": "Объективные причины приостановки."
+        },
+        {
+          "value": "no_reply",
+          "label": "Росимущество не ответило."
+        }
+      ],
+      "field": "blocks.arrest_sale.rosim_reply",
+      "ask_when": "on_reply"
+    },
+    {
+      "id": "q13_1",
+      "block": "debt_calc",
+      "text": "Согласны ли вы с расчётом пристава?",
+      "type": "single",
+      "options": [
+        {
+          "value": "wrong",
+          "label": "Нет, расчёт неверный."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        },
+        {
+          "value": "correct",
+          "label": "Расчет верный"
+        }
+      ],
+      "field": "blocks.debt_calc.agreement",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q13_2",
+      "block": "debt_calc",
+      "text": "В чём именно ошибка?",
+      "type": "multi",
+      "options": [
+        {
+          "value": "debt_cut",
+          "label": "Срезан долг (уменьшен период)."
+        },
+        {
+          "value": "fake_payments",
+          "label": "Учтены фиктивные оплаты (пристав учёл чеки/платёжки, хотя денег не было)."
+        },
+        {
+          "value": "fixed_not_indexed",
+          "label": "Не проиндексирована твёрдая сумма (ст. 117 СК РФ)"
+        },
+        {
+          "value": "arithmetic",
+          "label": "Арифметические ошибки ."
+        },
+        {
+          "value": "income_understated",
+          "label": "Занижен доход (должник самозанятый/ИП с доходом ниже МРОТ; неверные показатели СЗП по РФ в расчете)."
+        },
+        {
+          "value": "hidden_income",
+          "label": "Не учтены крупные поступления по счетам (скрытые доходы)."
+        },
+        {
+          "value": "other",
+          "label": "Другое (свободный текст)."
+        }
+      ],
+      "field": "blocks.debt_calc.errors",
+      "follow_up": {
+        "on_value": "other",
+        "type": "text",
+        "label": null,
+        "max_length": 300
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q13_3",
+      "block": "debt_calc",
+      "text": "Вы переезжали с ребёнком в другой регион после назначения алиментов в твердой сумме?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да, переехали в другой регион (где ПМ выше)."
+        },
+        {
+          "value": "no",
+          "label": "Нет, живём там же."
+        }
+      ],
+      "field": "blocks.debt_calc.moved_region",
+      "show_if": {
+        "question_id": "q13_2",
+        "values": [
+          "fixed_not_indexed"
+        ]
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q14_1",
+      "block": "penalty",
+      "text": "Есть ли у вас на руках актуальный помесячный расчёт задолженности от пристава и сведения о частичных выплатах алиментов по месяцам?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да, есть."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.penalty.has_monthly_calc",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q14_2",
+      "block": "penalty",
+      "text": "Взыскивали ли вы уже неустойку за какой-либо период?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да, взыскивал(а). (Укажите, за какой период)."
+        },
+        {
+          "value": "no",
+          "label": "Нет, не взыскивал(а)."
+        }
+      ],
+      "field": "liability.penalty_claimed",
+      "follow_up": {
+        "on_value": "yes",
+        "type": "month_period",
+        "label": "Период"
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q15_1",
+      "block": "koap_5_35_1",
+      "text": "Должник не платит (или платит неполно) алименты 3 и более месяца подряд?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.koap_5_35_1.unpaid_3_months",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q15_2",
+      "block": "koap_5_35_1",
+      "text": "Привлекался ли должник к административной ответственности по ст. 5.35.1 за последний год?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.koap_5_35_1.liable_last_year",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q15_3",
+      "block": "koap_5_35_1",
+      "text": "Пристав вынес определение по КоАП?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да, получил(а) — укажите дату."
+        },
+        {
+          "value": "no",
+          "label": "Нет, ещё не получал(а)."
+        }
+      ],
+      "field": "blocks.koap_5_35_1.ruling_received",
+      "follow_up": {
+        "on_value": "yes",
+        "type": "date",
+        "label": "Дата получения определения"
+      },
+      "ask_when": "on_demand"
+    },
+    {
+      "id": "q16_1",
+      "block": "uk_157",
+      "text": "Привлекался ли должник по ст. 5.35.1 КоАП?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "liability.administrative.status",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q16_2",
+      "block": "uk_157",
+      "text": "Прошло ли менее 1 года с момента фактического окончания отбывания административного наказания (например, после отработки обязательных работ)?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.uk_157.within_year",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q16_3",
+      "block": "uk_157",
+      "text": "После привлечения к административке должник снова не платил (или недоплачивал) алименты 3 и более месяца подряд?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.uk_157.unpaid_after",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q16_7",
+      "block": "uk_157",
+      "text": "Отметьте, что пришло",
+      "type": "single",
+      "options": [
+        {
+          "value": "refused",
+          "label": "Отказ в возбуждении уголовного дела."
+        },
+        {
+          "value": "case_opened",
+          "label": "Уголовное дело возбуждено / направлено в суд."
+        },
+        {
+          "value": "sentenced",
+          "label": "Приговор вступил в силу."
+        },
+        {
+          "value": "no_reply",
+          "label": "Ответа нет."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.uk_157.outcome",
+      "ask_when": "on_demand"
+    },
+    {
+      "id": "q16_5",
+      "block": "uk_157",
+      "text": "Какое наказание?",
+      "type": "single",
+      "options": [
+        {
+          "value": "forced_labor",
+          "label": "Принудительные работы."
+        },
+        {
+          "value": "correctional_labor",
+          "label": "Исправительные работы."
+        },
+        {
+          "value": "other",
+          "label": "Другое."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.uk_157.punishment",
+      "show_if": {
+        "question_id": "q16_7",
+        "values": [
+          "sentenced"
+        ]
+      },
+      "ask_when": "on_demand"
+    },
+    {
+      "id": "q16_6",
+      "block": "uk_157",
+      "text": "После осуждения должник снова не платит 3 месяца и более?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.uk_157.unpaid_after_sentence",
+      "show_if": {
+        "question_id": "q16_7",
+        "values": [
+          "sentenced"
+        ]
+      },
+      "ask_when": "on_demand"
+    },
+    {
+      "id": "q17_1",
+      "block": "punishment_control",
+      "text": "Было ли должнику назначено наказание в виде обязательных работ (по ст. 5.35.1 КоАП)?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.punishment_control.works_assigned",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q17_2",
+      "block": "punishment_control",
+      "text": "Отработал ли должник эти обязательные работы?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да, отработал полностью."
+        },
+        {
+          "value": "no",
+          "label": "Нет, не отработал."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "liability.administrative.works_served",
+      "show_if": {
+        "question_id": "q17_1",
+        "values": [
+          "yes"
+        ]
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q17_3",
+      "block": "punishment_control",
+      "text": "Уклоняется ли должник от отработки (не выходит на работу, прогуливает)?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да, уклоняется."
+        },
+        {
+          "value": "no",
+          "label": "Нет, просто время не пришло."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.punishment_control.evading",
+      "show_if": {
+        "question_id": "q17_2",
+        "values": [
+          "no",
+          "unknown"
+        ]
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q18_1",
+      "block": "tds_change",
+      "text": "Почему текущие алименты не устраивают?",
+      "type": "single",
+      "options": [
+        {
+          "value": "mrot_job",
+          "label": "Работает с МРОТ"
+        },
+        {
+          "value": "unemployed",
+          "label": "Не работает"
+        },
+        {
+          "value": "self_employed",
+          "label": "Самозанятый"
+        }
+      ],
+      "field": "blocks.tds_change.reason",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q18_2",
+      "block": "tds_change",
+      "text": "Какую цель преследуете?",
+      "type": "single",
+      "options": [
+        {
+          "value": "fixed",
+          "label": "ТДС"
+        },
+        {
+          "value": "share_not_below_fixed",
+          "label": "В долях, но не ниже ТДС"
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю"
+        }
+      ],
+      "field": "blocks.tds_change.goal",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q18_3",
+      "block": "tds_change",
+      "text": "Есть ли у вас доказательства реальных расходов на ребёнка и скрытых доходов?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет (или пристав не нашёл)."
+        }
+      ],
+      "field": "blocks.tds_change.has_evidence",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q19_1",
+      "block": "spouse_share",
+      "text": "Какое именно имущество оформлено на супругу должника?",
+      "type": "single",
+      "options": [
+        {
+          "value": "real_estate",
+          "label": "Недвижимость (квартира, дом, земля)."
+        },
+        {
+          "value": "car",
+          "label": "Автомобиль."
+        },
+        {
+          "value": "both",
+          "label": "И то, и другое."
+        }
+      ],
+      "field": "blocks.spouse_share.property_kind",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q19_2",
+      "block": "spouse_share",
+      "text": "Известны ли вам характеристики этого имущества?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да (кадастровый номер, адрес / марка, госномер)."
+        },
+        {
+          "value": "no",
+          "label": "Нет, только примерные данные."
+        }
+      ],
+      "field": "blocks.spouse_share.has_details",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q19_3",
+      "block": "spouse_share",
+      "text": "Когда было приобретено это имущество?",
+      "type": "single",
+      "options": [
+        {
+          "value": "during_marriage",
+          "label": "В период брака (куплено, когда они были женаты)."
+        },
+        {
+          "value": "before_marriage",
+          "label": "До брака"
+        },
+        {
+          "value": "after_divorce",
+          "label": "После развода."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.spouse_share.acquired",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q19_4",
+      "block": "spouse_share",
+      "text": "Подавали ли вы приставу заявление о выделе доли?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.spouse_share.applied",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q19_5",
+      "block": "spouse_share",
+      "text": "Что сделал пристав?",
+      "type": "single",
+      "options": [
+        {
+          "value": "nothing",
+          "label": "Ничего (бездействует)."
+        },
+        {
+          "value": "refused",
+          "label": "Отказал."
+        },
+        {
+          "value": "arrested_no_claim",
+          "label": "Наложил арест, но иск не подал."
+        },
+        {
+          "value": "claim_filed",
+          "label": "Подал иск в суд."
+        }
+      ],
+      "field": "blocks.spouse_share.bailiff_reaction",
+      "show_if": {
+        "question_id": "q19_4",
+        "values": [
+          "yes"
+        ]
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q20_1",
+      "block": "deal_challenge",
+      "text": "Что именно сделал должник с имуществом?",
+      "type": "single",
+      "options": [
+        {
+          "value": "sold",
+          "label": "Продал."
+        },
+        {
+          "value": "gifted",
+          "label": "Подарил."
+        },
+        {
+          "value": "marriage_contract",
+          "label": "Заключил брачный договор."
+        }
+      ],
+      "field": "blocks.deal_challenge.deal_kind",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q20_2",
+      "block": "deal_challenge",
+      "text": "На кого оформлено имущество сейчас?",
+      "type": "single",
+      "options": [
+        {
+          "value": "spouse",
+          "label": "На супругу / супруга."
+        },
+        {
+          "value": "relative",
+          "label": "На близкого родственника."
+        },
+        {
+          "value": "partner",
+          "label": "На сожителя / сожительницу."
+        },
+        {
+          "value": "stranger",
+          "label": "На постороннее лицо."
+        }
+      ],
+      "field": "blocks.deal_challenge.owner_now",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q20_3",
+      "block": "deal_challenge",
+      "text": "Когда вы узнали о совершении этой сделки?",
+      "type": "single",
+      "options": [
+        {
+          "value": "recent",
+          "label": "Недавно (менее 3 лет назад)."
+        },
+        {
+          "value": "long_ago",
+          "label": "Давно (более 3 лет назад)."
+        }
+      ],
+      "field": "blocks.deal_challenge.learned",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q20_4",
+      "block": "deal_challenge",
+      "text": "Подавали ли вы приставу заявление об оспаривании сделки?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.deal_challenge.applied",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q20_5",
+      "block": "deal_challenge",
+      "text": "Что сделал пристав?",
+      "type": "single",
+      "options": [
+        {
+          "value": "nothing",
+          "label": "Ничего (бездействует)."
+        },
+        {
+          "value": "refused",
+          "label": "Отказал."
+        },
+        {
+          "value": "claim_filed",
+          "label": "Подал иск в суд."
+        }
+      ],
+      "field": "blocks.deal_challenge.bailiff_reaction",
+      "show_if": {
+        "question_id": "q20_4",
+        "values": [
+          "yes"
+        ]
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q21_1",
+      "block": "land_plot",
+      "text": "Известны ли вам характеристики земельного участка?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да (кадастровый номер, адрес, площадь)."
+        },
+        {
+          "value": "no",
+          "label": "Нет, только примерный адрес."
+        }
+      ],
+      "field": "blocks.land_plot.has_details",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q21_2",
+      "block": "land_plot",
+      "text": "Наложен ли приставом запрет на регистрационные действия с участком?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        },
+        {
+          "value": "unknown",
+          "label": "Не знаю."
+        }
+      ],
+      "field": "blocks.land_plot.registration_ban",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q21_3",
+      "block": "land_plot",
+      "text": "Подавали ли вы приставу заявление об обращении взыскания на участок?",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Да."
+        },
+        {
+          "value": "no",
+          "label": "Нет."
+        }
+      ],
+      "field": "blocks.land_plot.applied",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q21_4",
+      "block": "land_plot",
+      "text": "Что сделал пристав?",
+      "type": "single",
+      "options": [
+        {
+          "value": "nothing",
+          "label": "Ничего (бездействует)."
+        },
+        {
+          "value": "refused",
+          "label": "Отказал."
+        },
+        {
+          "value": "claim_filed",
+          "label": "Подал иск в суд."
+        }
+      ],
+      "field": "blocks.land_plot.bailiff_reaction",
+      "show_if": {
+        "question_id": "q21_3",
+        "values": [
+          "yes"
+        ]
+      },
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q22_1",
+      "block": "admin_claim",
+      "text": "Какое нарушение вы хотите обжаловать в суде?",
+      "type": "single",
+      "options": [
+        {
+          "value": "bailiff_inaction",
+          "label": "Бездействие пристава (не выполняет решения суда)."
+        },
+        {
+          "value": "unlawful_order",
+          "label": "Незаконное постановление (отказ в ходатайстве, незаконное окончание ИП и т.д.)."
+        },
+        {
+          "value": "head_inaction",
+          "label": "Бездействие начальника ОСП / ГУФССП (не отвечают на жалобы)."
+        }
+      ],
+      "field": "blocks.admin_claim.violation",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q22_2",
+      "block": "admin_claim",
+      "text": "Прошли ли вы все уровни обжалования по линии ФССП?",
+      "type": "single",
+      "options": [
+        {
+          "value": "all_levels",
+          "label": "Да, прошел(ла) ОСП, УФССП и ФССП РФ."
+        },
+        {
+          "value": "osp_ufssp",
+          "label": "Прошел(ла) только ОСП и УФССП."
+        },
+        {
+          "value": "osp_only",
+          "label": "Только ОСП."
+        },
+        {
+          "value": "none",
+          "label": "Нет, жалобы не подавал(а)."
+        }
+      ],
+      "field": "blocks.admin_claim.appeal_levels",
+      "ask_when": "in_block"
+    },
+    {
+      "id": "q22_3",
+      "block": "admin_claim",
+      "text": "Укажите дату получения последнего ответа/отказа от пристава (или выберите \"Ответ не получен — бездействие\")",
+      "type": "single",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Ответ получен (укажите дату)."
+        },
+        {
+          "value": "no",
+          "label": "Ответ не получен — бездействие."
+        }
+      ],
+      "field": "blocks.admin_claim.last_reply",
+      "follow_up": {
+        "on_value": "yes",
+        "type": "date",
+        "label": "Дата получения ответа"
+      },
+      "ask_when": "in_block"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "search",
+      "title": "Розыск должника",
+      "hint": "Объявить розыск и проверить, как его ведут",
+      "order": 1,
+      "closed_reasons": [
+        {
+          "code": "not_hiding",
+          "text": "Розыск не требуется."
+        }
+      ],
+      "checklists": [],
+      "instructions": [],
+      "notes": []
+    },
+    {
+      "id": "arrest_sale",
+      "title": "Арест и реализация",
+      "hint": "Арест авто или недвижимости, торги, оставить за собой",
+      "order": 2,
+      "closed_reasons": [],
+      "checklists": [],
+      "instructions": [
+        {
+          "id": "lot_search",
+          "title": "Как найти лот",
+          "subtitle": null,
+          "text": "Зайдите на сайт ТУ Росимущества  своего региона (rosim.gov.ru) в раздел \"Маркетплейсы\" -> \"Купить\". Либо на torgi.gov.ru в \"Реестр лотов\". Введите ФИО должника или кадастровый/госномер.",
+          "steps": [],
+          "note": null,
+          "link": "rosim_regional"
+        },
+        {
+          "id": "rosim_request",
+          "title": "Как подать обращение в ТУ Росимущества",
+          "subtitle": "В ТУ Росимущества вашего региона",
+          "text": null,
+          "steps": [
+            {
+              "text": "Откройте сайт ТУ Росимущества своего региона и выберите в меню «Обращение к Руководителю».",
+              "quote": null
+            },
+            {
+              "text": "«Заполняем поля»: фамилия, имя, отчество, e-mail. Тематика — «Личное обращение к руководителю», подразделение — ТУ вашего региона. В текст обращения (до 3000 символов) вставьте:",
+              "quote": "Прошу сообщить, принято ли на реализацию имущество должника ({{debtor.full_name|ФИО}}), переданное приставом ({{enforcement.osp.name|ОСП}}). Если нет — по какой причине (недосланы документы, ограничения)"
+            },
+            {
+              "text": "«Подгружаем файлы, отправляем обращение»: прикрепите запрос из шага — один файл до 5 Мб, введите код с картинки и нажмите «Отправить обращение».",
+              "quote": null
+            }
+          ],
+          "note": "В любом случае в обращении указывайте чтоб вам ответ направили по электронной почте",
+          "link": "rosim_regional"
+        }
+      ],
+      "notes": [
+        {
+          "code": "submit_hint",
+          "tone": "neutral",
+          "title": null,
+          "text": "Подайте почтой 1 классом с описью вложения или в канцелярию ОСП под штамп."
+        },
+        {
+          "code": "not_expired_yet",
+          "tone": "neutral",
+          "title": null,
+          "text": "Срок ещё не истёк, но подать жалобу можно."
+        }
+      ]
+    },
+    {
+      "id": "debt_calc",
+      "title": "Расчёт задолженности",
+      "hint": "Проверить или оспорить расчёт пристава",
+      "order": 3,
+      "closed_reasons": [
+        {
+          "code": "calc_correct",
+          "text": "Расчёт верный. Можно использовать его для взыскания неустойки."
+        }
+      ],
+      "checklists": [
+        {
+          "id": "relocation_docs",
+          "items": [
+            "Справка о регистрации",
+            "Свидетельство о рождении",
+            "Справка о размере нового ПМ в регионе"
+          ]
+        }
+      ],
+      "instructions": [],
+      "notes": [
+        {
+          "code": "calc_complex",
+          "tone": "lawyer",
+          "title": "Математика сложная?",
+          "text": "Индексация требует учёта кратности, а СЗП меняется каждый месяц. Если вы не уверены в расчётах или боитесь ошибиться в суде — обратитесь к юристу."
+        }
+      ]
+    },
+    {
+      "id": "penalty",
+      "title": "Неустойка",
+      "hint": "Взыскать неустойку за просрочку алиментов",
+      "order": 4,
+      "closed_reasons": [],
+      "checklists": [],
+      "instructions": [],
+      "notes": []
+    },
+    {
+      "id": "koap_5_35_1",
+      "title": "5.35.1 КоАП",
+      "hint": "Привлечь должника к административной ответственности",
+      "order": 5,
+      "closed_reasons": [
+        {
+          "code": "no_grounds",
+          "text": "Нет оснований для привлечения по 5.35.1 (нужно 3 месяца неуплаты)."
+        }
+      ],
+      "checklists": [],
+      "instructions": [],
+      "notes": [
+        {
+          "code": "debtor_liable",
+          "tone": "neutral",
+          "title": null,
+          "text": "Если после вступления постановления в силу должник снова не платил или недоплачивал алименты 3 и более месяца — переходите к ст. 157 УК. Привлечь можно в течение 1 года с даты окончания исполнения административного наказания (чаще всего — отработки обязательных работ). Пока административная судимость не погашена, заявление по 157 УК можно подавать повторно."
+        }
+      ]
+    },
+    {
+      "id": "uk_157",
+      "title": "157 УК",
+      "hint": "Привлечь должника к уголовной ответственности",
+      "order": 6,
+      "closed_reasons": [
+        {
+          "code": "no_grounds",
+          "text": "Нет оснований для привлечения."
+        }
+      ],
+      "checklists": [],
+      "instructions": [],
+      "notes": [
+        {
+          "code": "submit_hint",
+          "tone": "neutral",
+          "title": null,
+          "text": "Срок рассмотрения по УПК РФ — 3 суток. Прокурор может продлить до 10 суток, а по ходатайству дознавателя — до 30 суток. Подайте почтой 1 классом с описью вложения или в канцелярию ОСП под штамп."
+        },
+        {
+          "code": "uk157_court_better",
+          "tone": "neutral",
+          "title": null,
+          "text": "На практике жалоба в суд эффективнее: суд проверяет законность отказа, прокурор чаще отвечает формально."
+        },
+        {
+          "code": "uk157_court_lawyer",
+          "tone": "lawyer",
+          "title": null,
+          "text": "Апелляцию на постановление суда и дальнейшую стратегию готовить с юристом."
+        },
+        {
+          "code": "uk157_inaction_lawyer",
+          "tone": "lawyer",
+          "title": null,
+          "text": "Дознаватель и прокурор бездействуют. Обжаловать это бездействие в вышестоящую прокуратуру или в суд и выстроить дальнейшую стратегию лучше с юристом."
+        },
+        {
+          "code": "uk157_unknown",
+          "tone": "neutral",
+          "title": null,
+          "text": "Запросите сведения в суде или у пристава: копию приговора обязан направить суд."
+        }
+      ]
+    },
+    {
+      "id": "punishment_control",
+      "title": "Контроль адм. наказания",
+      "hint": "Проверить, отбыл ли должник наказание",
+      "order": 7,
+      "closed_reasons": [
+        {
+          "code": "works_not_assigned",
+          "text": "Должнику не назначались обязательные работы."
+        },
+        {
+          "code": "punishment_served",
+          "text": "Наказание отбыто."
+        },
+        {
+          "code": "punishment_executed",
+          "text": "Наказание исполнено."
+        }
+      ],
+      "checklists": [],
+      "instructions": [],
+      "notes": []
+    },
+    {
+      "id": "tds_change",
+      "title": "Изменение формы на ТДС",
+      "hint": "Алименты в твёрдой сумме вместо доли",
+      "order": 8,
+      "closed_reasons": [],
+      "checklists": [
+        {
+          "id": "tds_evidence",
+          "items": [
+            "Чеки",
+            "Договоры",
+            "Таблица расходов",
+            "Скриншоты соцсетей"
+          ]
+        }
+      ],
+      "instructions": [],
+      "notes": []
+    },
+    {
+      "id": "spouse_share",
+      "title": "Выдел доли",
+      "hint": "Выделить долю должника из общего имущества",
+      "order": 9,
+      "closed_reasons": [
+        {
+          "code": "not_joint_property",
+          "text": "Это имущество не является совместно нажитым. Выделить долю нельзя."
+        }
+      ],
+      "checklists": [],
+      "instructions": [],
+      "notes": []
+    },
+    {
+      "id": "deal_challenge",
+      "title": "Оспаривание сделки",
+      "hint": "Должник переписал имущество на других",
+      "order": 10,
+      "closed_reasons": [
+        {
+          "code": "limitation_expired",
+          "text": "Срок исковой давности (3 года) истек. Оспорить сделку не получится."
+        }
+      ],
+      "checklists": [
+        {
+          "id": "deal_evidence",
+          "items": [
+            "Сделка с аффилированным лицом",
+            "Нерыночная цена",
+            "Должник продолжает пользоваться имуществом",
+            "Сделка после ИП"
+          ]
+        }
+      ],
+      "instructions": [],
+      "notes": []
+    },
+    {
+      "id": "land_plot",
+      "title": "Земельный участок",
+      "hint": "Обратить взыскание на участок через суд",
+      "order": 11,
+      "closed_reasons": [],
+      "checklists": [],
+      "instructions": [],
+      "notes": []
+    },
+    {
+      "id": "admin_claim",
+      "title": "Административный иск",
+      "hint": "Обжаловать бездействие пристава в суде",
+      "order": 12,
+      "closed_reasons": [],
+      "checklists": [
+        {
+          "id": "admin_claim_docs",
+          "items": [
+            "Копия ИП",
+            "Все жалобы и ответы",
+            "Доказательства нарушения",
+            "Квитанция об оплате госпошлины"
+          ]
+        }
+      ],
+      "instructions": [],
+      "notes": [
+        {
+          "code": "admin_claim_state_fee",
+          "tone": "neutral",
+          "title": null,
+          "text": "⚠️ Важно: госпошлина за административный иск составляет 3 000 рублей (ст. 333.19 НК РФ). Без квитанции суд оставит иск без движения. Реквизиты для оплаты ищите на сайте вашего районного суда.\n\nЕсли суд удовлетворит иск, вы сможете взыскать эти 3000 рублей с УФССП."
+        },
+        {
+          "code": "admin_claim_lawyer",
+          "tone": "lawyer",
+          "title": null,
+          "text": "Административный иск — это состязательный судебный процесс против госоргана. В нем очень много нюансов. Мы даем шаблон и инструкцию, но настоятельно рекомендуем вести дело с юристом."
+        },
+        {
+          "code": "pretrial_not_passed",
+          "tone": "neutral",
+          "title": "Досудебный этап не пройден",
+          "text": "Перед подачей административного иска нужно пройти досудебное обжалование (ст. 122-124 ФЗ-229). Сейчас суд может вернуть иск."
+        },
+        {
+          "code": "overdue_motion",
+          "tone": "neutral",
+          "title": null,
+          "text": "Без ходатайства о восстановлении срока суд вернёт иск или оставит его без движения."
+        },
+        {
+          "code": "inaction_no_limit",
+          "tone": "neutral",
+          "title": "Срок подачи иска",
+          "text": "Законом не ограничен, но не затягивайте."
+        }
+      ]
+    }
+  ]
+}
