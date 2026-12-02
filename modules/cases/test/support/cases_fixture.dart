@@ -94,6 +94,7 @@ Case caseEntity({
   NextAction? nextAction,
   LastTurn? lastTurn,
   Facts facts = const Facts(),
+  RawFacts rawFacts = RawFacts.empty,
 }) => Case(
   id: id,
   title: 'Пристав бездействует',
@@ -102,6 +103,7 @@ Case caseEntity({
   createdAt: DateTime.utc(2026, 9),
   updatedAt: DateTime.utc(2026, 10),
   facts: facts,
+  rawFacts: rawFacts,
   nextAction: nextAction,
   lastTurn: lastTurn,
 );

@@ -41,6 +41,7 @@ void main() {
       ),
     );
     registerFallbackValue(const Facts());
+    registerFallbackValue(const DeadlineAnchors());
   });
 
   setUp(() {
@@ -179,9 +180,55 @@ void main() {
       ),
     );
 
-    // Даты последнего ответа у S3 нет — срок не посчитан, как «в срок» на S8.
+    // Срок не посчитан (даты ответа нет) — как «в срок» на S8.
     expect(data.documents, const DocumentCounts(ready: 1, missing: 0));
     expect(data.plan?.documentCount, 1);
+  });
+
+  test('ходатайство при прошедшем сроке — в счёте, как на S8 (D83, D89)', () {
+    when(() => resolver.resolve(any(), any(), anchors: any(named: 'anchors')))
+        .thenReturn(DateTime(2026, 10, 9));
+
+    final data = build(
+      value: plan(
+        steps: [
+          {
+            ...step(1, documents: ['req_a'], deadline: deadline),
+            'overdue_documents': ['req_b'],
+          },
+        ],
+        documents: ['req_a', 'req_b'],
+        missingFields: {
+          'req_b': ['enforcement.number'],
+        },
+      ),
+    );
+
+    expect(data.documents, const DocumentCounts(ready: 1, missing: 1));
+    expect(data.plan?.documentCount, 2);
+  });
+
+  test('даты из ответов спецблоков — из сырых фактов дела (D89)', () {
+    build(
+      entity: caseEntity(
+        rawFacts: const RawFacts({
+          'blocks': {
+            'arrest_sale': {
+              'arrest_imposed': {'status': 'yes', 'date': '2026-10-15'},
+            },
+          },
+        }),
+      ),
+      value: plan(steps: [step(1, deadline: deadline)]),
+    );
+
+    verify(
+      () => resolver.resolve(
+        any(),
+        any(),
+        anchors: DeadlineAnchors(arrestImposed: DateTime(2026, 10, 15)),
+      ),
+    ).called(1);
   });
 
   test('сводка плана: шаги, версия, ход', () {

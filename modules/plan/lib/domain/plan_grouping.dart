@@ -72,8 +72,10 @@ import 'package:reference/reference.dart';
 ///   дела ([PlanQuote]). Поиск — блок шага, затем весь банк; нет — слота нет.
 ///   Есть ссылка с условием ([linksWithCondition]) — ссылки строками.
 ///   В архиве и завершённом деле — так же: это справка (SPEC AG-0047 §9).
-/// - Административный иск (D83): срок `from: last_reply` — от
-///   `lastReplyAt` (дата из сырых фактов, `PlanLastReply`); у шага
+/// - Даты из ответов спецблоков (D83, D89): сроки `from: last_reply`,
+///   `arrest_imposed`, `appraisal_done`, `ruling_received` — от [DeadlineAnchors]
+///   вызывающего (из сырых фактов, `CaseDeadlineAnchors`).
+/// - Административный иск (D83): у шага
 ///   с `overdue_documents` прошедший срок — бейдж «Срок подачи прошёл»
 ///   и эти документы с подписью в строках шага, иначе их нет — ни в шаге,
 ///   ни в метрике документов (`Plan.shownDocuments`, общая с S3). Ссылка
@@ -103,7 +105,7 @@ abstract final class PlanGrouping {
     PlanVersionArchive? archive,
     DateTime? staleSince,
     QuestionBank? bank,
-    DateTime? lastReplyAt,
+    DeadlineAnchors anchors = const DeadlineAnchors(),
   }) {
     final steps = [...plan.steps]..sort((a, b) => a.n.compareTo(b.n));
     final isArchive = archive != null;
@@ -117,7 +119,7 @@ abstract final class PlanGrouping {
       today: today,
       isArchive: isArchive,
       bank: bank,
-      lastReplyAt: lastReplyAt,
+      anchors: anchors,
     );
     // Метрика и S8-wait — по показанным документам (D83, ревью): ходатайство
     // на прошедший срок в счёт, только когда шаг его показывает.
@@ -451,7 +453,7 @@ abstract final class PlanGrouping {
     return context.resolver.resolve(
       deadline,
       context.facts,
-      anchors: DeadlineAnchors(lastReply: context.lastReplyAt),
+      anchors: context.anchors,
     );
   }
 
@@ -467,7 +469,7 @@ abstract final class PlanGrouping {
       :today,
       :isArchive,
       :bank,
-      lastReplyAt: _,
+      anchors: _,
     ) = context;
     final (:number, :submitHints, :waitExpired) = place;
     final deadline = step.deadline;
@@ -797,7 +799,7 @@ typedef _Context = ({
   DateTime today,
   bool isArchive,
   QuestionBank? bank,
-  DateTime? lastReplyAt,
+  DeadlineAnchors anchors,
 });
 
 /// Место шага в группе: номер на экране, подсказки о подаче над ним

@@ -8,7 +8,6 @@ import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/plan_target.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
 import 'package:plan/domain/plan_grouping.dart';
-import 'package:plan/domain/plan_last_reply.dart';
 import 'package:reference/reference.dart';
 
 /// Итог хода для S8: ход и дело — параллельно, затем каталог по документам
@@ -27,8 +26,9 @@ import 'package:reference/reference.dart';
 /// - Банк вопросов — названия спецблоков (D74): меток, перехода, списка
 ///   «Что ещё можно сделать» и чек-листов шагов. Не загрузился — план без
 ///   них, а не ошибка: блоки — дополнение к плану.
-/// - Срок иска `from: last_reply` (D83) — от даты ответа на q22_3 в сырых
-///   фактах дела (`PlanLastReply`): `Facts` ядра ветку `blocks` не держит.
+/// - Сроки от дат из ответов спецблоков (`from: last_reply` — D83;
+///   `arrest_imposed`, `appraisal_done`, `ruling_received` — D89) — из сырых
+///   фактов дела (`CaseDeadlineAnchors`): `Facts` ядра ветку `blocks` не держит.
 /// - `no_action` без шагов — [PlanNoAction] «Действий не требуется» (D74),
 ///   и у хода, и у прежней версии. `no_action` с шагами нарушает контракт —
 ///   рисуется обычным планом, чтобы шаги не потерялись.
@@ -96,7 +96,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
                 ? caseEntity.updatedAt
                 : null,
             bank: bank,
-            lastReplyAt: PlanLastReply.dateOf(caseEntity.rawFacts),
+            anchors: CaseDeadlineAnchors.of(caseEntity.rawFacts),
           ),
         );
       case StopTurnResult(:final reason):

@@ -43,7 +43,7 @@ void main() {
         catalog: PlanFixture.adminClaimCatalog,
         facts: const Facts(),
         today: today,
-        lastReplyAt: lastReplyAt,
+        anchors: DeadlineAnchors(lastReply: lastReplyAt),
         archive: archive,
         archivedAt: archivedAt,
       ),

@@ -361,14 +361,14 @@ class PlanHarness {
     QuestionBank? bank,
     SubmissionsEntry? submissionsEntry,
     Catalog? catalog,
-    DateTime? lastReplyAt,
+    DeadlineAnchors anchors = const DeadlineAnchors(),
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
       caseTitle: PlanFixture.caseTitle,
       facts: facts ?? PlanFixture.caseEntity().facts,
       catalog: catalog ?? PlanFixture.catalog,
-      lastReplyAt: lastReplyAt,
+      anchors: anchors,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
       today: today ?? PlanFixture.today,
       archivedAt: archivedAt,

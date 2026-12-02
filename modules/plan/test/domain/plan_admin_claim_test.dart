@@ -1,12 +1,10 @@
 import 'package:alimony_core/alimony_core.dart';
-import 'package:case_data/case_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plan/domain/entities/download_bundle.dart';
 import 'package:plan/domain/entities/plan_block_section.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/plan_grouping.dart';
 import 'package:plan/domain/plan_guides.dart';
-import 'package:plan/domain/plan_last_reply.dart';
 import 'package:reference/reference.dart';
 
 import '../support/plan_fixture.dart';
@@ -33,7 +31,7 @@ void main() {
     resolver: resolver,
     today: today,
     bank: bank ?? PlanFixture.adminClaimBank,
-    lastReplyAt: lastReplyAt,
+    anchors: DeadlineAnchors(lastReply: lastReplyAt),
     archive: archive,
     archivedAt: archivedAt,
   );
@@ -167,7 +165,7 @@ void main() {
         catalog: PlanFixture.catalog,
         resolver: resolver,
         today: today,
-        lastReplyAt: DateTime(2026, 10, 23),
+        anchors: DeadlineAnchors(lastReply: DateTime(2026, 10, 23)),
       ).mainSteps.single;
 
       expect(step.deadlineBadge, PlanDeadlineBadge.none);
@@ -312,45 +310,6 @@ void main() {
       final data = build(plan: PlanFixture.withAdminClaim(blockWarnings: []));
 
       expect(data.sections.single.warnings, isEmpty);
-    });
-  });
-
-  group('PlanLastReply.dateOf', () {
-    RawFacts factsWith(Object? lastReply) => RawFacts({
-      'blocks': {
-        'admin_claim': {'last_reply': lastReply},
-      },
-    });
-
-    test('«Ответ получен» с датой — дата, день без времени', () {
-      expect(
-        PlanLastReply.dateOf(
-          factsWith({'status': 'yes', 'date': '2026-11-06'}),
-        ),
-        DateTime(2026, 11, 6),
-      );
-    });
-
-    test('«бездействие», «не знаю», без даты, кривая дата — null', () {
-      for (final answer in <Object?>[
-        {'status': 'no', 'date': null},
-        {'status': 'unknown', 'date': null},
-        {'status': 'yes', 'date': null},
-        {'status': 'yes', 'date': 'вчера'},
-        {'status': 'yes', 'date': 20261106},
-        null,
-        'yes',
-      ]) {
-        expect(
-          PlanLastReply.dateOf(factsWith(answer)),
-          isNull,
-          reason: '$answer',
-        );
-      }
-    });
-
-    test('ветки нет — null', () {
-      expect(PlanLastReply.dateOf(RawFacts.empty), isNull);
     });
   });
 }
