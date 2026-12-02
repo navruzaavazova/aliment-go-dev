@@ -1,5 +1,6 @@
 import 'package:alimony_core/calendar/production_calendar_year.dart';
 import 'package:alimony_core/calendar/ru_production_calendar_2026.dart';
+import 'package:alimony_core/calendar/ru_production_calendar_2027.dart';
 
 /// Рабочие дни по производственному календарю РФ (architecture §6).
 ///
@@ -10,9 +11,12 @@ class WorkingDayCalendar {
   WorkingDayCalendar(Iterable<ProductionCalendarYear> years)
     : _years = {for (final year in years) year.year: year};
 
-  /// Календарь РФ на все годы, что есть в ядре.
-  factory WorkingDayCalendar.ru() =>
-      WorkingDayCalendar(const [ruProductionCalendar2026]);
+  /// Календарь РФ на все годы, что есть в ядре: копия
+  /// `contract/calendar/ru/*.json`, новый год — сюда же (AG-0055).
+  factory WorkingDayCalendar.ru() => WorkingDayCalendar(const [
+    ruProductionCalendar2026,
+    ruProductionCalendar2027,
+  ]);
 
   final Map<int, ProductionCalendarYear> _years;
 

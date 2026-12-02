@@ -84,9 +84,12 @@ void main() {
     ],
   );
 
+  // Срок от получения листа считается только при `writ_sent: true`
+  // (DeadlineResolver, ревью AG-0055) — дата листа здесь лишь опора сроков.
   Facts facts({List<Submission> submissions = const []}) => Facts(
     enforcement: Enforcement(
       status: EnforcementStatus.active,
+      writSent: true,
       writReceivedAt: writReceivedAt,
     ),
     submissions: submissions,

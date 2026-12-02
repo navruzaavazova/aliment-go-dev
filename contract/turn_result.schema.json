@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelTurnResult",
+  "description": "Итог хода в форме ответа модели — ровно один из трёх вариантов (architecture §7.5). Схема `response_format` и `TurnValidator`; итог хода в HTTP API — `TurnResult` в docs/api/openapi.yaml, у `ready` там `Plan` (D88).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/NeedInfoResult"
+    },
+    {
+      "$ref": "#/$defs/ModelReadyResult"
+    },
+    {
+      "$ref": "#/$defs/StopResult"
+    }
+  ],
+  "discriminator": {
+    "propertyName": "status",
+    "mapping": {
+      "need_info": "#/$defs/NeedInfoResult",
+      "ready": "#/$defs/ModelReadyResult",
+      "stop": "#/$defs/StopResult"
+    }
+  },
+  "$defs": {
+    "Gist": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80,
+      "x-pii": true,
+      "description": "Суть хода без имён, ≤ 80 символов — строка ленты и S10 (AG-0033, D72). Свободный текст модели (запрет 3): в .docx не попадает. Проверку на ПДн делает бэкенд; не прошла — `null`, повторно модель не зовём. По правилу имён нет, но гарантии нет (⏳ Q22) — в модель и prod-логи не уходит.\n"
+    },
+    "NeedInfoResult": {
+      "type": "object",
+      "required": [
+        "status",
+        "round",
+        "questions",
+        "reason",
+        "gist"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "need_info"
+        },
+        "gist": {
+          "$ref": "#/$defs/Gist"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "description": "Id вопросов банка; текст и варианты — `/question-bank`. Без `block_id` — не больше четырёх (D8), с `block_id` — только вопросы этого блока, не больше шести (AG-0036).\n",
+          "items": {
+            "$ref": "question.schema.json#/$defs/QuestionId"
+          }
+        },
+        "reason": {
+          "type": "string"
+        },
+        "block_id": {
+          "description": "Вопросы спецблока — S7 в шапке пишет «{Блок} · вопросы» вместо «Уточнение N из 3»; ответ на них — ход с `block_id` (AG-0036, D74). Нет ключа или `null` — обычный раунд. Модель ставит его сама, когда включает блок по правилам, или повторяет `block_id` хода блока; из банка — проверяет валидатор (architecture §7.7).\n",
+          "oneOf": [
+            {
+              "$ref": "question.schema.json#/$defs/BlockId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ModelReadyResult": {
+      "$comment": "Модельная форма: `plan` — содержимое плана (`PlanContent`), полей бэкенда модель не возвращает. В HTTP API итог хода — `TurnResult` из docs/api/openapi.yaml: у `ready` там `Plan` — сохранённая версия с `id`, `version`, `stale` (D14, architecture §7.5).",
+      "type": "object",
+      "required": [
+        "status",
+        "plan",
+        "gist"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "ready"
+        },
+        "gist": {
+          "$ref": "#/$defs/Gist"
+        },
+        "plan": {
+          "$ref": "plan.schema.json"
+        }
+      }
+    },
+    "StopResult": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason_code",
+        "message",
+        "gist"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "stop"
+        },
+        "gist": {
+          "$ref": "#/$defs/Gist"
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "abroad",
+            "out_of_scope",
+            "appeal_cassation"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

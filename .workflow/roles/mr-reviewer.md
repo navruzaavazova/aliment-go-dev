@@ -39,7 +39,7 @@ Melos, clean architecture: data / domain / presentation, BLoC, get_it, auto_rout
   (`docs/testing.md`: unit + golden-снимки, обязательные тесты ядра). `melos run analyze`
   и `melos run test` на ветке прогнать самому; golden-снимки в диффе — убедиться, что
   изменение осознанное. Правка промпта, валидатора или контракта хода — спросить автора
-  про прогон харнесса.
+  про прогон харнесса бэкенда.
 - Сверять с docs: `docs/code_rules/*` (слои, DI-контейнер только в `_screen.dart`
   и `lib/app_bootstrap.dart`, навигация, кодстайл), `docs/decisions.md`, принципы продукта
   из `_project.md`. Код разошёлся с docs — замечание; docs — источник истины. Автор

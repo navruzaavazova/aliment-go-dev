@@ -1,13 +1,15 @@
 /// Доменное ядро Alimentgo: модели фактов дела и правила, не зависящие
 /// от платформы.
 ///
-/// Чистый Dart, без Flutter и плагинов — намеренно (D16, D46): в основном
-/// проекте ядро переезжает на бэкенд или служит эталоном порта. Сюда же придут
-/// `Pseudonymizer`, `TurnValidator` и `PromptBuilder`.
+/// Чистый Dart, без Flutter и плагинов — намеренно (D16, D46): ядро клиента —
+/// модели контракта и расчёты для экранов (D87). Сроки считает и бэкенд — по тому
+/// же календарю `contract/calendar/` и эталонным векторам `contract/vectors/`
+/// (D88). `Pseudonymizer`, `TurnValidator` и `PromptBuilder` — на бэкенде.
 library;
 
 export 'calendar/production_calendar_year.dart';
 export 'calendar/ru_production_calendar_2026.dart';
+export 'calendar/ru_production_calendar_2027.dart';
 export 'domain/child_age.dart';
 export 'domain/deadline_resolver.dart';
 export 'domain/fssp_region_site.dart';

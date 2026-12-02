@@ -80,9 +80,9 @@ void main() {
     test('срок вне календаря — null', () {
       expect(
         WritInitiationDeadline.of(
-          _facts(receivedAt: DateTime(2026, 12, 28)),
+          _facts(receivedAt: DateTime(2027, 12, 27)),
           calendar,
-          today: DateTime(2026, 12, 29),
+          today: DateTime(2027, 12, 28),
         ),
         isNull,
       );

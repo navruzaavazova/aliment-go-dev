@@ -143,7 +143,7 @@ void main() {
 
     test('дата вне календаря — null', () {
       final facts = Facts(
-        submissions: [_submission(deliveredAt: DateTime(2026, 12, 20))],
+        submissions: [_submission(deliveredAt: DateTime(2027, 12, 20))],
       );
 
       expect(resolver.resolve(_workingDays, facts), isNull);
@@ -206,6 +206,22 @@ void main() {
         expect(resolver.resolve(writReceived, const Facts()), isNull);
       });
 
+      test('лист не направлен — null, даже если дата в деле осталась', () {
+        // Правка готового дела скрытое не стирает (D84): после «Да» → «Нет»
+        // дата остаётся на сервере; срок возбуждения её тоже не берёт.
+        for (final writSent in [false, null]) {
+          final facts = Facts(
+            enforcement: Enforcement(
+              status: EnforcementStatus.notOpened,
+              writSent: writSent,
+              writReceivedAt: DateTime(2026, 10, 2),
+            ),
+          );
+
+          expect(resolver.resolve(writReceived, facts), isNull);
+        }
+      });
+
       test('submission_template_id и подачи на расчёт не влияют', () {
         const withTemplate = Deadline(
           kind: DeadlineKind.workingDays,
@@ -226,7 +242,7 @@ void main() {
 
       test('вне календаря — null', () {
         expect(
-          resolver.resolve(writReceived, writFacts(DateTime(2026, 12, 28))),
+          resolver.resolve(writReceived, writFacts(DateTime(2027, 12, 27))),
           isNull,
         );
       });
@@ -375,7 +391,7 @@ void main() {
 
       test('вне календаря — null', () {
         expect(
-          resolver.dueAfterDelivery(_workingDays, DateTime(2026, 12, 20)),
+          resolver.dueAfterDelivery(_workingDays, DateTime(2027, 12, 20)),
           isNull,
         );
       });

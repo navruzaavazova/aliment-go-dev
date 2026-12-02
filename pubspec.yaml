@@ -32,6 +32,7 @@ workspace:
   - modules/navigation
   - modules/app_update
   - modules/profile
+  - tool/contract_test
 
 dependencies:
   flutter:
@@ -105,7 +106,7 @@ melos:
       run: fvm dart analyze --fatal-infos .
       description: analyzer + flutter_lints + плагин dart_code_linter (правила).
     analyze:dcl:
-      run: fvm dart run dart_code_linter:metrics analyze lib test packages modules --fatal-warnings --fatal-style --fatal-performance --no-congratulate
+      run: fvm dart run dart_code_linter:metrics analyze lib test packages modules tool/contract_test --fatal-warnings --fatal-style --fatal-performance --no-congratulate
       description: dart_code_linter CLI — метрики и правила.
     analyze:bloc:
       run: fvm dart run bloc_tools:bloc lint .

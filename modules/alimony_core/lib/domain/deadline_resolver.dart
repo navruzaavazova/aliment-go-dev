@@ -14,8 +14,11 @@ import 'package:alimony_core/models/submission.dart';
 ///   по `submitted_at` ([PlanSubmissions.latest]);
 /// - `from: delivery` — от `delivered_at`; `from: refusal` — от `response_at`,
 ///   если ответ — отказ;
-/// - `from: writ_received` — от `enforcement.writ_received_at`, подача
-///   не нужна: срок возбуждения производства (AG-0034, D73);
+/// - `from: writ_received` — от `enforcement.writ_received_at` при
+///   `writ_sent: true`, подача не нужна: срок возбуждения производства
+///   (AG-0034, D73). Лист не направлен — срока нет, даже если дата
+///   в деле осталась: правка готового дела скрытое не стирает (D84),
+///   и так же считает `WritInitiationDeadline` (ревью AG-0055);
 /// - `from: last_reply` — от даты последнего ответа пристава `lastReplyAt`
 ///   (q22_3, срок административного иска, AG-0047, D83): ветку
 ///   `facts.blocks` ядро не разбирает, дату достаёт вызывающий из сырых
@@ -32,7 +35,10 @@ class DeadlineResolver {
 
   DateTime? resolve(Deadline deadline, Facts facts, {DateTime? lastReplyAt}) {
     final start = switch (deadline.from) {
-      DeadlineFrom.writReceived => facts.enforcement?.writReceivedAt,
+      DeadlineFrom.writReceived =>
+        facts.enforcement?.writSent == true
+            ? facts.enforcement?.writReceivedAt
+            : null,
       DeadlineFrom.lastReply => lastReplyAt,
       _ => _submissionStart(deadline, facts),
     };

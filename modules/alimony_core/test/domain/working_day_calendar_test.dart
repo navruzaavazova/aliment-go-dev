@@ -33,8 +33,8 @@ void main() {
     });
 
     test('год вне календаря — null', () {
-      expect(calendar.covers(2027), isFalse);
-      expect(calendar.isWorkingDay(DateTime(2027, 1, 11)), isNull);
+      expect(calendar.covers(2028), isFalse);
+      expect(calendar.isWorkingDay(DateTime(2028, 1, 11)), isNull);
     });
   });
 
@@ -53,8 +53,11 @@ void main() {
     });
 
     test('праздники пропускаются', () {
-      // Ср 30.12 → чт 31.12 выходной (перенос) → 2027 — вне календаря.
-      expect(calendar.addWorkingDays(DateTime(2026, 12, 30), 1), isNull);
+      // Ср 30.12 → чт 31.12 выходной (перенос) → 1–10.01.2027 каникулы.
+      expect(
+        calendar.addWorkingDays(DateTime(2026, 12, 30), 1),
+        DateTime(2027, 1, 11),
+      );
       // Пт 06.03 → пн 09.03 выходной → вт 10.03.
       expect(
         calendar.addWorkingDays(DateTime(2026, 3, 6), 1),
@@ -75,8 +78,9 @@ void main() {
     });
 
     test('путь за границу покрытых лет — null', () {
-      expect(calendar.addWorkingDays(DateTime(2026, 12, 20), 16), isNull);
-      expect(calendar.addWorkingDays(DateTime(2027, 2), 1), isNull);
+      // Чт 30.12.2027 → пт 31.12 выходной (перенос) → 2028 — вне календаря.
+      expect(calendar.addWorkingDays(DateTime(2027, 12, 30), 1), isNull);
+      expect(calendar.addWorkingDays(DateTime(2028, 2), 1), isNull);
     });
 
     test('days < 1 — null', () {

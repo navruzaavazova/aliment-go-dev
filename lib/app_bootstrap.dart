@@ -26,7 +26,8 @@ import 'package:ui_kit/ui_kit.dart';
 /// Вместе с `_screen.dart` — единственные места, где обращаются к DI-контейнеру
 /// (см. `docs/code_rules/di.md`).
 ///
-/// Режим — `FLAVOR`, а не `APP_MODE`, до решения ⏳ Q18.
+/// Сборка — по флейвору `FLAVOR=dev|prod`: отдельного режима с прямым вызовом
+/// модели нет, модель вызывает только бэкенд (D4, D17, Q18 закрыт в AG-0055).
 abstract final class AppBootstrap {
   /// Флейвор сборки: `--dart-define=FLAVOR=dev|prod`. Отдельных entry point'ов
   /// пока нет, QA получают release-сборку с `FLAVOR=dev`.

@@ -1,0 +1,788 @@
+{
+  "description": "Эталонные векторы сроков (AG-0055, D87): их проходят dart test в modules/alimony_core и тесты бэкенда. Правило — architecture §6 (D54, ⏳ Q41): дата отсчёта — день 0; путь за покрытые календарём годы — null. Ожидания посчитаны независимо от кода ядра.",
+  "vectors": [
+    {
+      "id": "wd_after_weekend",
+      "kind": "working_days",
+      "note": "Пт → первый рабочий — пн",
+      "input": {
+        "from": "2026-09-18",
+        "days": 1
+      },
+      "expected": "2026-09-21"
+    },
+    {
+      "id": "wd_plain_weeks",
+      "kind": "working_days",
+      "note": "16 рабочих без праздников",
+      "input": {
+        "from": "2026-09-03",
+        "days": 16
+      },
+      "expected": "2026-09-25"
+    },
+    {
+      "id": "wd_start_outside_years",
+      "kind": "working_days",
+      "note": "Старт в непокрытом году не мешает; 1–9.01.2026 нерабочие",
+      "input": {
+        "from": "2025-12-31",
+        "days": 1
+      },
+      "expected": "2026-01-12"
+    },
+    {
+      "id": "wd_2026_march_transfer",
+      "kind": "working_days",
+      "note": "8 Марта в вс — пн 09.03 нерабочий",
+      "input": {
+        "from": "2026-03-06",
+        "days": 1
+      },
+      "expected": "2026-03-10"
+    },
+    {
+      "id": "wd_2026_november_holiday",
+      "kind": "working_days",
+      "note": "04.11 — праздник в ср",
+      "input": {
+        "from": "2026-11-03",
+        "days": 1
+      },
+      "expected": "2026-11-05"
+    },
+    {
+      "id": "wd_into_2027",
+      "kind": "working_days",
+      "note": "31.12.2026 перенос, 1–10.01.2027 каникулы и выходные",
+      "input": {
+        "from": "2026-12-30",
+        "days": 1
+      },
+      "expected": "2027-01-11"
+    },
+    {
+      "id": "wd_13_across_new_year",
+      "kind": "working_days",
+      "note": "13 рабочих через новогодние каникулы",
+      "input": {
+        "from": "2026-12-21",
+        "days": 13
+      },
+      "expected": "2027-01-18"
+    },
+    {
+      "id": "wd_2027_working_saturday",
+      "kind": "working_days",
+      "note": "Сб 20.02.2027 — рабочая (перенос на пн 22.02)",
+      "input": {
+        "from": "2027-02-19",
+        "days": 1
+      },
+      "expected": "2027-02-20"
+    },
+    {
+      "id": "wd_2027_february_holidays",
+      "kind": "working_days",
+      "note": "После рабочей субботы: 21.02 вс, 22.02 перенос, 23.02 праздник",
+      "input": {
+        "from": "2027-02-20",
+        "days": 1
+      },
+      "expected": "2027-02-24"
+    },
+    {
+      "id": "wd_2027_may",
+      "kind": "working_days",
+      "note": "1 Мая в сб — пн 03.05 нерабочий",
+      "input": {
+        "from": "2027-04-30",
+        "days": 1
+      },
+      "expected": "2027-05-04"
+    },
+    {
+      "id": "wd_2027_june",
+      "kind": "working_days",
+      "note": "12 Июня в сб — пн 14.06 нерабочий",
+      "input": {
+        "from": "2027-06-11",
+        "days": 1
+      },
+      "expected": "2027-06-15"
+    },
+    {
+      "id": "wd_2027_november",
+      "kind": "working_days",
+      "note": "04.11 праздник, 05.11 перенос с 02.01",
+      "input": {
+        "from": "2027-11-03",
+        "days": 1
+      },
+      "expected": "2027-11-08"
+    },
+    {
+      "id": "wd_out_of_years",
+      "kind": "working_days",
+      "note": "31.12.2027 перенос, дальше 2028 — вне календаря",
+      "input": {
+        "from": "2027-12-30",
+        "days": 1
+      },
+      "expected": null
+    },
+    {
+      "id": "wd_start_after_years",
+      "kind": "working_days",
+      "note": "Год старта и пути не покрыт",
+      "input": {
+        "from": "2028-02-01",
+        "days": 1
+      },
+      "expected": null
+    },
+    {
+      "id": "wd_zero_days",
+      "kind": "working_days",
+      "note": "days < 1",
+      "input": {
+        "from": "2026-09-18",
+        "days": 0
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_delivery_13",
+      "kind": "deadline",
+      "note": "13 рабочих от вручения (D86)",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-11-02",
+              "channel": "in_person",
+              "delivered_at": "2026-11-02",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": "2026-11-20"
+    },
+    {
+      "id": "dl_delivery_13_new_year",
+      "kind": "deadline",
+      "note": "13 рабочих от вручения через новогодние каникулы",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-12-21",
+              "channel": "in_person",
+              "delivered_at": "2026-12-21",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": "2027-01-18"
+    },
+    {
+      "id": "dl_delivery_in_transit",
+      "kind": "deadline",
+      "note": "Почтой, не вручено — срока нет",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-11-02",
+              "channel": "post",
+              "delivered_at": null,
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_latest_submission",
+      "kind": "deadline",
+      "note": "Несколько подач — самая свежая по submitted_at, хотя в списке она не первая",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-09-01",
+              "channel": "in_person",
+              "delivered_at": "2026-09-03",
+              "response": "none",
+              "response_at": null
+            },
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-10-01",
+              "channel": "in_person",
+              "delivered_at": "2026-10-05",
+              "response": "none",
+              "response_at": null
+            },
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-08-03",
+              "channel": "in_person",
+              "delivered_at": "2026-08-03",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": "2026-10-22"
+    },
+    {
+      "id": "dl_latest_tie",
+      "kind": "deadline",
+      "note": "Равные submitted_at — последняя в списке facts.submissions",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-10-01",
+              "channel": "in_person",
+              "delivered_at": "2026-10-01",
+              "response": "none",
+              "response_at": null
+            },
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-10-01",
+              "channel": "in_person",
+              "delivered_at": "2026-10-05",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": "2026-10-22"
+    },
+    {
+      "id": "dl_latest_not_delivered",
+      "kind": "deadline",
+      "note": "Свежая подача почтой не вручена — срока нет, к старой врученной не откатываемся",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-09-01",
+              "channel": "in_person",
+              "delivered_at": "2026-09-03",
+              "response": "none",
+              "response_at": null
+            },
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-10-01",
+              "channel": "post",
+              "delivered_at": null,
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_no_submission",
+      "kind": "deadline",
+      "note": "Подачи с таким template_id нет",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "pet_travel_ban",
+              "submitted_at": "2026-11-02",
+              "channel": "in_person",
+              "delivered_at": "2026-11-02",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_no_template",
+      "kind": "deadline",
+      "note": "Без submission_template_id",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-11-02",
+              "channel": "in_person",
+              "delivered_at": "2026-11-02",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_refusal",
+      "kind": "deadline",
+      "note": "От отказа — от response_at",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 10,
+          "from": "refusal",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-09-01",
+              "channel": "in_person",
+              "delivered_at": "2026-09-01",
+              "response": "refusal",
+              "response_at": "2026-09-18"
+            }
+          ]
+        }
+      },
+      "expected": "2026-10-02"
+    },
+    {
+      "id": "dl_refusal_not_refused",
+      "kind": "deadline",
+      "note": "Ответ не отказ — срока от отказа нет",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 10,
+          "from": "refusal",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-09-01",
+              "channel": "in_person",
+              "delivered_at": "2026-09-01",
+              "response": "formal_reply",
+              "response_at": "2026-09-18"
+            }
+          ]
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_calendar_days_weekend",
+      "kind": "deadline",
+      "note": "10 суток (5.35.1 КоАП, Q75): срок в сб не переносится",
+      "input": {
+        "deadline": {
+          "kind": "calendar_days",
+          "value": 10,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2026-09-16",
+              "channel": "in_person",
+              "delivered_at": "2026-09-16",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": "2026-09-26"
+    },
+    {
+      "id": "dl_calendar_days_after_years",
+      "kind": "deadline",
+      "note": "10 суток календарь не нужен — 2028 тоже",
+      "input": {
+        "deadline": {
+          "kind": "calendar_days",
+          "value": 10,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2027-12-28",
+              "channel": "in_person",
+              "delivered_at": "2027-12-28",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": "2028-01-07"
+    },
+    {
+      "id": "dl_working_days_after_years",
+      "kind": "deadline",
+      "note": "Рабочие дни уходят в 2028 — вне календаря",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 13,
+          "from": "delivery",
+          "submission_template_id": "req_ip_status_info"
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [
+            {
+              "template_id": "req_ip_status_info",
+              "submitted_at": "2027-12-20",
+              "channel": "in_person",
+              "delivered_at": "2027-12-20",
+              "response": "none",
+              "response_at": null
+            }
+          ]
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_writ_received",
+      "kind": "deadline",
+      "note": "6 рабочих от получения листа ОСП, 04.11 — праздник",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 6,
+          "from": "writ_received",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": true,
+            "writ_channel": "in_person",
+            "writ_received_at": "2026-10-30"
+          }
+        }
+      },
+      "expected": "2026-11-10"
+    },
+    {
+      "id": "dl_writ_received_no_date",
+      "kind": "deadline",
+      "note": "Лист направлен, даты получения нет — срока нет",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 6,
+          "from": "writ_received",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": true,
+            "writ_channel": "post",
+            "writ_received_at": null
+          }
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_writ_received_not_sent",
+      "kind": "deadline",
+      "note": "Лист не направлен, дата в деле осталась (правка готового дела, D84) — срока нет",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 6,
+          "from": "writ_received",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": false,
+            "writ_received_at": "2026-10-30"
+          }
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "dl_last_reply",
+      "kind": "deadline",
+      "note": "10 рабочих от последнего ответа (q22_3)",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 10,
+          "from": "last_reply",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "last_reply_at": "2026-11-06"
+      },
+      "expected": "2026-11-20"
+    },
+    {
+      "id": "dl_last_reply_holiday",
+      "kind": "deadline",
+      "note": "10 рабочих от ответа 23.10, 04.11 — праздник",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 10,
+          "from": "last_reply",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        },
+        "last_reply_at": "2026-10-23"
+      },
+      "expected": "2026-11-09"
+    },
+    {
+      "id": "dl_last_reply_missing",
+      "kind": "deadline",
+      "note": "Даты ответа нет (бездействие)",
+      "input": {
+        "deadline": {
+          "kind": "working_days",
+          "value": 10,
+          "from": "last_reply",
+          "submission_template_id": null
+        },
+        "facts": {
+          "schema_version": 1,
+          "submissions": []
+        }
+      },
+      "expected": null
+    },
+    {
+      "id": "wi_due_day",
+      "kind": "writ_initiation",
+      "note": "В день срока ещё не истёк",
+      "input": {
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": true,
+            "writ_channel": "post",
+            "writ_received_at": "2026-10-02"
+          }
+        },
+        "today": "2026-10-12"
+      },
+      "expected": {
+        "due_at": "2026-10-12",
+        "expired": false
+      }
+    },
+    {
+      "id": "wi_after_due",
+      "kind": "writ_initiation",
+      "note": "На следующий день — истёк",
+      "input": {
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": true,
+            "writ_channel": "post",
+            "writ_received_at": "2026-10-02"
+          }
+        },
+        "today": "2026-10-13"
+      },
+      "expected": {
+        "due_at": "2026-10-12",
+        "expired": true
+      }
+    },
+    {
+      "id": "wi_not_sent",
+      "kind": "writ_initiation",
+      "note": "Лист не направляли — срока нет, даже если дата получения есть",
+      "input": {
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": false,
+            "writ_channel": "post",
+            "writ_received_at": "2026-10-02"
+          }
+        },
+        "today": "2026-10-12"
+      },
+      "expected": null
+    },
+    {
+      "id": "wi_no_date",
+      "kind": "writ_initiation",
+      "note": "Лист направлен, даты получения нет — срока нет",
+      "input": {
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": true,
+            "writ_channel": "post",
+            "writ_received_at": null
+          }
+        },
+        "today": "2026-10-12"
+      },
+      "expected": null
+    },
+    {
+      "id": "wi_new_year",
+      "kind": "writ_initiation",
+      "note": "Срок через новогодние каникулы",
+      "input": {
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": true,
+            "writ_channel": "post",
+            "writ_received_at": "2026-12-28"
+          }
+        },
+        "today": "2026-12-29"
+      },
+      "expected": {
+        "due_at": "2027-01-14",
+        "expired": false
+      }
+    },
+    {
+      "id": "wi_out_of_years",
+      "kind": "writ_initiation",
+      "note": "Срок уходит в 2028 — вне календаря",
+      "input": {
+        "facts": {
+          "schema_version": 1,
+          "submissions": [],
+          "enforcement": {
+            "status": "not_opened",
+            "writ_sent": true,
+            "writ_channel": "post",
+            "writ_received_at": "2027-12-27"
+          }
+        },
+        "today": "2027-12-28"
+      },
+      "expected": null
+    }
+  ]
+}

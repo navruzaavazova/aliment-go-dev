@@ -8,8 +8,8 @@ enum DeadlineFrom {
   @JsonValue('refusal')
   refusal,
 
-  /// Получение листа ОСП — `facts.enforcement.writ_received_at`, срок
-  /// возбуждения производства (AG-0034, D73).
+  /// Получение листа ОСП — `facts.enforcement.writ_received_at` при
+  /// `writ_sent: true`, срок возбуждения производства (AG-0034, D73).
   @JsonValue('writ_received')
   writReceived,
 

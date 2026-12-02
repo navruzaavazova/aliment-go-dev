@@ -1,8 +1,11 @@
 import 'package:alimony_core/calendar/production_calendar_year.dart';
 
 /// Производственный календарь РФ на 2026 год — ст. 112 ТК РФ и постановление
-/// Правительства о переносе выходных на 2026 год. Вносится вручную (⏳ Q12),
-/// обновление — PR раз в год (`followups.md` §13). 247 рабочих дней.
+/// Правительства РФ от 24.09.2025 № 1466 «О переносе выходных дней в 2026
+/// году». 247 рабочих дней.
+///
+/// Источник истины — `contract/calendar/ru/2026.json`; здесь копия для ядра,
+/// совпадение держит `calendar_json_sync_test` (AG-0055).
 const ruProductionCalendar2026 = ProductionCalendarYear(
   year: 2026,
   nonWorkingWeekdays: {
