@@ -64,6 +64,12 @@ PlanStep _$PlanStepFromJson(Map<String, dynamic> json) => PlanStep(
     json['switch_status'],
     unknownValue: EnforcementStatus.unknown,
   ),
+  ask:
+      (json['ask'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  notBefore: json['not_before'] == null
+      ? null
+      : Deadline.fromJson(json['not_before'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$PlanStepToJson(PlanStep instance) => <String, dynamic>{
@@ -84,6 +90,8 @@ Map<String, dynamic> _$PlanStepToJson(PlanStep instance) => <String, dynamic>{
   'go_to_block': instance.goToBlock,
   'alternatives': instance.alternatives.map((e) => e.toJson()).toList(),
   'switch_status': _$EnforcementStatusEnumMap[instance.switchStatus],
+  'ask': instance.ask,
+  'not_before': instance.notBefore?.toJson(),
 };
 
 const _$StepKindEnumMap = {

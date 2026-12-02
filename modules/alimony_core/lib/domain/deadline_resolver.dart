@@ -64,7 +64,8 @@ class DeadlineResolver {
       deadline.value < 1
           ? null
           : _calendar.addCalendarDays(start, deadline.value),
-    DeadlineKind.unknown => null,
+    // `months` считает шаг 2 AG-0054 (`addMonths`).
+    DeadlineKind.months || DeadlineKind.unknown => null,
   };
 
   static DateTime? _submissionStart(Deadline deadline, Facts facts) {
@@ -86,6 +87,9 @@ class DeadlineResolver {
               : null,
         DeadlineFrom.writReceived ||
         DeadlineFrom.lastReply ||
+        DeadlineFrom.arrestImposed ||
+        DeadlineFrom.appraisalDone ||
+        DeadlineFrom.rulingReceived ||
         DeadlineFrom.unknown => null,
       };
 }

@@ -1175,7 +1175,9 @@ class _Step extends StatelessWidget {
       DeadlineKind.calendarDays => locale.planDeadlineCalendarDays(
         deadline.value,
       ),
-      DeadlineKind.unknown => null,
+      // Подпись месяцев — по 01b (AG-0054, часть 2); до неё относительного
+      // срока у `months` нет, как у незнакомого вида.
+      DeadlineKind.months || DeadlineKind.unknown => null,
     };
     if (amount == null) return null;
 
@@ -1183,7 +1185,11 @@ class _Step extends StatelessWidget {
       DeadlineFrom.delivery => locale.planDeadlineFromDelivery(amount),
       DeadlineFrom.refusal => locale.planDeadlineFromRefusal(amount),
       DeadlineFrom.writReceived => locale.planDeadlineFromWritReceived(amount),
-      DeadlineFrom.lastReply || DeadlineFrom.unknown => amount,
+      DeadlineFrom.lastReply ||
+      DeadlineFrom.arrestImposed ||
+      DeadlineFrom.appraisalDone ||
+      DeadlineFrom.rulingReceived ||
+      DeadlineFrom.unknown => amount,
     };
   }
 }

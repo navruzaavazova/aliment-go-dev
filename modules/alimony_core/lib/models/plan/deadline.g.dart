@@ -31,6 +31,7 @@ Map<String, dynamic> _$DeadlineToJson(Deadline instance) => <String, dynamic>{
 const _$DeadlineKindEnumMap = {
   DeadlineKind.workingDays: 'working_days',
   DeadlineKind.calendarDays: 'calendar_days',
+  DeadlineKind.months: 'months',
   DeadlineKind.unknown: 'unknown',
 };
 
@@ -39,5 +40,8 @@ const _$DeadlineFromEnumMap = {
   DeadlineFrom.refusal: 'refusal',
   DeadlineFrom.writReceived: 'writ_received',
   DeadlineFrom.lastReply: 'last_reply',
+  DeadlineFrom.arrestImposed: 'arrest_imposed',
+  DeadlineFrom.appraisalDone: 'appraisal_done',
+  DeadlineFrom.rulingReceived: 'ruling_received',
   DeadlineFrom.unknown: 'unknown',
 };

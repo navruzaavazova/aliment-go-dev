@@ -4,4 +4,4 @@
 ///
 /// Источник — `contract/VERSION` (AG-0055, D88); здесь копия, совпадение
 /// держит `tool/contract_test/test/version_test.dart`.
-const String appContractVersion = '0.1';
+const String appContractVersion = '0.2';

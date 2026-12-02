@@ -44,7 +44,7 @@
       }
     },
     "DeadlineVector": {
-      "description": "Дата срока шага плана по фактам дела (DeadlineResolver.resolve); last_reply_at — дата последнего ответа пристава для from: last_reply.",
+      "description": "Дата срока шага плана по фактам дела (DeadlineResolver.resolve). Даты из facts.blocks ядро не разбирает — их передаёт вызывающий (DeadlineAnchors): last_reply_at — для from: last_reply, arrest_imposed_at — arrest_imposed, appraisal_done_at — appraisal_done, ruling_received_at — ruling_received (AG-0054, D89).",
       "type": "object",
       "required": ["id", "kind", "note", "input", "expected"],
       "additionalProperties": false,
@@ -59,7 +59,10 @@
           "properties": {
             "deadline": { "$ref": "../plan.schema.json#/$defs/Deadline" },
             "facts": { "$ref": "../facts.schema.json" },
-            "last_reply_at": { "$ref": "#/$defs/Date" }
+            "last_reply_at": { "$ref": "#/$defs/Date" },
+            "arrest_imposed_at": { "$ref": "#/$defs/Date" },
+            "appraisal_done_at": { "$ref": "#/$defs/Date" },
+            "ruling_received_at": { "$ref": "#/$defs/Date" }
           }
         },
         "expected": { "oneOf": [{ "$ref": "#/$defs/Date" }, { "type": "null" }] }
