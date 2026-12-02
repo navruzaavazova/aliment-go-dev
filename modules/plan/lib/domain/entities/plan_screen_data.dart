@@ -167,6 +167,7 @@ class PlanStepItem extends Equatable {
     this.instruction,
     this.howTo,
     this.guideId,
+    this.ask,
   }) : planNumber = planNumber ?? number;
 
   /// Номер на экране: у основных шагов — по порядку среди основных,
@@ -266,6 +267,11 @@ class PlanStepItem extends Equatable {
   /// Выбор пути «или»; пусто — выбора нет.
   final List<PlanAlternativeItem> alternatives;
 
+  /// Кнопка шага-отметки (`PlanStep.ask`, D89) — S7 блока с вопросами
+  /// «по кнопке»; `null` — кнопки нет: шаг не отметка, блока нет в банке
+  /// или прежняя версия плана.
+  final PlanStepAsk? ask;
+
   bool get showsBadge => deadlineBadge != PlanDeadlineBadge.none;
 
   @override
@@ -295,7 +301,19 @@ class PlanStepItem extends Equatable {
     instruction,
     howTo,
     guideId,
+    ask,
   ];
+}
+
+/// Шаг-отметка «по кнопке» (D89): блок и вопросы `on_demand` для S7.
+class PlanStepAsk extends Equatable {
+  const PlanStepAsk({required this.blockId, required this.questionIds});
+
+  final String blockId;
+  final List<String> questionIds;
+
+  @override
+  List<Object?> get props => [blockId, questionIds];
 }
 
 /// Пошаговая инструкция клиента для шита (D82): подпись кнопки, шапка,

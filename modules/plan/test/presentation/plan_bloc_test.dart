@@ -836,6 +836,33 @@ void main() {
       },
     );
 
+    test(
+      'кнопка шага-отметки — S7 блока с вопросами по кнопке (D89)',
+      () async {
+        final commands = await commandsAfter(
+          const PlanStepAskTapped(
+            PlanStepAsk(blockId: 'uk_157', questionIds: ['q16_7']),
+          ),
+        );
+        final open = commands.single as PlanOpenBlockCommand;
+
+        expect((open.blockId, open.isRestart), ('uk_157', false));
+        expect(open.ask, ['q16_7']);
+      },
+    );
+
+    test('кнопка шага-отметки в завершённом деле — ничего', () async {
+      expect(
+        await commandsAfter(
+          const PlanStepAskTapped(
+            PlanStepAsk(blockId: 'uk_157', questionIds: ['q16_7']),
+          ),
+          archivedAt: DateTime(2026, 10),
+        ),
+        isEmpty,
+      );
+    });
+
     test('только чтение, неизвестный блок и блок в плане — ничего', () async {
       expect(
         await commandsAfter(

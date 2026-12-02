@@ -1378,7 +1378,8 @@ class _Guide extends StatelessWidget {
 }
 
 /// Подсказка о способе подачи над шагом (SPEC AG-0044 §3): ОСП — прежний
-/// текст (D73), суд — К-3. Вне шага, tone `info`.
+/// текст (D73), «Не возбуждено» — 6 рабочих дней, суд — К-3, блок — текст
+/// клиента из банка (D89). Вне шага, tone `info`.
 class _SubmitHint extends StatelessWidget {
   const _SubmitHint(this.hint);
 
@@ -1388,12 +1389,20 @@ class _SubmitHint extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.locale;
 
-    return switch (hint) {
-      PlanSubmitHint.osp => InfoBanner(
+    return switch (hint.kind) {
+      PlanSubmitHintKind.osp => InfoBanner(
         icon: AlgIcons.localPostOffice,
         text: locale.planSubmitHint,
       ),
-      PlanSubmitHint.court => InfoBanner(
+      PlanSubmitHintKind.ospNotOpened => InfoBanner(
+        icon: AlgIcons.localPostOffice,
+        text: locale.planSubmitHintNotOpened,
+      ),
+      PlanSubmitHintKind.block => InfoBanner(
+        icon: AlgIcons.localPostOffice,
+        text: hint.text ?? locale.planSubmitHint,
+      ),
+      PlanSubmitHintKind.court => InfoBanner(
         icon: AlgIcons.accountBalance,
         text: locale.planSubmitHintCourt,
       ),

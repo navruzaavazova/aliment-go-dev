@@ -114,6 +114,19 @@ abstract final class PlanBlocks {
     QuestionBank? bank,
   ) => _noteIn(code, blockId, bank);
 
+  /// Плашка с кодом, который читает только приложение (`submit_hint`,
+  /// `not_expired_yet`, `overdue_motion`, D89), — только в блоке [blockId]:
+  /// у другого блока свой текст, чужой не подставляется. Нет — `null`.
+  static BlockNote? ownNoteOf(
+    String code,
+    String? blockId,
+    QuestionBank? bank,
+  ) => bank
+      ?.block(blockId)
+      ?.notes
+      .where((note) => note.code == code)
+      .firstOrNull;
+
   static BlockNote? _noteIn(String code, String? blockId, QuestionBank? bank) {
     if (bank == null) return null;
 

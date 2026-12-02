@@ -71,6 +71,8 @@ abstract final class PlanFixture {
     String? howtoId,
     List<String> overdueDocuments = const [],
     EnforcementStatus? switchStatus,
+    List<String> ask = const [],
+    Deadline? notBefore,
   }) => PlanStep(
     n: n,
     kind: kind,
@@ -89,6 +91,8 @@ abstract final class PlanFixture {
     howtoId: howtoId,
     overdueDocuments: overdueDocuments,
     switchStatus: switchStatus,
+    ask: ask,
+    notBefore: notBefore,
   );
 
   /// «Окончено», лист потеряли приставы (мок `closed_lost`): шаг 3 без

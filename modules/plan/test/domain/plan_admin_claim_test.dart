@@ -115,6 +115,41 @@ void main() {
       );
     });
 
+    test('срок прошёл — пояснение к ходатайству последней плашкой (D89)', () {
+      const motion = 'Без ходатайства о восстановлении срока суд вернёт иск.';
+      final bank = QuestionBank(
+        version: 'v5',
+        questions: const [],
+        blocks: [
+          for (final block in PlanFixture.adminClaimBank.blocks)
+            QuestionBlock(
+              id: block.id,
+              title: block.title,
+              hint: block.hint,
+              order: block.order,
+              notes: [
+                ...block.notes,
+                const BlockNote(
+                  code: 'overdue_motion',
+                  tone: BlockNoteTone.neutral,
+                  text: motion,
+                ),
+              ],
+            ),
+        ],
+      );
+      List<String> notesOf(DateTime? lastReplyAt) => [
+        for (final note in claimOf(
+          build(lastReplyAt: lastReplyAt, bank: bank),
+        ).notes)
+          note.text,
+      ];
+
+      expect(notesOf(DateTime(2026, 10, 23)).last, motion);
+      expect(notesOf(DateTime(2026, 11, 6)), isNot(contains(motion)));
+      expect(notesOf(null), isNot(contains(motion)));
+    });
+
     test('бездействие — даты нет: ни «ПОДАТЬ ДО», ни ходатайства', () {
       final claim = claimOf(build());
 

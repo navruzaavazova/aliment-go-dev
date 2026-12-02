@@ -125,6 +125,14 @@ final class PlanGoToBlockTapped extends PlanEvent {
   final PlanBlockLink link;
 }
 
+/// Кнопка шага-отметки (`PlanStep.ask`, D89) — S7 блока с вопросами
+/// «по кнопке».
+final class PlanStepAskTapped extends PlanEvent {
+  const PlanStepAskTapped(this.ask);
+
+  final PlanStepAsk ask;
+}
+
 /// «Сначала подать жалобы» в предупреждении блока (К-10, D83) — прокрутка
 /// к основному шагу [planNumber] с жалобой.
 final class PlanFirstComplaintsTapped extends PlanEvent {

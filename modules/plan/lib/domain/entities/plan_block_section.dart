@@ -104,12 +104,50 @@ class PlanSectionCaption extends Equatable {
   List<Object?> get props => [kind, date];
 }
 
-/// Подсказка о способе подачи над шагом (AG-0044, SPEC §3): по адресату
-/// документа каталога — суд или всё остальное.
-enum PlanSubmitHint {
-  /// ОСП, УФССП, ФССП, прокуратура и прочие — `planSubmitHint`.
+/// Подсказка о способе подачи над шагом (AG-0044, SPEC §3) — по адресату
+/// документа каталога (D89).
+final class PlanSubmitHint extends Equatable {
+  const PlanSubmitHint._(this.kind, [this.text]);
+
+  /// Подсказка блока из банка (`notes`, код `submit_hint`) вместо ОСП.
+  const PlanSubmitHint.block(String text)
+    : this._(PlanSubmitHintKind.block, text);
+
+  /// Линия ФССП — `planSubmitHint` (срок ответа 13).
+  static const PlanSubmitHint osp = PlanSubmitHint._(PlanSubmitHintKind.osp);
+
+  /// «Не возбуждено» — `planSubmitHintNotOpened` (6 рабочих дней).
+  static const PlanSubmitHint ospNotOpened = PlanSubmitHint._(
+    PlanSubmitHintKind.ospNotOpened,
+  );
+
+  /// Суд — К-3.
+  static const PlanSubmitHint court = PlanSubmitHint._(
+    PlanSubmitHintKind.court,
+  );
+
+  final PlanSubmitHintKind kind;
+
+  /// Текст клиента у [PlanSubmitHintKind.block]; у остальных — `null`.
+  final String? text;
+
+  @override
+  List<Object?> get props => [kind, text];
+}
+
+/// Вид подсказки о подаче.
+enum PlanSubmitHintKind {
+  /// ОСП, УФССП, ФССП России и незнакомый адресат — срок ответа 13 рабочих
+  /// дней (D86, ответ клиента 27.11 п. 1).
   osp,
+
+  /// ОСП при «Не возбуждено», кроме жалоб, — возбуждение ИП 6 рабочих дней
+  /// (3 + 3, ответ 27.11 п. 1, чек-лист 3.3).
+  ospNotOpened,
 
   /// Суд — К-3.
   court,
+
+  /// Текст клиента из банка вместо ОСП — 157 УК (ответ 6), «Арест» (ответ 9).
+  block,
 }
