@@ -18,7 +18,7 @@
 — нет.
 
 ### Важные
-- [ ] `modules/turn/lib/domain/usecases/load_question_round_use_case.dart:171-173`, `:187-192` — вход в блок и
+- [x] `modules/turn/lib/domain/usecases/load_question_round_use_case.dart:171-173`, `:187-192` — вход в блок и
   «Пройти заново» не учитывают в `show_if` ответы из `facts` на вопросы `on_demand`.
   - Что не так:
     - `answered` считается только по `all`, а в `all` нет вопросов `on_demand`;
@@ -39,7 +39,7 @@
       `on_demand`;
     - тест «вход в «Арест»» в `bank_v5_ask_test.dart:42` повторяет код use case вместо вызова и эту ошибку не ловит —
       переписать через use case.
-- [ ] `modules/turn/lib/domain/services/block_question_rules.dart:99`, `contract/question.schema.json:65`
+- [x] `modules/turn/lib/domain/services/block_question_rules.dart:99`, `contract/question.schema.json:65`
   (`show_if`), D89 — правило-исключение дырявое само по себе. Решение на ревью: уточнить правило сейчас, пока v0.2
   не смержен и бэкенд его не реализовал.
   - Что не так: при «Арест — Нет» или «Оценка — Нет» вопрос `q12_9` скрыт и уходит `null`. Целевой снова «не отвечен» —
@@ -55,7 +55,7 @@
     - `BlockQuestionRules.visibleQuestions` — нужны сами вопросы `on_demand` блока, а не только их id;
     - список «Для бэкенда» в D89.
   - Тесты: «Арест — Нет» → `q12_3` скрыт; до опросника → виден.
-- [ ] `mockoon/alimentgo_mock.json`, ход `mock-block-admin-claim-inaction` и план `blk-admin-claim-inaction` — нет
+- [x] `mockoon/alimentgo_mock.json`, ход `mock-block-admin-claim-inaction` и план `blk-admin-claim-inaction` — нет
   плашки `inaction_no_limit`. Она есть в банке v5 и в [ФОРМАТ] `rules/v3` (шаг иска при бездействии), но ни один мок
   её не ставит.
   - Сценарий: тестировщик открывает «Спецблок: административный иск — бездействие» и не видит текст клиента из ответа 11
@@ -64,44 +64,45 @@
     плюс строка в `docs/install.md`.
 
 ### Незначительные
-- [ ] `mockoon/alimentgo_mock.json`, `mock-not-opened-expired`, шаг 3 «Направьте жалобы прокурору и уполномоченному».
+- [x] `mockoon/alimentgo_mock.json`, `mock-not-opened-expired`, шаг 3 «Направьте жалобы прокурору и уполномоченному».
   В тексте «Срока контроля по ним нет», а по ответу 27.11 п. 1 и чек-листу 3.4 нужно «до 30 дней». Документы шага —
   `complaint_base_mock_02/03` с адресатом `osp` и без `response_term`.
-- [ ] `modules/plan/lib/domain/plan_grouping.dart:761`, `:408` — коды, которые читает только приложение
+- [x] `modules/plan/lib/domain/plan_grouping.dart:761`, `:408` — коды, которые читает только приложение
   (`submit_hint`, `not_expired_yet`, `overdue_motion`), не отсекаются в `steps[].warnings[]` и
   `blocks[].warnings[]`. `noteOf` и `blockNoteOf` ищут сначала в своём блоке, потом во всём банке.
   - Сценарий: модель (или мок) ставит `submit_hint` в `warnings[]` основного шага — на шаге появляется плашка «Ареста»
     «Подайте почтой 1 классом…»; `not_expired_yet` в шаге «Ареста» дублирует плашку и показывает её и после даты.
   - Валидатор бэкенда такие коды отбросит, но на клиенте нужна страховка: отфильтровать эти три кода в обоих местах.
-- [ ] `modules/plan/lib/domain/plan_grouping.dart:167-168` — вариант «Не возбуждено» (6 рабочих дней) выбирается по
+- [x] `modules/plan/lib/domain/plan_grouping.dart:167-168` — вариант «Не возбуждено» (6 рабочих дней) выбирается по
   текущему статусу дела, а не по плану.
   - Сценарий: смена «Окончено» → «Не возбуждено» с S8 (D84). На экране остаётся устаревший план `closed_with_debt`,
     и над его не-жалобами в ОСП появляется «Заявление с исполнительным листом… 6 рабочих дней». В архиве (D72) —
     наоборот: у прежней версии «Не возбуждено» подсказка на 13.
   - Исправление: условие `plan.algorithm == PlanAlgorithm.notOpened`.
-- [ ] `modules/case_data/lib/domain/case_deadline_anchors.dart:29` и тест `case_deadline_anchors_test.dart:87`. Тест
+- [x] `modules/case_data/lib/domain/case_deadline_anchors.dart:29` и тест `case_deadline_anchors_test.dart:87`. Тест
   называется «арест «Нет» — оценки нет, даже если старая дата осталась», но в фикстуре `appraisal_done: null`, и код
   такой защиты не делает.
   - Сценарий: `{arrest_imposed: {status: no}, appraisal_done: {status: yes, date: …}}` — старые данные или правка
     в обход отметки — даёт якорь оценки и «ПОДАТЬ ДО».
   - Исправление: либо добавить проверку (оценка — только при аресте «Да», как `writ_sent` у `writ_received`), либо
     переименовать тест. Если первое исправление (`null` за скрытые) работает, защита — только от старых данных.
-- [ ] `modules/plan/test/domain/plan_step_ask_test.dart:241` — тест «срок шага, бейдж и ближайший срок не меняет»
+- [x] `modules/plan/test/domain/plan_step_ask_test.dart:241` — тест «срок шага, бейдж и ближайший срок не меняет»
   ничего не доказывает: у шага нет своего `deadline`. Нужен шаг со сроком.
   - Ещё не покрыты:
     - `not_before` при поданных документах и на прежней версии;
     - «Не возбуждено» внутри раздела блока — там должна быть обычная подсказка;
     - `submit_hint` у `arrest_sale`;
     - `ask` с частично незнакомыми id.
-- [ ] `contract/catalog_item.schema.json:34` (`addressee`: «`court` или остальное») и описание `@planSubmitHint` в
+- [x] `contract/catalog_item.schema.json:34` (`addressee`: «`court` или остальное») и описание `@planSubmitHint` в
   `app_ru.arb:2095` («над первым шагом с документами не в суд») устарели после D89. Поправить в рамках v0.2.
-- [ ] `modules/turn/lib/domain/entities/questions_target.dart:47-50` — по документации `ask` не используется вместе
+- [x] `modules/turn/lib/domain/entities/questions_target.dart:47-50` — по документации `ask` не используется вместе
   с `isRestart` и `replyKey`, но ассерт этого не проверяет. Если передать `ask` вместе с `replyKey`, `_block` молча
   вернёт `BlockAllAnswered` и `ask` проигнорирует. Сейчас таких вызовов нет. Хватит ассерта `!(isAsk && …)` через
   обычный конструктор: в `const`-ассерте `.isEmpty` недоступен.
 - [ ] Коммиты `02a7747`…`200f8e7` не собираются: `app_router.gr.dart` уже использует `ListEquality`, а импорт
   `collection` появился только в `6505f91`. Squash при мерже это закрывает, но `git bisect` по ветке на этих
   коммитах сломан. Лечить не нужно — просто знать.
+  *Разработчик: не исправлялось — по ревью не требуется, закроется squash-мержем.*
 
 ## Что проверено и ок
 - **Контракт v0.2 отдельным коммитом.** `VERSION` = `appContractVersion` = `0.2`, D89 записан, `contract_test` 42/42.
