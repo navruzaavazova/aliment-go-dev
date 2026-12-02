@@ -4,6 +4,8 @@
 import 'package:alimony_core/alimony_core.dart';
 import 'package:auth/auth.dart';
 import 'package:auto_route/auto_route.dart';
+// ListEquality в app_router.gr.dart — аргументы роута со списком (`ask`).
+import 'package:collection/collection.dart';
 import 'package:documents/documents.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intake/intake.dart';
