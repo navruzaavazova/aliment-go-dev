@@ -1,7 +1,8 @@
 # Заметки разработки — AG-0054
 
-Часть 1 плана (шаги 1–8): контракт, ядро, материалы, моки, домен S7/S8, доки. Часть 2 — экраны S7/S8/S4.5b — после
-`01b-design.md`, этот файл дополнится. Ветка `feature/AG-0054`, коммиты `17c638e`…`6cef6fb`, не запушено.
+Часть 1 плана (шаги 1–8): контракт, ядро, материалы, моки, домен S7/S8, доки — разделы ниже. Часть 2 — экраны
+S7/S8/S4.5b, кит, «Мои подачи» по `01b-design.md` (шаги 9–18) — раздел «Часть 2» в конце файла. Ветка
+`feature/AG-0054`, коммиты части 1 `17c638e`…`6cef6fb`, не запушено.
 
 ## Что сделано
 - **Шаг 1 — контракт v0.2** (`17c638e`, отдельным коммитом). Что изменилось:
@@ -286,3 +287,148 @@
 - **Моки — живой Mockoon CLI 9.9.0.**
   - `live_check.py` — `BAD: []`.
   - Опрос хода `mock-not-opened-expired`: три стадии `processing` с «Пристав бездействует», затем `ready` с `null`.
+
+---
+
+# Часть 2 — экраны по 01b (шаги 9–18)
+
+Пакет 01b — `.workflow/design/project/tasks/AG-0054/` (`SPEC.md` v1 от 02.12), копия — `docs/design/plan-ask/`.
+Коммиты `6f67761`…`cdc4a07`, не запушено. Контракт не менялся: v0.2 из части 1.
+
+## Что сделано
+- **Шаг 9 — правила вопросов блока в `case_data`** (`6f67761`).
+  - `BlockQuestionRules` и `AnsweredFact` переехали из `turn` в `case_data/lib/domain/block_questions/`:
+    `factValues`, `isAnsweredInFacts`, `answeredInFacts`, `visibleQuestions`, `askSet`. Зависимость
+    `case_data → reference`, цикла нет.
+  - `visibleQuestions` принимает выбор хода значениями (`Map<String, Set<String>>`). В `turn` — адаптер
+    `selectedValues` у `Map<String, AnswerChoice>`: «Не знаю» анкеты — пустое множество.
+  - В `turn` остались черновик S7 (`AnswerChoice`) и выбор из фактов — `BlockChoiceFromFacts.of`.
+  - Тесты правил переехали к коду: `case_data` 247 → 271 (20 тестов правил + 4 на банке v5). В `turn` — тесты
+    `BlockChoiceFromFacts` и адаптера. Ожидания не правились.
+- **Шаг 10 — кит** (`e5c0807`).
+  - `StepMark` (`cards/step_mark.dart`) в трёх видах: только кнопка; панель «Вы отметили» + кнопка; панель без
+    кнопки. Ни ответов, ни `onTap` — не рисуется.
+  - `StepCard.mark` — после `notes`, перед «Перейти к блоку».
+  - `AlgIcons.hourglassTop`, секция галереи `StepMarkSection`.
+  - Тесты: widget на три вида и семантику, порядок слотов `StepCard`, golden `step_mark.png`.
+- **Шаг 11 — домен S8** (`b1b4b80`).
+  - `PlanStepAsk.answers` — `PlanAskAnswer` (вопрос, вариант, подпись даты, дата). Считает `PlanAskAnswers.of`
+    поверх `BlockQuestionRules`: набор отметки, видимые по `show_if` при фактах дела и отвеченные в них, порядок банка.
+  - Вариант — без точки на конце. У варианта с раскрытием `date`, когда даты нет, — без хвоста «— …»
+    (решение 03.12): «Да, получил(а) — укажите дату.» → «Да, получил(а)».
+  - `PlanStepNote`: вид `notExpiredYet` и дата `until`. `PlanGrouping.build` получает `rawFacts` дела.
+- **Шаг 12 — вид S8** (`3132268`).
+  - Слот `mark`: «Отметить» / «Вы отметили» + «Изменить отметку». Нажатие → `PlanStepAskTapped` (часть 1). При
+    `isReadOnly` (D70) — без кнопки, а без ответов слота нет.
+  - Плашка `not_before` — `hourglass_top`, заголовок «Срок по закону — до {дата}».
+  - Относительный срок: «{N} с вручения копии», «с наложения ареста», «с оценки», «с получения определения»,
+    `months` — плюрал вместо `null`.
+  - Пилюля иска: «Срок подачи прошёл ({N} рабочих дней)», N — из `deadline` шага; не рабочие дни — прежний текст.
+- **Шаг 13 — S7** (`31dcf5f`). `QuestionAnswerError.dateInFuture` — «Дата не может быть позже сегодняшней»;
+  `dateInvalid` — только формат, 31.02 и раньше 1900 («Дата — дд.мм.гггг»). Отправка не изменилась.
+- **Шаг 14 — «Мои подачи»** (`5fbaaac`). Трек без `due_at` в состоянии «Ждём» — без полосы и меты, подпись
+  «Срок ответа — {response_term}» из каталога; нет `response_term` — без подписи. Порядок «Активных» и пилюля S3
+  («Ждём ответ», не просрочка) — тестами, код не менялся.
+- **Шаг 15 — мок** (`a197529`). В дело по умолчанию `GET cases/{case_id}` добавлена подача
+  `complaint_prosecutor_mock` (почтой 26.11) с треком `waiting` без `due_at`. Правка и удаление — по шаблону соседних
+  подач; правка без ответа оставляет трек без срока, ответ — `closed`/`fulfilled`. Строка в `docs/install.md`.
+- **Шаг 16 — S4.5b** (`440f806`). «Дата получения ответа (копии)», подсказки S4.5b-edit «с вручения копии».
+- **Шаги 17–18 — ARB и доки** (`cdc4a07`, строки ARB — в коммитах своих шагов).
+  - Пакет 01b — побайтно в `docs/design/plan-ask/` (`SPEC.md`, `screens.html`, `support.js`), строка в
+    `docs/design/README.md`.
+  - `design.md` — `StepMark`, слот `mark`, плашка «Срок по закону»; `design-documentation.md` — S4.5b, S7, S8,
+    «Мои подачи».
+  - D89 — абзац «Экраны (часть 2)»; `architecture.md` §7.4 — где правила вопросов блока на клиенте.
+  - Q72 — наш текст части 2; `followups.md` §35; `CLAUDE.md`.
+
+## Отклонения от плана
+| Пункт плана | Что сделано вместо | Почему |
+|---|---|---|
+| Шаг 12: число дней пилюли — в домен или из шага | Из `step.deadline` во виде | `PlanStepItem.deadline` уже есть — домен не менялся |
+| Шаг 15: пересчитать счётчики дела по умолчанию (S2, S3 `digest`, S10) | Не пересчитывал, записал в `followups.md` §35 | Счётчики статичные с AG-0023 и не сходились и раньше (`digest.submissions` 7 в деле, 3 в списке при 11 подачах); `live_check.py` сверяет только демо-дела спецблоков |
+| Шаг 17: отдельный шаг ARB | Строки — в коммите шага, где они нужны; шаг 17 — Q72 | Каждый коммит собирается и проходит `analyze:l10n` |
+| — | D89, «Для бэкенда»: трек прокуратуры и ведомств — `waiting` без `due_at` (было `sent`) | 01b и план части 2: «Ждём» с «Срок ответа — …», а `sent` — «Направлено, сроки не отслеживаем». v0.2 ещё не смержен |
+
+## Ключевые решения
+- **В `case_data` — только правила «банк + факты».** `AnswerChoice` — черновик S7 (json в `SecureStorage`); тащить
+  его в доменный модуль ради одного поля `values` незачем. Правила в `reference` — справочник знал бы о деле
+  (`RawFacts`).
+- **Ответы на S8 — та же видимость, что у S7 при «Изменить отметку».** Выбор «хода» — ответы набора из фактов,
+  вопросы блока вне набора — `answeredInFacts`, целевые `on_demand` — исключение D89. Устаревший ответ, скрытый по
+  `show_if` (например «Передано на торги» при «Арест — Нет»), строкой не показывается.
+- **Обрезка подписи варианта — в домене** (`PlanAskAnswers`). Это формат текста клиента (точка, подсказка после
+  « — »), не локализация. Дата остаётся `DateTime`, формат «ДД.ММ.ГГГГ» — в виде.
+- **`dateInFuture` своим ключом ARB** (`questionsAnswerDateInFuture`) с тем же текстом, что `intakeErrorDateInFuture`:
+  ключи — по экрану.
+- **Подача прокуратуры в моке — в деле по умолчанию**, а не отдельным демо-делом: «Мои подачи» AG-0023 смотрят
+  его; правка и удаление шаблонизированы так же, как у соседей.
+
+## Затронутые файлы
+- `modules/case_data`: `pubspec.yaml`, `lib/case_data.dart`, `lib/domain/block_questions/{block_question_rules,
+  answered_fact}.dart`; `test/domain/block_questions/block_question_rules_test.dart`, `test/support/block_fixture.dart`.
+- `modules/turn`: `domain/services/block_choice_from_facts.dart` (новый; `block_question_rules.dart` и
+  `answered_fact.dart` удалены), `answer_choice.dart` (`selectedValues`), `answer_choice_validator.dart`,
+  `load_question_round_use_case.dart`, `question_round_outcome.dart`, `questions_bloc.dart`, `questions_state.dart`,
+  `questions_view.dart`; тесты: `block_choice_from_facts_test.dart` (новый), `answer_choice_validator_test.dart`,
+  `load_question_round_use_case_test.dart`, `questions_bloc_test.dart`, `block_questions_view_test.dart` + golden
+  `questions_block_ask_date_in_future.png`; `bank_v5_ask_test.dart` и `block_question_rules_test.dart` уехали в
+  `case_data`.
+- `modules/ui_kit`: `cards/step_mark.dart` (новый), `cards/step_card.dart`, `theme/alg_icons.dart`, `ui_kit.dart`,
+  `gallery/sections/step_mark_section.dart` (новый), `gallery/ui_kit_gallery_screen.dart`; тесты
+  `patterns/step_mark_test.dart`, `patterns/step_mark_golden_test.dart` + `goldens/step_mark.png`, `step_help_test.dart`.
+- `modules/plan`: `domain/plan_ask_answers.dart` (новый), `entities/plan_screen_data.dart`, `plan_grouping.dart`,
+  `usecases/load_plan_use_case.dart`, `presentation/plan_view.dart`; тесты `plan_ask_answers_test.dart`,
+  `plan_step_ask_test.dart`, `plan_step_mark_view_test.dart` (новый) + golden `plan_step_mark.png`,
+  `plan_admin_claim_view_test.dart` + golden `plan_admin_claim.png` (текст пилюли), `support/plan_harness.dart`.
+- `modules/submissions`: `presentation/submission_card_mapper.dart`; тесты маппера, билдера, вида + golden
+  `s7_no_term.png`, `support/submissions_fixture.dart` (подача `prosecutor` — не в `all`, каталог +1 позиция).
+- `modules/cases`: тест `case_state_resolver_test.dart`.
+- `modules/intake`: `submission_form/submission_due_caption.dart` (комментарии); тесты формы + 5 goldens
+  (`submission_form_{koap,refusal_details,essence_other,certificate,notice}.png`); `modules/navigation`:
+  `test/routes/intake_flow_test.dart`.
+- `packages/common_base`: `app_ru.arb` и сгенерированная локализация.
+- `mockoon/alimentgo_mock.json`, `docs/install.md`.
+- `docs/design/plan-ask/` (новая), `docs/design/README.md`, `docs/design.md`, `docs/design-documentation.md`,
+  `docs/decisions.md` (D89), `docs/architecture.md`, `docs/open-questions.md` (Q72), `docs/followups.md` (§35),
+  `CLAUDE.md`.
+
+## Проверка
+- **analyze.** `fvm dart run melos run analyze` — чисто (exit 0). Строки `WARNING` в выводе — отчёт метрик
+  `dart_code_linter`, он был и до задачи.
+- **test.** `fvm dart run melos run test`:
+  - зелёные: `alimony_core` 225, `contract_test` 42, `case_data` 271, `cases` 246, `reference` 90, `turn` 247,
+    `plan` 444, `submissions` 70, `navigation` 129, `intake` 823, остальные пакеты;
+  - приложение (`fvm flutter test`) — 49;
+  - падают голдены `auth` (27) и `ui_kit` (19) — дрейф рендеринга до задачи, число то же; новые тесты кита зелёные.
+- **Голдены обновлены осознанно:** `plan_admin_claim.png` — текст пилюли с числом дней; пять снимков S4.5b —
+  подпись поля даты ответа. Новые: `step_mark.png`, `plan_step_mark.png`, `questions_block_ask_date_in_future.png`,
+  `s7_no_term.png`. Все сверены глазами с кадрами 01b (`#kit`, А3, Б3, `#wait30`, `#terms`).
+- **Моки — живой Mockoon CLI 9.9.0:** `live_check.py` — `BAD: []`; дело по умолчанию — 12 подач и 12 треков,
+  новая подача `waiting` без `due_at`; PUT с отпиской → `closed`, PUT без ответа → `waiting` без срока, DELETE —
+  11 и 11.
+- **На устройстве — не прогонялось.** Для тестировщика это блокер, а не примечание: кадры 01b `#ask`, `#s7`,
+  `#notbefore`, `#wait30`, `#koap`, `#terms` на `FLAVOR=dev` против Mockoon — `blk-uk157*`, `blk-arrest*`
+  (`blk-arrest-no-appraisal` — плашка «Срок по закону»), `blk-koap*`, `blk-search-wanted`, `blk-admin-claim*`,
+  дело по умолчанию («Мои подачи»). Чек-лист клиента 4.x–5.x, заблокированный в части 1 кнопкой, — теперь.
+- **Харнесс бэкенда** — не запускался: бэкенда нет (D87). Контракт хода в части 2 не менялся; кейсы — в D89.
+
+## Ревьюверу смотреть особо
+- **Перенос правил** (`6f67761`) — поведение S7 не должно измениться: адаптер `selectedValues` («Не знаю» → пусто)
+  повторяет прежнее `!choice.isUnknown && choice.values…`.
+- **`PlanAskAnswers.of`** — какие ответы попадают в «Вы отметили»: устаревшие ответы за скрытыми вопросами,
+  вопросы набора, чья цель вне набора, `on_demand` без ответа.
+- **Обрезка подписи** — только у варианта-раскрытия `date` и только по « — »; другие тире в подписях клиента
+  не трогаются.
+- **D89, трек прокуратуры `waiting`** — пометка для бэкенда изменена в части 2; сверить с 01b и `SubmissionCardMapper`.
+- **Шаблон новой подачи в моке** — ветки правки: отказ прокурора — `closed` без срока (⏳ Q101).
+
+## Известные ограничения / TODO
+- Варианты банка с точкой на S7 («Да.») — в макетах без точки; на S8 точку убираем. Вопрос к дизайнеру —
+  `followups.md` §35.
+- Ответы на шаге-отметке в прежней версии плана не показываются: истории ответов нет (бэкенд и контракт) —
+  `followups.md` §35.
+- `POST …/submissions` мока даёт любой новой подаче трек по линии ФССП (13 рабочих дней) — жалоба в прокуратуру,
+  отмеченная формой, получит срок. Срок трека — бэкенд (D89); мок не правили.
+- Счётчики дела по умолчанию в моке не сходятся с числом подач с AG-0023 — `followups.md` §35.
+- Холст 01b не опубликован (нет доступа аккаунта Claude Code); зеркало — `docs/design/plan-ask/`.
+- Наш текст части 2 — на согласовании клиента (⏳ Q72).
