@@ -1,7 +1,7 @@
 # План реализации — AG-0054
 
 План в двух частях. **Часть 1** — контракт, ядро, материалы, моки, домен S7/S8; от дизайна не зависит, идёт сейчас.
-**Часть 2** — презентация S7/S8/S4.5b; детализируется после `01b-design.md` (стадия 01b не пройдена).
+**Часть 2** — презентация S7/S8/S4.5b, «Мои подачи» и кит; детализирована 03.12 по `01b-design.md` (шаги 9–18).
 
 ## Подход
 
@@ -32,6 +32,17 @@
    прокуратурой, Минюстом, Росимуществом её нет; «до 30 дней» — в тексте шага и в `response_term` каталога.
 7. **Правила — `rules/v3`**: копия v2 + слой «Ответы 27.11» (architecture §7.8: каждая правка клиента — новая
    версия; так же устроен банк). v2 — история. `PromptBuilder` (AG-0055 часть 3) стартует с v3.
+
+Решения части 2 (03.12, после 01b):
+
+8. **Правила вопросов блока — в `case_data`.** Панели «Вы отметили» на S8 нужны `askSet`, `show_if` и ответы из
+   `facts` — та же логика, что в S7; `plan` от `turn` зависеть не может. Переезжают только правила «банк + факты»;
+   черновик S7 (`AnswerChoice`) остаётся в `turn` — `visibleQuestions` получает выбор как значения. Альтернатива —
+   правила в `reference` — заставила бы справочник знать о деле (`RawFacts`).
+9. **Ошибки даты в S7 разведены:** «не дата» и «позже сегодня» — разные тексты; второй — как в анкете.
+10. **Ответ без даты на шаге — без хвоста «— …»:** «Да, получил(а) — укажите дату» → «Да, получил(а)».
+11. **Новый пакет дизайна — `docs/design/plan-ask/`;** прежние пакеты (`plan/`, `plan-step/`) не правим, слот `mark`
+    описываем в `design.md`.
 
 Ещё одно следствие из кода: S3 считает сроки без даты ответа (`case_hub_builder.dart:85`), а `cases` не может
 импортировать `plan` (фича от фичи не зависит). Поэтому разбор якорей из сырых фактов переезжает из
@@ -219,16 +230,122 @@ AG-0055 части 2–3 подняли версию — берём следую
    - `CLAUDE.md` — строка AG-0054 во вводной части; упоминания `rules/v2` → `v3`, банка `v4` → `v5`.
    - `docs/backend/` не трогаем (владелец — AG-0055 часть 2).
 
-### Часть 2 — после 01b
+### Часть 2 — экраны по 01b (детализирована 03.12)
 
-9. **S8:** кнопка шага `ask` (заголовок — по 01b), плашка «Срок ещё не истёк», подсказки о подаче (новые варианты),
-   пилюля «Срок подачи прошёл ({N})» с пояснением, ожидание без таймера, «Должник привлечён» с двумя переходами,
-   «{N} с вручения копии» вместо `planDeadlineFromRefusal`.
-10. **S7 «по кнопке»:** шапка и подписи по 01b; дата под «Да» — `QuestionDateField`. Проверка «раньше подачи
-    заявлений» — решить в 01b; в части 1 проверяется только «не позже сегодня».
-11. **S4.5b:** «Дата получения ответа (копии)».
-12. ARB (наш текст — ⏳ Q72), компоненты кита — если 01b их вводит (отдельные шаги), widget- и golden-тесты новых
-    состояний (светлая тема, D48), `docs/design-documentation.md`.
+Источник — `01b-design.md` и пакет `.workflow/design/project/tasks/AG-0054/` (`SPEC.md` v1 от 02.12, снимки —
+`docs/design/*.png`). Домен части 1 уже даёт `PlanStep.ask`, `not_before`, якоря, подсказки и S7 «по кнопке»
+(`BlockQuestionsTarget.ask`, `PlanStepAskTapped` → `PlanOpenBlockCommand(ask:)`). Часть 2 — презентация, кит и один
+перенос доменной логики. Контракт и бэкенд не меняются; мок — одна подача (шаг 15).
+
+9. **Правила вопросов блока — в `case_data`** (решение 03.12: панель «Вы отметили» на S8 нужна та же логика, что
+   в S7, а `plan` от `turn` зависеть не может).
+   - `modules/case_data/pubspec.yaml` — зависимость `reference` (path). Цикла нет: `reference` зависит только от
+     `common_base`, `core_contracts`, `network`. `CLAUDE.md` уже описывает ребро «`case_data` → `alimony_core`,
+     `reference`» — код его догоняет.
+   - Переезжают из `turn/lib/domain/services/block_question_rules.dart` в `case_data/lib/domain/block_questions/`:
+     `factValues`, `isAnsweredInFacts`, `answeredInFacts`, `visibleQuestions`, `askSet` и сущность `AnsweredFact`
+     (`turn/lib/domain/entities/answered_fact.dart`). Экспорт — из `case_data.dart`.
+   - `visibleQuestions` принимает выбор хода как `Map<String, Set<String>>` (id → отмеченные значения) вместо
+     `Map<String, AnswerChoice>`. В `turn` — адаптер `{id: choice.isUnknown ? const {} : choice.values}` в вызовах
+     (`load_question_round_use_case.dart`, `questions_state.dart`) и в тестах.
+   - **Остаются в `turn`:** `AnswerChoice` (черновик S7, json в `SecureStorage`) и `choiceFromFacts` с его
+     помощниками — S7-специфика: новый `turn/lib/domain/services/block_choice_from_facts.dart` или остаток
+     `BlockQuestionRules` в `turn` под другим именем (без дубля имени с `case_data`).
+   - Тесты правил переезжают в `case_data/test/domain/block_questions/` (банк v5 — тем же путем
+     `../../question_bank/v5.json`); в `turn` остаются тесты `choiceFromFacts` и use case.
+   - Поведение не меняется: `turn` 268 тестов зелёные без правки ожиданий. Отдельный коммит.
+10. **Кит: `StepMark` и слот `mark` у `StepCard`** (SPEC §1, §8, кадр `#kit`).
+    - `modules/ui_kit/lib/cards/step_mark.dart`: `answers` (список пар «вопрос — ответ», строки готовые), `label`,
+      `icon`, `onTap` (без него кнопки нет), `caption` (капс «Вы отметили»). Три вида: только кнопка; панель + кнопка;
+      панель без кнопки. Кнопка — `AppButton secondary sm46` во всю ширину; панель — `neutralTintFill`, радиус 14,
+      контур `outlineVariant`, отступы 10/12/4, строки через волосяную линию: вопрос — `caption muted`, ответ —
+      `rowTitle`. Значения — токенами `context.alg`, геометрия — SPEC §8.
+    - `StepCard` — слот `mark` (`Widget?`) после `notes` и перед `goTo`, отступ сверху 12; порядок: … `guide` →
+      `notes` → `mark` → `goTo` → `action`.
+    - Галерея кита: `StepMark` в трёх видах, `StepCard` с `mark`. Golden + widget: три вида `StepMark`, `StepCard`
+      с `mark` (с плашкой над кнопкой — кадр 157 УК «Не знаю»).
+    - Иконки: `fact_check` («Отметить»), `edit` («Изменить отметку»), `hourglass_top` (плашка `not_before`) — в
+      `AlgIcons`, если их там нет.
+11. **Домен S8: ответы отметки и плашка с датой** (`modules/plan/lib/domain`).
+    - `PlanStepAsk` += `answers: List<PlanAskAnswer>`. `PlanAskAnswer`: `question` (текст вопроса банка), `option`
+      (подпись варианта), `dateLabel` (`follow_up.label`), `date` (`DateTime?`).
+    - Строки — вопросы `askSet` блока шага, видимые по `visibleQuestions` (выбор хода пустой, `answeredInFacts` —
+      по `Case.rawFacts`, `onDemand` — вопросы `on_demand` блока) и отвеченные в фактах; порядок — банка. Дата —
+      из `facts` поля под `follow_up` (`{status, date}`).
+    - Подпись варианта — без точки на конце. Вариант с `follow_up` типа `date`, когда даты нет, — без хвоста
+      « — …» (решение 03.12: «Да, получил(а) — укажите дату» → «Да, получил(а)»). Обработка текста клиента в
+      домене — формат, не содержание; русского форматирования дат здесь нет — дата `DateTime`.
+    - `rawFacts` в `PlanGrouping.build` — новым параметром (рядом с `anchors`; `LoadPlanUseCase` уже держит
+      `caseEntity.rawFacts`). Архивная версия — `ask` `null`, как сейчас; завершённое дело — `ask` с ответами,
+      кнопку гасит вид.
+    - Плашка `not_before`: `PlanStepNote` += `until` (`DateTime?`) и вид `PlanStepNoteKind.notExpiredYet`;
+      `_fixedNote(notExpiredYetCode, …)` отдаёт дату из `_resolvedNotBefore`. Заголовок собирает вид.
+    - Unit (`plan_step_ask_test.dart`, `plan_grouping_test.dart`): ответы «Ареста» с датой ареста и «Оценка — Нет»;
+      скрытые `q12_5`/`q12_9` не попадают; 157 УК «Не знаю»; `q15_3` «Да» без даты → «Да, получил(а)»; ответов
+      нет → `answers` пустой; архив → `null`; плашка с `until`.
+12. **Вид S8** (`modules/plan/lib/presentation/plan_view.dart`).
+    - Слот `mark`: `StepMark` по `step.ask`. Ответов нет — «Отметить»; есть — капс «Вы отметили», строки
+      «{вопрос}» / «{вариант}» или «{dateLabel}: {дд.мм.гггг}», кнопка «Изменить отметку». `onTap` —
+      `PlanStepAskTapped`; при `isReadOnly` (D70) — `null`, панель без кнопки, а без ответов слота нет
+      (как `goToBlock` и `replyTarget`, `plan_view.dart:1015-1018`).
+    - Плашка `not_before`: `StepNote` neutral, `hourglass_top`, заголовок «Срок по закону — до {дата}» (ARB),
+      текст клиента.
+    - Относительный срок (`_deadlineText`, SPEC §6): `refusal` → «{N} с вручения копии» (правка
+      `planDeadlineFromRefusal`); новые `arrestImposed` → «с наложения ареста», `appraisalDone` → «с оценки»,
+      `rulingReceived` → «с получения определения»; `months` → `planDeadlineMonths` с плюралом вместо `null`.
+    - Пилюля `PlanDeadlineBadge.overdue`: «Срок подачи прошёл ({N} рабочих дней)», N — из `deadline` шага;
+      `deadline` не в рабочих днях — прежний «Срок подачи прошёл». Число — в домен (`PlanStepItem`) или из шага,
+      как удобнее разработчику; без нового расчёта.
+    - Widget + golden: шаг-отметка до и после отметки, завершённое дело; плашка `not_before` до даты; относительные
+      сроки (новые якоря, месяцы); пилюля с числом; шаг ожидания без срока — без бейджа (уже так — закрепить).
+    - Тест `PlanBloc`: тап по кнопке → `PlanOpenBlockCommand(ask:)` (есть с части 1 — проверить, что вид шлёт то
+      же событие).
+13. **S7: ошибки даты разведены** (решение 03.12).
+    - `turn/lib/domain/services/answer_choice_validator.dart`: `QuestionAnswerError.dateInvalid` — не дата
+      (формат, 31.02, год < минимального); новый `dateInFuture` — дата позже сегодня. `parseDate` перестаёт
+      смешивать оба случая (или рядом — отдельная проверка).
+    - ARB: `questionsAnswerDateInvalid` — «Дата — дд.мм.гггг» (без «не позже сегодня»); новый
+      `questionsAnswerDateInFuture` — «Дата не может быть позже сегодняшней» (тот же текст, что
+      `intakeErrorDateInFuture`; ключ свой — префикс экрана).
+    - `questions_view.dart` — ошибка по виду; ошибки — по «Продолжить» (D66), как сейчас.
+    - Unit валидатора (оба случая, сегодня — можно) + golden кадра Б3 («Арест», дата оценки 12.12.2026).
+    - Остальное в S7 по кадрам уже есть с части 1 (наборы, выбор из фактов, зависимые карточки, `null` за
+      скрытые) — сверить с `#s7` на устройстве, кода не планирую.
+14. **«Мои подачи»: трек без срока** (SPEC §4, кадр `#wait30`).
+    - `submissions/lib/presentation/submission_card_mapper.dart`: трек без `due_at` — `note` «Срок ответа —
+      {response_term}» из каталога (`CatalogItem.responseTerm`, у модуля каталог уже есть); нет `response_term` —
+      подписи нет. Полосы и меты и так нет (`_progress` без срока) — закрепить тестом.
+    - Порядок — `MySubmissionsBuilder._activeOrder` уже ставит `null` после сроков — тест на случай.
+    - `cases`: тест, что подача без `due_at` не поднимает «Сейчас» и не делает дело «просроченным» (`NowPicker`,
+      `CaseStateResolver` — по `next_action` / `nearestReply` сервера; на клиенте проверить, а не менять).
+    - Golden карточки без срока.
+15. **Мок: подача в прокуратуру без срока.** Ни в одном деле мока сейчас нет подачи `complaint_prosecutor_mock`
+    (`response_term` «до 30 дней») с треком без `due_at` — кадр `#wait30` на устройстве не воспроизвести.
+    Добавить подачу «Почтой» и трек (`due_at: null`, срок без вида) в дело по умолчанию `GET cases/{case_id}`
+    («все состояния подач», AG-0023) — разовым скриптом, формат файла сохранить. Пересчитать счётчики этого дела
+    (S2, S3 `digest`, S10), прогнать `docs/mock-check/live_check.py`, строка в `docs/install.md`.
+16. **S4.5b** (SPEC §7, `modules/intake`).
+    - ARB: `intakeSubmissionResponseAtLabel` → «Дата получения ответа (копии)»;
+      `intakeSubmissionAppealDueCaption` → «… рабочих дней с вручения копии.»;
+      `intakeSubmissionCourtAppealDueCaption` → «… суток с вручения копии.» (плюралы сохранить).
+    - Golden формы с датой ответа — обновить осознанно (текст), отметить в заметках.
+17. **ARB и «наш текст»** (SPEC §9, `#copy`) — `packages/common_base/lib/localization/app_ru.arb`, генерация
+    локализации: «Отметить», «Изменить отметку», «Вы отметили», «{label}: {date}», «Срок по закону — до {date}»,
+    «Срок ответа — {term}», подписи якорей, плюрал месяцев, пилюля с N, S4.5b, ошибка даты S7. Каждой строке —
+    `@description` с ⏳ Q72. В `docs/open-questions.md` Q72 — список новых строк.
+18. **Документы.**
+    - Пакет дизайнера — побайтно в `docs/design/plan-ask/` (`SPEC.md`, `screens.html` ← `AG-0054 Экраны.dc.html`,
+      `support.js`), строка в таблице `docs/design/README.md`: модули `plan`, `turn`, `submissions`, `intake`,
+      `ui_kit`; «дополняет `plan-step/` слотом `mark`». Пакеты `plan/` и `plan-step/` руками не правим — вопреки
+      пункту 01b «обновить `docs/design/plan/SPEC.md`» (правило README «Пакеты модулей»).
+    - `docs/design-documentation.md` — S8 (шаг-отметка, `not_before`, ожидание без таймера, подписи сроков), S7 по
+      кнопке, «Мои подачи» без срока, S4.5b.
+    - `docs/design.md` — `StepMark`, слот `mark` и порядок слотов `StepCard`.
+    - D89 — абзац «Экраны (часть 2)»: `StepMark`, правила в `case_data`, ответы на шаге, разведённые ошибки даты;
+      architecture — модульная схема (ребро `case_data → reference`), если она там нарисована.
+    - `CLAUDE.md` — строка AG-0054: «часть 1 (экраны — после 01b)» → состав части 2; `case_data` в структуре —
+      правила вопросов блока.
+    - `followups.md` — открытое из 01b: ответы в архивной версии (история ответов — бэкенд и контракт).
 
 ## Затрагиваемые модули и файлы
 - `contract/`: `question.schema.json`, `plan.schema.json`, `facts.schema.json`, `turn_request.schema.json`,
@@ -244,7 +361,20 @@ AG-0055 части 2–3 подняли версию — берём следую
   (`PlanSubmitHint`), `plan_last_reply.dart` (удаляется), `load_plan_use_case.dart`, `bloc/*`, `router/plan_router.dart`,
   тесты; `plan_view.dart` — часть 2.
 - `modules/cases`: `domain/case_hub_builder.dart`, тест.
-- `modules/intake` (S4.5b), `packages/common_base/lib/localization/app_ru.arb` — часть 2.
+- Часть 2:
+  - `modules/case_data`: `pubspec.yaml` (+ `reference`), `domain/block_questions/` (правила, `AnsweredFact`),
+    экспорт, тесты;
+  - `modules/turn`: `block_question_rules.dart` (остаток — выбор из фактов), `answered_fact.dart` (уезжает),
+    `load_question_round_use_case.dart`, `questions_state.dart`, `answer_choice_validator.dart`,
+    `questions_view.dart`, тесты;
+  - `modules/ui_kit`: `cards/step_mark.dart` (новый), `cards/step_card.dart`, галерея, `AlgIcons`, goldens;
+  - `modules/plan`: `entities/plan_screen_data.dart` (`PlanAskAnswer`, `PlanStepNote.until`), `plan_grouping.dart`,
+    `load_plan_use_case.dart`, `plan_view.dart`, тесты и goldens;
+  - `modules/submissions`: `submission_card_mapper.dart`, тесты; `modules/cases` — тест «Сейчас» без срока;
+  - `modules/intake` (S4.5b), `packages/common_base/lib/localization/app_ru.arb` и генерация;
+  - `mockoon/alimentgo_mock.json` (подача в прокуратуру), `docs/install.md`;
+  - `docs/design/plan-ask/` (новый), `docs/design/README.md`, `docs/design-documentation.md`, `docs/design.md`,
+    `docs/decisions.md` (D89), `docs/open-questions.md` (Q72), `docs/followups.md`, `CLAUDE.md`.
 - `rules/v3/special_blocks.md`, `rules/README.md`, `question_bank/v5.json`, `question_bank/README.md`.
 - `mockoon/alimentgo_mock.json`, `mockoon/Dockerfile`, `docs/install.md`.
 - `docs/decisions.md`, `docs/open-questions.md`, `docs/architecture.md`, `CLAUDE.md`.
@@ -272,6 +402,9 @@ AG-0055 части 2–3 подняли версию — берём следую
   10–11), «Должник не указан», данные демо-дел, разделы 2–3 возражений.
 - Шаблоны .docx и PDF — участок клиента; рендер — бэкенд.
 - `docs/backend/` — AG-0055 часть 2.
+- Часть 2: публикация холста 01b (нет доступа аккаунта); ответы на шаге в архивной версии плана (нужна история
+  ответов — бэкенд и контракт, в `followups.md`); проверка даты «раньше подачи заявлений» в опроснике (решение 02.12 —
+  только «не позже сегодня»); кадр S2 (менять нечего, если тест шага 14 пройдёт).
 
 ## Риски и запасные варианты
 - **Параллельная смена версии контракта в AG-0055 (части 2–3).** Кто мержит позже — rebase и следующий номер
@@ -290,6 +423,15 @@ AG-0055 части 2–3 подняли версию — берём следую
 - **Чек-лист клиента расходится с ответами** (4.2–4.4, 4.8, 4.9, 5.4–5.5) — приёмка по этим пунктам провалится до
   ответов; в отчёте тестирования — «сделано / не сделано / почему» со ссылками на Q.
 - **Размер мока** — регрессии счётчиков демо-дел; сверка S2 / S3 / S10 в шаге 5, проверка на устройстве.
+- **Часть 2 — перенос правил ломает `turn` незаметно.** Перенос — отдельным коммитом до любых экранов, тесты `turn`
+  без правки ожиданий; расхождение в поведении — откат коммита, а не подгонка тестов.
+- **Часть 2 — новая подача в деле по умолчанию** меняет его счётчики (S2, S3, S10) и порядок «Моих подач» в
+  существующих goldens/ручных сценариях AG-0023. Сверка `live_check.py`; если ломает сценарии — отдельное демо-дело
+  вместо дела по умолчанию.
+- **Часть 2 — goldens.** Меняются осознанно: `StepCard` (слот), S4.5b (подпись), S8 со сроками («с вручения копии»),
+  S7 (текст ошибки даты). Каждое обновление — в заметках с причиной; падающие goldens `auth`/`ui_kit` до задачи
+  не трогаем.
+- **Часть 2 — «наш текст» не согласован (⏳ Q72).** Все строки в ARB, замена — правкой ARB без кода.
 
 ## Критерии готовности
 - `fvm dart run melos run analyze` чист, `fvm dart run melos run test` зелёный (с `tool/contract_test` и векторами
@@ -305,3 +447,14 @@ AG-0055 части 2–3 подняли версию — берём следую
   от Q99–Q102, — в отчёте с причиной.
 - Доки: Q85–Q95 закрыты, Q99–Q103 заведены, `architecture.md`, `install.md`, README банка и правил, `CLAUDE.md`
   обновлены; расхождений кода и документов нет.
+- **Часть 2:**
+  - правила вопросов блока в `case_data`, `turn` на них без правки ожиданий тестов; `plan` не импортирует `turn`;
+  - `StepMark` в ките и галерее, golden трёх видов и `StepCard` с `mark`;
+  - S8: шаг-отметка до/после отметки и в завершённом деле, плашка «Срок по закону — до …», новые подписи сроков,
+    пилюля с N — widget/golden на каждое состояние; unit на ответы отметки (дата, скрытые, без хвоста, архив);
+  - S7: две разные ошибки даты — unit и golden;
+  - «Мои подачи»: подача без срока с «Срок ответа — до 30 дней», в конце списка, «Сейчас» её не поднимает;
+  - S4.5b: новая подпись и подсказки;
+  - на устройстве (`FLAVOR=dev`, Mockoon): кадры 01b `#ask`, `#s7`, `#notbefore`, `#wait30`, `#koap`, `#terms` на
+    демо-делах `blk-uk157*`, `blk-arrest*`, `blk-koap*`, `blk-search-wanted`, `blk-admin-claim*` и деле по умолчанию —
+    и чек-лист клиента 4.x–5.x, который в части 1 был заблокирован кнопкой.
