@@ -3088,6 +3088,13 @@
       }
     }
   },
+  "submissionsResponseTerm": "Срок ответа — {term}",
+  "@submissionsResponseTerm": {
+    "description": "«Мои подачи» (SPEC AG-0054 §4): подпись карточки «Ждём» у трека без срока — прокуратура, Минюст, Росимущество, уполномоченный (ответ 1 от 27.11); `term` — `response_term` каталога («до 30 дней»). Наш текст — ⏳ Q72.",
+    "placeholders": {
+      "term": {"type": "String"}
+    }
+  },
   "submissionsCheckNote": "Обычно 3 суток. Могут продлить до 10, прокурор — до 30.",
   "@submissionsCheckNote": {
     "description": "«Мои подачи» (AG-0023): подпись карточки «Проверка» 157 УК."

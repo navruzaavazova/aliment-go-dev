@@ -222,6 +222,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('ждём без срока — «Срок ответа — до 30 дней» (AG-0054)', (
+    tester,
+  ) async {
+    harness.whenData(
+      data(
+        SubmissionsFixture.caseEntity([
+          SubmissionsFixture.waiting,
+          SubmissionsFixture.prosecutor,
+        ]),
+      ),
+    );
+
+    await harness.pump(tester);
+
+    expect(find.text('Срок ответа — до 30 дней'), findsOneWidget);
+    expect(find.text('ответ до 12 октября'), findsOneWidget);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/s7_no_term.png'),
+    );
+  });
+
   testWidgets('завершённое дело — только чтение (AG-0031, s7-closed)', (
     tester,
   ) async {

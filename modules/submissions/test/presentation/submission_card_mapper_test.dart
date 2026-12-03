@@ -44,6 +44,46 @@ void main() {
     );
   });
 
+  group('ждём без срока — прокуратура и ведомства (SPEC AG-0054 §4)', () {
+    SubmissionCardView viewOf((Submission, SubmissionTrack) pair) {
+      final (submission, _) = pair;
+      final data = MySubmissionsBuilder.build(
+        caseEntity: SubmissionsFixture.caseEntity([pair]),
+        catalog: SubmissionsFixture.catalog,
+        plan: SubmissionsFixture.plan,
+      );
+
+      return mapper.map(data.itemOf(submission.id!)!);
+    }
+
+    test('ЖДЁМ без полосы и меты, «Срок ответа — {response_term}»', () {
+      expect(
+        viewOf(SubmissionsFixture.prosecutor),
+        const SubmissionCardView(
+          title: 'Жалоба в прокуратуру',
+          subtitle: 'Почтой 26.09.2026',
+          status: SubmissionStatusView('Ждём', SubmissionStatusKind.wait),
+          note: 'Срок ответа — до 30 дней',
+        ),
+      );
+    });
+
+    test('нет response_term в каталоге — без подписи', () {
+      final (_, track) = SubmissionsFixture.prosecutor;
+      final card = viewOf((
+        SubmissionsFixture.submission(
+          13,
+          'req_search_overview',
+          DateTime(2026, 9, 26),
+        ),
+        track,
+      ));
+
+      expect(card.note, isNull);
+      expect(card.progress, isNull);
+    });
+  });
+
   test('check — ПРОВЕРКА, сутки выделены, подпись про продление', () {
     final card = view(2);
 

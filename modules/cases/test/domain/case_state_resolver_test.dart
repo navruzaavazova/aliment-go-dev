@@ -342,6 +342,38 @@ void main() {
       expect(state.counters, isEmpty);
     });
 
+    test(
+      'ждём без срока (прокуратура, AG-0054) — «Ждём ответ», не просрочка',
+      () {
+        final value = Case(
+          id: 'case-1',
+          title: 'Дело',
+          status: CaseStatus.active,
+          planStatus: PlanStatus.actual,
+          createdAt: DateTime.utc(2026, 9),
+          updatedAt: DateTime.utc(2026, 10),
+          facts: const Facts(),
+          submissionTracks: const [
+            SubmissionTrack(
+              submissionId: 's-1',
+              state: SubmissionTrackState.waiting,
+              deadlineKind: TrackDeadlineKind.none,
+              exitInPlan: false,
+            ),
+          ],
+        );
+
+        final state = CaseStateResolver.ofCase(
+          value,
+          draft: null,
+          today: today,
+        );
+
+        expect(state.kind, CaseStateKind.awaitingReply);
+        expect(state.appealDeadline, isNull);
+      },
+    );
+
     test('выход — вид из next_action', () {
       final state = CaseStateResolver.ofCase(
         caseEntity(nextAction: appeal(reason: ExitReason.ruling)),

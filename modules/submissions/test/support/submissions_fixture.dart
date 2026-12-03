@@ -228,6 +228,25 @@ abstract final class SubmissionsFixture {
     track(11, SubmissionTrackState.unknown),
   );
 
+  /// Жалоба в прокуратуру — ждём без срока (ответ 1 от 27.11, AG-0054):
+  /// трек без `due_at`, срок ответа — `response_term` каталога. Не в [all]:
+  /// счётчики и снимки AG-0023 не сдвигаются.
+  static final prosecutor = (
+    submission(
+      13,
+      'complaint_prosecutor_mock',
+      DateTime(2026, 9, 26),
+      channel: SubmissionChannel.post,
+    ),
+    track(
+      13,
+      SubmissionTrackState.waiting,
+      kind: TrackDeadlineKind.none,
+      from: null,
+      total: null,
+    ),
+  );
+
   static List<(Submission, SubmissionTrack)> get all => [
     waiting,
     check,
@@ -320,6 +339,13 @@ abstract final class SubmissionsFixture {
         id: complaint,
         title: 'Жалоба начальнику ОСП',
         hasTemplate: false,
+      ),
+      CatalogItem(
+        id: 'complaint_prosecutor_mock',
+        title: 'Жалоба в прокуратуру',
+        hasTemplate: false,
+        addressee: CatalogAddressee.prosecutor,
+        responseTerm: 'до 30 дней',
       ),
       CatalogItem(
         id: 'complaint_koap_refusal_ruling',

@@ -29,6 +29,25 @@ void main() {
       ]);
     });
 
+    test(
+      '«Активные»: ждём без срока (прокуратура) — после подач со сроком',
+      () {
+        final withProsecutor = MySubmissionsBuilder.build(
+          caseEntity: SubmissionsFixture.caseEntity([
+            SubmissionsFixture.prosecutor,
+            SubmissionsFixture.waiting,
+          ]),
+          catalog: SubmissionsFixture.catalog,
+          plan: SubmissionsFixture.plan,
+        );
+
+        expect(ids(withProsecutor.active), [
+          SubmissionsFixture.id(1),
+          SubmissionsFixture.id(13),
+        ]);
+      },
+    );
+
     test('«С ответом»: по дате ответа, новые сверху', () {
       expect(ids(data.answered), [
         SubmissionsFixture.id(12), // уведомление 20.09

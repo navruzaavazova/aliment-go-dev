@@ -2478,6 +2478,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String submissionsResponseTerm(String term) {
+    return 'Срок ответа — $term';
+  }
+
+  @override
   String get submissionsCheckNote =>
       'Обычно 3 суток. Могут продлить до 10, прокурор — до 30.';
 

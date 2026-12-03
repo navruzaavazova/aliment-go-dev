@@ -58,7 +58,7 @@ class SubmissionCardMapper {
 
     return switch (track.state) {
       SubmissionTrackState.waiting ||
-      SubmissionTrackState.check => _running(base, track),
+      SubmissionTrackState.check => _running(base, item, track),
       SubmissionTrackState.overdue => _overdue(base, item, track),
       SubmissionTrackState.inTransit => base.copyWith(
         status: _pill(
@@ -89,9 +89,18 @@ class SubmissionCardMapper {
     };
   }
 
-  /// ЖДЁМ и ПРОВЕРКА — срок идёт.
-  SubmissionCardView _running(SubmissionCardView base, SubmissionTrack track) {
+  /// ЖДЁМ и ПРОВЕРКА — срок идёт. Срока у трека нет (прокуратура, Минюст,
+  /// Росимущество, уполномоченный — ответ 1 от 27.11): без полосы и меты,
+  /// подпись «Срок ответа — {response_term}» из каталога (SPEC AG-0054 §4).
+  SubmissionCardView _running(
+    SubmissionCardView base,
+    SubmissionItem item,
+    SubmissionTrack track,
+  ) {
     final isCheck = track.state == SubmissionTrackState.check;
+    final responseTerm = track.dueAt == null
+        ? item.document?.responseTerm
+        : null;
     final isCalendar = _isCalendar(track);
     final due = _dueText(track);
 
@@ -110,7 +119,11 @@ class SubmissionCardMapper {
           ? _locale.submissionsDecisionDue(due)
           : _locale.submissionsResponseDue(due),
       isMetaStartStrong: isCalendar,
-      note: isCheck ? _locale.submissionsCheckNote : null,
+      note: isCheck
+          ? _locale.submissionsCheckNote
+          : responseTerm == null
+          ? null
+          : _locale.submissionsResponseTerm(responseTerm),
     );
   }
 

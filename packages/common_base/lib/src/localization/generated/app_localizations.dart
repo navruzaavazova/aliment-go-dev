@@ -4042,6 +4042,12 @@ abstract class AppLocalizations {
   /// **'жалобу в суд — до {date}'**
   String submissionsCourtAppealDue(String date);
 
+  /// «Мои подачи» (SPEC AG-0054 §4): подпись карточки «Ждём» у трека без срока — прокуратура, Минюст, Росимущество, уполномоченный (ответ 1 от 27.11); `term` — `response_term` каталога («до 30 дней»). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок ответа — {term}'**
+  String submissionsResponseTerm(String term);
+
   /// «Мои подачи» (AG-0023): подпись карточки «Проверка» 157 УК.
   ///
   /// In ru, this message translates to:
