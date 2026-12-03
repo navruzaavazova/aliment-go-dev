@@ -1714,6 +1714,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get planNoteLawyerTitle => 'Нужна помощь юриста';
 
   @override
+  String get planStepMarkAction => 'Отметить';
+
+  @override
+  String get planStepMarkChange => 'Изменить отметку';
+
+  @override
+  String get planStepMarkCaption => 'Вы отметили';
+
+  @override
+  String planStepMarkDateAnswer(String label, String date) {
+    return '$label: $date';
+  }
+
+  @override
+  String planNotBeforeTitle(String date) {
+    return 'Срок по закону — до $date';
+  }
+
+  @override
   String get planChecklistTitle => 'Что приложить';
 
   @override
@@ -1791,7 +1810,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String planDeadlineFromRefusal(String amount) {
-    return '$amount с отказа';
+    return '$amount с вручения копии';
+  }
+
+  @override
+  String planDeadlineFromArrestImposed(String amount) {
+    return '$amount с наложения ареста';
+  }
+
+  @override
+  String planDeadlineFromAppraisalDone(String amount) {
+    return '$amount с оценки';
+  }
+
+  @override
+  String planDeadlineFromRulingReceived(String amount) {
+    return '$amount с получения определения';
+  }
+
+  @override
+  String planDeadlineMonths(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months месяца',
+      many: '$months месяцев',
+      few: '$months месяца',
+      one: '$months месяц',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1960,6 +2007,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planDeadlineOverdue => 'Срок подачи прошёл';
+
+  @override
+  String planDeadlineOverdueDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Срок подачи прошёл ($days рабочих дня)',
+      many: 'Срок подачи прошёл ($days рабочих дней)',
+      few: 'Срок подачи прошёл ($days рабочих дня)',
+      one: 'Срок подачи прошёл ($days рабочий день)',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get planOverdueDocumentCaption =>

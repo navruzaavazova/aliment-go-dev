@@ -1044,7 +1044,11 @@ class _Step extends StatelessWidget {
         ),
         // Срок прошёл, в шаге — ходатайство (D83, SPEC AG-0047 §6).
         (PlanDeadlineBadge.overdue, _) => StatusPill(
-          label: locale.planDeadlineOverdue,
+          label: switch (step.deadline) {
+            Deadline(kind: DeadlineKind.workingDays, :final value) =>
+              locale.planDeadlineOverdueDays(value),
+            _ => locale.planDeadlineOverdue,
+          },
           tone: AlgStatusTone.deadEnd,
         ),
         _ => null,
@@ -1106,6 +1110,10 @@ class _Step extends StatelessWidget {
       notes: <Widget>[
         for (final note in step.notes) _Note(note: note, onEvent: onEvent),
       ],
+      mark: switch (step.ask) {
+        final ask? => _mark(context, ask),
+        null => null,
+      },
       goToLabel: goToBlock == null
           ? null
           : locale.planGoToBlock(goToBlock.title),
@@ -1124,6 +1132,38 @@ class _Step extends StatelessWidget {
         (_, _, final reply?) => () => onEvent(PlanReplyArrivedTapped(reply)),
         _ => null,
       },
+    );
+  }
+
+  /// Шаг-отметка (SPEC AG-0054 §1): «Отметить» без ответов, «Вы отметили»
+  /// и «Изменить отметку» с ответами; в завершённом деле (D70) — ответы
+  /// без кнопки, а без ответов слота нет.
+  Widget? _mark(BuildContext context, PlanStepAsk ask) {
+    final locale = context.locale;
+    final appLocale = Localizations.localeOf(context);
+    final answers = <StepMarkAnswer>[
+      for (final answer in ask.answers)
+        StepMarkAnswer(
+          question: answer.question,
+          answer: switch ((answer.dateLabel, answer.date)) {
+            (final label?, final date?) => locale.planStepMarkDateAnswer(
+              label,
+              AppDateFormat.date(date, appLocale),
+            ),
+            _ => answer.option,
+          },
+        ),
+    ];
+    if (isReadOnly && answers.isEmpty) return null;
+
+    final hasAnswers = answers.isNotEmpty;
+
+    return StepMark(
+      answers: answers,
+      label: hasAnswers ? locale.planStepMarkChange : locale.planStepMarkAction,
+      icon: hasAnswers ? AlgIcons.edit : AlgIcons.factCheck,
+      caption: locale.planStepMarkCaption,
+      onTap: isReadOnly ? null : () => onEvent(PlanStepAskTapped(ask)),
     );
   }
 
@@ -1180,9 +1220,8 @@ class _Step extends StatelessWidget {
       DeadlineKind.calendarDays => locale.planDeadlineCalendarDays(
         deadline.value,
       ),
-      // Подпись месяцев — по 01b (AG-0054, часть 2); до неё относительного
-      // срока у `months` нет, как у незнакомого вида.
-      DeadlineKind.months || DeadlineKind.unknown => null,
+      DeadlineKind.months => locale.planDeadlineMonths(deadline.value),
+      DeadlineKind.unknown => null,
     };
     if (amount == null) return null;
 
@@ -1190,11 +1229,16 @@ class _Step extends StatelessWidget {
       DeadlineFrom.delivery => locale.planDeadlineFromDelivery(amount),
       DeadlineFrom.refusal => locale.planDeadlineFromRefusal(amount),
       DeadlineFrom.writReceived => locale.planDeadlineFromWritReceived(amount),
-      DeadlineFrom.lastReply ||
-      DeadlineFrom.arrestImposed ||
-      DeadlineFrom.appraisalDone ||
-      DeadlineFrom.rulingReceived ||
-      DeadlineFrom.unknown => amount,
+      DeadlineFrom.arrestImposed => locale.planDeadlineFromArrestImposed(
+        amount,
+      ),
+      DeadlineFrom.appraisalDone => locale.planDeadlineFromAppraisalDone(
+        amount,
+      ),
+      DeadlineFrom.rulingReceived => locale.planDeadlineFromRulingReceived(
+        amount,
+      ),
+      DeadlineFrom.lastReply || DeadlineFrom.unknown => amount,
     };
   }
 }
@@ -1226,8 +1270,18 @@ class _Note extends StatelessWidget {
         title: note.title,
         text: note.text,
       ),
-      // Заголовок с датой у `notExpiredYet` — шаг 12 части 2.
-      PlanStepNoteKind.other || PlanStepNoteKind.notExpiredYet => StepNote(
+      // «Срок ещё не истёк» (SPEC AG-0054 §3): заголовок с датой — наш.
+      PlanStepNoteKind.notExpiredYet => StepNote(
+        icon: AlgIcons.hourglassTop,
+        title: switch (note.until) {
+          final until? => locale.planNotBeforeTitle(
+            AppDateFormat.dayMonth(until, Localizations.localeOf(context)),
+          ),
+          null => note.title,
+        },
+        text: note.text,
+      ),
+      PlanStepNoteKind.other => StepNote(
         icon: AlgIcons.info,
         title: note.title,
         text: note.text,

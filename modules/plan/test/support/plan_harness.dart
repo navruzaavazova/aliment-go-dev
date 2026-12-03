@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/services.dart';
@@ -367,6 +368,7 @@ class PlanHarness {
     SubmissionsEntry? submissionsEntry,
     Catalog? catalog,
     DeadlineAnchors anchors = const DeadlineAnchors(),
+    RawFacts rawFacts = RawFacts.empty,
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
@@ -381,6 +383,7 @@ class PlanHarness {
       staleSince: staleSince,
       bank: bank,
       submissionsEntry: submissionsEntry,
+      rawFacts: rawFacts,
     ),
   );
 
