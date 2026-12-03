@@ -1345,9 +1345,9 @@
   "@intakeSubmissionDeliveredAtLabel": {
     "description": "Форма подачи S4.5b, почтой: дата вручения — от неё считаются сроки."
   },
-  "intakeSubmissionResponseAtLabel": "Дата ответа",
+  "intakeSubmissionResponseAtLabel": "Дата получения ответа (копии)",
   "@intakeSubmissionResponseAtLabel": {
-    "description": "Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет»."
+    "description": "Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет». Было «Дата ответа»: срок жалобы — от вручения копии (`response_at`, D89; SPEC AG-0054 §7). Наш текст — ⏳ Q72."
   },
   "intakeSubmissionChannelBanner": "Госуслуги как канал не учитываем: подтверждением считается штамп о приёме или почтовое уведомление.",
   "@intakeSubmissionChannelBanner": {
@@ -1613,9 +1613,9 @@
       }
     }
   },
-  "intakeSubmissionAppealDueCaption": "{days, plural, one{Жалобу — до {date}, {days} рабочий день с даты отказа.} few{Жалобу — до {date}, {days} рабочих дня с даты отказа.} many{Жалобу — до {date}, {days} рабочих дней с даты отказа.} other{Жалобу — до {date}, {days} рабочих дня с даты отказа.}}",
+  "intakeSubmissionAppealDueCaption": "{days, plural, one{Жалобу — до {date}, {days} рабочий день с вручения копии.} few{Жалобу — до {date}, {days} рабочих дня с вручения копии.} many{Жалобу — до {date}, {days} рабочих дней с вручения копии.} other{Жалобу — до {date}, {days} рабочих дня с вручения копии.}}",
   "@intakeSubmissionAppealDueCaption": {
-    "description": "S4.5b-edit: подпись под «Дата ответа» — срок жалобы на отказ в рабочих днях, из трека (SPEC AG-0023 §6.1).",
+    "description": "S4.5b-edit: подпись под датой ответа — срок жалобы на отказ в рабочих днях, из трека (SPEC AG-0023 §6.1). «С вручения копии» вместо «с даты отказа» — SPEC AG-0054 §7, наш текст, ⏳ Q72.",
     "placeholders": {
       "days": {
         "type": "int"
@@ -1626,9 +1626,9 @@
       }
     }
   },
-  "intakeSubmissionCourtAppealDueCaption": "{days, plural, one{Жалобу в суд — до {date}, {days} сутки с даты определения.} few{Жалобу в суд — до {date}, {days} суток с даты определения.} many{Жалобу в суд — до {date}, {days} суток с даты определения.} other{Жалобу в суд — до {date}, {days} суток с даты определения.}}",
+  "intakeSubmissionCourtAppealDueCaption": "{days, plural, one{Жалобу в суд — до {date}, {days} сутки с вручения копии.} few{Жалобу в суд — до {date}, {days} суток с вручения копии.} many{Жалобу в суд — до {date}, {days} суток с вручения копии.} other{Жалобу в суд — до {date}, {days} суток с вручения копии.}}",
   "@intakeSubmissionCourtAppealDueCaption": {
-    "description": "S4.5b-edit: подпись под «Дата ответа» — срок жалобы в суд на определение в сутках, из трека (SPEC AG-0023 §6.1).",
+    "description": "S4.5b-edit: подпись под датой ответа — срок жалобы в суд на определение в сутках, из трека (SPEC AG-0023 §6.1). «С вручения копии» вместо «с даты определения» — SPEC AG-0054 §7, наш текст, ⏳ Q72.",
     "placeholders": {
       "days": {
         "type": "int"

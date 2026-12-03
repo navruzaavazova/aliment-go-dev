@@ -387,7 +387,7 @@ void main() {
       // Под датой ответа — реквизиты ответа (AG-0026): поле — по подписи.
       await tester.enterText(
         find.descendant(
-          of: find.widgetWithText(DateField, 'Дата ответа'),
+          of: find.widgetWithText(DateField, 'Дата получения ответа (копии)'),
           matching: find.byType(EditableText),
         ),
         '17072024',

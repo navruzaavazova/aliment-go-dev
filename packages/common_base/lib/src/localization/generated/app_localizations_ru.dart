@@ -1067,7 +1067,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionDeliveredAtLabel => 'Дата вручения';
 
   @override
-  String get intakeSubmissionResponseAtLabel => 'Дата ответа';
+  String get intakeSubmissionResponseAtLabel => 'Дата получения ответа (копии)';
 
   @override
   String get intakeSubmissionChannelBanner =>
@@ -1273,10 +1273,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Жалобу — до $date, $days рабочих дня с даты отказа.',
-      many: 'Жалобу — до $date, $days рабочих дней с даты отказа.',
-      few: 'Жалобу — до $date, $days рабочих дня с даты отказа.',
-      one: 'Жалобу — до $date, $days рабочий день с даты отказа.',
+      other: 'Жалобу — до $date, $days рабочих дня с вручения копии.',
+      many: 'Жалобу — до $date, $days рабочих дней с вручения копии.',
+      few: 'Жалобу — до $date, $days рабочих дня с вручения копии.',
+      one: 'Жалобу — до $date, $days рабочий день с вручения копии.',
     );
     return '$_temp0';
   }
@@ -1286,10 +1286,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Жалобу в суд — до $date, $days суток с даты определения.',
-      many: 'Жалобу в суд — до $date, $days суток с даты определения.',
-      few: 'Жалобу в суд — до $date, $days суток с даты определения.',
-      one: 'Жалобу в суд — до $date, $days сутки с даты определения.',
+      other: 'Жалобу в суд — до $date, $days суток с вручения копии.',
+      many: 'Жалобу в суд — до $date, $days суток с вручения копии.',
+      few: 'Жалобу в суд — до $date, $days суток с вручения копии.',
+      one: 'Жалобу в суд — до $date, $days сутки с вручения копии.',
     );
     return '$_temp0';
   }

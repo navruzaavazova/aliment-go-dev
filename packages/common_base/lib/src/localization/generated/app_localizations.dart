@@ -1972,10 +1972,10 @@ abstract class AppLocalizations {
   /// **'Дата вручения'**
   String get intakeSubmissionDeliveredAtLabel;
 
-  /// Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет».
+  /// Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет». Было «Дата ответа»: срок жалобы — от вручения копии (`response_at`, D89; SPEC AG-0054 §7). Наш текст — ⏳ Q72.
   ///
   /// In ru, this message translates to:
-  /// **'Дата ответа'**
+  /// **'Дата получения ответа (копии)'**
   String get intakeSubmissionResponseAtLabel;
 
   /// Форма подачи S4.5b: баннер под датами, почему Госуслуг нет в каналах. SPEC AG-0019 §6.
@@ -2272,16 +2272,16 @@ abstract class AppLocalizations {
   /// **'{days, plural, one{Решение ждём до {date} — {days} сутки.} few{Решение ждём до {date} — {days} суток.} many{Решение ждём до {date} — {days} суток.} other{Решение ждём до {date} — {days} суток.}}'**
   String intakeSubmissionDecisionDueCaption(int days, String date);
 
-  /// S4.5b-edit: подпись под «Дата ответа» — срок жалобы на отказ в рабочих днях, из трека (SPEC AG-0023 §6.1).
+  /// S4.5b-edit: подпись под датой ответа — срок жалобы на отказ в рабочих днях, из трека (SPEC AG-0023 §6.1). «С вручения копии» вместо «с даты отказа» — SPEC AG-0054 §7, наш текст, ⏳ Q72.
   ///
   /// In ru, this message translates to:
-  /// **'{days, plural, one{Жалобу — до {date}, {days} рабочий день с даты отказа.} few{Жалобу — до {date}, {days} рабочих дня с даты отказа.} many{Жалобу — до {date}, {days} рабочих дней с даты отказа.} other{Жалобу — до {date}, {days} рабочих дня с даты отказа.}}'**
+  /// **'{days, plural, one{Жалобу — до {date}, {days} рабочий день с вручения копии.} few{Жалобу — до {date}, {days} рабочих дня с вручения копии.} many{Жалобу — до {date}, {days} рабочих дней с вручения копии.} other{Жалобу — до {date}, {days} рабочих дня с вручения копии.}}'**
   String intakeSubmissionAppealDueCaption(int days, String date);
 
-  /// S4.5b-edit: подпись под «Дата ответа» — срок жалобы в суд на определение в сутках, из трека (SPEC AG-0023 §6.1).
+  /// S4.5b-edit: подпись под датой ответа — срок жалобы в суд на определение в сутках, из трека (SPEC AG-0023 §6.1). «С вручения копии» вместо «с даты определения» — SPEC AG-0054 §7, наш текст, ⏳ Q72.
   ///
   /// In ru, this message translates to:
-  /// **'{days, plural, one{Жалобу в суд — до {date}, {days} сутки с даты определения.} few{Жалобу в суд — до {date}, {days} суток с даты определения.} many{Жалобу в суд — до {date}, {days} суток с даты определения.} other{Жалобу в суд — до {date}, {days} суток с даты определения.}}'**
+  /// **'{days, plural, one{Жалобу в суд — до {date}, {days} сутки с вручения копии.} few{Жалобу в суд — до {date}, {days} суток с вручения копии.} many{Жалобу в суд — до {date}, {days} суток с вручения копии.} other{Жалобу в суд — до {date}, {days} суток с вручения копии.}}'**
   String intakeSubmissionCourtAppealDueCaption(int days, String date);
 
   /// S4.5b из «Мои подачи» (новая и правка): подзаголовок шапки «Подача · Мои подачи» (AG-0023).
