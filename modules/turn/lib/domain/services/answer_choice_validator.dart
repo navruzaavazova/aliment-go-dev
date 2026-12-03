@@ -18,10 +18,14 @@ enum QuestionAnswerError {
   /// `multi` с «Ничего из этого»: ничего не отмечено.
   nothingSelected,
 
-  /// Дата раскрытия не `дд.мм.гггг` или позже сегодня (D74). Пустая —
-  /// не ошибка: поле внутри раскрытия необязательно (контракт
-  /// `FollowUpAnswer`).
+  /// Дата раскрытия не `дд.мм.гггг`, такой даты нет или раньше 1900
+  /// (D74). Пустая — не ошибка: поле внутри раскрытия необязательно
+  /// (контракт `FollowUpAnswer`).
   dateInvalid,
+
+  /// Дата раскрытия позже сегодня — своя ошибка, как в анкете
+  /// (решение 03.12, AG-0054).
+  dateInFuture,
 
   /// Месяц периода не `мм.гггг` или позже текущего, «по» без «с» (D74).
   monthInvalid,
@@ -88,6 +92,14 @@ abstract final class AnswerChoiceValidator {
   /// Дата как введена (`дд.мм.гггг`) → день; пусто, не дата, раньше 1900
   /// или позже [today] — `null`.
   static DateTime? parseDate(String? text, {required DateTime today}) {
+    final date = _calendarDate(text);
+
+    return date == null || _isFuture(date, today) ? null : date;
+  }
+
+  /// `дд.мм.гггг` → день календаря без проверки «не позже сегодня»; не
+  /// дата или раньше 1900 — `null`.
+  static DateTime? _calendarDate(String? text) {
     final match = text == null ? null : _date.firstMatch(text);
     if (match == null) return null;
 
@@ -100,10 +112,11 @@ abstract final class AnswerChoiceValidator {
       return null;
     }
 
-    return date.isAfter(DateTime(today.year, today.month, today.day))
-        ? null
-        : date;
+    return date;
   }
+
+  static bool _isFuture(DateTime date, DateTime today) =>
+      date.isAfter(DateTime(today.year, today.month, today.day));
 
   /// Период «месяц и год» как введён → `MonthPeriod` (D74): «с» без «по» —
   /// один месяц, «по сегодня» — `toMonth` `null`. Пусто или с ошибкой —
@@ -156,10 +169,16 @@ abstract final class AnswerChoiceValidator {
         : value;
   }
 
-  static QuestionAnswerError? _dateError(String? date, DateTime today) =>
-      date == null || date.isEmpty || parseDate(date, today: today) != null
-      ? null
-      : QuestionAnswerError.dateInvalid;
+  static QuestionAnswerError? _dateError(String? text, DateTime today) {
+    if (text == null || text.isEmpty) return null;
+
+    return switch (_calendarDate(text)) {
+      null => QuestionAnswerError.dateInvalid,
+      final date when _isFuture(date, today) =>
+        QuestionAnswerError.dateInFuture,
+      _ => null,
+    };
+  }
 
   /// Пустые обязательные поля — по `key`. Экран красит именно их.
   static Set<String> emptyRequiredFields(

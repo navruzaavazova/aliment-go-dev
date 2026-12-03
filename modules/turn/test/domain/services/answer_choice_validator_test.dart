@@ -183,11 +183,21 @@ void main() {
       );
     });
 
-    test('дата: недописана, 31.02, в будущем — dateInvalid', () {
-      for (final date in ['04.11', '31.02.2026', '05.11.2026', '01.01.1899']) {
+    test('дата: недописана, 31.02, раньше 1900 — dateInvalid', () {
+      for (final date in ['04.11', '31.02.2026', '01.01.1899']) {
         expect(
           check(liable, AnswerChoice.values(_yes, date: date)),
           QuestionAnswerError.dateInvalid,
+          reason: date,
+        );
+      }
+    });
+
+    test('дата позже сегодня — своя ошибка dateInFuture (03.12)', () {
+      for (final date in ['05.11.2026', '01.01.2027']) {
+        expect(
+          check(liable, AnswerChoice.values(_yes, date: date)),
+          QuestionAnswerError.dateInFuture,
           reason: date,
         );
       }

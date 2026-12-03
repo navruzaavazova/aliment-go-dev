@@ -1504,8 +1504,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Часть ответов уже есть в анкете — эти вопросы пропускаем.';
 
   @override
-  String get questionsAnswerDateInvalid =>
-      'Дата — дд.мм.гггг, не позже сегодня';
+  String get questionsAnswerDateInvalid => 'Дата — дд.мм.гггг';
+
+  @override
+  String get questionsAnswerDateInFuture =>
+      'Дата не может быть позже сегодняшней';
 
   @override
   String get questionsAnswerMonthInvalid =>

@@ -1901,9 +1901,13 @@
   "@questionsBlockSkipped": {
     "description": "S7 блока (AG-0037, D74): плашка над вопросами, когда часть вопросов блока отброшена — ответ уже есть в фактах дела (макет AG-0035, П2). Наш текст — ⏳ Q72."
   },
-  "questionsAnswerDateInvalid": "Дата — дд.мм.гггг, не позже сегодня",
+  "questionsAnswerDateInvalid": "Дата — дд.мм.гггг",
   "@questionsAnswerDateInvalid": {
-    "description": "S7 блока (D74): ошибка раскрытия «дата» — не дата или в будущем. Текста в макете нет — наш, ⏳ Q72."
+    "description": "S7 блока (D74): ошибка раскрытия «дата» — не дата, такой даты нет или раньше 1900. Дата позже сегодня — `questionsAnswerDateInFuture` (решение 03.12, AG-0054). Текста в макете нет — наш, ⏳ Q72."
+  },
+  "questionsAnswerDateInFuture": "Дата не может быть позже сегодняшней",
+  "@questionsAnswerDateInFuture": {
+    "description": "S7 (SPEC AG-0054 §2, кадр Б3): ошибка раскрытия «дата» позже сегодня — тот же текст, что `intakeErrorDateInFuture` в анкете. Показывается по «Продолжить» (D66)."
   },
   "questionsAnswerMonthInvalid": "Месяц — мм.гггг, не позже текущего",
   "@questionsAnswerMonthInvalid": {

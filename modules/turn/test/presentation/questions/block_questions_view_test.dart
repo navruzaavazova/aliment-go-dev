@@ -1,7 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:reference/data/dto/question_bank_response.dart';
+import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
@@ -184,6 +190,50 @@ void main() {
       await tester.pumpAndSettle();
 
       await expectGolden('follow_ups');
+    });
+
+    testWidgets('отметка «Ареста»: дата оценки позже сегодня (01b, Б3)', (
+      tester,
+    ) async {
+      // Банк v5, который отдаёт Mockoon; «сегодня» в обвязке — 14.10.2026.
+      final bank = QuestionBankResponse.fromJson(
+        jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ).toEntity();
+      final arrest = bank.questionsOf('arrest_sale');
+      harness.whenOutcome(
+        QuestionRound(
+          round: 1,
+          questions: BlockQuestionRules.askSet(arrest, const ['q12_7']),
+          blockId: 'arrest_sale',
+          block: bank.block('arrest_sale'),
+          choices: const {
+            'q12_7': AnswerChoice.values({'yes'}, date: '14.09.2026'),
+            'q12_8': AnswerChoice.values({'yes'}, date: '12.12.2026'),
+            'q12_5': AnswerChoice.values({'yes'}),
+            'q12_9': AnswerChoice.values({'no'}),
+          },
+          onDemand: {
+            for (final question in arrest)
+              if (question.onDemand) question.id: question,
+          },
+        ),
+      );
+
+      await harness.pump(
+        tester,
+        target: const BlockQuestionsTarget.ask(
+          caseId: 'case-1',
+          blockId: 'arrest_sale',
+          ask: ['q12_7'],
+        ),
+        surfaceSize: const Size(402, 1900),
+      );
+      await tester.tap(find.text('Продолжить'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Дата не может быть позже сегодняшней'), findsOneWidget);
+      await expectGolden('ask_date_in_future');
     });
   });
 }
