@@ -305,15 +305,49 @@ class PlanStepItem extends Equatable {
   ];
 }
 
-/// Шаг-отметка «по кнопке» (D89): блок и вопросы `on_demand` для S7.
+/// Шаг-отметка «по кнопке» (D89): блок и вопросы `on_demand` для S7
+/// и ответы, которые уже отмечены (AG-0054, SPEC §1).
 class PlanStepAsk extends Equatable {
-  const PlanStepAsk({required this.blockId, required this.questionIds});
+  const PlanStepAsk({
+    required this.blockId,
+    required this.questionIds,
+    this.answers = const [],
+  });
 
   final String blockId;
   final List<String> questionIds;
 
+  /// «Вы отметили»: вопросы набора отметки, видимые по `show_if` и
+  /// отвеченные в фактах дела, в порядке банка. Пусто — «Отметить».
+  final List<PlanAskAnswer> answers;
+
   @override
-  List<Object?> get props => [blockId, questionIds];
+  List<Object?> get props => [blockId, questionIds, answers];
+}
+
+/// Строка «Вы отметили»: вопрос банка и отмеченный вариант. Дата под «Да»
+/// есть — экран пишет «{dateLabel}: {дата}» вместо [option] (SPEC §1).
+class PlanAskAnswer extends Equatable {
+  const PlanAskAnswer({
+    required this.question,
+    required this.option,
+    this.dateLabel,
+    this.date,
+  });
+
+  /// Текст вопроса банка как есть.
+  final String question;
+
+  /// Подпись варианта без точки на конце; у варианта с датой, когда даты
+  /// нет, — без подсказки «— укажите дату» (решение 03.12).
+  final String option;
+
+  /// Подпись раскрытия `date` (`follow_up.label`) — только вместе с [date].
+  final String? dateLabel;
+  final DateTime? date;
+
+  @override
+  List<Object?> get props => [question, option, dateLabel, date];
 }
 
 /// Пошаговая инструкция клиента для шита (D82): подпись кнопки, шапка,
@@ -387,20 +421,32 @@ enum PlanStepNoteKind {
   /// Код вне перечня или нейтральная плашка банка — справка: текст
   /// не теряем.
   other,
+
+  /// «Срок ещё не истёк» (`not_before`, D89): заголовок «Срок по закону —
+  /// до {until}» собирает экран, текст — клиента (`not_expired_yet`).
+  notExpiredYet,
 }
 
 /// Плашка шага: вид, заголовок и текст. Текст — модели (D6, D74) или
 /// клиента из банка по коду (D82); [title] `null` — у юриста «Нужна помощь
 /// юриста», у справки без заголовка.
 class PlanStepNote extends Equatable {
-  const PlanStepNote({required this.kind, required this.text, this.title});
+  const PlanStepNote({
+    required this.kind,
+    required this.text,
+    this.title,
+    this.until,
+  });
 
   final PlanStepNoteKind kind;
   final String? title;
   final String text;
 
+  /// Дата `not_before` — у [PlanStepNoteKind.notExpiredYet].
+  final DateTime? until;
+
   @override
-  List<Object?> get props => [kind, title, text];
+  List<Object?> get props => [kind, title, text, until];
 }
 
 /// Вариант «или» для показа: документы — строки каталога, как у шага.

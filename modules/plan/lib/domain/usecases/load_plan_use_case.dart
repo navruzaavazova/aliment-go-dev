@@ -97,6 +97,7 @@ class LoadPlanUseCase extends UseCase<PlanOutcome, PlanTarget> {
                 : null,
             bank: bank,
             anchors: CaseDeadlineAnchors.of(caseEntity.rawFacts),
+            rawFacts: caseEntity.rawFacts,
           ),
         );
       case StopTurnResult(:final reason):

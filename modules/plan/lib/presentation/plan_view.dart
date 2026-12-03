@@ -1226,7 +1226,8 @@ class _Note extends StatelessWidget {
         title: note.title,
         text: note.text,
       ),
-      PlanStepNoteKind.other => StepNote(
+      // Заголовок с датой у `notExpiredYet` — шаг 12 части 2.
+      PlanStepNoteKind.other || PlanStepNoteKind.notExpiredYet => StepNote(
         icon: AlgIcons.info,
         title: note.title,
         text: note.text,

@@ -1,9 +1,11 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
 import 'package:plan/domain/entities/plan_block_answer.dart';
 import 'package:plan/domain/entities/plan_block_section.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
+import 'package:plan/domain/plan_ask_answers.dart';
 import 'package:plan/domain/plan_blocks.dart';
 import 'package:plan/domain/plan_guides.dart';
 import 'package:plan/domain/plan_quote.dart';
@@ -133,6 +135,7 @@ abstract final class PlanGrouping {
     DateTime? staleSince,
     QuestionBank? bank,
     DeadlineAnchors anchors = const DeadlineAnchors(),
+    RawFacts rawFacts = RawFacts.empty,
   }) {
     final steps = [...plan.steps]..sort((a, b) => a.n.compareTo(b.n));
     final isArchive = archive != null;
@@ -147,6 +150,7 @@ abstract final class PlanGrouping {
       isArchive: isArchive,
       bank: bank,
       anchors: anchors,
+      rawFacts: rawFacts,
     );
     // Метрика и S8-wait — по показанным документам (D83, ревью): ходатайство
     // на прошедший срок в счёт, только когда шаг его показывает.
@@ -534,6 +538,7 @@ abstract final class PlanGrouping {
       :isArchive,
       :bank,
       anchors: _,
+      :rawFacts,
     ) = context;
     final (:number, :submitHints, :waitExpired) = place;
     final deadline = step.deadline;
@@ -613,11 +618,11 @@ abstract final class PlanGrouping {
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
       notes: [
         if (!isSubmitted && notBefore != null && !notBefore.isBefore(today))
-          ?_fixedNote(notExpiredYetCode, step, bank),
+          ?_notBeforeNote(step, bank, notBefore),
         ...notes,
         if (isOverdue) ?_fixedNote(overdueMotionCode, step, bank),
       ],
-      ask: isArchive ? null : _askOf(step, bank),
+      ask: isArchive ? null : _askOf(step, bank, rawFacts),
       checklist: PlanBlocks.checklistOf(step, bank),
       links: links,
       linkRows: links.any(linksWithCondition.contains),
@@ -664,14 +669,47 @@ abstract final class PlanGrouping {
     null => null,
   };
 
-  /// Кнопка шага-отметки (D89): вопросы `ask` у шага блока из банка.
-  static PlanStepAsk? _askOf(PlanStep step, QuestionBank? bank) {
+  /// «Срок ещё не истёк» (`not_before`, D89): плашка клиента своего блока
+  /// с датой — заголовок «Срок по закону — до …» собирает экран (AG-0054).
+  static PlanStepNote? _notBeforeNote(
+    PlanStep step,
+    QuestionBank? bank,
+    DateTime until,
+  ) => switch (PlanBlocks.ownNoteOf(notExpiredYetCode, step.blockId, bank)) {
+    final note? => PlanStepNote(
+      kind: PlanStepNoteKind.notExpiredYet,
+      title: note.title,
+      text: note.text,
+      until: until,
+    ),
+    null => null,
+  };
+
+  /// Кнопка шага-отметки (D89): вопросы `ask` у шага блока из банка и уже
+  /// отмеченные ответы из фактов дела (AG-0054, SPEC §1).
+  static PlanStepAsk? _askOf(
+    PlanStep step,
+    QuestionBank? bank,
+    RawFacts rawFacts,
+  ) {
     final blockId = step.blockId;
-    if (step.ask.isEmpty || blockId == null || bank?.block(blockId) == null) {
+    if (bank == null ||
+        step.ask.isEmpty ||
+        blockId == null ||
+        bank.block(blockId) == null) {
       return null;
     }
 
-    return PlanStepAsk(blockId: blockId, questionIds: step.ask);
+    return PlanStepAsk(
+      blockId: blockId,
+      questionIds: step.ask,
+      answers: PlanAskAnswers.of(
+        bank: bank,
+        blockId: blockId,
+        ask: step.ask,
+        facts: rawFacts,
+      ),
+    );
   }
 
   /// В группе истёк срок ожидания: посчитанная дата шага `wait` раньше
@@ -911,6 +949,7 @@ typedef _Context = ({
   bool isArchive,
   QuestionBank? bank,
   DeadlineAnchors anchors,
+  RawFacts rawFacts,
 });
 
 /// Место шага в группе: номер на экране, подсказки о подаче над ним

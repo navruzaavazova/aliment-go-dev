@@ -1,4 +1,5 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plan/domain/entities/plan_block_section.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
@@ -77,7 +78,20 @@ void main() {
 
   final bank = QuestionBank(
     version: 'v5',
-    questions: const [],
+    questions: const [
+      Question(
+        id: 'q12_7',
+        block: 'arrest_sale',
+        text: 'Арест наложен?',
+        type: QuestionType.single,
+        options: [
+          QuestionOption(value: 'yes', label: 'Да.'),
+          QuestionOption(value: 'no', label: 'Нет.'),
+        ],
+        field: 'blocks.arrest_sale.arrest_imposed',
+        onDemand: true,
+      ),
+    ],
     blocks: [
       QuestionBlock(id: 'search', title: 'Розыск', hint: 'Розыск', order: 1),
       QuestionBlock(
@@ -121,6 +135,7 @@ void main() {
     PlanVersionArchive? archive,
     PlanAlgorithm algorithm = PlanAlgorithm.base,
     List<PlanBlock> blocks = const [],
+    RawFacts rawFacts = RawFacts.empty,
   }) => PlanGrouping.build(
     plan: Plan(
       id: 'plan-1',
@@ -146,6 +161,7 @@ void main() {
     bank: bank,
     anchors: anchors,
     archive: archive,
+    rawFacts: rawFacts,
   );
 
   group('шаг-отметка (ask)', () {
@@ -163,6 +179,21 @@ void main() {
         item.ask,
         const PlanStepAsk(blockId: 'arrest_sale', questionIds: ['q12_7']),
       );
+    });
+
+    test('ответы из фактов дела — в кнопке («Вы отметили», AG-0054)', () {
+      final item = build(
+        steps: [check],
+        rawFacts: const RawFacts({
+          'blocks': {
+            'arrest_sale': {'arrest_imposed': 'no'},
+          },
+        }),
+      ).allSteps.single;
+
+      expect(item.ask?.answers, const [
+        PlanAskAnswer(question: 'Арест наложен?', option: 'Нет'),
+      ]);
     });
 
     test('блока нет в банке или нет ask — кнопки нет', () {
@@ -217,6 +248,16 @@ void main() {
       );
 
       expect(notesOf(data), ['Срок ещё не истёк, но подать жалобу можно.']);
+    });
+
+    test('плашка — свой вид и дата «Срок по закону — до …» (AG-0054)', () {
+      final note = build(
+        steps: [complaint],
+        anchors: DeadlineAnchors(arrestImposed: DateTime(2026, 11)),
+      ).allSteps.single.notes.single;
+
+      expect(note.kind, PlanStepNoteKind.notExpiredYet);
+      expect(note.until, DateTime(2026, 12));
     });
 
     test('день срока — плашка ещё есть', () {
