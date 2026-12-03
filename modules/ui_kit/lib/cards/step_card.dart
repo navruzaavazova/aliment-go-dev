@@ -26,8 +26,9 @@ import 'package:ui_kit/theme/alg_typography.dart';
 /// (`InfoBanner` info), сайты [links] (`SiteButton` в строку или `SiteRow`
 /// столбиком), чек-лист [checklist] (`StepChecklist`), кнопка-инструкция
 /// [howTo] (`HowToRow`), PDF-инструкция [guide] и плашки [notes]
-/// (`StepNote`: юрист, справка). Пустой слот не рисуется. Срок взыскателя
-/// в [badge] — `SubmitBadge`.
+/// (`StepNote`: юрист, справка). Под плашками — шаг-отметка [mark]
+/// (`StepMark`, AG-0054): ответы и кнопка вопросов отметки. Пустой слот не
+/// рисуется. Срок взыскателя в [badge] — `SubmitBadge`.
 class StepCard extends StatelessWidget {
   const StepCard({
     required this.number,
@@ -43,6 +44,7 @@ class StepCard extends StatelessWidget {
     this.howTo,
     this.guide,
     this.notes = const <Widget>[],
+    this.mark,
     this.goToLabel,
     this.onGoTo,
     this.actionLabel,
@@ -109,6 +111,10 @@ class StepCard extends StatelessWidget {
   /// Плашки внутри шага — `StepNote`, друг под другом, ниже чек-листа.
   final List<Widget> notes;
 
+  /// Шаг-отметка — `StepMark` (AG-0054, SPEC §1): после плашек, перед
+  /// переходом в блок. Плашка шага-отметки (`uk157_unknown`) — над кнопкой.
+  final Widget? mark;
+
   /// Переход в другой блок — «Перейти к блоку «157 УК»»; без [onGoTo]
   /// не рисуется.
   final String? goToLabel;
@@ -139,6 +145,7 @@ class StepCard extends StatelessWidget {
     final checklistWidget = checklist;
     final howToWidget = howTo;
     final guideWidget = guide;
+    final markWidget = mark;
 
     return GlassPanel(
       padding: _padding,
@@ -270,6 +277,10 @@ class StepCard extends StatelessWidget {
           for (final note in notes) ...<Widget>[
             const SizedBox(height: _detailsGap),
             note,
+          ],
+          if (markWidget != null) ...<Widget>[
+            const SizedBox(height: _detailsGap),
+            markWidget,
           ],
           if (goTo != null && onGoToTap != null) ...<Widget>[
             const SizedBox(height: _goToGap),

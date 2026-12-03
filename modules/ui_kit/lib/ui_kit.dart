@@ -44,6 +44,7 @@ export 'cards/section_link_card.dart';
 export 'cards/step_alternatives.dart';
 export 'cards/step_card.dart';
 export 'cards/step_checklist.dart';
+export 'cards/step_mark.dart';
 export 'cards/step_note.dart';
 export 'cards/submission_card.dart';
 export 'cards/submission_card_skeleton.dart';
