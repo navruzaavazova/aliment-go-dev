@@ -347,6 +347,52 @@ void main() {
       verify(() => logger.warning(any())).called(1);
     });
 
+    group('банк v5: этап торгов по цепочке опросника (D89)', () {
+      final v5 = QuestionBankResponse.fromJson(
+        jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ).toEntity();
+
+      setUp(
+        () => whenTurn(
+          result: const NeedInfoTurnResult(
+            round: 1,
+            questionIds: ['q12_3'],
+            reason: 'блок',
+            blockId: 'arrest_sale',
+          ),
+        ),
+      );
+
+      test('до опросника — этап торгов задаётся', () async {
+        whenBank(v5);
+
+        final round = await load() as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q12_3']);
+      });
+
+      test('«Арест — Нет» — этап торгов скрыт, раунд недоступен', () async {
+        whenBank(v5);
+        whenCaseFacts(const {
+          'blocks': {
+            'arrest_sale': {
+              'arrest_imposed': {'status': 'no', 'date': null},
+              'appraisal_done': null,
+              'auction_transferred': null,
+            },
+          },
+        });
+
+        final result = await useCase(target);
+
+        expect(
+          result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+          isA<QuestionsUnavailableFailure>(),
+        );
+      });
+    });
+
     test('раунд без block_id — дело не читается', () async {
       whenTurn(result: needInfo(['q5_1']));
       whenBank(bank);
