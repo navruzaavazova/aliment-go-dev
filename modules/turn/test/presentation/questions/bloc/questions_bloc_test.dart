@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';

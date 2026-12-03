@@ -17,6 +17,11 @@ dependencies:
   alimony_core:
     path: ../alimony_core
 
+  # Банк вопросов: правила вопросов спецблока по фактам дела — общие для S7
+  # и S8 (AG-0054, D89).
+  reference:
+    path: ../reference
+
   # DI-модуль.
   common_base:
     path: ../../packages/common_base

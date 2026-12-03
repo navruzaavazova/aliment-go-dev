@@ -11,6 +11,8 @@ export 'data/service/case_list_cache_reset.dart';
 export 'data/service/case_local_reset.dart';
 export 'data/service/case_removal_queue_impl.dart';
 export 'di/case_di_module.dart';
+export 'domain/block_questions/answered_fact.dart';
+export 'domain/block_questions/block_question_rules.dart';
 export 'domain/case_deadline_anchors.dart';
 export 'domain/entities/case.dart';
 export 'domain/entities/case_digest.dart';

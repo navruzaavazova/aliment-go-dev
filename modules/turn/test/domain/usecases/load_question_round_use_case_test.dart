@@ -11,12 +11,10 @@ import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/data/repository/answers_draft_repository_impl.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
-import 'package:turn/domain/services/block_question_rules.dart';
 import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 
 import '../../support/block_fixture.dart';
@@ -746,7 +744,7 @@ void main() {
         if (round != null)
           for (final question in BlockQuestionRules.visibleQuestions(
             round.questions,
-            round.choices,
+            round.choices.selectedValues,
             answeredInFacts: round.answeredInFacts,
             onDemand: round.onDemand,
           ))

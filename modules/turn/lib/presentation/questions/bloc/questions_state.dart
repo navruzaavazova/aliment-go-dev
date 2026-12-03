@@ -92,7 +92,7 @@ class QuestionsState extends Equatable {
   /// Вопросы, которые видны при текущем выборе (`show_if`, D74).
   List<Question> get visibleQuestions => BlockQuestionRules.visibleQuestions(
     questions,
-    choices,
+    choices.selectedValues,
     answeredInFacts: answeredInFacts,
     onDemand: onDemand,
   );

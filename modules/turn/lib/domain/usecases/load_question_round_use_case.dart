@@ -2,12 +2,11 @@ import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/failures/questions_unavailable_failure.dart';
 import 'package:turn/domain/repository_interfaces/answers_draft_repository.dart';
-import 'package:turn/domain/services/block_question_rules.dart';
+import 'package:turn/domain/services/block_choice_from_facts.dart';
 
 /// Вопросы S7 по цели экрана.
 ///
@@ -109,7 +108,7 @@ class LoadQuestionRoundUseCase
 
     final visible = BlockQuestionRules.visibleQuestions(
       questions,
-      choices,
+      choices.selectedValues,
       answeredInFacts: answered,
       onDemand: onDemand,
     );
@@ -189,13 +188,13 @@ class LoadQuestionRoundUseCase
     final choices = _validChoices(questions, {
       if (target.isRestart)
         for (final question in questions)
-          question.id: ?BlockQuestionRules.choiceFromFacts(question, facts),
+          question.id: ?BlockChoiceFromFacts.of(question, facts),
       ...?draft?.choices,
     });
 
     final visible = BlockQuestionRules.visibleQuestions(
       questions,
-      choices,
+      choices.selectedValues,
       answeredInFacts: forShowIf,
       onDemand: onDemand,
     );
@@ -240,14 +239,14 @@ class LoadQuestionRoundUseCase
     final draft = await _draftRepository.read(target.draftKey);
     final choices = _validChoices(questions, {
       for (final question in questions)
-        question.id: ?BlockQuestionRules.choiceFromFacts(question, facts),
+        question.id: ?BlockChoiceFromFacts.of(question, facts),
       ...?draft?.choices,
     });
     final onDemand = _onDemand(bank, target.blockId);
 
     final visible = BlockQuestionRules.visibleQuestions(
       questions,
-      choices,
+      choices.selectedValues,
       answeredInFacts: answered,
       onDemand: onDemand,
     );
