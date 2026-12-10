@@ -48,4 +48,5 @@ HTTP API — [docs/api/openapi.yaml](../docs/api/openapi.yaml): ссылаетс
 - `modules/alimony_core` — векторы сроков и синхронизация календаря.
 - `tool/contract_test/test/version_test.dart` — `appContractVersion` приложения совпадает с `VERSION`.
 
-Переезд в отдельный репозиторий спеки, общий для приложения и бэкенда, — ⏳ Q96, роадмап бэкенда.
+Переезд в отдельный репозиторий спеки, общий для приложения и бэкенда, — [docs/backend/spec-repo.md](../docs/backend/spec-repo.md)
+(D87, Q96), сам переезд — эпик роадмапа бэкенда.

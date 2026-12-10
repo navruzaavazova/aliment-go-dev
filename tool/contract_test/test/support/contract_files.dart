@@ -5,7 +5,8 @@ import 'package:json_schema/json_schema.dart';
 import 'package:yaml/yaml.dart';
 
 /// Корень репозитория: `dart test` запускается из `tool/contract_test`.
-/// Контракт переедет в репозиторий спеки (⏳ Q96) — меняются эти строки.
+/// Контракт переедет в репозиторий спеки (`docs/backend/spec-repo.md`, Q96) —
+/// меняются эти строки.
 final Directory repoRoot = Directory(
   Directory.current.uri.resolve('../..').toFilePath(),
 ).absolute;
