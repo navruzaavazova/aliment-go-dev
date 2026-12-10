@@ -65,15 +65,15 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 17 | `addSubmission` | `POST /cases/{case_id}/submissions` | proposed | Q53, Q54, Q111 (1) | [submissions](domain/submissions.md) | B4 | — |
 | 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | Q54, Q111 (1), (2) | [submissions](domain/submissions.md) | B4 | — |
 | 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | Q54, Q111 (2) | [submissions](domain/submissions.md) | B4 | — |
-| 20 | `listTurnDigests` | `GET /turns` | proposed | Q69 | [turns](domain/turns.md) §10, history | B8 | — |
+| 20 | `listTurnDigests` | `GET /turns` | proposed | Q69 | [turns](domain/turns.md) §10, [history](domain/history.md) | B8 | — |
 | 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | Q22, Q59, Q69, Q97 | [turns](domain/turns.md) | B5 | — |
 | 22 | `getTurn` | `GET /cases/{case_id}/turns/{turn_id}` | proposed | Q33, Q69, Q97 (5) | [turns](domain/turns.md) | B5 | — |
 | 23 | `cancelTurn` | `POST /cases/{case_id}/turns/{turn_id}/cancel` | proposed | Q66, Q97 | [turns](domain/turns.md) | B5 | — |
 | 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | Q43, Q52, Q62, Q69 | [plan](domain/plan.md) | B6 | — |
-| 25 | `getPlanVersion` | `GET /cases/{case_id}/plans/{version}` | proposed | Q69 | history | B8 | — |
-| 26 | `listCaseEvents` | `GET /cases/{case_id}/events` | proposed | Q69 | history | B8 | — |
+| 25 | `getPlanVersion` | `GET /cases/{case_id}/plans/{version}` | proposed | Q69 | [history](domain/history.md) | B8 | — |
+| 26 | `listCaseEvents` | `GET /cases/{case_id}/events` | proposed | Q69, Q112 (1) | [history](domain/history.md) | B8 | — |
 | 27 | `renderDocument` | `POST /cases/{case_id}/documents/{template_id}` | proposed | Q9, Q51, Q52 | documents | B7 | — |
-| 28 | `markDocumentsPrepared` | `POST /cases/{case_id}/prepared-documents` | proposed | Q69 | history | B8 | — |
+| 28 | `markDocumentsPrepared` | `POST /cases/{case_id}/prepared-documents` | proposed | Q69 | [history](domain/history.md) | B8 | — |
 | 29 | `getDocumentFile` | `GET /documents/{document_id}/file` | proposed | Q52 | documents | B7 | — |
 | 30 | `getCatalog` | `GET /catalog` | proposed | Q6, Q109 (2), (3) | [reference](domain/reference.md) | B1 | — |
 | 31 | `getQuestionBank` | `GET /question-bank` | proposed | Q59, Q109 (3) | [reference](domain/reference.md) | B1 | — |

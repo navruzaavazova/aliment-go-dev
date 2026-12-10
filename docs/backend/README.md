@@ -92,7 +92,7 @@ YandexGPT 5.1 Pro, проверяет ответ валидатором. Ито�
 | [domain/cases.md](domain/cases.md) | дела и `facts`: состояния, merge-patch, `id` подач, `stale`, `409 case_archived`, `next_action` и `digest` | первая редакция AG-0055, вопросы — ⏳ Q110 |
 | [domain/plan.md](domain/plan.md) | версии, `stale`, блоки, `missing_fields` (влит бывший `plan-missing-fields.md`), поводы `next_action` | первая редакция AG-0055, вопросы — ⏳ Q52, Q43, Q69 |
 | [domain/submissions.md](domain/submissions.md) | подачи и треки: состояния, расчёт срока, три операции | первая редакция AG-0055, вопросы — ⏳ Q111 |
-| `domain/history.md` | журнал S10: виды событий, склейка | впереди |
+| [domain/history.md](domain/history.md) | журнал дела и лента разборов: виды событий, склейка, прежние версии плана | первая редакция AG-0055, вопросы — ⏳ Q112, Q69 |
 | `domain/documents.md` | рендер, `transient_facts`, архив, ссылки | впереди |
 | [domain/reference.md](domain/reference.md) | справочники и версии, `/meta`, `X-Contract-Version` и `426`, справочные PDF | первая редакция AG-0055, вопросы — ⏳ Q109 |
 | `data-model.md` | логические сущности и инварианты, без выбора СУБД | впереди — после `domain/*` |
@@ -109,7 +109,7 @@ YandexGPT 5.1 Pro, проверяет ответ валидатором. Ито�
 | turns | D9, D11, D49, D52, D53, D72, D74–D76, D88, D89 | Q22, Q33, Q59, Q69, Q97 |
 | plan | D14, D54, D61, D62, D73, D74, D77, D82–D85, D89 | Q43, Q52, Q62, Q69 |
 | submissions | D13, D54, D59, D62, D63, D67, D75, D86, D88, D89 | Q41, Q42, Q53, Q54, Q111 |
-| history | D72, D79, D80 | Q69 |
+| history | D14, D56, D72, D79, D80 | Q69, Q112 |
 | documents | D6, D19, D20, D56, D61, D65; [documents-spec.md](../documents-spec.md) | Q7, Q9, Q51, Q52 |
 | reference, meta | D53, D54, D60, D70, D74, D82, D83, D87, D89 | Q6, Q59, Q109 |
 
