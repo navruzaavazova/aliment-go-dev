@@ -46,15 +46,15 @@ AG-0055. Здесь — что осталось подтвердить по ка
 
 | № | Операция | Метод и путь | Статус | Вопросы | Документ | Эпик | Подтверждено |
 |---|---|---|---|---|---|---|---|
-| 1 | `refreshTokens` | `POST /auth/refresh` | proposed | — | auth | B2 | — |
-| 2 | `register` | `POST /auth/register` | proposed | — | auth | B2 | — |
-| 3 | `verifyEmail` | `POST /auth/email/verify` | proposed | — | auth | B2 | — |
-| 4 | `resendEmailCode` | `POST /auth/email/resend` | proposed | — | auth | B2 | — |
-| 5 | `login` | `POST /auth/login` | proposed | — | auth | B2 | — |
-| 6 | `requestPasswordReset` | `POST /auth/password/reset` | proposed | — | auth | B2 | — |
-| 7 | `logout` | `POST /auth/logout` | proposed | Q68 | auth | B2 | — |
-| 8 | `getAccount` | `GET /me` | proposed | Q68 | auth | B2 | — |
-| 9 | `deleteAccount` | `POST /me/delete` | proposed | Q66, Q68 | auth | B2 | — |
+| 1 | `refreshTokens` | `POST /auth/refresh` | proposed | Q108 (3) | [auth](domain/auth.md) | B2 | — |
+| 2 | `register` | `POST /auth/register` | proposed | Q108 (4) | [auth](domain/auth.md) | B2 | — |
+| 3 | `verifyEmail` | `POST /auth/email/verify` | proposed | — | [auth](domain/auth.md) | B2 | — |
+| 4 | `resendEmailCode` | `POST /auth/email/resend` | proposed | — | [auth](domain/auth.md) | B2 | — |
+| 5 | `login` | `POST /auth/login` | proposed | Q108 (2) | [auth](domain/auth.md) | B2 | — |
+| 6 | `requestPasswordReset` | `POST /auth/password/reset` | proposed | Q108 (1) | [auth](domain/auth.md) | B2 | — |
+| 7 | `logout` | `POST /auth/logout` | proposed | Q68 | [auth](domain/auth.md) | B2 | — |
+| 8 | `getAccount` | `GET /me` | proposed | Q68, Q108 (5) | [auth](domain/auth.md) | B2 | — |
+| 9 | `deleteAccount` | `POST /me/delete` | proposed | Q66, Q68 | [auth](domain/auth.md) | B2 | — |
 | 10 | `getMeta` | `GET /meta` | proposed | — | reference | B1 | — |
 | 11 | `listCases` | `GET /cases` | proposed | Q62, Q64, Q66 | cases | B3 | — |
 | 12 | `createCase` | `POST /cases` | proposed | Q97 (1) | cases | B3 | — |
