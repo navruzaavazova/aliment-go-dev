@@ -29,7 +29,7 @@ AG-0055. Здесь — что осталось подтвердить по ка
    Вопросы клиенту (юридическая логика) здесь не закрываются: `domain/*` ссылается на них и пишет, что сервер
    делает до ответа.
 4. **Реализация и проверка.** Код в репозитории бэкенда; модели — из схемы, тест соответствия схеме зелёный (D87);
-   демо-сценарии мока по этой операции совпадают с ответами сервера по форме (будущий `mocks.md`). Расхождение
+   демо-сценарии мока по этой операции совпадают с ответами сервера по форме ([mocks.md](mocks.md)). Расхождение
    с моком — правка мока, а не сервера ([README.md](README.md) §4).
 5. **`confirmed`.** В `openapi.yaml` — `x-status: confirmed` с номером задачи, в таблице §3 — отметка. Если по дороге
    поменялось поведение или схема — запись в `decisions.md` (D15, D44) и правка `Remote`-реализации в приложении
@@ -57,11 +57,11 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 9 | `deleteAccount` | `POST /me/delete` | proposed | ⏳ Q26; D90 | [auth](domain/auth.md) | B2 | — |
 | 10 | `getMeta` | `GET /meta` | proposed | D90 п. 5 | [reference](domain/reference.md) | B1 | — |
 | 11 | `listCases` | `GET /cases` | proposed | D90 п. 8, 9, 11 | [cases](domain/cases.md) | B3 | — |
-| 12 | `createCase` | `POST /cases` | proposed | D90 п. 10, D91 п. 1 | [cases](domain/cases.md) | B3 | — |
+| 12 | `createCase` | `POST /cases` | proposed | D90 п. 10, D91 п. 1, 7 | [cases](domain/cases.md) | B3 | — |
 | 13 | `getCase` | `GET /cases/{case_id}` | proposed | ⏳ Q53; D90 | [cases](domain/cases.md) | B3 | — |
 | 14 | `updateCase` | `PATCH /cases/{case_id}` | proposed | D90 | [cases](domain/cases.md) | B3 | — |
 | 15 | `deleteCase` | `DELETE /cases/{case_id}` | proposed | ⏳ Q26; D90 | [cases](domain/cases.md) | B3 | — |
-| 16 | `patchCaseFacts` | `PATCH /cases/{case_id}/facts` | proposed | D90 п. 10, D91 п. 4 | [cases](domain/cases.md) | B3 | — |
+| 16 | `patchCaseFacts` | `PATCH /cases/{case_id}/facts` | proposed | D90 п. 10, 13, 20, D91 п. 4, 7 | [cases](domain/cases.md) | B3 | — |
 | 17 | `addSubmission` | `POST /cases/{case_id}/submissions` | proposed | ⏳ Q53; D91 п. 5 | [submissions](domain/submissions.md) | B4 | — |
 | 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | D91 п. 5, 6 | [submissions](domain/submissions.md) | B4 | — |
 | 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | D91 п. 6 | [submissions](domain/submissions.md) | B4 | — |
@@ -99,13 +99,13 @@ AG-0055. Здесь — что осталось подтвердить по ка
 
 | Правило | Где описано | Вопрос |
 |---|---|---|
-| `X-Contract-Version` в каждом запросе; ниже минимума — `426 upgrade_required` на любом эндпоинте, в том числе без авторизации | шапка `openapi.yaml`, D70, [domain/reference.md](domain/reference.md) §3 | D90 п. 5 |
+| `X-Contract-Version` в каждом запросе; ниже минимума — `426 upgrade_required` на любом эндпоинте, в том числе без авторизации; без заголовка проверки нет; минимум поднимается только с выпуском приложения | шапка `openapi.yaml`, D70, [domain/reference.md](domain/reference.md) §3 | D90 п. 5, D91 п. 8 (`required: false`), D92 п. 6 |
 | Ошибка — `{detail: {code, message, …}}`, HTTP-статус по контракту; клиент разбирает по `code` при любом статусе, кроме `401` | `Error`, D42 | — |
 | Bearer JWT, refresh по `401`, первая пара — `verifyEmail` или `login` | `securitySchemes`, D41 | — |
-| `Idempotency-Key` у `createCase` и `createTurn`: область, срок, повтор с другим телом | `IdempotencyKey` | D91 п. 1 |
+| `Idempotency-Key` у `createCase` и `createTurn`: область, срок; повтор с другим телом — `422` только у `createTurn` | `IdempotencyKey` | D91 п. 1 |
 | Id ресурсов — UUID; страницы — `{items, next_cursor}` по курсору | шапка `openapi.yaml`, `TurnDigestPage` | — |
 | Точный заголовок `Date` в ответах — по нему клиент считает пороги | D52 | — |
-| ПДн (`x-pii: true`) — не в модель и не в prod-логи | шапка `openapi.yaml`, `CLAUDE.md` запреты 2 и 8 | ⏳ Q22 |
+| ПДн (`x-pii: true`) — не в модель и не в prod-логи; сроки логов и бэкапов, почта в логах хэшем | шапка `openapi.yaml`, `CLAUDE.md` запреты 2 и 8, [nfr.md](nfr.md) §1–2 | ⏳ Q22; D92 |
 
 ## 6. Заметки
 
