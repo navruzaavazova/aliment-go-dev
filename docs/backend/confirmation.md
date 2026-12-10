@@ -10,7 +10,7 @@ AG-0055. Здесь — что осталось подтвердить по ка
 - **11 пометок `x-status: proposed` вне операций** — 10 схем и поле `CaseEvent.document_prepared`: `Account`,
   `LastTurn`, `SubmissionTrack`, `NextAction`, `CaseDigest`, `NearestReply`, `CasePatch`, `TurnDigest`, `CaseEvent`
   (с `document_prepared`), `DocumentsPreparedRequest`. Подтверждаются вместе с операциями, которые их отдают (§4).
-- Поведение сервера по ресурсам — `domain/*` ([README.md](README.md) §6); пока готов [domain/turns.md](domain/turns.md).
+- Поведение сервера по ресурсам — `domain/*` ([README.md](README.md) §6): все восемь ресурсов описаны, вопросы бэкенду — Q97, Q108–Q113 и подпункты Q52.
 
 ## 2. Процесс
 
