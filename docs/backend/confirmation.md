@@ -55,7 +55,7 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 7 | `logout` | `POST /auth/logout` | proposed | Q68 | [auth](domain/auth.md) | B2 | — |
 | 8 | `getAccount` | `GET /me` | proposed | Q68, Q108 (5) | [auth](domain/auth.md) | B2 | — |
 | 9 | `deleteAccount` | `POST /me/delete` | proposed | Q66, Q68 | [auth](domain/auth.md) | B2 | — |
-| 10 | `getMeta` | `GET /meta` | proposed | — | reference | B1 | — |
+| 10 | `getMeta` | `GET /meta` | proposed | Q109 (1) | [reference](domain/reference.md) | B1 | — |
 | 11 | `listCases` | `GET /cases` | proposed | Q62, Q64, Q66 | cases | B3 | — |
 | 12 | `createCase` | `POST /cases` | proposed | Q97 (1) | cases | B3 | — |
 | 13 | `getCase` | `GET /cases/{case_id}` | proposed | Q53, Q54, Q56, Q62, Q64 | cases | B3 | — |
@@ -75,9 +75,9 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 27 | `renderDocument` | `POST /cases/{case_id}/documents/{template_id}` | proposed | Q9, Q51, Q52 | documents | B7 | — |
 | 28 | `markDocumentsPrepared` | `POST /cases/{case_id}/prepared-documents` | proposed | Q69 | history | B8 | — |
 | 29 | `getDocumentFile` | `GET /documents/{document_id}/file` | proposed | Q52 | documents | B7 | — |
-| 30 | `getCatalog` | `GET /catalog` | proposed | — | reference | B1 | — |
-| 31 | `getQuestionBank` | `GET /question-bank` | proposed | Q59 | reference | B1 | — |
-| 32 | `getGuideFile` | `GET /guides/{guide_id}` | proposed | — | reference | B1 | — |
+| 30 | `getCatalog` | `GET /catalog` | proposed | Q6, Q109 (2), (3) | [reference](domain/reference.md) | B1 | — |
+| 31 | `getQuestionBank` | `GET /question-bank` | proposed | Q59, Q109 (3) | [reference](domain/reference.md) | B1 | — |
+| 32 | `getGuideFile` | `GET /guides/{guide_id}` | proposed | Q109 (1) | [reference](domain/reference.md) | B1 | — |
 
 «Документ» — файл в `domain/`; без ссылки — ещё не написан. Вопросы — те, что называют операцию или её поля;
 сквозные правила §5 добавляются к каждой.
@@ -98,7 +98,7 @@ AG-0055. Здесь — что осталось подтвердить по ка
 
 | Правило | Где описано | Вопрос |
 |---|---|---|
-| `X-Contract-Version` в каждом запросе; ниже минимума — `426 upgrade_required` на любом эндпоинте, в том числе без авторизации | шапка `openapi.yaml`, D70 | Q66 |
+| `X-Contract-Version` в каждом запросе; ниже минимума — `426 upgrade_required` на любом эндпоинте, в том числе без авторизации | шапка `openapi.yaml`, D70, [domain/reference.md](domain/reference.md) §3 | Q66, Q109 (1) |
 | Ошибка — `{detail: {code, message, …}}`, HTTP-статус по контракту; клиент разбирает по `code` при любом статусе, кроме `401` | `Error`, D42 | — |
 | Bearer JWT, refresh по `401`, первая пара — `verifyEmail` или `login` | `securitySchemes`, D41 | — |
 | `Idempotency-Key` у `createCase` и `createTurn`: область, срок, повтор с другим телом | `IdempotencyKey` | Q97 (1) |
