@@ -314,7 +314,7 @@ D89), проверял сам, без агентов. Слова разрабо�
 — нет.
 
 ### Важные
-- [ ] `mockoon/alimentgo_mock.json` — подачи `5b0c0023-…-000000000012` (жалоба в прокуратуру) нет в ответах по
+- [x] `mockoon/alimentgo_mock.json` — подачи `5b0c0023-…-000000000012` (жалоба в прокуратуру) нет в ответах по
   умолчанию `POST …/submissions`, `PUT …/submissions/:submission_id`, `DELETE …/submissions/:submission_id`. Её
   добавили только в `GET cases/:case_id`.
   - Почему важно: «Мои подачи» после отметки, правки и удаления пересобирают список из дела в ответе, без `getCase`
@@ -326,25 +326,25 @@ D89), проверял сам, без агентов. Слова разрабо�
     `…00aa` в трёх ответах. Проверить тела ответов на живом Mockoon.
 
 ### Незначительные
-- [ ] `docs/api/openapi.yaml:1681`, `SubmissionTrack.state` — «`waiting` — ждём ответа, срок идёт» расходится с D89
+- [x] `docs/api/openapi.yaml:1681`, `SubmissionTrack.state` — «`waiting` — ждём ответа, срок идёт» расходится с D89
   (трек прокуратуры и ведомств — `waiting` без `due_at`, `deadline_kind: none`). Дописать: «срока может не быть —
   прокуратура и ведомства, D89».
-- [ ] `modules/submissions/lib/presentation/submission_card_mapper.dart` — завершённое дело (D70): у подач со сроком
+- [x] `modules/submissions/lib/presentation/submission_card_mapper.dart` — завершённое дело (D70): у подач со сроком
   справа «срок не идёт», а у подачи без срока остаётся «Срок ответа — до 30 дней». Предложение: в режиме только
   чтения подпись не показывать, как и срок у остальных; тест с `SubmissionsFixture.prosecutor` в архивном деле.
-- [ ] `modules/plan/lib/domain/plan_ask_answers.dart:63-64, 77` — у раскрытия `date` без `follow_up.label` дата
+- [x] `modules/plan/lib/domain/plan_ask_answers.dart:63-64, 77` — у раскрытия `date` без `follow_up.label` дата
   теряется: `dateLabel` `null` → и `date` `null`, на шаге — только «Да». В банке v5 подписи есть — латентно.
   - Исправление: хранить `date` независимо от подписи; в виде — `answer.dateLabel ?? locale.kitQuestionDate`, как
     `QuestionDateField` в S7.
-- [ ] `plan_ask_answers.dart:94-105`, `_dateOf` — копия `CaseDeadlineAnchors.dateOf` из `case_data` (та же проверка
+- [x] `plan_ask_answers.dart:94-105`, `_dateOf` — копия `CaseDeadlineAnchors.dateOf` из `case_data` (та же проверка
   `status: yes`, тот же разбор даты). Вызвать её.
-- [ ] Тесты S8:
+- [x] Тесты S8:
   - `plan_ask_answers_test.dart:70` «ответ, скрытый по show_if (устаревший в facts)» цепочку не доказывает: `q12_9`
     скрыт, потому что `q12_8` нет в фактах. Нужны устаревшие ответы за скрытым целевым: `q12_7 = no`,
     `q12_8 = {yes, дата}`, `q12_5 = no`, `q12_9 = yes` → одна строка `q12_7`;
   - нет тестов вида на подписи «{N} с вручения копии» (`refusal`), «с получения определения» и месяцы больше
     одного («2 месяца», «5 месяцев») — шаг 12 плана.
-- [ ] `docs/followups.md` §35, «Счётчики дела по умолчанию» — «3 в списке» — это `digest` другого демо-дела в
+- [x] `docs/followups.md` §35, «Счётчики дела по умолчанию» — «3 в списке» — это `digest` другого демо-дела в
   `GET cases`, а не дела «Иванов». Переформулировать.
 
 ### Отмечено, не править
