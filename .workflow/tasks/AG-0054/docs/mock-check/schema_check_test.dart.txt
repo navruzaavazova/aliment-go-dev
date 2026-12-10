@@ -1,0 +1,105 @@
+// ВРЕМЕННЫЙ разовый тест AG-0054 — удаляется после прогона, в git не идёт.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:json_schema/json_schema.dart';
+import 'package:test/test.dart';
+
+import 'support/contract_files.dart';
+
+JsonSchema defOf(String file, String def) {
+  final uri = File('${contractDir.path}/$file').absolute.uri;
+  return JsonSchema.create(
+    {r'$ref': '$uri#/\$defs/$def'},
+    schemaVersion: SchemaVersion.draft2020_12,
+    refProvider: RefProvider.sync((ref) {
+      final f = File.fromUri(Uri.parse(ref).removeFragment());
+      return f.existsSync()
+          ? jsonDecode(f.readAsStringSync()) as Map<String, dynamic>
+          : null;
+    }),
+  );
+}
+
+void main() {
+  test('question_bank/v5.json — QuestionBank', () {
+    final bank = jsonDecode(
+      File('${repoRoot.path}question_bank/v5.json').readAsStringSync(),
+    );
+    final result = defOf('question.schema.json', 'QuestionBank').validate(bank);
+    expect(result.isValid, isTrue, reason: '${result.errors}');
+    expect(
+      defOf('question.schema.json', 'QuestionBank').validate({
+        'version': 'v5',
+        'questions': [
+          {'id': 'bad'},
+        ],
+      }).isValid,
+      isFalse,
+    );
+  });
+
+  test('мок: каталог — Catalog', () {
+    final mock = jsonDecode(
+      File('${repoRoot.path}mockoon/alimentgo_mock.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final route = (mock['routes'] as List).cast<Map<String, dynamic>>().firstWhere(
+      (r) => r['endpoint'] == 'api/v1/catalog',
+    );
+    final body = jsonDecode(
+      ((route['responses'] as List).first as Map)['body'] as String,
+    );
+    final result = defOf('catalog_item.schema.json', 'Catalog').validate(body);
+    expect(result.isValid, isTrue, reason: '${result.errors}');
+  });
+
+  test('живой мок: факты, шаги планов и ходов, ввод ходов — по схемам', () {
+    final dir = Directory(Platform.environment['AG0054_LIVE']!);
+    final facts = JsonSchema.create(
+      jsonDecode(File('${contractDir.path}/facts.schema.json').readAsStringSync()),
+      schemaVersion: SchemaVersion.draft2020_12,
+      fetchedFromUri: File('${contractDir.path}/facts.schema.json').absolute.uri,
+      refProvider: RefProvider.sync((ref) {
+        final f = File.fromUri(Uri.parse(ref).removeFragment());
+        return f.existsSync() ? jsonDecode(f.readAsStringSync()) as Map<String, dynamic> : null;
+      }),
+    );
+    final turnRequest = JsonSchema.create(
+      jsonDecode(File('${contractDir.path}/turn_request.schema.json').readAsStringSync()),
+      schemaVersion: SchemaVersion.draft2020_12,
+      fetchedFromUri: File('${contractDir.path}/turn_request.schema.json').absolute.uri,
+      refProvider: RefProvider.sync((ref) {
+        final f = File.fromUri(Uri.parse(ref).removeFragment());
+        return f.existsSync() ? jsonDecode(f.readAsStringSync()) as Map<String, dynamic> : null;
+      }),
+    );
+    final stepSchema = defOf('plan.schema.json', 'PlanStep');
+    final blockSchema = defOf('plan.schema.json', 'PlanBlock');
+    final errors = <String>[];
+    void check(String where, JsonSchema schema, Object? value) {
+      final result = schema.validate(value);
+      if (!result.isValid) errors.add('$where: ${result.errors.take(3)}');
+    }
+    void checkPlan(String where, Map<String, dynamic> plan) {
+      for (final step in plan['steps'] as List) {
+        check('$where step ${(step as Map)['n']}', stepSchema, step);
+      }
+      for (final block in (plan['blocks'] as List? ?? const [])) {
+        check('$where block', blockSchema, block);
+      }
+    }
+    final files = dir.listSync().whereType<File>().toList();
+    expect(files, isNotEmpty);
+    for (final file in files) {
+      final name = file.uri.pathSegments.last;
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      if (name.startsWith('case_')) check(name, facts, json['facts']);
+      if (name.startsWith('plan_')) checkPlan(name, json);
+      if (name.startsWith('turn_')) {
+        check('$name input', turnRequest, json['input']);
+        checkPlan(name, (json['result'] as Map)['plan'] as Map<String, dynamic>);
+      }
+    }
+    expect(errors, isEmpty, reason: errors.join('\n'));
+  });
+}

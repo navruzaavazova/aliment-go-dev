@@ -6,8 +6,8 @@ import 'package:reference/data/dto/question_bank_response.dart';
 import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/domain/entities/question_block.dart';
 
-/// Банк `question_bank/v4.json` (AG-0047, D82) — его отдаёт Mockoon: v3
-/// и тексты клиента по id у блоков — `instructions` и `notes`.
+/// Банк `question_bank/v4.json` (AG-0047, D82) — история, Mockoon отдаёт v5:
+/// v3 и тексты клиента по id у блоков — `instructions` и `notes`.
 void main() {
   Map<String, dynamic> read(String name) =>
       jsonDecode(File('../../question_bank/$name').readAsStringSync())

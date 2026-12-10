@@ -44,6 +44,46 @@ void main() {
     );
   });
 
+  group('ждём без срока — прокуратура и ведомства (SPEC AG-0054 §4)', () {
+    SubmissionCardView viewOf((Submission, SubmissionTrack) pair) {
+      final (submission, _) = pair;
+      final data = MySubmissionsBuilder.build(
+        caseEntity: SubmissionsFixture.caseEntity([pair]),
+        catalog: SubmissionsFixture.catalog,
+        plan: SubmissionsFixture.plan,
+      );
+
+      return mapper.map(data.itemOf(submission.id!)!);
+    }
+
+    test('ЖДЁМ без полосы и меты, «Срок ответа — {response_term}»', () {
+      expect(
+        viewOf(SubmissionsFixture.prosecutor),
+        const SubmissionCardView(
+          title: 'Жалоба в прокуратуру',
+          subtitle: 'Почтой 26.09.2026',
+          status: SubmissionStatusView('Ждём', SubmissionStatusKind.wait),
+          note: 'Срок ответа — до 30 дней',
+        ),
+      );
+    });
+
+    test('нет response_term в каталоге — без подписи', () {
+      final (_, track) = SubmissionsFixture.prosecutor;
+      final card = viewOf((
+        SubmissionsFixture.submission(
+          13,
+          'req_search_overview',
+          DateTime(2026, 9, 26),
+        ),
+        track,
+      ));
+
+      expect(card.note, isNull);
+      expect(card.progress, isNull);
+    });
+  });
+
   test('check — ПРОВЕРКА, сутки выделены, подпись про продление', () {
     final card = view(2);
 
@@ -295,6 +335,34 @@ void main() {
       expect(waiting.progress, view(1).progress);
       expect(waiting.metaStart, view(1).metaStart);
     });
+
+    test(
+      'ждём без срока — без «Срок ответа»: ответа больше не ждём (ревью)',
+      () {
+        final (submission, _) = SubmissionsFixture.prosecutor;
+        final withProsecutor = MySubmissionsBuilder.build(
+          caseEntity: SubmissionsFixture.caseEntity([
+            SubmissionsFixture.prosecutor,
+            SubmissionsFixture.check,
+          ]),
+          catalog: SubmissionsFixture.catalog,
+          plan: SubmissionsFixture.plan,
+        );
+        final prosecutor = mapper.map(
+          withProsecutor.itemOf(submission.id!)!,
+          isReadOnly: true,
+        );
+        final check = mapper.map(
+          withProsecutor.itemOf(SubmissionsFixture.id(2))!,
+          isReadOnly: true,
+        );
+
+        expect(prosecutor.note, isNull);
+        expect(prosecutor.status?.label, 'Ждём');
+        // Подпись «Проверки» 157 УК — не срок ответа, остаётся.
+        expect(check.note, isNotNull);
+      },
+    );
 
     test('без ссылок, выхода и жалобы', () {
       for (final item in data.all) {

@@ -1067,7 +1067,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get intakeSubmissionDeliveredAtLabel => 'Дата вручения';
 
   @override
-  String get intakeSubmissionResponseAtLabel => 'Дата ответа';
+  String get intakeSubmissionResponseAtLabel => 'Дата получения ответа (копии)';
 
   @override
   String get intakeSubmissionChannelBanner =>
@@ -1273,10 +1273,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Жалобу — до $date, $days рабочих дня с даты отказа.',
-      many: 'Жалобу — до $date, $days рабочих дней с даты отказа.',
-      few: 'Жалобу — до $date, $days рабочих дня с даты отказа.',
-      one: 'Жалобу — до $date, $days рабочий день с даты отказа.',
+      other: 'Жалобу — до $date, $days рабочих дня с вручения копии.',
+      many: 'Жалобу — до $date, $days рабочих дней с вручения копии.',
+      few: 'Жалобу — до $date, $days рабочих дня с вручения копии.',
+      one: 'Жалобу — до $date, $days рабочий день с вручения копии.',
     );
     return '$_temp0';
   }
@@ -1286,10 +1286,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Жалобу в суд — до $date, $days суток с даты определения.',
-      many: 'Жалобу в суд — до $date, $days суток с даты определения.',
-      few: 'Жалобу в суд — до $date, $days суток с даты определения.',
-      one: 'Жалобу в суд — до $date, $days сутки с даты определения.',
+      other: 'Жалобу в суд — до $date, $days суток с вручения копии.',
+      many: 'Жалобу в суд — до $date, $days суток с вручения копии.',
+      few: 'Жалобу в суд — до $date, $days суток с вручения копии.',
+      one: 'Жалобу в суд — до $date, $days сутки с вручения копии.',
     );
     return '$_temp0';
   }
@@ -1504,8 +1504,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Часть ответов уже есть в анкете — эти вопросы пропускаем.';
 
   @override
-  String get questionsAnswerDateInvalid =>
-      'Дата — дд.мм.гггг, не позже сегодня';
+  String get questionsAnswerDateInvalid => 'Дата — дд.мм.гггг';
+
+  @override
+  String get questionsAnswerDateInFuture =>
+      'Дата не может быть позже сегодняшней';
 
   @override
   String get questionsAnswerMonthInvalid =>
@@ -1687,6 +1690,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: срок ответа 13 рабочих дней — со дня штампа. Жалобы в ГУФССП и выше — только почтой.';
 
   @override
+  String get planSubmitHintNotOpened =>
+      'Заявление с исполнительным листом отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: на возбуждение производства — 6 рабочих дней (3 + 3) со дня получения листа ОСП.';
+
+  @override
   String get planSubmitHintCourt =>
       'Подать в канцелярию районного суда лично под штамп, либо через портал ГАС \"Правосудие\" (электронно), либо почтой с описью вложения.';
 
@@ -1708,6 +1715,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planNoteLawyerTitle => 'Нужна помощь юриста';
+
+  @override
+  String get planStepMarkAction => 'Отметить';
+
+  @override
+  String get planStepMarkChange => 'Изменить отметку';
+
+  @override
+  String get planStepMarkCaption => 'Вы отметили';
+
+  @override
+  String planStepMarkDateAnswer(String label, String date) {
+    return '$label: $date';
+  }
+
+  @override
+  String planNotBeforeTitle(String date) {
+    return 'Срок по закону — до $date';
+  }
 
   @override
   String get planChecklistTitle => 'Что приложить';
@@ -1787,7 +1813,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String planDeadlineFromRefusal(String amount) {
-    return '$amount с отказа';
+    return '$amount с вручения копии';
+  }
+
+  @override
+  String planDeadlineFromArrestImposed(String amount) {
+    return '$amount с наложения ареста';
+  }
+
+  @override
+  String planDeadlineFromAppraisalDone(String amount) {
+    return '$amount с оценки';
+  }
+
+  @override
+  String planDeadlineFromRulingReceived(String amount) {
+    return '$amount с получения определения';
+  }
+
+  @override
+  String planDeadlineMonths(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months месяца',
+      many: '$months месяцев',
+      few: '$months месяца',
+      one: '$months месяц',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1956,6 +2010,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planDeadlineOverdue => 'Срок подачи прошёл';
+
+  @override
+  String planDeadlineOverdueDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Срок подачи прошёл ($days рабочих дня)',
+      many: 'Срок подачи прошёл ($days рабочих дней)',
+      few: 'Срок подачи прошёл ($days рабочих дня)',
+      one: 'Срок подачи прошёл ($days рабочий день)',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get planOverdueDocumentCaption =>
@@ -2408,6 +2475,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String submissionsCourtAppealDue(String date) {
     return 'жалобу в суд — до $date';
+  }
+
+  @override
+  String submissionsResponseTerm(String term) {
+    return 'Срок ответа — $term';
   }
 
   @override

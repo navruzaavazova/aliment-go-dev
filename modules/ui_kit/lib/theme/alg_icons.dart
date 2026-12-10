@@ -56,6 +56,10 @@ abstract final class AlgIcons {
   /// Ждём: срок ответа второй стороны, шаблон готовится.
   static const IconData schedule = Symbols.schedule_rounded;
 
+  /// «Срок по закону — до …»: жалоба доступна до истечения срока
+  /// (`not_before`, AG-0054, SPEC §3).
+  static const IconData hourglassTop = Symbols.hourglass_top_rounded;
+
   /// Ответ получен, срок закрыт.
   static const IconData eventAvailable = Symbols.event_available_rounded;
 

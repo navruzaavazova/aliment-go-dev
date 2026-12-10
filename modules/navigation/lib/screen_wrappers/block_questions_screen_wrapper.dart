@@ -8,6 +8,7 @@ import 'package:turn/turn.dart';
 /// «Перейти к блоку». Хода ещё нет — вопросы экран собирает из банка
 /// и фактов дела. [replyKey] — ход после ответа пристава по шагу блока
 /// (AG-0039): сразу ход блока без ответов, ключ — отпечаток ответа.
+/// [ask] — кнопка шага-отметки (D89): вопросы `on_demand` с зависимыми.
 @RoutePage()
 class BlockQuestionsScreenWrapper extends StatelessWidget {
   const BlockQuestionsScreenWrapper({
@@ -15,6 +16,7 @@ class BlockQuestionsScreenWrapper extends StatelessWidget {
     required this.blockId,
     this.isRestart = false,
     this.replyKey,
+    this.ask = const [],
     super.key,
   });
 
@@ -22,15 +24,18 @@ class BlockQuestionsScreenWrapper extends StatelessWidget {
   final String blockId;
   final bool isRestart;
   final String? replyKey;
+  final List<String> ask;
 
   @override
   Widget build(BuildContext context) => QuestionsScreen(
-    target: BlockQuestionsTarget(
-      caseId: caseId,
-      blockId: blockId,
-      isRestart: isRestart,
-      replyKey: replyKey,
-    ),
+    target: ask.isEmpty
+        ? BlockQuestionsTarget(
+            caseId: caseId,
+            blockId: blockId,
+            isRestart: isRestart,
+            replyKey: replyKey,
+          )
+        : BlockQuestionsTarget.ask(caseId: caseId, blockId: blockId, ask: ask),
     router: QuestionsRouterImpl(caseId: caseId),
   );
 }

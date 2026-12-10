@@ -27,6 +27,7 @@ class QuestionsState extends Equatable {
     this.block,
     this.answeredInFacts = const {},
     this.hasSkipped = false,
+    this.onDemand = const {},
     this.isSubmitting = false,
     this.showErrors = false,
   });
@@ -67,6 +68,9 @@ class QuestionsState extends Equatable {
   /// в анкете».
   final bool hasSkipped;
 
+  /// Вопросы блока «по кнопке» по id — для исключения `show_if` (D89).
+  final Map<String, Question> onDemand;
+
   /// Ответы уходят: выбор не меняется, «Продолжить» с индикатором.
   final bool isSubmitting;
 
@@ -88,9 +92,24 @@ class QuestionsState extends Equatable {
   /// Вопросы, которые видны при текущем выборе (`show_if`, D74).
   List<Question> get visibleQuestions => BlockQuestionRules.visibleQuestions(
     questions,
-    choices,
+    choices.selectedValues,
     answeredInFacts: answeredInFacts,
+    onDemand: onDemand,
   );
+
+  /// Вопросы шага-отметки, скрытые `show_if` при текущем выборе, — уходят
+  /// `null` и стирают прежний ответ (D89); у остальных входов — пусто.
+  List<Question> get clearedQuestions {
+    final target = this.target;
+    if (target is! BlockQuestionsTarget || !target.isAsk) return const [];
+
+    final visible = visibleQuestions.toSet();
+
+    return [
+      for (final question in questions)
+        if (!visible.contains(question)) question,
+    ];
+  }
 
   /// Ошибки ответов по `question_id` — по видимым вопросам, все, видны
   /// они или нет.
@@ -117,6 +136,7 @@ class QuestionsState extends Equatable {
     QuestionBlock? block,
     Map<String, AnsweredFact>? answeredInFacts,
     bool? hasSkipped,
+    Map<String, Question>? onDemand,
     bool? isSubmitting,
     bool? showErrors,
   }) => QuestionsState(
@@ -131,6 +151,7 @@ class QuestionsState extends Equatable {
     block: block ?? this.block,
     answeredInFacts: answeredInFacts ?? this.answeredInFacts,
     hasSkipped: hasSkipped ?? this.hasSkipped,
+    onDemand: onDemand ?? this.onDemand,
     isSubmitting: isSubmitting ?? this.isSubmitting,
     showErrors: showErrors ?? this.showErrors,
   );
@@ -148,6 +169,7 @@ class QuestionsState extends Equatable {
     block,
     answeredInFacts,
     hasSkipped,
+    onDemand,
     isSubmitting,
     showErrors,
   ];

@@ -259,7 +259,9 @@ void main() {
     });
   });
 
-  testWidgets('StepCard — порядок слотов по SPEC AG-0047 §1', (tester) async {
+  testWidgets('StepCard — порядок слотов по SPEC AG-0047 §1 и AG-0054 §1', (
+    tester,
+  ) async {
     await pumpKit(
       tester,
       SingleChildScrollView(
@@ -277,6 +279,7 @@ void main() {
           howTo: const Text('кнопка-инструкция'),
           guide: const Text('pdf'),
           notes: const <Widget>[Text('плашка')],
+          mark: const Text('отметка'),
           goToLabel: 'переход',
           onGoTo: () {},
           actionLabel: 'Пришёл ответ',
@@ -299,6 +302,7 @@ void main() {
       'кнопка-инструкция',
       'pdf',
       'плашка',
+      'отметка',
       'переход',
       'Пришёл ответ',
     ];

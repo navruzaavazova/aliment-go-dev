@@ -1,12 +1,16 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:reference/data/dto/question_bank_response.dart';
+import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/data/repository/answers_draft_repository_impl.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
@@ -341,6 +345,52 @@ void main() {
       verify(() => logger.warning(any())).called(1);
     });
 
+    group('банк v5: этап торгов по цепочке опросника (D89)', () {
+      final v5 = QuestionBankResponse.fromJson(
+        jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+            as Map<String, dynamic>,
+      ).toEntity();
+
+      setUp(
+        () => whenTurn(
+          result: const NeedInfoTurnResult(
+            round: 1,
+            questionIds: ['q12_3'],
+            reason: 'блок',
+            blockId: 'arrest_sale',
+          ),
+        ),
+      );
+
+      test('до опросника — этап торгов задаётся', () async {
+        whenBank(v5);
+
+        final round = await load() as QuestionRound?;
+
+        expect(round?.questions.map((q) => q.id), ['q12_3']);
+      });
+
+      test('«Арест — Нет» — этап торгов скрыт, раунд недоступен', () async {
+        whenBank(v5);
+        whenCaseFacts(const {
+          'blocks': {
+            'arrest_sale': {
+              'arrest_imposed': {'status': 'no', 'date': null},
+              'appraisal_done': null,
+              'auction_transferred': null,
+            },
+          },
+        });
+
+        final result = await useCase(target);
+
+        expect(
+          result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+          isA<QuestionsUnavailableFailure>(),
+        );
+      });
+    });
+
     test('раунд без block_id — дело не читается', () async {
       whenTurn(result: needInfo(['q5_1']));
       whenBank(bank);
@@ -624,6 +674,270 @@ void main() {
 
         expect(round?.questions.map((q) => q.id), ['q12_5', 'q12_6']);
         expect(round?.blockId, 'arrest_sale');
+      });
+    });
+
+    group('шаг-отметка «по кнопке» (D89)', () {
+      const ask = BlockQuestionsTarget.ask(
+        caseId: 'case-1',
+        blockId: 'arrest_sale',
+        ask: ['q12_7'],
+      );
+
+      test(
+        'вход в блок — без on_demand; q12_3 виден, его целевой on_demand',
+        () async {
+          whenBank(fixtureQuestionnaireBank);
+          whenFacts(const {});
+
+          final round = await loadBlock(
+            const BlockQuestionsTarget(
+              caseId: 'case-1',
+              blockId: 'arrest_sale',
+            ),
+          ) as QuestionRound?;
+
+          expect(round?.questions.map((q) => q.id), [
+            'q12_1',
+            'q12_3',
+            'q12_4',
+          ]);
+          expect(round?.onDemand.keys, {'q12_7', 'q12_8', 'q12_5', 'q12_9'});
+        },
+      );
+
+      test(
+        'отметка — вопрос и зависимые, отвеченные заново из facts',
+        () async {
+          whenBank(fixtureQuestionnaireBank);
+          whenFacts(const {
+            'blocks': {
+              'arrest_sale': {
+                'property_kinds': 'car',
+                'arrest_imposed': {'status': 'yes', 'date': '2026-10-15'},
+                'appraisal_done': {'status': 'no', 'date': null},
+              },
+            },
+          });
+
+          final round = await loadBlock(ask) as QuestionRound?;
+
+          expect(round?.questions.map((q) => q.id), [
+            'q12_7',
+            'q12_8',
+            'q12_5',
+            'q12_9',
+            'q12_3',
+            'q12_4',
+          ]);
+          expect(
+            round?.choices['q12_7'],
+            const AnswerChoice.values({'yes'}, date: '15.10.2026'),
+          );
+          expect(round?.choices['q12_8'], const AnswerChoice.values({'no'}));
+          expect(round?.hasSkipped, isFalse);
+          expect(round?.blockId, 'arrest_sale');
+        },
+      );
+
+      List<String> visibleOf(QuestionRound? round) => [
+        if (round != null)
+          for (final question in BlockQuestionRules.visibleQuestions(
+            round.questions,
+            round.choices.selectedValues,
+            answeredInFacts: round.answeredInFacts,
+            onDemand: round.onDemand,
+          ))
+            question.id,
+      ];
+
+      test(
+        'вход: «Торги — Нет» в facts — этап торгов скрыт, без плашки (ревью)',
+        () async {
+          whenBank(fixtureQuestionnaireBank);
+          whenFacts(const {
+            'blocks': {
+              'arrest_sale': {
+                'arrest_imposed': {'status': 'yes', 'date': '2026-10-15'},
+                'appraisal_done': {'status': 'yes', 'date': '2026-11-02'},
+                'auction_transferred': 'no',
+              },
+            },
+          });
+
+          final round = await loadBlock(
+            const BlockQuestionsTarget(
+              caseId: 'case-1',
+              blockId: 'arrest_sale',
+            ),
+          ) as QuestionRound?;
+
+          expect(visibleOf(round), ['q12_1']);
+          expect(round?.hasSkipped, isFalse);
+        },
+      );
+
+      test('«Пройти заново» после «Арест — Нет» — этап торгов скрыт', () async {
+        whenBank(fixtureQuestionnaireBank);
+        whenFacts(const {
+          'blocks': {
+            'arrest_sale': {
+              'property_kinds': 'car',
+              'arrest_imposed': {'status': 'no', 'date': null},
+              'auction_stage': null,
+            },
+          },
+        });
+
+        final round = await loadBlock(
+          const BlockQuestionsTarget(
+            caseId: 'case-1',
+            blockId: 'arrest_sale',
+            isRestart: true,
+          ),
+        ) as QuestionRound?;
+
+        expect(visibleOf(round), ['q12_1']);
+      });
+
+      test(
+        'вход: всё, что видно, отвечено, этап торгов скрыт — BlockAllAnswered',
+        () async {
+          whenBank(fixtureQuestionnaireBank);
+          whenFacts(const {
+            'blocks': {
+              'arrest_sale': {
+                'property_kinds': 'car',
+                'arrest_imposed': {'status': 'no', 'date': null},
+              },
+            },
+          });
+
+          expect(
+            await loadBlock(
+              const BlockQuestionsTarget(
+                caseId: 'case-1',
+                blockId: 'arrest_sale',
+              ),
+            ),
+            const BlockAllAnswered('arrest_sale'),
+          );
+        },
+      );
+
+      group('банк v5, который отдаёт Mockoon', () {
+        final v5 = QuestionBankResponse.fromJson(
+          jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+              as Map<String, dynamic>,
+        ).toEntity();
+        const entry = BlockQuestionsTarget(
+          caseId: 'case-1',
+          blockId: 'arrest_sale',
+        );
+
+        test(
+          'вход до опросника — его вопросов нет, этап торгов виден',
+          () async {
+            whenBank(v5);
+            whenFacts(const {});
+
+            final round = await loadBlock(entry) as QuestionRound?;
+
+            expect(round?.questions.any((q) => q.onDemand), isFalse);
+            expect(visibleOf(round), ['q12_1', 'q12_2', 'q12_3']);
+          },
+        );
+
+        test('вход после «Арест — Нет» — этап торгов скрыт', () async {
+          whenBank(v5);
+          whenFacts(const {
+            'blocks': {
+              'arrest_sale': {
+                'arrest_imposed': {'status': 'no', 'date': null},
+                'appraisal_done': null,
+                'auction_transferred': null,
+                'auction_stage': null,
+                'keep_offer_received': null,
+              },
+            },
+          });
+
+          final round = await loadBlock(entry) as QuestionRound?;
+
+          expect(visibleOf(round), ['q12_1', 'q12_2']);
+        });
+
+        test('отметка — шесть вопросов опросника по порядку', () async {
+          whenBank(v5);
+          whenFacts(const {});
+
+          final round = await loadBlock(
+            const BlockQuestionsTarget.ask(
+              caseId: 'case-1',
+              blockId: 'arrest_sale',
+              ask: ['q12_7'],
+            ),
+          ) as QuestionRound?;
+
+          expect(round?.questions.map((q) => q.id), [
+            'q12_7',
+            'q12_8',
+            'q12_5',
+            'q12_9',
+            'q12_3',
+            'q12_4',
+          ]);
+          expect(visibleOf(round), ['q12_7']);
+        });
+      });
+
+      test('черновик отметки — поверх ответов из facts, свой ключ', () async {
+        whenBank(fixtureQuestionnaireBank);
+        whenFacts(const {
+          'blocks': {
+            'arrest_sale': {
+              'arrest_imposed': {'status': 'yes', 'date': null},
+            },
+          },
+        });
+        await drafts.saveChoices(ask.draftKey, const {
+          'q12_7': AnswerChoice.values({'no'}),
+        });
+
+        final round = await loadBlock(ask) as QuestionRound?;
+
+        expect(round?.choices['q12_7'], const AnswerChoice.values({'no'}));
+        expect(ask.draftKey, 'block-ask:case-1:arrest_sale:q12_7');
+      });
+
+      test('часть id отметки незнакома банку — банк перезапрошен, известные показаны', () async {
+        whenBank(fixtureQuestionnaireBank);
+        whenFacts(const {});
+
+        final round = await loadBlock(
+          const BlockQuestionsTarget.ask(
+            caseId: 'case-1',
+            blockId: 'arrest_sale',
+            ask: ['q12_7', 'q12_99'],
+          ),
+        ) as QuestionRound?;
+
+        expect(round?.questions.first.id, 'q12_7');
+        expect(round?.questions.map((q) => q.id), isNot(contains('q12_99')));
+        verify(() => banks.get(refresh: true)).called(1);
+      });
+
+      test('вопросов отметки нет и после перезапроса — недоступно', () async {
+        whenBank(fixtureArrestBank);
+        whenFacts(const {});
+
+        final result = await useCase(ask);
+
+        expect(
+          result.fold(onSuccess: (_) => null, onFailure: (failure) => failure),
+          isA<QuestionsUnavailableFailure>(),
+        );
+        verify(() => banks.get(refresh: true)).called(1);
       });
     });
 

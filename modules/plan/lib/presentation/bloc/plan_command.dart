@@ -174,12 +174,18 @@ final class PlanDocumentDownloadFailedToast extends PlanDownloadToastCommand {
 }
 
 /// Вопросы спецблока [blockId] на S7 поверх S8 (D74); [isRestart] —
-/// «Пройти заново»: все вопросы с прежними ответами.
+/// «Пройти заново»: все вопросы с прежними ответами; [ask] — кнопка
+/// шага-отметки (D89).
 final class PlanOpenBlockCommand extends PlanCommand {
-  const PlanOpenBlockCommand(this.blockId, {this.isRestart = false});
+  const PlanOpenBlockCommand(
+    this.blockId, {
+    this.isRestart = false,
+    this.ask = const [],
+  });
 
   final String blockId;
   final bool isRestart;
+  final List<String> ask;
 }
 
 /// Ответ по шагу блока [blockId] появился или изменился (AG-0039, П8): ход

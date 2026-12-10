@@ -166,3 +166,111 @@ final QuestionBank fixtureArrestBank = QuestionBank(
     ),
   ],
 );
+
+/// «Арест» банка v5 (D89): вход — `q12_1`, опросник «по кнопке» `q12_7` →
+/// `q12_8` → `q12_5`, `q12_9` → `q12_3` (на входе — всегда: его целевой
+/// `on_demand`) → `q12_4`; порядок — как в банке.
+final QuestionBank fixtureQuestionnaireBank = QuestionBank(
+  version: 'v5',
+  questions: [
+    const Question(
+      id: 'q12_1',
+      block: 'arrest_sale',
+      text: 'Какое имущество?',
+      type: QuestionType.single,
+      options: [QuestionOption(value: 'car', label: 'Машина')],
+      field: 'blocks.arrest_sale.property_kinds',
+    ),
+    _yesNoDate('q12_7', 'Арест наложен?', 'arrest_imposed'),
+    _yesNoDate('q12_8', 'Оценка проведена?', 'appraisal_done', after: 'q12_7'),
+    _yesNo('q12_5', 'Согласны с оценкой?', 'appraisal_agreed', after: 'q12_8'),
+    _yesNo(
+      'q12_9',
+      'Передано на торги?',
+      'auction_transferred',
+      after: 'q12_8',
+    ),
+    Question(
+      id: 'q12_3',
+      block: 'arrest_sale',
+      text: 'Этап торгов?',
+      type: QuestionType.single,
+      options: const [
+        QuestionOption(value: 'first_running', label: 'Первые'),
+        QuestionOption(
+          value: 'repeat_failed',
+          label: 'Повторные не состоялись',
+        ),
+      ],
+      field: 'blocks.arrest_sale.auction_stage',
+      showIf: QuestionShowIf(questionId: 'q12_9', values: const ['yes']),
+    ),
+    Question(
+      id: 'q12_4',
+      block: 'arrest_sale',
+      text: 'Уведомление получали?',
+      type: QuestionType.single,
+      options: const [
+        QuestionOption(value: 'yes', label: 'Да'),
+        QuestionOption(value: 'no', label: 'Нет'),
+      ],
+      field: 'blocks.arrest_sale.keep_offer_received',
+      showIf: QuestionShowIf(
+        questionId: 'q12_3',
+        values: const ['repeat_failed'],
+      ),
+    ),
+  ],
+  blocks: [
+    QuestionBlock(
+      id: 'arrest_sale',
+      title: 'Арест и реализация',
+      hint: 'Арестовать',
+      order: 2,
+    ),
+  ],
+);
+
+Question _yesNo(String id, String text, String field, {String? after}) =>
+    Question(
+      id: id,
+      block: 'arrest_sale',
+      text: text,
+      type: QuestionType.single,
+      options: const [
+        QuestionOption(value: 'yes', label: 'Да'),
+        QuestionOption(value: 'no', label: 'Нет'),
+      ],
+      field: 'blocks.arrest_sale.$field',
+      showIf: after == null
+          ? null
+          : QuestionShowIf(questionId: after, values: const ['yes']),
+      onDemand: true,
+    );
+
+Question _yesNoDate(String id, String text, String field, {String? after}) =>
+    Question(
+      id: id,
+      block: 'arrest_sale',
+      text: text,
+      type: QuestionType.single,
+      options: const [
+        QuestionOption(value: 'yes', label: 'Да'),
+        QuestionOption(value: 'no', label: 'Нет'),
+      ],
+      field: 'blocks.arrest_sale.$field',
+      followUp: const QuestionFollowUp(
+        onValue: 'yes',
+        kind: QuestionFollowUpKind.date,
+      ),
+      showIf: after == null
+          ? null
+          : QuestionShowIf(questionId: after, values: const ['yes']),
+      onDemand: true,
+    );
+
+/// Вопросы «по кнопке» «Ареста» из [fixtureQuestionnaireBank] по id (D89).
+final Map<String, Question> fixtureQuestionnaireOnDemand = {
+  for (final question in fixtureQuestionnaireBank.questions)
+    if (question.onDemand) question.id: question,
+};

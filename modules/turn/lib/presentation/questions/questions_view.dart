@@ -347,6 +347,7 @@ class _QuestionItem extends StatelessWidget {
         QuestionAnswerError.periodInvalid ||
         QuestionAnswerError.requiredFieldEmpty ||
         QuestionAnswerError.dateInvalid ||
+        QuestionAnswerError.dateInFuture ||
         QuestionAnswerError.monthInvalid ||
         QuestionAnswerError.monthBeforeStart ||
         null => null,
@@ -452,9 +453,12 @@ class _FollowUpField extends StatelessWidget {
       QuestionFollowUpKind.date => QuestionDateField(
         title: followUp.label,
         value: choice?.date ?? '',
-        errorText: error == QuestionAnswerError.dateInvalid
-            ? locale.questionsAnswerDateInvalid
-            : null,
+        errorText: switch (error) {
+          QuestionAnswerError.dateInvalid => locale.questionsAnswerDateInvalid,
+          QuestionAnswerError.dateInFuture =>
+            locale.questionsAnswerDateInFuture,
+          _ => null,
+        },
         onChanged: onEvent == null
             ? null
             : (text) => _send(QuestionDateChanged(questionId: id, text: text)),

@@ -381,7 +381,7 @@ class SubmissionFormBloc
     final kind = switch (deadline.kind) {
       DeadlineKind.workingDays => SubmissionDueCaptionKind.response,
       DeadlineKind.calendarDays => SubmissionDueCaptionKind.decision,
-      DeadlineKind.unknown => null,
+      DeadlineKind.months || DeadlineKind.unknown => null,
     };
     final date = resolver.dueAfterDelivery(deadline, deliveredOn);
     if (kind == null || date == null) return null;

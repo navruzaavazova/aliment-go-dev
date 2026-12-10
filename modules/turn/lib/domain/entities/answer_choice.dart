@@ -101,6 +101,16 @@ class AnswerChoice extends Equatable {
   List<Object?> get props => [values, isUnknown, period, date, fieldValues];
 }
 
+/// Выбор хода для `show_if` (`BlockQuestionRules.visibleQuestions`
+/// в `case_data`): отмеченные варианты; «Не знаю» анкеты ([AnswerChoice.isUnknown])
+/// зависимые не открывает — без значений.
+extension AnswerChoicesShowIf on Map<String, AnswerChoice> {
+  Map<String, Set<String>> get selectedValues => {
+    for (final MapEntry(:key, :value) in entries)
+      key: value.isUnknown ? const <String>{} : value.values,
+  };
+}
+
 /// Период раскрытия как введён: «С года» и «По год» — сырой текст,
 /// недописанный год тоже хранится черновиком; «По сегодня» — [toToday],
 /// «По год» при нём пустое (D67). В `YearPeriod` его превращает

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AG-0054 Экраны</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/styles.css">
+<script src="../../uploads/Alimony/_ds/olamiz-design-system-7ac66645-0c91-4da7-8c65-7058c7cefeb7/_ds_bundle.js"></script>
+<style>
+body{margin:0;padding:40px 44px 80px;background:#EFEEEB;color:var(--olz-on-surface);font:var(--olz-text-body)}
+a{color:var(--olz-accent-text);text-decoration:none}
+a:hover{color:var(--olz-primary);text-decoration:none}
+p{margin:0}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#6F7278;margin-top:10px;max-width:402px;line-height:1.5}
+.sec{margin:0 0 64px;scroll-margin-top:16px}
+.sec-h{font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sec-d{font:var(--olz-text-secondary);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 20px;text-wrap:pretty}
+.sec-d + .sec-d{margin-top:-10px}
+.oid{display:inline-block;white-space:nowrap;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);padding:4px 8px;border-radius:6px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline);color:var(--olz-on-surface)}
+.oid:hover{color:var(--olz-on-surface)}
+.sec:target .oid{background:var(--olz-primary);border-color:var(--olz-primary);color:var(--olz-on-primary)}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.rowcap{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);margin:0 0 10px;max-width:402px}
+.rec{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;margin-left:8px;border-radius:5px;background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success);font:var(--olz-text-chip-sm);letter-spacing:0;vertical-align:middle}
+.alt{display:inline-flex;align-items:center;height:22px;padding:0 8px;margin-left:8px;border-radius:5px;background:var(--olz-container-high);color:var(--olz-on-surface-variant);font:var(--olz-text-chip-sm);letter-spacing:0;vertical-align:middle}
+.dr{outline:1.5px dashed #E08A1E;outline-offset:3px;border-radius:4px}
+/* корпус: лента S8 и экран S7 */
+.strip{width:402px;box-sizing:border-box;background:var(--olz-background);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:16px 20px 12px}
+.body{padding:0 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap)}
+.bar{padding:12px 20px 16px;border-top:1px solid var(--olz-outline-variant);background:var(--olz-container-low)}
+.card{width:402px;box-sizing:border-box}
+.frag{margin:0 0 -4px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-align:center}
+/* общее */
+.glass{background:var(--olz-glass);border:1px solid var(--olz-outline-variant);border-radius:var(--olz-radius-card)}
+.t{margin:0;font:var(--olz-text-row-strong);color:var(--olz-on-surface)}
+.s{margin:3px 0 0;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.ht{margin:0;font:var(--olz-text-h1);letter-spacing:var(--olz-tracking-h1);color:var(--olz-on-surface)}
+.pill{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:var(--olz-radius-pill);font:var(--olz-text-chip-sm)}
+.p28{height:28px}
+.pill-error{background:var(--olz-tint-error);border:1px solid var(--olz-border-error);color:var(--olz-error)}
+.pill-neutral{background:var(--olz-container-high);color:var(--olz-on-surface-variant)}
+.pill-done{background:var(--olz-tint-success);border:1px solid var(--olz-border-success);color:var(--olz-success)}
+.badge-wait{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:6px;background:var(--olz-tertiary);color:var(--olz-on-tertiary);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+.badge-file{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:5px 11px;border-radius:6px;background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text);font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps)}
+/* план: резюме, шаг, документы — пакеты AG-0044, AG-0047 */
+.sum{padding:14px 15px;font:var(--olz-text-row);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.cnd{display:flex;align-items:center;gap:6px;width:fit-content;margin:0 0 10px;padding:4px 10px;border-radius:8px;border:1px dashed var(--olz-on-surface-muted);font:var(--olz-text-caption);color:var(--olz-on-surface-variant)}
+.bw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.st{padding:12px 14px 14px}
+.sb{background:var(--olz-background)}
+.sh{display:flex;align-items:flex-start;gap:12px}
+.sc{flex:1;min-width:0}
+.num{flex:none;width:28px;height:28px;border-radius:var(--olz-radius-pill);background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center;font:var(--olz-text-avatar-initials-sm)}
+.stt{font:var(--olz-text-row-strong);color:var(--olz-on-surface);text-wrap:pretty}
+.stm{margin-top:3px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty;white-space:pre-line}
+.docs{display:flex;flex-direction:column;border-top:1px solid var(--olz-outline-variant);margin-top:12px}
+.doc{display:flex;align-items:center;gap:10px;min-height:44px}
+.doc + .doc{border-top:1px solid var(--olz-outline-variant)}
+.doc-t{flex:1;min-width:0;font:var(--olz-text-row);color:var(--olz-on-surface);text-wrap:pretty;padding:8px 0}
+.di{font-size:18px;flex:none;color:var(--olz-on-surface-muted)}
+.di-ok{color:var(--olz-success);font-variation-settings:'FILL' 1}
+.chev{font-size:20px;color:var(--olz-on-surface-muted);flex:none}
+.note{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 12px;border-radius:14px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline-variant)}
+.nt{font:var(--olz-text-row-title);color:var(--olz-on-surface);text-wrap:pretty}
+.ns{margin-top:2px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant);text-wrap:pretty}
+.law{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 12px;border-radius:14px;background:var(--olz-tint-tertiary);border:1px solid var(--olz-border-tertiary)}
+.lawbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;min-height:var(--olz-min-touch);margin-top:10px;padding:0 14px;border-radius:var(--olz-radius-pill);background:var(--olz-container-low);border:1px solid var(--olz-border-tertiary);color:var(--olz-on-surface);font:var(--olz-text-chip);cursor:pointer}
+.go{display:flex;align-items:center;gap:8px;min-height:48px;margin-top:12px;padding:0 12px 0 14px;border-radius:14px;background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);color:var(--olz-accent-text);font:var(--olz-text-chip)}
+.ans{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--olz-min-touch);margin:6px 0 -8px;font:var(--olz-text-chip);color:var(--olz-accent-text)}
+/* выбор «или» — StepAlternatives */
+.orw{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.opt{padding:11px 12px;border-radius:14px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline-variant)}
+.opt .docs{margin-top:8px}
+.or{display:flex;align-items:center;gap:10px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--olz-outline)}
+/* раздел блока — BlockSection */
+.bsec{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--olz-grid-gap);padding:6px 10px 10px;border-radius:calc(var(--olz-radius-card) + 6px);background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.bh{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 4px;width:100%;box-sizing:border-box;background:none;border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.bh-i{flex:none;width:32px;height:32px;border-radius:10px;background:var(--olz-tint-primary);color:var(--olz-accent-text);display:flex;align-items:center;justify-content:center}
+.bt{display:block;font:var(--olz-text-card-title);color:var(--olz-on-surface)}
+.bs{display:block;margin-top:2px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+/* StepMark — новое AG-0054 */
+.smk{margin-top:12px;padding:10px 12px 4px;border-radius:14px;background:var(--olz-neutral-tint-fill);border:1px solid var(--olz-outline-variant)}
+.smk-c{margin:0 0 2px;font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted)}
+.smk-r{padding:6px 0 7px}
+.smk-r + .smk-r{border-top:1px solid var(--olz-outline-variant)}
+.smk-q{font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+.smk-a{margin-top:2px;font:var(--olz-text-row-title);color:var(--olz-on-surface);text-wrap:pretty}
+.smk-b{margin-top:12px}
+/* S7 — QuestionCard */
+.q{padding:14px 15px;display:flex;flex-direction:column;gap:8px}
+.qt{margin:0 0 4px;font:var(--olz-text-row-strong);color:var(--olz-on-surface);text-wrap:pretty}
+.qif{margin:-2px 0 2px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.dep{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;background:var(--olz-container-low);border:1px solid var(--olz-outline-variant)}
+.dl{display:flex;align-items:flex-start;gap:6px;font:var(--olz-text-label);color:var(--olz-on-surface)}
+/* «Мои подачи» — SubmissionCard, пакет AG-0023 */
+.sub{padding:12px 14px 14px}
+.ct{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.meta{display:flex;justify-content:space-between;margin-top:8px;gap:10px}
+.ml{font:var(--olz-text-caption);color:var(--olz-on-surface-variant)}
+.mr{font:var(--olz-text-caption);color:var(--olz-on-surface-muted)}
+.snote{margin-top:10px;font:var(--olz-text-caption);color:var(--olz-on-surface-muted);text-wrap:pretty}
+/* таблицы */
+.tbl{max-width:1100px;border-radius:16px;overflow:hidden;background:var(--olz-background);border:1px solid var(--olz-outline-variant)}
+.tx{display:grid;grid-template-columns:220px minmax(0,1fr) 300px;gap:16px;padding:10px 16px;font:var(--olz-text-row);align-items:start}
+.tx + .tx{border-top:1px solid var(--olz-outline-variant)}
+.tx span:first-child{font:var(--olz-text-caption);color:var(--olz-on-surface-muted);padding-top:2px}
+.tx span:last-child{font:var(--olz-text-caption);color:var(--olz-on-surface-variant);padding-top:2px}
+.th{font:var(--olz-text-caps);letter-spacing:var(--olz-tracking-caps);color:var(--olz-on-surface-muted);background:var(--olz-container-low)}
+.th span{font:inherit !important;color:inherit !important}
+.tx3{display:grid;grid-template-columns:36px 180px minmax(0,1fr);gap:16px;padding:9px 16px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant);align-items:start}
+.tx3 + .tx3{border-top:1px solid var(--olz-outline-variant)}
+.tx3 code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--olz-on-surface)}
+.new{display:inline-flex;align-items:center;height:20px;padding:0 7px;margin-left:6px;border-radius:5px;background:var(--olz-tint-primary);border:1px solid var(--olz-border-primary);font:var(--olz-text-chip-sm);color:var(--olz-accent-text);white-space:nowrap;vertical-align:middle}
+</style></helmet>
+
+<h1 style="font:var(--olz-text-display);letter-spacing:var(--olz-tracking-display);color:var(--olz-on-surface);margin:0 0 6px">AG-0054 · Спецблоки по ответам 27.11: отметки, сроки, цепочка 5.35.1 → 157 УК, Арест</h1>
+<p style="font:var(--olz-text-row);color:var(--olz-on-surface-variant);max-width:860px;margin:0 0 10px">Пакет для части 2 разработки: экраны S8, S7 и S4.5b под контракт v0.2 (D89). Новое: шаг-отметка с кнопкой (<code>PlanStep.ask</code>) и вашими ответами на нём, S7 по кнопке шага, плашка «Срок ещё не истёк» с датой (<code>not_before</code>), ожидание без таймера «до 30 дней». Ещё — подписи сроков и подсказки о подаче. Ветки 157 УК, «Ареста» и 5.35.1 собраны из готового кита; на кадрах — только места с новой композицией.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:0 0 10px;font:var(--olz-text-caption);color:var(--olz-on-surface-variant)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span class="dr" style="display:inline-block;width:28px;height:12px"></span>наш текст этой задачи — <a href="#copy">в конце</a></span>
+<span>Данные дел условные. Сегодня на кадрах — 2 декабря 2026, сроки в днях — рабочие, кроме суток 157 УК и КоАП</span>
+</div>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 10px;max-width:860px">Версия 1 · 02.12.2026. Основа — ответы клиента 27.11, анализ и план AG-0054, D89; тексты — банк v5, моки Mockoon, ARB. Не рисуем до ответа клиента: финал «Контроля» (⏳ Q99), ветку «отказ прокурора» (⏳ Q101), напоминание об опроснике (⏳ Q102).</p>
+<p style="font:var(--olz-text-caption);color:var(--olz-on-surface-muted);margin:0 0 36px"><a href="#ask">S8 · шаг-отметка</a> · <a href="#trigger">вид кнопки</a> · <a href="#s7">S7 по кнопке</a> · <a href="#notbefore">«Срок ещё не истёк»</a> · <a href="#wait30">без таймера</a> · <a href="#koap">5.35.1</a> · <a href="#terms">сроки, подсказки, S4.5b</a> · <a href="#kit">кит</a> · <a href="#copy">наш текст</a></p>
+
+<!-- ============================ Шаг-отметка ============================ -->
+<section class="sec" id="ask">
+<h2 class="sec-h"><a class="oid" href="#ask">S8</a>Шаг-отметка: кнопка и ваши ответы</h2>
+<p class="sec-d">Шаг с <code>ask</code> — обычный StepCard: номер, заголовок и текст модели. Внизу карточки — новый слот <b>StepMark</b>. До отметки в нём только кнопка «Отметить» (AppButton secondary sm46 во всю ширину, иконка fact_check). Кнопка открывает S7 блока с вопросами <code>ask</code> и зависимыми от них. После отметки над кнопкой — ваши ответы: вопрос банка и ответ, а кнопка меняется на «Изменить отметку». Ответы берём из фактов дела по полям вопросов, контракт не меняется.</p>
+<p class="sec-d">Отметка ничего не блокирует. Кнопка есть и до истечения срока ожидания. В завершённом деле (D70) кнопки нет, ответы показываются без неё. В прежней версии плана (D72) нет ни кнопки, ни ответов: факты дела — текущие, а не на дату той версии.</p>
+<div class="row">
+
+<!-- А1 · 157 УК, до отметки -->
+<div><p class="rowcap">157 УК · ДО ОТМЕТКИ</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.uk }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass sum">Должника уже привлекали по ст. 5.35.1 КоАП, но он снова не платит. Подаём заявление о привлечении по ст. 157 УК РФ.</div>
+<div class="bsec">
+<button type="button" class="bh" aria-expanded="true"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">local_police</span></span><span style="flex:1;min-width:0"><span class="bt">157 УК</span><span class="bs">3 шага · ответ до 4 декабря</span></span><span class="msr chev" aria-hidden="true">expand_less</span></button>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.post157 }}" hint-size="100%,96px"></x-import>
+<div class="glass st sb"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Подайте заявление о привлечении по ст. 157 УК РФ</p><p class="stm">Заявление о преступлении подаётся на имя начальника ОСП</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di di-ok" aria-hidden="true">check_circle</span><span class="doc-t">Заявление о привлечении к уголовной ответственности (ст. 157 УК РФ)</span><span class="pill pill-done"><span class="msr" style="font-size:14px" aria-hidden="true">check_circle</span>ПОДАНО</span></div></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Дождитесь решения по заявлению</p><p class="stm">Проверку проводит дознаватель по нормам УПК РФ</p></div></div>
+<div class="bw"><span class="badge-wait"><span class="msr" style="font-size:14px" aria-hidden="true">schedule</span>ОТВЕТ ДО 4 ДЕКАБРЯ</span></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Отметьте, что пришло</p><p class="stm">Отметьте ответ на заявление — план покажет следующий шаг</p></div></div>
+<div class="smk-b dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.mark }}" hint-size="100%,46px"></x-import></div></div>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Демо-дело blk-uk157. Подсказка о подаче — текст клиента (ответ 6) из notes блока, код submit_hint, «13» в ней нет. Ожидание — 10 суток от вручения заявления 24 ноября. «Отметить» доступна сразу, не дожидаясь 4 декабря. Тап — S7 «157 УК · вопросы» с q16_7 (<a href="#s7">кадр</a>)</div></div>
+
+<!-- А2 · 157 УК, после отметки «Отказ» -->
+<div><p class="rowcap">157 УК · ОТМЕЧЕН ОТКАЗ · НОВЫЙ ПЛАН</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.uk2 }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<p class="frag">… шаги 1–2 раздела «157 УК» — как слева</p>
+<div class="glass st sb"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Отметьте, что пришло</p><p class="stm">Отметьте ответ на заявление — план покажет следующий шаг</p></div></div>
+<div class="smk"><p class="smk-c dr">ВЫ ОТМЕТИЛИ</p>
+<div class="smk-r"><p class="smk-q">Отметьте, что пришло</p><p class="smk-a">Отказ в возбуждении уголовного дела</p></div></div>
+<div class="smk-b dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.remark }}" hint-size="100%,46px"></x-import></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">4</span><div class="sc"><p class="stt">Обжалуйте отказ в возбуждении уголовного дела</p><p class="stm">Подайте одну жалобу — прокурору или в суд</p></div></div>
+<div class="orw">
+<div class="opt"><p class="nt">Жалоба прокурору по ст. 124 УПК РФ</p><p class="ns">Прокурор проверит законность отказа</p>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">hourglass_empty</span><span class="doc-t">Жалоба прокурору по ст. 124 УПК РФ</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div></div>
+<p class="or">ИЛИ</p>
+<div class="opt"><p class="nt">Жалоба в суд по ст. 125 УПК РФ</p><p class="ns">Суд проверит законность отказа</p>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">hourglass_empty</span><span class="doc-t">Жалоба в суд по ст. 125 УПК РФ</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div></div>
+</div>
+<div class="note"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">balance</span><p class="ns" style="margin:0">На практике жалоба в суд эффективнее: суд проверяет законность отказа, прокурор чаще отвечает формально.</p></div></div>
+<div class="glass st sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если суд отказал</span></div><div class="sh"><span class="num">5</span><div class="sc"><p class="stt">Требуется помощь юриста</p><p class="stm">Апелляция на постановление суда</p></div></div>
+<div class="law"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface)" aria-hidden="true">gavel</span><div style="flex:1;min-width:0"><p class="nt">Нужна помощь юриста</p><p class="ns">Апелляцию на постановление суда и дальнейшую стратегию готовить с юристом.</p><button type="button" class="lawbtn"><span class="msr" style="font-size:18px" aria-hidden="true">support_agent</span>Обратиться к юристу</button></div></div></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">После хода блока S8 тихо перечитывается: шаг 3 остаётся с ответом и «Изменить отметку», ниже — ветка «отказ» из мока (mock-block-uk157-refused). Выбор «или» — StepAlternatives, плашка «суд эффективнее» — StepNote neutral (код uk157_court_better), юрист — StepNote lawyer с LawyerButton (AG-0047). Шаблонов жалоб по УПК нет — ГОТОВИТСЯ. Ветки «прокурор отказал» нет до ответа на ⏳ Q101</div></div>
+
+<!-- А3 · Арест, опросник отмечен -->
+<div><p class="rowcap">«АРЕСТ» · ОПРОСНИК ОТМЕЧЕН · ОЦЕНКИ НЕТ</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.arrest }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="bsec">
+<button type="button" class="bh" aria-expanded="true"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">gavel</span></span><span style="flex:1;min-width:0"><span class="bt">Арест и реализация</span><span class="bs">10 шагов · ответ до 9 декабря</span></span><span class="msr chev" aria-hidden="true">expand_less</span></button>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.postArrest }}" hint-size="100%,72px"></x-import>
+<div class="glass st sb"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Подайте три заявления по имуществу</p><p class="stm">Арест и запрет регистрационных действий, оценка, передача на реализацию</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di di-ok" aria-hidden="true">check_circle</span><span class="doc-t">Заявление об аресте и запрете регистрационных действий</span><span class="pill pill-done">ПОДАНО</span></div><div class="doc"><span class="msr di di-ok" aria-hidden="true">check_circle</span><span class="doc-t">Заявление об оценке имущества</span><span class="pill pill-done">ПОДАНО</span></div><div class="doc"><span class="msr di di-ok" aria-hidden="true">check_circle</span><span class="doc-t">Заявление о передаче имущества на реализацию</span><span class="pill pill-done">ПОДАНО</span></div></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Дождитесь ответа пристава</p><p class="stm">Арест, оценка и передача на торги — по заявлениям</p></div></div>
+<div class="bw"><span class="badge-wait"><span class="msr" style="font-size:14px" aria-hidden="true">schedule</span>ОТВЕТ ДО 9 ДЕКАБРЯ</span></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Проверьте, что сделал пристав</p><p class="stm">Отметьте, что сделано: арест, оценка, торги — план покажет следующий шаг</p></div></div>
+<div class="smk"><p class="smk-c dr">ВЫ ОТМЕТИЛИ</p>
+<div class="smk-r"><p class="smk-q">Арест наложен?</p><p class="smk-a">Дата наложения ареста: 14.11.2026</p></div>
+<div class="smk-r"><p class="smk-q">Оценка проведена?</p><p class="smk-a">Нет</p></div></div>
+<div class="smk-b dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.remark }}" hint-size="100%,46px"></x-import></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">4</span><div class="sc"><p class="stt">Подайте жалобу начальнику ОСП</p><p class="stm">Жалоба на бездействие в непроведении оценки имущества (ст. 85 ФЗ-229)</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">hourglass_empty</span><span class="doc-t">Жалоба на бездействие, выразившееся в непроведении оценки имущества (ст. 85 ФЗ-229) — начальнику ОСП</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div>
+<div class="note"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">hourglass_top</span><div style="flex:1;min-width:0"><p class="nt dr">Срок по закону — до 14 декабря</p><p class="ns">Срок ещё не истёк, но подать жалобу можно.</p></div></div></div>
+<p class="frag">… шаги 5–10: ожидание и жалобы в УФССП и ФССП России, иск</p>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Демо-дело blk-arrest-no-appraisal. На шаге 3 — показанные вопросы опросника с ответами из фактов. Ответ с датой под «Да» показывается подписью даты из банка и датой. Скрытые вопросы (q12_5, q12_9) не показываются. Жалоба по ст. 85 — с плашкой <a href="#notbefore">«Срок ещё не истёк»</a>: 1 месяц от ареста 14 ноября. Подсказка раздела — текст клиента (ответ 9), только способ, без срока</div></div>
+
+<!-- А4 · только чтение -->
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">ТОЛЬКО ЧТЕНИЕ · ЗАВЕРШЁННОЕ ДЕЛО, АРХИВ</p>
+<div class="glass st card sb"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Отметьте, что пришло</p><p class="stm">Отметьте ответ на заявление — план покажет следующий шаг</p></div></div>
+<div class="smk"><p class="smk-c">ВЫ ОТМЕТИЛИ</p>
+<div class="smk-r"><p class="smk-q">Отметьте, что пришло</p><p class="smk-a">Уголовное дело возбуждено / направлено в суд</p></div></div></div>
+<div class="mono" style="margin-top:-6px">Завершённое дело (D70), ответы есть — показываем без кнопки</div>
+<div class="glass st card sb"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Проверьте, что сделал пристав</p><p class="stm">Отметьте, что сделано: арест, оценка, торги — план покажет следующий шаг</p></div></div></div>
+<div class="mono" style="margin-top:-6px">Ответов нет, а также любой шаг-отметка в прежней версии плана (D72) — у шага только текст, слота нет. В архиве факты дела текущие, а не на дату той версии, истории ответов нет. Поэтому ответов там не показываем (открытый вопрос аналитику — README)</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Вид кнопки ============================ -->
+<section class="sec" id="trigger">
+<h2 class="sec-h"><a class="oid" href="#trigger">Вид</a>Кнопка или текстовое действие</h2>
+<p class="sec-d">Рекомендуем А: отметка — главное действие шага, после неё меняется план. Б использует готовый слот <code>action</code> StepCard, как «Пришёл ответ», но выглядит как второстепенная ссылка. Кроме того, в одном плане её легко спутать с «Пришёл ответ» соседних шагов. Б нарисован только для сравнения.</p>
+<div class="row">
+
+<div><p class="rowcap">А · КНОПКА STEPMARK<span class="rec"><span class="msr" style="font-size:14px" aria-hidden="true">check</span>рекомендуем</span></p>
+<div class="glass st card sb"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Проверьте, что сделал пристав</p><p class="stm">Отметьте, что сделано: арест, оценка, торги — план покажет следующий шаг</p></div></div>
+<div class="smk-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.mark }}" hint-size="100%,46px"></x-import></div></div>
+<div class="mono">Видна в ленте сразу. По размеру и тону — как «Сначала подать жалобы» у AlertCard (sm46), только secondary: главная кнопка экрана остаётся одна — «Ситуация изменилась»</div></div>
+
+<div><p class="rowcap">Б · ТЕКСТОВОЕ ДЕЙСТВИЕ, КАК «ПРИШЁЛ ОТВЕТ»<span class="alt">не рекомендуем</span></p>
+<div class="glass st card sb"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Проверьте, что сделал пристав</p><p class="stm">Отметьте, что сделано: арест, оценка, торги — план покажет следующий шаг</p></div></div>
+<div class="ans"><span class="msr" style="font-size:18px" aria-hidden="true">fact_check</span>Отметить</div></div>
+<div class="mono">Слот уже есть, но отметка теряется среди шагов с «Пришёл ответ». Ответы над ссылкой всё равно понадобятся — новый слот нужен в обоих вариантах</div></div>
+
+</div>
+</section>
+
+<!-- ============================ S7 по кнопке ============================ -->
+<section class="sec" id="s7">
+<h2 class="sec-h"><a class="oid" href="#s7">S7</a>Вопросы по кнопке шага</h2>
+<p class="sec-d">Тот же S7 блока (AG-0037), что и при входе в блок. Шапка та же — «{блок} · вопросы», «Ответы уточняют план». В нём вопросы <code>ask</code> и все вопросы, зависящие от них по <code>show_if</code>. Уже отвеченные спрашиваются заново, выбор подставлен из фактов дела. Плашки «Часть ответов уже есть в анкете» нет. Зависимый вопрос появляется отдельной карточкой под своим, как в AG-0042. Ответ «Нет» скрывает следующие. Дата под «Да» — QuestionDateField. Её единственная проверка — не позже сегодня, ошибка — существующий текст «Дата не может быть позже сегодняшней». Даты можно не указывать: тогда срок не считаем.</p>
+<p class="sec-d">«Продолжить» активна всегда, ошибки — по нажатию (D66). Дальше — S6 и ход блока. За вопросы набора, скрытые сменой ответа, уходит <code>null</code> (D89): S8 после хода — без них.</p>
+<div class="row">
+
+<!-- Б1 · 157 -->
+<div><p class="rowcap">157 УК · «ОТМЕТЬТЕ, ЧТО ПРИШЛО» · ПРИГОВОР</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.q157 }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass q"><p class="qt">1 · Отметьте, что пришло</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Отказ в возбуждении уголовного дела" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Уголовное дело возбуждено / направлено в суд" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Приговор вступил в силу" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Ответа нет" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не знаю" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+<div class="glass q"><p class="qt">2 · Какое наказание?</p><p class="qif">Показываем при «Приговор вступил в силу»</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Принудительные работы" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Исправительные работы" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Другое" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Не знаю" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+<div class="glass q"><p class="qt">3 · После осуждения должник снова не платит 3 месяца и более?</p><p class="qif">Показываем при «Приговор вступил в силу»</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.cont }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">q16_7, под «Приговор вступил в силу» — q16_5 и q16_6 (show_if). Тексты — банк v5, варианты без точки в конце, как в прошлых пакетах. Подпись условия под вопросом — только для разработки. При другом ответе на вопрос 1 карточек 2–3 нет, их ответы стираются (null). Вопросы входа В1–В3 здесь не задаются</div></div>
+
+<!-- Б2 · Арест, повторный вход -->
+<div><p class="rowcap">«АРЕСТ» · «ИЗМЕНИТЬ ОТМЕТКУ» · ОТВЕТЫ ИЗ ФАКТОВ</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.qArrest }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass q"><p class="qt">1 · Арест наложен?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)" aria-hidden="true">subdirectory_arrow_right</span><span>Дата наложения ареста</span></p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" value="14.11.2026" hint="ДД.ММ.ГГГГ" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+<div class="glass q"><p class="qt">2 · Оценка проведена?</p><p class="qif">Показываем при «Да» на вопрос 1</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ t }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.cont }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">«Изменить отметку» на шаге <a href="#ask">А3</a>: выбор и дата подставлены из фактов дела, поверх — черновик S7 отметки. Ответ «Нет» на вопрос 2 обрывает опросник: «Согласны ли вы с оценкой?» и «Передано на торги?» скрыты</div></div>
+
+<!-- Б3 · Арест, раскрыто и ошибка даты -->
+<div><p class="rowcap">«АРЕСТ» · ОЦЕНКА «ДА» · ДАТА ПОЗЖЕ СЕГОДНЯ</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.qArrest }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass q"><p class="qt">1 · Арест наложен?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)" aria-hidden="true">subdirectory_arrow_right</span><span>Дата наложения ареста</span></p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" value="14.11.2026" hint="ДД.ММ.ГГГГ" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+<div class="glass q"><p class="qt">2 · Оценка проведена?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)" aria-hidden="true">subdirectory_arrow_right</span><span>Дата оценки</span></p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" value="12.12.2026" hint="ДД.ММ.ГГГГ" error-text="Дата не может быть позже сегодняшней" on-change="{{ noop }}" hint-size="100%,100px"></x-import></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+<div class="glass q"><p class="qt">3 · Согласны ли вы с оценкой?</p><p class="qif">Показываем при «Да» на вопрос 2</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+<div class="glass q"><p class="qt">4 · Передано на торги?</p><p class="qif">Показываем при «Да» на вопрос 2</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да" selected="{{ f }}" hint-size="100%,50px"></x-import>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.cont }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Вопрос 2 сменили на «Да»: раскрылись дата оценки, q12_5 и q12_9. Дата позже сегодня — ошибка поля по «Продолжить», как у других раскрытий date (текст ARB intakeErrorDateInFuture). Других проверок нет: «раньше подачи заявлений» не проверяем (решение 02.12). «Передано на торги — Да» раскроет «На каком этапе сейчас торги…» (q12_3), а при «Повторные торги не состоялись» — q12_4. Это шесть вопросов, лимит хода блока</div></div>
+
+<!-- Б4 · 5.35.1 -->
+<div><p class="rowcap">5.35.1 · «ПОЛУЧИЛ ОПРЕДЕЛЕНИЕ»</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.q535 }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="glass q"><p class="qt">1 · Пристав вынес определение по КоАП?</p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Да, получил(а) — укажите дату" selected="{{ t }}" hint-size="100%,50px"></x-import>
+<div class="dep"><p class="dl"><span class="msr" style="font-size:18px;color:var(--olz-on-surface-muted)" aria-hidden="true">subdirectory_arrow_right</span><span>Дата получения определения</span></p>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата" value="27.11.2026" hint="ДД.ММ.ГГГГ" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.SheetOptionRow" label="Нет, ещё не получал(а)" selected="{{ f }}" hint-size="100%,50px"></x-import></div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.cont }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">q15_3 из банка v5, один вопрос. Дата получения определения — якорь срока жалобы в райсуд (ruling_received, 10 суток). Без даты план покажет жалобу без даты срока. Тексты вопроса и вариантов — наш текст в банке по кнопке клиента «Получил определение — подать жалобу в райсуд» (Q72)</div></div>
+
+</div>
+</section>
+
+<!-- ============================ «Срок ещё не истёк» ============================ -->
+<section class="sec" id="notbefore">
+<h2 class="sec-h"><a class="oid" href="#notbefore">not_before</a>«Срок ещё не истёк» с датой</h2>
+<p class="sec-d">У жалобы с <code>not_before</code> срок шага не меняется. Жалоба доступна сразу (ответ 7в), документ открывается и скачивается как обычно. Пока сегодня не позже даты <code>not_before</code>, первой плашкой шага идёт StepNote neutral с иконкой hourglass_top. Её заголовок — «Срок по закону — до {дата}» (наш текст), текст — клиента из банка (код not_expired_yet). На следующий день после даты плашки нет. Даты нет — ареста или оценки без даты, кода нет в банке — плашки нет. В архиве плашки нет. Бейджи, шапку раздела и «ближайший срок» плашка не трогает.</p>
+<div class="row">
+
+<div><p class="rowcap">СТ. 80 · ДО ДАТЫ</p>
+<div class="glass st card sb"><div class="sh"><span class="num">4</span><div class="sc"><p class="stt">Подайте жалобу начальнику ОСП</p><p class="stm">Жалоба на бездействие в неналожении ареста (ст. 80 ФЗ-229)</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">hourglass_empty</span><span class="doc-t">Жалоба на бездействие судебного пристава-исполнителя, выразившееся в неналожении ареста (ст. 80 ФЗ-229) — начальнику ОСП</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div>
+<div class="note"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">hourglass_top</span><div style="flex:1;min-width:0"><p class="nt dr">Срок по закону — до 9 декабря</p><p class="ns">Срок ещё не истёк, но подать жалобу можно.</p></div></div></div>
+<div class="mono">Ареста нет: 13 рабочих дней от вручения заявления об аресте 20 ноября — до 9 декабря. Документ с длинным названием каталога — в худшем виде</div></div>
+
+<div><p class="rowcap">СТ. 85 · ДАТА ПРОШЛА</p>
+<div class="glass st card sb"><div class="sh"><span class="num">4</span><div class="sc"><p class="stt">Подайте жалобу начальнику ОСП</p><p class="stm">Жалоба на бездействие в непроведении оценки имущества (ст. 85 ФЗ-229)</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">hourglass_empty</span><span class="doc-t">Жалоба на бездействие, выразившееся в непроведении оценки имущества (ст. 85 ФЗ-229) — начальнику ОСП</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div></div>
+<div class="mono">Арест 30 октября, месяц прошёл 30 ноября — плашки нет. Так же без плашки, если дата ареста не указана: срок не считаем</div></div>
+
+<div><p class="rowcap">ДЛЯ СРАВНЕНИЯ · ОСПАРИВАНИЕ ОЦЕНКИ — СРОК ВЗЫСКАТЕЛЯ</p>
+<div class="glass st card sb"><div class="sh"><span class="num">4</span><div class="sc"><p class="stt">Оспорьте оценку</p><p class="stm">Жалоба на постановление об оценке</p></div></div>
+<div class="bw"><span class="badge-file"><span class="msr" style="font-size:14px" aria-hidden="true">edit_calendar</span>ПОДАТЬ ДО 9 ДЕКАБРЯ</span></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">hourglass_empty</span><span class="doc-t">Жалоба об оспаривании оценки</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div>
+<div class="note"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">info</span><p class="ns" style="margin:0">Для оспаривания стоимости нужна независимая оценочная экспертиза за ваш счёт.</p></div></div>
+<div class="mono">Ход mock-block-arrest-appraisal-dispute. Это срок взыскателя (deadline), а не not_before: «ПОДАТЬ ДО» — 10 рабочих дней от оценки 25 ноября. Плашки «Срок ещё не истёк» здесь нет. Предупреждение — warnings шага (independent_appraisal), правило 4 клиента. Если у шага есть и not_before, и другие плашки, not_before идёт первой (так уже в коде)</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Без таймера ============================ -->
+<section class="sec" id="wait30">
+<h2 class="sec-h"><a class="oid" href="#wait30">До 30 дней</a>Ожидание без таймера</h2>
+<p class="sec-d">Прокуратура, Минюст, Росимущество, уполномоченный — отдельный шаг ожидания без <code>deadline</code> (ответ 1). На S8 у такого шага нет бейджа «ОТВЕТ ДО», «до 30 дней» — в тексте шага от модели. Над жалобой в прокуратуру нет подсказки о подаче: подсказка ОСП — только для линии ФССП. В «Моих подачах» у такой подачи нет полосы срока, «N из 13» и «Срок вышел». Вместо них подпись «Срок ответа — {response_term}» из каталога. На S2 «Сейчас» к такой подаче не подталкивает.</p>
+<div class="row">
+
+<div><p class="rowcap">S8 · «РОЗЫСК» · УФССП И ПРОКУРАТУРА РАЗВЕДЕНЫ</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.search }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="bsec">
+<button type="button" class="bh" aria-expanded="true"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">person_search</span></span><span style="flex:1;min-width:0"><span class="bt">Розыск должника</span><span class="bs">11 шагов · ответ до 15 декабря</span></span><span class="msr chev" aria-hidden="true">expand_less</span></button>
+<p class="frag">… шаги 1–4</p>
+<div class="glass st sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если начальник ОСП отказал или не ответил</span></div><div class="sh"><span class="num">5</span><div class="sc"><p class="stt">Подайте жалобу в УФССП</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di di-ok" aria-hidden="true">check_circle</span><span class="doc-t">Жалоба в УФССП</span><span class="pill pill-done">ПОДАНО</span></div></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">6</span><div class="sc"><p class="stt">Дождитесь ответа на жалобу</p></div></div>
+<div class="bw"><span class="badge-wait"><span class="msr" style="font-size:14px" aria-hidden="true">schedule</span>ОТВЕТ ДО 15 ДЕКАБРЯ</span></div></div>
+<div class="glass st sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если начальник ОСП отказал или не ответил</span></div><div class="sh"><span class="num">7</span><div class="sc"><p class="stt">Подайте жалобу в прокуратуру</p><p class="stm">Параллельно с жалобой по линии ФССП</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di di-ok" aria-hidden="true">check_circle</span><span class="doc-t">Жалоба в прокуратуру</span><span class="pill pill-done">ПОДАНО</span></div></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">8</span><div class="sc"><p class="stt">Дождитесь ответа прокуратуры</p><p class="stm">Срок ответа — до 30 дней</p></div></div></div>
+<p class="frag">… шаги 9–11</p>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Мок blk-search-wanted. Раньше прокуратура стояла одним шагом с УФССП и считалась по 13 дням. Шаг 8 — без бейджа и без относительного срока: deadline нет. «Ответ до 15 декабря» в шапке раздела — по УФССП, прокуратура в «ближайший срок» не входит</div></div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">«МОИ ПОДАЧИ» · АКТИВНЫЕ</p>
+<div class="glass sub card"><div class="ct"><div style="flex:1;min-width:0"><p class="t">Жалоба в УФССП</p><p class="s">Почтой 26.11.2026</p></div><span class="badge-wait"><span class="msr" style="font-size:14px" aria-hidden="true">schedule</span>ЖДЁМ</span></div>
+<div style="margin-top:12px"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.StepProgress" dc-props="{{ pr31 }}" hint-size="100%,4px"></x-import></div>
+<div class="meta"><span class="ml">4 из 13 рабочих дней</span><span class="mr">ответ до 15 декабря</span></div></div>
+<div class="mono" style="margin-top:-6px">Линия ФССП — как было (AG-0023)</div>
+<div class="glass sub card"><div class="ct"><div style="flex:1;min-width:0"><p class="t">Жалоба в прокуратуру</p><p class="s">Почтой 26.11.2026</p></div><span class="badge-wait"><span class="msr" style="font-size:14px" aria-hidden="true">schedule</span>ЖДЁМ</span></div>
+<p class="snote dr">Срок ответа — до 30 дней</p></div>
+<div class="mono" style="margin-top:-6px">Трек без due_at: бейдж ЖДЁМ остаётся, полосы и меты нет. Подпись — слот note SubmissionCard: «Срок ответа — {response_term}» (наш шаблон, срок — из каталога). Нет response_term в каталоге — подписи нет. Порядок во вкладке — после подач со сроком. Сработать «Срок вышел» и выход на жалобу не может: срока нет</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ 5.35.1 ============================ -->
+<section class="sec" id="koap">
+<h2 class="sec-h"><a class="oid" href="#koap">5.35.1</a>«Получил определение» и «Должник привлечён»</h2>
+<p class="sec-d">Путь Б заканчивается шагом-отметкой «Получил определение — подать жалобу в райсуд» с условием. Его вопрос — q15_3 с датой (<a href="#s7">S7</a>), после хода — жалоба в райсуд с «ПОДАТЬ ДО» от этой даты. Цикл не рисуем. Ветка «выполнено» — два шага-перехода: «Должник привлечён» с плашкой клиента и «Перейти к блоку «157 УК»», и «Контроль» при обязательных работах (по нашему предложению, ⏳ Q100). Компоненты готовые: условие, «Перейти к блоку», StepNote.</p>
+<div class="row">
+
+<div><p class="rowcap">ПУТЬ Б · КОНЕЦ · ДО ОТМЕТКИ</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.koap }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="bsec">
+<button type="button" class="bh" aria-expanded="true"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">report</span></span><span style="flex:1;min-width:0"><span class="bt">5.35.1 КоАП</span><span class="bs">10 шагов · ответ до 15 декабря</span></span><span class="msr chev" aria-hidden="true">expand_less</span></button>
+<p class="frag">… шаги 1–8: Путь А / Путь Б и жалобы по уровням</p>
+<div class="glass st sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если жалобы не помогли</span></div><div class="sh"><span class="num">9</span><div class="sc"><p class="stt">Административный иск в суд</p><p class="stm">Оспаривание бездействия: надлежащее определение по КоАП так и не вынесено</p></div></div>
+<div class="go"><span class="msr" style="font-size:18px" aria-hidden="true">arrow_forward</span><span style="flex:1">Перейти к блоку «Административный иск»</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></div></div>
+<div class="glass st sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если пристав вынес определение по КоАП</span></div><div class="sh"><span class="num">10</span><div class="sc"><p class="stt">Получил определение — подать жалобу в райсуд</p><p class="stm">Отметьте дату получения нового определения — срок жалобы пересчитается от неё</p></div></div>
+<div class="smk-b dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.mark }}" hint-size="100%,46px"></x-import></div></div>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Мок blk-koap-ruling. Шаг-отметка с условием: плашка условия над номером, кнопка — внизу, как у любого шага с ask. Тап — S7 «5.35.1 КоАП · вопросы» с q15_3</div></div>
+
+<div><p class="rowcap">ПОСЛЕ ОТМЕТКИ · ЖАЛОБА В РАЙСУД · ДЛИННОЕ ФИО</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.koapLong }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="bsec">
+<button type="button" class="bh" aria-expanded="true"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">report</span></span><span style="flex:1;min-width:0"><span class="bt">5.35.1 КоАП</span><span class="bs">2 шага · подать до 7 декабря</span></span><span class="msr chev" aria-hidden="true">expand_less</span></button>
+<div class="glass st sb"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Подайте заявление о привлечении по ст. 5.35.1 КоАП</p><p class="stm">Должник не платит 3 месяца подряд и ещё не привлекался</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di di-ok" aria-hidden="true">check_circle</span><span class="doc-t">Заявление о привлечении к административной ответственности (ст. 5.35.1 КоАП)</span><span class="pill pill-done">ПОДАНО</span></div></div></div>
+<x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.court }}" hint-size="100%,80px"></x-import>
+<div class="glass st sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте жалобу в районный суд на определение</p><p class="stm">По гл. 30 КоАП, 10 суток с даты получения нового определения</p></div></div>
+<div class="bw"><span class="badge-file"><span class="msr" style="font-size:14px" aria-hidden="true">edit_calendar</span>ПОДАТЬ ДО 7 ДЕКАБРЯ</span></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">hourglass_empty</span><span class="doc-t">Жалоба в районный суд на определение об отказе</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div></div>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Ход mock-block-koap-new-ruling. Определение получено 27 ноября → 10 календарных суток → «ПОДАТЬ ДО 7 ДЕКАБРЯ» (ruling_received). Подсказка для суда — над первым шагом с жалобой в суд (AG-0044). Шапка с длинным ФИО — в одну строку с многоточием, как в ScreenHeader</div></div>
+
+<div><p class="rowcap">«ВЫПОЛНЕНО» · ДОЛЖНИК ПРИВЛЕЧЁН · ДВА ПЕРЕХОДА</p>
+<div class="strip"><div class="top"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.ScreenHeader" dc-props="{{ h.koap }}" hint-size="100%,46px"></x-import></div>
+<div class="body">
+<div class="bsec">
+<button type="button" class="bh" aria-expanded="true"><span class="bh-i"><span class="msr" style="font-size:18px" aria-hidden="true">report</span></span><span style="flex:1;min-width:0"><span class="bt">5.35.1 КоАП</span><span class="bs">3 шага</span></span><span class="msr chev" aria-hidden="true">expand_less</span></button>
+<div class="glass st sb"><div class="sh"><span class="num">1</span><div class="sc"><p class="stt">Подайте заявление о привлечении по ст. 5.35.1 КоАП</p><p class="stm">Должник не платит 3 месяца подряд и ещё не привлекался</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di di-ok" aria-hidden="true">check_circle</span><span class="doc-t">Заявление о привлечении к административной ответственности (ст. 5.35.1 КоАП)</span><span class="pill pill-done">ПОДАНО</span></div></div></div>
+<div class="glass st sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Должник привлечён</p><p class="stm">Постановление вступает в силу через 10 суток</p></div></div>
+<div class="note"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">info</span><p class="ns" style="margin:0">Если после вступления постановления в силу должник снова не платил или недоплачивал алименты 3 и более месяца — переходите к ст. 157 УК. Привлечь можно в течение 1 года с даты окончания исполнения административного наказания (чаще всего — отработки обязательных работ). Пока административная судимость не погашена, заявление по 157 УК можно подавать повторно.</p></div>
+<div class="go"><span class="msr" style="font-size:18px" aria-hidden="true">arrow_forward</span><span style="flex:1">Перейти к блоку «157 УК»</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></div></div>
+<div class="glass st sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если должнику назначили обязательные работы</span></div><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Проконтролируйте отработку обязательных работ</p><p class="stm">Блок «Контроль административного наказания»</p></div></div>
+<div class="go"><span class="msr" style="font-size:18px" aria-hidden="true">arrow_forward</span><span style="flex:1">Перейти к блоку «Контроль адм. наказания»</span><span class="msr" style="font-size:20px" aria-hidden="true">chevron_right</span></div></div>
+</div>
+</div>
+<div class="bar"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.sit }}" hint-size="100%,54px"></x-import></div></div>
+<div class="mono">Мок blk-koap-works. Плашка — текст клиента (ответ 3) по коду debtor_liable, StepNote neutral; порядок слотов — плашки, затем переход (AG-0047). Переход в 157 УК — после любого наказания, «снова не платит» отдельно не спрашиваем. Шаг 3 — по нашему предложению до ответа на ⏳ Q100</div></div>
+
+</div>
+</section>
+
+<!-- ============================ Сроки, подсказки, S4.5b ============================ -->
+<section class="sec" id="terms">
+<h2 class="sec-h"><a class="oid" href="#terms">Сроки</a>Подписи сроков, подсказки о подаче, S4.5b</h2>
+<p class="sec-d">Мелкие правки текста без новой вёрстки. Относительный срок (вторая строка подписи шага, когда дату не посчитать) — «{N} с вручения копии» вместо «с отказа» и подписи для новых якорей. Иск с прошедшим сроком — пилюля с числом дней и пояснение клиента. Подсказки о подаче — по адресату и блоку. На S4.5b — «Дата получения ответа (копии)».</p>
+<div class="row">
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">ОТНОСИТЕЛЬНЫЙ СРОК · ДАТЫ ЕЩЁ НЕТ</p>
+<div class="glass st card sb"><div class="cnd"><span class="msr" style="font-size:16px" aria-hidden="true">call_split</span><span>Если пришло определение об отказе по КоАП</span></div><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Жалоба в районный суд на определение об отказе</p><p class="stm">По гл. 30 КоАП, 10 суток со дня получения копии определения
+<span class="dr">10 суток с вручения копии</span></p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">hourglass_empty</span><span class="doc-t">Жалоба в районный суд на определение об отказе</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div></div>
+<div class="mono" style="margin-top:-6px">from: refusal считается от response_at — дня, когда взыскатель получил копию (D89). Было «10 суток с отказа»</div>
+<div class="glass st card sb"><div class="sh"><span class="num">4</span><div class="sc"><p class="stt">Подайте жалобу начальнику ОСП</p><p class="stm">Жалоба на бездействие в непроведении оценки имущества (ст. 85 ФЗ-229)</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">hourglass_empty</span><span class="doc-t">Жалоба на бездействие, выразившееся в непроведении оценки имущества (ст. 85 ФЗ-229) — начальнику ОСП</span><span class="pill pill-neutral">ГОТОВИТСЯ</span></div></div></div>
+<div class="mono" style="margin-top:-6px">not_before без даты ареста — ни плашки, ни подписи: not_before — не срок шага. Относительная подпись только у deadline: «1 месяц с наложения ареста», «20 раб. дней с оценки», «10 суток с получения определения» — таблица в <a href="#copy">наш текст</a></div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">ИСК · СРОК ПОДАЧИ ПРОШЁЛ · БЕЗДЕЙСТВИЕ</p>
+<div class="glass st card sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте административный иск</p><p class="stm">2 документа · в районный суд</p></div></div>
+<div class="bw"><span class="pill pill-error p28">СРОК ПОДАЧИ ПРОШЁЛ (10 РАБОЧИХ ДНЕЙ)</span></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Административное исковое заявление</span><span class="msr chev" aria-hidden="true">chevron_right</span></div>
+<div class="doc" style="align-items:flex-start;padding:10px 0"><span class="msr di" style="margin-top:2px" aria-hidden="true">description</span><div style="flex:1;min-width:0"><p class="doc-t" style="padding:0">Ходатайство о восстановлении срока</p><p class="stm" style="margin-top:2px">10 рабочих дней с последнего отказа прошли. Укажите уважительную причину и приложите доказательства</p></div><span class="msr chev" aria-hidden="true">chevron_right</span></div></div>
+<div class="note"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">info</span><p class="ns" style="margin:0">Без ходатайства о восстановлении срока суд вернёт иск или оставит его без движения.</p></div></div>
+<div class="mono" style="margin-top:-6px">Пилюля — текст клиента «Срок подачи прошёл (10 рабочих дней)» (ответ 10), число дней — из deadline шага. Пояснение — код overdue_motion, последней плашкой. Чек-лист, PDF и юрист — как в AG-0047, здесь опущены</div>
+<div class="glass st card sb"><div class="sh"><span class="num">2</span><div class="sc"><p class="stt">Подайте административный иск</p><p class="stm">1 документ · в районный суд</p></div></div>
+<div class="docs"><div class="doc"><span class="msr di" aria-hidden="true">description</span><span class="doc-t">Административное исковое заявление</span><span class="msr chev" aria-hidden="true">chevron_right</span></div></div>
+<div class="note"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">schedule</span><div style="flex:1;min-width:0"><p class="nt">Срок подачи иска</p><p class="ns">Законом не ограничен, но не затягивайте.</p></div></div></div>
+<div class="mono" style="margin-top:-6px">«Ответ не получен — бездействие»: срока нет, плашка с заголовком из банка (код inaction_no_limit), без блокировки</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">ПОДСКАЗКИ О ПОДАЧЕ · ПО АДРЕСАТУ И БЛОКУ</p>
+<div class="card"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.notOpened }}" hint-size="100%,120px"></x-import></div>
+<div class="mono" style="margin-top:-6px">«Не возбуждено» — над заявлением с листом: 6 рабочих дней (3 + 3), не 13. Уже в ARB (planSubmitHintNotOpened, наш текст)</div>
+<div class="card"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.post157 }}" hint-size="100%,96px"></x-import></div>
+<div class="mono" style="margin-top:-6px">Раздел «157 УК» — текст клиента submit_hint из банка вместо общей подсказки ОСП</div>
+<div class="card"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.InfoBanner" dc-props="{{ ib.postArrest }}" hint-size="100%,72px"></x-import></div>
+<div class="mono" style="margin-top:-6px">Раздел «Арест» — submit_hint, только способ подачи, без срока (ответ 9). Над прокуратурой, Минюстом, Росимуществом, уведомлением супруге и запросами в ФНС — без подсказки</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">S4.5B · ДАТА ОТВЕТА</p>
+<div class="card glass" style="padding:14px 15px;display:flex;flex-direction:column;gap:6px">
+<div class="dr"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppTextField" label="Дата получения ответа (копии)" value="27.11.2026" hint="ДД.ММ.ГГГГ" on-change="{{ noop }}" hint-size="100%,80px"></x-import></div>
+<p class="s dr" style="margin:0 4px">Жалобу в суд — до 7 декабря, 10 суток с вручения копии.</p></div>
+<div class="mono" style="margin-top:-6px">Подпись поля «Дата ответа» → «Дата получения ответа (копии)» — для любого ответа. Подсказка под полем (S4.5b-edit, AG-0023 §6.1): «с даты определения» и «с даты отказа» → «с вручения копии». Остальное в форме без изменений</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Кит ============================ -->
+<section class="sec" id="kit">
+<h2 class="sec-h"><a class="oid" href="#kit">Кит</a>Что берём и что меняется</h2>
+<p class="sec-d">Новое — StepMark и слот <code>mark</code> у StepCard. Остальное собрано из готового: StepNote с заголовком, StepAlternatives, «Перейти к блоку», SubmitBadge, WaitBadge, StatusPill, InfoBanner, QuestionCard и QuestionDateField, SubmissionCard со слотом note.</p>
+<div class="row">
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">STEPMARK<span class="new">новое</span></p>
+<div class="card glass" style="padding:12px 14px 14px"><div class="smk-b" style="margin-top:0"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.mark }}" hint-size="100%,46px"></x-import></div></div>
+<div class="mono" style="margin-top:-6px">Без ответов: только кнопка. AppButton secondary sm46, leading fact_check, во всю ширину, отступ сверху 12</div>
+<div class="card glass" style="padding:12px 14px 14px">
+<div class="smk" style="margin-top:0"><p class="smk-c">ВЫ ОТМЕТИЛИ</p>
+<div class="smk-r"><p class="smk-q">Арест наложен?</p><p class="smk-a">Дата наложения ареста: 14.11.2026</p></div>
+<div class="smk-r"><p class="smk-q">Оценка проведена?</p><p class="smk-a">Да</p></div>
+<div class="smk-r"><p class="smk-q">Согласны ли вы с оценкой?</p><p class="smk-a">Нет</p></div></div>
+<div class="smk-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.remark }}" hint-size="100%,46px"></x-import></div></div>
+<div class="mono" style="margin-top:-6px">С ответами: панель neutralTintFill, радиус 14, контур outlineVariant, отступы 10/12/4. Капс «ВЫ ОТМЕТИЛИ» (caps, muted), строки через волосяную линию: вопрос — caption muted, ответ — rowTitle. Ниже — «Изменить отметку», leading edit. Без onTap кнопки нет (только чтение)</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">STEPCARD · ПОРЯДОК СЛОТОВ</p>
+<div class="tbl card">
+<div class="tx3 th"><span>#</span><span>Слот</span><span>Что</span></div>
+<div class="tx3"><span>1–4</span><span><code>condition</code> … <code>documents</code></span><span>как в AG-0047</span></div>
+<div class="tx3"><span>5–11</span><span><code>choice</code> … <code>notes</code></span><span>как в AG-0047; плашка not_before — первая в notes</span></div>
+<div class="tx3"><span>12</span><span><code>mark</code><span class="new">новое</span></span><span>StepMark: ваши ответы и кнопка</span></div>
+<div class="tx3"><span>13</span><span><code>goTo</code></span><span>«Перейти к блоку «…»»</span></div>
+<div class="tx3"><span>14</span><span><code>action</code></span><span>«Пришёл ответ», смена статуса</span></div>
+</div>
+<div class="mono" style="margin-top:-6px">mark стоит после плашек: «Не знаю» в 157 УК даёт плашку uk157_unknown на самом шаге-отметке, и кнопка идёт под ней. В одном шаге mark с goTo и action сейчас не встречаются, порядок — на случай</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px"><p class="rowcap" style="margin:0">157 УК · «НЕ ЗНАЮ» · ПЛАШКА НАД КНОПКОЙ</p>
+<div class="glass st card sb"><div class="sh"><span class="num">3</span><div class="sc"><p class="stt">Отметьте, что пришло</p><p class="stm">Отметьте ответ на заявление — план покажет следующий шаг</p></div></div>
+<div class="note"><span class="msr" style="font-size:20px;flex:none;color:var(--olz-on-surface-muted)" aria-hidden="true">info</span><p class="ns" style="margin:0">Запросите сведения в суде или у пристава: копию приговора обязан направить суд.</p></div>
+<div class="smk"><p class="smk-c">ВЫ ОТМЕТИЛИ</p>
+<div class="smk-r"><p class="smk-q">Отметьте, что пришло</p><p class="smk-a">Не знаю</p></div></div>
+<div class="smk-b"><x-import component-from-global-scope="OlamizDesignSystem_7ac666.AppButton" dc-props="{{ b.remark }}" hint-size="100%,46px"></x-import></div></div>
+<div class="mono" style="margin-top:-6px">Ход mock-block-uk157-unknown: плашка клиента по коду uk157_unknown, затем ответ и кнопка. «Возбуждено / направлено в суд» — тот же шаг с другим текстом модели («Когда приговор вступит в силу, отметьте это здесь…») и ответом, без плашки (⏳ Q103)</div>
+</div>
+
+</div>
+</section>
+
+<!-- ============================ Наш текст ============================ -->
+<section class="sec" id="copy">
+<h2 class="sec-h"><a class="oid" href="#copy">Наш текст</a>Подписи, которых нет в материалах клиента</h2>
+<p class="sec-d">На макете обведены пунктиром. Всё — клиенту на согласование (⏳ Q72). Остальные подписи — от клиента (банк v5, ответы 27.11), из мока (тексты модели) или уже в ARB.</p>
+<div class="tbl">
+<div class="tx th"><span>Где</span><span>Текст</span><span>Откуда / почему</span></div>
+<div class="tx"><span>S8 · кнопка шага-отметки</span><span>«Отметить»</span><span>нет ответов на вопросы шага</span></div>
+<div class="tx"><span>S8 · кнопка после отметки</span><span>«Изменить отметку»</span><span>ответ есть хотя бы на один показанный вопрос</span></div>
+<div class="tx"><span>S8 · капс над ответами</span><span>«Вы отметили»</span><span>строки — тексты вопросов и вариантов банка</span></div>
+<div class="tx"><span>S8 · ответ с датой</span><span>«{подпись даты из банка}: {ДД.ММ.ГГГГ}»</span><span>подпись — follow_up.label банка; без даты — вариант без точки в конце</span></div>
+<div class="tx"><span>S8 · плашка not_before, заголовок</span><span>«Срок по закону — до {дата}»</span><span>текст плашки — клиента, «Срок ещё не истёк, но подать жалобу можно.»</span></div>
+<div class="tx"><span>«Мои подачи» · без срока</span><span>«Срок ответа — {response_term}»</span><span>срок — из каталога («до 30 дней»)</span></div>
+<div class="tx"><span>S8 · относительный срок</span><span>«{N} с вручения копии»</span><span>вместо «{N} с отказа»; from: refusal = получение копии (D89, чек-лист 3.5)</span></div>
+<div class="tx"><span>S8 · относительный срок</span><span>«{N} с наложения ареста» · «{N} с оценки» · «{N} с получения определения»</span><span>новые from: arrest_imposed, appraisal_done, ruling_received; last_reply — как было, только число</span></div>
+<div class="tx"><span>S8 · число месяцев</span><span>«{n} месяц / месяца / месяцев»</span><span>Deadline.kind: months</span></div>
+<div class="tx"><span>S8 · пилюля иска</span><span>«Срок подачи прошёл ({N} рабочих дней)»</span><span>текст клиента (ответ 10), число — из deadline шага; было «Срок подачи прошёл»</span></div>
+<div class="tx"><span>S4.5b · подпись поля</span><span>«Дата получения ответа (копии)»</span><span>было «Дата ответа»</span></div>
+<div class="tx"><span>S4.5b-edit · подсказка под датой</span><span>«Жалобу — до {дата}, {N} рабочих дней с вручения копии.» · «Жалобу в суд — до {дата}, {N} суток с вручения копии.»</span><span>было «с даты отказа» и «с даты определения»</span></div>
+<div class="tx"><span>Уже в ARB, наш</span><span>подсказка «Не возбуждено» (6 рабочих дней), «Нужна помощь юриста», «Перейти к блоку «…»»</span><span>planSubmitHintNotOpened (часть 1), AG-0047, AG-0037</span></div>
+<div class="tx"><span>Банк v5, наш</span><span>q15_3 «Пристав вынес определение по КоАП?» и варианты</span><span>по кнопке клиента «Получил определение — подать жалобу в райсуд»; в Q72 с части 1</span></div>
+</div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const noop = () => {};
+    const back = (title, subtitle) => ({ variant: 'back', title, subtitle, onLeadingTap: noop });
+    const btn = (label, extra) => ({ label, onTap: noop, size: 'lg54', ...extra });
+    return {
+      t: true, f: false, noop,
+      h: {
+        uk: back('Уклоняется от алиментов', 'Беляев К. М. · план от 30 ноября'),
+        uk2: back('Уклоняется от алиментов', 'Беляев К. М. · план от 2 декабря'),
+        arrest: back('Арест имущества', 'Козлов Д. С. · план от 2 декабря'),
+        search: back('Должник скрывается', 'Петров С. Н. · план от 1 декабря'),
+        koap: back('Не платит алименты', 'Соколов И. Р. · план от 1 декабря'),
+        koapLong: back('Не платит алименты', 'Константинопольский-Задунайский И. Р. · план от 2 декабря'),
+        q157: back('157 УК · вопросы', 'Ответы уточняют план'),
+        qArrest: back('Арест и реализация · вопросы', 'Ответы уточняют план'),
+        q535: back('5.35.1 КоАП · вопросы', 'Ответы уточняют план'),
+      },
+      ib: {
+        post157: { icon: 'local_post_office', tone: 'info', text: 'Срок рассмотрения по УПК РФ — 3 суток. Прокурор может продлить до 10 суток, а по ходатайству дознавателя — до 30 суток. Подайте почтой 1 классом с описью вложения или в канцелярию ОСП под штамп.' },
+        postArrest: { icon: 'local_post_office', tone: 'info', text: 'Подайте почтой 1 классом с описью вложения или в канцелярию ОСП под штамп.' },
+        court: { icon: 'account_balance', tone: 'info', text: 'Подать в канцелярию районного суда лично под штамп, либо через портал ГАС "Правосудие" (электронно), либо почтой с описью вложения.' },
+        notOpened: { icon: 'local_post_office', tone: 'info', text: 'Заявление с исполнительным листом отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: на возбуждение производства — 6 рабочих дней (3 + 3) со дня получения листа ОСП.' },
+      },
+      pr31: { value: 0.31 },
+      b: {
+        sit: btn('Ситуация изменилась', { variant: 'primaryGlow', leading: 'edit' }),
+        cont: btn('Продолжить', { variant: 'primary' }),
+        mark: { label: 'Отметить', leading: 'fact_check', variant: 'secondary', size: 'sm46', onTap: noop },
+        remark: { label: 'Изменить отметку', leading: 'edit', variant: 'secondary', size: 'sm46', onTap: noop },
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

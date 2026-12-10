@@ -42,7 +42,7 @@ class QuestionBankResponse {
 }
 
 /// Схема `Question`. `ask_when` — подсказка модели; клиент разбирает
-/// только значение `on_reply` (AG-0043, D75).
+/// только значения `on_reply` (AG-0043, D75) и `on_demand` (D89).
 @JsonSerializable(explicitToJson: true)
 class QuestionDto {
   const QuestionDto({

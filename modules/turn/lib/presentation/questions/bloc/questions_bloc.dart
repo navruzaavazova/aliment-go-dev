@@ -7,11 +7,9 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:equatable/equatable.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/services/answer_choice_validator.dart';
-import 'package:turn/domain/services/block_question_rules.dart';
 import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 import 'package:turn/domain/usecases/save_answers_draft_use_case.dart';
 import 'package:turn/domain/usecases/submit_answers_use_case.dart';
@@ -105,6 +103,7 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
             block: round.block,
             answeredInFacts: round.answeredInFacts,
             hasSkipped: round.hasSkipped,
+            onDemand: round.onDemand,
           ),
         );
       case QuestionRoundGone():
@@ -367,13 +366,15 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
     _debouncer.cancel();
     _isDraftDirty = false;
 
-    await _submit(emit, questions: visible);
+    await _submit(emit, questions: visible, cleared: state.clearedQuestions);
   }
 
-  /// Ход с ответами на [questions] — скрытые `show_if` не отвечаются.
+  /// Ход с ответами на [questions] — скрытые `show_if` не отвечаются;
+  /// у шага-отметки скрытые вопросы набора [cleared] уходят `null` (D89).
   Future<void> _submit(
     Emitter<QuestionsState> emit, {
     required List<Question> questions,
+    List<Question> cleared = const [],
   }) async {
     emit(state.copyWith(isSubmitting: true));
     final result = await _submitAnswers(
@@ -382,6 +383,7 @@ class QuestionsBloc extends BaseBloc<QuestionsEvent, QuestionsState>
         questions: questions,
         choices: state.choices,
         blockId: state.blockId,
+        cleared: cleared,
       ),
     );
     if (isClosed) return;

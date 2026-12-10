@@ -19,6 +19,10 @@ dependencies:
   # с dart_code_linter.
   auto_route: 11.1.0
 
+  # ListEquality в сгенерированных аргументах роута со списком (S7 отметки,
+  # `ask`, AG-0054) — тот же пин, что у turn.
+  collection: 1.19.1
+
   # DI-модуль навигации и базовые виджеты.
   common_base:
     path: ../../packages/common_base

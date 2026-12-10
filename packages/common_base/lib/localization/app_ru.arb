@@ -1345,9 +1345,9 @@
   "@intakeSubmissionDeliveredAtLabel": {
     "description": "Форма подачи S4.5b, почтой: дата вручения — от неё считаются сроки."
   },
-  "intakeSubmissionResponseAtLabel": "Дата ответа",
+  "intakeSubmissionResponseAtLabel": "Дата получения ответа (копии)",
   "@intakeSubmissionResponseAtLabel": {
-    "description": "Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет»."
+    "description": "Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет». Было «Дата ответа»: срок жалобы — от вручения копии (`response_at`, D89; SPEC AG-0054 §7). Наш текст — ⏳ Q72."
   },
   "intakeSubmissionChannelBanner": "Госуслуги как канал не учитываем: подтверждением считается штамп о приёме или почтовое уведомление.",
   "@intakeSubmissionChannelBanner": {
@@ -1613,9 +1613,9 @@
       }
     }
   },
-  "intakeSubmissionAppealDueCaption": "{days, plural, one{Жалобу — до {date}, {days} рабочий день с даты отказа.} few{Жалобу — до {date}, {days} рабочих дня с даты отказа.} many{Жалобу — до {date}, {days} рабочих дней с даты отказа.} other{Жалобу — до {date}, {days} рабочих дня с даты отказа.}}",
+  "intakeSubmissionAppealDueCaption": "{days, plural, one{Жалобу — до {date}, {days} рабочий день с вручения копии.} few{Жалобу — до {date}, {days} рабочих дня с вручения копии.} many{Жалобу — до {date}, {days} рабочих дней с вручения копии.} other{Жалобу — до {date}, {days} рабочих дня с вручения копии.}}",
   "@intakeSubmissionAppealDueCaption": {
-    "description": "S4.5b-edit: подпись под «Дата ответа» — срок жалобы на отказ в рабочих днях, из трека (SPEC AG-0023 §6.1).",
+    "description": "S4.5b-edit: подпись под датой ответа — срок жалобы на отказ в рабочих днях, из трека (SPEC AG-0023 §6.1). «С вручения копии» вместо «с даты отказа» — SPEC AG-0054 §7, наш текст, ⏳ Q72.",
     "placeholders": {
       "days": {
         "type": "int"
@@ -1626,9 +1626,9 @@
       }
     }
   },
-  "intakeSubmissionCourtAppealDueCaption": "{days, plural, one{Жалобу в суд — до {date}, {days} сутки с даты определения.} few{Жалобу в суд — до {date}, {days} суток с даты определения.} many{Жалобу в суд — до {date}, {days} суток с даты определения.} other{Жалобу в суд — до {date}, {days} суток с даты определения.}}",
+  "intakeSubmissionCourtAppealDueCaption": "{days, plural, one{Жалобу в суд — до {date}, {days} сутки с вручения копии.} few{Жалобу в суд — до {date}, {days} суток с вручения копии.} many{Жалобу в суд — до {date}, {days} суток с вручения копии.} other{Жалобу в суд — до {date}, {days} суток с вручения копии.}}",
   "@intakeSubmissionCourtAppealDueCaption": {
-    "description": "S4.5b-edit: подпись под «Дата ответа» — срок жалобы в суд на определение в сутках, из трека (SPEC AG-0023 §6.1).",
+    "description": "S4.5b-edit: подпись под датой ответа — срок жалобы в суд на определение в сутках, из трека (SPEC AG-0023 §6.1). «С вручения копии» вместо «с даты определения» — SPEC AG-0054 §7, наш текст, ⏳ Q72.",
     "placeholders": {
       "days": {
         "type": "int"
@@ -1901,9 +1901,13 @@
   "@questionsBlockSkipped": {
     "description": "S7 блока (AG-0037, D74): плашка над вопросами, когда часть вопросов блока отброшена — ответ уже есть в фактах дела (макет AG-0035, П2). Наш текст — ⏳ Q72."
   },
-  "questionsAnswerDateInvalid": "Дата — дд.мм.гггг, не позже сегодня",
+  "questionsAnswerDateInvalid": "Дата — дд.мм.гггг",
   "@questionsAnswerDateInvalid": {
-    "description": "S7 блока (D74): ошибка раскрытия «дата» — не дата или в будущем. Текста в макете нет — наш, ⏳ Q72."
+    "description": "S7 блока (D74): ошибка раскрытия «дата» — не дата, такой даты нет или раньше 1900. Дата позже сегодня — `questionsAnswerDateInFuture` (решение 03.12, AG-0054). Текста в макете нет — наш, ⏳ Q72."
+  },
+  "questionsAnswerDateInFuture": "Дата не может быть позже сегодняшней",
+  "@questionsAnswerDateInFuture": {
+    "description": "S7 (SPEC AG-0054 §2, кадр Б3): ошибка раскрытия «дата» позже сегодня — тот же текст, что `intakeErrorDateInFuture` в анкете. Показывается по «Продолжить» (D66)."
   },
   "questionsAnswerMonthInvalid": "Месяц — мм.гггг, не позже текущего",
   "@questionsAnswerMonthInvalid": {
@@ -2093,7 +2097,11 @@
   },
   "planSubmitHint": "Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: срок ответа 13 рабочих дней — со дня штампа. Жалобы в ГУФССП и выше — только почтой.",
   "@planSubmitHint": {
-    "description": "S8: подсказка о способе подачи в ОСП — над первым шагом с документами не в суд, в основных шагах и в каждом разделе блока (AG-0044, SPEC §3; было — внизу экрана, D73). Сжатый текст инструкции клиента «как направлять ходатайства и жалобы», «Способ отправки». Черновик под ⏳ Q55 (AG-0034, D73)."
+    "description": "S8: подсказка о способе подачи в ОСП — над первым шагом с документом линии ФССП (адресат `osp`, `ufssp`, `fssp` или незнакомый; у прокуратуры, ФНС и прочих подсказки нет), в основных шагах и в каждом разделе блока (AG-0044, SPEC §3; D89). В разделе блока с плашкой `submit_hint` в банке — её текст, в плане «Не возбуждено» над заявлением — `planSubmitHintNotOpened`. Сжатый текст инструкции клиента «как направлять ходатайства и жалобы», «Способ отправки». Черновик под ⏳ Q55 (AG-0034, D73)."
+  },
+  "planSubmitHintNotOpened": "Заявление с исполнительным листом отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: на возбуждение производства — 6 рабочих дней (3 + 3) со дня получения листа ОСП.",
+  "@planSubmitHintNotOpened": {
+    "description": "S8 (AG-0054, D89): подсказка о подаче в основных шагах при «Не возбуждено» — над первым документом в ОСП, который не жалоба (заявление о возбуждении с листом): срок возбуждения 6 рабочих дней (3 + 3, ст. 30 ФЗ-229, ответ клиента 27.11 п. 1, чек-лист 3.3) вместо 13. Наш текст по `planSubmitHint` — на просмотр клиенту, ⏳ Q72."
   },
   "planSubmitHintCourt": "Подать в канцелярию районного суда лично под штамп, либо через портал ГАС \"Правосудие\" (электронно), либо почтой с описью вложения.",
   "@planSubmitHintCourt": {
@@ -2124,6 +2132,33 @@
   "planNoteLawyerTitle": "Нужна помощь юриста",
   "@planNoteLawyerTitle": {
     "description": "S8 (D74, D82): заголовок плашки юриста — `lawyer_required` или плашки банка tone `lawyer` без своего заголовка; под ним текст и «Обратиться к юристу» (SPEC AG-0047 §5). Наш текст — ⏳ Q72, К-41."
+  },
+  "planStepMarkAction": "Отметить",
+  "@planStepMarkAction": {
+    "description": "S8 (SPEC AG-0054 §1): кнопка шага-отметки (`PlanStep.ask`, D89), когда ответов ещё нет — открывает S7 с вопросами отметки. Наш текст — ⏳ Q72."
+  },
+  "planStepMarkChange": "Изменить отметку",
+  "@planStepMarkChange": {
+    "description": "S8 (SPEC AG-0054 §1): кнопка шага-отметки, когда ответ есть хотя бы на один показанный вопрос набора. Наш текст — ⏳ Q72."
+  },
+  "planStepMarkCaption": "Вы отметили",
+  "@planStepMarkCaption": {
+    "description": "S8 (SPEC AG-0054 §1): подпись панели ответов на шаге-отметке; капс поднимает виджет. Строки — вопросы и варианты банка. Наш текст — ⏳ Q72."
+  },
+  "planStepMarkDateAnswer": "{label}: {date}",
+  "@planStepMarkDateAnswer": {
+    "description": "S8 (SPEC AG-0054 §1): ответ «Да» с датой на шаге-отметке — подпись раскрытия банка и дата ДД.ММ.ГГГГ: «Дата наложения ареста: 14.11.2026». Наш текст — ⏳ Q72.",
+    "placeholders": {
+      "label": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "planNotBeforeTitle": "Срок по закону — до {date}",
+  "@planNotBeforeTitle": {
+    "description": "S8 (SPEC AG-0054 §3): заголовок плашки «Срок ещё не истёк» (`not_before`, D89); текст плашки — клиента по коду `not_expired_yet`. Дата — «9 декабря». Наш текст — ⏳ Q72.",
+    "placeholders": {
+      "date": {"type": "String"}
+    }
   },
   "planChecklistTitle": "Что приложить",
   "@planChecklistTitle": {
@@ -2205,11 +2240,39 @@
       "amount": {"type": "String"}
     }
   },
-  "planDeadlineFromRefusal": "{amount} с отказа",
+  "planDeadlineFromRefusal": "{amount} с вручения копии",
   "@planDeadlineFromRefusal": {
-    "description": "S8: относительный срок от отказа. Черновик — в макете текста нет (AG-0015).",
+    "description": "S8: относительный срок от ответа (`from: refusal` — от `response_at`, дня получения копии, D89; SPEC AG-0054 §6). Было «с отказа». Наш текст — ⏳ Q72.",
     "placeholders": {
       "amount": {"type": "String"}
+    }
+  },
+  "planDeadlineFromArrestImposed": "{amount} с наложения ареста",
+  "@planDeadlineFromArrestImposed": {
+    "description": "S8 (SPEC AG-0054 §6): относительный срок от даты наложения ареста (`from: arrest_imposed`, D89) — «1 месяц с наложения ареста». Наш текст — ⏳ Q72.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "planDeadlineFromAppraisalDone": "{amount} с оценки",
+  "@planDeadlineFromAppraisalDone": {
+    "description": "S8 (SPEC AG-0054 §6): относительный срок от даты оценки (`from: appraisal_done`, D89) — «20 раб. дней с оценки». Наш текст — ⏳ Q72.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "planDeadlineFromRulingReceived": "{amount} с получения определения",
+  "@planDeadlineFromRulingReceived": {
+    "description": "S8 (SPEC AG-0054 §6): относительный срок от даты получения определения по КоАП (`from: ruling_received`, D89) — «10 суток с получения определения». Наш текст — ⏳ Q72.",
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "planDeadlineMonths": "{months, plural, one{{months} месяц} few{{months} месяца} many{{months} месяцев} other{{months} месяца}}",
+  "@planDeadlineMonths": {
+    "description": "S8 (SPEC AG-0054 §6): относительный срок в месяцах (`kind: months`, ст. 16 ФЗ-229, D89) — «1 месяц». Наш текст — ⏳ Q72.",
+    "placeholders": {
+      "months": {"type": "int"}
     }
   },
   "planDeadlineFromWritReceived": "{amount} с получения листа",
@@ -2408,6 +2471,13 @@
   "planDeadlineOverdue": "Срок подачи прошёл",
   "@planDeadlineOverdue": {
     "description": "S8 (SPEC AG-0047 §6): пилюля error в слоте бейджа шага вместо «ПОДАТЬ ДО» — срок шага с `overdue_documents` прошёл; капс поднимает пилюля. Наш текст — К-41."
+  },
+  "planDeadlineOverdueDays": "{days, plural, one{Срок подачи прошёл ({days} рабочий день)} few{Срок подачи прошёл ({days} рабочих дня)} many{Срок подачи прошёл ({days} рабочих дней)} other{Срок подачи прошёл ({days} рабочих дня)}}",
+  "@planDeadlineOverdueDays": {
+    "description": "S8 (SPEC AG-0054 §6): пилюля error иска с прошедшим сроком, когда срок шага — в рабочих днях; число — из `deadline` шага. Текст клиента — ответ 10 от 27.11 «Срок подачи прошёл (10 рабочих дней)»; капс поднимает пилюля. Срок не в рабочих днях — `planDeadlineOverdue`.",
+    "placeholders": {
+      "days": {"type": "int"}
+    }
   },
   "planOverdueDocumentCaption": "10 рабочих дней с последнего отказа прошли. Укажите уважительную причину и приложите доказательства",
   "@planOverdueDocumentCaption": {
@@ -3016,6 +3086,13 @@
         "type": "String",
         "example": "12 октября"
       }
+    }
+  },
+  "submissionsResponseTerm": "Срок ответа — {term}",
+  "@submissionsResponseTerm": {
+    "description": "«Мои подачи» (SPEC AG-0054 §4): подпись карточки «Ждём» у трека без срока — прокуратура, Минюст, Росимущество, уполномоченный (ответ 1 от 27.11); `term` — `response_term` каталога («до 30 дней»). Наш текст — ⏳ Q72.",
+    "placeholders": {
+      "term": {"type": "String"}
     }
   },
   "submissionsCheckNote": "Обычно 3 суток. Могут продлить до 10, прокурор — до 30.",

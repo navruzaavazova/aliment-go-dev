@@ -2,7 +2,6 @@ import 'package:case_data/case_data.dart';
 import 'package:equatable/equatable.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/answered_fact.dart';
 
 /// Что показать на S7 по ходу.
 sealed class QuestionRoundOutcome extends Equatable {
@@ -23,6 +22,7 @@ class QuestionRound extends QuestionRoundOutcome {
     this.block,
     this.answeredInFacts = const {},
     this.hasSkipped = false,
+    this.onDemand = const {},
   });
 
   /// Номер раунда, 1–3; у вопросов блока без хода — 1, на экран не идёт.
@@ -52,6 +52,10 @@ class QuestionRound extends QuestionRoundOutcome {
   /// Часть вопросов блока отброшена: ответ есть в `facts`.
   final bool hasSkipped;
 
+  /// Вопросы блока «по кнопке» (`on_demand`, D89) по id — для исключения
+  /// `show_if` (`BlockQuestionRules.visibleQuestions`).
+  final Map<String, Question> onDemand;
+
   @override
   List<Object?> get props => [
     round,
@@ -61,6 +65,7 @@ class QuestionRound extends QuestionRoundOutcome {
     block,
     answeredInFacts,
     hasSkipped,
+    onDemand,
   ];
 }
 

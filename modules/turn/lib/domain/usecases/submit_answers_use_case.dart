@@ -24,6 +24,9 @@ import 'package:turn/domain/services/answer_choice_validator.dart';
 ///   `multi` с текстом — `{values, text}`: значение раскрытия только при
 ///   `follow_up.on_value`, пустое — `null`. Текст — ПДн, в лог не пишется.
 /// - Исключающий вариант в ответ не попадает: «Ничего из этого» — `[]`.
+/// - Шаг-отметка (D89): вопросы набора, скрытые `show_if`
+///   ([SubmitAnswersParams.cleared]), — `null` после видимых: прежний ответ
+///   в `facts` стирается.
 /// - Неполный ответ (`AnswerChoiceValidator`) — `ArgumentError`: экран
 ///   с ошибками не отправляет.
 /// - Ключ идемпотентности: тот же выбор, что уходил, — тот же ключ (ответ
@@ -58,6 +61,8 @@ class SubmitAnswersUseCase extends UseCase<String, SubmitAnswersParams> {
           questionId: question.id,
           value: _value(question, params.choices[question.id], today: today),
         ),
+      for (final question in params.cleared)
+        QuestionAnswer(questionId: question.id, value: const NullAnswerValue()),
     ];
 
     final turnId = params.target.draftKey;
@@ -227,6 +232,7 @@ class SubmitAnswersParams extends Equatable {
     required this.questions,
     required this.choices,
     this.blockId,
+    this.cleared = const [],
   });
 
   /// Раунд хода или блок: ключ черновика — `draftKey`.
@@ -239,6 +245,9 @@ class SubmitAnswersParams extends Equatable {
   /// Ход блока; `null` — ход с ответами раунда.
   final String? blockId;
 
+  /// Скрытые `show_if` вопросы шага-отметки — уходят `null` (D89).
+  final List<Question> cleared;
+
   @override
-  List<Object?> get props => [target, questions, choices, blockId];
+  List<Object?> get props => [target, questions, choices, blockId, cleared];
 }

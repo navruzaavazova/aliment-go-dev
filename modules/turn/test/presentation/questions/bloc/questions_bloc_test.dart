@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:reference/reference.dart';
 import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/answered_fact.dart';
 import 'package:turn/domain/entities/question_round_outcome.dart';
 import 'package:turn/domain/entities/questions_target.dart';
 import 'package:turn/domain/entities/turn_target.dart';
@@ -713,6 +712,76 @@ void main() {
       await pumpEventQueue();
 
       expect(bloc.state.phase, QuestionsPhase.error);
+      await bloc.close();
+    });
+
+    test('шаг-отметка (D89): скрытые вопросы набора уходят null', () async {
+      const ask = BlockQuestionsTarget.ask(
+        caseId: 'case-1',
+        blockId: 'arrest_sale',
+        ask: ['q12_7'],
+      );
+      final set = fixtureQuestionnaireBank
+          .questionsOf('arrest_sale')
+          .where((q) => q.id != 'q12_1')
+          .toList();
+      whenLoad().thenAnswer(
+        (_) async => Result.success(
+          QuestionRound(
+            round: 1,
+            questions: set,
+            choices: const {
+              'q12_7': AnswerChoice.values({'yes'}),
+              'q12_8': AnswerChoice.values({'no'}),
+            },
+            blockId: 'arrest_sale',
+            onDemand: fixtureQuestionnaireOnDemand,
+          ),
+        ),
+      );
+      whenSubmit().thenAnswer((_) async => const Result.success('turn-9'));
+      final bloc =
+          QuestionsBloc(
+              target: ask,
+              loadRound: loadRound,
+              saveDraft: saveDraft,
+              submitAnswers: submit,
+              clock: FixedClock(today),
+            )
+            ..add(const QuestionsRequested())
+            ..add(
+              const QuestionSingleSelected(questionId: 'q12_7', value: 'no'),
+            )
+            ..add(const QuestionsSubmitTapped());
+      await pumpEventQueue();
+
+      final params =
+          verify(() => submit(captureAny())).captured.single
+              as SubmitAnswersParams;
+      expect(params.questions.map((q) => q.id), ['q12_7']);
+      expect(params.cleared.map((q) => q.id), [
+        'q12_8',
+        'q12_5',
+        'q12_9',
+        'q12_3',
+        'q12_4',
+      ]);
+      await bloc.close();
+    });
+
+    test('вход в блок — скрытые не стираются', () async {
+      whenBlock(fixtureSearchBank.questions);
+      whenSubmit().thenAnswer((_) async => const Result.success('turn-9'));
+      final bloc = buildBlock()
+        ..add(const QuestionsRequested())
+        ..add(const QuestionSingleSelected(questionId: 'q4_1', value: 'yes'))
+        ..add(const QuestionsSubmitTapped());
+      await pumpEventQueue();
+
+      final params =
+          verify(() => submit(captureAny())).captured.single
+              as SubmitAnswersParams;
+      expect(params.cleared, isEmpty);
       await bloc.close();
     });
 

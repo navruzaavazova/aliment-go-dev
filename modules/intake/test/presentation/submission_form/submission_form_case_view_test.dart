@@ -115,13 +115,15 @@ void main() {
     );
 
     final caption = find.text(
-      'Жалобу — до 24 сентября, 10 рабочих дней с даты отказа.',
+      'Жалобу — до 24 сентября, 10 рабочих дней с вручения копии.',
     );
     await tester.ensureVisible(caption);
     expect(caption, findsOneWidget);
     expect(
       tester.getTopLeft(caption).dy,
-      greaterThan(tester.getTopLeft(find.text('Дата ответа')).dy),
+      greaterThan(
+        tester.getTopLeft(find.text('Дата получения ответа (копии)')).dy,
+      ),
     );
   });
 

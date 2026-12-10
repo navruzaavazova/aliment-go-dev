@@ -97,6 +97,7 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
     on<PlanAddBlockTapped>(_onAddBlockTapped);
     on<PlanBlockTapped>(_onBlockTapped);
     on<PlanGoToBlockTapped>(_onGoToBlockTapped);
+    on<PlanStepAskTapped>(_onStepAskTapped);
     on<PlanBlockSectionToggled>(_onSectionToggled);
     on<PlanFirstComplaintsTapped>(_onFirstComplaintsTapped);
     on<PlanGuidesCheckRequested>(_onGuidesCheckRequested);
@@ -508,6 +509,15 @@ class PlanBloc extends BaseBloc<PlanEvent, PlanState>
         PlanOpenBlockCommand(link.blockId, isRestart: link.isClosed),
       );
     }
+  }
+
+  /// Отметка — всегда новый ход блока; в архиве и в завершённом деле
+  /// ходов нет (D89).
+  void _onStepAskTapped(PlanStepAskTapped event, Emitter<PlanState> emit) {
+    if (state.data?.isReadOnly ?? true) return;
+
+    final ask = event.ask;
+    addUiCommand(PlanOpenBlockCommand(ask.blockId, ask: ask.questionIds));
   }
 
   void _onSectionToggled(

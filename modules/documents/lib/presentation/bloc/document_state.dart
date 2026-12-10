@@ -129,7 +129,7 @@ class DocumentState extends Equatable {
     return switch (deadline.kind) {
       DeadlineKind.workingDays => MarkBannerKind.workingDays,
       DeadlineKind.calendarDays => MarkBannerKind.calendarDays,
-      DeadlineKind.unknown => MarkBannerKind.other,
+      DeadlineKind.months || DeadlineKind.unknown => MarkBannerKind.other,
     };
   }
 

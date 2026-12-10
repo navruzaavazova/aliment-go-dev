@@ -1,9 +1,11 @@
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
 import 'package:plan/domain/entities/plan_block_answer.dart';
 import 'package:plan/domain/entities/plan_block_section.dart';
 import 'package:plan/domain/entities/plan_reply_target.dart';
 import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/entities/submissions_entry.dart';
+import 'package:plan/domain/plan_ask_answers.dart';
 import 'package:plan/domain/plan_blocks.dart';
 import 'package:plan/domain/plan_guides.dart';
 import 'package:plan/domain/plan_quote.dart';
@@ -29,11 +31,24 @@ import 'package:reference/reference.dart';
 ///   по любому документу шага `depends_on_step` (любая подача дела,
 ///   `PlanSubmissions.latest`) или в группе истёк срок ожидания (дата шага
 ///   `wait` раньше сегодняшней).
-/// - Подсказка о подаче (AG-0044) — в каждой группе (основные шаги, каждый
-///   раздел) по адресату `CatalogItem.addressee`: `court` — суд, остальное,
-///   `unknown` и `null` — ОСП; над первым шагом группы с документом этого
-///   адресата (документы «или» в счёт), ОСП перед судом. В архиве — так же;
-///   S8-wait (документов из каталога в плане нет) — без подсказок.
+/// - Подсказка о подаче (AG-0044, D89) — в каждой группе (основные шаги,
+///   каждый раздел) по адресату `CatalogItem.addressee`: `court` — суд;
+///   линия ФССП (`osp`, `ufssp`, `fssp`), `unknown` и `null` — ОСП;
+///   прокуратура, ФНС и прочие (`prosecutor`, `fns`, `other`) — без
+///   подсказки: у них не 13 дней, а «до 30 дней» текстом шага. Над первым
+///   шагом группы с документом этого адресата (документы «или» в счёт), ОСП
+///   перед судом. ОСП в разделе блока с плашкой `submit_hint` в банке — её
+///   текст (157 УК, «Арест»); в основных шагах плана «Не возбуждено»
+///   (`algorithm: not_opened`) над документом не-жалобой — вариант
+///   «6 рабочих дней» (возбуждение ИП).
+///   В архиве — так же; S8-wait (документов из каталога в плане нет) — без
+///   подсказок.
+/// - Шаг-отметка (D89): `ask` шага блока из банка — кнопка S7 с вопросами
+///   «по кнопке»; у прежней версии кнопки нет. «Жаловаться можно с»
+///   (`not_before`) — дата посчитана и сегодня не позже неё, документы шага
+///   не поданы — первой в плашках шага `not_expired_yet` блока шага; иначе
+///   плашки нет. У шага с прошедшим сроком и ходатайством (D83) —
+///   последней плашка `overdue_motion` блока шага.
 /// - «Пришёл ответ» у ветки — по первому документу из каталога шага
 ///   `condition.depends_on_step`; подача по нему не раньше дня плана
 ///   (`PlanSubmissions.latestSince` с `id`, как ПОДАНО у строки, D62, D63) —
@@ -72,8 +87,10 @@ import 'package:reference/reference.dart';
 ///   дела ([PlanQuote]). Поиск — блок шага, затем весь банк; нет — слота нет.
 ///   Есть ссылка с условием ([linksWithCondition]) — ссылки строками.
 ///   В архиве и завершённом деле — так же: это справка (SPEC AG-0047 §9).
-/// - Административный иск (D83): срок `from: last_reply` — от
-///   `lastReplyAt` (дата из сырых фактов, `PlanLastReply`); у шага
+/// - Даты из ответов спецблоков (D83, D89): сроки `from: last_reply`,
+///   `arrest_imposed`, `appraisal_done`, `ruling_received` — от [DeadlineAnchors]
+///   вызывающего (из сырых фактов, `CaseDeadlineAnchors`).
+/// - Административный иск (D83): у шага
 ///   с `overdue_documents` прошедший срок — бейдж «Срок подачи прошёл»
 ///   и эти документы с подписью в строках шага, иначе их нет — ни в шаге,
 ///   ни в метрике документов (`Plan.shownDocuments`, общая с S3). Ссылка
@@ -91,6 +108,20 @@ abstract final class PlanGrouping {
   /// Префикс жалоб каталога — цель «Сначала подать жалобы».
   static const String _complaintPrefix = 'complaint_';
 
+  /// Коды `notes`, которые читает только приложение (D89).
+  static const String submitHintCode = 'submit_hint';
+  static const String notExpiredYetCode = 'not_expired_yet';
+  static const String overdueMotionCode = 'overdue_motion';
+
+  /// Коды, которые читает только приложение: в `warnings[]` шага и блока
+  /// их не бывает — модель их не ставит, валидатор отбрасывает; пришли —
+  /// пропускаются, чтобы не подтянуть чужой текст из банка (ревью AG-0054).
+  static const Set<String> _appOnlyCodes = {
+    submitHintCode,
+    notExpiredYetCode,
+    overdueMotionCode,
+  };
+
   static PlanScreenData build({
     required Plan plan,
     required String caseTitle,
@@ -103,7 +134,8 @@ abstract final class PlanGrouping {
     PlanVersionArchive? archive,
     DateTime? staleSince,
     QuestionBank? bank,
-    DateTime? lastReplyAt,
+    DeadlineAnchors anchors = const DeadlineAnchors(),
+    RawFacts rawFacts = RawFacts.empty,
   }) {
     final steps = [...plan.steps]..sort((a, b) => a.n.compareTo(b.n));
     final isArchive = archive != null;
@@ -117,7 +149,8 @@ abstract final class PlanGrouping {
       today: today,
       isArchive: isArchive,
       bank: bank,
-      lastReplyAt: lastReplyAt,
+      anchors: anchors,
+      rawFacts: rawFacts,
     );
     // Метрика и S8-wait — по показанным документам (D83, ревью): ходатайство
     // на прошедший срок в счёт, только когда шаг его показывает.
@@ -127,8 +160,9 @@ abstract final class PlanGrouping {
         )
         .where((document) => catalog[document.templateId] != null)
         .length;
-    List<PlanStepItem> group(List<PlanStep> groupSteps) {
+    List<PlanStepItem> group(List<PlanStep> groupSteps, {String? blockId}) {
       final waitExpired = _waitExpired(groupSteps, context);
+      final blockHint = PlanBlocks.ownNoteOf(submitHintCode, blockId, bank);
 
       return _group(
         groupSteps,
@@ -137,7 +171,18 @@ abstract final class PlanGrouping {
           submitHints: submitHints,
           waitExpired: waitExpired,
         )),
-        catalog: catalog,
+        hints: (step) => _hintsOf(
+          step,
+          catalog,
+          ospHint: switch (blockHint) {
+            final note? => PlanSubmitHint.block(note.text),
+            null => null,
+          },
+          // По плану, а не по статусу дела: план «Окончено» после смены
+          // статуса (D84) и прежняя версия «Не возбуждено» — как были (ревью).
+          isNotOpened:
+              blockId == null && plan.algorithm == PlanAlgorithm.notOpened,
+        ),
         // S8-wait — подавать нечего, подсказок нет (SPEC AG-0044 §6).
         withHints: documentCount > 0,
       );
@@ -149,7 +194,7 @@ abstract final class PlanGrouping {
       for (final MapEntry(key: blockId, value: block) in byBlock.entries)
         _section(
           (id: blockId, title: block.title),
-          group(block.steps),
+          group(block.steps, blockId: blockId),
           isArchive: isArchive,
           warnings: _blockWarnings(
             blockId,
@@ -265,20 +310,29 @@ abstract final class PlanGrouping {
       List<PlanSubmitHint> submitHints,
     )
     item,
-    required Catalog catalog,
+    required List<PlanSubmitHint> Function(PlanStep step) hints,
     required bool withHints,
   }) {
-    final placed = <PlanSubmitHint>{};
+    // Подсказка ОСП в группе одна — какого бы она ни была варианта.
+    final placed = <PlanSubmitHintKind>{};
 
     return [
       for (final (index, step) in steps.indexed)
         item(step, index + 1, [
           if (withHints)
-            for (final hint in _hintsOf(step, catalog))
-              if (placed.add(hint)) hint,
+            for (final hint in hints(step))
+              if (placed.add(_slotOf(hint.kind))) hint,
         ]),
     ];
   }
+
+  /// Место подсказки в группе: варианты ОСП делят одно.
+  static PlanSubmitHintKind _slotOf(PlanSubmitHintKind kind) => switch (kind) {
+    PlanSubmitHintKind.court => PlanSubmitHintKind.court,
+    PlanSubmitHintKind.osp ||
+    PlanSubmitHintKind.ospNotOpened ||
+    PlanSubmitHintKind.block => PlanSubmitHintKind.osp,
+  };
 
   /// Основные шаги и шаги блоков из банка по `block_id`; порядок вставки
   /// блоков — порядок их первых шагов.
@@ -301,23 +355,38 @@ abstract final class PlanGrouping {
     return (main: main, byBlock: byBlock);
   }
 
-  /// Адресаты документов шага и его вариантов «или» из каталога — ОСП
-  /// перед судом; документов нет — пусто.
-  static List<PlanSubmitHint> _hintsOf(PlanStep step, Catalog catalog) {
+  /// Подсказки по адресатам документов шага и его вариантов «или» из
+  /// каталога — ОСП перед судом; документов нет — пусто. [ospHint] — текст
+  /// блока вместо ОСП; [isNotOpened] — «Не возбуждено» в основных шагах.
+  static List<PlanSubmitHint> _hintsOf(
+    PlanStep step,
+    Catalog catalog, {
+    required PlanSubmitHint? ospHint,
+    required bool isNotOpened,
+  }) {
+    PlanSubmitHint? hintOf(String id) => switch (catalog[id]?.addressee) {
+      CatalogAddressee.court => PlanSubmitHint.court,
+      CatalogAddressee.prosecutor ||
+      CatalogAddressee.fns ||
+      CatalogAddressee.other => null,
+      _ when catalog[id] == null => null,
+      _ when ospHint != null => ospHint,
+      _ when isNotOpened && !id.startsWith(_complaintPrefix) =>
+        PlanSubmitHint.ospNotOpened,
+      _ => PlanSubmitHint.osp,
+    };
+
     final hints = {
       for (final id in [
         ...step.documents,
         for (final alternative in step.alternatives) ...alternative.documents,
       ])
-        if (catalog[id]?.addressee == CatalogAddressee.court)
-          PlanSubmitHint.court
-        else if (catalog[id] != null)
-          PlanSubmitHint.osp,
+        ?hintOf(id),
     };
 
     return [
-      for (final hint in PlanSubmitHint.values)
-        if (hints.contains(hint)) hint,
+      ...hints.where((hint) => hint.kind != PlanSubmitHintKind.court),
+      ...hints.where((hint) => hint.kind == PlanSubmitHintKind.court),
     ];
   }
 
@@ -351,18 +420,19 @@ abstract final class PlanGrouping {
     for (final block in plan.blocks)
       if (block.blockId == blockId)
         for (final warning in block.warnings)
-          if (PlanBlocks.blockNoteOf(warning.code, blockId, bank)
-              case final fixed?)
-            PlanBlockWarning(
-              code: warning.code,
-              title: fixed.title,
-              text: fixed.text,
-              complaintStep: warning.code == pretrialNotPassed
-                  ? complaintStep
-                  : null,
-            )
-          else if (warning.text.trim().isNotEmpty)
-            PlanBlockWarning(code: warning.code, text: warning.text),
+          if (!_appOnlyCodes.contains(warning.code))
+            if (PlanBlocks.blockNoteOf(warning.code, blockId, bank)
+                case final fixed?)
+              PlanBlockWarning(
+                code: warning.code,
+                title: fixed.title,
+                text: fixed.text,
+                complaintStep: warning.code == pretrialNotPassed
+                    ? complaintStep
+                    : null,
+              )
+            else if (warning.text.trim().isNotEmpty)
+              PlanBlockWarning(code: warning.code, text: warning.text),
   ];
 
   /// Раздел блока: подпись и раскрытие по умолчанию — по его шагам.
@@ -451,7 +521,7 @@ abstract final class PlanGrouping {
     return context.resolver.resolve(
       deadline,
       context.facts,
-      lastReplyAt: context.lastReplyAt,
+      anchors: context.anchors,
     );
   }
 
@@ -467,7 +537,8 @@ abstract final class PlanGrouping {
       :today,
       :isArchive,
       :bank,
-      lastReplyAt: _,
+      anchors: _,
+      :rawFacts,
     ) = context;
     final (:number, :submitHints, :waitExpired) = place;
     final deadline = step.deadline;
@@ -494,6 +565,7 @@ abstract final class PlanGrouping {
       bank,
       facts,
     );
+    final notBefore = isArchive ? null : _resolvedNotBefore(step, context);
     // Все документы шага поданы — звать «ПОДАТЬ ДО» больше не к чему:
     // бейджа нет, срок — тихой строкой «до {дата}» (ревью AG-0038).
     final isSubmitted =
@@ -544,7 +616,13 @@ abstract final class PlanGrouping {
       submitHints: submitHints,
       // Из архива и завершённого дела новых ходов нет — перехода тоже.
       goToBlock: isArchive ? null : PlanBlocks.linkOf(step, plan, bank),
-      notes: notes,
+      notes: [
+        if (!isSubmitted && notBefore != null && !notBefore.isBefore(today))
+          ?_notBeforeNote(step, bank, notBefore),
+        ...notes,
+        if (isOverdue) ?_fixedNote(overdueMotionCode, step, bank),
+      ],
+      ask: isArchive ? null : _askOf(step, bank, rawFacts),
       checklist: PlanBlocks.checklistOf(step, bank),
       links: links,
       linkRows: links.any(linksWithCondition.contains),
@@ -559,6 +637,78 @@ abstract final class PlanGrouping {
             documents: documentsOf(alternative.documents),
           ),
       ],
+    );
+  }
+
+  /// «Жаловаться можно с» (`not_before`, D89) — дата по тем же правилам,
+  /// что у срока шага; нет или не посчитана — `null`.
+  static DateTime? _resolvedNotBefore(PlanStep step, _Context context) =>
+      switch (step.notBefore) {
+        final notBefore? => context.resolver.resolve(
+          notBefore,
+          context.facts,
+          anchors: context.anchors,
+        ),
+        null => null,
+      };
+
+  /// Плашка клиента по коду, который читает только приложение (D89), —
+  /// из `notes` блока шага; нет — `null`.
+  static PlanStepNote? _fixedNote(
+    String code,
+    PlanStep step,
+    QuestionBank? bank,
+  ) => switch (PlanBlocks.ownNoteOf(code, step.blockId, bank)) {
+    final note? => PlanStepNote(
+      kind: note.tone == BlockNoteTone.lawyer
+          ? PlanStepNoteKind.lawyer
+          : PlanStepNoteKind.other,
+      title: note.title,
+      text: note.text,
+    ),
+    null => null,
+  };
+
+  /// «Срок ещё не истёк» (`not_before`, D89): плашка клиента своего блока
+  /// с датой — заголовок «Срок по закону — до …» собирает экран (AG-0054).
+  static PlanStepNote? _notBeforeNote(
+    PlanStep step,
+    QuestionBank? bank,
+    DateTime until,
+  ) => switch (PlanBlocks.ownNoteOf(notExpiredYetCode, step.blockId, bank)) {
+    final note? => PlanStepNote(
+      kind: PlanStepNoteKind.notExpiredYet,
+      title: note.title,
+      text: note.text,
+      until: until,
+    ),
+    null => null,
+  };
+
+  /// Кнопка шага-отметки (D89): вопросы `ask` у шага блока из банка и уже
+  /// отмеченные ответы из фактов дела (AG-0054, SPEC §1).
+  static PlanStepAsk? _askOf(
+    PlanStep step,
+    QuestionBank? bank,
+    RawFacts rawFacts,
+  ) {
+    final blockId = step.blockId;
+    if (bank == null ||
+        step.ask.isEmpty ||
+        blockId == null ||
+        bank.block(blockId) == null) {
+      return null;
+    }
+
+    return PlanStepAsk(
+      blockId: blockId,
+      questionIds: step.ask,
+      answers: PlanAskAnswers.of(
+        bank: bank,
+        blockId: blockId,
+        ask: step.ask,
+        facts: rawFacts,
+      ),
     );
   }
 
@@ -658,7 +808,8 @@ abstract final class PlanGrouping {
       }.toList(),
       notes: [
         for (final warning in step.warnings)
-          ?_note(warning, PlanBlocks.noteOf(warning.code, step, bank)),
+          if (!_appOnlyCodes.contains(warning.code))
+            ?_note(warning, PlanBlocks.noteOf(warning.code, step, bank)),
       ],
     );
   }
@@ -797,7 +948,8 @@ typedef _Context = ({
   DateTime today,
   bool isArchive,
   QuestionBank? bank,
-  DateTime? lastReplyAt,
+  DeadlineAnchors anchors,
+  RawFacts rawFacts,
 });
 
 /// Место шага в группе: номер на экране, подсказки о подаче над ним

@@ -25,14 +25,20 @@ class SubmissionCardMapper {
 
   /// [isReadOnly] — дело завершено (AG-0031, Д-111): без ссылок, выхода
   /// и жалобы (выход «Открыть» на S9 тоже — ⏳ Д-116); у подачи со сроком справа «срок не идёт», прогресс — как
-  /// прислал сервер (на дату завершения).
+  /// прислал сервер (на дату завершения); у подачи без срока — без «Срок
+  /// ответа — …»: ответа больше не ждём (ревью AG-0054, часть 2).
   SubmissionCardView map(SubmissionItem item, {bool isReadOnly = false}) {
     final view = _map(item);
 
-    return isReadOnly ? _readOnly(view) : view;
+    return isReadOnly
+        ? _readOnly(view, hasResponseTerm: _responseTermOf(item) != null)
+        : view;
   }
 
-  SubmissionCardView _readOnly(SubmissionCardView view) => SubmissionCardView(
+  SubmissionCardView _readOnly(
+    SubmissionCardView view, {
+    required bool hasResponseTerm,
+  }) => SubmissionCardView(
     title: view.title,
     subtitle: view.subtitle,
     status: view.status,
@@ -42,7 +48,7 @@ class SubmissionCardMapper {
         ? view.metaEnd
         : _locale.submissionsDeadlineFrozen,
     isMetaStartStrong: view.isMetaStartStrong,
-    note: view.note,
+    note: hasResponseTerm ? null : view.note,
     hasErrorBorder: view.hasErrorBorder,
   );
 
@@ -58,7 +64,7 @@ class SubmissionCardMapper {
 
     return switch (track.state) {
       SubmissionTrackState.waiting ||
-      SubmissionTrackState.check => _running(base, track),
+      SubmissionTrackState.check => _running(base, item, track),
       SubmissionTrackState.overdue => _overdue(base, item, track),
       SubmissionTrackState.inTransit => base.copyWith(
         status: _pill(
@@ -89,9 +95,16 @@ class SubmissionCardMapper {
     };
   }
 
-  /// ЖДЁМ и ПРОВЕРКА — срок идёт.
-  SubmissionCardView _running(SubmissionCardView base, SubmissionTrack track) {
+  /// ЖДЁМ и ПРОВЕРКА — срок идёт. Срока у трека нет (прокуратура, Минюст,
+  /// Росимущество, уполномоченный — ответ 1 от 27.11): без полосы и меты,
+  /// подпись «Срок ответа — {response_term}» из каталога (SPEC AG-0054 §4).
+  SubmissionCardView _running(
+    SubmissionCardView base,
+    SubmissionItem item,
+    SubmissionTrack track,
+  ) {
     final isCheck = track.state == SubmissionTrackState.check;
+    final responseTerm = _responseTermOf(item);
     final isCalendar = _isCalendar(track);
     final due = _dueText(track);
 
@@ -110,7 +123,11 @@ class SubmissionCardMapper {
           ? _locale.submissionsDecisionDue(due)
           : _locale.submissionsResponseDue(due),
       isMetaStartStrong: isCalendar,
-      note: isCheck ? _locale.submissionsCheckNote : null,
+      note: isCheck
+          ? _locale.submissionsCheckNote
+          : responseTerm == null
+          ? null
+          : _locale.submissionsResponseTerm(responseTerm),
     );
   }
 
@@ -288,6 +305,14 @@ class SubmissionCardMapper {
       track.exitTemplateId == null
       ? SubmissionExitAction.none
       : SubmissionExitAction.open;
+
+  /// Срок ответа из каталога у «Ждём» без срока (прокуратура и ведомства,
+  /// ответ 1 от 27.11) — подпись карточки; у остальных — `null`.
+  static String? _responseTermOf(SubmissionItem item) =>
+      item.track?.state == SubmissionTrackState.waiting &&
+          item.track?.dueAt == null
+      ? item.document?.responseTerm
+      : null;
 
   static double? _progress(SubmissionTrack track) {
     final total = track.deadlineTotal;

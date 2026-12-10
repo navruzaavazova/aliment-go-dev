@@ -1972,10 +1972,10 @@ abstract class AppLocalizations {
   /// **'Дата вручения'**
   String get intakeSubmissionDeliveredAtLabel;
 
-  /// Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет».
+  /// Форма подачи S4.5b: дата ответа — при любом ответе, кроме «Ответа пока нет». Было «Дата ответа»: срок жалобы — от вручения копии (`response_at`, D89; SPEC AG-0054 §7). Наш текст — ⏳ Q72.
   ///
   /// In ru, this message translates to:
-  /// **'Дата ответа'**
+  /// **'Дата получения ответа (копии)'**
   String get intakeSubmissionResponseAtLabel;
 
   /// Форма подачи S4.5b: баннер под датами, почему Госуслуг нет в каналах. SPEC AG-0019 §6.
@@ -2272,16 +2272,16 @@ abstract class AppLocalizations {
   /// **'{days, plural, one{Решение ждём до {date} — {days} сутки.} few{Решение ждём до {date} — {days} суток.} many{Решение ждём до {date} — {days} суток.} other{Решение ждём до {date} — {days} суток.}}'**
   String intakeSubmissionDecisionDueCaption(int days, String date);
 
-  /// S4.5b-edit: подпись под «Дата ответа» — срок жалобы на отказ в рабочих днях, из трека (SPEC AG-0023 §6.1).
+  /// S4.5b-edit: подпись под датой ответа — срок жалобы на отказ в рабочих днях, из трека (SPEC AG-0023 §6.1). «С вручения копии» вместо «с даты отказа» — SPEC AG-0054 §7, наш текст, ⏳ Q72.
   ///
   /// In ru, this message translates to:
-  /// **'{days, plural, one{Жалобу — до {date}, {days} рабочий день с даты отказа.} few{Жалобу — до {date}, {days} рабочих дня с даты отказа.} many{Жалобу — до {date}, {days} рабочих дней с даты отказа.} other{Жалобу — до {date}, {days} рабочих дня с даты отказа.}}'**
+  /// **'{days, plural, one{Жалобу — до {date}, {days} рабочий день с вручения копии.} few{Жалобу — до {date}, {days} рабочих дня с вручения копии.} many{Жалобу — до {date}, {days} рабочих дней с вручения копии.} other{Жалобу — до {date}, {days} рабочих дня с вручения копии.}}'**
   String intakeSubmissionAppealDueCaption(int days, String date);
 
-  /// S4.5b-edit: подпись под «Дата ответа» — срок жалобы в суд на определение в сутках, из трека (SPEC AG-0023 §6.1).
+  /// S4.5b-edit: подпись под датой ответа — срок жалобы в суд на определение в сутках, из трека (SPEC AG-0023 §6.1). «С вручения копии» вместо «с даты определения» — SPEC AG-0054 §7, наш текст, ⏳ Q72.
   ///
   /// In ru, this message translates to:
-  /// **'{days, plural, one{Жалобу в суд — до {date}, {days} сутки с даты определения.} few{Жалобу в суд — до {date}, {days} суток с даты определения.} many{Жалобу в суд — до {date}, {days} суток с даты определения.} other{Жалобу в суд — до {date}, {days} суток с даты определения.}}'**
+  /// **'{days, plural, one{Жалобу в суд — до {date}, {days} сутки с вручения копии.} few{Жалобу в суд — до {date}, {days} суток с вручения копии.} many{Жалобу в суд — до {date}, {days} суток с вручения копии.} other{Жалобу в суд — до {date}, {days} суток с вручения копии.}}'**
   String intakeSubmissionCourtAppealDueCaption(int days, String date);
 
   /// S4.5b из «Мои подачи» (новая и правка): подзаголовок шапки «Подача · Мои подачи» (AG-0023).
@@ -2644,11 +2644,17 @@ abstract class AppLocalizations {
   /// **'Часть ответов уже есть в анкете — эти вопросы пропускаем.'**
   String get questionsBlockSkipped;
 
-  /// S7 блока (D74): ошибка раскрытия «дата» — не дата или в будущем. Текста в макете нет — наш, ⏳ Q72.
+  /// S7 блока (D74): ошибка раскрытия «дата» — не дата, такой даты нет или раньше 1900. Дата позже сегодня — `questionsAnswerDateInFuture` (решение 03.12, AG-0054). Текста в макете нет — наш, ⏳ Q72.
   ///
   /// In ru, this message translates to:
-  /// **'Дата — дд.мм.гггг, не позже сегодня'**
+  /// **'Дата — дд.мм.гггг'**
   String get questionsAnswerDateInvalid;
+
+  /// S7 (SPEC AG-0054 §2, кадр Б3): ошибка раскрытия «дата» позже сегодня — тот же текст, что `intakeErrorDateInFuture` в анкете. Показывается по «Продолжить» (D66).
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата не может быть позже сегодняшней'**
+  String get questionsAnswerDateInFuture;
 
   /// S7 блока (D74): ошибка периода «месяц и год» — не мм.гггг или будущий месяц (макет AG-0035, Д-144: «будущий месяц»). Текста в макете нет — наш, ⏳ Q72.
   ///
@@ -2896,11 +2902,17 @@ abstract class AppLocalizations {
   /// **'Обновить план'**
   String get planStaleBannerAction;
 
-  /// S8: подсказка о способе подачи в ОСП — над первым шагом с документами не в суд, в основных шагах и в каждом разделе блока (AG-0044, SPEC §3; было — внизу экрана, D73). Сжатый текст инструкции клиента «как направлять ходатайства и жалобы», «Способ отправки». Черновик под ⏳ Q55 (AG-0034, D73).
+  /// S8: подсказка о способе подачи в ОСП — над первым шагом с документом линии ФССП (адресат `osp`, `ufssp`, `fssp` или незнакомый; у прокуратуры, ФНС и прочих подсказки нет), в основных шагах и в каждом разделе блока (AG-0044, SPEC §3; D89). В разделе блока с плашкой `submit_hint` в банке — её текст, в плане «Не возбуждено» над заявлением — `planSubmitHintNotOpened`. Сжатый текст инструкции клиента «как направлять ходатайства и жалобы», «Способ отправки». Черновик под ⏳ Q55 (AG-0034, D73).
   ///
   /// In ru, this message translates to:
   /// **'Ходатайства отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: срок ответа 13 рабочих дней — со дня штампа. Жалобы в ГУФССП и выше — только почтой.'**
   String get planSubmitHint;
+
+  /// S8 (AG-0054, D89): подсказка о подаче в основных шагах при «Не возбуждено» — над первым документом в ОСП, который не жалоба (заявление о возбуждении с листом): срок возбуждения 6 рабочих дней (3 + 3, ст. 30 ФЗ-229, ответ клиента 27.11 п. 1, чек-лист 3.3) вместо 13. Наш текст по `planSubmitHint` — на просмотр клиенту, ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заявление с исполнительным листом отправляйте почтой 1 классом с описью вложения и почтовым идентификатором или отдавайте в канцелярию ОСП под штамп: на возбуждение производства — 6 рабочих дней (3 + 3) со дня получения листа ОСП.'**
+  String get planSubmitHintNotOpened;
 
   /// S8 (AG-0044): подсказка о способе подачи в суд — над первым шагом с документом, у которого адресат `court` (иски, заявления и жалобы в суд), в основных шагах и в каждом разделе блока. Текст клиента, К-3 (ответы 16.11), SPEC AG-0044 §3.
   ///
@@ -2937,6 +2949,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нужна помощь юриста'**
   String get planNoteLawyerTitle;
+
+  /// S8 (SPEC AG-0054 §1): кнопка шага-отметки (`PlanStep.ask`, D89), когда ответов ещё нет — открывает S7 с вопросами отметки. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить'**
+  String get planStepMarkAction;
+
+  /// S8 (SPEC AG-0054 §1): кнопка шага-отметки, когда ответ есть хотя бы на один показанный вопрос набора. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить отметку'**
+  String get planStepMarkChange;
+
+  /// S8 (SPEC AG-0054 §1): подпись панели ответов на шаге-отметке; капс поднимает виджет. Строки — вопросы и варианты банка. Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы отметили'**
+  String get planStepMarkCaption;
+
+  /// S8 (SPEC AG-0054 §1): ответ «Да» с датой на шаге-отметке — подпись раскрытия банка и дата ДД.ММ.ГГГГ: «Дата наложения ареста: 14.11.2026». Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'{label}: {date}'**
+  String planStepMarkDateAnswer(String label, String date);
+
+  /// S8 (SPEC AG-0054 §3): заголовок плашки «Срок ещё не истёк» (`not_before`, D89); текст плашки — клиента по коду `not_expired_yet`. Дата — «9 декабря». Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок по закону — до {date}'**
+  String planNotBeforeTitle(String date);
 
   /// S8 (D74): заголовок чек-листа шага только для чтения; пункты — тексты клиента по `checklist_id` (макет AG-0035, П7). Наш текст — ⏳ Q72.
   ///
@@ -3040,11 +3082,35 @@ abstract class AppLocalizations {
   /// **'{amount} с вручения'**
   String planDeadlineFromDelivery(String amount);
 
-  /// S8: относительный срок от отказа. Черновик — в макете текста нет (AG-0015).
+  /// S8: относительный срок от ответа (`from: refusal` — от `response_at`, дня получения копии, D89; SPEC AG-0054 §6). Было «с отказа». Наш текст — ⏳ Q72.
   ///
   /// In ru, this message translates to:
-  /// **'{amount} с отказа'**
+  /// **'{amount} с вручения копии'**
   String planDeadlineFromRefusal(String amount);
+
+  /// S8 (SPEC AG-0054 §6): относительный срок от даты наложения ареста (`from: arrest_imposed`, D89) — «1 месяц с наложения ареста». Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} с наложения ареста'**
+  String planDeadlineFromArrestImposed(String amount);
+
+  /// S8 (SPEC AG-0054 §6): относительный срок от даты оценки (`from: appraisal_done`, D89) — «20 раб. дней с оценки». Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} с оценки'**
+  String planDeadlineFromAppraisalDone(String amount);
+
+  /// S8 (SPEC AG-0054 §6): относительный срок от даты получения определения по КоАП (`from: ruling_received`, D89) — «10 суток с получения определения». Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} с получения определения'**
+  String planDeadlineFromRulingReceived(String amount);
+
+  /// S8 (SPEC AG-0054 §6): относительный срок в месяцах (`kind: months`, ст. 16 ФЗ-229, D89) — «1 месяц». Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'{months, plural, one{{months} месяц} few{{months} месяца} many{{months} месяцев} other{{months} месяца}}'**
+  String planDeadlineMonths(int months);
 
   /// S8: относительный срок возбуждения от получения листа ОСП (`from: writ_received`). Черновик под ⏳ Q55 (AG-0034, D73).
   ///
@@ -3297,6 +3363,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Срок подачи прошёл'**
   String get planDeadlineOverdue;
+
+  /// S8 (SPEC AG-0054 §6): пилюля error иска с прошедшим сроком, когда срок шага — в рабочих днях; число — из `deadline` шага. Текст клиента — ответ 10 от 27.11 «Срок подачи прошёл (10 рабочих дней)»; капс поднимает пилюля. Срок не в рабочих днях — `planDeadlineOverdue`.
+  ///
+  /// In ru, this message translates to:
+  /// **'{days, plural, one{Срок подачи прошёл ({days} рабочий день)} few{Срок подачи прошёл ({days} рабочих дня)} many{Срок подачи прошёл ({days} рабочих дней)} other{Срок подачи прошёл ({days} рабочих дня)}}'**
+  String planDeadlineOverdueDays(int days);
 
   /// S8 (SPEC AG-0047 §6): подпись под строкой документа из `overdue_documents` — ходатайство о восстановлении срока, показывается только при прошедшем сроке. Наш текст по смыслу правила 2 клиента — К-41.
   ///
@@ -3969,6 +4041,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'жалобу в суд — до {date}'**
   String submissionsCourtAppealDue(String date);
+
+  /// «Мои подачи» (SPEC AG-0054 §4): подпись карточки «Ждём» у трека без срока — прокуратура, Минюст, Росимущество, уполномоченный (ответ 1 от 27.11); `term` — `response_term` каталога («до 30 дней»). Наш текст — ⏳ Q72.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок ответа — {term}'**
+  String submissionsResponseTerm(String term);
 
   /// «Мои подачи» (AG-0023): подпись карточки «Проверка» 157 УК.
   ///

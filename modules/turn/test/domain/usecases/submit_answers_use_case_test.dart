@@ -545,4 +545,50 @@ void main() {
       },
     );
   });
+
+  group('шаг-отметка (D89)', () {
+    const ask = BlockQuestionsTarget.ask(
+      caseId: 'case-1',
+      blockId: 'arrest_sale',
+      ask: ['q12_7'],
+    );
+    Question q(String id) => fixtureQuestionnaireBank[id]!;
+
+    test('скрытые вопросы набора — null после видимых', () async {
+      whenCreate().thenAnswer((_) async => 'turn-9');
+
+      await useCase(
+        SubmitAnswersParams(
+          target: ask,
+          questions: [q('q12_7')],
+          choices: const {
+            'q12_7': AnswerChoice.values({'no'}),
+          },
+          blockId: 'arrest_sale',
+          cleared: [q('q12_8'), q('q12_5'), q('q12_9'), q('q12_3'), q('q12_4')],
+        ),
+      );
+
+      verify(
+        () => turns.createTurn(
+          caseId: 'case-1',
+          input: const BlockTurnInput(
+            blockId: 'arrest_sale',
+            answers: [
+              QuestionAnswer(
+                questionId: 'q12_7',
+                value: DateFollowUpAnswerValue(status: 'no'),
+              ),
+              QuestionAnswer(questionId: 'q12_8', value: NullAnswerValue()),
+              QuestionAnswer(questionId: 'q12_5', value: NullAnswerValue()),
+              QuestionAnswer(questionId: 'q12_9', value: NullAnswerValue()),
+              QuestionAnswer(questionId: 'q12_3', value: NullAnswerValue()),
+              QuestionAnswer(questionId: 'q12_4', value: NullAnswerValue()),
+            ],
+          ),
+          idempotencyKey: 'key-1',
+        ),
+      ).called(1);
+    });
+  });
 }

@@ -57,7 +57,7 @@ void main() {
           .selected,
       isTrue,
     );
-    expect(find.text('Дата ответа'), findsNothing);
+    expect(find.text('Дата получения ответа (копии)'), findsNothing);
     expect(find.text('Удалить подачу'), findsNothing);
     // Госуслуг нет ни в каналах, ни в ответах (SPEC §8).
     expect(find.text('Госуслуги'), findsNothing);
@@ -90,7 +90,7 @@ void main() {
 
     await tapText(tester, 'Отписка — ответили не по существу');
 
-    expect(find.text('Дата ответа'), findsOneWidget);
+    expect(find.text('Дата получения ответа (копии)'), findsOneWidget);
   });
 
   testWidgets('отписка — вид, номер и суть; лист сути ставит значение', (
@@ -156,8 +156,16 @@ void main() {
       SubmissionFormArgs.create(CatalogFixture.koap),
     );
 
-    expect(find.text('Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)'), findsOneWidget);
-    expect(find.text('Определение об отказе в возбуждении дела (по КоАП)'), findsOneWidget);
+    expect(
+      find.text(
+        'Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Определение об отказе в возбуждении дела (по КоАП)'),
+      findsOneWidget,
+    );
     expect(find.text('Отказ'), findsNothing);
     expect(
       find.textContaining('От вида отказа зависит, куда жаловаться'),
@@ -214,7 +222,12 @@ void main() {
 
     expect(harness.formRouter.changeRequests, [CatalogFixture.calc.id]);
     expect(find.text(CatalogFixture.koap.title), findsOneWidget);
-    expect(find.text('Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)'), findsOneWidget);
+    expect(
+      find.text(
+        'Постановление об отказе в удовлетворении ходатайства (в рамках ФЗ-229)',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('«назад» в шапке — без сохранения', (tester) async {

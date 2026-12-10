@@ -1096,7 +1096,8 @@
               "null"
             ],
             "format": "date",
-            "x-pii": false
+            "x-pii": false,
+            "description": "Дата получения ответа (копии) взыскателем — не дата документа: от неё идёт срок `Deadline.from: refusal` («10 суток со дня вручения копии» по 5.35.1 КоАП, ответы клиента 27.11, AG-0054, D89)."
           },
           "refusal_kind": {
             "type": [
@@ -1180,7 +1181,7 @@
       "properties": {
         "arrest_sale": {
           "type": "object",
-          "description": "Блок «Арест и реализация», q12_1…q12_6.",
+          "description": "Блок «Арест и реализация», q12_1…q12_9; опросник «Проверьте, что сделал пристав» — q12_7, q12_8, q12_5, q12_9 и зависимые q12_3, q12_4 (`ask_when: on_demand`, ответы клиента 27.11, AG-0054, D89).\n",
           "properties": {
             "property_kinds": {
               "type": [
@@ -1231,7 +1232,7 @@
             "appraisal_agreed": {
               "$ref": "#/$defs/YesNoUnknown",
               "x-pii": false,
-              "description": "Согласен ли взыскатель с оценкой — q12_5, `ask_when: on_reply` (К-16 (г)).\n"
+              "description": "Согласен ли взыскатель с оценкой — q12_5 (К-16 (г)); с банка v5 — в опроснике под «Оценка проведена — Да», `ask_when: on_demand` (до v5 — `on_reply`).\n"
             },
             "rosim_reply": {
               "type": [
@@ -1246,6 +1247,35 @@
               ],
               "x-pii": false,
               "description": "Что ответило Росимущество — q12_6, `ask_when: on_reply` (К-16 (г)): `docs_missing` — пристав не дослал или не оформил документы, `objective_reasons` — объективные причины приостановки, `no_reply` — не ответило.\n"
+            },
+            "arrest_imposed": {
+              "x-pii": false,
+              "description": "Арест наложен — q12_7, `FollowUpAnswer` с `date` — дата наложения ареста под «Да»: отсчёт срока жалобы по ст. 85 ФЗ-229 (`Deadline.from: arrest_imposed`, ⏳ Q102; AG-0054, D89).\n",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/FollowUpAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "appraisal_done": {
+              "x-pii": false,
+              "description": "Оценка проведена — q12_8 при `arrest_imposed.status: yes`, `FollowUpAnswer` с `date` — дата оценки под «Да»: отсчёт сроков оспаривания оценки и жалобы по ч. 6 ст. 87 ФЗ-229 (`Deadline.from: appraisal_done`, ⏳ Q102; AG-0054, D89).\n",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/FollowUpAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "auction_transferred": {
+              "$ref": "#/$defs/YesNoUnknown",
+              "x-pii": false,
+              "description": "Передано на торги — q12_9 при `appraisal_done.status: yes` (AG-0054, D89)."
             }
           }
         },
@@ -1296,7 +1326,7 @@
         },
         "koap_5_35_1": {
           "type": "object",
-          "description": "Блок «5.35.1 КоАП», q15_1, q15_2.",
+          "description": "Блок «5.35.1 КоАП», q15_1…q15_3.",
           "properties": {
             "unpaid_3_months": {
               "$ref": "#/$defs/YesNoUnknown",
@@ -1306,12 +1336,24 @@
               "$ref": "#/$defs/YesNoUnknown",
               "x-pii": false,
               "description": "Привлекался ли за последний год — q15_2 без даты (К-28, банк v3, AG-0043). До v3 — `FollowUpAnswer` с датой постановления; старое значение-объект считается отвеченным (architecture §7.4).\n"
+            },
+            "ruling_received": {
+              "x-pii": false,
+              "description": "Получено новое определение по КоАП — q15_3, `ask_when: on_demand`, кнопка «Получил определение» в конце Пути Б (ответ клиента 2): `FollowUpAnswer` с `date` — дата получения определения под «Да», отсчёт 10 суток на жалобу в районный суд (`Deadline.from: ruling_received`; AG-0054, D89).\n",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/FollowUpAnswer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
         },
         "uk_157": {
           "type": "object",
-          "description": "Блок «157 УК», q16_2…q16_6; q16_1 — `liability.administrative.status` (банк v3, AG-0043; до v3 — объект `liability.administrative` с датой).\n",
+          "description": "Блок «157 УК», q16_2, q16_3, q16_5…q16_7; q16_1 — `liability.administrative.status` (банк v3, AG-0043; до v3 — объект `liability.administrative` с датой). q16_4 «Вынесен ли приговор» убран в банке v5 (AG-0054, D89): прежнее поле `sentenced` в старых делах игнорируется.\n",
           "properties": {
             "within_year": {
               "$ref": "#/$defs/YesNoUnknown",
@@ -1321,10 +1363,21 @@
               "$ref": "#/$defs/YesNoUnknown",
               "x-pii": false
             },
-            "sentenced": {
-              "$ref": "#/$defs/YesNoUnknown",
+            "outcome": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "refused",
+                "case_opened",
+                "sentenced",
+                "no_reply",
+                "unknown",
+                null
+              ],
               "x-pii": false,
-              "description": "Вынесен ли приговор и вступил ли в силу — q16_4 (К-30)."
+              "description": "«Отметьте, что пришло» после заявления — q16_7, `ask_when: on_demand` (ответы клиента 27.11, AG-0054, D89): `refused` — отказ в возбуждении уголовного дела, `case_opened` — дело возбуждено или направлено в суд, `sentenced` — приговор вступил в силу, `no_reply` — ответа нет, `unknown` — не знаю.\n"
             },
             "punishment": {
               "type": [
@@ -1335,15 +1388,16 @@
                 "forced_labor",
                 "correctional_labor",
                 "other",
+                "unknown",
                 null
               ],
               "x-pii": false,
-              "description": "Наказание по приговору — q16_5 (К-30). Не путать с `liability.criminal.punishment` — свободным текстом анкеты (`x-pii: true`).\n"
+              "description": "Наказание по приговору — q16_5 при `outcome: sentenced` (К-30; «Не знаю» — ответы 27.11, AG-0054). Не путать с `liability.criminal.punishment` — свободным текстом анкеты (`x-pii: true`).\n"
             },
             "unpaid_after_sentence": {
               "$ref": "#/$defs/YesNoUnknown",
               "x-pii": false,
-              "description": "После осуждения снова не платит 3 месяца и более — q16_6 (К-31)."
+              "description": "После осуждения снова не платит 3 месяца и более — q16_6 при `outcome: sentenced` (К-31)."
             }
           }
         },

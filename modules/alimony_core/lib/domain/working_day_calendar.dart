@@ -55,6 +55,31 @@ class WorkingDayCalendar {
     return date;
   }
 
+  /// [months] месяцев после [from] по ст. 16 ФЗ-229 (⏳ Q103, D89): то же
+  /// число месяца; такого числа в месяце нет — его последний день; день
+  /// нерабочий — следующий рабочий. Сам [from] — день 0.
+  ///
+  /// `null` — [months] < 1 или день срока с переносом вне покрытых лет.
+  DateTime? addMonths(DateTime from, int months) {
+    if (months < 1) return null;
+
+    final month = from.month + months;
+    // День 0 следующего месяца — последний день нужного: DateTime
+    // нормализует и месяц больше 12.
+    final lastDay = DateTime(from.year, month + 1, 0).day;
+    var date = DateTime(
+      from.year,
+      month,
+      from.day < lastDay ? from.day : lastDay,
+    );
+    while (true) {
+      final working = isWorkingDay(date);
+      if (working == null) return null;
+      if (working) return date;
+      date = DateTime(date.year, date.month, date.day + 1);
+    }
+  }
+
   /// [days] суток после [from], без переноса с выходного (⏳ Q41).
   /// Календарь не нужен — годом не ограничено.
   DateTime addCalendarDays(DateTime from, int days) =>

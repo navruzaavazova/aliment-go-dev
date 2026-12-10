@@ -273,6 +273,24 @@
           "items": {
             "$ref": "#/$defs/StepAlternative"
           }
+        },
+        "ask": {
+          "type": "array",
+          "description": "Шаг-отметка «по кнопке» (AG-0054, D89): кнопка шага открывает S7 блока шага (`block_id`) с этими вопросами и зависимыми от них по `show_if` — отвеченные задаются заново с прежними ответами; ответ — ход блока `{block_id, answers}`, вопросы набора, скрытые `show_if`, уходят `null`. Только вопросы банка блока шага с `ask_when: on_demand` — проверяет валидатор. «Отметьте, что пришло» в 157 УК, «Проверьте, что сделал пристав» в «Аресте», «Получил определение» в 5.35.1 КоАП. В архиве и в завершённом деле кнопки нет; незнакомые клиенту id S7 пропускает. Нет ключа — пусто.\n",
+          "items": {
+            "$ref": "question.schema.json#/$defs/QuestionId"
+          }
+        },
+        "not_before": {
+          "description": "Когда по закону можно жаловаться (AG-0054, D89): жалоба доступна сразу, а пока посчитанная дата не прошла (сегодня — не позже неё), на шаге плашка `not_expired_yet` из `QuestionBank.blocks[].notes` блока шага (ответ клиента 7в, ⏳ Q102). Дата не посчитана — плашки нет. Срок шага, бейдж и «ближайший срок» не меняет. Жалобы «Ареста» по ст. 80, 85, 87 ФЗ-229. Нет ключа — `null`.\n",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Deadline"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -331,9 +349,10 @@
           "type": "string",
           "enum": [
             "working_days",
-            "calendar_days"
+            "calendar_days",
+            "months"
           ],
-          "description": "`calendar_days` — «10 суток» из architecture §6."
+          "description": "`calendar_days` — «10 суток» из architecture §6; `months` — «1 месяц» (ст. 85 ФЗ-229, «Арест»): то же число через `value` месяцев, такого числа нет — последний день месяца, день нерабочий — следующий рабочий (ст. 16 ФЗ-229, ⏳ Q103; AG-0054, D89)."
         },
         "value": {
           "type": "integer",
@@ -345,9 +364,12 @@
             "delivery",
             "refusal",
             "writ_received",
-            "last_reply"
+            "last_reply",
+            "arrest_imposed",
+            "appraisal_done",
+            "ruling_received"
           ],
-          "description": "`delivery` — штамп ОСП или вручение почтой; `refusal` — дата отказа (architecture §6); `writ_received` — получение листа ОСП, отсчёт от `facts.enforcement.writ_received_at` при `writ_sent: true` (лист не направлен — срока нет), `submission_template_id` не используется (срок возбуждения, AG-0034, D73); `last_reply` — получение последнего ответа пристава, отсчёт от `facts.blocks.admin_claim.last_reply.date` при `status: yes` (q22_3, К-12; срок административного иска, AG-0047, D83), `submission_template_id` не используется; `status: no` («бездействие») или даты нет — срока нет, на экране относительный. Незнакомое значение клиент читает как `unknown` и показывает срок относительным (D15).\n"
+          "description": "`delivery` — штамп ОСП или вручение почтой; `refusal` — получение отказа: от `response_at` подачи, то есть от даты получения ответа (копии) взыскателем, а не от даты документа (architecture §6; «10 суток со дня вручения копии» по 5.35.1 КоАП — AG-0054, D89); `writ_received` — получение листа ОСП, отсчёт от `facts.enforcement.writ_received_at` при `writ_sent: true` (лист не направлен — срока нет), `submission_template_id` не используется (срок возбуждения, AG-0034, D73); `last_reply` — получение последнего ответа пристава, отсчёт от `facts.blocks.admin_claim.last_reply.date` при `status: yes` (q22_3, К-12; срок административного иска, AG-0047, D83), `submission_template_id` не используется; `status: no` («бездействие») или даты нет — срока нет, на экране относительный. `arrest_imposed`, `appraisal_done` — наложение ареста и оценка по опроснику «Ареста»: `facts.blocks.arrest_sale.arrest_imposed.date` и `.appraisal_done.date` (q12_7, q12_8; сроки жалоб по ст. 85 и ч. 6 ст. 87 ФЗ-229); `ruling_received` — получение нового определения по КоАП: `facts.blocks.koap_5_35_1.ruling_received.date` (q15_3, «Получил определение» в конце Пути Б) — AG-0054, D89. У них отсчёт — только при `status: yes`, `submission_template_id` не используется; иначе срока нет, на экране относительный. Незнакомое значение клиент читает как `unknown` и показывает срок относительным (D15).\n"
         },
         "submission_template_id": {
           "oneOf": [

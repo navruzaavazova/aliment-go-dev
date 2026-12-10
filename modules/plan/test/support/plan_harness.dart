@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alimony_core/alimony_core.dart';
+import 'package:case_data/case_data.dart';
 import 'package:common_base/di.dart';
 import 'package:common_base/localization.dart';
 import 'package:common_base/services.dart';
@@ -142,12 +143,17 @@ class FakePlanRouter implements PlanRouter {
   /// `openBlock`: блок и «Пройти заново» (D74).
   final List<(String, bool)> blocks = <(String, bool)>[];
 
+  /// `openBlock` с кнопки шага-отметки: блок и вопросы `ask` (D89).
+  final List<(String, List<String>)> asks = <(String, List<String>)>[];
+
   @override
   void openBlock(
     BuildContext context, {
     required String blockId,
     bool isRestart = false,
-  }) => blocks.add((blockId, isRestart));
+    List<String> ask = const [],
+  }) =>
+      ask.isEmpty ? blocks.add((blockId, isRestart)) : asks.add((blockId, ask));
 
   /// `updateBlock`: блоки хода после ответа (AG-0039).
   final List<String> updatedBlocks = <String>[];
@@ -361,14 +367,15 @@ class PlanHarness {
     QuestionBank? bank,
     SubmissionsEntry? submissionsEntry,
     Catalog? catalog,
-    DateTime? lastReplyAt,
+    DeadlineAnchors anchors = const DeadlineAnchors(),
+    RawFacts rawFacts = RawFacts.empty,
   }) => PlanReady(
     PlanGrouping.build(
       plan: plan,
       caseTitle: PlanFixture.caseTitle,
       facts: facts ?? PlanFixture.caseEntity().facts,
       catalog: catalog ?? PlanFixture.catalog,
-      lastReplyAt: lastReplyAt,
+      anchors: anchors,
       resolver: DeadlineResolver(WorkingDayCalendar.ru()),
       today: today ?? PlanFixture.today,
       archivedAt: archivedAt,
@@ -376,6 +383,7 @@ class PlanHarness {
       staleSince: staleSince,
       bank: bank,
       submissionsEntry: submissionsEntry,
+      rawFacts: rawFacts,
     ),
   );
 

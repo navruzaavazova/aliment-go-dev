@@ -43,7 +43,7 @@ void main() {
         catalog: PlanFixture.adminClaimCatalog,
         facts: const Facts(),
         today: today,
-        lastReplyAt: lastReplyAt,
+        anchors: DeadlineAnchors(lastReply: lastReplyAt),
         archive: archive,
         archivedAt: archivedAt,
       ),
@@ -137,7 +137,11 @@ void main() {
 
       expect(find.byType(SubmitBadge), findsNothing);
       expect(
-        find.widgetWithText(StatusPill, 'СРОК ПОДАЧИ ПРОШЁЛ'),
+        // Число дней — из срока шага (ответ 10 от 27.11, SPEC AG-0054 §6).
+        find.widgetWithText(
+          StatusPill,
+          'СРОК ПОДАЧИ ПРОШЁЛ (10 РАБОЧИХ ДНЕЙ)',
+        ),
         findsOneWidget,
       );
       expect(find.text('Ходатайство о восстановлении срока'), findsOneWidget);
@@ -154,7 +158,7 @@ void main() {
       await pump(tester);
 
       expect(find.byType(SubmitBadge), findsNothing);
-      expect(find.text('СРОК ПОДАЧИ ПРОШЁЛ'), findsNothing);
+      expect(find.byType(StatusPill), findsNothing);
       expect(find.text('Ходатайство о восстановлении срока'), findsNothing);
     });
   });

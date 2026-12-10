@@ -15,8 +15,9 @@ part 'plan_step.g.dart';
 ///
 /// Поля спецблоков (D74) — [blockId], [warnings], [checklistId], [links],
 /// [goToBlock], [alternatives], — инструкция клиента [howtoId] (D82),
-/// документы при прошедшем сроке [overdueDocuments] (D83) и смена статуса
-/// [switchStatus] (D84) необязательные: у старых версий плана их нет, шаг
+/// документы при прошедшем сроке [overdueDocuments] (D83), смена статуса
+/// [switchStatus] (D84), вопросы «по кнопке» [ask] и «жаловаться можно с»
+/// [notBefore] (D89) необязательные: у старых версий плана их нет, шаг
 /// разбирается без них.
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class PlanStep extends Equatable {
@@ -38,6 +39,8 @@ class PlanStep extends Equatable {
     this.goToBlock,
     this.alternatives = const [],
     this.switchStatus,
+    this.ask = const [],
+    this.notBefore,
   });
 
   factory PlanStep.fromJson(Map<String, dynamic> json) =>
@@ -100,6 +103,16 @@ class PlanStep extends Equatable {
   @JsonKey(unknownEnumValue: EnforcementStatus.unknown)
   final EnforcementStatus? switchStatus;
 
+  /// Шаг-отметка «по кнопке» (D89): id вопросов `ask_when: on_demand` блока
+  /// шага — S7 блока с ними и зависимыми по `show_if`, отвеченные заново.
+  /// Пусто — кнопки нет.
+  final List<String> ask;
+
+  /// Когда по закону можно жаловаться (D89): пока посчитанная дата не прошла,
+  /// на шаге плашка «срок ещё не истёк» из банка; жалоба доступна сразу.
+  /// `null` — плашки нет.
+  final Deadline? notBefore;
+
   Map<String, dynamic> toJson() => _$PlanStepToJson(this);
 
   @override
@@ -121,5 +134,7 @@ class PlanStep extends Equatable {
     goToBlock,
     alternatives,
     switchStatus,
+    ask,
+    notBefore,
   ];
 }

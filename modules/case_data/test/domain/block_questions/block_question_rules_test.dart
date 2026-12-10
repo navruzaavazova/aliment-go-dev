@@ -1,18 +1,18 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:case_data/case_data.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reference/data/dto/question_bank_response.dart';
+import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/reference.dart';
-import 'package:turn/domain/entities/answer_choice.dart';
-import 'package:turn/domain/entities/answered_fact.dart';
-import 'package:turn/domain/services/block_question_rules.dart';
 
 import '../../support/block_fixture.dart';
 
-const _fromMarchToToday = AnswerPeriodDraft(from: '03.2024', toToday: true);
-
+/// Правила вопросов блока (architecture §7.4, D74, D89) — общие для S7 и S8.
 void main() {
   final wanted = fixtureBlockBank['q4_1']!;
   final penalty = fixtureBlockBank['q14_2']!;
-  final liable = fixtureBlockBank['q15_2']!;
   final errors = fixtureBlockBank['q13_2']!;
 
   RawFacts facts(Map<String, Object?> json) => RawFacts(json);
@@ -110,19 +110,19 @@ void main() {
     test('целевой отвечен подходящим — зависимый виден', () {
       expect(
         BlockQuestionRules.visibleQuestions(questions, const {
-          'q4_1': AnswerChoice.values({'no'}),
+          'q4_1': {'no'},
         }),
         questions,
       );
     });
 
     test('целевой без ответа, другим или «Не знаю» — зависимый скрыт', () {
-      for (final choices in <Map<String, AnswerChoice>>[
+      for (final choices in <Map<String, Set<String>>>[
         const {},
         const {
-          'q4_1': AnswerChoice.values({'yes'}),
+          'q4_1': {'yes'},
         },
-        const {'q4_1': AnswerChoice.unknown()},
+        const {'q4_1': <String>{}},
       ]) {
         expect(BlockQuestionRules.visibleQuestions(questions, choices), [
           wanted,
@@ -198,7 +198,7 @@ void main() {
           BlockQuestionRules.visibleQuestions(
             [assigned, evading],
             const {
-              'q17_1': AnswerChoice.values({'no'}),
+              'q17_1': {'no'},
             },
             answeredInFacts: answered,
           ),
@@ -208,7 +208,7 @@ void main() {
           BlockQuestionRules.visibleQuestions(
             [assigned, evading],
             const {
-              'q17_1': AnswerChoice.values({'yes'}),
+              'q17_1': {'yes'},
             },
             answeredInFacts: answered,
           ),
@@ -256,8 +256,8 @@ void main() {
         BlockQuestionRules.visibleQuestions(
           [wanted, fixtureHidingSigns, third],
           const {
-            'q4_1': AnswerChoice.values({'yes'}),
-            'q4_2': AnswerChoice.values({'self_hiding'}),
+            'q4_1': {'yes'},
+            'q4_2': {'self_hiding'},
           },
         ),
         [wanted],
@@ -265,89 +265,178 @@ void main() {
     });
   });
 
-  group('choiceFromFacts — «Пройти заново»', () {
-    test('single — вариант; не из вариантов — без ответа', () {
+  group('вопросы «по кнопке» (D89)', () {
+    final arrest = fixtureQuestionnaireBank.questionsOf('arrest_sale');
+    final onDemand = fixtureQuestionnaireOnDemand;
+    Question q(String id) => fixtureQuestionnaireBank[id]!;
+
+    test('askSet — вопрос и все зависимые по show_if, в порядке банка', () {
       expect(
-        BlockQuestionRules.choiceFromFacts(
-          wanted,
-          facts({
-            'debtor_profile': {'wanted': 'yes'},
-          }),
-        ),
-        const AnswerChoice.values({'yes'}),
+        BlockQuestionRules.askSet(arrest, const ['q12_7']).map((q) => q.id),
+        ['q12_7', 'q12_8', 'q12_5', 'q12_9', 'q12_3', 'q12_4'],
       );
       expect(
-        BlockQuestionRules.choiceFromFacts(
-          wanted,
-          facts({
-            'debtor_profile': {'wanted': 'unknown'},
-          }),
+        BlockQuestionRules.askSet(arrest, const ['q12_9']).map((q) => q.id),
+        ['q12_9', 'q12_3', 'q12_4'],
+      );
+      expect(BlockQuestionRules.askSet(arrest, const ['q99_1']), isEmpty);
+    });
+
+    test(
+      'целевой on_demand не задан и не отвечен — условие не проверяется',
+      () {
+        final entry = [q('q12_1'), q('q12_3'), q('q12_4')];
+
+        expect(
+          BlockQuestionRules.visibleQuestions(
+            entry,
+            const {},
+            onDemand: onDemand,
+          ),
+          [q('q12_1'), q('q12_3')],
+        );
+        // Без пометки — как раньше: целевого нет, зависимый скрыт.
+        expect(BlockQuestionRules.visibleQuestions(entry, const {}), [
+          q('q12_1'),
+        ]);
+      },
+    );
+
+    test('целевой on_demand отвечен в facts «Нет» — зависимый скрыт', () {
+      final answered = BlockQuestionRules.answeredInFacts(
+        [q('q12_9')],
+        facts(const {
+          'blocks': {
+            'arrest_sale': {'auction_transferred': 'no'},
+          },
+        }),
+      );
+
+      expect(
+        BlockQuestionRules.visibleQuestions(
+          [q('q12_3')],
+          const {},
+          answeredInFacts: answered,
+          onDemand: onDemand,
         ),
-        isNull,
+        isEmpty,
       );
     });
 
-    test('дата — как вводят, дд.мм.гггг', () {
+    test('«Нет» обрывает следующие вопросы опросника', () {
+      final set = BlockQuestionRules.askSet(arrest, const ['q12_7']);
+
+      List<String> visibleIds(Map<String, Set<String>> choices) => [
+        for (final question in BlockQuestionRules.visibleQuestions(
+          set,
+          choices,
+          onDemand: onDemand,
+        ))
+          question.id,
+      ];
+
       expect(
-        BlockQuestionRules.choiceFromFacts(
-          liable,
+        visibleIds(const {
+          'q12_7': {'no'},
+        }),
+        ['q12_7'],
+      );
+      expect(
+        visibleIds(const {
+          'q12_7': {'yes'},
+          'q12_8': {'yes'},
+          'q12_9': {'no'},
+        }),
+        ['q12_7', 'q12_8', 'q12_5', 'q12_9'],
+      );
+    });
+  });
+
+  group('исключение show_if — цепочка целевого по facts (ревью AG-0054)', () {
+    Question q(String id) => fixtureQuestionnaireBank[id]!;
+    final entry = [q('q12_1'), q('q12_3'), q('q12_4')];
+    List<String> visibleIds(Map<String, Object?> blockFacts) => [
+      for (final question in BlockQuestionRules.visibleQuestions(
+        entry,
+        const {},
+        answeredInFacts: BlockQuestionRules.answeredInFacts(
+          fixtureQuestionnaireOnDemand.values,
           facts({
-            'blocks': {
-              'koap_5_35_1': {
-                'liable_last_year': {'status': 'yes', 'date': '2026-03-04'},
-              },
-            },
+            'blocks': {'arrest_sale': blockFacts},
           }),
         ),
-        const AnswerChoice.values({'yes'}, date: '04.03.2026'),
+        onDemand: fixtureQuestionnaireOnDemand,
+      ))
+        question.id,
+    ];
+
+    test('опросник не пройден — этап торгов виден (D81)', () {
+      expect(visibleIds(const {}), ['q12_1', 'q12_3']);
+    });
+
+    test('«Арест — Нет»: торги скрыты за арестом — этап торгов скрыт', () {
+      expect(
+        visibleIds(const {
+          'arrest_imposed': {'status': 'no', 'date': null},
+          'appraisal_done': null,
+          'auction_transferred': null,
+        }),
+        ['q12_1'],
       );
     });
 
-    test('месяц и год — мм.гггг, to_month null — «По сегодня»', () {
+    test('«Оценка — Нет» — этап торгов скрыт', () {
       expect(
-        BlockQuestionRules.choiceFromFacts(
-          penalty,
-          facts({
-            'liability': {
-              'penalty_claimed': {
-                'status': 'yes',
-                'period': {'from_month': '2024-03', 'to_month': null},
-              },
-            },
-          }),
-        ),
-        const AnswerChoice.values({'yes'}, period: _fromMarchToToday),
+        visibleIds(const {
+          'arrest_imposed': {'status': 'yes', 'date': null},
+          'appraisal_done': {'status': 'no', 'date': null},
+        }),
+        ['q12_1'],
       );
     });
 
-    test('multi с текстом — варианты и текст', () {
-      expect(
-        BlockQuestionRules.choiceFromFacts(
-          errors,
-          facts({
-            'blocks': {
-              'debt_calc': {
-                'errors': {
-                  'values': ['other'],
-                  'text': 'Не учли платёж',
-                },
-              },
-            },
-          }),
-        ),
-        AnswerChoice.withText({'other'}, 'Не учли платёж'),
-      );
-    });
+    test('«Передано на торги — Нет» — скрыт, «Да» — виден', () {
+      const passed = {
+        'arrest_imposed': {'status': 'yes', 'date': null},
+        'appraisal_done': {'status': 'yes', 'date': null},
+      };
 
-    test('чужая форма — без ответа, данные в деле целы', () {
+      expect(visibleIds({...passed, 'auction_transferred': 'no'}), ['q12_1']);
+      expect(visibleIds({...passed, 'auction_transferred': 'yes'}), [
+        'q12_1',
+        'q12_3',
+      ]);
+    });
+  });
+
+  group('банк v5, который отдаёт Mockoon (D89)', () {
+    final bank = QuestionBankResponse.fromJson(
+      jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+          as Map<String, dynamic>,
+    ).toEntity();
+
+    // Набор отметки — в лимите хода блока (6 ответов, `TurnRequest`).
+    const asks = {
+      'arrest_sale': ['q12_7'],
+      'uk_157': ['q16_7'],
+      'koap_5_35_1': ['q15_3'],
+    };
+
+    for (final MapEntry(key: blockId, value: ask) in asks.entries) {
+      test('$blockId: отметка $ask — не больше 6 вопросов', () {
+        final set = BlockQuestionRules.askSet(bank.questionsOf(blockId), ask);
+
+        expect(set, isNotEmpty);
+        expect(set.length, lessThanOrEqualTo(6));
+      });
+    }
+
+    test('опросник «Ареста» — шесть вопросов, по порядку', () {
       expect(
-        BlockQuestionRules.choiceFromFacts(
-          penalty,
-          facts({
-            'liability': {'penalty_claimed': 'yes'},
-          }),
-        ),
-        isNull,
+        BlockQuestionRules.askSet(bank.questionsOf('arrest_sale'), const [
+          'q12_7',
+        ]).map((question) => question.id),
+        ['q12_7', 'q12_8', 'q12_5', 'q12_9', 'q12_3', 'q12_4'],
       );
     });
   });

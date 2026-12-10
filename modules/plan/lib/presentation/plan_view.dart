@@ -152,8 +152,13 @@ class _PlanViewState extends State<PlanView>
         unawaited(_showLawyerSheet(context));
       case PlanShowBlocksCommand(:final items):
         unawaited(_showBlocks(context, items));
-      case PlanOpenBlockCommand(:final blockId, :final isRestart):
-        router.openBlock(context, blockId: blockId, isRestart: isRestart);
+      case PlanOpenBlockCommand(:final blockId, :final isRestart, :final ask):
+        router.openBlock(
+          context,
+          blockId: blockId,
+          isRestart: isRestart,
+          ask: ask,
+        );
       case PlanUpdateBlockCommand(:final blockId, :final replyKey):
         router.updateBlock(context, blockId: blockId, replyKey: replyKey);
       case PlanScrollToBlockCommand(:final blockId):
@@ -1039,7 +1044,11 @@ class _Step extends StatelessWidget {
         ),
         // Срок прошёл, в шаге — ходатайство (D83, SPEC AG-0047 §6).
         (PlanDeadlineBadge.overdue, _) => StatusPill(
-          label: locale.planDeadlineOverdue,
+          label: switch (step.deadline) {
+            Deadline(kind: DeadlineKind.workingDays, :final value) =>
+              locale.planDeadlineOverdueDays(value),
+            _ => locale.planDeadlineOverdue,
+          },
           tone: AlgStatusTone.deadEnd,
         ),
         _ => null,
@@ -1101,6 +1110,10 @@ class _Step extends StatelessWidget {
       notes: <Widget>[
         for (final note in step.notes) _Note(note: note, onEvent: onEvent),
       ],
+      mark: switch (step.ask) {
+        final ask? => _mark(context, ask),
+        null => null,
+      },
       goToLabel: goToBlock == null
           ? null
           : locale.planGoToBlock(goToBlock.title),
@@ -1119,6 +1132,38 @@ class _Step extends StatelessWidget {
         (_, _, final reply?) => () => onEvent(PlanReplyArrivedTapped(reply)),
         _ => null,
       },
+    );
+  }
+
+  /// Шаг-отметка (SPEC AG-0054 §1): «Отметить» без ответов, «Вы отметили»
+  /// и «Изменить отметку» с ответами; в завершённом деле (D70) — ответы
+  /// без кнопки, а без ответов слота нет.
+  Widget? _mark(BuildContext context, PlanStepAsk ask) {
+    final locale = context.locale;
+    final appLocale = Localizations.localeOf(context);
+    final answers = <StepMarkAnswer>[
+      for (final answer in ask.answers)
+        StepMarkAnswer(
+          question: answer.question,
+          answer: switch (answer.date) {
+            final date? => locale.planStepMarkDateAnswer(
+              answer.dateLabel ?? locale.kitQuestionDate,
+              AppDateFormat.date(date, appLocale),
+            ),
+            null => answer.option,
+          },
+        ),
+    ];
+    if (isReadOnly && answers.isEmpty) return null;
+
+    final hasAnswers = answers.isNotEmpty;
+
+    return StepMark(
+      answers: answers,
+      label: hasAnswers ? locale.planStepMarkChange : locale.planStepMarkAction,
+      icon: hasAnswers ? AlgIcons.edit : AlgIcons.factCheck,
+      caption: locale.planStepMarkCaption,
+      onTap: isReadOnly ? null : () => onEvent(PlanStepAskTapped(ask)),
     );
   }
 
@@ -1175,6 +1220,7 @@ class _Step extends StatelessWidget {
       DeadlineKind.calendarDays => locale.planDeadlineCalendarDays(
         deadline.value,
       ),
+      DeadlineKind.months => locale.planDeadlineMonths(deadline.value),
       DeadlineKind.unknown => null,
     };
     if (amount == null) return null;
@@ -1183,6 +1229,15 @@ class _Step extends StatelessWidget {
       DeadlineFrom.delivery => locale.planDeadlineFromDelivery(amount),
       DeadlineFrom.refusal => locale.planDeadlineFromRefusal(amount),
       DeadlineFrom.writReceived => locale.planDeadlineFromWritReceived(amount),
+      DeadlineFrom.arrestImposed => locale.planDeadlineFromArrestImposed(
+        amount,
+      ),
+      DeadlineFrom.appraisalDone => locale.planDeadlineFromAppraisalDone(
+        amount,
+      ),
+      DeadlineFrom.rulingReceived => locale.planDeadlineFromRulingReceived(
+        amount,
+      ),
       DeadlineFrom.lastReply || DeadlineFrom.unknown => amount,
     };
   }
@@ -1213,6 +1268,17 @@ class _Note extends StatelessWidget {
       PlanStepNoteKind.stateFee => StepNote(
         icon: AlgIcons.payments,
         title: note.title,
+        text: note.text,
+      ),
+      // «Срок ещё не истёк» (SPEC AG-0054 §3): заголовок с датой — наш.
+      PlanStepNoteKind.notExpiredYet => StepNote(
+        icon: AlgIcons.hourglassTop,
+        title: switch (note.until) {
+          final until? => locale.planNotBeforeTitle(
+            AppDateFormat.dayMonth(until, Localizations.localeOf(context)),
+          ),
+          null => note.title,
+        },
         text: note.text,
       ),
       PlanStepNoteKind.other => StepNote(
@@ -1367,7 +1433,8 @@ class _Guide extends StatelessWidget {
 }
 
 /// Подсказка о способе подачи над шагом (SPEC AG-0044 §3): ОСП — прежний
-/// текст (D73), суд — К-3. Вне шага, tone `info`.
+/// текст (D73), «Не возбуждено» — 6 рабочих дней, суд — К-3, блок — текст
+/// клиента из банка (D89). Вне шага, tone `info`.
 class _SubmitHint extends StatelessWidget {
   const _SubmitHint(this.hint);
 
@@ -1377,12 +1444,20 @@ class _SubmitHint extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.locale;
 
-    return switch (hint) {
-      PlanSubmitHint.osp => InfoBanner(
+    return switch (hint.kind) {
+      PlanSubmitHintKind.osp => InfoBanner(
         icon: AlgIcons.localPostOffice,
         text: locale.planSubmitHint,
       ),
-      PlanSubmitHint.court => InfoBanner(
+      PlanSubmitHintKind.ospNotOpened => InfoBanner(
+        icon: AlgIcons.localPostOffice,
+        text: locale.planSubmitHintNotOpened,
+      ),
+      PlanSubmitHintKind.block => InfoBanner(
+        icon: AlgIcons.localPostOffice,
+        text: hint.text ?? locale.planSubmitHint,
+      ),
+      PlanSubmitHintKind.court => InfoBanner(
         icon: AlgIcons.accountBalance,
         text: locale.planSubmitHintCourt,
       ),
