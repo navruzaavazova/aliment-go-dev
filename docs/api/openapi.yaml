@@ -1678,7 +1678,9 @@ components:
           enum: [waiting, check, overdue, in_transit, appeal, closed, fulfilled, sent]
           x-pii: false
           description: >
-            `waiting` — ждём ответа, срок идёт; `check` — проверка по 157 УК;
+            `waiting` — ждём ответа, срок идёт; у прокуратуры, Минюста, Росимущества и
+            уполномоченного срока нет — `waiting` без `due_at`, `deadline_kind: none`, на клиенте
+            «Срок ответа — {response_term}» из каталога (ответ 1 от 27.11, D89); `check` — проверка по 157 УК;
             `overdue` — срок вышел, ответа нет; `in_transit` — почтой, вручения нет;
             `appeal` — отказ или определение, идёт срок жалобы; `closed` — отписка, справка,
             уведомление, отказ без срока или истёкший срок жалобы; у отписки, справки
