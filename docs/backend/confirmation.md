@@ -56,12 +56,12 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 8 | `getAccount` | `GET /me` | proposed | Q68, Q108 (5) | [auth](domain/auth.md) | B2 | — |
 | 9 | `deleteAccount` | `POST /me/delete` | proposed | Q66, Q68 | [auth](domain/auth.md) | B2 | — |
 | 10 | `getMeta` | `GET /meta` | proposed | Q109 (1) | [reference](domain/reference.md) | B1 | — |
-| 11 | `listCases` | `GET /cases` | proposed | Q62, Q64, Q66 | cases | B3 | — |
-| 12 | `createCase` | `POST /cases` | proposed | Q97 (1) | cases | B3 | — |
-| 13 | `getCase` | `GET /cases/{case_id}` | proposed | Q53, Q54, Q56, Q62, Q64 | cases | B3 | — |
-| 14 | `updateCase` | `PATCH /cases/{case_id}` | proposed | Q66 | cases | B3 | — |
-| 15 | `deleteCase` | `DELETE /cases/{case_id}` | proposed | Q66 | cases | B3 | — |
-| 16 | `patchCaseFacts` | `PATCH /cases/{case_id}/facts` | proposed | Q54, Q56, Q57 | cases | B3 | — |
+| 11 | `listCases` | `GET /cases` | proposed | Q62, Q64, Q66, Q110 (2), (3), (5) | [cases](domain/cases.md) | B3 | — |
+| 12 | `createCase` | `POST /cases` | proposed | Q97 (1), Q110 (2), (4) | [cases](domain/cases.md) | B3 | — |
+| 13 | `getCase` | `GET /cases/{case_id}` | proposed | Q53, Q54, Q56, Q62, Q64, Q110 (1) | [cases](domain/cases.md) | B3 | — |
+| 14 | `updateCase` | `PATCH /cases/{case_id}` | proposed | Q66 | [cases](domain/cases.md) | B3 | — |
+| 15 | `deleteCase` | `DELETE /cases/{case_id}` | proposed | Q66 | [cases](domain/cases.md) | B3 | — |
+| 16 | `patchCaseFacts` | `PATCH /cases/{case_id}/facts` | proposed | Q54, Q56, Q57, Q110 (1), (4) | [cases](domain/cases.md) | B3 | — |
 | 17 | `addSubmission` | `POST /cases/{case_id}/submissions` | proposed | Q54 | submissions | B4 | — |
 | 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | Q54 | submissions | B4 | — |
 | 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | Q54 | submissions | B4 | — |
