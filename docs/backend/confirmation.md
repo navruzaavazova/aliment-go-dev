@@ -10,7 +10,7 @@ AG-0055. Здесь — что осталось подтвердить по ка
 - **11 пометок `x-status: proposed` вне операций** — 10 схем и поле `CaseEvent.document_prepared`: `Account`,
   `LastTurn`, `SubmissionTrack`, `NextAction`, `CaseDigest`, `NearestReply`, `CasePatch`, `TurnDigest`, `CaseEvent`
   (с `document_prepared`), `DocumentsPreparedRequest`. Подтверждаются вместе с операциями, которые их отдают (§4).
-- Поведение сервера по ресурсам — `domain/*` ([README.md](README.md) §6): все восемь ресурсов описаны, вопросы бэкенду — Q97, Q108–Q113 и подпункты Q52.
+- Поведение сервера по ресурсам — `domain/*` ([README.md](README.md) §6): все восемь ресурсов описаны, вопросы бэкенду закрыты решениями D90 (поведение) и D91 (форма — задачи стыковки B9).
 
 ## 2. Процесс
 
@@ -44,43 +44,44 @@ AG-0055. Здесь — что осталось подтвердить по ка
 
 ## 3. Операции
 
-| № | Операция | Метод и путь | Статус | Вопросы | Документ | Эпик | Подтверждено |
+| № | Операция | Метод и путь | Статус | Вопросы и решения | Документ | Эпик | Подтверждено |
 |---|---|---|---|---|---|---|---|
-| 1 | `refreshTokens` | `POST /auth/refresh` | proposed | Q108 (3) | [auth](domain/auth.md) | B2 | — |
-| 2 | `register` | `POST /auth/register` | proposed | Q108 (4) | [auth](domain/auth.md) | B2 | — |
+| 1 | `refreshTokens` | `POST /auth/refresh` | proposed | D90 п. 2 | [auth](domain/auth.md) | B2 | — |
+| 2 | `register` | `POST /auth/register` | proposed | D90 п. 3 | [auth](domain/auth.md) | B2 | — |
 | 3 | `verifyEmail` | `POST /auth/email/verify` | proposed | — | [auth](domain/auth.md) | B2 | — |
 | 4 | `resendEmailCode` | `POST /auth/email/resend` | proposed | — | [auth](domain/auth.md) | B2 | — |
-| 5 | `login` | `POST /auth/login` | proposed | Q108 (2) | [auth](domain/auth.md) | B2 | — |
-| 6 | `requestPasswordReset` | `POST /auth/password/reset` | proposed | Q108 (1) | [auth](domain/auth.md) | B2 | — |
-| 7 | `logout` | `POST /auth/logout` | proposed | Q68 | [auth](domain/auth.md) | B2 | — |
-| 8 | `getAccount` | `GET /me` | proposed | Q68, Q108 (5) | [auth](domain/auth.md) | B2 | — |
-| 9 | `deleteAccount` | `POST /me/delete` | proposed | Q66, Q68 | [auth](domain/auth.md) | B2 | — |
-| 10 | `getMeta` | `GET /meta` | proposed | Q109 (1) | [reference](domain/reference.md) | B1 | — |
-| 11 | `listCases` | `GET /cases` | proposed | Q62, Q64, Q66, Q110 (2), (3), (5) | [cases](domain/cases.md) | B3 | — |
-| 12 | `createCase` | `POST /cases` | proposed | Q97 (1), Q110 (2), (4) | [cases](domain/cases.md) | B3 | — |
-| 13 | `getCase` | `GET /cases/{case_id}` | proposed | Q53, Q54, Q56, Q62, Q64, Q110 (1) | [cases](domain/cases.md) | B3 | — |
-| 14 | `updateCase` | `PATCH /cases/{case_id}` | proposed | Q66 | [cases](domain/cases.md) | B3 | — |
-| 15 | `deleteCase` | `DELETE /cases/{case_id}` | proposed | Q66 | [cases](domain/cases.md) | B3 | — |
-| 16 | `patchCaseFacts` | `PATCH /cases/{case_id}/facts` | proposed | Q54, Q56, Q57, Q110 (1), (4) | [cases](domain/cases.md) | B3 | — |
-| 17 | `addSubmission` | `POST /cases/{case_id}/submissions` | proposed | Q53, Q54, Q111 (1) | [submissions](domain/submissions.md) | B4 | — |
-| 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | Q54, Q111 (1), (2) | [submissions](domain/submissions.md) | B4 | — |
-| 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | Q54, Q111 (2) | [submissions](domain/submissions.md) | B4 | — |
-| 20 | `listTurnDigests` | `GET /turns` | proposed | Q69 | [turns](domain/turns.md) §10, [history](domain/history.md) | B8 | — |
-| 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | Q22, Q59, Q69, Q97 | [turns](domain/turns.md) | B5 | — |
-| 22 | `getTurn` | `GET /cases/{case_id}/turns/{turn_id}` | proposed | Q33, Q69, Q97 (5) | [turns](domain/turns.md) | B5 | — |
-| 23 | `cancelTurn` | `POST /cases/{case_id}/turns/{turn_id}/cancel` | proposed | Q66, Q97 | [turns](domain/turns.md) | B5 | — |
-| 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | Q43, Q52, Q62, Q69 | [plan](domain/plan.md) | B6 | — |
-| 25 | `getPlanVersion` | `GET /cases/{case_id}/plans/{version}` | proposed | Q69 | [history](domain/history.md) | B8 | — |
-| 26 | `listCaseEvents` | `GET /cases/{case_id}/events` | proposed | Q69, Q112 (1) | [history](domain/history.md) | B8 | — |
-| 27 | `renderDocument` | `POST /cases/{case_id}/documents/{template_id}` | proposed | Q9, Q51, Q52, Q113 (2) | [documents](domain/documents.md) | B7 | — |
-| 28 | `markDocumentsPrepared` | `POST /cases/{case_id}/prepared-documents` | proposed | Q69 | [history](domain/history.md) | B8 | — |
-| 29 | `getDocumentFile` | `GET /documents/{document_id}/file` | proposed | Q52, Q113 (1), (2) | [documents](domain/documents.md) | B7 | — |
-| 30 | `getCatalog` | `GET /catalog` | proposed | Q6, Q109 (2), (3) | [reference](domain/reference.md) | B1 | — |
-| 31 | `getQuestionBank` | `GET /question-bank` | proposed | Q59, Q109 (3) | [reference](domain/reference.md) | B1 | — |
-| 32 | `getGuideFile` | `GET /guides/{guide_id}` | proposed | Q109 (1) | [reference](domain/reference.md) | B1 | — |
+| 5 | `login` | `POST /auth/login` | proposed | D91 п. 3 | [auth](domain/auth.md) | B2 | — |
+| 6 | `requestPasswordReset` | `POST /auth/password/reset` | proposed | D90 п. 1 | [auth](domain/auth.md) | B2 | — |
+| 7 | `logout` | `POST /auth/logout` | proposed | D90 | [auth](domain/auth.md) | B2 | — |
+| 8 | `getAccount` | `GET /me` | proposed | D90 п. 4 | [auth](domain/auth.md) | B2 | — |
+| 9 | `deleteAccount` | `POST /me/delete` | proposed | ⏳ Q26; D90 | [auth](domain/auth.md) | B2 | — |
+| 10 | `getMeta` | `GET /meta` | proposed | D90 п. 5 | [reference](domain/reference.md) | B1 | — |
+| 11 | `listCases` | `GET /cases` | proposed | D90 п. 8, 9, 11 | [cases](domain/cases.md) | B3 | — |
+| 12 | `createCase` | `POST /cases` | proposed | D90 п. 10, D91 п. 1 | [cases](domain/cases.md) | B3 | — |
+| 13 | `getCase` | `GET /cases/{case_id}` | proposed | ⏳ Q53; D90 | [cases](domain/cases.md) | B3 | — |
+| 14 | `updateCase` | `PATCH /cases/{case_id}` | proposed | D90 | [cases](domain/cases.md) | B3 | — |
+| 15 | `deleteCase` | `DELETE /cases/{case_id}` | proposed | ⏳ Q26; D90 | [cases](domain/cases.md) | B3 | — |
+| 16 | `patchCaseFacts` | `PATCH /cases/{case_id}/facts` | proposed | D90 п. 10, D91 п. 4 | [cases](domain/cases.md) | B3 | — |
+| 17 | `addSubmission` | `POST /cases/{case_id}/submissions` | proposed | ⏳ Q53; D91 п. 5 | [submissions](domain/submissions.md) | B4 | — |
+| 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | D91 п. 5, 6 | [submissions](domain/submissions.md) | B4 | — |
+| 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | D91 п. 6 | [submissions](domain/submissions.md) | B4 | — |
+| 20 | `listTurnDigests` | `GET /turns` | proposed | D90 | [turns](domain/turns.md) §10, [history](domain/history.md) | B8 | — |
+| 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | ⏳ Q22, Q33; D90 п. 12–16, D91 п. 1–2 | [turns](domain/turns.md) | B5 | — |
+| 22 | `getTurn` | `GET /cases/{case_id}/turns/{turn_id}` | proposed | ⏳ Q33; D90 п. 14 | [turns](domain/turns.md) | B5 | — |
+| 23 | `cancelTurn` | `POST /cases/{case_id}/turns/{turn_id}/cancel` | proposed | D90 | [turns](domain/turns.md) | B5 | — |
+| 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | D90 п. 18–22 | [plan](domain/plan.md) | B6 | — |
+| 25 | `getPlanVersion` | `GET /cases/{case_id}/plans/{version}` | proposed | D90 п. 24 | [history](domain/history.md) | B8 | — |
+| 26 | `listCaseEvents` | `GET /cases/{case_id}/events` | proposed | D90 п. 23 | [history](domain/history.md) | B8 | — |
+| 27 | `renderDocument` | `POST /cases/{case_id}/documents/{template_id}` | proposed | ⏳ Q7, Q9, Q51; D90 п. 25 | [documents](domain/documents.md) | B7 | — |
+| 28 | `markDocumentsPrepared` | `POST /cases/{case_id}/prepared-documents` | proposed | D90 | [history](domain/history.md) | B8 | — |
+| 29 | `getDocumentFile` | `GET /documents/{document_id}/file` | proposed | D90 п. 24–25 | [documents](domain/documents.md) | B7 | — |
+| 30 | `getCatalog` | `GET /catalog` | proposed | ⏳ Q6; D90 п. 6–7, D91 п. 5 | [reference](domain/reference.md) | B1 | — |
+| 31 | `getQuestionBank` | `GET /question-bank` | proposed | D90 п. 7 | [reference](domain/reference.md) | B1 | — |
+| 32 | `getGuideFile` | `GET /guides/{guide_id}` | proposed | D90 п. 5 | [reference](domain/reference.md) | B1 | — |
 
-«Документ» — файл в `domain/`; без ссылки — ещё не написан. Вопросы — те, что называют операцию или её поля;
-сквозные правила §5 добавляются к каждой.
+«Документ» — файл в `domain/`. «Вопросы и решения» — открытые вопросы (⏳) и решения AG-0055, часть 2, которые
+закрыли вопросы бэкенда по операции (D90 — поведение, D91 — форма, задачи стыковки B9); закрытые вопросы — в реестре.
+Сквозные правила §5 добавляются к каждой.
 
 ## 4. Схемы со своим статусом
 
@@ -98,17 +99,17 @@ AG-0055. Здесь — что осталось подтвердить по ка
 
 | Правило | Где описано | Вопрос |
 |---|---|---|
-| `X-Contract-Version` в каждом запросе; ниже минимума — `426 upgrade_required` на любом эндпоинте, в том числе без авторизации | шапка `openapi.yaml`, D70, [domain/reference.md](domain/reference.md) §3 | Q66, Q109 (1) |
+| `X-Contract-Version` в каждом запросе; ниже минимума — `426 upgrade_required` на любом эндпоинте, в том числе без авторизации | шапка `openapi.yaml`, D70, [domain/reference.md](domain/reference.md) §3 | D90 п. 5 |
 | Ошибка — `{detail: {code, message, …}}`, HTTP-статус по контракту; клиент разбирает по `code` при любом статусе, кроме `401` | `Error`, D42 | — |
 | Bearer JWT, refresh по `401`, первая пара — `verifyEmail` или `login` | `securitySchemes`, D41 | — |
-| `Idempotency-Key` у `createCase` и `createTurn`: область, срок, повтор с другим телом | `IdempotencyKey` | Q97 (1) |
+| `Idempotency-Key` у `createCase` и `createTurn`: область, срок, повтор с другим телом | `IdempotencyKey` | D91 п. 1 |
 | Id ресурсов — UUID; страницы — `{items, next_cursor}` по курсору | шапка `openapi.yaml`, `TurnDigestPage` | — |
 | Точный заголовок `Date` в ответах — по нему клиент считает пороги | D52 | — |
-| ПДн (`x-pii: true`) — не в модель и не в prod-логи | шапка `openapi.yaml`, `CLAUDE.md` запреты 2 и 8 | Q22, Q59 |
+| ПДн (`x-pii: true`) — не в модель и не в prod-логи | шапка `openapi.yaml`, `CLAUDE.md` запреты 2 и 8 | ⏳ Q22 |
 
 ## 6. Заметки
 
 - В architecture §7.9 есть `POST /cases/{id}/documents` — рендер всех документов плана архивом. В `openapi.yaml` его
   нет: «Скачать все» собирает архив на устройстве (D56).
-- Эндпоинты входа (`auth`) — в `proposed` с AG-0003 и AG-0006; бэкенд-вопросов по ним в реестре нет, но
-  политику пароля, срок кода из письма и лимиты повторной отправки подтвердить всё равно нужно — в `domain/auth.md`.
+- Эндпоинты входа (`auth`) — в `proposed` с AG-0003 и AG-0006; политика пароля, срок кода из письма и лимиты
+  описаны в [domain/auth.md](domain/auth.md), пробелы закрыты D90 и D91.

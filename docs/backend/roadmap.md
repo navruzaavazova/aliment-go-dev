@@ -57,11 +57,13 @@
    - CI, кодоген моделей из `spec/contract/` и `spec/docs/api/openapi.yaml`, тест соответствия схеме.
    - Векторы сроков и календарь из `spec/contract/`.
    - Сквозные правила ([confirmation.md](confirmation.md) §5): формат ошибки, `X-Contract-Version` и `426`
-     (D70), заголовок `Date` (D52), UUID и курсоры, `Idempotency-Key` (Q97 (1)).
+     (D70) — без заголовка проверки нет (D90 п. 5), заголовок `Date` (D52), UUID и курсоры, `Idempotency-Key`
+     (D91 п. 1).
    - Миграции, окружения и стенд `dev`.
 
-- **Спецификация:** [README.md](README.md), [spec-repo.md](spec-repo.md), `nfr.md`, [confirmation.md](confirmation.md) §5.
-- **Решить:** хостинг с учётом 152-ФЗ (⏳ Q104), СУБД (⏳ Q105). Критерии — `nfr.md`.
+- **Спецификация:** [README.md](README.md), [spec-repo.md](spec-repo.md), [nfr.md](nfr.md), [data-model.md](data-model.md),
+  [confirmation.md](confirmation.md) §5.
+- **Решить:** хостинг с учётом 152-ФЗ (⏳ Q104), СУБД (⏳ Q105). Критерии — [nfr.md](nfr.md) §7.
 - **Готово, когда:**
   - CI зелёный: тест соответствия, векторы сроков, синхронизация календаря;
   - `426` и формат ошибки проверены тестом;
@@ -71,7 +73,7 @@
 
 Первые эндпоинты без авторизации. Справочники — файлы спеки по версиям; `/meta` отдаёт их версии.
 - **Операции:** `getMeta`, `getCatalog`, `getQuestionBank`, `getGuideFile`.
-- **Спецификация:** `domain/reference.md`; D53, D54, D60, D74, D82, D83, D87, D89; ⏳ Q59.
+- **Спецификация:** [domain/reference.md](domain/reference.md); D53, D54, D60, D74, D82, D83, D87, D89, D90 (п. 5–7).
 - **Данные:**
   - каталог — файл `catalog/vN.json` спеки по documents-spec §1, содержимое — каталог, который сейчас отдаёт мок
     (формат наш, содержание клиента, запрет 5);
@@ -83,7 +85,8 @@
 
 - **Операции:** `refreshTokens`, `register`, `verifyEmail`, `resendEmailCode`, `login`, `requestPasswordReset`,
   `logout`, `getAccount`, `deleteAccount`.
-- **Спецификация:** `domain/auth.md`; D41, D42, D43, D51, D70, D71; ⏳ Q66, Q68.
+- **Спецификация:** [domain/auth.md](domain/auth.md); D41, D42, D43, D51, D70, D71, D90 (п. 1–4), D91 (п. 3);
+  ⏳ Q26 — срок уничтожения удалённого аккаунта.
 - **Решить:** почтовый провайдер для кодов из письма (⏳ Q107).
 - **Готово, когда:**
   - девять операций `confirmed`;
@@ -93,8 +96,8 @@
 ### B3 — Дела и `facts`
 
 - **Операции:** `listCases`, `createCase`, `getCase`, `updateCase`, `deleteCase`, `patchCaseFacts`.
-- **Спецификация:** `domain/cases.md`; D44, D45, D47, D50, D63, D64–D67, D70, D73, D84; ⏳ Q54, Q56, Q57, Q62,
-  Q64, Q66.
+- **Спецификация:** [domain/cases.md](domain/cases.md); D44, D45, D47, D50, D63, D64–D67, D70, D73, D84, D90 (п. 8–11),
+  D91 (п. 4); ⏳ Q26 — срок уничтожения удалённого дела.
 - **Что внутри:**
   - JSON Merge Patch с тремя состояниями поля (D44);
   - `id` подач ставит сервер (D63);
@@ -109,8 +112,8 @@
 ### B4 — Подачи и сроки
 
 - **Операции:** `addSubmission`, `updateSubmission`, `deleteSubmission`.
-- **Спецификация:** `domain/submissions.md`; D13, D54, D59, D62, D63, D67, D75, D86, D88, D89; architecture §6;
-  ⏳ Q41, Q42, Q53 (клиенту), Q54.
+- **Спецификация:** [domain/submissions.md](domain/submissions.md); D13, D54, D59, D62, D63, D67, D75, D86, D88–D91;
+  architecture §6; ⏳ Q41, Q42, Q53 (клиенту).
 - **Что внутри:**
   - треки `Case.submission_tracks` на дату запроса: 13 рабочих дней (D86), календарь `contract/calendar/`;
   - правило выбора подачи — architecture §6; якоря сроков из ответов блока (D89);
@@ -125,7 +128,8 @@
 
 Машина состояний хода без модели (D3, D87).
 - **Операции:** `createTurn`, `getTurn`, `cancelTurn`.
-- **Спецификация:** [domain/turns.md](domain/turns.md); D11, D49, D52, D53, D72, D74, D76, D89; ⏳ Q33, Q69, Q97.
+- **Спецификация:** [domain/turns.md](domain/turns.md); D11, D49, D52, D53, D72, D74, D76, D89, D90 (п. 12–17),
+  D91 (п. 1–2); ⏳ Q33.
 - **Что внутри:**
   - идемпотентность, дедлайн, отмена, TTL текста ситуации;
   - мерж ответов в `facts`, ход блока;
@@ -137,19 +141,19 @@
 ### B6 — План
 
 - **Операции:** `getPlan`.
-- **Спецификация:** `domain/plan.md`; D14, D54, D61, D73, D74, D77, D82–D85, D89; ⏳ Q43, Q52, Q62.
+- **Спецификация:** [domain/plan.md](domain/plan.md); D14, D54, D61, D73, D74, D77, D82–D85, D89, D90 (п. 18–22).
 - **Что внутри:**
   - версия плана от итога `ready`, `stale`;
   - состояния блоков между версиями;
-  - пересчёт `missing_fields` (Q52);
+  - пересчёт `missing_fields` при чтении (D90 п. 18–20);
   - `plan_status` и `next_action` уровней `missing_data`, `ready_to_submit`, `plan_stale`.
 - **Готово, когда:** `getPlan` `confirmed`; все уровни `next_action` считает сервер.
 
 ### B7 — Документы и рендер
 
 - **Операции:** `renderDocument`, `getDocumentFile`.
-- **Спецификация:** `domain/documents.md`, [documents-spec.md](../documents-spec.md); D6, D19, D20, D56, D61, D65;
-  ⏳ Q7, Q9, Q51, Q52.
+- **Спецификация:** [domain/documents.md](domain/documents.md), [documents-spec.md](../documents-spec.md); D6, D19, D20,
+  D56, D61, D65, D90 (п. 24–25); ⏳ Q7, Q9, Q51.
 - **Что внутри:**
   - свой `DocxRenderer` по конвенции `{{плейсхолдер}}` и комментарии Word (запрет 7);
   - `transient_facts` не сохраняются (D61);
@@ -164,7 +168,8 @@
 ### B8 — История
 
 - **Операции:** `listTurnDigests`, `getPlanVersion`, `listCaseEvents`, `markDocumentsPrepared`.
-- **Спецификация:** `domain/history.md`, [domain/turns.md](domain/turns.md) §10; D72, D79, D80; ⏳ Q69.
+- **Спецификация:** [domain/history.md](domain/history.md), [domain/turns.md](domain/turns.md) §10; D72, D79, D80,
+  D90 (п. 23).
 - **Что внутри:**
   - события дела пяти видов;
   - `TurnDigest` и `gist` (с заглушкой — `null`);
@@ -180,8 +185,16 @@
   - ответы живого Mockoon против `contract/` и `openapi.yaml`: Mockoon поднимается в CI, демо-сценарии
     прогоняются запросами (подход — ревью части 1, «Вне scope»);
   - `question_bank/` и каталог против схем.
-- **Задачи стыковки по решениям, которые меняют форму**, — по мере решений из `domain/*`: новая
-  `contract_version`, `Remote` и моки меняются вместе с сервером.
+- **Задачи стыковки по решениям, которые меняют форму** (D91) — до эпика бэкенда, которого касаются, или вместе
+  с ним. В каждой — новая `contract_version`, `openapi.yaml`, `Remote` приложения и мок:
+  1. `422 idempotency_key_reused` у `createCase` и `createTurn` — к B3 и B5 (D91 п. 1);
+  2. `409 turn_not_awaiting_answers` у `createTurn` — к B5 (D91 п. 2);
+  3. `429 rate_limited` у `login` — к B2 (D91 п. 3);
+  4. `null` в `facts` хранится, поля схемы допускают `null` — контракт 0.3, к B3 (D91 п. 4);
+  5. срок ответа и документ-выход — поля `CatalogItem`, значения с клиентом (Q53), — к B1 и B4 (D91 п. 5);
+  6. `404 submission_not_found` у `updateSubmission` и `deleteSubmission` — к B4 (D91 п. 6).
+- **Правка мока по расхождениям** [mocks.md](mocks.md) §6: `createTurn` «busy» и `cancelTurn` `mock-race` — `409`;
+  роут `/meta`.
 - **Переход приложения с Mockoon на стенд** — после B8:
   - адрес — пресет флейвора `prod` и стенд в дебаг-меню (D17);
   - сквозная проверка сценариев на устройстве;

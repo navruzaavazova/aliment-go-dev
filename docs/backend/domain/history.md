@@ -3,7 +3,7 @@
 AG-0055, часть 2. Сводка того, что о журнале дела и ленте разборов уже решено, из
 [api/openapi.yaml](../../api/openapi.yaml) (`listTurnDigests`, `getPlanVersion`, `listCaseEvents`,
 `markDocumentsPrepared`, схемы `TurnDigest`, `CaseEvent`, `DocumentsPreparedRequest`) и решений D14, D15, D56, D61,
-D70, D72, D79, D80. Пробелы — ⏳ Q112 и Q69, у каждого пункта есть предложение. Эпик — B8 ([roadmap.md](../roadmap.md)).
+D70, D72, D79, D80, D90. Пробелы Q112 и Q69 закрыты решением D90. Эпик — B8 ([roadmap.md](../roadmap.md)).
 
 ## 1. Журнал дела — события
 
@@ -15,8 +15,8 @@ D70, D72, D79, D80. Пробелы — ⏳ Q112 и Q69, у каждого пун
 | `case_created` | создание дела; есть всегда — пустого журнала не бывает | — | D72 |
 | `turn` | разбор ([domain/turns.md](turns.md) §10): с сутью `gist` и уточнениями, значения ответов `fields` не отдаются | `TurnDigest` и уточнения с `assumed` | D66, D72 |
 | `plan_version` | новая версия плана (`ready`) | `version`, `turn_id`, `steps_count`, `documents_count`, `is_current` | D14, D72 |
-| `submission` | подачи одного дня и одного канала — одним событием | `count`, `channel` | D72, ⏳ Q112 (1) |
-| `response` | ответ пристава по подаче | `submission_id`, `template_id`, `response`, `appeal_due_at` | D72, ⏳ Q112 (1) |
+| `submission` | подачи одного дня и одного канала — одним событием; выводится при чтении из `facts.submissions` группой по `submitted_at` и каналу, `at` — день подачи | `count`, `channel` | D72, D90 п. 23 |
+| `response` | ответ пристава по подаче; выводится при чтении у каждой подачи с ответом, `at` — день ответа | `submission_id`, `template_id`, `response`, `appeal_due_at` | D72, D90 п. 23 |
 | `document_prepared` | пользователь скачал документы или поделился ими (§3) | `template_ids` | D80 |
 
 - **S10 событий `turn` не показывает** (D79): по ним клиент только решает, черновик ли дело. Сервер их отдаёт.
@@ -42,8 +42,8 @@ D70, D72, D79, D80. Пробелы — ⏳ Q112 и Q69, у каждого пун
 - Нет такой версии — `404 plan_not_found`, нет дела — `404 case_not_found`.
 - S8 в архиве только читает: `stale` и `missing_fields` прежней версии клиент не показывает. Сервер считает их так
   же, как у текущей ([plan.md](plan.md) §2, §4).
-- Документы прежней версии не скачиваются, пока не решено хранение редакций документов по версиям плана
-  (⏳ Q69; [documents.md](documents.md)).
+- Файлы документов прежних версий плана хранятся, пока живёт дело (D90 п. 24, [documents.md](documents.md)).
+  Скачивание в архиве S8 — задача приложения: сейчас S8 в архиве документы не скачивает.
 
 ## 3. `markDocumentsPrepared` — `POST /cases/{case_id}/prepared-documents`
 
@@ -90,11 +90,9 @@ D70, D72, D79, D80. Пробелы — ⏳ Q112 и Q69, у каждого пун
 ## 7. Что подтвердить
 
 Перед переводом четырёх операций в `confirmed`:
-- **Q69** — `GET /turns`, `GET /events` (пять видов, новые сверху, курсор, событие на день и канал), `getPlanVersion`
-  с `404 plan_not_found`, сборка `TurnDigest`, `gist` с проверкой на ПДн, `document_prepared` и склейка. Описано
-  в §1–§3 и в [domain/turns.md](turns.md) §10 как в контракте. Предложение — принять. Хранение редакций документов
-  по версиям плана — [documents.md](documents.md); лимит хода и TTL — [domain/turns.md](turns.md);
-- ⏳ Q112 (1) — события подач и ответов.
+- Q69 — ✅ D90: `GET /turns`, `GET /events`, `getPlanVersion`, `TurnDigest`, `gist`, `document_prepared` и склейка —
+  как в контракте (§1–§3, [domain/turns.md](turns.md) §10); редакции документов — D90 п. 24;
+- Q112 — ✅ D90 п. 23: события подач и ответов выводятся при чтении.
 
 ## 8. Заметки реализации (не контракт)
 

@@ -84,17 +84,17 @@ YandexGPT 5.1 Pro, проверяет ответ валидатором. Ито�
 | Документ | Что в нём | Статус |
 |---|---|---|
 | `README.md` | этот бриф | ✅ AG-0055 |
-| [domain/turns.md](domain/turns.md) | ходы: машина состояний, идемпотентность, дедлайн, отмена, разбор, ход блока, вопросы «по кнопке шага» | вторая редакция AG-0055, вопросы — ⏳ Q97, Q69 |
+| [domain/turns.md](domain/turns.md) | ходы: машина состояний, идемпотентность, дедлайн, отмена, разбор, ход блока, вопросы «по кнопке шага» | вторая редакция AG-0055, решения — D90, D91 |
 | [confirmation.md](confirmation.md) | процесс `proposed` → `confirmed`, таблица всех операций | каркас AG-0055 |
 | [spec-repo.md](spec-repo.md) | репозиторий спеки: состав, подключение сабмодулем, поток изменений, шаги переезда | ✅ AG-0055, часть 2 |
 | [roadmap.md](roadmap.md) | эпики B0…B12: бэкенд, стыковка фронта, переезд в репозиторий спеки | ✅ AG-0055, часть 2 |
-| [domain/auth.md](domain/auth.md) | аккаунт и вход: состояния, операции, `counts`, ошибки, нераскрытие аккаунта | первая редакция AG-0055, вопросы — ⏳ Q108 |
-| [domain/cases.md](domain/cases.md) | дела и `facts`: состояния, merge-patch, `id` подач, `stale`, `409 case_archived`, `next_action` и `digest` | первая редакция AG-0055, вопросы — ⏳ Q110 |
-| [domain/plan.md](domain/plan.md) | версии, `stale`, блоки, `missing_fields` (влит бывший `plan-missing-fields.md`), поводы `next_action` | первая редакция AG-0055, вопросы — ⏳ Q52, Q43, Q69 |
-| [domain/submissions.md](domain/submissions.md) | подачи и треки: состояния, расчёт срока, три операции | первая редакция AG-0055, вопросы — ⏳ Q111 |
-| [domain/history.md](domain/history.md) | журнал дела и лента разборов: виды событий, склейка, прежние версии плана | первая редакция AG-0055, вопросы — ⏳ Q112, Q69 |
-| [domain/documents.md](domain/documents.md) | рендер из шаблона, `missing_fields`, `transient_facts`, ссылки на файл | первая редакция AG-0055, вопросы — ⏳ Q113 |
-| [domain/reference.md](domain/reference.md) | справочники и версии, `/meta`, `X-Contract-Version` и `426`, справочные PDF | первая редакция AG-0055, вопросы — ⏳ Q109 |
+| [domain/auth.md](domain/auth.md) | аккаунт и вход: состояния, операции, `counts`, ошибки, нераскрытие аккаунта | первая редакция AG-0055, решения — D90, D91 |
+| [domain/cases.md](domain/cases.md) | дела и `facts`: состояния, merge-patch, `id` подач, `stale`, `409 case_archived`, `next_action` и `digest` | первая редакция AG-0055, решения — D90, D91 |
+| [domain/plan.md](domain/plan.md) | версии, `stale`, блоки, `missing_fields` (влит бывший `plan-missing-fields.md`), поводы `next_action` | первая редакция AG-0055, решения — D90, D91 |
+| [domain/submissions.md](domain/submissions.md) | подачи и треки: состояния, расчёт срока, три операции | первая редакция AG-0055, решения — D90, D91 |
+| [domain/history.md](domain/history.md) | журнал дела и лента разборов: виды событий, склейка, прежние версии плана | первая редакция AG-0055, решения — D90, D91 |
+| [domain/documents.md](domain/documents.md) | рендер из шаблона, `missing_fields`, `transient_facts`, ссылки на файл | первая редакция AG-0055, решения — D90, D91 |
+| [domain/reference.md](domain/reference.md) | справочники и версии, `/meta`, `X-Contract-Version` и `426`, справочные PDF | первая редакция AG-0055, решения — D90, D91 |
 | [data-model.md](data-model.md) | логические сущности, что хранится и что считается, инварианты, удаление — без выбора СУБД | ✅ AG-0055, часть 2 |
 | [nfr.md](nfr.md) | ПДн и 152-ФЗ, логи, секреты, удаление, окружения, лимиты, мониторинг; критерии инфраструктуры (⏳ Q104–Q107) | ✅ AG-0055, часть 2 |
 | [mocks.md](mocks.md) | роль мока, выбор ответа, операции в моке, демо-дела, ходы-образцы, расхождения с контрактом | ✅ AG-0055, часть 2 |
@@ -104,14 +104,14 @@ YandexGPT 5.1 Pro, проверяет ответ валидатором. Ито�
 
 | Ресурс | Решения | Вопросы |
 |---|---|---|
-| auth, account | D41, D42, D43, D51, D70, D71 | Q66, Q68, Q107, Q108 |
-| cases, facts | D44, D45, D47, D50, D51, D63–D70, D72, D73, D84 | Q54, Q56, Q57, Q60, Q62, Q64, Q66, Q110 |
-| turns | D9, D11, D49, D52, D53, D72, D74–D76, D88, D89 | Q22, Q33, Q59, Q69, Q97 |
-| plan | D14, D54, D61, D62, D73, D74, D77, D82–D85, D89 | Q43, Q52, Q62, Q69 |
-| submissions | D13, D54, D59, D62, D63, D67, D75, D86, D88, D89 | Q41, Q42, Q53, Q54, Q111 |
-| history | D14, D56, D72, D79, D80 | Q69, Q112 |
-| documents | D6, D19, D20, D21, D56, D61, D65, D80; [documents-spec.md](../documents-spec.md) | Q6, Q7, Q9, Q51, Q52, Q113 |
-| reference, meta | D53, D54, D60, D70, D74, D82, D83, D87, D89 | Q6, Q59, Q109 |
+| auth, account | D41, D42, D43, D51, D70, D71, D90, D91 | Q26, Q107 |
+| cases, facts | D44, D45, D47, D50, D51, D63–D70, D72, D73, D84, D90, D91 | Q26 (срок уничтожения), Q60 (клиенту) |
+| turns | D9, D11, D49, D52, D53, D72, D74–D76, D88–D91 | Q22, Q33 |
+| plan | D14, D54, D61, D62, D73, D74, D77, D82–D85, D89, D90 | — |
+| submissions | D13, D54, D59, D62, D63, D67, D75, D86, D88–D91 | Q41, Q42, Q53 (клиенту) |
+| history | D14, D56, D72, D79, D80, D90 | — |
+| documents | D6, D19, D20, D21, D56, D61, D65, D80, D90; [documents-spec.md](../documents-spec.md) | Q6, Q7, Q9, Q51 |
+| reference, meta | D53, D54, D60, D70, D74, D82, D83, D87, D89, D90, D91 | Q6 |
 
 ## 7. Этапы (D3, D87)
 
