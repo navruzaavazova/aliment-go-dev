@@ -336,6 +336,34 @@ void main() {
       expect(waiting.metaStart, view(1).metaStart);
     });
 
+    test(
+      'ждём без срока — без «Срок ответа»: ответа больше не ждём (ревью)',
+      () {
+        final (submission, _) = SubmissionsFixture.prosecutor;
+        final withProsecutor = MySubmissionsBuilder.build(
+          caseEntity: SubmissionsFixture.caseEntity([
+            SubmissionsFixture.prosecutor,
+            SubmissionsFixture.check,
+          ]),
+          catalog: SubmissionsFixture.catalog,
+          plan: SubmissionsFixture.plan,
+        );
+        final prosecutor = mapper.map(
+          withProsecutor.itemOf(submission.id!)!,
+          isReadOnly: true,
+        );
+        final check = mapper.map(
+          withProsecutor.itemOf(SubmissionsFixture.id(2))!,
+          isReadOnly: true,
+        );
+
+        expect(prosecutor.note, isNull);
+        expect(prosecutor.status?.label, 'Ждём');
+        // Подпись «Проверки» 157 УК — не срок ответа, остаётся.
+        expect(check.note, isNotNull);
+      },
+    );
+
     test('без ссылок, выхода и жалобы', () {
       for (final item in data.all) {
         final card = mapper.map(item, isReadOnly: true);
