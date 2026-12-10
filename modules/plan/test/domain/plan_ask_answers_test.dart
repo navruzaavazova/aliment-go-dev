@@ -7,6 +7,7 @@ import 'package:plan/domain/entities/plan_screen_data.dart';
 import 'package:plan/domain/plan_ask_answers.dart';
 import 'package:reference/data/dto/question_bank_response.dart';
 import 'package:reference/data/mapper/question_bank_mapper.dart';
+import 'package:reference/reference.dart';
 
 /// «Вы отметили» на шаге-отметке (AG-0054, SPEC §1) на банке
 /// `question_bank/v5.json`, который отдаёт Mockoon.
@@ -67,19 +68,26 @@ void main() {
       );
     });
 
-    test('ответ, скрытый по show_if (устаревший в facts), — не строка', () {
-      expect(
-        answersOf(
-          'arrest_sale',
-          const ['q12_7'],
-          const {
-            'arrest_imposed': {'status': 'no', 'date': null},
-            'auction_transferred': 'yes',
-          },
-        ).map((answer) => answer.question),
-        ['Арест наложен?'],
-      );
-    });
+    test(
+      'устаревшие ответы за скрытым целевым — не строки (цепочка show_if)',
+      () {
+        // «Арест — Нет» после прежнего опросника: оценка, согласие и торги
+        // остались в facts, но скрыты цепочкой за q12_7.
+        expect(
+          answersOf(
+            'arrest_sale',
+            const ['q12_7'],
+            const {
+              'arrest_imposed': {'status': 'no', 'date': null},
+              'appraisal_done': {'status': 'yes', 'date': '2026-11-20'},
+              'appraisal_agreed': 'no',
+              'auction_transferred': 'yes',
+            },
+          ).map((answer) => answer.question),
+          ['Арест наложен?'],
+        );
+      },
+    );
 
     test('ничего не отмечено — пусто («Отметить»)', () {
       expect(answersOf('arrest_sale', const ['q12_7'], const {}), isEmpty);
@@ -167,6 +175,57 @@ void main() {
         'Нет, ещё не получал(а)',
       );
     });
+  });
+
+  test('раскрытие без подписи в банке — дата не теряется (ревью)', () {
+    final noLabel = PlanAskAnswers.of(
+      bank: QuestionBank(
+        version: 'test',
+        questions: [
+          Question(
+            id: 'q99_1',
+            block: 'test_block',
+            text: 'Пришло?',
+            type: QuestionType.single,
+            options: const [
+              QuestionOption(value: 'yes', label: 'Да.'),
+              QuestionOption(value: 'no', label: 'Нет.'),
+            ],
+            followUp: const QuestionFollowUp(
+              onValue: 'yes',
+              kind: QuestionFollowUpKind.date,
+            ),
+            field: 'blocks.test_block.arrived',
+            onDemand: true,
+          ),
+        ],
+        blocks: [
+          QuestionBlock(
+            id: 'test_block',
+            title: 'Тест',
+            hint: 'Тест',
+            order: 1,
+          ),
+        ],
+      ),
+      blockId: 'test_block',
+      ask: const ['q99_1'],
+      facts: const RawFacts({
+        'blocks': {
+          'test_block': {
+            'arrived': {'status': 'yes', 'date': '2026-11-14'},
+          },
+        },
+      }),
+    );
+
+    expect(noLabel, [
+      PlanAskAnswer(
+        question: 'Пришло?',
+        option: 'Да',
+        date: DateTime(2026, 11, 14),
+      ),
+    ]);
   });
 
   test('вопросов ask нет в блоке банка — пусто', () {

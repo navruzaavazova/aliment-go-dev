@@ -60,8 +60,11 @@ abstract final class PlanAskAnswers {
         followUp != null &&
         followUp.kind == QuestionFollowUpKind.date &&
         values.contains(followUp.onValue);
-    final date = isDateFollowUp ? _dateOf(question, facts) : null;
-    final dateLabel = date == null ? null : followUp?.label;
+    // Раскрытие `date` в банке — под «Да» (`on_value: yes`), как у якорей
+    // сроков: тот же разбор `{status, date}`, что у `CaseDeadlineAnchors`.
+    final date = isDateFollowUp
+        ? CaseDeadlineAnchors.dateOf(facts, question.field)
+        : null;
 
     return PlanAskAnswer(
       question: question.text,
@@ -73,8 +76,8 @@ abstract final class PlanAskAnswers {
               cutPrompt: isDateFollowUp && option.value == followUp.onValue,
             ),
       ].join(', '),
-      dateLabel: dateLabel,
-      date: dateLabel == null ? null : date,
+      dateLabel: date == null ? null : followUp?.label,
+      date: date,
     );
   }
 
@@ -88,19 +91,5 @@ abstract final class PlanAskAnswers {
     return trimmed.endsWith('.')
         ? trimmed.substring(0, trimmed.length - 1)
         : trimmed;
-  }
-
-  /// Дата раскрытия `{status, date}` — календарный день без времени.
-  static DateTime? _dateOf(Question question, RawFacts facts) {
-    final answer = switch (facts.at(question.field)) {
-      FactPresent(:final Map<String, Object?> value) => value,
-      _ => null,
-    };
-    final date = switch (answer?['date']) {
-      final String text => DateTime.tryParse(text),
-      _ => null,
-    };
-
-    return date == null ? null : DateTime(date.year, date.month, date.day);
   }
 }

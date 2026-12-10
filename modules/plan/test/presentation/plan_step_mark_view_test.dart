@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reference/data/dto/question_bank_response.dart';
 import 'package:reference/data/mapper/question_bank_mapper.dart';
+import 'package:reference/reference.dart';
 import 'package:ui_kit/ui_kit.dart';
 
 import '../support/plan_fixture.dart';
@@ -96,13 +97,14 @@ void main() {
 
   Future<void> pumpArrest(
     WidgetTester tester, {
+    Plan? plan,
     RawFacts rawFacts = RawFacts.empty,
     DeadlineAnchors anchors = const DeadlineAnchors(),
     DateTime? archivedAt,
   }) async {
     harness.whenOutcome(
       PlanHarness.ready(
-        arrestPlan(),
+        plan ?? arrestPlan(),
         today: today,
         bank: bank,
         rawFacts: rawFacts,
@@ -192,6 +194,129 @@ void main() {
         findsOneWidget,
       );
       expect(find.byIcon(AlgIcons.hourglassTop), findsOneWidget);
+    });
+
+    testWidgets('«с вручения копии», «с получения определения», месяцы 2 и 5', (
+      tester,
+    ) async {
+      PlanStep step(int n, String title, Deadline deadline) => PlanFixture.step(
+        n: n,
+        kind: StepKind.document,
+        blockId: 'arrest_sale',
+        title: title,
+        deadline: deadline,
+      );
+      final plan = arrestPlan();
+
+      await pumpArrest(
+        tester,
+        plan: Plan(
+          id: plan.id,
+          caseId: plan.caseId,
+          turnId: plan.turnId,
+          version: plan.version,
+          createdAt: plan.createdAt,
+          algorithm: plan.algorithm,
+          summary: plan.summary,
+          steps: [
+            ...plan.steps.take(1),
+            step(
+              2,
+              'Жалоба на отказ',
+              const Deadline(
+                kind: DeadlineKind.calendarDays,
+                value: 10,
+                from: DeadlineFrom.refusal,
+              ),
+            ),
+            step(
+              3,
+              'Жалоба в районный суд',
+              const Deadline(
+                kind: DeadlineKind.calendarDays,
+                value: 10,
+                from: DeadlineFrom.rulingReceived,
+              ),
+            ),
+            step(
+              4,
+              'Через два месяца',
+              const Deadline(
+                kind: DeadlineKind.months,
+                value: 2,
+                from: DeadlineFrom.arrestImposed,
+              ),
+            ),
+            step(
+              5,
+              'Через пять месяцев',
+              const Deadline(
+                kind: DeadlineKind.months,
+                value: 5,
+                from: DeadlineFrom.arrestImposed,
+              ),
+            ),
+          ],
+        ),
+      );
+
+      expect(find.textContaining('10 суток с вручения копии'), findsOneWidget);
+      expect(
+        find.textContaining('10 суток с получения определения'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('2 месяца с наложения ареста'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('5 месяцев с наложения ареста'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('дата без подписи раскрытия в банке — «Дата: …» (ревью)', (
+      tester,
+    ) async {
+      // Банк v5, у q12_7 подписи раскрытия нет.
+      final noLabel = QuestionBank(
+        version: bank.version,
+        questions: [
+          for (final question in bank.questions)
+            if (question.id == 'q12_7')
+              Question(
+                id: question.id,
+                block: question.block,
+                text: question.text,
+                type: question.type,
+                options: question.options,
+                field: question.field,
+                followUp: const QuestionFollowUp(
+                  onValue: 'yes',
+                  kind: QuestionFollowUpKind.date,
+                ),
+                onDemand: true,
+              )
+            else
+              question,
+        ],
+        blocks: bank.blocks,
+      );
+      harness.whenOutcome(
+        PlanHarness.ready(
+          arrestPlan(),
+          today: today,
+          bank: noLabel,
+          rawFacts: arrested,
+        ),
+      );
+      await harness.pump(tester, surfaceSize: tall);
+      if (find.text('Проверьте, что сделал пристав').evaluate().isEmpty) {
+        await tester.tap(section('Арест и реализация'));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text('Дата: 14.11.2026'), findsOneWidget);
     });
 
     testWidgets('дат нет — относительные подписи новых якорей и месяцы', (

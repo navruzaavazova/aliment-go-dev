@@ -326,7 +326,8 @@ class PlanStepAsk extends Equatable {
 }
 
 /// Строка «Вы отметили»: вопрос банка и отмеченный вариант. Дата под «Да»
-/// есть — экран пишет «{dateLabel}: {дата}» вместо [option] (SPEC §1).
+/// есть — экран пишет «{dateLabel}: {дата}» вместо [option] (SPEC §1); без
+/// подписи раскрытия в банке — подпись приложения, как у поля даты S7.
 class PlanAskAnswer extends Equatable {
   const PlanAskAnswer({
     required this.question,
@@ -342,8 +343,10 @@ class PlanAskAnswer extends Equatable {
   /// нет, — без подсказки «— укажите дату» (решение 03.12).
   final String option;
 
-  /// Подпись раскрытия `date` (`follow_up.label`) — только вместе с [date].
+  /// Подпись раскрытия `date` (`follow_up.label`); `null` — в банке её нет.
   final String? dateLabel;
+
+  /// Дата под «Да» — календарный день; `null` — даты нет.
   final DateTime? date;
 
   @override

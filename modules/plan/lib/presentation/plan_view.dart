@@ -1145,12 +1145,12 @@ class _Step extends StatelessWidget {
       for (final answer in ask.answers)
         StepMarkAnswer(
           question: answer.question,
-          answer: switch ((answer.dateLabel, answer.date)) {
-            (final label?, final date?) => locale.planStepMarkDateAnswer(
-              label,
+          answer: switch (answer.date) {
+            final date? => locale.planStepMarkDateAnswer(
+              answer.dateLabel ?? locale.kitQuestionDate,
               AppDateFormat.date(date, appLocale),
             ),
-            _ => answer.option,
+            null => answer.option,
           },
         ),
     ];
