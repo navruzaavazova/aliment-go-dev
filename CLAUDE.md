@@ -191,7 +191,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart (с t
 - [docs/backend/](docs/backend/README.md) — спецификация сервера: поведение по ресурсам, подтверждение API, роадмап (D87)
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — HTTP API основного проекта: каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`, сейчас все — `proposed`); `Remote` и моки — только по `proposed` и `confirmed`
 - [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D89) с обоснованиями; не пересматривать молча
-- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q112) и риски
+- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q113) и риски
 - [docs/followups.md](docs/followups.md) — отложенные задачи
 - [docs/client/](docs/client/) — материалы клиента как есть, только чтение
 

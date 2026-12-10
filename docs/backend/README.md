@@ -93,7 +93,7 @@ YandexGPT 5.1 Pro, проверяет ответ валидатором. Ито�
 | [domain/plan.md](domain/plan.md) | версии, `stale`, блоки, `missing_fields` (влит бывший `plan-missing-fields.md`), поводы `next_action` | первая редакция AG-0055, вопросы — ⏳ Q52, Q43, Q69 |
 | [domain/submissions.md](domain/submissions.md) | подачи и треки: состояния, расчёт срока, три операции | первая редакция AG-0055, вопросы — ⏳ Q111 |
 | [domain/history.md](domain/history.md) | журнал дела и лента разборов: виды событий, склейка, прежние версии плана | первая редакция AG-0055, вопросы — ⏳ Q112, Q69 |
-| `domain/documents.md` | рендер, `transient_facts`, архив, ссылки | впереди |
+| [domain/documents.md](domain/documents.md) | рендер из шаблона, `missing_fields`, `transient_facts`, ссылки на файл | первая редакция AG-0055, вопросы — ⏳ Q113 |
 | [domain/reference.md](domain/reference.md) | справочники и версии, `/meta`, `X-Contract-Version` и `426`, справочные PDF | первая редакция AG-0055, вопросы — ⏳ Q109 |
 | `data-model.md` | логические сущности и инварианты, без выбора СУБД | впереди — после `domain/*` |
 | [nfr.md](nfr.md) | ПДн и 152-ФЗ, логи, секреты, удаление, окружения, лимиты, мониторинг; критерии инфраструктуры (⏳ Q104–Q107) | ✅ AG-0055, часть 2 |
@@ -110,7 +110,7 @@ YandexGPT 5.1 Pro, проверяет ответ валидатором. Ито�
 | plan | D14, D54, D61, D62, D73, D74, D77, D82–D85, D89 | Q43, Q52, Q62, Q69 |
 | submissions | D13, D54, D59, D62, D63, D67, D75, D86, D88, D89 | Q41, Q42, Q53, Q54, Q111 |
 | history | D14, D56, D72, D79, D80 | Q69, Q112 |
-| documents | D6, D19, D20, D56, D61, D65; [documents-spec.md](../documents-spec.md) | Q7, Q9, Q51, Q52 |
+| documents | D6, D19, D20, D21, D56, D61, D65, D80; [documents-spec.md](../documents-spec.md) | Q6, Q7, Q9, Q51, Q52, Q113 |
 | reference, meta | D53, D54, D60, D70, D74, D82, D83, D87, D89 | Q6, Q59, Q109 |
 
 ## 7. Этапы (D3, D87)

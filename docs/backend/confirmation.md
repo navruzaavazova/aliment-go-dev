@@ -72,9 +72,9 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | Q43, Q52, Q62, Q69 | [plan](domain/plan.md) | B6 | — |
 | 25 | `getPlanVersion` | `GET /cases/{case_id}/plans/{version}` | proposed | Q69 | [history](domain/history.md) | B8 | — |
 | 26 | `listCaseEvents` | `GET /cases/{case_id}/events` | proposed | Q69, Q112 (1) | [history](domain/history.md) | B8 | — |
-| 27 | `renderDocument` | `POST /cases/{case_id}/documents/{template_id}` | proposed | Q9, Q51, Q52 | documents | B7 | — |
+| 27 | `renderDocument` | `POST /cases/{case_id}/documents/{template_id}` | proposed | Q9, Q51, Q52, Q113 (2) | [documents](domain/documents.md) | B7 | — |
 | 28 | `markDocumentsPrepared` | `POST /cases/{case_id}/prepared-documents` | proposed | Q69 | [history](domain/history.md) | B8 | — |
-| 29 | `getDocumentFile` | `GET /documents/{document_id}/file` | proposed | Q52 | documents | B7 | — |
+| 29 | `getDocumentFile` | `GET /documents/{document_id}/file` | proposed | Q52, Q113 (1), (2) | [documents](domain/documents.md) | B7 | — |
 | 30 | `getCatalog` | `GET /catalog` | proposed | Q6, Q109 (2), (3) | [reference](domain/reference.md) | B1 | — |
 | 31 | `getQuestionBank` | `GET /question-bank` | proposed | Q59, Q109 (3) | [reference](domain/reference.md) | B1 | — |
 | 32 | `getGuideFile` | `GET /guides/{guide_id}` | proposed | Q109 (1) | [reference](domain/reference.md) | B1 | — |
