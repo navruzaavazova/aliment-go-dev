@@ -2555,11 +2555,11 @@ components:
       in: header
       required: true
       description: >
-        Версия контракта клиента (`contract/VERSION`, пока его нет — `0.1`), в каждом запросе
-        (AG-0031). Ниже минимума сервера — `426 upgrade_required`.
+        Версия контракта клиента — `contract/VERSION`, в приложении — `appContractVersion` (D88);
+        в каждом запросе (AG-0031). Ниже минимума сервера — `426 upgrade_required`.
       schema:
         type: string
-        example: '0.1'
+        example: '0.2'
     IdempotencyKey:
       name: Idempotency-Key
       in: header
