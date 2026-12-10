@@ -135,6 +135,11 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 **Откуда.** Шапка `openapi.yaml` — какие идеи в наброске сверх architecture §7.9; D36; язык
 бэкенда — Q16.
 
+**Сделано в AG-0055, часть 2 — §6 закрыт:** `draft` в `openapi.yaml` не осталось — все 32 операции и 11 пометок
+схем в `proposed`, шапка файла это говорит (AG-0055, часть 1). Дальше — подтверждение бэкендом:
+[backend/confirmation.md](backend/confirmation.md), эпики — [backend/roadmap.md](backend/roadmap.md); язык бэкенда —
+D87 (Q16 закрыт).
+
 ---
 
 ## 7. Отмена предпроекта: чистка документации

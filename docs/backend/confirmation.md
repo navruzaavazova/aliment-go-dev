@@ -1,14 +1,15 @@
 # Подтверждение API бэкендом: `proposed` → `confirmed`
 
-Каркас AG-0055. Здесь — что осталось подтвердить по каждой операции [api/openapi.yaml](../api/openapi.yaml) и как
+AG-0055. Здесь — что осталось подтвердить по каждой операции [api/openapi.yaml](../api/openapi.yaml) и как
 эндпоинт становится контрактом бэкенда. Статусы эндпоинта — шапка `openapi.yaml`; порядок работы с API — D36, D87.
+Эпик, в котором операция реализуется и подтверждается, — [roadmap.md](roadmap.md).
 
 ## 1. Где мы сейчас
 
-- **32 операций**: все в `proposed` (`/meta` переведён из `draft` в AG-0055, D87), `confirmed` — ни одной.
-- **11 схем со своим `x-status: proposed`**: `Account`, `LastTurn`, `SubmissionTrack`, `NextAction`, `CaseDigest`,
-  `NearestReply`, `CasePatch`, `TurnDigest`, `CaseEvent` (с `document_prepared`), `DocumentsPreparedRequest`.
-  Подтверждаются вместе с операциями, которые их отдают (§4).
+- **32 операции**: все в `proposed` (`/meta` переведён из `draft` в AG-0055, D87), `confirmed` — ни одной.
+- **11 пометок `x-status: proposed` вне операций** — 10 схем и поле `CaseEvent.document_prepared`: `Account`,
+  `LastTurn`, `SubmissionTrack`, `NextAction`, `CaseDigest`, `NearestReply`, `CasePatch`, `TurnDigest`, `CaseEvent`
+  (с `document_prepared`), `DocumentsPreparedRequest`. Подтверждаются вместе с операциями, которые их отдают (§4).
 - Поведение сервера по ресурсам — `domain/*` ([README.md](README.md) §6); пока готов [domain/turns.md](domain/turns.md).
 
 ## 2. Процесс
@@ -18,7 +19,15 @@
 2. **Документ ресурса.** Бэкенд берёт эндпоинт через `domain/<ресурс>.md`: каждое правило поведения — со ссылкой
    на решение (`Dn`) или с вопросом (`⏳ Qn`) и предложением.
 3. **Вопросы закрыты.** Все `Qn` эндпоинта из таблицы §3 закрыты решением или осознанно отложены записью
-   в `decisions.md` — с тем, что сервер делает до ответа.
+   в `decisions.md` — с тем, что сервер делает до ответа. Решение по вопросу бэкенда принимает владелец проекта;
+   документ ресурса выносит предложение. Как закрывается вопрос:
+   - **предложение фронта принято** — правило в `domain/*`, в реестре вопросов — ✅ со ссылкой на раздел;
+   - **меняется поведение, форма та же** — правило в `domain/*` и решение `Dn`;
+   - **меняется форма** (новый код ошибки, поле, флаг) — решение `Dn` и задача стыковки в эпике B9 роадмапа: контракт
+     (`contract_version`, D15), `Remote`-реализация приложения и мок меняются вместе с сервером, не раньше. До неё
+     сервер держит прежнюю форму.
+   Вопросы клиенту (юридическая логика) здесь не закрываются: `domain/*` ссылается на них и пишет, что сервер
+   делает до ответа.
 4. **Реализация и проверка.** Код в репозитории бэкенда; модели — из схемы, тест соответствия схеме зелёный (D87);
    демо-сценарии мока по этой операции совпадают с ответами сервера по форме (будущий `mocks.md`). Расхождение
    с моком — правка мока, а не сервера ([README.md](README.md) §4).
@@ -29,42 +38,46 @@
 После `confirmed` действует правило шапки `openapi.yaml`: нашли расхождение с реальным бэком — правим файл
 и поднимаем вопрос.
 
+**Новый эндпоинт.** Задача фронта переводит эндпоинт в `proposed` (D36) — в той же задаче строка в §3 и раздел
+в `domain/<ресурс>.md` с правилами поведения и вопросами бэкенду, а в [roadmap.md](roadmap.md) — эпик. Без этого
+спецификация отстаёт от API. Правило попадает в роли аналитика и планировщика в эпике B0.
+
 ## 3. Операции
 
-| № | Операция | Метод и путь | Статус | Вопросы | Документ | Подтверждено |
-|---|---|---|---|---|---|---|
-| 1 | `refreshTokens` | `POST /auth/refresh` | proposed | — | auth | — |
-| 2 | `register` | `POST /auth/register` | proposed | — | auth | — |
-| 3 | `verifyEmail` | `POST /auth/email/verify` | proposed | — | auth | — |
-| 4 | `resendEmailCode` | `POST /auth/email/resend` | proposed | — | auth | — |
-| 5 | `login` | `POST /auth/login` | proposed | — | auth | — |
-| 6 | `requestPasswordReset` | `POST /auth/password/reset` | proposed | — | auth | — |
-| 7 | `logout` | `POST /auth/logout` | proposed | Q68 | auth | — |
-| 8 | `getAccount` | `GET /me` | proposed | Q68 | auth | — |
-| 9 | `deleteAccount` | `POST /me/delete` | proposed | Q66, Q68 | auth | — |
-| 10 | `getMeta` | `GET /meta` | proposed | — | reference | — |
-| 11 | `listCases` | `GET /cases` | proposed | Q62, Q64, Q66 | cases | — |
-| 12 | `createCase` | `POST /cases` | proposed | Q97 (1) | cases | — |
-| 13 | `getCase` | `GET /cases/{case_id}` | proposed | Q53, Q54, Q56, Q62, Q64 | cases | — |
-| 14 | `updateCase` | `PATCH /cases/{case_id}` | proposed | Q66 | cases | — |
-| 15 | `deleteCase` | `DELETE /cases/{case_id}` | proposed | Q66 | cases | — |
-| 16 | `patchCaseFacts` | `PATCH /cases/{case_id}/facts` | proposed | Q54, Q56, Q57 | cases | — |
-| 17 | `addSubmission` | `POST /cases/{case_id}/submissions` | proposed | Q54 | submissions | — |
-| 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | Q54 | submissions | — |
-| 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | Q54 | submissions | — |
-| 20 | `listTurnDigests` | `GET /turns` | proposed | Q69 | [turns](domain/turns.md) §10, history | — |
-| 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | Q22, Q59, Q69, Q97 | [turns](domain/turns.md) | — |
-| 22 | `getTurn` | `GET /cases/{case_id}/turns/{turn_id}` | proposed | Q33, Q69, Q97 (5) | [turns](domain/turns.md) | — |
-| 23 | `cancelTurn` | `POST /cases/{case_id}/turns/{turn_id}/cancel` | proposed | Q66, Q97 | [turns](domain/turns.md) | — |
-| 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | Q43, Q52, Q62 | plan | — |
-| 25 | `getPlanVersion` | `GET /cases/{case_id}/plans/{version}` | proposed | Q69 | history | — |
-| 26 | `listCaseEvents` | `GET /cases/{case_id}/events` | proposed | Q69 | history | — |
-| 27 | `renderDocument` | `POST /cases/{case_id}/documents/{template_id}` | proposed | Q9, Q51, Q52 | documents | — |
-| 28 | `markDocumentsPrepared` | `POST /cases/{case_id}/prepared-documents` | proposed | Q69 | history | — |
-| 29 | `getDocumentFile` | `GET /documents/{document_id}/file` | proposed | Q52 | documents | — |
-| 30 | `getCatalog` | `GET /catalog` | proposed | — | reference | — |
-| 31 | `getQuestionBank` | `GET /question-bank` | proposed | Q59 | reference | — |
-| 32 | `getGuideFile` | `GET /guides/{guide_id}` | proposed | — | reference | — |
+| № | Операция | Метод и путь | Статус | Вопросы | Документ | Эпик | Подтверждено |
+|---|---|---|---|---|---|---|---|
+| 1 | `refreshTokens` | `POST /auth/refresh` | proposed | — | auth | B2 | — |
+| 2 | `register` | `POST /auth/register` | proposed | — | auth | B2 | — |
+| 3 | `verifyEmail` | `POST /auth/email/verify` | proposed | — | auth | B2 | — |
+| 4 | `resendEmailCode` | `POST /auth/email/resend` | proposed | — | auth | B2 | — |
+| 5 | `login` | `POST /auth/login` | proposed | — | auth | B2 | — |
+| 6 | `requestPasswordReset` | `POST /auth/password/reset` | proposed | — | auth | B2 | — |
+| 7 | `logout` | `POST /auth/logout` | proposed | Q68 | auth | B2 | — |
+| 8 | `getAccount` | `GET /me` | proposed | Q68 | auth | B2 | — |
+| 9 | `deleteAccount` | `POST /me/delete` | proposed | Q66, Q68 | auth | B2 | — |
+| 10 | `getMeta` | `GET /meta` | proposed | — | reference | B1 | — |
+| 11 | `listCases` | `GET /cases` | proposed | Q62, Q64, Q66 | cases | B3 | — |
+| 12 | `createCase` | `POST /cases` | proposed | Q97 (1) | cases | B3 | — |
+| 13 | `getCase` | `GET /cases/{case_id}` | proposed | Q53, Q54, Q56, Q62, Q64 | cases | B3 | — |
+| 14 | `updateCase` | `PATCH /cases/{case_id}` | proposed | Q66 | cases | B3 | — |
+| 15 | `deleteCase` | `DELETE /cases/{case_id}` | proposed | Q66 | cases | B3 | — |
+| 16 | `patchCaseFacts` | `PATCH /cases/{case_id}/facts` | proposed | Q54, Q56, Q57 | cases | B3 | — |
+| 17 | `addSubmission` | `POST /cases/{case_id}/submissions` | proposed | Q54 | submissions | B4 | — |
+| 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | Q54 | submissions | B4 | — |
+| 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | Q54 | submissions | B4 | — |
+| 20 | `listTurnDigests` | `GET /turns` | proposed | Q69 | [turns](domain/turns.md) §10, history | B8 | — |
+| 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | Q22, Q59, Q69, Q97 | [turns](domain/turns.md) | B5 | — |
+| 22 | `getTurn` | `GET /cases/{case_id}/turns/{turn_id}` | proposed | Q33, Q69, Q97 (5) | [turns](domain/turns.md) | B5 | — |
+| 23 | `cancelTurn` | `POST /cases/{case_id}/turns/{turn_id}/cancel` | proposed | Q66, Q97 | [turns](domain/turns.md) | B5 | — |
+| 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | Q43, Q52, Q62 | plan | B6 | — |
+| 25 | `getPlanVersion` | `GET /cases/{case_id}/plans/{version}` | proposed | Q69 | history | B8 | — |
+| 26 | `listCaseEvents` | `GET /cases/{case_id}/events` | proposed | Q69 | history | B8 | — |
+| 27 | `renderDocument` | `POST /cases/{case_id}/documents/{template_id}` | proposed | Q9, Q51, Q52 | documents | B7 | — |
+| 28 | `markDocumentsPrepared` | `POST /cases/{case_id}/prepared-documents` | proposed | Q69 | history | B8 | — |
+| 29 | `getDocumentFile` | `GET /documents/{document_id}/file` | proposed | Q52 | documents | B7 | — |
+| 30 | `getCatalog` | `GET /catalog` | proposed | — | reference | B1 | — |
+| 31 | `getQuestionBank` | `GET /question-bank` | proposed | Q59 | reference | B1 | — |
+| 32 | `getGuideFile` | `GET /guides/{guide_id}` | proposed | — | reference | B1 | — |
 
 «Документ» — файл в `domain/`; без ссылки — ещё не написан. Вопросы — те, что называют операцию или её поля;
 сквозные правила §5 добавляются к каждой.
