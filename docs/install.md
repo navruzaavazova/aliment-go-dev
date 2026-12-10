@@ -293,7 +293,7 @@ iOS: запрос на IP в локальной сети без исключен
 | `PATCH cases/{case_id}/facts` (S4.1–S4.6) | `case_id` = `gone` | 404 `case_not_found` — дело удалено с другого устройства |
 | `PATCH cases/{case_id}/facts` (S4.1–S4.6) | `case_id` = `invalid` | 422 `validation_error` |
 | `POST cases/{case_id}/turns` (S5) | — | 202, `turn_id` всегда `0aa00011-0000-4000-8000-000000000001` |
-| `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `busy` | 409 `turn_in_progress` — у дела уже идёт ход `…0002`, S5 уходит на его поллинг |
+| `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `busy` | 200 с кодом `turn_in_progress` (контракт — `409`, правка мока — B9 роадмапа бэкенда) — у дела уже идёт ход `…0002`, S5 уходит на его поллинг |
 | `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `invalid` | 422 — общая ошибка на S5 |
 | `POST cases/{case_id}/turns` (S5) | текст ситуации содержит `need_info` | ход `mock-need-info`: S6 → S7, раунд 1 (`q5_1`, `q7_2`, `q7_3`) |
 | `POST cases/{case_id}/turns` (S7) | ответы на раунд 1 (первый — `q5_1`) | ход `mock-need-info-2`: S6 → S7, раунд 2 — `single` и три типа без поля |
