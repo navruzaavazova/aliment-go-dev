@@ -69,7 +69,7 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | Q22, Q59, Q69, Q97 | [turns](domain/turns.md) | B5 | — |
 | 22 | `getTurn` | `GET /cases/{case_id}/turns/{turn_id}` | proposed | Q33, Q69, Q97 (5) | [turns](domain/turns.md) | B5 | — |
 | 23 | `cancelTurn` | `POST /cases/{case_id}/turns/{turn_id}/cancel` | proposed | Q66, Q97 | [turns](domain/turns.md) | B5 | — |
-| 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | Q43, Q52, Q62 | plan | B6 | — |
+| 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | Q43, Q52, Q62, Q69 | [plan](domain/plan.md) | B6 | — |
 | 25 | `getPlanVersion` | `GET /cases/{case_id}/plans/{version}` | proposed | Q69 | history | B8 | — |
 | 26 | `listCaseEvents` | `GET /cases/{case_id}/events` | proposed | Q69 | history | B8 | — |
 | 27 | `renderDocument` | `POST /cases/{case_id}/documents/{template_id}` | proposed | Q9, Q51, Q52 | documents | B7 | — |
