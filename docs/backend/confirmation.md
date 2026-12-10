@@ -103,13 +103,13 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | Ошибка — `{detail: {code, message, …}}`, HTTP-статус по контракту; клиент разбирает по `code` при любом статусе, кроме `401` | `Error`, D42 | — |
 | Bearer JWT, refresh по `401`, первая пара — `verifyEmail` или `login` | `securitySchemes`, D41 | — |
 | `Idempotency-Key` у `createCase` и `createTurn`: область, срок; повтор с другим телом — `422` только у `createTurn` | `IdempotencyKey` | D91 п. 1 |
-| Id ресурсов — UUID; страницы — `{items, next_cursor}` по курсору | шапка `openapi.yaml`, `TurnDigestPage` | — |
+| Id ресурсов — UUID; страницы — `{items, next_cursor}` по курсору. Исключение — `id` событий журнала, которые выводятся при чтении: производная строка (`submission:{дата}:{канал}`, `response:{submission_id}`) | шапка `openapi.yaml`, `TurnDigestPage`, [domain/history.md](domain/history.md) §1 | D90 п. 23 |
 | Точный заголовок `Date` в ответах — по нему клиент считает пороги | D52 | — |
 | ПДн (`x-pii: true`) — не в модель и не в prod-логи; сроки логов и бэкапов, почта в логах хэшем | шапка `openapi.yaml`, `CLAUDE.md` запреты 2 и 8, [nfr.md](nfr.md) §1–2 | ⏳ Q22; D92 |
 
 ## 6. Заметки
 
-- В architecture §7.9 есть `POST /cases/{id}/documents` — рендер всех документов плана архивом. В `openapi.yaml` его
-  нет: «Скачать все» собирает архив на устройстве (D56).
+- Архива документов на сервере нет: «Скачать все» собирает архив на устройстве (D56). Набросок architecture §7.9
+  с `POST /cases/{id}/documents` убран (ревью AG-0055, часть 2).
 - Эндпоинты входа (`auth`) — в `proposed` с AG-0003 и AG-0006; политика пароля, срок кода из письма и лимиты
   описаны в [domain/auth.md](domain/auth.md), пробелы закрыты D90 и D91.
