@@ -1,9 +1,11 @@
 # Ходы: поведение сервера
 
-Первая редакция AG-0055. Сводка того, что о ходе уже решено, из [architecture.md](../../architecture.md) §4, §7.4,
-§7.5, §7.7, [api/openapi.yaml](../../api/openapi.yaml) (`createTurn`, `getTurn`, `cancelTurn`, `listTurnDigests`,
-схемы `Turn*`) и решений D9, D11, D14, D49, D52, D53, D66, D70, D72, D74, D76. Чего нигде нет — ⏳ Q97, у каждого
-пункта есть предложение. Эндпоинты — `proposed`: это требования к бэкенду, а не описание готового сервера.
+Вторая редакция AG-0055 (часть 2). Сводка того, что о ходе уже решено, из [architecture.md](../../architecture.md)
+§4, §7.4, §7.5, §7.7, [api/openapi.yaml](../../api/openapi.yaml) (`createTurn`, `getTurn`, `cancelTurn`,
+`listTurnDigests`, схемы `Turn*`), `contract/turn_request.schema.json`, `contract/turn_result.schema.json` и решений
+D9, D11, D14, D49, D52, D53, D66, D70, D72, D74–D76, D88, D89. Чего нигде нет — ⏳ Q97, у каждого пункта есть
+предложение. Эндпоинты — `proposed`: это требования к бэкенду, а не описание готового сервера. Эпик — B5, оркестрация —
+B10 ([roadmap.md](../roadmap.md)).
 
 Оркестрацию (псевдонимизация, промпт, валидатор) этот документ не повторяет — ссылки на architecture.
 Здесь — жизнь хода как ресурса.
@@ -28,7 +30,7 @@
 | `input` | ввод как в `TurnRequest`; `message` после итога разбора или TTL — `null` | D72 |
 | `status` | `processing`, `need_info`, `ready`, `stop`, `failed`, `cancelled` | D49 |
 | `stage` | только при `processing`: `received` → `analyzing` → `validating`; набор подтверждает бэкенд | D49, ⏳ Q33 |
-| `result` | только при `need_info`, `ready`, `stop` — `TurnResult` с `gist` | architecture §7.5, D72 |
+| `result` | только при `need_info`, `ready`, `stop` — `TurnResult` с `gist`. Модель возвращает `ModelTurnResult` (`contract/turn_result.schema.json`, у `ready` — `PlanContent`); сервер сохраняет план версией и отдаёт HTTP-форму `TurnResult` с `Plan` (D14, D88) | architecture §7.5, D72, D88 |
 | `failure.code` | только при `failed`: `validation_failed`, `model_unavailable`, `timeout`, `internal_error` | openapi `TurnFailure` |
 | `created_at`, `completed_at` | UTC; `completed_at` — `null`, пока `processing` | openapi `Turn` |
 | провенанс | `rules_version`, `catalog_version`, `contract_version`, модель, токены, латентность | D10, architecture §1 п. 7 |
@@ -127,7 +129,7 @@ POST …/turns ──► processing ── stage: received → analyzing → val
   или `cancelled`. После TTL: ответы к разбору — `409 turn_expired`, `TurnDigest.resumable: false`, «Повторить»
   со стёртым текстом клиент ведёт к делу. Значение TTL — ⏳ Q69.
 - **Стирание настоящее:** текст исчезает из хранилища, а не скрывается флагом — это решение клиента по 152-ФЗ
-  (D72, ⏳ Q71). Копии в бэкапах и логах — будущий `nfr.md`.
+  (D72, ⏳ Q71). Копии в бэкапах и логах — [nfr.md](../nfr.md) §1–2.
 
 ## 7. Поллинг — `getTurn`
 
@@ -194,6 +196,18 @@ POST …/turns ──► processing ── stage: received → analyzing → val
   Ответ на такой `need_info` — снова ход с `block_id`, а не `answers`.
 - Итог `ready` — новая версия плана дела: шаги блока вливаются в общий список, помечены `block_id` (D74).
 - Сколько раундов у блока и входит ли ход блока в чужой разбор — ⏳ Q69, Q97 (2).
+- **Вопросы «по кнопке шага»** (`ask_when: on_demand`, `PlanStep.ask`, D89):
+  - при входе в блок, в «Пройти заново» и в `need_info` модели не задаются;
+  - кнопка шага открывает S7 блока с вопросами `ask` и зависимыми от них по `show_if`, отвеченные — заново,
+    с прежними ответами;
+  - ответ — ход блока `{block_id, answers}`, лимит — те же шесть ответов.
+- **Смена ответа стирает скрытое явно** (D89). В ходе по кнопке вопросы набора, скрытые `show_if`, приходят `null`,
+  и поле в `facts` стирается: «Арест — Да» → «Нет» убирает оценку и торги. Исключение: целевой вопрос `on_demand`,
+  которого нет ни в ходе, ни в `facts`, условия `show_if` не проверяет, если сам не скрыт своей цепочкой. Правило
+  одно для приёма хода (§4) и `TurnValidator`.
+- **Вопросы `on_reply`** не задаются на входе в блок, только по ответу пристава (D75).
+- Якоря сроков шагов блока — даты из ответов блока в `facts.blocks` (D89): их отдаёт модели сервер
+  (`elapsed_working_days`), а S8 считает клиент ([submissions.md](submissions.md) §5).
 
 ## 12. Ошибки
 
@@ -235,8 +249,17 @@ POST …/turns ──► processing ── stage: received → analyzing → val
 Перед переводом `createTurn`, `getTurn`, `cancelTurn` и `listTurnDigests` в `confirmed`
 ([confirmation.md](../confirmation.md)):
 
-- ⏳ Q97 (1)–(6) — пробелы этого документа;
-- ⏳ Q69 — лимит хода, TTL текста, `turn_expired`, сборка `TurnDigest`, проверка `gist` на ПДн, раунды блока;
+- ⏳ Q97 (1)–(6) — пробелы этого документа. По правилу закрытия ([confirmation.md](../confirmation.md) §2):
+  - (1) новый код `422 idempotency_key_reused` и (4) `409 turn_not_awaiting_answers` меняют форму — решение `Dn`
+    и задача стыковки B9;
+  - (2), (3), (5) — поведение без смены формы — правило здесь и решение `Dn`;
+  - (6) вариант (а) формы не меняет, вариант (б) меняет `TurnRequest` — стыковка.
+  Решает владелец;
+- ⏳ Q69 — лимит хода и TTL текста (предложение — Q97 (5): не больше двух вызовов модели, лимит 120 с, TTL 24 ч),
+  `turn_expired`, сборка `TurnDigest` (§10 — как в контракте), раунды блока (Q97 (2)). Проверка `gist` на ПДн
+  (предложение: `null`, если в `gist` есть значение любого `x-pii`-поля `facts` дела после нормализации — регистр,
+  ё/е, пробелы — или последовательность из 5 и больше цифр). Часть Q69 о журнале и версиях плана —
+  [history.md](history.md);
 - ⏳ Q33 — набор `stage`;
 - ⏳ Q59 — хранение ответа `fields` в `Turn.input`;
 - ⏳ Q22 — свободный текст в модели (до оркестрации);
