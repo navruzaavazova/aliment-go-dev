@@ -62,9 +62,9 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 14 | `updateCase` | `PATCH /cases/{case_id}` | proposed | Q66 | [cases](domain/cases.md) | B3 | — |
 | 15 | `deleteCase` | `DELETE /cases/{case_id}` | proposed | Q66 | [cases](domain/cases.md) | B3 | — |
 | 16 | `patchCaseFacts` | `PATCH /cases/{case_id}/facts` | proposed | Q54, Q56, Q57, Q110 (1), (4) | [cases](domain/cases.md) | B3 | — |
-| 17 | `addSubmission` | `POST /cases/{case_id}/submissions` | proposed | Q54 | submissions | B4 | — |
-| 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | Q54 | submissions | B4 | — |
-| 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | Q54 | submissions | B4 | — |
+| 17 | `addSubmission` | `POST /cases/{case_id}/submissions` | proposed | Q53, Q54, Q111 (1) | [submissions](domain/submissions.md) | B4 | — |
+| 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | Q54, Q111 (1), (2) | [submissions](domain/submissions.md) | B4 | — |
+| 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | Q54, Q111 (2) | [submissions](domain/submissions.md) | B4 | — |
 | 20 | `listTurnDigests` | `GET /turns` | proposed | Q69 | [turns](domain/turns.md) §10, history | B8 | — |
 | 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | Q22, Q59, Q69, Q97 | [turns](domain/turns.md) | B5 | — |
 | 22 | `getTurn` | `GET /cases/{case_id}/turns/{turn_id}` | proposed | Q33, Q69, Q97 (5) | [turns](domain/turns.md) | B5 | — |
