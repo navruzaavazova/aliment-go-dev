@@ -340,7 +340,7 @@ AG-0043, D75), Контроль В2 — `liability.administrative.works_served`,
 `liability.penalty_claimed` (форма сменилась на `FollowUpAnswer` с `MonthPeriod`: прежний набросок никто
 не писал). Похожие, но не такие же — новые поля: 5.35.1 В2 «за **последний год**» — не
 `liability.administrative.status`. Значения enum — наши, подписи — клиента 🔒. ПДн в ветке — только
-текст «Другое» в `debt_calc.errors` (`x-pii: true`, ⏳ Q22).
+текст «Другое» в `debt_calc.errors` (`x-pii: true`, в модель не уходит — D93).
 
 ### 7.3. Псевдонимизация ✅
 

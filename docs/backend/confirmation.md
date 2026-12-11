@@ -66,7 +66,7 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | D91 п. 5, 6 | [submissions](domain/submissions.md) | B4 | — |
 | 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | D91 п. 6 | [submissions](domain/submissions.md) | B4 | — |
 | 20 | `listTurnDigests` | `GET /turns` | proposed | D90 | [turns](domain/turns.md) §10, [history](domain/history.md) | B8 | — |
-| 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | ⏳ Q22, Q33; D90 п. 12–16, D91 п. 1–2 | [turns](domain/turns.md) | B5 | — |
+| 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | ⏳ Q33; D90 п. 12–16, D91 п. 1–2, D93 | [turns](domain/turns.md) | B5 | — |
 | 22 | `getTurn` | `GET /cases/{case_id}/turns/{turn_id}` | proposed | ⏳ Q33; D90 п. 14 | [turns](domain/turns.md) | B5 | — |
 | 23 | `cancelTurn` | `POST /cases/{case_id}/turns/{turn_id}/cancel` | proposed | D90 | [turns](domain/turns.md) | B5 | — |
 | 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | D90 п. 18–22 | [plan](domain/plan.md) | B6 | — |
@@ -105,7 +105,7 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | `Idempotency-Key` у `createCase` и `createTurn`: область, срок; повтор с другим телом — `422` только у `createTurn` | `IdempotencyKey` | D91 п. 1 |
 | Id ресурсов — UUID; страницы — `{items, next_cursor}` по курсору. Исключение — `id` событий журнала, которые выводятся при чтении: производная строка (`submission:{дата}:{канал}`, `response:{submission_id}`) | шапка `openapi.yaml`, `TurnDigestPage`, [domain/history.md](domain/history.md) §1 | D90 п. 23 |
 | Точный заголовок `Date` в ответах — по нему клиент считает пороги | D52 | — |
-| ПДн (`x-pii: true`) — не в модель и не в prod-логи; сроки логов и бэкапов, почта в логах хэшем | шапка `openapi.yaml`, `CLAUDE.md` запреты 2 и 8, [nfr.md](nfr.md) §1–2 | ⏳ Q22; D92 |
+| ПДн (`x-pii: true`) — не в модель и не в prod-логи; сроки логов и бэкапов, почта в логах хэшем | шапка `openapi.yaml`, `CLAUDE.md` запреты 2 и 8, [nfr.md](nfr.md) §1–2 | D92, D93 |
 
 ## 6. Заметки
 

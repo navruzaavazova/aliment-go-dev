@@ -171,7 +171,6 @@ fvm dart run melos run test        # весь workspace: чистый Dart (с t
 | Q9 | Хранение реквизитов взыскателя | не храним: только `transient_facts` рендера, в памяти экрана S9 (D61) |
 | Q2 | ТДС для ИП с растущим долгом | правило в валидаторе бэкенда до ответа клиента не включаем |
 | Q19 | Freezed для моделей контракта | до решения — `json_serializable`, как в olamiz |
-| Q22 | ПДн в свободном тексте (ситуация, ответы `text`) | решить до спецификации `Pseudonymizer` (AG-0055, часть 3) |
 | Q23 | Словарь статусов документа и дела | кит держит только тоны `AlgStatusTone`; enum и маппинг — в фиче после ответа |
 | Q28 | Виды исполнительного документа: лист, решение, приказ, соглашение | enum `writ.type` оставлен как в контракте, подписи маппит экран: лист → `court_decision`, приказ → `court_order` (`WritForm`, AG-0010) |
 | Q29 | `mixed_variant` против «чипы + сумма» в дизайне S4.3 | анкета поле не заполняет, оно остаётся `null` — модель спросит на S7 |
@@ -190,8 +189,8 @@ fvm dart run melos run test        # весь workspace: чистый Dart (с t
 - [contract/](contract/README.md) — схемы данных дела и хода, производственный календарь, эталонные векторы сроков (D88)
 - [docs/backend/](docs/backend/README.md) — спецификация сервера: поведение по ресурсам, модель данных, NFR, подтверждение API, роадмап, репозиторий спеки (D87)
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — HTTP API основного проекта: каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`, сейчас все — `proposed`); `Remote` и моки — только по `proposed` и `confirmed`
-- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D92) с обоснованиями; не пересматривать молча
-- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q113) и риски
+- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D93) с обоснованиями; не пересматривать молча
+- [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q114) и риски
 - [docs/followups.md](docs/followups.md) — отложенные задачи
 - [docs/client/](docs/client/) — материалы клиента как есть, только чтение
 
