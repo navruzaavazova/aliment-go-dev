@@ -35,6 +35,11 @@ Melos, clean architecture: data / domain / presentation, BLoC, get_it, auto_rout
   `contract_test` и записью в `docs/decisions.md`; DTO и моки совпадают с `docs/api/openapi.yaml`
   и опираются только на `proposed` / `confirmed`, не на `draft`; изменение API — в том же MR
   со статусом `x-status: proposed`.
+- Новый `proposed` — в том же MR строка в `docs/backend/confirmation.md` §3, раздел
+  в `docs/backend/domain/<ресурс>.md` и эпик в `docs/backend/roadmap.md`; без них — замечание.
+- Правка договора при подключённом `spec/` — по разделу «Спека» `_project.md`: PR в спеке, подъём указателя
+  с причиной, к мержу — на коммит основной ветки спеки. Правка договора без подъёма или подъём без объяснения —
+  замечание.
 - Проверять наличие/адекватность тестов там, где они по конвенции ожидаются
   (`docs/testing.md`: unit + golden-снимки, обязательные тесты ядра). `melos run analyze`
   и `melos run test` на ветке прогнать самому; golden-снимки в диффе — убедиться, что
