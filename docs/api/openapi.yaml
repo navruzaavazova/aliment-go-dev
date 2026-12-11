@@ -878,7 +878,7 @@ paths:
         у `answers`. `answers: []` — всё уже отвечено:
         модель строит шаги блока сразу или возвращает `need_info` с тем же `block_id`; ответ
         на такой `need_info` — снова ход с `block_id`, а не `answers`. Модель видит `block_id`
-        и решает по правилам блока (`rules/v2/special_blocks.md`); итог — новая версия плана
+        и решает по правилам блока (`rules/vN/special_blocks.md`, сейчас v3); итог — новая версия плана
         дела, шаги блока помечены `block_id` (D74). `block_id` вне банка — `422`.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'

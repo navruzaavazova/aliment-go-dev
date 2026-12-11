@@ -70,8 +70,8 @@
 | ссылки в доках | `CLAUDE.md`, `README.md`, `docs/*.md`, `.workflow/roles/*` | через `spec/` |
 | `docs/install.md` | — | `git clone --recurse-submodules`, `git submodule update --init` |
 
-Markdown-ссылок из этого репозитория на переезжающее на 11.12 — 76: `decisions.md` 23, `open-questions.md` 20,
-`followups.md` 11, architecture 9, `README.md` 7, `CLAUDE.md` 4, `product-spec.md` 1, `testing.md` 1 (без `.workflow/tasks`). Число растёт с каждой
+Markdown-ссылок из этого репозитория на переезжающее на 11.12 — 81: `decisions.md` 24, `open-questions.md` 20,
+architecture 11, `followups.md` 11, `README.md` 8, `CLAUDE.md` 4, `testing.md` 2, `product-spec.md` 1 (без `.workflow/tasks`). Число растёт с каждой
 задачей, поэтому перед переездом их нужно пересчитать.
 Пути в тексте (`contract/VERSION`, `rules/v2/…`) можно не трогать: это пути внутри спеки.
 
