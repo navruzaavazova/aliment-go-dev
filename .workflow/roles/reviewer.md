@@ -26,6 +26,11 @@ architecture, BLoC). Контекст проекта — `roles/_project.md`, п
   в `docs/decisions.md`, отдельным коммитом. DTO и моки совпадают с `docs/api/openapi.yaml`
   и опираются только на эндпоинты `proposed` / `confirmed`, не на `draft`; изменение API —
   в том же MR со статусом `x-status: proposed`.
+- Новый `proposed`: в том же MR есть строка в `docs/backend/confirmation.md` §3, раздел
+  в `docs/backend/domain/<ресурс>.md` и эпик в `docs/backend/roadmap.md`. Без них — замечание.
+- Правка договора при подключённом `spec/` идёт по разделу «Спека» `_project.md`. В спеке есть
+  PR задачи. Указатель сабмодуля здесь сдвинут в той же задаче, а к мержу стоит на коммите основной
+  ветки спеки, а не ветки задачи. Сдвиг указателя без изменения договора или договор без сдвига — замечание.
 - Сверять с docs: `docs/code_rules/*` (слои, DI-контейнер только в `_screen.dart`
   и `lib/app_bootstrap.dart`, навигация, кодстайл), `docs/decisions.md` и принципы продукта
   из `_project.md`. Код разошёлся с docs — замечание или вопрос; docs — источник истины.
