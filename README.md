@@ -9,6 +9,21 @@
 предложить, какие шаблоны применить. Всё, что попадает в документ, собирается детерминированно из данных
 дела.
 
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/assets/screenshots/s2-cases.png" width="240" alt="S2 — Мои дела"></td>
+    <td align="center" width="33%"><img src="docs/assets/screenshots/s4-intake-status.png" width="240" alt="S4 — анкета, шаг статуса производства"></td>
+    <td align="center" width="33%"><img src="docs/assets/screenshots/s3-case.png" width="240" alt="S3 — дело"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>S2 · Мои дела</b><br/>дела по приоритету и черновик анкеты</td>
+    <td align="center"><b>S4 · Анкета</b><br/>статус производства задаёт маршрут шагов</td>
+    <td align="center"><b>S3 · Дело</b><br/>сводка, текущий план, документы</td>
+  </tr>
+</table>
+
+<sub>Dev-сборка на демо-данных Mockoon: имена и номера выдуманы, кнопка с жуком открывает дебаг-меню.</sub>
+
 **Содержание**
 
 - [Проблема и пользователь](#проблема-и-пользователь)
