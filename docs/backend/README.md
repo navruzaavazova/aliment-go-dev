@@ -109,7 +109,7 @@ YandexGPT 5.1 Pro, проверяет ответ валидатором. Ито�
 | auth, account | D41, D42, D43, D51, D70, D71, D90, D91 | Q26, Q107 |
 | cases, facts | D44, D45, D47, D50, D51, D63–D70, D72, D73, D84, D90, D91 | Q26 (срок уничтожения), Q60 (клиенту) |
 | turns | D9, D11, D49, D52, D53, D72, D74–D76, D88–D91, D93 | Q33 |
-| orchestration, harness | D4, D6–D10, D12, D13, D24, D25, D72, D87, D90, D92–D94 | Q1, Q2, Q8, Q114, Q120 |
+| orchestration, harness | D4, D6–D10, D12, D13, D24, D25, D72, D87, D90, D92–D94 | Q1, Q2, Q8, Q114, Q120, Q121 |
 | plan | D14, D54, D61, D62, D73, D74, D77, D82–D85, D89, D90 | — |
 | submissions | D13, D54, D59, D62, D63, D67, D75, D86, D88–D91 | Q41, Q42, Q53 (клиенту) |
 | history | D14, D56, D72, D79, D80, D90 | — |

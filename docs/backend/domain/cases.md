@@ -177,7 +177,7 @@ status}`, `null` — ходов не было ([domain/turns.md](turns.md) §3).
 
 ## 6. ПДн и логи
 
-- `facts` — поля с `x-pii` ([nfr.md](../nfr.md) §1). В модель — только `Pseudonymizer.compact(facts)` (запрет 2).
+- `facts` — поля с `x-pii` ([nfr.md](../nfr.md) §1). В модель — только то, что прошло `Pseudonymizer`: `compact(facts)` и маскированный свободный текст (запрет 2, D93).
 - `custom_title` и `digest.debtor_short_name` — `x-pii: true`: в модель не уходят, в prod-логах их нет (Q64).
 - Тела `patchCaseFacts` и `createCase` в логи не пишутся. Ошибка валидации — путь поля и код без значения
   ([nfr.md](../nfr.md) §2).
