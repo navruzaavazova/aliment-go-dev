@@ -42,7 +42,7 @@ alimentgo/
 ├── README.md                # индекс документации
 ├── docs/                    # продукт, система, инженерные правила — ЧИТАТЬ ПЕРЕД ЗАДАЧЕЙ
 │   ├── api/openapi.yaml     # HTTP API: эндпоинты — по задачам (draft → proposed → confirmed), сейчас все proposed
-│   ├── backend/             # спецификация сервера (код — в репозитории бэкенда, D87): бриф, поведение по ресурсам (domain/), модель данных, NFR, подтверждение API, роадмап, репозиторий спеки
+│   ├── backend/             # спецификация сервера (код — в репозитории бэкенда, D87): бриф, поведение по ресурсам (domain/), оркестрация и харнесс, модель данных, NFR, подтверждение API, роадмап, репозиторий спеки
 │   ├── design.md            # дизайн-система: токены, статусы, каркас, правила компонентов; design/ — токены дизайнера
 │   └── client/              # материалы клиента как есть (ТЗ, бриф, ответы). Только чтение
 ├── lib/                     # приложение: main.dart, app_bootstrap.dart (composition root), config/, di/,
@@ -156,7 +156,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart (с t
 - в модель уходит только `Pseudonymizer.compact(facts)`; что в неё не уходит, решает пометка `x-pii` в `contract/facts.schema.json` (запрет 2);
 - промпт собирается из `rules/`, `catalog/`, банка вопросов и блока [ФОРМАТ], ручного текста промпта нет; материалы клиента правятся только по формату (запрет 5).
 
-Провайдер (Yandex AI Studio), температура, повтор при провале валидации, провенанс хода и харнесс — `docs/architecture.md` §4, §7.7–7.8 и `docs/backend/` (оркестрация — AG-0055, часть 3).
+Провайдер (Yandex AI Studio), температура, повтор при провале валидации, маскирование свободного текста (D93), провенанс хода — `docs/architecture.md` §4, §7.7–7.8 и `docs/backend/orchestration.md`; харнесс — `docs/backend/harness.md`.
 
 ## Порядок работ
 
@@ -187,7 +187,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart (с t
 - [docs/design-documentation.md](docs/design-documentation.md) — карта экранов и состояний
 - [docs/design.md](docs/design.md) — дизайн-система: токены `Alg*`, статусы, каркас экрана, правила компонентов, чек-лист экрана
 - [contract/](contract/README.md) — схемы данных дела и хода, производственный календарь, эталонные векторы сроков (D88)
-- [docs/backend/](docs/backend/README.md) — спецификация сервера: поведение по ресурсам, модель данных, NFR, подтверждение API, роадмап, репозиторий спеки (D87)
+- [docs/backend/](docs/backend/README.md) — спецификация сервера: поведение по ресурсам, оркестрация хода и харнесс, модель данных, NFR, подтверждение API, роадмап, репозиторий спеки (D87)
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — HTTP API основного проекта: каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`, сейчас все — `proposed`); `Remote` и моки — только по `proposed` и `confirmed`
 - [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D93) с обоснованиями; не пересматривать молча
 - [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q120) и риски

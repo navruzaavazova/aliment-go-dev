@@ -124,7 +124,8 @@ POST …/turns ──► processing ── stage: received → analyzing → val
 
 ## 5. Задача хода
 
-Цикл — [architecture.md](../../architecture.md) §4, job:
+Цикл — [architecture.md](../../architecture.md) §4, job; устройство компонентов, повторы и провенанс —
+[orchestration.md](../orchestration.md):
 
 1. Снимок `facts` на момент запуска → `Pseudonymizer.compact()` → `compact_facts` (§7.3).
 2. Промпт: system (правила, каталог, схема) + user (`compact_facts`, текст разбора, уточнения, `elapsed_days`,

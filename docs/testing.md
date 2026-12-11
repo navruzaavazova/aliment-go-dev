@@ -12,7 +12,7 @@
   совпадение с `contract/calendar/` день за днём; эталонные векторы сроков `contract/vectors/deadlines.json` —
   общие с бэкендом (D87, D88); `DeadlineResolver` и другие расчёты для экранов.
 - Бэкенд (D87): `Pseudonymizer` — на фикстурах каждого кейса выход не содержит ФИО, адресов, номеров ИП,
-  паспортов; `TurnValidator` — каждый пункт [architecture.md](architecture.md) §7.7 отдельным тестом;
+  паспортов, в том числе маскированный текст разбора (D93, [backend/orchestration.md](backend/orchestration.md) §2); `TurnValidator` — каждый пункт [architecture.md](architecture.md) §7.7 отдельным тестом;
   `DocxRenderer` — повторяющиеся блоки, условные абзацы, отсутствие `{{` в результате. Здесь — как требование
   к спецификации, код и тесты — в репозитории бэкенда.
 - Приложение: widget-тесты на каждое состояние StepCard, DocumentCard, QuestionCard (по типам),
