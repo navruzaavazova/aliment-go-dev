@@ -3,7 +3,7 @@ import 'dart:io';
 
 /// Каталог `contract/` относительно пакета: `dart test` запускается
 /// из `modules/alimony_core`. Контракт переедет в репозиторий спеки
-/// (⏳ Q96) — поменяется только эта строка.
+/// (`docs/backend/spec-repo.md`, Q96) — поменяется только эта строка.
 const String contractRoot = '../../contract';
 
 /// Разобранный JSON-файл из `contract/` по пути внутри него.

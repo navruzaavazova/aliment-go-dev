@@ -12,7 +12,7 @@
   совпадение с `contract/calendar/` день за днём; эталонные векторы сроков `contract/vectors/deadlines.json` —
   общие с бэкендом (D87, D88); `DeadlineResolver` и другие расчёты для экранов.
 - Бэкенд (D87): `Pseudonymizer` — на фикстурах каждого кейса выход не содержит ФИО, адресов, номеров ИП,
-  паспортов; `TurnValidator` — каждый пункт [architecture.md](architecture.md) §7.7 отдельным тестом;
+  паспортов, в том числе маскированный текст разбора (D93, [backend/orchestration.md](backend/orchestration.md) §2); `TurnValidator` — каждый пункт [architecture.md](architecture.md) §7.7 отдельным тестом;
   `DocxRenderer` — повторяющиеся блоки, условные абзацы, отсутствие `{{` в результате. Здесь — как требование
   к спецификации, код и тесты — в репозитории бэкенда.
 - Приложение: widget-тесты на каждое состояние StepCard, DocumentCard, QuestionCard (по типам),
@@ -58,43 +58,5 @@ fvm flutter test test/<группа>     # одна группа
 
 ## Golden-кейсы модели ✅
 
-Гоняет харнесс бэкенда (D24, D87); его спецификация — `docs/backend/` (AG-0055, часть 3), туда же переедут
-формат кейса и метрики ниже. Кейсы клиента → тесты. Один файл на кейс:
-
-```yaml
-id: case_01_bailiff_inactive
-facts: { … facts из кейса 1 … }
-situation: "Я получаю алименты на дочь по решению суда…"
-expected:
-  algorithm: base
-  documents_required:
-    - req_ip_status_info
-    - pet_debt_calc
-    - pet_property_financial_check
-    - pet_arrest_accounts_property
-    - pet_travel_ban
-  documents_conditional:
-    - pet_income_withholding
-    - req_check_known_addresses
-    - req_administrative_5_35_1
-    - complaint_osp_head
-  must_not_contain:
-    - claim_change_to_fixed          # долг растёт
-  questions_may_include: [q5_1, q7_2, q8_1, q8_2]
-  questions_must_not_include: [q3_2, q3_6]   # уже в facts
-  stop: false
-```
-
-Критерии прохождения: `documents_required` ⊆ выдано; выдано ⊆ `required ∪ conditional` (допуск ±1 условный — критерий 1, [product-spec.md](product-spec.md) §6); `must_not_contain` ∩ выдано = ∅; `questions_must_not_include` ∩ заданные = ∅.
-
-Харнесс (Python, репозиторий бэкенда — D25, D87) прогоняет все кейсы на текущей версии правил, N повторов, печатает диф. Запускается на каждую правку `rules/` и `catalog/`.
-
-## Метрики живой модели ✅
-
-| Метрика | Как | Порог |
-|---|---|---|
-| Стабильность | одно дело × 10 прогонов → набор `template_id` | одинаковый набор ≥ 8 из 10 |
-| Раунды | среднее число `need_info` на дело | ≤ 2 |
-| Латентность | p50 / p95 хода | фиксируем, порога нет |
-| Стоимость | токены × тариф, на ход и на дело | фиксируем |
-| Валидация | доля ответов, отброшенных валидатором | ≤ 10 % |
+Гоняет харнесс бэкенда (D24, D87) против живой модели; в этом репозитории они не запускаются. Формат кейса,
+источники кейсов, критерии прохождения, метрики и пороги, запуск и бюджет — [backend/harness.md](backend/harness.md).
