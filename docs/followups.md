@@ -967,7 +967,8 @@ D87 (Q16 закрыт).
 - **Задачи стыковки B9** (D91) — контракт, `openapi.yaml`, `Remote` и мок вместе с сервером: `422
   idempotency_key_reused` у `createTurn`, `409 turn_not_awaiting_answers`, `429` у `login`, `null` в `facts`
   и строгая схема `facts` (контракт 0.3), срок и документ-выход полями каталога, `404 submission_not_found`,
-  `ContractVersion` без `required`. Список и привязка к эпикам — [backend/roadmap.md](backend/roadmap.md), B9.
+  `ContractVersion` без `required`, `429` у `createTurn` (D94 п. 5). Список и привязка к эпикам —
+  [backend/roadmap.md](backend/roadmap.md), B9.
 - **Описания `contract/` вместе с 0.3:** описание контракта меняется только с версией, поэтому пометки закрытых
   вопросов снимаются в той же задаче стыковки — «⏳ Q69» у `Plan.blocks` (`contract/plan.schema.json`, перенос блоков —
   D90 п. 22), «хранение и логи ⏳ Q59» у `AnswerValue` (`contract/facts.schema.json`, D90).

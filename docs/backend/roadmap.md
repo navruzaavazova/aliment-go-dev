@@ -204,7 +204,7 @@
   - ответы живого Mockoon против `contract/` и `openapi.yaml`: Mockoon поднимается в CI, демо-сценарии
     прогоняются запросами (подход — ревью части 1, «Вне scope»);
   - `question_bank/` и каталог против схем.
-- **Задачи стыковки по решениям, которые меняют форму** (D91) — до эпика бэкенда, которого касаются, или вместе
+- **Задачи стыковки по решениям, которые меняют форму** (D91, D94 п. 5) — до эпика бэкенда, которого касаются, или вместе
   с ним. В каждой — новая `contract_version`, `openapi.yaml`, `Remote` приложения и мок:
   1. `422 idempotency_key_reused` у `createTurn` — к B5 (D91 п. 1). У `createCase` нового кода нет;
   2. `409 turn_not_awaiting_answers` у `createTurn` — к B5 (D91 п. 2);
@@ -213,7 +213,8 @@
      `additionalProperties: false` (D91 п. 7); описания `contract/` без пометок закрытых вопросов (followups §36);
   5. срок ответа и документ-выход — поля `CatalogItem`, значения с клиентом (Q53), — к B1 и B4 (D91 п. 5);
   6. `404 submission_not_found` у `updateSubmission` и `deleteSubmission` — к B4 (D91 п. 6);
-  7. `ContractVersion` — `required: false` в `openapi.yaml` — к B1 (D91 п. 8).
+  7. `ContractVersion` — `required: false` в `openapi.yaml` — к B1 (D91 п. 8);
+  8. `429 rate_limited` с `retry_after_sec` у `createTurn` — лимит ходов и расхода на аккаунт — к B10 (D94 п. 5).
 - **Задачи приложения без смены формы** ([followups.md](../followups.md) §36):
   - на `404 document_not_found` S9 собирает документ заново с реквизитами из памяти — к B7 (D90 п. 25);
   - таблица трека подач — из `.workflow` в `docs/` — до B4;
@@ -231,12 +232,12 @@
 
 Замена заглушки из B5; фронт замены не замечает (D17).
 - **Спецификация:** [orchestration.md](orchestration.md), [harness.md](harness.md); architecture §4, §7.3, §7.7,
-  §7.8; D90 (п. 14, 16, 21), D93; ⏳ Q1, Q2, Q8, Q114–Q120.
+  §7.8; D90 (п. 14, 16, 21), D93, D94; ⏳ Q1, Q2, Q8, Q114, Q120.
 - **Пререквизиты** — до кода оркестрации ([followups.md](../followups.md) §37):
   - базовые правила клиента — раздел 4 ответа на бриф — в `rules/vN` (формат наш, содержание клиента): без них
     `[ПРАВИЛА]` промпта не из чего собрать;
   - ответ на бриф — в `docs/client/` (кладёт владелец), кейсы 1–4 из него — golden-кейсы `golden/` спеки;
-  - решения по Q115–Q119; лимит ходов с `429` (Q119) — задача стыковки B9 к B10.
+  - лимит ходов с `429` у `createTurn` (D94 п. 5) — задача стыковки B9 к B10.
 - **Что внутри:**
   - первой задачей — проверка производной схемы `response_format` на Yandex ([orchestration.md](orchestration.md) §4);
   - `Pseudonymizer` с маскированием текста (D93), `PromptBuilder`, адаптер YandexGPT, `TurnValidator`;

@@ -66,7 +66,7 @@ AG-0055. Здесь — что осталось подтвердить по ка
 | 18 | `updateSubmission` | `PUT /cases/{case_id}/submissions/{submission_id}` | proposed | D91 п. 5, 6 | [submissions](domain/submissions.md) | B4 | — |
 | 19 | `deleteSubmission` | `DELETE /cases/{case_id}/submissions/{submission_id}` | proposed | D91 п. 6 | [submissions](domain/submissions.md) | B4 | — |
 | 20 | `listTurnDigests` | `GET /turns` | proposed | D90 | [turns](domain/turns.md) §10, [history](domain/history.md) | B8 | — |
-| 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | ⏳ Q33, Q119; D90 п. 12–16, D91 п. 1–2, D93 | [turns](domain/turns.md) | B5 | — |
+| 21 | `createTurn` | `POST /cases/{case_id}/turns` | proposed | ⏳ Q33; D90 п. 12–16, D91 п. 1–2, D93, D94 п. 5 | [turns](domain/turns.md) | B5 | — |
 | 22 | `getTurn` | `GET /cases/{case_id}/turns/{turn_id}` | proposed | ⏳ Q33; D90 п. 14 | [turns](domain/turns.md) | B5 | — |
 | 23 | `cancelTurn` | `POST /cases/{case_id}/turns/{turn_id}/cancel` | proposed | D90 | [turns](domain/turns.md) | B5 | — |
 | 24 | `getPlan` | `GET /cases/{case_id}/plan` | proposed | D90 п. 18–22 | [plan](domain/plan.md) | B6 | — |

@@ -189,7 +189,7 @@ fvm dart run melos run test        # весь workspace: чистый Dart (с t
 - [contract/](contract/README.md) — схемы данных дела и хода, производственный календарь, эталонные векторы сроков (D88)
 - [docs/backend/](docs/backend/README.md) — спецификация сервера: поведение по ресурсам, оркестрация хода и харнесс, модель данных, NFR, подтверждение API, роадмап, репозиторий спеки (D87)
 - [docs/api/openapi.yaml](docs/api/openapi.yaml) — HTTP API основного проекта: каждый эндпоинт обсуждается в задаче своей фичи с аналитиком (`draft` → `proposed` → `confirmed`, сейчас все — `proposed`); `Remote` и моки — только по `proposed` и `confirmed`
-- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D93) с обоснованиями; не пересматривать молча
+- [docs/decisions.md](docs/decisions.md) — реестр решений (D1–D94) с обоснованиями; не пересматривать молча
 - [docs/open-questions.md](docs/open-questions.md) — открытые вопросы (Q1–Q120) и риски
 - [docs/followups.md](docs/followups.md) — отложенные задачи
 - [docs/client/](docs/client/) — материалы клиента как есть, только чтение
