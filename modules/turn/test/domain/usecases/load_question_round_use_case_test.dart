@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
@@ -20,6 +19,7 @@ import 'package:turn/domain/usecases/load_question_round_use_case.dart';
 import '../../support/block_fixture.dart';
 import '../../support/memory_storage.dart';
 import '../../support/questions_fixture.dart';
+import '../../support/spec_files.dart';
 
 class _MockTurnRepository extends Mock implements TurnRepository {}
 
@@ -347,7 +347,7 @@ void main() {
 
     group('банк v5: этап торгов по цепочке опросника (D89)', () {
       final v5 = QuestionBankResponse.fromJson(
-        jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+        jsonDecode(specFile('question_bank/v5.json').readAsStringSync())
             as Map<String, dynamic>,
       ).toEntity();
 
@@ -827,7 +827,7 @@ void main() {
 
       group('банк v5, который отдаёт Mockoon', () {
         final v5 = QuestionBankResponse.fromJson(
-          jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+          jsonDecode(specFile('question_bank/v5.json').readAsStringSync())
               as Map<String, dynamic>,
         ).toEntity();
         const entry = BlockQuestionsTarget(

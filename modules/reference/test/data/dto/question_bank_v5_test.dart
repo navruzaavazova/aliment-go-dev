@@ -1,16 +1,17 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reference/data/dto/question_bank_response.dart';
 import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/domain/entities/question.dart';
 
+import '../../support/spec_files.dart';
+
 /// Банк `question_bank/v5.json` (AG-0054, D89) — его отдаёт Mockoon: v4,
 /// вопросы «по кнопке шага» (`on_demand`) и тексты клиента 27.11.
 void main() {
   final json = jsonDecode(
-    File('../../question_bank/v5.json').readAsStringSync(),
+    specFile('question_bank/v5.json').readAsStringSync(),
   ) as Map<String, dynamic>;
   final bank = QuestionBankResponse.fromJson(json).toEntity();
 

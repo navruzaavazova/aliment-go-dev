@@ -9,10 +9,12 @@ services:
     dockerContext: .
     healthCheckPath: /api/v1/catalog
     autoDeploy: true
+    # Банк вопросов — в сабмодуле спеки (D95): сдвиг указателя в диффе — путь spec без /**.
     buildFilter:
       paths:
         - mockoon/**
-        - question_bank/**
+        - spec
+        - .gitmodules
         - .dockerignore
     envVars:
       - key: PORT

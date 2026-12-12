@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:case_data/case_data.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,11 +8,13 @@ import 'package:reference/data/dto/question_bank_response.dart';
 import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/reference.dart';
 
+import '../support/spec_files.dart';
+
 /// «Вы отметили» на шаге-отметке (AG-0054, SPEC §1) на банке
 /// `question_bank/v5.json`, который отдаёт Mockoon.
 void main() {
   final bank = QuestionBankResponse.fromJson(
-    jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+    jsonDecode(specFile('question_bank/v5.json').readAsStringSync())
         as Map<String, dynamic>,
   ).toEntity();
 
