@@ -613,7 +613,7 @@ Alice, прокси, сброс сессии) доступны только за
 Нужны FVM, Xcode или Android SDK. Подробная инструкция — [docs/install.md](docs/install.md).
 
 ```bash
-git clone --recurse-submodules <url>          # клон вместе со спекой spec/
+git clone --recurse-submodules <url> aliment-go-private  # клон вместе со спекой spec/
 git submodule update --init                   # если клон был без --recurse-submodules
 fvm install                                   # Flutter из .fvmrc
 fvm dart run melos bootstrap                  # зависимости workspace

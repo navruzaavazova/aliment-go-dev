@@ -142,7 +142,7 @@ alimentgo/
 Сборка — по флейвору `FLAVOR=dev|prod` (как в olamiz; D17, Q18 ✅), флейвор читается один раз в composition root (`lib/app_bootstrap.dart`). Адрес сервера — пресет флейвора (`lib/config/server_presets.dart`: `dev` — Mockoon на Render, D57) или выбор в дебаг-меню; локальный Mockoon — `docs/install.md`. Режима с прямым вызовом модели нет: модель приложение не вызывает (D4).
 
 ```bash
-git clone --recurse-submodules <url>         # клон со спекой spec/; в готовом клоне — git submodule update --init
+git clone --recurse-submodules <url> aliment-go-private  # клон со спекой spec/; в готовом клоне — git submodule update --init
 fvm flutter run --dart-define=FLAVOR=dev     # разработка: Mockoon, дебаг-меню
 fvm flutter run --dart-define=FLAVOR=prod    # прод: бэкенд (адрес — заглушка, пока бэкенда нет)
 
