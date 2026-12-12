@@ -126,7 +126,7 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 
 ## 6. API: от наброска к контракту
 
-**Что.** В [api/openapi.yaml](api/openapi.yaml) — набросок AG-0001: все эндпоинты в `x-status: draft`.
+**Что.** В [api/openapi.yaml](../spec/docs/api/openapi.yaml) — набросок AG-0001: все эндпоинты в `x-status: draft`.
 Каждый обсуждается с аналитиком в задаче своей фичи и переходит в `proposed` — только тогда
 по нему пишутся `Remote`, DTO и моки. Когда начнётся бэкенд — подтверждение (`confirmed`).
 Эндпоинты входа — `proposed` с AG-0006 (D41), `POST /cases` и `PATCH /cases/{case_id}/facts` —
@@ -137,7 +137,7 @@ golden-снимки ([code_rules/golden_tests.md](code_rules/golden_tests.md)).
 
 **Сделано в AG-0055, часть 2 — §6 закрыт:** `draft` в `openapi.yaml` не осталось — все 32 операции и 11 пометок
 схем в `proposed`, шапка файла это говорит (AG-0055, часть 1). Дальше — подтверждение бэкендом:
-[backend/confirmation.md](backend/confirmation.md), эпики — [backend/roadmap.md](backend/roadmap.md); язык бэкенда —
+[backend/confirmation.md](../spec/docs/backend/confirmation.md), эпики — [backend/roadmap.md](../spec/docs/backend/roadmap.md); язык бэкенда —
 D87 (Q16 закрыт).
 
 ---
@@ -553,7 +553,7 @@ D87 (Q16 закрыт).
 - **Тост «статус подачи изменился» при возврате < 24 ч** (Д-89): сравнить треки подач до ухода
   в фон и после; инфраструктуры событий нет.
 - **S3.D — документы дела** (Д-87): «Дозаполнить» и «Все документы» сейчас ведут на S8.
-- ~~**История S10 и журнал событий**~~ («ИСТОРИЯ», «Вся история» на S3) — ✅ AG-0033 (D72), журнал на бэкенде — Q69 ✅ D90 ([backend/domain/history.md](backend/domain/history.md)).
+- ~~**История S10 и журнал событий**~~ («ИСТОРИЯ», «Вся история» на S3) — ✅ AG-0033 (D72), журнал на бэкенде — Q69 ✅ D90 ([backend/domain/history.md](../spec/docs/backend/domain/history.md)).
 - **«Что изменилось»** на S3 с устаревшим планом (Д-91): нужен дифф фактов на бэкенде.
 - **Правка фактов с S3** («Изменить» в раскрытой секции, экран правки факта, Д-92).
 - **«Заполнить» на шаг секции и для дела с другого устройства**: сейчас «Заполнить» — только у
@@ -968,7 +968,7 @@ D87 (Q16 закрыт).
   idempotency_key_reused` у `createTurn`, `409 turn_not_awaiting_answers`, `429` у `login`, `null` в `facts`
   и строгая схема `facts` (контракт 0.3), срок и документ-выход полями каталога, `404 submission_not_found`,
   `ContractVersion` без `required`, `429` у `createTurn` (D94 п. 5). Список и привязка к эпикам —
-  [backend/roadmap.md](backend/roadmap.md), B9.
+  [backend/roadmap.md](../spec/docs/backend/roadmap.md), B9.
 - **Описания `contract/` вместе с 0.3:** описание контракта меняется только с версией, поэтому пометки закрытых
   вопросов снимаются в той же задаче стыковки — «⏳ Q69» у `Plan.blocks` (`contract/plan.schema.json`, перенос блоков —
   D90 п. 22), «хранение и логи ⏳ Q59» у `AnswerValue` (`contract/facts.schema.json`, D90), все «⏳ Q22»
@@ -992,9 +992,9 @@ D87 (Q16 закрыт).
 - **Остаток Q56:** анкета дела, у которого ответы S7 новее локального черновика, шлёт `null` по уже отвеченным полям.
   Для бэкенда вопрос закрыт (D90), чинит приложение — например, анкета нового дела читает факты, как анкета
   готового (D84).
-- **Мок:** `createTurn` «busy» и `cancelTurn` `mock-race` — `409`, роут `/meta` ([backend/mocks.md](backend/mocks.md) §6).
+- **Мок:** `createTurn` «busy» и `cancelTurn` `mock-race` — `409`, роут `/meta` ([backend/mocks.md](../spec/docs/backend/mocks.md) §6).
 
-**Откуда.** D90, D91, [backend/domain/*](backend/README.md).
+**Откуда.** D90, D91, [backend/domain/*](../spec/docs/backend/README.md).
 
 ## 37. Пререквизиты оркестрации и харнесса (AG-0055, часть 3)
 
@@ -1008,17 +1008,17 @@ D87 (Q16 закрыт).
   «правила для ИИ к блоку жалоб» и «правила для ИИ к блоку ходатайств». Переносить слоями со старшинством
   «замечания и ответы клиента → docx → бриф», как спецблоки (`rules/README.md`): в docx ещё «10 + 3 + 3 = 16 рабочих
   дней», действует 13 (D86). Формат наш, содержание клиента (запрет 5); противоречия — ⏳ клиенту.
-- **Golden-кейсы 1–4** из раздела 1 ответа на бриф — YAML по [backend/harness.md](backend/harness.md) §4 в `golden/`
+- **Golden-кейсы 1–4** из раздела 1 ответа на бриф — YAML по [backend/harness.md](../spec/docs/backend/harness.md) §4 в `golden/`
   спеки; развилки кейса 4 — отдельные кейсы; кейсы спецблоков — после ⏳ Q120.
 - **Проверка `x-pii` в `contract_test`:** у каждого листа `contract/facts.schema.json` есть пометка `x-pii` — своя
   или ближайшего предка, в том числе рядом с `$ref` (D7: «без пометки не мержится»). Десятки листов наследуют её от объекта, поэтому
   проверка «у каждого листа своя» дала бы ложные ошибки. Сейчас правило держится на ревью; `Pseudonymizer` считает
-  поле без пометки и у себя, и у предков `x-pii: true` ([backend/orchestration.md](backend/orchestration.md) §2.1).
+  поле без пометки и у себя, и у предков `x-pii: true` ([backend/orchestration.md](../spec/docs/backend/orchestration.md) §2.1).
   Код — `tool/contract_test`, к B9.
 - **Подсказка на S5 о ПДн** — после ответа на ⏳ Q114 (текст — клиента и дизайнера), задача приложения.
 
-**Откуда.** AG-0055, часть 3: D93, [backend/orchestration.md](backend/orchestration.md),
-[backend/harness.md](backend/harness.md), роадмап B10.
+**Откуда.** AG-0055, часть 3: D93, [backend/orchestration.md](../spec/docs/backend/orchestration.md),
+[backend/harness.md](../spec/docs/backend/harness.md), роадмап B10.
 
 ---
 

@@ -1,16 +1,17 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reference/data/dto/question_bank_response.dart';
 import 'package:reference/data/mapper/question_bank_mapper.dart';
 import 'package:reference/domain/entities/question.dart';
 
+import '../../support/spec_files.dart';
+
 /// Банк `question_bank/v3.json` (AG-0043, D75) — история, Mockoon отдаёт v4:
 /// блоки, `show_if`, виды раскрытия (AG-0037) и вопросы `on_reply`.
 void main() {
   final json = jsonDecode(
-    File('../../question_bank/v3.json').readAsStringSync(),
+    specFile('question_bank/v3.json').readAsStringSync(),
   ) as Map<String, dynamic>;
 
   test('v3 читается текущим DTO', () {

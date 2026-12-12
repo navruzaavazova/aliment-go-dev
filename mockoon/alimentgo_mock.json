@@ -5946,7 +5946,7 @@
           "label": "Банк вопросов — question_bank/v5.json (AG-0054)",
           "headers": [],
           "bodyType": "FILE",
-          "filePath": "../question_bank/v5.json",
+          "filePath": "../spec/question_bank/v5.json",
           "databucketID": "",
           "sendFileAsBody": false,
           "rules": [],

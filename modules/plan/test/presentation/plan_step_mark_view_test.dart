@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:alimony_core/alimony_core.dart';
 import 'package:case_data/case_data.dart';
@@ -12,6 +11,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 import '../support/plan_fixture.dart';
 import '../support/plan_harness.dart';
+import '../support/spec_files.dart';
 
 /// S8 по 01b AG-0054: шаг-отметка (SPEC §1), «Срок по закону — до …»
 /// (§3) и подписи сроков с новыми якорями (§6) — на банке v5.
@@ -19,7 +19,7 @@ void main() {
   late PlanHarness harness;
 
   final bank = QuestionBankResponse.fromJson(
-    jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+    jsonDecode(specFile('question_bank/v5.json').readAsStringSync())
         as Map<String, dynamic>,
   ).toEntity();
   final today = DateTime(2026, 12, 2);

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:case_data/case_data.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -16,6 +15,7 @@ import 'package:turn/presentation/questions/questions_screen.dart';
 
 import '../../support/block_fixture.dart';
 import '../../support/questions_harness.dart';
+import '../../support/spec_files.dart';
 
 /// S7 в режиме блока (AG-0037, D74, макет AG-0035 П2).
 /// «По месяц» раньше «С месяца» — ошибка Д-144.
@@ -197,7 +197,7 @@ void main() {
     ) async {
       // Банк v5, который отдаёт Mockoon; «сегодня» в обвязке — 14.10.2026.
       final bank = QuestionBankResponse.fromJson(
-        jsonDecode(File('../../question_bank/v5.json').readAsStringSync())
+        jsonDecode(specFile('question_bank/v5.json').readAsStringSync())
             as Map<String, dynamic>,
       ).toEntity();
       final arrest = bank.questionsOf('arrest_sale');

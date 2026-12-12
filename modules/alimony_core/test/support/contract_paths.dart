@@ -1,10 +1,27 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Каталог `contract/` относительно пакета: `dart test` запускается
-/// из `modules/alimony_core`. Контракт переедет в репозиторий спеки
-/// (`docs/backend/spec-repo.md`, Q96) — поменяется только эта строка.
-const String contractRoot = '../../contract';
+/// Корень сабмодуля спеки `spec/` относительно пакета: `dart test`
+/// запускается из `modules/alimony_core`. Договор лежит в спеке (D95,
+/// `spec/docs/backend/spec-repo.md`).
+const String _specRoot = '../../spec';
+
+/// Корень спеки. Сабмодуль не инициализирован (каталога нет или он пуст) —
+/// тест падает с подсказкой, а не пропускается: молчаливый пропуск дал бы
+/// ложный зелёный (D95).
+String get specRoot {
+  final dir = Directory(_specRoot);
+  if (!dir.existsSync() || dir.listSync().isEmpty) {
+    throw StateError(
+      'сабмодуль `spec/` не инициализирован: `git submodule update --init`',
+    );
+  }
+
+  return _specRoot;
+}
+
+/// Каталог `contract/` в спеке.
+String get contractRoot => '$specRoot/contract';
 
 /// Разобранный JSON-файл из `contract/` по пути внутри него.
 Object? readContractJson(String path) =>
