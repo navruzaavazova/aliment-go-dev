@@ -35,6 +35,12 @@ data / domain / presentation, BLoC). Контекст проекта — `roles/
 - План не противоречит `docs/decisions.md`; если задача меняет конвенции —
   в плане есть шаг «обновить docs / CLAUDE.md»; если меняет контракт — шаг «новая
   `contract_version` + `contract_test` + запись в `docs/decisions.md`» отдельным коммитом.
+- Задача переводит эндпоинт в `proposed` — в плане есть шаг «спецификация сервера догоняет API»
+  (`docs/backend/confirmation.md` §2): строка в `confirmation.md` §3, раздел
+  в `docs/backend/domain/<ресурс>.md`, эпик в `docs/backend/roadmap.md`.
+- Шаги, которые правят договор (`contract/`, `docs/api/`, `docs/backend/`) или материалы клиента, идут
+  в порядке из раздела «Спека» `_project.md`. Если есть `spec/`, это отдельный шаг «коммит и PR в спеку»
+  и следом шаг «сдвиг указателя здесь».
 - Явно очертить, что НЕ входит в scope; объём — блоки `docs/product-spec.md` §5.2 и сама задача.
 - Определить критерии готовности и план проверки: тесты по `docs/testing.md`
   (unit + golden-снимки, обязательные тесты ядра), `melos run analyze` и `melos run test`
