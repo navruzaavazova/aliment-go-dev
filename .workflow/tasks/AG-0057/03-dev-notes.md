@@ -214,3 +214,21 @@
 - `git submodule status` → ` 72916f2… spec (contract-v0.2-5-g72916f2)`, без `-` и `+`.
 - `fvm dart test` в `tool/contract_test` на `72916f2` → +42, зелёный. Остальные тесты не гонял: правки только в доках.
 - Рабочие копии приложения и спеки чистые.
+
+## Исправления по ревью (итерация 2)
+
+Режим исправлений без диалога по команде владельца. Исправлен nit повторного ревью (итерация 1).
+
+- **Папка клона в README и `CLAUDE.md`** (здесь). `README.md:616` («Запуск») и `CLAUDE.md:145` («Запуск») —
+  `git clone --recurse-submodules <url> aliment-go-private`, как в `docs/install.md:64`; комментарии в строках
+  прежние, причина выбора папки — только в `install.md`. Другие команды клона вне `.workflow/tasks/` и `spec/`
+  (`git grep -n clone`) — только `docs/install.md:64`, уже с папкой. `CLAUDE.md:15` («Клон — `git clone
+  --recurse-submodules`») — упоминание флага в тексте со ссылкой на `docs/install.md`, не команда, не трогал.
+
+**Коммиты.** Здесь: `1042024` `[AG-0057] docs: клон в aliment-go-private в README и CLAUDE.md`. Не запушен.
+Спека не менялась.
+
+**Проверка.**
+- `python3 -I .workflow/tasks/AG-0057/docs/spec_links.py check --side app` → `spec=87, ok=209`, проблем 0, exit 0.
+- `git submodule status` → ` 72916f2… spec (contract-v0.2-5-g72916f2)`, без `-` и `+`.
+- Тесты не гонял: правка — две строки в блоках кода markdown.
