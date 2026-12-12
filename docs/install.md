@@ -60,7 +60,8 @@ fvm flutter doctor
 пути внутри спеки, на диске — `spec/…`.
 
 ```
-git clone --recurse-submodules https://github.com/navruzaavazova/aliment-go-dev.git
+# папка — aliment-go-private: по ../aliment-go-private/ приложение находят соседи (счётчик AG бэкенда, раскладка спеки)
+git clone --recurse-submodules https://github.com/navruzaavazova/aliment-go-dev.git aliment-go-private
 # клон уже есть, а spec/ пустой:
 git submodule update --init
 ```
