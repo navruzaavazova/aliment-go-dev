@@ -12,7 +12,7 @@
   совпадение с `contract/calendar/` день за днём; эталонные векторы сроков `contract/vectors/deadlines.json` —
   общие с бэкендом (D87, D88); `DeadlineResolver` и другие расчёты для экранов.
 - Бэкенд (D87): `Pseudonymizer` — на фикстурах каждого кейса выход не содержит ФИО, адресов, номеров ИП,
-  паспортов, в том числе маскированный текст разбора (D93, [backend/orchestration.md](backend/orchestration.md) §2); `TurnValidator` — каждый пункт [architecture.md](architecture.md) §7.7 отдельным тестом;
+  паспортов, в том числе маскированный текст разбора (D93, [backend/orchestration.md](../spec/docs/backend/orchestration.md) §2); `TurnValidator` — каждый пункт [architecture.md](architecture.md) §7.7 отдельным тестом;
   `DocxRenderer` — повторяющиеся блоки, условные абзацы, отсутствие `{{` в результате. Здесь — как требование
   к спецификации, код и тесты — в репозитории бэкенда.
 - Приложение: widget-тесты на каждое состояние StepCard, DocumentCard, QuestionCard (по типам),
@@ -59,4 +59,4 @@ fvm flutter test test/<группа>     # одна группа
 ## Golden-кейсы модели ✅
 
 Гоняет харнесс бэкенда (D24, D87) против живой модели; в этом репозитории они не запускаются. Формат кейса,
-источники кейсов, критерии прохождения, метрики и пороги, запуск и бюджет — [backend/harness.md](backend/harness.md).
+источники кейсов, критерии прохождения, метрики и пороги, запуск и бюджет — [backend/harness.md](../spec/docs/backend/harness.md).
