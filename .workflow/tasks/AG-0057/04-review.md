@@ -22,23 +22,23 @@
 - нет
 
 ### Незначительные
-- [ ] `spec: docs/backend/spec-repo.md:121` и `spec: README.md:44-46`: в проверках приложения на новом коммите спеки
+- [x] `spec: docs/backend/spec-repo.md:121` и `spec: README.md:44-46`: в проверках приложения на новом коммите спеки
   нет тестов на банк вопросов. Перечислены только `contract_test`, векторы и календарь. При этом `_project.md:98`,
   `docs/testing.md` («Тесты на спеке») и D95 п. 5 их включают.
   **Сценарий:** задача правит формат `question_bank/v5.json` в спеке. Проверяющий по §6 гоняет только договор.
   Тесты v5 в `reference`, golden `plan_step_mark` и `questions_block_*` падают уже на полном `melos run test`.
   **Исправление:** дописать «тесты на банк вопросов в `reference`, `case_data`, `plan`, `turn`» в §6 п. 2 и в п. 2 README
   спеки. Это коммит в спеке и следом сдвиг указателя.
-- [ ] `docs/install.md:63`: `git clone --recurse-submodules https://github.com/navruzaavazova/aliment-go-dev.git`
+- [x] `docs/install.md:63`: `git clone --recurse-submodules https://github.com/navruzaavazova/aliment-go-dev.git`
   без папки назначения клонирует в `aliment-go-dev/`. Соседей же ищут по `../aliment-go-private/`: счётчик AG
   и `.workflow` бэкенда (`.workflow/README.md:109`), раскладка папок в `spec-repo.md`.
   **Сценарий:** новый участник клонирует по инструкции, и `/task:new` в бэкенде не находит соседнюю папку.
   **Исправление:** `git clone --recurse-submodules https://github.com/navruzaavazova/aliment-go-dev.git aliment-go-private`.
-- [ ] nit — `docs/git.md:29-30`: «Force-push в `staging` спеки и перенос тегов запрещены» сформулировано без
+- [x] nit — `docs/git.md:29-30`: «Force-push в `staging` спеки и перенос тегов запрещены» сформулировано без
   исключения. План («Риски», «Повторный импорт и откат спеки») до шага 13 разрешает повторный импорт с force-push
   по явному «да» владельца. Это пункт сверх плана, и дальше он верен. Предложение — уточнить «после мержа PR
   AG-0057» или оставить как есть, сознательно отказавшись от этого запасного варианта.
-- [ ] nit — `spec: docs/backend/spec-repo.md:144-147`: §7 п. 3 отмечен ✅, хотя в его проверках сборка образа
+- [x] nit — `spec: docs/backend/spec-repo.md:144-147`: §7 п. 3 отмечен ✅, хотя в его проверках сборка образа
   и деплой на Render ещё не сделаны. Хвост «— до мержа» это смягчает. Если тестирование пройдёт до мержа спеки,
   править не нужно.
 
