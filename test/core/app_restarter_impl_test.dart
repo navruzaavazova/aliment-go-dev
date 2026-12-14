@@ -37,6 +37,13 @@ void main() {
       expect(restartCalls, 1);
     });
 
+    test('сервер тот же — сессия остаётся, рестарт есть (AG-0059)', () async {
+      await buildRestarter().restart(keepSession: true);
+
+      verifyNever(tokensService.clear);
+      expect(restartCalls, 1);
+    });
+
     test('сбой очистки токенов не отменяет рестарт', () async {
       final error = Exception('keychain locked');
       when(tokensService.clear).thenThrow(error);

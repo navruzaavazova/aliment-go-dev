@@ -7,7 +7,8 @@ enum DebugStorageKey implements StorageKey {
   customBaseUrl('debug_custom_base_url'),
   isProxyEnabled('debug_proxy_enabled'),
   proxyAddress('debug_proxy_address'),
-  useMocks('debug_use_mocks');
+  useMocks('debug_use_mocks'),
+  showDemoCases('debug_show_demo_cases');
 
   const DebugStorageKey(this.key);
 

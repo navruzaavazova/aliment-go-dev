@@ -1,5 +1,6 @@
 /// Дебаг-инструменты dev-сборок: лента логов (Talker), HTTP-инспектор (Alice),
-/// смена сервера (dev / prod / custom), встроенные моки фич и прокси.
+/// смена сервера (dev / prod / custom), встроенные моки фич, демо-дела спецблоков
+/// на Mockoon (AG-0059) и прокси.
 ///
 /// Всё за гейтом `DebugAvailability`: в prod-сборке `HttpInspector` —
 /// заглушка, кнопки нет, сохранённые окружение и прокси игнорируются.
@@ -11,6 +12,7 @@ library;
 export 'package:talker/talker.dart';
 
 export 'data/logging/app_talker.dart';
+export 'data/network/demo_cases_interceptor.dart';
 export 'data/network/proxy_http_overrides.dart';
 export 'di/debug_di_module.dart';
 export 'domain/debug_availability.dart';

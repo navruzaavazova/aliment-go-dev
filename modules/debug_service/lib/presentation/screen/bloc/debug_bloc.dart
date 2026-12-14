@@ -55,6 +55,7 @@ class DebugBloc extends BaseBloc<DebugEvent, DebugState> {
         ProxyToggledEvent() => _onProxyToggled(event, emit),
         ProxyAddressChangedEvent() => _onProxyAddressChanged(event, emit),
         MocksToggledEvent() => _onMocksToggled(event, emit),
+        DemoCasesToggledEvent() => _onDemoCasesToggled(event, emit),
         CharlesCertPressedEvent() => _onCharlesCertPressed(),
         ApplyPressedEvent() => _onApplyPressed(emit),
       };
@@ -102,12 +103,24 @@ class DebugBloc extends BaseBloc<DebugEvent, DebugState> {
     state.copyWith(draft: state.draft.copyWith(useMocks: event.isEnabled)),
   );
 
+  Future<void> _onDemoCasesToggled(
+    DemoCasesToggledEvent event,
+    Emitter<DebugState> emit,
+  ) async => emit(
+    state.copyWith(draft: state.draft.copyWith(showDemoCases: event.isShown)),
+  );
+
   Future<void> _onCharlesCertPressed() => _urlLauncher.open(charlesCertUrl);
 
   Future<void> _onApplyPressed(Emitter<DebugState> emit) async {
     if (!state.canApply) return;
 
     final draft = state.draft;
+    // Сервер тот же — прокси, моки, демо-дела: сессию не трогаем, заново
+    // входить незачем. Сравнивается то, с чем приложение реально работает.
+    final isSameServer =
+        draft.effectiveBaseUrl(state.presets, state.flavor) ==
+        state.currentBaseUrl;
     // Спиннер — до первого await: у обработчиков конкурентный transformer,
     // и второй тап по «Применить» успел бы пройти `canApply`, пока идёт save.
     emit(state.copyWith(saved: draft, isRestarting: true));
@@ -115,6 +128,6 @@ class DebugBloc extends BaseBloc<DebugEvent, DebugState> {
 
     // Рестарт не ждём: он выбросит дерево вместе с этим блоком,
     // эмитить после него уже некуда.
-    unawaited(_restarter.restart());
+    unawaited(_restarter.restart(keepSession: isSameServer));
   }
 }

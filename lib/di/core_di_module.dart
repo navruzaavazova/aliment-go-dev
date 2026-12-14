@@ -116,6 +116,8 @@ class CoreDiModule extends BaseDiModule {
             getIt<ContractVersionInterceptor>(),
             getIt<AuthInterceptor>(),
             getIt<AcceptLanguageInterceptor>(),
+            // Демо-дела на Mockoon (AG-0059): в prod и без дебага ничего не ставит.
+            getIt<DemoCasesInterceptor>(),
             ?getIt<HttpInspector>().dioInterceptor,
           ],
         ),

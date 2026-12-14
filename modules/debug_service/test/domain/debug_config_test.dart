@@ -132,6 +132,19 @@ void main() {
         isNot(const DebugConfig(serverKind: ServerKind.prod)),
       );
     });
+
+    test('демо-дела: по умолчанию видны, входят в равенство', () {
+      expect(const DebugConfig().showDemoCases, isTrue);
+      expect(
+        const DebugConfig().copyWith(showDemoCases: false),
+        const DebugConfig(showDemoCases: false),
+      );
+      // Иначе переключатель не активировал бы «Применить».
+      expect(
+        const DebugConfig(showDemoCases: false),
+        isNot(const DebugConfig()),
+      );
+    });
   });
 
   group('DebugConfig.effectiveBaseUrl', () {

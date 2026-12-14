@@ -53,6 +53,16 @@ final class MocksToggledEvent extends DebugEvent {
   List<Object?> get props => [isEnabled];
 }
 
+/// Демо-дела спецблоков в «Мои дела» на Mockoon: показать или скрыть (AG-0059).
+final class DemoCasesToggledEvent extends DebugEvent {
+  const DemoCasesToggledEvent({required this.isShown});
+
+  final bool isShown;
+
+  @override
+  List<Object?> get props => [isShown];
+}
+
 /// Открыть инструкцию по установке сертификата Charles.
 final class CharlesCertPressedEvent extends DebugEvent {
   const CharlesCertPressedEvent();
