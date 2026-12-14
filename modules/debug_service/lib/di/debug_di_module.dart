@@ -6,6 +6,7 @@ import 'package:core_contracts/core_contracts.dart';
 import 'package:debug_service/data/logging/talker_app_logger.dart';
 import 'package:debug_service/data/mock_data_policy_impl.dart';
 import 'package:debug_service/data/network/alice_http_inspector.dart';
+import 'package:debug_service/data/network/demo_cases_interceptor.dart';
 import 'package:debug_service/data/network/noop_http_inspector.dart';
 import 'package:debug_service/data/server_environment_resolver_impl.dart';
 import 'package:debug_service/data/storage/debug_config_storage_impl.dart';
@@ -49,6 +50,14 @@ class DebugDiModule extends BaseDiModule {
         () => isDebugAvailable
             ? AliceHttpInspector(getIt<GlobalKey<NavigatorState>>())
             : const NoopHttpInspector(),
+      )
+      // Демо-дела спецблоков на Mockoon (AG-0059): заголовок — только в dev
+      // с дебагом, как и моки; настоящий бэкенд о нём не знает.
+      ..registerLazySingleton<DemoCasesInterceptor>(
+        () => DemoCasesInterceptor(
+          storage: getIt<DebugConfigStorage>(),
+          isEnabled: isDebugAvailable && FlavorConfig.current == Flavor.dev,
+        ),
       )
       ///
       /// Domain

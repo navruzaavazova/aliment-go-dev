@@ -61,6 +61,17 @@ void main() {
       expect(storage.read().useMocks, isFalse);
     });
 
+    test('демо-дела по умолчанию видны — как на Render без заголовка', () {
+      expect(storage.read().showDemoCases, isTrue);
+    });
+
+    test('читает скрытые демо-дела', () {
+      when(() => localStorage.getBool(DebugStorageKey.showDemoCases))
+          .thenReturn(false);
+
+      expect(storage.read().showDemoCases, isFalse);
+    });
+
     test('неизвестный serverKind — как «не выбрано», без падения', () {
       when(() => localStorage.getString(DebugStorageKey.serverKind))
           .thenReturn('staging');
@@ -78,12 +89,15 @@ void main() {
           isProxyEnabled: true,
           proxyAddress: '10.0.2.2:8888',
           useMocks: false,
+          showDemoCases: false,
         ),
       );
 
       verify(() => localStorage.setString(DebugStorageKey.serverKind, 'dev'))
           .called(1);
       verify(() => localStorage.setBool(DebugStorageKey.useMocks, false))
+          .called(1);
+      verify(() => localStorage.setBool(DebugStorageKey.showDemoCases, false))
           .called(1);
       verify(
         () => localStorage.setString(

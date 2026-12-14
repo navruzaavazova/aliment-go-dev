@@ -13,6 +13,7 @@ class DebugConfig extends Equatable {
     this.isProxyEnabled = false,
     this.proxyAddress = defaultProxyAddress,
     this.useMocks = true,
+    this.showDemoCases = true,
   });
 
   /// Дефолт Charles.
@@ -33,6 +34,11 @@ class DebugConfig extends Equatable {
   /// Фичи берут данные из встроенных моков, а не с сервера. По умолчанию
   /// включено: dev-сборка работает без бэкенда, пока его нет.
   final bool useMocks;
+
+  /// 13 демо-дел спецблоков (`blk-*`) в «Мои дела» на Mockoon: приложение шлёт
+  /// `X-Demo-Cases: on|off`, мок показывает или прячет их (AG-0059). По умолчанию
+  /// включено — как на Render, где они видны и без заголовка.
+  final bool showDemoCases;
 
   bool get isValidCustomUrl => _customUrlPattern.hasMatch(customBaseUrl);
 
@@ -62,12 +68,14 @@ class DebugConfig extends Equatable {
     bool? isProxyEnabled,
     String? proxyAddress,
     bool? useMocks,
+    bool? showDemoCases,
   }) => DebugConfig(
     serverKind: serverKind ?? this.serverKind,
     customBaseUrl: customBaseUrl ?? this.customBaseUrl,
     isProxyEnabled: isProxyEnabled ?? this.isProxyEnabled,
     proxyAddress: proxyAddress ?? this.proxyAddress,
     useMocks: useMocks ?? this.useMocks,
+    showDemoCases: showDemoCases ?? this.showDemoCases,
   );
 
   @override
@@ -77,5 +85,6 @@ class DebugConfig extends Equatable {
     isProxyEnabled,
     proxyAddress,
     useMocks,
+    showDemoCases,
   ];
 }

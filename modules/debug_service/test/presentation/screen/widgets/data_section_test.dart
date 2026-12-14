@@ -65,14 +65,7 @@ void main() {
 
       expect(find.byType(DataSection), findsOneWidget);
       expect(
-        tester
-            .widget<Switch>(
-              find.descendant(
-                of: find.byType(DataSection),
-                matching: find.byType(Switch),
-              ),
-            )
-            .value,
+        tester.widget<Switch>(find.byKey(DataSection.mocksSwitchKey)).value,
         isTrue,
       );
     });
@@ -86,14 +79,38 @@ void main() {
     testWidgets('тап выключает моки в черновике', (tester) async {
       final bloc = await pumpView(tester, flavor: Flavor.dev);
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(DataSection),
-          matching: find.byType(Switch),
-        ),
-      );
+      await tester.tap(find.byKey(DataSection.mocksSwitchKey));
 
       verify(() => bloc.add(const MocksToggledEvent(isEnabled: false)))
+          .called(1);
+    });
+  });
+
+  group('Переключатель демо-дел спецблоков (AG-0059)', () {
+    testWidgets('в dev виден и по умолчанию включён', (tester) async {
+      await pumpView(tester, flavor: Flavor.dev);
+
+      expect(
+        tester.widget<Switch>(find.byKey(DataSection.demoCasesSwitchKey)).value,
+        isTrue,
+      );
+      expect(find.textContaining('видны'), findsOneWidget);
+    });
+
+    testWidgets('в prod его нет: демо-дела есть только в Mockoon', (
+      tester,
+    ) async {
+      await pumpView(tester, flavor: Flavor.prod);
+
+      expect(find.byKey(DataSection.demoCasesSwitchKey), findsNothing);
+    });
+
+    testWidgets('тап скрывает демо-дела в черновике', (tester) async {
+      final bloc = await pumpView(tester, flavor: Flavor.dev);
+
+      await tester.tap(find.byKey(DataSection.demoCasesSwitchKey));
+
+      verify(() => bloc.add(const DemoCasesToggledEvent(isShown: false)))
           .called(1);
     });
   });

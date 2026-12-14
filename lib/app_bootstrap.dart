@@ -74,7 +74,8 @@ abstract final class AppBootstrap {
   }
 
   /// Рестарт из дебаг-меню: чистое дерево, новый DI, новые baseUrl и прокси.
-  /// Токены чистит [AppRestarter] до вызова — здесь только пересборка.
+  /// Токены при смене сервера чистит [AppRestarter] до вызова — здесь только
+  /// пересборка.
   static Future<void> restart() async {
     final app = Completer<Widget>();
 

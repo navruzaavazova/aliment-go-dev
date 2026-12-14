@@ -5,7 +5,7 @@ import 'package:debug_service/domain/entities/debug_config.dart';
 import 'package:debug_service/domain/services/debug_config_storage.dart';
 
 /// Конфиг дебага в local storage — по полю на ключ (JSON тут только мешал бы:
-/// схема из пяти примитивов и читается прямо в prefs при разборе бага).
+/// схема из шести примитивов и читается прямо в prefs при разборе бага).
 class DebugConfigStorageImpl implements DebugConfigStorage {
   const DebugConfigStorageImpl(this._storage);
 
@@ -20,6 +20,7 @@ class DebugConfigStorageImpl implements DebugConfigStorage {
         _storage.getString(DebugStorageKey.proxyAddress) ??
         DebugConfig.defaultProxyAddress,
     useMocks: _storage.getBool(DebugStorageKey.useMocks) ?? true,
+    showDemoCases: _storage.getBool(DebugStorageKey.showDemoCases) ?? true,
   );
 
   @override
@@ -39,6 +40,7 @@ class DebugConfigStorageImpl implements DebugConfigStorage {
     );
     await _storage.setString(DebugStorageKey.proxyAddress, config.proxyAddress);
     await _storage.setBool(DebugStorageKey.useMocks, config.useMocks);
+    await _storage.setBool(DebugStorageKey.showDemoCases, config.showDemoCases);
   }
 
   /// Неизвестное значение (откат версии, ручная правка prefs) — как «не выбрано».

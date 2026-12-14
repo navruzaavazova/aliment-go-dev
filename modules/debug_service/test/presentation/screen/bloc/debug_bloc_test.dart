@@ -34,7 +34,8 @@ void main() {
 
     when(storage.read).thenReturn(const DebugConfig());
     when(() => storage.save(any())).thenAnswer((_) async {});
-    when(restarter.restart).thenAnswer((_) async {});
+    when(() => restarter.restart(keepSession: any(named: 'keepSession')))
+        .thenAnswer((_) async {});
     when(() => urlLauncher.open(any())).thenAnswer((_) async => true);
   });
 
@@ -153,6 +154,17 @@ void main() {
         expect(bloc.state.canApply, isTrue);
       },
     );
+
+    blocTest<DebugBloc, DebugState>(
+      'скрытые демо-дела попадают в черновик и дают применить',
+      build: buildBloc,
+      act: (bloc) => bloc.add(const DemoCasesToggledEvent(isShown: false)),
+      verify: (bloc) {
+        expect(bloc.state.draft.showDemoCases, isFalse);
+        expect(bloc.state.saved.showDemoCases, isTrue);
+        expect(bloc.state.canApply, isTrue);
+      },
+    );
   });
 
   group('DebugBloc — применение', () {
@@ -165,7 +177,8 @@ void main() {
       verify: (bloc) {
         verifyInOrder([
           () => storage.save(const DebugConfig(serverKind: ServerKind.prod)),
-          restarter.restart,
+          // Сменился сервер — это другая база пользователей, сессию чистим.
+          () => restarter.restart(),
         ]);
         expect(bloc.state.isRestarting, isTrue);
         // Спиннер показан — повторное нажатие уже недоступно.
@@ -182,7 +195,8 @@ void main() {
         ..add(const ApplyPressedEvent()),
       verify: (_) {
         verify(() => storage.save(any())).called(1);
-        verify(restarter.restart).called(1);
+        verify(() => restarter.restart(keepSession: any(named: 'keepSession')))
+            .called(1);
       },
     );
 
@@ -193,7 +207,9 @@ void main() {
       expect: () => const <DebugState>[],
       verify: (_) {
         verifyNever(() => storage.save(any()));
-        verifyNever(restarter.restart);
+        verifyNever(
+          () => restarter.restart(keepSession: any(named: 'keepSession')),
+        );
       },
     );
 
@@ -206,7 +222,46 @@ void main() {
         ..add(const ApplyPressedEvent()),
       verify: (_) {
         verifyNever(() => storage.save(any()));
-        verifyNever(restarter.restart);
+        verifyNever(
+          () => restarter.restart(keepSession: any(named: 'keepSession')),
+        );
+      },
+    );
+  });
+
+  group('DebugBloc — сессия при рестарте', () {
+    blocTest<DebugBloc, DebugState>(
+      'сервер тот же (демо-дела) — сессия остаётся, входить заново не надо',
+      build: buildBloc,
+      act: (bloc) => bloc
+        ..add(const DemoCasesToggledEvent(isShown: false))
+        ..add(const ApplyPressedEvent()),
+      verify: (_) {
+        verify(() => restarter.restart(keepSession: true)).called(1);
+      },
+    );
+
+    blocTest<DebugBloc, DebugState>(
+      'выбран тот же адрес, что был по флейвору, — сервер не сменился',
+      build: buildBloc,
+      // Флейвор dev, сервер не выбирали: явный выбор dev — тот же адрес.
+      act: (bloc) => bloc
+        ..add(const ServerKindSelectedEvent(ServerKind.dev))
+        ..add(const ApplyPressedEvent()),
+      verify: (_) {
+        verify(() => restarter.restart(keepSession: true)).called(1);
+      },
+    );
+
+    blocTest<DebugBloc, DebugState>(
+      'сменился сервер — сессия чистится',
+      build: buildBloc,
+      act: (bloc) => bloc
+        ..add(const ServerKindSelectedEvent(ServerKind.prod))
+        ..add(const DemoCasesToggledEvent(isShown: false))
+        ..add(const ApplyPressedEvent()),
+      verify: (_) {
+        verify(() => restarter.restart()).called(1);
       },
     );
   });
