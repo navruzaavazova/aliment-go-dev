@@ -1028,7 +1028,8 @@ D87 (Q16 закрыт).
 - **Описание `UpgradeRequired`** в `openapi.yaml` (`components/responses`) говорит «…ниже минимума сервера или
   заголовка нет», а это противоречит D90 п. 5 и описанию `ContractVersion`: без заголовка проверки нет. Сервер следует
   D90; нераспознаваемое значение — тоже `426` (D96 п. 5). Править описание в задаче стыковки вместе с
-  `required: false` у `ContractVersion` ([backend/roadmap.md](../spec/docs/backend/roadmap.md), B9 п. 7; D91 п. 8).
+  `required: false` у `ContractVersion` ([backend/roadmap.md](../spec/docs/backend/roadmap.md), B9 п. 7; D91 п. 8):
+  «версия ниже минимума сервера или не распознана».
 - **Нумерованные классы кодогена** бэкенда (`Counts1`, `Submission1`, `Clarification1`, `Turn1`, `FollowUpAnswer1`–`3`
   и др.): одинаковые имена вложенных объектов в разных схемах договора. Работают, но читаются плохо. Лечится
   `title` у этих объектов в `contract/` и `openapi.yaml` — правка договора с версией, при случае в задаче 0.3.
